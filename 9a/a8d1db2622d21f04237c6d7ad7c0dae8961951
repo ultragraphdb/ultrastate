@@ -1,0 +1,201 @@
+.cargo/mutants.toml
+  s_f0872f3fef359c::t_6e7ba751a9adae 6,18,21-23,48-60
+.github/workflows/ci.yml
+  s_f0872f3fef359c::t_58dc96840a75b3 79,100
+crates/ultrastate_bench/benches/dispatch/main.rs
+  s_f0872f3fef359c::t_9dc0ae05ed99f2 7
+crates/ultrastate_graph/Cargo.toml
+  s_f0872f3fef359c::t_4bee16c7869b11 27-28,33-34
+crates/ultrastate_graph/src/errors/drawing_error/drawing_error_display.rs
+  s_f0872f3fef359c::t_10e31108c3e430 1-34
+crates/ultrastate_graph/src/errors/drawing_error/mod.rs
+  s_f0872f3fef359c::t_a9090761177ede 1-40
+crates/ultrastate_graph/src/errors/mod.rs
+  s_f0872f3fef359c::t_04e65f6201dac3 1-12
+crates/ultrastate_graph/src/errors/qmodel_error/mod.rs
+  s_f0872f3fef359c::t_b5c22dc2d10899 1-21
+crates/ultrastate_graph/src/errors/qmodel_error/qmodel_error_display.rs
+  s_f0872f3fef359c::t_ec7848b53c7a12 1-22
+crates/ultrastate_graph/src/lib.rs
+  s_f0872f3fef359c::t_44a9a07d1190d1 12-13,16,18-20,23-28,30,32-35
+crates/ultrastate_graph/src/macros/arms.rs
+  s_f0872f3fef359c::t_801c172509de76 6-7
+crates/ultrastate_graph/src/macros/edges.rs
+  s_f0872f3fef359c::t_b1dbe69fe2c458 6-7
+crates/ultrastate_graph/src/macros/mod.rs
+  s_f0872f3fef359c::t_9a13805fedcdd1 6-12,43,120,138
+crates/ultrastate_graph/src/macros/rows.rs
+  s_f0872f3fef359c::t_e7660f976f4f32 6-7
+crates/ultrastate_graph/src/traits/event.rs
+  s_f0872f3fef359c::t_e090f85c8f3a5b 1-16
+crates/ultrastate_graph/src/traits/mod.rs
+  s_f0872f3fef359c::t_4c166c5a03a2a6 1-12
+crates/ultrastate_graph/src/traits/signal.rs
+  s_f0872f3fef359c::t_8af8a58495130c 1-16
+crates/ultrastate_graph/src/types/counts/mod.rs
+  s_f0872f3fef359c::t_081496cea5ad03 6,8,16,19,23-34
+crates/ultrastate_graph/src/types/cover/mod.rs
+  s_f0872f3fef359c::t_4701347822868d 6,8
+crates/ultrastate_graph/src/types/coverage/mod.rs
+  s_f0872f3fef359c::t_cac115d3c739d2 6,8
+crates/ultrastate_graph/src/types/graph/graph_check.rs
+  s_f0872f3fef359c::t_7baf54d4f941e2 6,8-10
+crates/ultrastate_graph/src/types/graph/graph_default.rs
+  s_f0872f3fef359c::t_18cec720c4c824 1-14
+crates/ultrastate_graph/src/types/graph/graph_find.rs
+  s_f0872f3fef359c::t_39ecf46fede616 6,8-10
+crates/ultrastate_graph/src/types/graph/graph_rules.rs
+  s_f0872f3fef359c::t_3d7b7b8f821807 6,8-10
+crates/ultrastate_graph/src/types/graph/graph_tables.rs
+  s_f0872f3fef359c::t_6f160172b9d296 1-81
+crates/ultrastate_graph/src/types/graph/mod.rs
+  s_f0872f3fef359c::t_df9e3b4b41c2f3 6,8-12,14,16-17,19-20
+crates/ultrastate_graph/src/types/hooks/mod.rs
+  s_f0872f3fef359c::t_a72be1895c80a7 1-34
+crates/ultrastate_graph/src/types/kind/mod.rs
+  s_f0872f3fef359c::t_fdadaf828a03f3 1-29
+crates/ultrastate_graph/src/types/label/label_display.rs
+  s_f0872f3fef359c::t_dfbb545994cdf6 1-48
+crates/ultrastate_graph/src/types/label/mod.rs
+  s_f0872f3fef359c::t_7d7846370bf72e 1-18
+crates/ultrastate_graph/src/types/memory/mod.rs
+  s_f0872f3fef359c::t_3d13f0f04c9c20 1-17
+crates/ultrastate_graph/src/types/mod.rs
+  s_f0872f3fef359c::t_91f833ff310609 1-42
+crates/ultrastate_graph/src/types/outcome/mod.rs
+  s_f0872f3fef359c::t_969dfa9dc272d3 1-23
+crates/ultrastate_graph/src/types/row/mod.rs
+  s_f0872f3fef359c::t_3e7fd856b4ed70 1-165
+crates/ultrastate_graph/src/types/step/mod.rs
+  s_f0872f3fef359c::t_28b4218b13cd18 1-32
+crates/ultrastate_graph/src/types/tables/mod.rs
+  s_f0872f3fef359c::t_c8c1594eccd700 6,8,18,20,22,24,26,28,30,32,34,37-38,40-41,44,46-47
+crates/ultrastate_graph/src/types/tran/mod.rs
+  s_f0872f3fef359c::t_842d3b3c10c86d 1-25
+crates/ultrastate_graph/src/types/unhandled/mod.rs
+  s_f0872f3fef359c::t_47d70f1cad5f96 1-64
+crates/ultrastate_graph/src/types/view/mod.rs
+  s_f0872f3fef359c::t_30f6bc3a4171da 1-69
+crates/ultrastate_graph/src/types/view/view_default.rs
+  s_f0872f3fef359c::t_6fe48e110b9885 1-14
+crates/ultrastate_graph/src/utils/check.rs
+  s_f0872f3fef359c::t_bb161d10d90183 6,8-9,11-44,47-56,60-83
+crates/ultrastate_graph/src/utils/draw.rs
+  s_f0872f3fef359c::t_d5c7cd4c8b6e27 6,8-9,149,152-159,176-181
+crates/ultrastate_graph/src/utils/draw_plan.rs
+  s_f0872f3fef359c::t_6a19fb39b3d0e4 6,8
+crates/ultrastate_graph/src/utils/mod.rs
+  s_f0872f3fef359c::t_5818767a7e7424 1-16
+crates/ultrastate_graph/src/utils/names.rs
+  s_f0872f3fef359c::t_9ba4e767b88ea5 6,8-12,15-17,21,24-33
+crates/ultrastate_graph/src/utils/qmodel.rs
+  s_f0872f3fef359c::t_7797f563f372e0 6,8,201,203-205,209
+crates/ultrastate_graph/src/utils/run.rs
+  s_f0872f3fef359c::t_4de9355295c791 6,8
+crates/ultrastate_graph/tests/errors/drawing_error_tests.rs
+  s_f0872f3fef359c::t_ce87a096f9e383 1-43
+crates/ultrastate_graph/tests/errors/mod.rs
+  s_f0872f3fef359c::t_0d2d49dec517b3 1-11
+crates/ultrastate_graph/tests/errors/qmodel_error_tests.rs
+  s_f0872f3fef359c::t_4978d3fbd9b801 1-26
+crates/ultrastate_graph/tests/macros/mod.rs
+  s_f0872f3fef359c::t_b4932a5de6d0af 1-9
+crates/ultrastate_graph/tests/macros/statechart_tests.rs
+  s_f0872f3fef359c::t_3ddae90ff1f33b 6,8-10,12-22,24-39,41-55,58-89,92-119,143-157,160-194,196-199,202-246,248-270,272-316,320-361,363-420
+crates/ultrastate_graph/tests/mod.rs
+  s_f0872f3fef359c::t_59c5ec8f8968ac 1-17
+crates/ultrastate_graph/tests/types/counts/counts_tests.rs
+  s_f0872f3fef359c::t_fe8545128ed286 6,8-9,22,35,38,40-52
+crates/ultrastate_graph/tests/types/counts/mod.rs
+  s_f0872f3fef359c::t_72cab8cff6d083 1-9
+crates/ultrastate_graph/tests/types/cover/cover_tests.rs
+  s_f0872f3fef359c::t_b00a7e7b5fac22 1-23
+crates/ultrastate_graph/tests/types/cover/mod.rs
+  s_f0872f3fef359c::t_bed52274856c8e 1-9
+crates/ultrastate_graph/tests/types/coverage/coverage_run.rs
+  s_f0872f3fef359c::t_4a4e5865f9efa4 6,10,69-70,93,106,116
+crates/ultrastate_graph/tests/types/coverage/coverage_tests.rs
+  s_f0872f3fef359c::t_286fa821a86152 6,9
+crates/ultrastate_graph/tests/types/coverage/mod.rs
+  s_f0872f3fef359c::t_477d9f9de678db 1-9
+crates/ultrastate_graph/tests/types/graph/graph_check_tests.rs
+  s_f0872f3fef359c::t_c393bf793a722b 6-10,16-124,206-224,227,229-234,243-244,254-261,280-283,285-294,297-299,302,304
+crates/ultrastate_graph/tests/types/graph/graph_default_tests.rs
+  s_f0872f3fef359c::t_bfe1ed20b89461 1-13
+crates/ultrastate_graph/tests/types/graph/graph_rules_tests.rs
+  s_f0872f3fef359c::t_e2944bc0d65176 6,8,12,137-190
+crates/ultrastate_graph/tests/types/graph/mod.rs
+  s_f0872f3fef359c::t_346c25959b01cb 1-15
+crates/ultrastate_graph/tests/types/graph/refused.rs
+  s_f0872f3fef359c::t_6f7c84c693095f 6
+crates/ultrastate_graph/tests/types/label/label_display_tests.rs
+  s_f0872f3fef359c::t_3921d3b0d1f2dc 1-14
+crates/ultrastate_graph/tests/types/label/mod.rs
+  s_f0872f3fef359c::t_332e1634b3b09e 1-9
+crates/ultrastate_graph/tests/types/mod.rs
+  s_f0872f3fef359c::t_b9639f46c071ab 6,11,13,15,17,19,21,23,25
+crates/ultrastate_graph/tests/types/row/mod.rs
+  s_f0872f3fef359c::t_443ad5ae7966a0 1-9
+crates/ultrastate_graph/tests/types/row/row_tests.rs
+  s_f0872f3fef359c::t_04c3822d18fe8e 1-44
+crates/ultrastate_graph/tests/types/tables/mod.rs
+  s_f0872f3fef359c::t_c9a88352d4023e 1-9
+crates/ultrastate_graph/tests/types/tables/tables_tests.rs
+  s_f0872f3fef359c::t_558dcbf350eaa4 1-23
+crates/ultrastate_graph/tests/types/unhandled/mod.rs
+  s_f0872f3fef359c::t_33067f4efe5e02 1-9
+crates/ultrastate_graph/tests/types/unhandled/unhandled_tests.rs
+  s_f0872f3fef359c::t_73261b10222bb3 1-36
+crates/ultrastate_graph/tests/types/view/mod.rs
+  s_f0872f3fef359c::t_30d0c144e183f2 1-9
+crates/ultrastate_graph/tests/types/view/view_default_tests.rs
+  s_f0872f3fef359c::t_b6a4747d691c11 1-15
+crates/ultrastate_graph/tests/utils/check_tests.rs
+  s_f0872f3fef359c::t_edb88a17febc29 6
+crates/ultrastate_graph/tests/utils/draw_plan_tests.rs
+  s_f0872f3fef359c::t_f331a6fef3746b 6,8-10
+crates/ultrastate_graph/tests/utils/draw_tests.rs
+  s_f0872f3fef359c::t_bed156a0754fe8 1-366
+crates/ultrastate_graph/tests/utils/mod.rs
+  s_f0872f3fef359c::t_4f736ceac93eed 1-17
+crates/ultrastate_graph/tests/utils/qmodel_tests.rs
+  s_f0872f3fef359c::t_fa368b00aa34ef 6,8-10,12-25,27-62,67-80,82-102,106-111,113-122,124,127-130,132-145
+crates/ultrastate_graph/tests/utils/run_tests.rs
+  s_f0872f3fef359c::t_c6570ee3eb9cdf 6,8,33-34,37
+crates/ultrastate_graph/tests/utils_tests/charts/log.rs
+  s_f0872f3fef359c::t_ac5fefd0afd0ee 6
+crates/ultrastate_graph/tests/utils_tests/charts/mod.rs
+  s_f0872f3fef359c::t_4b7def3d88a047 1-15
+crates/ultrastate_graph/tests/utils_tests/interp.rs
+  s_f0872f3fef359c::t_5daaf8a09cad54 6,9,29,49,65,70,84,88-91,105,127-128,130,143,146,174-175,177,188-190,192,194-197,200,218-220,231,237-238,254,257,278-279,284,293
+crates/ultrastate_graph/tests/utils_tests/interp_tests.rs
+  s_f0872f3fef359c::t_d196cd8e81d39a 6,8-9,41,50-51,83-84,87
+crates/ultrastate_graph/tests/utils_tests/mod.rs
+  s_f0872f3fef359c::t_b7dcf5857ac8eb 6,9,11,13,15,17-18,20-21,23-28
+crates/ultrastate_graph/tests/utils_tests/random.rs
+  s_f0872f3fef359c::t_0b8c5e87b588dd 19,29,33,37,238
+crates/ultrastate_graph/tests/utils_tests/worlds.rs
+  s_f0872f3fef359c::t_4110fe6b0e084a 10,188-211
+docs/ultrastate_graph.md
+  s_f0872f3fef359c::t_7542ed78f1bfc0 219,476,482,618-621,781,900-903,939
+openspec/changes/add-core-generation/tasks.md
+  s_f0872f3fef359c::t_e2b649a0aab326 39
+scripts/mutants.sh
+  s_f0872f3fef359c::t_aa1d07c6351ee2 14,17-19,36,67,71,79,84,89,94,112,117,160,183,188,206
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9aa8d1db2622d21f04237c6d7ad7c0dae8961951",
+  "prompts": {},
+  "sessions": {
+    "s_f0872f3fef359c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "84c651c4-0914-4488-91f6-f58b5be6ab44",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
