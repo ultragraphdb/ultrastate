@@ -1,0 +1,82 @@
+[workspace]
+resolver = "2"
+
+members = [
+    "crates/stategraph",
+    "crates/stategraph-bench",
+]
+
+[workspace.package]
+edition = "2021"
+# Carried over from longshore, where the crate began: the oldest Rust its
+# workspace builds and checks with on Linux and macOS.
+rust-version = "1.89"
+version = "0.1.0"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+# Internal Dependencies.
+stategraph = { path = "crates/stategraph" }
+
+# Test and benchmark Dependencies.
+hegeltest = "0.54"
+criterion = { version = "0.8", default-features = false }
+
+[workspace.lints.rust]
+# Carried over from longshore, with the cfgs named for this workspace:
+# `--cfg ultrastate_model` builds loom model checks; `--cfg
+# ultrastate_mutant="..."` builds one deliberate bug that a check must find;
+# `--cfg ultrastate_explore` builds explorations, with state kept only for
+# diagnostics (a stategraph's coverage counters among it) compiled out. A
+# user's own explorations set it beside their own cfg.
+unexpected_cfgs = { level = "warn", check-cfg = [
+    'cfg(ultrastate_model)',
+    'cfg(ultrastate_explore)',
+    'cfg(ultrastate_mutant, values(any()))',
+] }
+bare_trait_objects = "forbid"
+deprecated_safe = { level = "warn", priority = -1 }
+unused_must_use = "deny"
+unused_results = "deny"
+missing_docs = "deny"
+
+[workspace.lints.clippy]
+# The workspace's lint table: every crate takes it with `[lints] workspace = true`.
+all = { level = "deny", priority = -1 }
+infinite_iter = "deny"
+maybe_infinite_iter = "deny"
+todo = "deny"
+unimplemented = "warn"
+rc_buffer = "deny"
+mutex_atomic = "deny"
+await_holding_lock = "deny"
+await_holding_refcell_ref = "deny"
+trivially_copy_pass_by_ref = "deny"
+needless_pass_by_value = "deny"
+large_types_passed_by_value = "deny"
+let_underscore_must_use = "deny"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+wildcard_enum_match_arm = "deny"
+let_underscore_untyped = "deny"
+shadow_unrelated = "deny"
+cast_lossless = "deny"
+cast_sign_loss = "deny"
+cast_possible_wrap = "deny"
+# Unwrap, expect and panic are allowed in tests. The settings are in clippy.toml
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+# A function fits on one screen: at most 70 lines, set in clippy.toml.
+too_many_lines = "deny"
+# A struct does not mix public and private fields: they are private, behind getters.
+partial_pub_fields = "deny"
+# No exported struct has all its fields public: it is built by constructors and read by getters.
+exhaustive_structs = "deny"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = 1

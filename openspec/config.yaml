@@ -1,20 +1,44 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+# Project context, shown to AI when creating artifacts.
+context: |
+  ultrastate: algorithms and protocols proved in Lean and generated as safe
+  Rust. Its crate `stategraph` (moved from longshore's `longshore_statechart`
+  on 2026-12-10) declares a hierarchical state machine once: static
+  dispatch, its graph as data, coverage, and its drawing in the Linear
+  Statechart Notation. The active change `add-core-generation` makes the
+  whole core of an algorithm generated from a proved Lean model, after
+  avionics' model-based engineering. longshore is the first user.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  Tech stack: Rust, stable toolchain, edition 2021, `rust-version` 1.89;
+  Lean 4 on a pinned toolchain, no Mathlib; stateright (the fork
+  marvin-hansen/stateright) for explorations.
+
+  Conventions, carried over from longshore:
+  - `cargo fmt`, and `cargo clippy --workspace --all-targets -- -D warnings`
+    with `--all-features` and again with `--no-default-features`; the
+    workspace lints of `Cargo.toml` and the settings of `clippy.toml`
+    (functions of at most 70 lines; no unwrap, expect or panic outside
+    tests; no public struct fields).
+  - Files stay under roughly 400 lines; split by responsibility before that.
+  - Tests live in their own files, not inline with the code under test.
+  - Every source file carries the Apache 2.0 header
+    (`scripts/license-headers.py --check`).
+  - cfgs are named for this workspace: `ultrastate_explore`,
+    `ultrastate_model`, `ultrastate_mutant`.
+  - Feature branches and pull requests; nothing is pushed to `main`
+    directly. Commits are signed.
+
+  Principles for generated cores: Lean is the source and nothing proved is
+  derived from Rust; every domain has a lower and an upper bound; a
+  generated core forbids `unsafe`, allocates nothing and has no path to a
+  panic; what a check establishes is stated exactly: proved, by
+  construction, explored within declared bounds, or trusted.
+
+rules:
+  design:
+    - Evaluate each design against Paul and Elder's Miniature Guide to
+      Critical Thinking (elements of thought, intellectual standards), and
+      table the findings and where each is met.
+    - State what is proved, what holds by construction, what is checked
+      within bounds, and what is trusted.
