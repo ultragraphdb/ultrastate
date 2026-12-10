@@ -84,12 +84,30 @@ which links Lean to compiled Rust, was evaluated and rejected the same day
   cluster's step defined in Lean from the nodes' cores and the network; a
   protocol's theorems proved over every reachable cluster; the cluster of
   generated cores explored by `ultrastate_sweep` and replayed against the
-  Lean cluster semantics. The first: the spike's machine as a primary with
-  two backups.
+  Lean cluster semantics. The first: Paxos's Synod protocol among three
+  priests.
+- **The big three of consensus, from their papers**: Paxos (Lamport, *The
+  Part-Time Parliament*, 1998), Raft (Ongaro and Ousterhout, *In Search of
+  an Understandable Consensus Algorithm*, extended version, 2014) and
+  Viewstamped Replication (Liskov and Cowling, *Viewstamped Replication
+  Revisited*, 2012). Each is written in `Core` from
+  its paper, section by section, every departure from the paper listed with
+  its reason; its paper's safety claims are proved in Lean over the
+  cluster; and it is generated whole as Rust, explored and replayed. Each
+  is an example of its own under `examples/`, with the same three folders:
+  `paper/` (the publication, the scope, the claims and the departures),
+  `proof/` (the Lean package) and `code/` (the generated crate). We found no published Lean proof of any of the
+  three that meets this change's bar (Lean's core only, theorems about
+  `Core.eval`), so the proofs are written here; mechanized proofs in other
+  tools (Verdi's Raft in Coq, Paxos in TLAPS and Ivy) guide the choice of
+  invariants and are no dependency.
 - **Not in this change**: a core of a user's own (longshore's `add-vsr` and its
   replica are to be rewritten on this change separately); proofs of
   liveness; the printer's proof; parsing bytes into typed messages, which
-  stays at the hand-written, fuzzed edge of a core.
+  stays at the hand-written, fuzzed edge of a core; of the big three,
+  membership changes and reconfiguration (Raft §6, Viewstamped Replication
+  Revisited §7), log compaction and state transfer (Raft §7, Revisited
+  §5) and Revisited's optimizations (§6).
 
 ## Impact
 - Affected specs: `ultrastate_graph` (ADDED: a core written in Lean; domains,
@@ -97,7 +115,8 @@ which links Lean to compiled Rust, was evaluated and rejected the same day
   core generated as safe Rust; explicit bounds and a generated
   exploration; a receipt for every core; generated cores as fast as
   hand-written ones; the dispatch of hand-written machines held to the
-  Lean semantics; protocols as clusters of cores. MODIFIED: coverage
+  Lean semantics; protocols as clusters of cores; the big three generated
+  from their papers. MODIFIED: coverage
   outside the machine's state); `ultrastate_sweep` (ADDED: an exhaustive
   explorer of the workspace's own; back-to-back testing of generated
   cores; clusters explored and replayed).
@@ -105,6 +124,9 @@ which links Lean to compiled Rust, was evaluated and rejected the same day
   accessor, a trace writer, the runtime types generated cores use), the new
   Lake package `crates/ultrastate_graph/lean/`, the new crate
   `crates/ultrastate_sweep` (ported from stateright 0.31, MIT notice
-  kept), `docs/`, CI (a pinned Lean toolchain, `scripts/test-lean.sh`).
+  kept), `examples/paxos`, `examples/raft` and `examples/vsr`, each a
+  `paper/`, a Lake package in `proof/` and a generated crate in `code/`,
+  `docs/`, CI (a pinned Lean toolchain, `scripts/test-lean.sh`).
 - Builds on: the archived `add-statechart` (the notation's contract S0 to
-  S6) and `bench/spikes/lean_refinement/` (the evidence).
+  S6), `bench/spikes/lean_refinement/` (the evidence) and the three
+  papers in `examples/*/paper/` (the references).

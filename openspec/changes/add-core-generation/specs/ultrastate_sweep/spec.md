@@ -10,8 +10,12 @@ SHALL replay every line, failing on any step for which it does not reach
 the same label, state and outputs, or does not handle exactly what Rust
 handled. A run SHALL fail unless it replayed as many steps as its states
 offered events, and unless every outcome of the core's chart was taken.
-States generated from the model's invariants, their values drawn at their
-domains' edges, SHALL add steps no run reaches. What a passing run
+Step agreement SHALL also be checked from every state the core's record
+predicates admit, reachable or not, offered every event within the
+declared domains one step each: exhaustively while their number fits the
+core's budget, and above it over the domains' edges and values drawn from
+a recorded seed. A paper's scenario that needs more than the bounds SHALL
+run as a scripted list of the chooser's answers. What a passing run
 establishes SHALL be stated as it is: since a step is deterministic, every
 step within the declared bounds is shown by exhaustion to agree with the
 model in the build that ran them, independently of the printer and the
@@ -24,6 +28,11 @@ SHALL say its code is hand-written.
 #### Scenario: A generated core agrees with its model
 - **WHEN** a generated core's exploration is replayed against its Lean semantics
 - **THEN** every step matches, the count of steps equals the count of events offered, and every outcome was taken
+
+#### Scenario: A step from a state no run reaches
+
+- **WHEN** a state admitted by the core's record predicates is unreachable within the exploration's bounds
+- **THEN** step agreement still offers it every event within the domains, and the Rust and the Lean step agree on each
 
 #### Scenario: A printer error
 - **WHEN** the emitter is changed to print `%` as `/` for one construct and a core using it is generated again
@@ -47,8 +56,8 @@ digest that leaves out what only records history, auditing each first
 merge; ask every random decision of a chooser, seeded or scripted, so that a
 failing list of answers replays as an ordinary test; and merge states equal
 up to a renaming of nodes only where a Lean theorem shows the model's step
-commutes with that renaming. On the spike's machine and on one cluster
-model it SHALL count the same states as stateright 0.31 and be no slower at
+commutes with that renaming. On the spike's machine and on Paxos's Synod
+protocol it SHALL count the same states as stateright 0.31 and be no slower at
 the median of five runs, recorded in `bench/results/`.
 
 #### Scenario: A run that would have stopped early
@@ -74,7 +83,8 @@ any step where the two differ, as for a single core. The receipt SHALL name
 the cluster's bounds.
 
 #### Scenario: A cluster agrees with its model
-- **WHEN** the spike's machine as a primary with two backups is explored with message loss, duplication and one crash
+
+- **WHEN** Paxos's Synod protocol among three priests is explored with message loss, duplication and one crash
 - **THEN** every cluster step is replayed with no mismatch, and the count of steps equals the count of events offered
 
 #### Scenario: A node that keeps too much across a crash
