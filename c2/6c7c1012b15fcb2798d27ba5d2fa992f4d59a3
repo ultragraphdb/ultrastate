@@ -1,0 +1,49 @@
+crates/ultrastate_graph/tests/fixtures/bin/parent_itself.rs
+  s_7fe132aa4b94e0::t_525e82007fd8f5 1-16
+crates/ultrastate_graph/src/types/graph/graph_check.rs
+  s_7fe132aa4b94e0::t_74f0729bee1b38 116-118
+crates/ultrastate_graph/tests/types/graph/graph_rules_tests.rs
+  s_7fe132aa4b94e0::t_fd3de555052777 12,191-230,233-239
+  s_7fe132aa4b94e0::t_0dc960f063a8b5 231-232
+.github/workflows/ci.yml
+  s_7fe132aa4b94e0::t_183aaa7c36138d 96-100
+.cargo/mutants.toml
+  s_7fe132aa4b94e0::t_86c6bdf42f9b62 49-57
+  s_7fe132aa4b94e0::t_1c506ac95d5444 26-34,36,72-82
+docs/ultrastate_graph.md
+  s_7fe132aa4b94e0::t_525e82007fd8f5 446
+  s_7fe132aa4b94e0::t_529604c387c602 443-445
+  s_7fe132aa4b94e0::t_2afbb7a49d9bb7 447-449
+crates/ultrastate_graph/tests/types/graph/graph_check_tests.rs
+  s_7fe132aa4b94e0::t_2b8339005dc77c 125-128,130-163
+  s_7fe132aa4b94e0::t_0d231e3bd937ff 129
+openspec/notes/2026-12-10-handover.md
+  s_7fe132aa4b94e0::t_415e6f7e0a7a50 154-163
+  s_7fe132aa4b94e0::t_58c629945e3ba8 188-189
+  s_7fe132aa4b94e0::t_68d3976ab727cb 4-5,102-149,169-170,176-179,186-187,190-204,231-232
+crates/ultrastate_graph/tests/types/graph/refused.rs
+  s_7fe132aa4b94e0::t_095f34c404c039 188
+  s_7fe132aa4b94e0::t_525e82007fd8f5 189-191
+scripts/mutants.sh
+  s_7fe132aa4b94e0::t_183aaa7c36138d 39-41,111-114,134-136
+  s_7fe132aa4b94e0::t_3de4358e8763fb 144
+.config/nextest.toml
+  s_7fe132aa4b94e0::t_d0260c12d85481 18-20
+  s_7fe132aa4b94e0::t_1f0a481df2389f 1-17,21-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c26c7c1012b15fcb2798d27ba5d2fa992f4d59a3",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
