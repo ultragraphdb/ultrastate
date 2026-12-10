@@ -1,0 +1,20 @@
+openspec/notes/2026-12-10-handover.md
+  s_f2e9fe41c12d7e::t_195c8a8277a450 28-31
+  s_f2e9fe41c12d7e::t_c84f972fdd8e33 1-27,32-180
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a793457a7c28eda68f46db1c24b062ef0ce2e2bd",
+  "prompts": {},
+  "sessions": {
+    "s_f2e9fe41c12d7e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b590d5f1-4737-4c3c-8709-230765ddc3bd",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
