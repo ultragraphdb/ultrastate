@@ -1,0 +1,89 @@
+examples/raft/code/README.md
+  s_7fe132aa4b94e0::t_20e0476fe3afb0 1-19
+examples/vsr/paper/README.md
+  s_7fe132aa4b94e0::t_20e0476fe3afb0 1-8,10-24,26-38
+  s_7fe132aa4b94e0::t_b23b996a930655 9,25
+  s_7fe132aa4b94e0::t_8b1174f8af63e8 39-41
+examples/vsr/README.md
+  s_7fe132aa4b94e0::t_20e0476fe3afb0 1-13
+openspec/changes/add-core-generation/specs/ultrastate_graph/spec.md
+  s_7fe132aa4b94e0::t_782b02e52a6056 266-270
+  s_7fe132aa4b94e0::t_eed5e39a10aead 32-37
+  s_7fe132aa4b94e0::t_258bf66602f90f 7-20,38-51,86-99,106-107,116-121,134-137,154-158,165-173,240-242
+  s_7fe132aa4b94e0::t_296f8213bec980 238-239,252-260,271-282
+  s_7fe132aa4b94e0::t_e07144dcfaa4bf 283-285
+  s_7fe132aa4b94e0::t_7dff05ceae0d08 178-189,286-311
+examples/README.md
+  s_7fe132aa4b94e0::t_d9b8c7a1d6028c 1-16,18-36,46-56
+  s_7fe132aa4b94e0::t_442eddea4cc5c4 17
+  s_7fe132aa4b94e0::t_2c7e5bdc87404c 37-45
+openspec/changes/add-core-generation/proposal.md
+  s_7fe132aa4b94e0::t_36ee2adbd9b855 87-92,94-95,100-103,107-110,118-119,131
+  s_7fe132aa4b94e0::t_782b02e52a6056 93,96-99,127-129,132
+examples/raft/proof/README.md
+  s_7fe132aa4b94e0::t_20e0476fe3afb0 1-18
+examples/paxos/code/README.md
+  s_7fe132aa4b94e0::t_20e0476fe3afb0 1-19
+openspec/changes/add-core-generation/specs/ultrastate_sweep/spec.md
+  s_7fe132aa4b94e0::t_296f8213bec980 59-60,86
+  s_7fe132aa4b94e0::t_39ece9c82feb04 87
+  s_7fe132aa4b94e0::t_de21a225d6868b 13-18,32-36
+openspec/changes/add-core-generation/design.md
+  s_7fe132aa4b94e0::t_c5f599941cb5bd 97-98,217-219,221-233,732-738,744-746
+  s_7fe132aa4b94e0::t_eed5e39a10aead 113-123,165-187,359-364,390-397,400-411,483-484,523-526,750-752
+  s_7fe132aa4b94e0::t_32be7776783e81 234-247,256-271,273-291,295-303,309-317,349-350,398-399,433-441,455-475,529-534,564,573-583,587-590,598,603,607-659,727-731
+  s_7fe132aa4b94e0::t_782b02e52a6056 220
+  s_7fe132aa4b94e0::t_712544c75d8b1e 110-112
+  s_7fe132aa4b94e0::t_0fff9c21b84e56 351
+  s_7fe132aa4b94e0::t_a285892181b510 412
+  s_7fe132aa4b94e0::t_56db9e56558803 476
+  s_7fe132aa4b94e0::t_8fca7fbc1061c9 527
+  s_7fe132aa4b94e0::t_181fa0616adb75 747
+  s_7fe132aa4b94e0::t_5278ffd5b18f9f 753-754
+  s_7fe132aa4b94e0::t_fabfa38d20d052 107-109,768-804
+examples/vsr/code/README.md
+  s_7fe132aa4b94e0::t_20e0476fe3afb0 1-19
+examples/raft/paper/README.md
+  s_7fe132aa4b94e0::t_20e0476fe3afb0 1-41
+  s_7fe132aa4b94e0::t_0ed8cae4636520 42-44
+  s_7fe132aa4b94e0::t_356a81118d3234 45-47
+examples/paxos/README.md
+  s_7fe132aa4b94e0::t_20e0476fe3afb0 1-13
+examples/paxos/paper/README.md
+  s_7fe132aa4b94e0::t_20e0476fe3afb0 1-43
+  s_7fe132aa4b94e0::t_2c9d803bb67b74 44-46
+  s_7fe132aa4b94e0::t_e9bb4a613266d4 47
+examples/paxos/proof/README.md
+  s_7fe132aa4b94e0::t_20e0476fe3afb0 1-18
+examples/vsr/proof/README.md
+  s_7fe132aa4b94e0::t_20e0476fe3afb0 1-18
+examples/raft/README.md
+  s_7fe132aa4b94e0::t_20e0476fe3afb0 1-13
+openspec/changes/add-core-generation/tasks.md
+  s_7fe132aa4b94e0::t_73c4a0248be8d7 6,13,110-112
+  s_7fe132aa4b94e0::t_782b02e52a6056 7-9
+  s_7fe132aa4b94e0::t_28fc24c1b27f62 22
+  s_7fe132aa4b94e0::t_7d815430f490d9 21
+  s_7fe132aa4b94e0::t_f3127c593e5867 14
+  s_7fe132aa4b94e0::t_2a259c2a01ba63 20
+  s_7fe132aa4b94e0::t_4a793457d58400 23-24
+  s_7fe132aa4b94e0::t_13f1e28e447972 107-109
+  s_7fe132aa4b94e0::t_be6248b212daae 113-115
+  s_7fe132aa4b94e0::t_9b5fb8eb189290 26-28,39-41,43-46,58-70,78-87,92-106,116-132,134-139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ad4c62e8b5f3d65c2f430ca951549b6d7005298c",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
