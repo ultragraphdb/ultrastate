@@ -1,0 +1,89 @@
+crates/ultrastate_bench/benches/dispatch/main.rs
+  s_7fe132aa4b94e0::t_3518701cc90ee1 29-31,34
+bench/results/ultrastate_graph_dispatch.md
+  s_7fe132aa4b94e0::t_cf0b4429a06dee 85-88,91-96,98-103,111,116-120,139
+  s_7fe132aa4b94e0::t_e7df7169d6581f 89-90,97,104-110,112-114,121-122,127-138
+  s_7fe132aa4b94e0::t_364fb883a04e8c 115,123-126
+crates/ultrastate_graph/src/utils/thread_shard.rs
+  s_7fe132aa4b94e0::t_293ad4be7b344c 1-17,20-32,34,40-41,43,47-52,59-60,63,65-69,71-74,76-77,91,94-99,102-104,107-115
+  s_7fe132aa4b94e0::t_e89892305343d1 18-19,33,35-39,42,44-46,53-58,61-62,64,70,75,78-90,92-93,100-101
+  s_7fe132aa4b94e0::t_7187f7183ceb8b 105-106
+crates/ultrastate_bench/benches/dispatch/machine.rs
+  s_7fe132aa4b94e0::t_3518701cc90ee1 1-111
+crates/ultrastate_bench/benches/counting/main.rs
+  s_7fe132aa4b94e0::t_dd9a1441346f83 1-5,13-14,16-26,28-39,41-51,53,55-58,60-69,75-86
+  s_7fe132aa4b94e0::t_1084c15e55b7f6 6-12,15,70-74
+  s_7fe132aa4b94e0::t_a821021f0ba19f 40
+  s_7fe132aa4b94e0::t_e470f77fc2e3eb 27,52,54,59
+openspec/changes/add-core-generation/specs/ultrastate_graph/spec.md
+  s_7fe132aa4b94e0::t_5be2ca818c71dd 322-324,348-353
+crates/ultrastate_bench/Cargo.toml
+  s_7fe132aa4b94e0::t_9ee424dd11253a 12,15-16,31-34
+  s_7fe132aa4b94e0::t_1084c15e55b7f6 13-14,30
+  s_7fe132aa4b94e0::t_d10e172ef9357c 35
+crates/ultrastate_graph/src/types/cover/cover_shard.rs
+  s_7fe132aa4b94e0::t_9ee5df6dd72776 1-29
+crates/ultrastate_graph/tests/types/cover/mod.rs
+  s_7fe132aa4b94e0::t_71ab552ec6b6ca 9
+  s_7fe132aa4b94e0::t_7909580222456d 8
+crates/ultrastate_graph/src/types/coverage/mod.rs
+  s_7fe132aa4b94e0::t_71bb4c77bce9b1 48-51
+crates/ultrastate_graph/src/utils/mod.rs
+  s_7fe132aa4b94e0::t_293ad4be7b344c 17
+crates/ultrastate_graph/tests/types/cover/cover_shard_tests.rs
+  s_7fe132aa4b94e0::t_71ab552ec6b6ca 1-21
+scripts/test.sh
+  s_7fe132aa4b94e0::t_c56a261e12c3f8 13-16
+crates/ultrastate_graph/tests/utils/thread_shard_tests.rs
+  s_7fe132aa4b94e0::t_71ab552ec6b6ca 1-49
+crates/ultrastate_graph/Cargo.toml
+  s_7fe132aa4b94e0::t_71ab552ec6b6ca 37-43
+crates/ultrastate_graph/src/lib.rs
+  s_7fe132aa4b94e0::t_63131e8783bb02 27
+  s_7fe132aa4b94e0::t_293ad4be7b344c 36
+openspec/changes/add-core-generation/tasks.md
+  s_7fe132aa4b94e0::t_30447908b8bfef 12-15
+  s_7fe132aa4b94e0::t_3c3fefcbb858f1 16
+crates/ultrastate_graph/src/types/mod.rs
+  s_7fe132aa4b94e0::t_63131e8783bb02 27
+.github/workflows/ci.yml
+  s_7fe132aa4b94e0::t_c56a261e12c3f8 70-75
+docs/ultrastate_graph.md
+  s_7fe132aa4b94e0::t_df6e2050fd1093 29-30,662,665-666,683,689
+  s_7fe132aa4b94e0::t_fe3c206acde333 663-664
+  s_7fe132aa4b94e0::t_5be2ca818c71dd 684-688
+  s_7fe132aa4b94e0::t_89026759338124 27-28
+crates/ultrastate_graph/tests/types/cover/cover_tests.rs
+  s_7fe132aa4b94e0::t_a7d220eff75374 157-164
+  s_7fe132aa4b94e0::t_7c9140ef267a97 167
+  s_7fe132aa4b94e0::t_30f0283877ac91 13-14,120,133,185
+  s_7fe132aa4b94e0::t_f770bc47270631 142
+  s_7fe132aa4b94e0::t_24dea23adb98c2 168-171
+  s_7fe132aa4b94e0::t_71ab552ec6b6ca 124-126,132,136-141,143-147
+  s_7fe132aa4b94e0::t_e9468599cc3821 148-156
+  s_7fe132aa4b94e0::t_a6c1b2f7ce942e 6-10,12,16-97,111-119,121-123,127-131,134-135,165-166,172-184,186-205
+  s_7fe132aa4b94e0::t_093efb4f91634b 15
+crates/ultrastate_graph/src/types/cover/mod.rs
+  s_7fe132aa4b94e0::t_293ad4be7b344c 8-9,20-21
+  s_7fe132aa4b94e0::t_c2d37e618286cc 61,67
+  s_7fe132aa4b94e0::t_0c3c72bdb945ac 14-17,19,22,34-38,40-43,46,56,65-66,68-69,73-74,77,85-88,91,98-99,107,116-117,124-125,135,137-140
+  s_7fe132aa4b94e0::t_364fb883a04e8c 12
+  s_7fe132aa4b94e0::t_247ea56c83e0e0 13
+  s_7fe132aa4b94e0::t_cf6f7febe7e892 62-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4ce40c8f642b65719e342aae5457138cccd44545",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
