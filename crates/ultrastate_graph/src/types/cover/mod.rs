@@ -32,7 +32,7 @@ fn slot(leaf: u8, signal: usize, signals: usize) -> Option<usize> {
 }
 
 /// The sum of the counters `at` picks from each shard.
-fn sum<'a>(counters: impl Iterator<Item=Option<&'a AtomicU64>>) -> u64 {
+fn sum<'a>(counters: impl Iterator<Item = Option<&'a AtomicU64>>) -> u64 {
     counters.flatten().map(|c| c.load(Ordering::Relaxed)).sum()
 }
 

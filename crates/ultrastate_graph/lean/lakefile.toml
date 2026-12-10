@@ -1,0 +1,19 @@
+# Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License").
+# SPDX-License-Identifier: Apache-2.0
+
+# The Lean library of ultrastate_graph: `Core`, the language a core is
+# written in, with its semantics. Lean's core library only; no Mathlib.
+name = "UltrastateGraph"
+defaultTargets = ["UltrastateGraph", "UltrastateGraphTest"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "UltrastateGraph"
+
+# The library's tests: `#guard`s and `example`s, checked when built.
+[[lean_lib]]
+name = "UltrastateGraphTest"

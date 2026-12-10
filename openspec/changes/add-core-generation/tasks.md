@@ -20,10 +20,12 @@ generated, explored and replayed, each in `examples/<protocol>/` with its
 - [x] 1.4 Review of group 1
 
 ## 2. `Core`, the language
-- [ ] 2.1 `crates/ultrastate_graph/lean/`, the Lake package `UltrastateGraph`: pinned toolchain, Lean's core only, license headers, left out of the crate's Cargo package
+
+- [x] 2.1 `crates/ultrastate_graph/lean/`, the Lake package `UltrastateGraph`: pinned toolchain, Lean's core only,
+  license headers, left out of the crate's Cargo package
 - [ ] 2.2 Domains (bounds required, the representation chosen from them, the predicate language with its `eval`), size
   parameters with their outer domains, tokens with their owners, records with their relations
-- [ ] 2.3 The types, expressions and statements of G1, each operator with Rust's meaning: bounded sequences and their
+- [x] 2.3 The types, expressions and statements of G1, each operator with Rust's meaning: bounded sequences and their
   operations, `Option`, lexicographic order of records, `let mut` locals assigned in `for` loops; `Core.check`,
   decidable; `Core.eval`, total
 - [ ] 2.4 Readable syntax by Lean macros; the denotation tactic proving a definition equal to a plain Lean function
