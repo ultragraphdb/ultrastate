@@ -82,6 +82,61 @@ assembly names `COVER` 115 times, as in
 This is a check by hand, of the bench's machine; it is not the
 comparison with a build without marks, which was not made.
 
+## Counting at scale
+
+Task 1.3 of `add-core-generation`, measured on 2026-12-10 on an Apple M3
+Max (16 cores, macOS 27.2.1, rustc 1.100.1, release). Other programs
+kept the load average between 6.9 and 10.2 throughout, about two cores
+busy.
+
+`cargo bench -p ultrastate_bench --bench counting`, built once with
+`--features cover` and once without: the declared `QHsmTst` started and
+given the `dispatch` bench's 4,096 events, on one thread, and on eight
+threads at once, each dispatching all 4,096. A sample on eight threads is
+the time from their common start until the last is done. The counters
+are kept in 16 shards, and each thread holds one of its own.
+
+Criterion's median of each of five runs, the two builds taking turns,
+for 4,096 events:
+
+| Run        | on, one thread | on, eight threads | off, one thread | off, eight threads |
+|------------|----------------|-------------------|-----------------|--------------------|
+| 1          | 28.51 µs       | 33.98 µs          | 24.89 µs        | 26.13 µs           |
+| 2          | 28.52 µs       | 29.93 µs          | 24.64 µs        | 25.19 µs           |
+| 3          | 28.51 µs       | 29.47 µs          | 24.39 µs        | 24.71 µs           |
+| 4          | 28.40 µs       | 29.45 µs          | 24.59 µs        | 24.71 µs           |
+| 5          | 28.52 µs       | 29.02 µs          | 24.64 µs        | 24.89 µs           |
+| **Median** | **28.51 µs**   | **29.47 µs**      | **24.64 µs**    | **24.89 µs**       |
+| An event   | 7.0 ns         | 7.2 ns            | 6.0 ns          | 6.1 ns             |
+
+- **Eight threads against one, counting on: 1.03.** The requirement is
+  at most 2. Without counting the ratio is 1.01.
+- **Counting on against off: 1.16 on one thread, 1.18 on eight**, 0.9 ns
+  and 1.1 ns an event.
+- **Before the shards**, with one shared table, a dispatch took 317 ns
+  at eight threads against 0.93 ns with counting off (measured on
+  2026-12-09 in longshore, `add-core-generation`'s design, G12). That
+  table no longer exists, so the figure was not measured again here.
+
+What a count costs depends on how the compiler lays the dispatch out.
+Counting on, one thread, two runs each, against the 28.5 µs above:
+`cover_shard` marked `#[inline]`, 35.2 to 35.4 µs; the shard index taken
+without the remainder by `COVER_SHARDS` that tells the compiler it is in
+bounds, 35.8 µs; without it and `cover_shard` marked `#[inline(never)]`,
+50.2 to 50.9 µs. An earlier version
+numbered threads in the order they first counted, never reusing a
+number, so threads counting at once could share a shard; on the same
+bench it took 24.55 µs on, 23.42 µs off, one thread, in a quieter
+session. Holding a shard alone costs a check, on every count, that the
+thread has claimed one.
+
+The `dispatch` bench's `declared`, run once in the session of the earlier
+version, took 29.98 µs for the same machine and events, against 23.42 µs
+there with counting off. The two are different binaries: `dispatch`
+builds the machine beside two others and checks the three against each
+other before measuring. Why the same machine is slower there was not
+found. The comparisons above are within one bench, built twice.
+
 ## Compiling a declaration
 
 `bench/spikes/ultrastate_graph/compile.py <states>` generates a crate with one

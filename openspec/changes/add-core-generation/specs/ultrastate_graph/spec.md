@@ -319,7 +319,9 @@ state handled by the leaf it arrived in, safe across threads, with a
 call to read it and one to reset it. Its counters SHALL be kept in
 shards, one a thread up to a fixed number, each on cache lines of its
 own, summed when read and cleared when reset, exact and allocating
-nothing, so that threads counting at once do not contend. Counting SHALL be
+nothing, so that threads counting at once do not contend: a thread SHALL
+hold a shard no other live thread holds from its first count until it
+exits, while one is free, and share one otherwise. Counting SHALL be
 compiled only with the crate's `cover` feature, which users turn on for
 their tests, and SHALL cost no instruction otherwise, nor in explored
 builds (`--cfg ultrastate_explore`); the crate SHALL say whether it is on.
@@ -343,4 +345,9 @@ that another test runs the binary again to run alone.
 
 #### Scenario: Nothing counted in an exploration
 - **WHEN** a machine is built with the `cover` feature under `--cfg ultrastate_explore`
-- **THEN** its dispatch counts nothing
+- **THEN** its dispatch counts nothing, the crate says counting is off, and a coverage run fails, saying why
+
+#### Scenario: A shard a thread
+
+- **WHEN** sixteen threads count at once, and then a seventeenth with sixteen others
+- **THEN** the sixteen hold sixteen shards, the seventeenth shares one, and a thread's shard is free again once it exits

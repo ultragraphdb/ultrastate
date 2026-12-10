@@ -9,11 +9,15 @@ generated, explored and replayed, each in `examples/<protocol>/` with its
 `paper/`, `proof/` and `code/`.
 
 ## 1. Counting at scale
-- [ ] 1.1 Counters in shards, one a thread up to a fixed number, each on cache lines of its own, summed by `read`, cleared by `reset`; the counting tests unchanged, and a test of eight threads counting one machine type whose sum is exact
-- [ ] 1.2 No counting under `--cfg ultrastate_explore`; an exploration of one of the crate's own test machines, built
+
+- [x] 1.1 Counters in shards, one a thread up to a fixed number, each on cache lines of its own, summed by `read`,
+  cleared by `reset`; the counting tests unchanged, and a test of eight threads counting one machine type whose sum is
+  exact
+- [x] 1.2 No counting under `--cfg ultrastate_explore`; an exploration of one of the crate's own test machines, built
   with the cfg, shown to count nothing and to visit the same states as without it
-- [ ] 1.3 The cost measured again (one thread, eight threads, counting off) and recorded in `bench/results/ultrastate_graph_dispatch.md`
-- [ ] 1.4 Review of group 1
+- [x] 1.3 The cost measured again (one thread, eight threads, counting off) and recorded in
+  `bench/results/ultrastate_graph_dispatch.md`
+- [x] 1.4 Review of group 1
 
 ## 2. `Core`, the language
 - [ ] 2.1 `crates/ultrastate_graph/lean/`, the Lake package `UltrastateGraph`: pinned toolchain, Lean's core only, license headers, left out of the crate's Cargo package

@@ -34,5 +34,12 @@ name = "ultrastate_graph_coverage"
 path = "tests/types/coverage/coverage_run.rs"
 harness = false
 
+# Which shard each thread counts in: a process of its own, since in a test
+# binary every thread that counts holds one.
+[[test]]
+name = "ultrastate_graph_shards"
+path = "tests/utils/thread_shard_tests.rs"
+harness = false
+
 [lints]
 workspace = true

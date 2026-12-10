@@ -24,7 +24,7 @@ pub use errors::{DrawingError, QModelError};
 pub use traits::{Event, Signal};
 pub use types::{
     Counts, Cover, Graph, Hooks, Kind, Label, Memory, Outcome, Row, Step, Tables, Tran, Unhandled,
-    COVER_ON, LEVELS_MOST, NO_ROW, NO_STATE, STATES_MOST,
+    COVER_ON, COVER_SHARDS, LEVELS_MOST, NO_ROW, NO_STATE, STATES_MOST,
 };
 #[cfg(feature = "draw")]
 pub use types::{Coverage, View};
@@ -33,3 +33,4 @@ pub use utils::draw::{check_drawing, draw};
 #[cfg(feature = "draw")]
 pub use utils::qmodel::to_qmodel;
 pub use utils::run::{start, transit};
+pub use utils::thread_shard::cover_shard;

@@ -14,3 +14,4 @@ pub(crate) mod names;
 #[cfg(feature = "draw")]
 pub(crate) mod qmodel;
 pub(crate) mod run;
+pub(crate) mod thread_shard;

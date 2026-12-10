@@ -45,7 +45,10 @@ impl<'a, const R: usize, const U: usize> Coverage<'a, R, U> {
     ) -> Self {
         let mut failed = String::new();
         if !COVER_ON {
-            failed.push_str("ultrastate_graph is built without its feature `cover`\n");
+            failed.push_str(
+                "ultrastate_graph counts nothing: built without its feature `cover`, \
+                 or with `--cfg ultrastate_explore`\n",
+            );
         }
         Coverage {
             machine,

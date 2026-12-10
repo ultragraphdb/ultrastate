@@ -24,7 +24,7 @@ mod unhandled;
 mod view;
 
 pub use counts::Counts;
-pub use cover::{Cover, COVER_ON};
+pub use cover::{Cover, COVER_ON, COVER_SHARDS};
 #[cfg(feature = "draw")]
 pub use coverage::Coverage;
 pub use graph::{Graph, LEVELS_MOST, STATES_MOST};

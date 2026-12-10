@@ -24,10 +24,10 @@ The crate has no dependencies. The macro and the machine types are always
 built. Two features add the rest, and are meant for development
 dependencies only:
 
-| Feature | What it adds |
-|---|---|
-| `cover` | The counting. Without it the counters are never touched and the marks compile to nothing |
-| `draw` | `draw`, `View`, `check_drawing`, `to_qmodel` and `Coverage` |
+| Feature | What it adds                                                                                                                  |
+|---------|-------------------------------------------------------------------------------------------------------------------------------|
+| `cover` | The counting. Without it, or with `--cfg ultrastate_explore`, the counters are never touched and the marks compile to nothing |
+| `draw`  | `draw`, `View`, `check_drawing`, `to_qmodel` and `Coverage`                                                                   |
 
 In a crate of this workspace:
 
@@ -659,8 +659,11 @@ Entry and exit rows and a choice's head have no counter: what a choice
 did is counted on the branch that ended it.
 
 Without `cover`, nothing is counted and the marks compile to nothing.
-`ultrastate_graph::COVER_ON` says whether the feature is on. Turn it
-on only in development dependencies; a bench should assert
+Nor is anything counted in an exploration, a build with `--cfg
+ultrastate_explore`, even with `cover` on: an exploration's build leaves
+out what serves only diagnostics.
+`ultrastate_graph::COVER_ON` says whether counting is on. Turn the
+feature on only in development dependencies; a bench should assert
 `!COVER_ON`, since one `cargo` invocation that builds a crate's tests and
 its bench together turns it on for both.
 
@@ -677,8 +680,13 @@ Reading the counters:
 | `counts.add(&other)` | The union of two runs' counts |
 
 The counters are atomic, since a model checker steps a machine from
-several threads. **There is one table for a machine type in a process**:
-every machine of the type counts into it. Two tests in one binary that
+several threads, and kept in `COVER_SHARDS` (16) shards, each on cache
+lines of its own; a read sums the shards. A thread holds a shard of its
+own from its first count until it exits, so up to 16 threads that count
+at once do not contend; a thread that finds all 16 held by live threads
+shares one, and its counts stay exact. `ultrastate_graph::cover_shard()`
+names the calling thread's shard. **There is one table for a machine type in a process**: every
+machine of the type counts into it. Two tests in one binary that
 dispatch the same type would mix their counts, so ordinary tests never
 read counts. Counts are read by a *coverage run*, a process of its own
 that runs its models one after another.

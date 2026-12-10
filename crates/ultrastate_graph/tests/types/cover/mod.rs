@@ -6,4 +6,6 @@
 //! Tests of `Cover`.
 
 #[cfg(test)]
+mod cover_shard_tests;
+#[cfg(test)]
 mod cover_tests;

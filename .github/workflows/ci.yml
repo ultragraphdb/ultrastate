@@ -67,6 +67,12 @@ jobs:
         run: |
           cargo test --workspace
           cargo test -p ultrastate_bench --bench dispatch
+      - name: Counting in an exploration
+        # The counters' tests in an exploration's build: nothing counted,
+        # and the same states visited as in a test build.
+        run: |
+          RUSTFLAGS="${RUSTFLAGS} --cfg ultrastate_explore" cargo test \
+            -p ultrastate_graph --test ultrastate_graph_tests --target-dir target/explore -- types::cover
 
   mutants:
     name: Mutation testing (${{ matrix.shard }})
