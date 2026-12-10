@@ -1,0 +1,90 @@
+crates/ultrastate_graph/lean/lean-toolchain
+  s_7fe132aa4b94e0::t_4a34e4cef7ae2f 1
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Syntax.lean
+  s_7fe132aa4b94e0::t_b289438c3fee08 1-4,6-20,22-48,50-52,54-57,86-155,159-203,205-207,209-211,213-215,217-220
+  s_7fe132aa4b94e0::t_278d606cc6397f 58-85
+  s_7fe132aa4b94e0::t_df51542ac09172 5
+  s_7fe132aa4b94e0::t_40e1a5cfa24afc 21
+  s_7fe132aa4b94e0::t_897a7668ae8e2a 49,53,156-158
+  s_7fe132aa4b94e0::t_5d1d1144d136bb 204,208,212,216
+.github/workflows/ci.yml
+  s_7fe132aa4b94e0::t_3f324561943611 77-91
+crates/ultrastate_graph/lean/lakefile.toml
+  s_7fe132aa4b94e0::t_4a34e4cef7ae2f 1-19
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/DomainTest.lean
+  s_7fe132aa4b94e0::t_b787d788166670 1-18,20-41
+  s_7fe132aa4b94e0::t_f453805ff49957 19
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Domain.lean
+  s_7fe132aa4b94e0::t_3c2f51dc29b81f 73
+  s_7fe132aa4b94e0::t_3575739a1319e6 80-81
+  s_7fe132aa4b94e0::t_e55fe8b9779a04 1-4,6-72,74-79,82-93
+  s_7fe132aa4b94e0::t_df51542ac09172 5
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/PredTest.lean
+  s_7fe132aa4b94e0::t_b787d788166670 1-25
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/FamilyTest.lean
+  s_7fe132aa4b94e0::t_74c4ba45eba522 1-37,40,43-44
+  s_7fe132aa4b94e0::t_acddebf7cfe4dd 38-39,41-42
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Check.lean
+  s_7fe132aa4b94e0::t_9c55c3b95f9db7 1-21,43-75,77-80,82-118,120-139,146-147,156-157,159-161,163-165,168-169,172-174,177,179-181,184-188,190-194,196-198,200-207,209-217,219-225,227-228,230-231,233-258,260-268,270-281,283-303,305-336,344-356,358-375,377-379,381-409,411-516
+  s_7fe132aa4b94e0::t_2794789047d901 22-42,81,119,158,162,166-167,170-171,175-176,178,182-183,189,195,199,208,218,226,229,232,259,269,304,357,380,410
+  s_7fe132aa4b94e0::t_fff1be900a56c0 282
+  s_7fe132aa4b94e0::t_d96ea00165542e 337-343,376
+  s_7fe132aa4b94e0::t_20a8626e5ce5d9 76
+  s_7fe132aa4b94e0::t_b071b9223363d7 140-145,148-155
+crates/ultrastate_graph/Cargo.toml
+  s_7fe132aa4b94e0::t_688be5193eab38 13-14
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/EvalTest.lean
+  s_7fe132aa4b94e0::t_2eb4ae3ea39995 15,26-27,30,38-40,49-53,60,65,71-75
+  s_7fe132aa4b94e0::t_f31307daff9569 91-112
+  s_7fe132aa4b94e0::t_bd897e8dfd2271 1-14,16-25,28-29,31-37,41-48,54-59,61-64,66-70,76-90,113
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Family.lean
+  s_7fe132aa4b94e0::t_74c4ba45eba522 1-31
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Eval.lean
+  s_7fe132aa4b94e0::t_7c4bee7914f718 1-82,97-131,158-159,162-163,170-306,309-435,437-546,548-587,589-590,593-594,603-604
+  s_7fe132aa4b94e0::t_b071b9223363d7 132-157,160-161,164-169
+  s_7fe132aa4b94e0::t_b2715a36aeb6f3 83-96,307-308,436,547
+  s_7fe132aa4b94e0::t_278d606cc6397f 588
+  s_7fe132aa4b94e0::t_acddebf7cfe4dd 591-592,595-602
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/CheckTest.lean
+  s_7fe132aa4b94e0::t_f31307daff9569 86-89
+  s_7fe132aa4b94e0::t_fff1be900a56c0 1-85,90
+crates/ultrastate_graph/lean/UltrastateGraph.lean
+  s_7fe132aa4b94e0::t_74c4ba45eba522 10
+  s_7fe132aa4b94e0::t_5d1d1144d136bb 1-4,11-15
+  s_7fe132aa4b94e0::t_85050538890874 8
+  s_7fe132aa4b94e0::t_20a8626e5ce5d9 9
+  s_7fe132aa4b94e0::t_df51542ac09172 5-7
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Pred.lean
+  s_7fe132aa4b94e0::t_bbe485ba193439 1-85
+crates/ultrastate_graph/lean/UltrastateGraphTest.lean
+  s_7fe132aa4b94e0::t_bd897e8dfd2271 7
+  s_7fe132aa4b94e0::t_fff1be900a56c0 8
+  s_7fe132aa4b94e0::t_74c4ba45eba522 9
+  s_7fe132aa4b94e0::t_b787d788166670 1-6,10-11
+crates/ultrastate_graph/lean/lake-manifest.json
+  s_7fe132aa4b94e0::t_5d1d1144d136bb 1-6
+  s_7fe132aa4b94e0::t_8ba25ed78c9ffb 7-8
+scripts/test-lean.sh
+  s_7fe132aa4b94e0::t_3f324561943611 1-22
+crates/ultrastate_graph/lean/UltrastateGraphTest/Utils/Counter.lean
+  s_7fe132aa4b94e0::t_bd897e8dfd2271 1-83
+openspec/changes/add-core-generation/tasks.md
+  s_7fe132aa4b94e0::t_7712150a9c69d4 23
+  s_7fe132aa4b94e0::t_39570d77a2073c 24-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9e7cc16d02cf615260e284410977e9922aabaa46",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
