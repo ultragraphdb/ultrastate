@@ -36,9 +36,9 @@
 #   scripts/mutants.sh --full --crate ultrastate_graph --jobs 4
 #
 # What is mutated, the time limit and the exclusions are in
-# .cargo/mutants.toml. The tool is installed where this runs
-# (`cargo install --locked cargo-mutants`), and is no dependency of any
-# crate. Its copies of the tree and its results go to target/mutants, a
+# .cargo/mutants.toml. The tools are installed where this runs
+# (`cargo install --locked cargo-mutants cargo-nextest`), and are no
+# dependency of any crate. Its copies of the tree and its results go to target/mutants, a
 # directory for each crate.
 #
 # A surviving mutant is named in target/mutants/<crate>/mutants.out/
@@ -108,6 +108,10 @@ while [ $# -gt 0 ]; do
 done
 # What is left are cargo mutants' own arguments, passed on as they are.
 
+if ! cargo nextest --version >/dev/null 2>&1; then
+    echo "mutants: cargo-nextest is not installed: cargo install --locked cargo-nextest" >&2
+    exit 1
+fi
 if ! version=$(cargo mutants --version 2>/dev/null); then
     echo "mutants: cargo-mutants is not installed: cargo install --locked cargo-mutants" >&2
     exit 1
@@ -127,8 +131,9 @@ out=target/mutants
 mkdir -p "$out"
 
 # The features a crate's tests are run with, beyond its defaults, and the
-# test targets its mutants are run against where not all of them: none
-# yet. A crate that needs them is named here.
+# test targets its mutants are run against where not all of them. A crate
+# that needs them is named here. ultrastate_graph's coverage target has a
+# harness of its own, which cargo-nextest cannot list.
 features() {
     case "$1" in
         *) ;;
@@ -136,6 +141,7 @@ features() {
 }
 tests() {
     case "$1" in
+        ultrastate_graph) echo "--cargo-arg=--test --cargo-arg=ultrastate_graph_tests" ;;
         *) ;;
     esac
 }

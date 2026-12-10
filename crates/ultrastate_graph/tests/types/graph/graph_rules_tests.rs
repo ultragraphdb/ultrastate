@@ -9,7 +9,7 @@ use super::refused::{ACCEPTED, REFUSED};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use ultrastate_graph::{Graph, Kind, Outcome};
+use ultrastate_graph::{Graph, Kind, Memory, Outcome};
 
 /// The fixtures' names: every file of `tests/fixtures/bin`.
 fn fixtures(dir: &Path) -> Vec<String> {
@@ -187,4 +187,53 @@ fn a_state_with_more_than_255_rows_of_transitions_compiles() {
         .filter(|r| matches!(r.kind(), Kind::Transition | Kind::Choice | Kind::Branch))
         .count();
     assert!(items >= 300, "{items} rows of transitions in state `a`");
+}
+
+#[test]
+#[should_panic(expected = "state `a` leaves `A` to its parent as all it does with it")]
+fn a_signal_only_left_to_the_parent_is_refused_before_another_signal() {
+    let _refused = Graph::<4>::new()
+        .top("a", "")
+        .place("a", "")
+        .on(&["A"], Outcome::Pass, "", "")
+        .on(&["B"], Outcome::Internal, "", "")
+        .checked();
+}
+
+/// A machine whose states `x` and `x1` are reached only through the
+/// history of `p`, recalled with `memory`. `q` recalls `p`; a shallow
+/// history then runs the initial transition of `b`, the substate it
+/// remembers, which leads through `b2` to `x`. `x` is declared first, so
+/// its initial transition to `x1` runs on a pass after the recall.
+const fn recalled(memory: Memory) -> Graph<17> {
+    Graph::new()
+        .top("p", "")
+        .place("x", "")
+        .begin("x1", "")
+        .place("x1", "x")
+        .place("p", "")
+        .begin("a", "")
+        .recall(memory, "a")
+        .place("a", "p")
+        .on(&["T"], Outcome::Target, "b1", "")
+        .on(&["U"], Outcome::Target, "q", "")
+        .place("b", "p")
+        .begin("b2", "")
+        .place("b1", "b")
+        .place("b2", "b")
+        .on(&["W"], Outcome::Target, "x", "")
+        .place("q", "")
+        .on(&["V"], Outcome::History, "p", "")
+}
+
+#[test]
+fn a_state_reached_only_through_a_shallow_history_is_reached() {
+    let graph = recalled(Memory::Shallow).checked();
+    assert_eq!(graph.rows().len(), 17);
+}
+
+#[test]
+#[should_panic(expected = "state `x` cannot be reached")]
+fn a_deep_history_runs_no_initial_transition_of_the_state_it_remembers() {
+    let _refused = recalled(Memory::Deep).checked();
 }

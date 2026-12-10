@@ -428,36 +428,37 @@ An `E0080` points at the declaration as a whole, so read the message for
 the state. `checked()` stops at the first broken rule: fix it, and the
 next one, if any, shows.
 
-| Rule broken | Reported as |
-|---|---|
-| A target, a parent, an initial transition's target or a history's default that is no state | `E0599` at the name; a parent also `E0080`: state `a` has a parent that is no state: `nowhere` |
-| An unknown guard or action | `E0599` at the name |
-| An unknown signal | `E0599` at the name |
-| A guard or action with the wrong arguments (an entry action that takes the event, say) | `E0061` at the name |
-| A guard whose result is not `bool`; a guard that takes `&mut self`; a guard where an action belongs, or an action where a guard belongs | `E0308`, at the declaration |
-| A choice that does not end in `[else]`, that has a branch after `[else]`, or that has no branch | a choice ends in `[else]`: state `a`, signal `A` |
-| A fragment that is no item, or a branch that is no branch | The compiler's "no rules expected", at the token |
-| A state declared twice | `E0428` |
-| A signal named twice in one state, in one row or in two | `E0080`: state `a` handles `A` twice |
-| Two guards of one name in a choice | `E0080`: state `a` has guard `ok` twice in a choice |
-| Two `entry`, `exit`, `initial` or `history` items in a state | `E0080`: state `a` has two entry, exit, initial or history items |
-| A state's items out of order | `E0080`: the items of state `a` stand out of order: entry, exit, initial, history, then its transitions |
-| A state declared before its parent | `E0080`: state `b` is declared before its parent `a` |
-| A state declared after a state that is not below its parent | `E0080`: state `d` is declared after `c`, which is not below its parent |
-| An initial transition whose target is not below its state (its own state among them) | `E0080`: the initial transition of `a` does not lead below it |
-| A shallow history's default that is not a direct substate, or a deep one's that is not below | `E0080`: the history of `a` has a default that is not a substate of it |
-| A state with substates and no initial transition | `E0080`: state `a` has substates and no initial transition |
-| `initial` or `history` in a state without substates | `E0080`: state `a` has an initial transition or a history and no substates |
-| `-> a history` to a state that declares none, in a row or in a branch | `E0080`: state `c` enters the history of `a`, which declares none |
-| A state no path from the machine's initial transition reaches | `E0080`: state `b` cannot be reached |
-| `pass` with an action anywhere on the way from its trigger | `E0080`: state `b` leaves `A` to its parent after an action |
-| `pass` as all a state does with a signal (`A pass;`, `A { [else] pass; }`) | `E0080`: state `b` leaves `A` to its parent as all it does with it |
-| A name that is one of the notation's words | `E0080`: `deep` is one of the notation's words |
-| A state more than 15 levels below a top state | `E0080`: state `l16` lies more than 15 levels deep |
-| A choice nested more than 15 deep | `E0080`: state `a` has a choice nested more than 15 deep |
-| More than 255 states | `E0080`: a machine has at most 255 states |
-| More than 65,535 rows | `E0080`: a machine has at most 65,535 rows |
-| Some 120 items in one state | The compiler's recursion limit; the declaring crate may raise it with `#![recursion_limit]` |
+| Rule broken                                                                                                                             | Reported as                                                                                             |
+|-----------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
+| A target, a parent, an initial transition's target or a history's default that is no state                                              | `E0599` at the name; a parent also `E0080`: state `a` has a parent that is no state: `nowhere`          |
+| An unknown guard or action                                                                                                              | `E0599` at the name                                                                                     |
+| An unknown signal                                                                                                                       | `E0599` at the name                                                                                     |
+| A guard or action with the wrong arguments (an entry action that takes the event, say)                                                  | `E0061` at the name                                                                                     |
+| A guard whose result is not `bool`; a guard that takes `&mut self`; a guard where an action belongs, or an action where a guard belongs | `E0308`, at the declaration                                                                             |
+| A choice that does not end in `[else]`, that has a branch after `[else]`, or that has no branch                                         | a choice ends in `[else]`: state `a`, signal `A`                                                        |
+| A fragment that is no item, or a branch that is no branch                                                                               | The compiler's "no rules expected", at the token                                                        |
+| A state declared twice                                                                                                                  | `E0428`                                                                                                 |
+| A signal named twice in one state, in one row or in two                                                                                 | `E0080`: state `a` handles `A` twice                                                                    |
+| Two guards of one name in a choice                                                                                                      | `E0080`: state `a` has guard `ok` twice in a choice                                                     |
+| Two `entry`, `exit`, `initial` or `history` items in a state                                                                            | `E0080`: state `a` has two entry, exit, initial or history items                                        |
+| A state's items out of order                                                                                                            | `E0080`: the items of state `a` stand out of order: entry, exit, initial, history, then its transitions |
+| A state declared before its parent                                                                                                      | `E0080`: state `b` is declared before its parent `a`                                                    |
+| A state that names itself as its parent                                                                                                 | `E0080`: state `a` is its own parent                                                                    |
+| A state declared after a state that is not below its parent                                                                             | `E0080`: state `d` is declared after `c`, which is not below its parent                                 |
+| An initial transition whose target is not below its state (its own state among them)                                                    | `E0080`: the initial transition of `a` does not lead below it                                           |
+| A shallow history's default that is not a direct substate, or a deep one's that is not below                                            | `E0080`: the history of `a` has a default that is not a substate of it                                  |
+| A state with substates and no initial transition                                                                                        | `E0080`: state `a` has substates and no initial transition                                              |
+| `initial` or `history` in a state without substates                                                                                     | `E0080`: state `a` has an initial transition or a history and no substates                              |
+| `-> a history` to a state that declares none, in a row or in a branch                                                                   | `E0080`: state `c` enters the history of `a`, which declares none                                       |
+| A state no path from the machine's initial transition reaches                                                                           | `E0080`: state `b` cannot be reached                                                                    |
+| `pass` with an action anywhere on the way from its trigger                                                                              | `E0080`: state `b` leaves `A` to its parent after an action                                             |
+| `pass` as all a state does with a signal (`A pass;`, `A { [else] pass; }`)                                                              | `E0080`: state `b` leaves `A` to its parent as all it does with it                                      |
+| A name that is one of the notation's words                                                                                              | `E0080`: `deep` is one of the notation's words                                                          |
+| A state more than 15 levels below a top state                                                                                           | `E0080`: state `l16` lies more than 15 levels deep                                                      |
+| A choice nested more than 15 deep                                                                                                       | `E0080`: state `a` has a choice nested more than 15 deep                                                |
+| More than 255 states                                                                                                                    | `E0080`: a machine has at most 255 states                                                               |
+| More than 65,535 rows                                                                                                                   | `E0080`: a machine has at most 65,535 rows                                                              |
+| Some 120 items in one state                                                                                                             | The compiler's recursion limit; the declaring crate may raise it with `#![recursion_limit]`             |
 
 Reachability follows what a machine can do: a state is reached through
 the targets of the transitions of reached states, the initial transition

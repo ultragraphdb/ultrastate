@@ -93,8 +93,10 @@ jobs:
         run: |
           rustup toolchain install "${RUST_VERSION}" --profile minimal
           rustup default "${RUST_VERSION}"
-      - name: cargo-mutants
-        # A tool installed here, at a pinned version; no crate depends on it.
-        run: cargo install --locked cargo-mutants --version 27.1.0
+      - name: cargo-mutants and cargo-nextest
+        # Tools installed here, at pinned versions; no crate depends on them.
+        run: |
+          cargo install --locked cargo-mutants --version 27.1.0
+          cargo install --locked cargo-nextest --version 0.9.152
       - name: Mutants of the changed lines
         run: ./scripts/mutants.sh --jobs 2 --shard ${{ matrix.shard }} --most 60 --base "origin/${{ github.base_ref || 'main' }}"

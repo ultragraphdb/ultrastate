@@ -122,6 +122,45 @@ fn a_machine_whose_initial_transition_leads_nowhere_is_refused() {
     let _refused = Graph::<2>::new().top("", "").place("s", "").checked();
 }
 
+#[test]
+fn a_machine_of_65535_rows_is_within_the_limit() {
+    // An empty graph of the most rows is refused for the rows it lacks,
+    // not for its size. It is too large for a test thread's stack.
+    quiet_refusals();
+    let stopped = std::thread::Builder::new()
+        .stack_size(1 << 28)
+        .spawn(|| {
+            QUIET.with(|q| q.set(true));
+            panic::catch_unwind(|| Graph::<{ NO_ROW as usize }>::new().checked()).map(|_| ())
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+    let Err(stopped) = stopped else {
+        panic!("an empty graph is refused");
+    };
+    assert_eq!(
+        said(stopped.as_ref()),
+        "the rows counted and the rows built differ"
+    );
+}
+
+#[test]
+#[should_panic(expected = "state `s` is its own parent")]
+fn a_state_that_is_its_own_parent_is_refused() {
+    let _refused = Graph::<2>::new().top("s", "").place("s", "s").checked();
+}
+
+#[test]
+#[should_panic(expected = "`else` is one of the notation's words")]
+fn a_branch_outside_any_choice_may_not_be_named_else() {
+    let _refused = Graph::<3>::new()
+        .top("s", "")
+        .place("s", "")
+        .branch("else", Outcome::Internal, "", "", 0)
+        .checked();
+}
+
 const NAMES: [&str; 7] = ["a", "b", "c", "d", "e", "else", "entry"];
 const TRIGGERS: [&[&str]; 4] = [&["A"], &["B"], &["A", "B"], &[]];
 const OUTCOMES: [Outcome; 6] = [

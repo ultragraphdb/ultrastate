@@ -186,6 +186,10 @@ pub(super) const REFUSED: &[(&str, &[&str])] = &[
         ],
     ),
     (
+        "parent_itself",
+        &["error[E0080]", "state `a` is its own parent"],
+    ),
+    (
         "parent_interrupted",
         &[
             "error[E0080]",

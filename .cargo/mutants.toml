@@ -23,12 +23,17 @@ examine_globs = [
     "crates/ultrastate_graph/src/utils/check.rs",
 ]
 
-# A test that runs five times as long as it does unmutated, and at least
-# twenty seconds, has hung: everything mutated is bounded, so a mutant
-# that hangs has removed a bound no test asserts, and fails the run as a
-# survivor does.
+# The tests run under cargo-nextest, which bounds each test
+# (.config/nextest.toml): a mutant that makes a test loop fails that test,
+# and is caught. Only the harnessed target runs; the coverage target has a
+# harness of its own that nextest cannot list (scripts/mutants.sh).
+test_tool = "nextest"
+
+# A run of the tests that outlasts five times the unmutated run, and at
+# least five minutes, has hung past every test's own bound, which is at
+# most two minutes; it fails the run as a survivor does.
 timeout_multiplier = 5.0
-minimum_test_timeout = 20
+minimum_test_timeout = 300
 
 # Lints are NOT capped in a mutant's build, unlike longshore's setting.
 # The crate checks a chart's rules while the compiler evaluates its
@@ -41,9 +46,15 @@ minimum_test_timeout = 20
 # variables are warnings); CI runs this without `-D warnings`.
 cap_lints = false
 
-# A build that runs five times as long as the unmutated one has hung, as a
-# backstop for any evaluation the lint does not end.
-build_timeout_multiplier = 5.0
+# A build that runs fifty times as long as the unmutated one has hung, as
+# a backstop for any evaluation the lint does not end. The lint takes its
+# time, once for every constant that loops: the slowest, `+=` turned to
+# `*=` in the inner loop of `Graph::all_reached`, loops in 20 constants
+# and built for 190 s before rustc refused it, against an unmutated build
+# of 9 s (M3 Max, one mutant at a time); eight mutants built side by side
+# take longer. At five times, 21 such mutants were reported as hung
+# instead of refused; at twenty, this one.
+build_timeout_multiplier = 50.0
 
 # Exclusions: equivalent mutants, each one pattern matched against the
 # names `cargo mutants --list` prints, with the measurement that shows no
@@ -58,4 +69,14 @@ build_timeout_multiplier = 5.0
 #       -f crates/ultrastate_graph/src/types/graph/graph_rules.rs \
 #       -f crates/ultrastate_graph/src/utils/check.rs | sort > all.txt
 #   comm -13 kept.txt all.txt
-exclude_re = []
+exclude_re = [
+    # `j = up + 1` as `j = up * 1` starts the scan for states between a
+    # parent and its child at the parent's own row, which `within` accepts
+    # at its first comparison (`at == above`); from `up + 1` on, the scan is
+    # the original's.
+    'replace \+ with \* in Graph<N>::parent_of$',
+    # `i = s + 1` as `i = s * 1` starts the search for a substate of `s` at
+    # `s` itself, which would count only if its `up` were `s`; `up` is an
+    # earlier row or NO_ROW (`parent_of`), and `s` < N ≤ NO_ROW.
+    'replace \+ with \* in Graph<N>::has_substates$',
+]

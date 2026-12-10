@@ -113,6 +113,9 @@ impl<const N: usize> Graph<N> {
             j += 1;
         }
         if up == NO_ROW {
+            if same(row.name, row.parent) {
+                fail(["state `", row.name, "` is its own parent", "", ""]);
+            }
             let declared = self.state_row(row.parent) != NO_ROW;
             fail([
                 "state `",
