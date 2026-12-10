@@ -1,0 +1,153 @@
+.cargo/mutants.toml
+  s_f0872f3fef359c::t_c08486dbdee729 1-51
+.github/workflows/ci.yml
+  s_f0872f3fef359c::t_c5d0cc5bed41d0 1-100
+AGENTS.md
+  s_f0872f3fef359c::t_885c80f54177fa 1-170
+Cargo.lock
+  s_f0872f3fef359c::t_fd2810336f3e8a 620-635
+Cargo.toml
+  s_f0872f3fef359c::t_cd27ceacaf15d9 5-6,17,28
+bench/results/ultrastate_graph_dispatch.md
+  s_f0872f3fef359c::t_851f3e5a491d33 1,8,56,71,75,78,87
+bench/spikes/lean_refinement/README.md
+  s_f0872f3fef359c::t_30871ba6e9168e 3-4,8,97,106,112,120
+bench/spikes/lean_refinement/lean/Emit.lean
+  s_f0872f3fef359c::t_ba2778f3034eab 45
+bench/spikes/lean_refinement/rust/Cargo.lock
+  s_f0872f3fef359c::t_022407cc6344d8 139,395-398
+bench/spikes/lean_refinement/rust/Cargo.toml
+  s_f0872f3fef359c::t_4d26435300ddc1 13
+bench/spikes/lean_refinement/rust/src/chart.rs
+  s_f0872f3fef359c::t_d7ee6551b7c99e 11
+bench/spikes/lean_refinement/rust/src/primary.rs
+  s_f0872f3fef359c::t_cb504059bdcfe6 13
+bench/spikes/lean_refinement/rust/src/trace.rs
+  s_f0872f3fef359c::t_fcfec284377751 17
+bench/spikes/lean_refinement/rust/tests/refine.rs
+  s_f0872f3fef359c::t_d0f5d9349ef14a 57,63
+bench/spikes/ultrastate_graph/compile.py
+  s_f0872f3fef359c::t_2f1fb4cc350c64 17,70,74
+crates/ultrastate_bench/Cargo.toml
+  s_f0872f3fef359c::t_47802648a91f45 2-3,15
+crates/ultrastate_bench/benches/dispatch/declared.rs
+  s_f0872f3fef359c::t_796f02f3d6ad4e 9
+crates/ultrastate_bench/benches/dispatch/main.rs
+  s_f0872f3fef359c::t_1dd57fae167ed0 20,24,155-156
+crates/ultrastate_bench/src/lib.rs
+  s_f0872f3fef359c::t_ea4f6c653fefa9 6-8
+crates/ultrastate_graph/Cargo.toml
+  s_f0872f3fef359c::t_c5a795e6dbfc5f 2,22
+crates/ultrastate_graph/README.md
+  s_f0872f3fef359c::t_62c7e050e9cd52 1,10
+crates/ultrastate_graph/src/coverage.rs
+  s_f0872f3fef359c::t_b59c72111ab78a 56
+crates/ultrastate_graph/src/draw.rs
+  s_f0872f3fef359c::t_c82df2dbfa9b09 213,221,226,246
+crates/ultrastate_graph/src/macros.rs
+  s_f0872f3fef359c::t_26820f7758e191 96
+crates/ultrastate_graph/src/qmodel.rs
+  s_f0872f3fef359c::t_559d6104eb1393 224
+crates/ultrastate_graph/tests/charts/deep.rs
+  s_f0872f3fef359c::t_a88002459f8434 10
+crates/ultrastate_graph/tests/charts/every.rs
+  s_f0872f3fef359c::t_c53cddc5fd8171 10
+crates/ultrastate_graph/tests/charts/lamp.rs
+  s_f0872f3fef359c::t_169ff398546d32 9
+crates/ultrastate_graph/tests/charts/log.rs
+  s_f0872f3fef359c::t_e23442f5b60e88 9
+crates/ultrastate_graph/tests/charts/nets.rs
+  s_f0872f3fef359c::t_06e20cc07c3a31 9,59,84,108,136,179,204
+crates/ultrastate_graph/tests/charts/pelican.rs
+  s_f0872f3fef359c::t_dde42441e8c1a8 20
+crates/ultrastate_graph/tests/charts/qhsmtst.rs
+  s_f0872f3fef359c::t_9f0f3bd606b261 21
+crates/ultrastate_graph/tests/charts/toaster.rs
+  s_f0872f3fef359c::t_d022da74bb86f4 18
+crates/ultrastate_graph/tests/cover/main.rs
+  s_f0872f3fef359c::t_e6c93bb17eae0e 15
+crates/ultrastate_graph/tests/fixtures/bin/rows_too_many.rs
+  s_f0872f3fef359c::t_84b6a59426f018 10
+crates/ultrastate_graph/tests/fixtures/lib.rs
+  s_f0872f3fef359c::t_bf8c13fa85e7ba 9-10
+crates/ultrastate_graph/tests/model/every.qmodel
+  s_f0872f3fef359c::t_7d5e87df92b33d 4
+crates/ultrastate_graph/tests/model/log.qmodel
+  s_f0872f3fef359c::t_d8f3dff512784f 4
+crates/ultrastate_graph/tests/model/nets.shapes.qmodel
+  s_f0872f3fef359c::t_0ca1587f758a31 4
+crates/ultrastate_graph/tests/model/pelican.qmodel
+  s_f0872f3fef359c::t_2fa8a14a62fd14 4
+crates/ultrastate_graph/tests/model/qhsmtst.qmodel
+  s_f0872f3fef359c::t_dc49205622360f 4
+crates/ultrastate_graph/tests/model/toaster.qmodel
+  s_f0872f3fef359c::t_376a4eb7380c1e 4
+crates/ultrastate_graph/tests/props/drawn.rs
+  s_f0872f3fef359c::t_036e5ec21f311d 15
+crates/ultrastate_graph/tests/props/interp.rs
+  s_f0872f3fef359c::t_2ee9c8ee3a5fd0 13
+crates/ultrastate_graph/tests/props/machines.rs
+  s_f0872f3fef359c::t_5975460351a830 15
+crates/ultrastate_graph/tests/props/random.rs
+  s_f0872f3fef359c::t_708536aefd8a1b 16
+crates/ultrastate_graph/tests/props/refusals.rs
+  s_f0872f3fef359c::t_7dda036d4da67b 24
+crates/ultrastate_graph/tests/props/walks.rs
+  s_f0872f3fef359c::t_19426565fcf16a 15
+crates/ultrastate_graph/tests/props/worlds.rs
+  s_f0872f3fef359c::t_aa1b7b8fe98c0b 14,87
+crates/ultrastate_graph/tests/units/counts.rs
+  s_f0872f3fef359c::t_7717f665f48002 9
+crates/ultrastate_graph/tests/units/deep.rs
+  s_f0872f3fef359c::t_0d4e1645f75065 10
+crates/ultrastate_graph/tests/units/draw.rs
+  s_f0872f3fef359c::t_c121efef7cf9dc 8,13,98,109,141,144
+crates/ultrastate_graph/tests/units/edges.rs
+  s_f0872f3fef359c::t_7fae618eb6da0e 12
+crates/ultrastate_graph/tests/units/every.rs
+  s_f0872f3fef359c::t_cea53e2edfdecd 10
+crates/ultrastate_graph/tests/units/fixtures.rs
+  s_f0872f3fef359c::t_da0cf44dd898b3 41
+crates/ultrastate_graph/tests/units/messages.rs
+  s_f0872f3fef359c::t_21a64913095e94 9
+crates/ultrastate_graph/tests/units/nets.rs
+  s_f0872f3fef359c::t_24ed1baf0759d2 12,72,165
+crates/ultrastate_graph/tests/units/paper.rs
+  s_f0872f3fef359c::t_1670038ceda57f 12,273
+crates/ultrastate_graph/tests/units/rows.rs
+  s_f0872f3fef359c::t_3ac1f3d50c90f1 10
+docs/ultrastate_graph.md
+  s_f0872f3fef359c::t_29f89d03ed5724 3,36,39,49,114,219,283,286,413,471,482,488,558,607,626,632,640-642,660,752,780,894,934,959
+openspec/changes/add-core-generation/design.md
+  s_f0872f3fef359c::t_7d9ff5ed4f9a9a 4,17,23,56,93-97,114-116,152,172-173,176-190,279,290,306-307,375-432,478-480,497-502,515-519,555-558
+openspec/changes/add-core-generation/proposal.md
+  s_f0872f3fef359c::t_98d4b94b4aadc8 5,16,24,26,54-55,76-88,95,100-104,106-108,110
+openspec/changes/add-core-generation/specs/ultrastate_graph/spec.md
+  s_f0872f3fef359c::t_a4eb825dcbe827 4-5,96,109-110,159-179
+openspec/changes/add-core-generation/specs/ultrastate_sweep/spec.md
+  s_f0872f3fef359c::t_7f1a45b6ebcabf 33,35-82
+openspec/changes/add-core-generation/tasks.md
+  s_f0872f3fef359c::t_bd5c58835257ed 5,11,15,35-71
+openspec/config.yaml
+  s_f0872f3fef359c::t_eca6c09d1773cd 6
+openspec/specs/ultrastate_graph/spec.md
+  s_f0872f3fef359c::t_67638fd6926fa1 1,4,11
+scripts/test-mutants.sh
+  s_f0872f3fef359c::t_2fd3af8fadfca1 1-208
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f0413451a0c9f0663650730961af8a8135b8711b",
+  "prompts": {},
+  "sessions": {
+    "s_f0872f3fef359c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "84c651c4-0914-4488-91f6-f58b5be6ab44",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
