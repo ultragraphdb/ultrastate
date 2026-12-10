@@ -76,7 +76,7 @@ jobs:
     # catches, or whose tests hang, fails the job. In two shares side by
     # side. A change with more than sixty mutants is not run here, and a
     # warning on the pull request says so: the full run
-    # (scripts/test-mutants.sh --full) checks it.
+    # (scripts/mutants.sh --full) checks it.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -97,4 +97,4 @@ jobs:
         # A tool installed here, at a pinned version; no crate depends on it.
         run: cargo install --locked cargo-mutants --version 27.1.0
       - name: Mutants of the changed lines
-        run: ./scripts/test-mutants.sh --jobs 2 --shard ${{ matrix.shard }} --most 60 --base "origin/${{ github.base_ref || 'main' }}"
+        run: ./scripts/mutants.sh --jobs 2 --shard ${{ matrix.shard }} --most 60 --base "origin/${{ github.base_ref || 'main' }}"

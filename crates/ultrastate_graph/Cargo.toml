@@ -24,18 +24,14 @@ ultrastate_graph = { path = ".", default-features = false, features = ["cover", 
 hegeltest.workspace = true
 
 [[test]]
-name = "chart_units"
-path = "tests/units/main.rs"
-
-[[test]]
-name = "chart_props"
-path = "tests/props/main.rs"
+name = "ultrastate_graph_tests"
+path = "tests/mod.rs"
 
 # A coverage run is a process of its own: a machine's counters are one
 # table for the whole process.
 [[test]]
-name = "chart_cover"
-path = "tests/cover/main.rs"
+name = "ultrastate_graph_coverage"
+path = "tests/types/coverage/coverage_run.rs"
 harness = false
 
 [lints]

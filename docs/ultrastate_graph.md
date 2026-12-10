@@ -216,7 +216,7 @@ Element by element:
   parameters go on the generated functions, and the context is written
   with them: `context Lamp<S>`. A context's lifetime is written `'_`. The
   machine, `GRAPH` and `COVER` have no parameters
-  (`crates/ultrastate_graph/tests/charts/lamp.rs`).
+  (`crates/ultrastate_graph/tests/utils_tests/charts/lamp.rs`).
 - **`initial -> shut;`** The machine's initial transition: where `start`
   goes. It may have an action, `initial -> shut / setup;`.
 - **`state closed : shut { ... }`** A state and its parent. There are no
@@ -473,13 +473,13 @@ which keeps every rule, and three that sit exactly at the limits. The
 last is the compiler's own, and was measured, not fixed in a fixture: a
 state of 110 internal transitions compiles, one of 125 reaches the
 recursion limit. The
-test `fixtures` of `chart_units` makes them a package under the target
+test `fixtures` of `ultrastate_graph_tests` makes them a package under the target
 directory, runs `cargo check` on it once, offline, and holds what the
 compiler printed for each fixture to the code and the names in the table
 above, and, for an error at a name, to the name's line and column:
 
 ```sh
-cargo test -p ultrastate_graph --test chart_units fixtures
+cargo test -p ultrastate_graph --test ultrastate_graph_tests fixtures
 ```
 
 ## The drawing
@@ -615,9 +615,10 @@ fn the_door_is_drawn_as_its_file_has_it() {
 ```
 
 `check_drawing` compares the drawing with the file. When they differ it
-returns the first line that differs, as each side has it (`None` for a
-line one side does not have). With the door's `[else] / refuse;` changed
-to `[else];`:
+returns `DrawingError::Differs` with the first line that differs, as each
+side has it (`None` for a line one side does not have); a file it cannot
+read or write is `DrawingError::Read` or `DrawingError::Write`. With the
+door's `[else] / refuse;` changed to `[else];`, the error reads:
 
 ```text
 model/door.txt is not the drawing; its line 15 differs:
@@ -777,7 +778,7 @@ fn main() {
 }
 ```
 
-`crates/ultrastate_graph/tests/cover/main.rs` (`chart_cover`) is a
+`crates/ultrastate_graph/tests/types/coverage/coverage_run.rs` (`ultrastate_graph_coverage`) is a
 run of this form. Where the models live in a harnessed test binary, as
 `longshore_wal`'s do, the run is a test of that binary that is not run
 with the others, started by one that is (see below).
@@ -896,6 +897,10 @@ use ultrastate_graph::to_qmodel;
 let xml: String = to_qmodel("Door", GRAPH.rows())?;
 ```
 
+It fails with `QModelError::NotAName` for a name of the machine, a state
+or a signal that the format does not take, and `QModelError::CatchAll`
+for a signal named `CATCH_ALL`.
+
 `to_qmodel` writes the machine as a QModel file (`qmodel-1`), the text
 format of the notation's reference implementation
 (<https://github.com/QuantumLeaps/ai-statechart>), laid out as that
@@ -931,7 +936,7 @@ trigger, which means something else.
 
 **How the export was checked.** By script, not in the editor. The
 exports of the paper's three machines, the toaster, PELICAN and
-`qhsmtst` (`crates/ultrastate_graph/tests/charts/`, transcribed from
+`qhsmtst` (`crates/ultrastate_graph/tests/utils_tests/charts/`, transcribed from
 the reference implementation's `models/`), are kept as snapshots in
 `tests/model/*.qmodel`. They validate against the reference
 implementation's schema, `qmodel-1.xsd`, with `xmllint` (by hand; the

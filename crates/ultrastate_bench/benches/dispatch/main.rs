@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Dispatch through `statechart!` against the same machine written by
-//! hand (`add-statechart`, task 4.2). The machine is `QHsmTst`, the one
+//! hand. The machine is `QHsmTst`, the one
 //! made to take every topology of a transition, three ways:
 //!
 //! - `declared`: by `statechart!`;
