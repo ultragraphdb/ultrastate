@@ -3,7 +3,7 @@ schema: spec-driven
 # Project context, shown to AI when creating artifacts.
 context: |
   ultrastate: algorithms and protocols proved in Lean and generated as safe
-  Rust. Its crate `stategraph` (moved from longshore's `longshore_statechart`
+  Rust. Its crate `ultrastate_graph` (moved from longshore's `longshore_statechart`
   on 2026-12-10) declares a hierarchical state machine once: static
   dispatch, its graph as data, coverage, and its drawing in the Linear
   Statechart Notation. The active change `add-core-generation` makes the

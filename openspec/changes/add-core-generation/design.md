@@ -1,7 +1,7 @@
 ## Context
 An algorithm's or a protocol's core is where correctness matters most and
 testing reaches least: a replication protocol's view change, a log's
-recovery, a cache's consistency. longshore, `stategraph`'s first user,
+recovery, a cache's consistency. longshore, `ultrastate_graph`'s first user,
 checks such cores today with stateright and its own explorer, within
 bounds, over hand-written code.
 This change makes the core *generated*: written once in Lean, its theorems
@@ -14,13 +14,13 @@ and explored to be safe within its explicit bounds.**
 
 What exists:
 
-- `stategraph` (archived `add-statechart`, contract S0 to S6): a
+- `ultrastate_graph` (archived `add-statechart`, contract S0 to S6): a
   statechart declared once in Rust, its dispatch, its graph as data, its
   drawing, its coverage counters.
 - stateright (the fork `marvin-hansen/stateright`) and longshore's explorer
   (in the longshore repository),
   which explore real code within bounds.
-- The spike `bench/spikes/lean-refinement/` (2026-12-09): a flat chart of
+- The spike `bench/spikes/lean_refinement/` (2026-12-09): a flat chart of
   two states written in Lean, its theorems proved for every run (only
   Lean's standard axioms), its Rust declaration generated from Lean, and
   every step stateright explored (136,124) replayed by the compiled Lean
@@ -53,7 +53,7 @@ proved in service.
 - **Statecharts generated as code.** SCADE's state machines (Safe State
   Machines) descend from Charles André's SyncCharts, which descend from
   David Harel's statecharts ("Statecharts: a visual formalism for complex
-  systems", 1987). `stategraph` draws its charts in Miro Samek's
+  systems", 1987). `ultrastate_graph` draws its charts in Miro Samek's
   Linear Statechart Notation (2026).
 - **Back-to-back testing.** Model-based development in automotive
   (Simulink with Embedded Coder or TargetLink, under ISO 26262) runs the
@@ -90,7 +90,11 @@ own proof is still ahead.
   a generated exploration within them; every explored step replayed
   against the Lean semantics; a receipt for every core; traceability from
   the reference to the generated line; generated cores as fast as
-  hand-written ones; a generator small enough to be qualified.
+  hand-written ones; a generator small enough to be qualified; an
+  explorer of the workspace's own, `ultrastate_sweep`, that visits every
+  state within the bounds and says so by count; and protocols, not only
+  single cores, proved and explored as clusters of generated cores over a
+  network model.
 - Non-Goals: a core of a user's own, such as longshore's replica (to be rewritten on this change
   separately); proofs of liveness; the printer's proof, which is the next
   milestone, not this change; parsing bytes into typed messages, which stays
@@ -107,6 +111,9 @@ own proof is still ahead.
 | The generated Rust means what `Core.eval` means | The emitter prints `Core` syntax-directed (G5); every explored step is replayed against `Core.eval` (G8); every construct of the printer has its own tests | By construction, given the printer; checked back to back. The printer's proof is the next milestone |
 | The machine code means what the Rust means | `rustc`, or a qualified toolchain such as Ferrocene | Trusted, or qualified |
 | Every generated step within the declared bounds agrees with the model | Exhaustive exploration of the generated core, every event offered replayed (G7, G8) | Proved by exhaustion within the bounds, for the build that ran them: the binary the printer and the compiler produced was run, so neither is trusted there. It holds for a shipped build only as far as that build is the tested one (same compiler, flags and target); beyond the bounds, by construction alone |
+| The explorer visits every state within the bounds | `ultrastate_sweep`'s own tests; a deliberate bug in each model it explores found; its state counts equal to stateright's on the same models when ported (G14) | Checked; the explorer judges, it does not ship |
+| A protocol's theorems hold for every run of the cluster | Lean proofs over the cluster's step (G15): every node's step and every network fault, an inductive invariant over every reachable cluster | Proved, no bound |
+| Every cluster step within the declared bounds agrees with the model | The cluster of generated cores and the generated network explored, every step replayed by the Lean cluster semantics (G15) | Proved by exhaustion within the bounds, as for one core |
 | The edge (bytes to typed messages) and the driver (I/O) | Hand-written: the edge fuzzed and property-tested, the driver explored under its contract | Checked; outside the generated core |
 | The Lean model represents its reference | A traceability table from the reference to the model, the reference's own correctness argument carried out in Lean, the reference's scenarios as Lean examples | Reviewed; no tool proves it |
 | Lean's kernel | Small, and re-checkable by independent kernels | Trusted |
@@ -142,7 +149,7 @@ is therefore made with the release profile and target that ship.
   hierarchical semantics for every well-formed chart; the emitter prints a
   plain `match`. Then the macro is not in a generated core's trusted chain,
   and dispatch is faster (a flattened machine took 4.1 ns an event against
-  7.4 ns declared, `bench/results/stategraph-dispatch.md`). The macro stays
+  7.4 ns declared, `bench/results/ultrastate_graph_dispatch.md`). The macro stays
   for machines declared in Rust.
 - **Every domain is bounded below and above.** This is for algorithms and
   state machines, whose values have known ranges; a domain without both
@@ -162,10 +169,25 @@ is therefore made with the release profile and target that ship.
 - **Hand-written code is the edge and the driver only.** Bytes become typed
   events at a hand-written, fuzzed edge; I/O happens in a hand-written driver
   under its contract; between them, everything is generated.
-- **The library lives in `stategraph`**, as a Lake package in its
-  directory (`Stategraph`), left out of its Cargo package; the crate
+- **The library lives in `ultrastate_graph`**, as a Lake package in its
+  directory (`UltrastateGraph`), left out of its Cargo package; the crate
   keeps no Cargo dependency, and a crate using a generated core needs no Lean
   to build or test.
+- **The explorer is the workspace's own, `ultrastate_sweep`.** A port of
+  stateright 0.31 (the fork `marvin-hansen/stateright`, which fixed its
+  timeout and `is_done()`), named for what it does, so that it can diverge
+  from stateright without the two being confused; `stateright` is taken on
+  crates.io in any case. It keeps stateright's MIT license notice. It takes
+  longshore's explorer's techniques, which scale where plain stateright did
+  not: one walk over one world kept in an arena, going back by a copy put
+  in place only where a decision has answers left, states merged by a
+  digest, and explorations side by side, one to a core.
+- **A protocol is proved and explored as a cluster.** A protocol's core is
+  one node's step; its safety is a property of the nodes together over a
+  network that loses, duplicates and reorders. So the network is a model in
+  `Core` too, the cluster's step is defined in Lean from the nodes' and the
+  network's, the protocol's theorems are proved over it, and the cluster of
+  generated cores is explored and replayed against it.
 - **No Mathlib.** Proofs use Lean's core (`omega`, `decide`, `simp`), so the
   Lean build stays within CI's budget on CI's machines; the toolchain is
   pinned.
@@ -254,7 +276,7 @@ prints them) identify the chart's outcomes uniquely, also a theorem.
 `lake exe emit <core>` prints one Rust module for a core: its domains,
 tokens, records and enumerations; its functions; its state type with the
 flat dispatch as a `match` on leaf and signal; its `GRAPH` (for drawing and
-coverage, through `stategraph`'s runtime types) and coverage
+coverage, through `ultrastate_graph`'s runtime types) and coverage
 marks; its trace codec (G8); and its exploration (G7). The module:
 
 - forbids `unsafe` (`#![forbid(unsafe_code)]`), allocates nothing, and
@@ -265,7 +287,7 @@ marks; its trace codec (G8); and its exploration (G7). The module:
   reference section that definition carries (`@[ref "VR Revisited §4.2"]`);
 - passes `cargo clippy -- -D warnings` under the workspace's lints;
 - is committed, held to the emitter's output by `scripts/test-lean.sh` on
-  every pull request, and rewritten with `STATEGRAPH_REDRAW=1`.
+  every pull request, and rewritten with `ULTRASTATE_REDRAW=1`.
 
 A crate using a generated core builds and runs its ordinary tests without
 Lean. The generated core is driven by a hand-written driver through the
@@ -281,8 +303,8 @@ read the chain from the reference to a line of Rust in both directions.
 ### G7 Explicit bounds, and the exploration generated
 A core declares, in Lean beside its model, the bounds it is explored
 within: its initial states, and for each field of its events a finite range
-inside its domain. The emitter generates a stateright model of the
-generated core over those bounds, offering every event the bounds allow
+inside its domain. The emitter generates an `ultrastate_sweep` model of
+the generated core over those bounds, offering every event the bounds allow
 from every state, with the core's invariants (written as `Core` predicates,
 and proved in Lean) as `always` properties, and the scenarios it must
 reach as `sometimes` ones. The bounds are written on the core's receipt.
@@ -350,6 +372,64 @@ walks of G11, and every core's back-to-back run with its receipt. The
 library's own part stays within three minutes on CI; a core states its own
 budget.
 
+### G14 The explorer, `ultrastate_sweep`
+A crate of the workspace, ported from stateright 0.31 as the fork
+`marvin-hansen/stateright` has it, with stateright's MIT license notice
+kept beside the workspace's own (the ported files name both), and free to
+diverge from it; no compatibility with stateright's API is promised. Every
+exploration a core generates (G7) and every cluster exploration (G15) runs
+on it; stateright is no dependency of the workspace.
+
+- **Exhaustive by construction.** A run ends when no state is left
+  unvisited within its bounds, or fails naming the bound that ended it
+  (states, steps, time); it never stops because each `sometimes` property
+  has an example, the stateright behaviour that once ended a run after
+  2,071 of 136,124 steps. It reports the states visited, the events offered
+  and the steps taken, so "every step was replayed" is a count compared.
+- **Bounds stated.** Bounds on faults, on departures from the first order
+  of events, and on depth are arguments of the run and lines of the
+  receipt.
+- **Scales as longshore's explorer does.** One thread walks the tree
+  depth-first over one world kept in an arena, going back by putting a copy
+  of the world in place, copied only where a decision has answers left;
+  states are merged by a digest that leaves out what only records history,
+  and each first merge is audited (the state replayed and compared whole);
+  the explorations of a binary run side by side, one to a core. Every
+  random decision is asked of a chooser, seeded or scripted, so a failing
+  list of answers replays as an ordinary test.
+- **Symmetry.** Where a model declares nodes interchangeable, and Lean
+  proves its step commutes with renaming them (G15), states equal up to a
+  renaming of nodes are merged.
+- **Measured.** On the spike's machine and on one cluster model, against
+  stateright 0.31 on the same model: the same states counted, and no
+  slower at the median of five runs; recorded in `bench/results/`.
+
+### G15 Protocols across nodes
+A protocol's theorems are about clusters, so a cluster is defined in Lean:
+
+- **The network**, a `Core` model with bounded domains: messages in flight
+  as a bounded multiset; delivery in any order; loss, duplication and delay;
+  partitions; a node's crash, which keeps only the state its core declares
+  durable, and its restart.
+- **The cluster's step**: one node's step on one delivered message or one
+  timer, its outputs put in flight; or one network fault. Defined from the
+  nodes' generated cores and the network, so the cluster is what runs.
+- **The protocol's theorems** proved over every cluster the step can reach,
+  as an inductive invariant (the spike's `committed_held_by_two` over
+  `Reach`, made a theorem of the cluster). Where nodes are interchangeable,
+  the theorem that the cluster's step commutes with renaming them, which
+  licenses G14's symmetry merging.
+- **Bounds** declared in Lean beside the cluster: the number of nodes, the
+  messages in flight, the faults of each kind, crashes, the largest view or
+  term, the depth.
+- **Explored and replayed.** The generated cores and the generated network,
+  composed as the Lean step composes them, explored by `ultrastate_sweep`
+  within the bounds; every cluster step written by the generated codec and
+  replayed by the Lean cluster semantics, as G8 does for one core.
+- **The first protocol**: the spike's machine as a primary with two backups.
+- **Not here**: liveness, and the network of a real deployment, which stays
+  in a hand-written driver under its contract.
+
 ## How to choose a domain: a guide
 - **Name both bounds.** A count of replicas is `1 ≤ n ≤ 7` with
   `n % 2 = 1`, not "a natural number"; an op number is bounded by what the
@@ -395,6 +475,9 @@ built so that qualification, where a user needs it, has its evidence:
 | F\* with KaRaMeL, as HACL\* does | Proved code extracted to C, in service | Targets C; a different proof language and toolchain |
 | Coq extraction, as Verdi does | Proved protocols extracted | Targets OCaml, with a garbage collector and allocation, against the cores' requirement of no allocation after setup |
 | Translating Lean's elaborated terms to Rust | No embedded language to learn | A large, fragile translator in the trusted chain |
+| stateright as a dependency (the fork, a git dependency) | No port to keep | It stops early unless an `always` property exists; it does not scale as longshore's explorer does; a git dependency keeps the crates using it unpublished; and the fork's changes would drift from upstream under upstream's name |
+| longshore's explorer moved as it is | Proven at scale on longshore's simulator | Written for longshore's `World` and simulator; its techniques are taken into the port instead |
+| One core explored alone, its protocol argued by hand | Smaller explorations | A protocol's safety is a property of the cluster; argued by hand, it is the part left unproved |
 
 ## Risks / Trade-offs
 - Writing a core in an embedded language is less fluent than writing Rust
@@ -411,6 +494,12 @@ built so that qualification, where a user needs it, has its evidence:
 - Generated code must be as fast as hand-written (G10) → it is measured
   first, on the spike's machine.
 - Lean's releases change → the toolchain is pinned and moved deliberately.
+- A ported explorer is code to maintain, and drifts from stateright → it is
+  named apart so that drift confuses no one, and held by its own tests, its
+  deliberate bugs, and the count of states against stateright when ported.
+- A cluster's states grow fast with nodes and messages → bounds are small
+  and declared; symmetry merges renamed states, licensed by a theorem; the
+  explorer runs one exploration to a core.
 - `decide` on a large chart can be slow in the kernel → the flattening is
   proved once for all charts, not per chart; no `native_decide`.
 
@@ -423,9 +512,11 @@ longshore's follows on its own change, in the longshore repository.
 - Whether `Classical.choice` should be refused in a core's theorems, so they
   stay constructive. One theorem of the spike depends on it
   (`committed_held_by_two`); the tactic that brought it in was not traced.
-- Settled on 2026-12-10: the crate is `stategraph`, and the library, the
-  generator and this change live in the repository `ultrastate`, moved from
-  longshore, which now uses it as a dependency.
+- Settled on 2026-12-10: the library, the generator and this change live
+  in the repository `ultrastate`, moved from longshore, which uses it as a
+  dependency; every crate is named `ultrastate_<part>`, with underscores
+  (`ultrastate_graph`, formerly `stategraph`; `ultrastate_sweep`, the
+  explorer; `ultrastate_bench`).
 
 ## Evaluation against the Miniature Guide to Critical Thinking
 Read against the guide's elements of thought and intellectual standards
@@ -461,3 +552,7 @@ where this design meets them. The fourth pass reviewed this design.
 | 4 | Clarity | Four names (chart, machine, core, model) used loosely | Context and G1: a *core* is generated from a *model* in `Core`; its *chart* is its structure; a *machine* is a Rust-declared chart |
 | 4 | Logic, accuracy | The back-to-back row claimed the agreement within bounds "given the printer and the compiler"; the replay runs the binary they produced, so within the bounds it needs neither, but holds for a shipped build only if that build is the tested one | The table and the conclusion corrected; G8 run with the release profile and target that ship |
 | 4 | Accuracy, fairness | The proposal said nothing comparable is in common use, a claim of absence no one can check | The proposal: nothing comparable *known to us* |
+| 5 | Breadth | "Algorithm or protocol" was promised, but only one node's step was proved and explored; a protocol's safety is a property of the cluster | G15: the network in `Core`, the cluster's step in Lean, its theorems, the cluster explored and replayed |
+| 5 | Assumptions | The explorer was assumed adequate: stateright stops early without an `always` property, and did not scale where longshore's explorer did | G14: exhaustive by construction, counted, with longshore's techniques |
+| 5 | Clarity | A fork named stateright would be confused with stateright once it diverges | G14 and Decisions: `ultrastate_sweep`, its origin and license kept |
+| 5 | Logic | Merging states by symmetry is sound only if the step commutes with renaming nodes | G15: proved in Lean before G14 merges |

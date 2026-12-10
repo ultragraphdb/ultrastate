@@ -2,7 +2,7 @@
 
 ## Why
 The algorithms and protocols at the heart of a system (a replication
-protocol, a log's life, a cache's consistency; in longshore, `stategraph`'s
+protocol, a log's life, a cache's consistency; in longshore, `ultrastate_graph`'s
 first user, all three) are where a bug costs the most and a test finds the
 least. Hand-written code for them can be explored
 within bounds and checked against a model, but it stays hand-written: every
@@ -13,7 +13,7 @@ qualified once instead of every program being verified again. SCADE's
 qualified generator emits code from statecharts of the same kind as
 `statechart!`'s.
 
-This change gives `stategraph` that discipline, in Lean and safe Rust: **the
+This change gives `ultrastate_graph` that discipline, in Lean and safe Rust: **the
 entire core of an algorithm or protocol is generated from a Lean model
 whose theorems are proved, as a safe Rust implementation that is correct
 by construction through its equivalence to the Lean model, and explored to
@@ -21,9 +21,9 @@ be safe within explicit bounds.** Outside regulated industries, for cloud
 providers and the systems they run on, we know of nothing comparable in
 common use.
 
-The pieces exist: `stategraph` (a statechart declared once, its
+The pieces exist: `ultrastate_graph` (a statechart declared once, its
 dispatch, graph, drawing and coverage), stateright and the explorer of
-longshore, where this work began, and the spike `bench/spikes/lean-refinement/`, which proved a
+longshore, where this work began, and the spike `bench/spikes/lean_refinement/`, which proved a
 small machine's theorems in Lean, generated its declaration, and replayed
 136,124 explored Rust steps against the compiled Lean model with no
 mismatch, catching a deliberate bug at its first step. Google's Anneal,
@@ -51,8 +51,8 @@ which links Lean to compiled Rust, was evaluated and rejected the same day
   output, each item naming the Lean definition and the reference section it
   came from; committed, held fresh in CI, and built without Lean.
 - **Explicit bounds and a generated exploration**: the bounds a core is
-  explored within are declared in Lean beside the model; a stateright model
-  of the generated core over them is generated too, with the core's
+  explored within are declared in Lean beside the model; an
+  `ultrastate_sweep` model of the generated core over them is generated too, with the core's
   invariants, written in `Core`, as properties.
 - **Back-to-back testing**: every explored step of the generated Rust is
   replayed by the compiled Lean semantics and must agree on state, outputs
@@ -73,22 +73,38 @@ which links Lean to compiled Rust, was evaluated and rejected the same day
   application's abstraction.
 - **Counting at scale**: coverage counters sharded per thread; none in
   explored builds.
+- **An explorer of the workspace's own, `ultrastate_sweep`**: stateright
+  0.31 ported from the fork `marvin-hansen/stateright` under a name of its
+  own (its MIT notice kept), exhaustive by construction and by count, with
+  longshore's explorer's techniques (one world in an arena, copies only
+  where a decision has answers left, states merged by digest, one
+  exploration to a core) and symmetry merging where a theorem licenses it.
+- **Protocols across nodes**: the network (loss, duplication, reordering,
+  partitions, crashes keeping only durable state) a model in `Core`; the
+  cluster's step defined in Lean from the nodes' cores and the network; a
+  protocol's theorems proved over every reachable cluster; the cluster of
+  generated cores explored by `ultrastate_sweep` and replayed against the
+  Lean cluster semantics. The first: the spike's machine as a primary with
+  two backups.
 - **Not in this change**: a core of a user's own (longshore's `add-vsr` and its
   replica are to be rewritten on this change separately); proofs of
   liveness; the printer's proof; parsing bytes into typed messages, which
   stays at the hand-written, fuzzed edge of a core.
 
 ## Impact
-- Affected specs: `stategraph` (ADDED: a core written in Lean; domains,
+- Affected specs: `ultrastate_graph` (ADDED: a core written in Lean; domains,
   tokens and records; obligations discharged before generation; a whole
   core generated as safe Rust; explicit bounds and a generated
   exploration; a receipt for every core; generated cores as fast as
   hand-written ones; the dispatch of hand-written machines held to the
-  Lean semantics. MODIFIED: coverage outside the machine's state);
-  `model-checking` (ADDED: back-to-back testing of generated cores).
-- Affected code: `crates/stategraph` (counters, a history
+  Lean semantics; protocols as clusters of cores. MODIFIED: coverage
+  outside the machine's state); `ultrastate_sweep` (ADDED: an exhaustive
+  explorer of the workspace's own; back-to-back testing of generated
+  cores; clusters explored and replayed).
+- Affected code: `crates/ultrastate_graph` (counters, a history
   accessor, a trace writer, the runtime types generated cores use), the new
-  Lake package `crates/stategraph/lean/`, `docs/`, CI (a pinned
-  Lean toolchain, `scripts/test-lean.sh`).
+  Lake package `crates/ultrastate_graph/lean/`, the new crate
+  `crates/ultrastate_sweep` (ported from stateright 0.31, MIT notice
+  kept), `docs/`, CI (a pinned Lean toolchain, `scripts/test-lean.sh`).
 - Builds on: the archived `add-statechart` (the notation's contract S0 to
-  S6) and `bench/spikes/lean-refinement/` (the evidence).
+  S6) and `bench/spikes/lean_refinement/` (the evidence).

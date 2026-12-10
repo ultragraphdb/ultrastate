@@ -2,21 +2,19 @@
 resolver = "2"
 
 members = [
-    "crates/stategraph",
-    "crates/stategraph-bench",
+    "crates/ultrastate_graph",
+    "crates/ultrastate_bench",
 ]
 
 [workspace.package]
 edition = "2021"
-# Carried over from longshore, where the crate began: the oldest Rust its
-# workspace builds and checks with on Linux and macOS.
 rust-version = "1.89"
 version = "0.1.0"
 license = "Apache-2.0"
 
 [workspace.dependencies]
 # Internal Dependencies.
-stategraph = { path = "crates/stategraph" }
+ultrastate_graph = { path = "crates/ultrastate_graph" }
 
 # Test and benchmark Dependencies.
 hegeltest = "0.54"
@@ -27,7 +25,7 @@ criterion = { version = "0.8", default-features = false }
 # `--cfg ultrastate_model` builds loom model checks; `--cfg
 # ultrastate_mutant="..."` builds one deliberate bug that a check must find;
 # `--cfg ultrastate_explore` builds explorations, with state kept only for
-# diagnostics (a stategraph's coverage counters among it) compiled out. A
+# diagnostics (a ultrastate_graph's coverage counters among it) compiled out. A
 # user's own explorations set it beside their own cfg.
 unexpected_cfgs = { level = "warn", check-cfg = [
     'cfg(ultrastate_model)',

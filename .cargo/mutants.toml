@@ -1,0 +1,51 @@
+# Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License").
+# SPDX-License-Identifier: Apache-2.0
+
+# Mutation testing with cargo-mutants, run by scripts/test-mutants.sh.
+# Carried over from longshore, where the crate began as
+# `longshore_statechart`.
+#
+# cargo-mutants is a tool, not a dependency: no manifest names it and no
+# source carries its skip attribute. What it may leave alone is listed
+# here and nowhere else.
+
+# What is mutated: the checker of the notation, the code that refuses a
+# chart breaking a rule, where a mutant is most likely to live on unseen
+# and most likely to matter (a chart let through that the rules forbid).
+# The crate's tests are not mutated; they are what a mutant is run
+# against. scripts/test-mutants.sh names the crates (--crate), and a
+# mutant is run against its own crate's tests.
+examine_globs = [
+    "crates/ultrastate_graph/src/check.rs",
+    "crates/ultrastate_graph/src/rules.rs",
+]
+
+# A test that runs five times as long as it does unmutated, and at least
+# twenty seconds, has hung: everything mutated is bounded, so a mutant
+# that hangs has removed a bound no test asserts, and fails the run as a
+# survivor does.
+timeout_multiplier = 5.0
+minimum_test_timeout = 20
+
+# Lints are NOT capped in a mutant's build, unlike longshore's setting.
+# The crate checks a chart's rules while the compiler evaluates its
+# constants, so a mutant that breaks a loop of the checker makes that
+# evaluation run for ever; rustc ends it with `long_running_const_eval`, an
+# error by default, which `--cap-lints=warn` would turn into a warning,
+# leaving the compiler running. Such a mutant fails to build, and is
+# reported unviable: the compile-time check refused it. The workspace's
+# denied lints are ones a mutant of these files does not trip (`unused`
+# variables are warnings); CI runs this without `-D warnings`.
+cap_lints = false
+
+# A build that runs five times as long as the unmutated one has hung, as a
+# backstop for any evaluation the lint does not end.
+build_timeout_multiplier = 5.0
+
+# Exclusions. Each is one pattern, matched against the names
+# `cargo mutants --list` prints, naming one function or one kind of mutant
+# of one function, with the reason no test can tell the mutant from the
+# original. Never a file or a module wholesale.
+exclude_re = []

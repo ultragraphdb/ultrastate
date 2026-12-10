@@ -550,22 +550,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
-name = "stategraph"
-version = "0.1.0"
-dependencies = [
- "hegeltest",
- "stategraph",
-]
-
-[[package]]
-name = "stategraph-bench"
-version = "0.1.0"
-dependencies = [
- "criterion",
- "stategraph",
-]
-
-[[package]]
 name = "static_assertions"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -631,6 +615,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0bb28d6e049a9766c3bd91a8326e6179f5b132dec87906bb97018ef7a2f3431a"
 dependencies = [
  "winnow",
+]
+
+[[package]]
+name = "ultrastate_bench"
+version = "0.1.0"
+dependencies = [
+ "criterion",
+ "ultrastate_graph",
+]
+
+[[package]]
+name = "ultrastate_graph"
+version = "0.1.0"
+dependencies = [
+ "hegeltest",
+ "ultrastate_graph",
 ]
 
 [[package]]
