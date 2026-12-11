@@ -4,27 +4,28 @@
 code. It replaces `add-core-generation`, which did the same from Lean. This
 file lists what the new design starts from: the code that stays, the
 requirements that hold whatever the source language, and the lessons the
-Lean pipeline paid for. The proposal and design of `add-tla-generation`
-decide what to adopt; this file decides nothing.
+Lean pipeline paid for. It decides nothing; the design draft,
+[`../../notes/2026-12-11-design.md`](../../notes/2026-12-11-design.md),
+decides what to adopt.
 
 ## Built, and kept
 
 | What | Where | State |
 |---|---|---|
 | The explorer `ultrastate_sweep`: stateright 0.31 ported and made exhaustive (a run ends on an empty frontier or names the bound that ended it: states, depth, time); breadth and depth first on several threads; symmetry; actor models; and longshore's techniques for a world of real code (one world in an arena, copies only where a decision has answers left, merges by digest with each first merge audited, a chooser asked every random decision, explorations side by side) | `crates/ultrastate_sweep` | Built and reviewed: 329 tests, a deliberate bug in each of its 13 models, a mutation run with every viable mutant caught, Miri on the clone and arena paths |
-| `statechart!`, a chart's `GRAPH`, drawing and coverage; coverage counted in shards, one a thread, nothing counted under `--cfg ultrastate_explore` | `crates/ultrastate_statechart` | Built |
+| `statechart!`: a machine's dispatch, compile-time checks, `GRAPH`, drawing and coverage; coverage counted in shards, one a thread, nothing counted under `--cfg ultrastate_explore` | `crates/ultrastate_statechart` | Built |
 | The dispatch benchmark | `crates/ultrastate_bench`, `bench/results/ultrastate_statechart_dispatch.md` | Built |
 
 Open in `ultrastate_sweep`:
 - **The benchmark against stateright 0.31** (task 5.5) was deferred.
-- **With a depth bound, which states a run visits depends on the search
+- **With a depth bound, the states a run visits depend on the search
   order.** A state first reached at the bound by a long path hides
-  successors a shorter path would reach. This is documented on `max_depth`.
+  successors a shorter path would reach. `max_depth` documents this.
 - **`eventually` is checked on finite paths that end in a terminal state.**
   Cycles are not checked, and there is no fairness, so liveness and livelock
   under fair scheduling are not checked.
 - **Deadlock is not a built-in property:** "no step enabled while work is
-  pending" is not checked unless a model states it.
+  pending" is checked only where a model states it.
 
 ## Requirements that hold for any source language
 
@@ -70,8 +71,8 @@ generated:
 - a sequence appended past its capacity;
 - outputs past the outbox's capacity, for a whole step.
 
-The Lean pipeline proved these for every input. Over finite domains, an
-exhaustive check of every state the types admit gives the same answer.
+Over finite domains, an exhaustive check of every state the types admit
+rules them out for every input.
 
 ### Traceability (from G6)
 From each reference section to the definitions that implement it and their
@@ -90,8 +91,9 @@ protocol does not permit. The bounds are written on the receipt.
 Every step the generated code takes in an exploration is written to a
 trace: state before, event, outcome, outputs, state after. Each line carries
 its whole state, so lines are independent and can be replayed in any order.
-The model's semantics replays every line and must agree. A run fails unless
-it replayed as many steps as its states offered events. Two runs:
+The specification's semantics replays every line and must agree. A run
+fails unless it replayed as many steps as its states offered events. Two
+runs:
 - **Step agreement:** one step from every state the types admit, reachable
   or not, and every event within the domains. Exhaustive while the count fits
   the budget; otherwise the domains' edges plus values drawn from a recorded
@@ -108,7 +110,7 @@ Beside the generated module, a receipt records:
 - the model and its reference;
 - each claim, and how it is established: proved, model-checked within stated
   bounds, held by construction, or explored;
-- the generator's and the toolchains' versions;
+- the generator's and the tools' versions;
 - the bounds, the states, the steps offered and replayed, the outcomes
   covered, and the mismatches (none, or the run fails).
 
@@ -123,9 +125,11 @@ Each example's default run, all its sizes included, stays within ten
 minutes on a GitHub-hosted runner, the examples in parallel jobs. Larger
 bounds run on a schedule.
 
-**New: every tool runs under a hard memory cap.** A Lean build grew past
-100 GB and forced a machine restart. The JVM's `-Xmx` gives TLC and Apalache
-such a cap.
+**New: every check is bounded in memory.** A Lean build grew past 100 GB
+and forced a machine restart. Checks inside the workspace are bounded by
+`ultrastate_sweep`'s state bound. An external checker runs under a watchdog
+that kills it past a memory cap, because `RLIMIT_AS` is not enforced on
+macOS.
 
 ## The examples' method (from G16)
 Each protocol is an example of its own, `examples/<protocol>/`, followed
@@ -155,16 +159,19 @@ from the publication to the Rust:
   entry is an output.
 
 **Out of scope:** membership changes, log compaction and state transfer,
-Revisited's optimizations (§6). Liveness was out of scope too; TLA+'s
-fairness may bring it in.
+Revisited's optimizations (§6). Liveness under fairness can now be checked
+at the specification level: tlx reproduced TLC's liveness counterexamples
+in the measurements behind the draft.
 
-Mechanized proofs exist in other tools: Paxos in TLAPS and Ivy, Raft in
-Coq (Verdi). The Lean design used them only to choose invariants. A
-TLAPS proof of Paxos can be the proof of the abstract specification, with
-the implementation held to that specification by refinement.
+**Existing specifications and proofs.** tlaplus/Examples holds Lamport's
+Paxos specifications (`specifications/Paxos`), which tlx, `tla-rs` and TLC
+checked with identical state counts; a TLAPS proof of Paxos can serve as
+the abstract specification's proof, the implementation held to it by
+refinement. Other mechanized proofs exist outside TLA+: Paxos in Ivy, Raft
+in Coq (Verdi).
 
-Each example keeps the folders `paper/` and `code/`. The specification's
-folder replaces `proof/`.
+Each example keeps the folders `paper/` and `code/`. A `spec/` folder
+replaces `proof/`.
 
 Material:
 - **`examples/paxos/paper/README.md`:** the sections in scope, the claims,
@@ -172,18 +179,15 @@ Material:
   departures the Synod node needed (bounded ballots; `owner(b) = b mod n`;
   −∞ and BLANK as "none"; the history variable 𝓑 left to the cluster; every
   action an event with its choices as fields; and the rest).
-- **`examples/paxos/proof/Paxos/Synod.lean`:** the Synod priest as an
-  implementation-level model, as a reference for the specification's
-  implementation level:
+- **The Synod priest as an implementation-level model,** in commit
+  `427604d` at `examples/paxos/proof/Paxos/Synod.lean`, a reference for the
+  implementation specification:
   - **Fields:** the ledger durable, the slip of paper plain, `status` as the
     chart's three states.
   - **Events and outputs:** 14 events and 5 messages.
   - **Scripted runs:** one ballot end to end, and a second ballot keeping
     the decree.
   - **The deliberate bug:** a vote below `nextBal`.
-
-  It was removed with the rest of Lean; commit `427604d` is the last to
-  hold it. Its content belongs in the new example.
 - **`examples/raft/paper/`, `examples/vsr/paper/`:** the publications.
 
 ## How to choose a domain (a guide, unchanged)
@@ -220,23 +224,22 @@ qualified compiler.
   obligation of its own.
 - **A gate can pass vacuously.** One held no generated module, one skipped
   `example`s. Hence the fixture every gate must refuse.
-- **Generated modules are reformatted by editors and `cargo fmt`.** Hold
-  them to the generator's output after rustfmt.
+- **Editors and `cargo fmt` reformat generated modules.** Hold them to the
+  generator's output after rustfmt.
 - **Proof automation costs time and memory nobody bounds.** The obligations
   of a 14-event node did not finish in Lean, and a build exhausted the
-  machine's memory. Checking must be bounded and automatic, and repeatable
+  machine's memory. Checking must be bounded, automatic, and repeatable
   after every design change without manual proof repair.
 - **stateright stopped early** once each `sometimes` property had an
   example: 2,071 of 136,124 steps in the spike. `ultrastate_sweep` is
   exhaustive by construction.
 
 ## Not carried over
-These were removed on 2026-12-11; commit `427604d` is the last to hold
-them:
+Removed on 2026-12-11; commit `427604d` is the last to hold them:
 - **The Lean library:** `Core`, its semantics and program logic, charts in
   Lean, the obligation tactic, the emitter.
 - **The Lean examples' proof folders:** `examples/*/proof`.
 - **The Lean gates and CI job:** `scripts/test-lean.sh` and the `lean` job.
-- **The Lean refinement spike:** `bench/spikes/lean_refinement`. Its
-  stateright model of the spike's machine is a reference for the new
-  design.
+- **The Lean refinement spike:** `bench/spikes/lean_refinement`, whose
+  stateright model of the spike's machine remains a reference in that
+  commit.
