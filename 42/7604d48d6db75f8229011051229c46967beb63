@@ -1,0 +1,27 @@
+openspec/changes/add-core-generation/tasks.md
+  s_7fe132aa4b94e0::t_dff5f36d6aebc0 1-8
+openspec/changes/add-core-generation/design.md
+  s_7fe132aa4b94e0::t_dff5f36d6aebc0 1-8
+openspec/changes/add-core-generation/proposal.md
+  s_7fe132aa4b94e0::t_dff5f36d6aebc0 3-10
+openspec/changes/add-tla-generation/carried-over.md
+  s_7fe132aa4b94e0::t_1202e2c8f7affc 1-160,166-240
+  s_7fe132aa4b94e0::t_5139e8bae9eb85 163-164
+  s_7fe132aa4b94e0::t_eafe4dd7e51631 161-162,165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "427604d48d6db75f8229011051229c46967beb63",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
