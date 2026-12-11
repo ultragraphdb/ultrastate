@@ -1,0 +1,161 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+//
+// Ported from stateright 0.31 (MIT License, Copyright (c) 2018 Jonathan
+// Nadal and other Stateright contributors); see LICENSE-stateright.
+
+//! A run's discoveries checked against its properties' expectations.
+
+use crate::{Checker, DiscoveryClassification, Expectation, Model, Path, Receipt, SweepError};
+use std::fmt::Debug;
+use std::hash::Hash;
+
+impl<M> Checker<M>
+where
+    M: Model,
+    M::State: Hash + Clone + Debug + PartialEq,
+    M::Action: Clone + Debug + PartialEq,
+{
+    /// The counts of a run that found no counterexample, visited every state
+    /// within its bounds, and found an example of each `sometimes`
+    /// property.
+    ///
+    /// # Errors
+    ///
+    /// [`SweepError::Discovered`] for a counterexample; the error of
+    /// [`Checker::outcome`]; [`SweepError::NotDiscovered`] for a
+    /// `sometimes` property without an example.
+    pub fn assert_properties(&self) -> Result<Receipt, SweepError> {
+        let properties = self.model().properties();
+        for property in &properties {
+            if property.expectation().discovery_is_failure() {
+                if let Some(path) = self.discovery(property.name()) {
+                    return Err(discovered(property.name(), property.expectation(), &path));
+                }
+            }
+        }
+        let receipt = self.outcome()?;
+        for property in &properties {
+            if property.expectation() == Expectation::Sometimes
+                && self.discovery(property.name()).is_none()
+            {
+                return Err(SweepError::NotDiscovered {
+                    property: property.name(),
+                });
+            }
+        }
+        Ok(receipt)
+    }
+
+    /// The discovery of the property named `name`.
+    ///
+    /// # Errors
+    ///
+    /// Without a discovery: the error of [`Checker::outcome`];
+    /// [`SweepError::UnknownProperty`] if the model has no such property;
+    /// else [`SweepError::NotDiscovered`].
+    pub fn assert_any_discovery(
+        &self,
+        name: &'static str,
+    ) -> Result<Path<M::State, M::Action>, SweepError> {
+        if let Some(path) = self.discovery(name) {
+            return Ok(path);
+        }
+        let _: Receipt = self.outcome()?;
+        if self.model().property(name).is_none() {
+            return Err(SweepError::UnknownProperty { property: name });
+        }
+        Err(SweepError::NotDiscovered { property: name })
+    }
+
+    /// That a run visited every state within its bounds and found no
+    /// discovery of the property named `name`.
+    ///
+    /// # Errors
+    ///
+    /// [`SweepError::Discovered`] if there is a discovery; else the error of
+    /// [`Checker::outcome`].
+    pub fn assert_no_discovery(&self, name: &'static str) -> Result<(), SweepError> {
+        if let Some(path) = self.discovery(name) {
+            let expectation = self
+                .model()
+                .property(name)
+                .map_or(Expectation::Always, |property| property.expectation());
+            return Err(discovered(name, expectation, &path));
+        }
+        self.outcome().map(|_| ())
+    }
+
+    /// That `actions`, taken from an initial state, are a discovery of the
+    /// property named `name`, and that the run found a discovery of it.
+    ///
+    /// # Errors
+    ///
+    /// The error of [`Checker::assert_any_discovery`];
+    /// [`SweepError::UnknownProperty`]; [`SweepError::InvalidDiscovery`] if
+    /// `actions` are no discovery from any initial state.
+    pub fn assert_discovery(
+        &self,
+        name: &'static str,
+        actions: &[M::Action],
+    ) -> Result<(), SweepError> {
+        let found = self.assert_any_discovery(name)?;
+        let model = self.model();
+        let property = model
+            .property(name)
+            .ok_or(SweepError::UnknownProperty { property: name })?;
+        let mut reasons = Vec::new();
+        for init_state in model.init_states() {
+            let Some(path) = Path::from_actions(model, init_state, actions) else {
+                continue;
+            };
+            let valid = match property.expectation() {
+                Expectation::Always => !property.holds(model, path.last_state()),
+                Expectation::Sometimes => property.holds(model, path.last_state()),
+                Expectation::Eventually => {
+                    let mut offered = Vec::new();
+                    model.actions(path.last_state(), &mut offered);
+                    let terminal = offered.is_empty();
+                    let states = path.into_states();
+                    let satisfied = states.iter().any(|state| property.holds(model, state));
+                    if satisfied {
+                        reasons.push("incorrect counterexample satisfies eventually property");
+                    }
+                    if !terminal {
+                        reasons.push("incorrect counterexample is nonterminal");
+                    }
+                    !satisfied && terminal
+                }
+            };
+            if valid {
+                return Ok(());
+            }
+        }
+        let reason = if reasons.is_empty() {
+            String::new()
+        } else {
+            format!(" ({})", reasons.join("; "))
+        };
+        Err(SweepError::InvalidDiscovery {
+            property: name,
+            reason,
+            found: format!("{:?}", found.into_actions()),
+        })
+    }
+}
+
+/// The error for a discovery of `name`, of `expectation`, at the end of
+/// `path`.
+fn discovered<S: Debug, A: Debug>(
+    name: &'static str,
+    expectation: Expectation,
+    path: &Path<S, A>,
+) -> SweepError {
+    SweepError::Discovered {
+        property: name,
+        classification: DiscoveryClassification::from(expectation),
+        path: format!("{path}Last state: {:?}", path.last_state()),
+    }
+}

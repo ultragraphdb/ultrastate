@@ -1,0 +1,118 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+//
+// Ported from stateright 0.31 (MIT License, Copyright (c) 2018 Jonathan
+// Nadal and other Stateright contributors); see LICENSE-stateright.
+
+//! Sequential consistency of register and stack histories.
+
+use ultrastate_sweep::{
+    ConsistencyTester, Register, RegisterOp, RegisterRet, SequentialConsistencyTester, VecOp,
+    VecRet,
+};
+
+#[test]
+fn rejects_invalid_history() -> Result<(), String> {
+    assert_eq!(
+        SequentialConsistencyTester::new(Register::new('A'))
+            .on_invoke(99, RegisterOp::Write('B'))?
+            .on_invoke(99, RegisterOp::Write('C')),
+        Err("Thread already has an operation in flight. thread_id=99, op=Write('B'), history_by_thread={99: []}".to_string()));
+    assert_eq!(
+        SequentialConsistencyTester::new(Register::new('A'))
+            .on_invret(99, RegisterOp::Write('B'), RegisterRet::WriteOk)?
+            .on_invret(99, RegisterOp::Write('C'), RegisterRet::WriteOk)?
+            .on_return(99, RegisterRet::WriteOk),
+        Err("There is no in-flight invocation for this thread ID. \
+             thread_id=99, \
+             unexpected_return=WriteOk, \
+             history=[(Write('B'), WriteOk), (Write('C'), WriteOk)]"
+            .to_string())
+    );
+    Ok(())
+}
+
+#[test]
+fn identifies_serializable_register_history() -> Result<(), String> {
+    assert_eq!(
+        SequentialConsistencyTester::new(Register::new('A'))
+            .on_invoke(0, RegisterOp::Write('B'))?
+            .on_invret(1, RegisterOp::Read, RegisterRet::ReadOk('A'))?
+            .serialized_history(),
+        Some(vec![(RegisterOp::Read, RegisterRet::ReadOk('A')),])
+    );
+    assert_eq!(
+        SequentialConsistencyTester::new(Register::new('A'))
+            .on_invret(0, RegisterOp::Read, RegisterRet::ReadOk('B'))?
+            .on_invoke(1, RegisterOp::Write('B'))?
+            .serialized_history(),
+        Some(vec![
+            (RegisterOp::Write('B'), RegisterRet::WriteOk),
+            (RegisterOp::Read, RegisterRet::ReadOk('B')),
+        ])
+    );
+    Ok(())
+}
+
+#[test]
+fn identifies_unserializable_register_history() -> Result<(), String> {
+    assert_eq!(
+        SequentialConsistencyTester::new(Register::new('A'))
+            .on_invret(0, RegisterOp::Read, RegisterRet::ReadOk('B'))?
+            .serialized_history(),
+        None
+    );
+    Ok(())
+}
+
+#[test]
+fn identifies_serializable_vec_history() -> Result<(), String> {
+    assert_eq!(
+        SequentialConsistencyTester::new(Vec::new())
+            .on_invoke(0, VecOp::Push(10))?
+            .serialized_history(),
+        Some(vec![])
+    );
+    assert_eq!(
+        SequentialConsistencyTester::new(Vec::new())
+            .on_invoke(0, VecOp::Push(10))?
+            .on_invret(1, VecOp::Pop, VecRet::PopOk(None))?
+            .serialized_history(),
+        Some(vec![(VecOp::Pop, VecRet::PopOk(None)),])
+    );
+    assert_eq!(
+        SequentialConsistencyTester::new(Vec::new())
+            .on_invret(1, VecOp::Pop, VecRet::PopOk(Some(10)))?
+            .on_invret(0, VecOp::Push(10), VecRet::PushOk)?
+            .on_invret(0, VecOp::Pop, VecRet::PopOk(Some(20)))?
+            .on_invoke(0, VecOp::Push(30))?
+            .on_invret(1, VecOp::Push(20), VecRet::PushOk)?
+            .on_invret(1, VecOp::Pop, VecRet::PopOk(None))?
+            .serialized_history(),
+        Some(vec![
+            (VecOp::Push(10), VecRet::PushOk),
+            (VecOp::Pop, VecRet::PopOk(Some(10))),
+            (VecOp::Push(20), VecRet::PushOk),
+            (VecOp::Pop, VecRet::PopOk(Some(20))),
+            (VecOp::Pop, VecRet::PopOk(None)),
+        ])
+    );
+    Ok(())
+}
+
+#[test]
+fn identifies_unserializable_vec_history() -> Result<(), String> {
+    assert_eq!(
+        SequentialConsistencyTester::new(Vec::new())
+            .on_invret(0, VecOp::Push(10), VecRet::PushOk)?
+            .on_invoke(0, VecOp::Push(20))?
+            .on_invret(1, VecOp::Len, VecRet::LenOk(2))?
+            .on_invret(1, VecOp::Pop, VecRet::PopOk(Some(10)))?
+            .on_invret(1, VecOp::Pop, VecRet::PopOk(Some(20)))?
+            .serialized_history(),
+        None
+    );
+    Ok(())
+}

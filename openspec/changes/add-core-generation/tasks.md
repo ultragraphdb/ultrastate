@@ -60,8 +60,12 @@ generated, explored and replayed, each in `examples/<protocol>/` with its
 - [x] 4.6 Review of group 4
 
 ## 5. The explorer, `ultrastate_sweep`
-- [ ] 5.1 `crates/ultrastate_sweep`, ported from stateright 0.31 as the fork `marvin-hansen/stateright` has it: stateright's MIT notice kept beside the workspace's (each ported file naming both), the workspace's lints and conventions, its tests and examples carried over and passing
-- [ ] 5.2 Exhaustive by construction: a run ends only on an empty frontier or fails naming the bound that ended it; never on `sometimes` examples; states, events offered and steps reported
+
+- [x] 5.1 `crates/ultrastate_sweep`, ported from stateright 0.31 as the fork `marvin-hansen/stateright` has it:
+  stateright's MIT notice kept beside the workspace's (each ported file naming both), the workspace's lints and
+  conventions, its tests and examples carried over and passing
+- [x] 5.2 Exhaustive by construction: a run ends only on an empty frontier or fails naming the bound that ended it;
+  never on `sometimes` examples; states, events offered and steps reported
 - [ ] 5.3 longshore's techniques: one world in an arena, a copy put in place only where a decision has answers left, states merged by a digest with each first merge audited, a chooser asked every random decision (a failing list of answers replays as a test), explorations side by side, one to a core
 - [ ] 5.4 A deliberate bug for each of its own models found; its mutation run (`scripts/mutants.sh`) over its frontier, merging and bounds
 - [ ] 5.5 Measured against stateright 0.31 on the spike's machine: the same states, no slower at the median of five runs; recorded in `bench/results/`

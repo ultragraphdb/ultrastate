@@ -88,15 +88,17 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Toolchain
         # test-lean.sh builds and runs the generated modules with cargo,
-        # lints them with clippy, and reads their release object with
-        # binutils' nm and objdump; the runner has binutils and perl.
+        # lints them with clippy, formats them with rustfmt to hold the
+        # committed ones, and reads their release object with binutils' nm
+        # and objdump; the runner has binutils and perl.
         run: |
-          rustup toolchain install "${RUST_VERSION}" --profile minimal --component clippy
+          rustup toolchain install "${RUST_VERSION}" --profile minimal --component clippy,rustfmt
           rustup default "${RUST_VERSION}"
       - name: Build and test
         # lake build with warnings as errors; the axiom audit and the scan
         # for sorry and native_decide; the committed generated modules held
-        # to the emitter; the printers' checks against Lean, in the release
+        # to the emitter; each example's proof package built; the printers'
+        # checks against Lean, in the release
         # and the dev profile; clippy over every generated module; and the
         # release-object check. Its time in the step summary.
         run: ./scripts/test-lean.sh

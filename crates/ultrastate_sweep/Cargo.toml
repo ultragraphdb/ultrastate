@@ -1,0 +1,71 @@
+[package]
+name = "ultrastate_sweep"
+description = "An explorer of a model's states that visits every state within its bounds or names the bound that stopped it; ported from stateright 0.31"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+# The workspace's code under Apache-2.0; the code ported from stateright
+# 0.31 keeps its MIT notice (LICENSE-stateright).
+license = "Apache-2.0 AND MIT"
+repository = "https://github.com/ultragraphdb/ultrastate"
+readme = "README.md"
+autotests = false
+autoexamples = false
+publish = false
+
+[dependencies]
+# Hashes states to fingerprints with fixed seeds, and hashes the members of
+# `HashableHashSet` and `HashableHashMap`.
+ahash = "0.8"
+# `Choice`, by which an `ActorModel` holds actors of several types under
+# static dispatch.
+choice = "0.0.2"
+# The set of fingerprints the checker's threads share.
+dashmap = "6.1"
+
+[[test]]
+name = "ultrastate_sweep_tests"
+path = "tests/mod.rs"
+
+[[example]]
+name = "2pc"
+path = "examples/2pc.rs"
+
+[[example]]
+name = "increment"
+path = "examples/increment.rs"
+
+[[example]]
+name = "increment_lock"
+path = "examples/increment_lock.rs"
+
+[[example]]
+name = "interaction"
+path = "examples/interaction.rs"
+
+[[example]]
+name = "linearizable-register"
+path = "examples/linearizable-register.rs"
+
+[[example]]
+name = "lww-register"
+path = "examples/lww-register.rs"
+
+[[example]]
+name = "paxos"
+path = "examples/paxos.rs"
+
+[[example]]
+name = "raft"
+path = "examples/raft.rs"
+
+[[example]]
+name = "single-copy-register"
+path = "examples/single-copy-register.rs"
+
+[[example]]
+name = "timers"
+path = "examples/timers.rs"
+
+[lints]
+workspace = true

@@ -4,6 +4,7 @@ resolver = "2"
 members = [
     "crates/ultrastate_graph",
     "crates/ultrastate_bench",
+    "crates/ultrastate_sweep",
 ]
 
 [workspace.package]

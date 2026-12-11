@@ -1,0 +1,19 @@
+{
+  "version": "1.3.0",
+  "packagesDir": ".lake/packages",
+  "packages": [
+    {
+      "type": "path",
+      "scope": "",
+      "name": "UltrastateGraph",
+      "manifestFile": "lake-manifest.json",
+      "inherited": false,
+      "dir": "../../../crates/ultrastate_graph/lean",
+      "copy": false,
+      "configFile": "lakefile.toml"
+    }
+  ],
+  "name": "Paxos",
+  "lakeDir": ".lake",
+  "fixedToolchain": false
+}

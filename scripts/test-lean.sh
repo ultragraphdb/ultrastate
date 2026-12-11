@@ -6,7 +6,7 @@
 
 # Builds ultrastate_graph's Lean library and its tests, whose checks run as
 # they are built, with warnings as errors (`lake build --wfail`), so that an
-# `example` proved by `sorry` fails the build; then runs five gates over the
+# `example` proved by `sorry` fails the build; then runs the gates below over the
 # result and prints how long each part took:
 #
 #   axioms    every declaration of UltrastateGraph and UltrastateGraphTest
@@ -21,9 +21,12 @@
 #             `ofReduceNat`) outside comments and literals; the fixtures
 #             ExampleSorry and ExampleNativeDecide must be named by the scan,
 #             and ExampleSorry refused by `lake build --wfail`.
+#   examples  each example's proof package (examples/<name>/proof) builds
+#             with warnings as errors, and its sources hold no unfinished or
+#             compiler-trusted proof.
 #   generated every core and machine of `lake exe emit --list` has a
 #             committed generated module, lean/generated/<name>.rs, equal to
-#             what `lake exe emit <name>` prints; ULTRASTATE_REDRAW=1 writes
+#             what `lake exe emit <name>` prints after rustfmt; ULTRASTATE_REDRAW=1 writes
 #             a missing or stale one instead. A stale copy, and a missing
 #             one, in a scratch directory must each be refused.
 #   printers  every generated module's constructors and functions, and a
@@ -170,6 +173,29 @@ proof_scan() {
     ' -- "$@"
 }
 
+# Each example's proof package, examples/<name>/proof, that exists: built
+# with warnings as errors, and its sources scanned as the library's are.
+examples() {
+    local proof found=0
+    for proof in "$root"/examples/*/proof; do
+        [ -f "$proof/lakefile.toml" ] || continue
+        found=$((found + 1))
+        (cd "$proof" && lake build --wfail) >/dev/null 2>"$work/example.err" || {
+            cat "$work/example.err" >&2
+            echo "test-lean: ${proof#"$root"/} does not build" >&2
+            return 1
+        }
+        local sources
+        sources=$(find "$proof" -name '*.lean' -not -path '*/.lake/*' | sort)
+        # shellcheck disable=SC2086
+        proof_scan $sources || {
+            echo "test-lean: ${proof#"$root"/} holds an unfinished or compiler-trusted proof" >&2
+            return 1
+        }
+    done
+    echo "test-lean: $found example proof packages built, their proofs finished"
+}
+
 # The `example` fixtures are named by the proof scan, and the one proved by
 # `sorry` refused by a build with warnings as errors; then every .lean file
 # of the package outside UltrastateGraphFixture and .lake is scanned.
@@ -212,14 +238,19 @@ emit_all() {
     local core
     rm -rf "${work:?}/emitted" && mkdir -p "$work/emitted" || return 1
     lake exe emit --list > "$work/emitted/cores" || return 1
+    mkdir -p "$work/emitted/fmt" || return 1
     while IFS= read -r core; do
         lake exe emit "$core" > "$work/emitted/$core.rs" < /dev/null || return 1
+        # The form a committed module keeps: rustfmt's, as editors and
+        # `cargo fmt` write it.
+        rustfmt --edition 2021 < "$work/emitted/$core.rs" > "$work/emitted/fmt/$core.rs" || return 1
     done < "$work/emitted/cores"
 }
 
-# Holds directory $1 to the registry: a <name>.rs equal to
-# $work/emitted/<name>.rs for every name, and none for no name. Under
-# ULTRASTATE_REDRAW=1 it writes a stale or missing one instead.
+# Holds directory $1 to the registry: a <name>.rs equal to what `lake exe
+# emit <name>` prints after rustfmt, $work/emitted/fmt/<name>.rs, for every
+# name, and none for no name. Under ULTRASTATE_REDRAW=1 it writes a stale or
+# missing one instead.
 hold_generated() {
     local dir=$1 file core stale=0
     mkdir -p "$dir" || return 1
@@ -233,14 +264,14 @@ hold_generated() {
     done
     while IFS= read -r core; do
         file="$dir/$core.rs"
-        if [ -e "$file" ] && cmp -s "$work/emitted/$core.rs" "$file"; then
+        if [ -e "$file" ] && cmp -s "$work/emitted/fmt/$core.rs" "$file"; then
             :
         elif [ "${ULTRASTATE_REDRAW:-}" = 1 ]; then
-            cp "$work/emitted/$core.rs" "$file" || return 1
+            cp "$work/emitted/fmt/$core.rs" "$file" || return 1
             echo "test-lean: wrote $file"
         elif [ -e "$file" ]; then
-            diff -u "$file" "$work/emitted/$core.rs" | head -20 >&2
-            echo "test-lean: $file is not what \`lake exe emit $core\` prints; ULTRASTATE_REDRAW=1 rewrites it" >&2
+            diff -u "$file" "$work/emitted/fmt/$core.rs" | head -20 >&2
+            echo "test-lean: $file is not what \`lake exe emit $core\` prints, after rustfmt; ULTRASTATE_REDRAW=1 rewrites it" >&2
             stale=1
         else
             echo "test-lean: $file is missing; ULTRASTATE_REDRAW=1 writes it" >&2
@@ -257,7 +288,7 @@ hold_generated_catches_stale() {
     first=$(head -n 1 "$work/emitted/cores")
     last=$(tail -n 1 "$work/emitted/cores")
     rm -rf "${dir:?}" && mkdir -p "$dir" || return 1
-    cp "$work"/emitted/*.rs "$dir/" || return 1
+    cp "$work"/emitted/fmt/*.rs "$dir/" || return 1
     echo "// stale" >> "$dir/$first.rs"
     rm -f "${dir:?}/${last:?}.rs" || return 1
     ULTRASTATE_REDRAW='' refused_naming "$dir/$first.rs is not what
@@ -563,6 +594,7 @@ echo "test-lean: lake build passed in $(( $(date +%s) - t0 )) s"
 
 gate axioms axioms
 gate generated generated
+gate examples examples
 if [ -s "$work/emitted/cores" ]; then
     gate printers printers
     gate clippy clippy
