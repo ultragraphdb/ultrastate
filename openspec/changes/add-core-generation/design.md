@@ -1,3 +1,11 @@
+> **Superseded** by [`add-tla-generation`](../add-tla-generation/) on
+> 2026-12-11. Groups 1–5 are built: the Lean library (`Core`, charts,
+> obligations, the emitter) and the explorer `ultrastate_sweep`. Groups 6–11
+> will not be built. The Lean library, `examples/*/proof` and the Lean CI job
+> are removed once this change is closed; `ultrastate_sweep` stays. What
+> carries over is listed in
+> [`add-tla-generation/carried-over.md`](../add-tla-generation/carried-over.md).
+
 ## Context
 An algorithm's or a protocol's core is where correctness matters most and
 testing reaches least: a replication protocol's view change, a log's
