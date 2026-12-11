@@ -1,6 +1,6 @@
 [package]
 name = "ultrastate_bench"
-description = "Benchmarks of ultrastate_graph: dispatch through `statechart!` against the same machine by hand and flattened"
+description = "Benchmarks of ultrastate_statechart: dispatch through `statechart!` against the same machine by hand and flattened"
 edition.workspace = true
 rust-version.workspace = true
 version.workspace = true
@@ -12,12 +12,12 @@ publish = false
 [features]
 # Counting on, for the `counting` bench: the `dispatch` bench refuses to
 # measure with it.
-cover = ["ultrastate_graph/cover"]
+cover = ["ultrastate_statechart/cover"]
 
 [dev-dependencies]
 # The machine of the `dispatch` bench; without its counting, which a bench
 # must not measure (the bench refuses to run with `cover` on).
-ultrastate_graph.workspace = true
+ultrastate_statechart.workspace = true
 criterion.workspace = true
 
 # Dispatch through `statechart!` against the same machine written by hand.

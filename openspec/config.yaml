@@ -4,7 +4,7 @@ schema: spec-driven
 context: |
   ultrastate: algorithms and protocols specified in TLA+ and generated as
   safe Rust, the generated code verified against its specification. Its
-  crate `ultrastate_graph` (moved from longshore's `longshore_statechart`
+  crate `ultrastate_statechart` (moved from longshore's `longshore_statechart`
   on 2026-12-10) declares a hierarchical state machine once: static
   dispatch, its graph as data, coverage, and its drawing in the Linear
   Statechart Notation. Its crate `ultrastate_sweep` explores models and

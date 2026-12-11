@@ -709,15 +709,15 @@ name = "ultrastate_bench"
 version = "0.1.0"
 dependencies = [
  "criterion",
- "ultrastate_graph",
+ "ultrastate_statechart",
 ]
 
 [[package]]
-name = "ultrastate_graph"
+name = "ultrastate_statechart"
 version = "0.1.0"
 dependencies = [
  "hegeltest",
- "ultrastate_graph",
+ "ultrastate_statechart",
 ]
 
 [[package]]

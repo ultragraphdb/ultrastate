@@ -26,9 +26,9 @@
 # the arena they live in, the merge by digest and its audit, the bounds and
 # budgets, the chooser and its script, the replays and the shortest list.
 examine_globs = [
-    "crates/ultrastate_graph/src/types/graph/graph_check.rs",
-    "crates/ultrastate_graph/src/types/graph/graph_rules.rs",
-    "crates/ultrastate_graph/src/utils/check.rs",
+    "crates/ultrastate_statechart/src/types/graph/graph_check.rs",
+    "crates/ultrastate_statechart/src/types/graph/graph_rules.rs",
+    "crates/ultrastate_statechart/src/utils/check.rs",
     "crates/ultrastate_sweep/src/types/arena/*.rs",
     "crates/ultrastate_sweep/src/types/arena_world/mod.rs",
     "crates/ultrastate_sweep/src/types/bounds/mod.rs",
@@ -100,11 +100,11 @@ build_timeout_multiplier = 50.0
 # and check that the list excludes exactly the mutants the entries argue
 # for, no fewer and no more. The mutants the exclusions remove:
 #
-#   cargo mutants --list -p ultrastate_graph | sort > kept.txt
-#   cargo mutants --list -p ultrastate_graph --no-config \
-#       -f crates/ultrastate_graph/src/types/graph/graph_check.rs \
-#       -f crates/ultrastate_graph/src/types/graph/graph_rules.rs \
-#       -f crates/ultrastate_graph/src/utils/check.rs | sort > all.txt
+#   cargo mutants --list -p ultrastate_statechart | sort > kept.txt
+#   cargo mutants --list -p ultrastate_statechart --no-config \
+#       -f crates/ultrastate_statechart/src/types/graph/graph_check.rs \
+#       -f crates/ultrastate_statechart/src/types/graph/graph_rules.rs \
+#       -f crates/ultrastate_statechart/src/utils/check.rs | sort > all.txt
 #   comm -13 kept.txt all.txt
 #
 # and for ultrastate_sweep, its globs above taken as they are:

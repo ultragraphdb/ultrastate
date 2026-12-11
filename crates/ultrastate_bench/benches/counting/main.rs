@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Dispatch on one thread and on eight at once, with counting on
-//! (`ultrastate_graph`'s feature `cover`) or off, as the bench is built.
+//! (`ultrastate_statechart`'s feature `cover`) or off, as the bench is built.
 //! The machine is the `dispatch` bench's `QHsmTst`, declared, with the
 //! same 4,096 events. Every thread dispatches all of them; a sample is the
 //! time from the threads' common start until the last one is done, so a
@@ -67,7 +67,7 @@ fn together(events: &[Signal], threads: usize, iters: u64) -> Duration {
 
 fn bench(c: &mut Criterion) {
     let events = events();
-    let mut g = c.benchmark_group(if ultrastate_graph::COVER_ON {
+    let mut g = c.benchmark_group(if ultrastate_statechart::COVER_ON {
         "counting on"
     } else {
         "counting off"

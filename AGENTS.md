@@ -1,6 +1,8 @@
 # overview 
 
-The original idea is to use the verified lean proof to generate a core algorithm or protocol, with the idea that through the equivalence of the generation it is implicitly proved that the Rust code is correct in the sense of equivalent to the proven lean code. That's the big vision here. And the second stage is that with the custom state write a crate it is then exhaustively tested by using state graph for mapping out the possible states and then using state write to basically test all scenarios relative to the input bounds.
+The vision: generate the core of an algorithm or protocol as Rust from a machine-verified specification, so that the Rust code is correct because it is equivalent to the verified specification. This moves the effort to the design stage, where a change is cheap.
+
+The second stage tests the generated crate exhaustively: `ultrastate_sweep` explores every reachable state within the declared input bounds, and `ultrastate_statechart`'s coverage shows which of the state machine's transitions the exploration took. This catches what the specification cannot see, such as stack overflows or exhausted recursion.
 
 
 ## Building and Running

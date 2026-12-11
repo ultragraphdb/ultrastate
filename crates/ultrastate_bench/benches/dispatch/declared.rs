@@ -6,7 +6,7 @@
 //! `QHsmTst` declared with `statechart!`.
 
 use super::{code, Signal, Tally};
-use ultrastate_graph::{signals, statechart, Event};
+use ultrastate_statechart::{signals, statechart, Event};
 
 signals! {
     /// The machine's signals.

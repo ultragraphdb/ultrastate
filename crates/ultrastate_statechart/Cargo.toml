@@ -1,0 +1,45 @@
+[package]
+name = "ultrastate_statechart"
+description = "Hierarchical state machines declared once in Rust: static dispatch, a graph of the machine, coverage of it, and its drawing as text"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+repository = "https://github.com/ultragraphdb/ultrastate"
+readme = "README.md"
+autotests = false
+# Not published until a published crate needs it (`add-statechart`).
+publish = false
+
+[features]
+# Counts every state entered and every outcome taken: for a user's tests
+# and explorations, turned on in its development dependencies only.
+cover = []
+# The drawing as text and the QModel export.
+draw = []
+
+[dev-dependencies]
+ultrastate_statechart = { path = ".", default-features = false, features = ["cover", "draw"] }
+# The property tests: the machines against an interpreter of their rows.
+hegeltest.workspace = true
+
+[[test]]
+name = "ultrastate_statechart_tests"
+path = "tests/mod.rs"
+
+# A coverage run is a process of its own: a machine's counters are one
+# table for the whole process.
+[[test]]
+name = "ultrastate_statechart_coverage"
+path = "tests/types/coverage/coverage_run.rs"
+harness = false
+
+# Which shard each thread counts in: a process of its own, since in a test
+# binary every thread that counts holds one.
+[[test]]
+name = "ultrastate_statechart_shards"
+path = "tests/utils/thread_shard_tests.rs"
+harness = false
+
+[lints]
+workspace = true

@@ -12,8 +12,8 @@ decide what to adopt; this file decides nothing.
 | What | Where | State |
 |---|---|---|
 | The explorer `ultrastate_sweep`: stateright 0.31 ported and made exhaustive (a run ends on an empty frontier or names the bound that ended it: states, depth, time); breadth and depth first on several threads; symmetry; actor models; and longshore's techniques for a world of real code (one world in an arena, copies only where a decision has answers left, merges by digest with each first merge audited, a chooser asked every random decision, explorations side by side) | `crates/ultrastate_sweep` | Built and reviewed: 329 tests, a deliberate bug in each of its 13 models, a mutation run with every viable mutant caught, Miri on the clone and arena paths |
-| `statechart!`, a chart's `GRAPH`, drawing and coverage; coverage counted in shards, one a thread, nothing counted under `--cfg ultrastate_explore` | `crates/ultrastate_graph` | Built |
-| The dispatch benchmark | `crates/ultrastate_bench`, `bench/results/ultrastate_graph_dispatch.md` | Built |
+| `statechart!`, a chart's `GRAPH`, drawing and coverage; coverage counted in shards, one a thread, nothing counted under `--cfg ultrastate_explore` | `crates/ultrastate_statechart` | Built |
+| The dispatch benchmark | `crates/ultrastate_bench`, `bench/results/ultrastate_statechart_dispatch.md` | Built |
 
 Open in `ultrastate_sweep`:
 - **The benchmark against stateright 0.31** (task 5.5) was deferred.

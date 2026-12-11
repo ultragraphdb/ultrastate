@@ -17,7 +17,7 @@
 //!
 //! Every action folds its number into a sum, so the three must end in
 //! the same sum and the same leaf, which is checked before anything is
-//! measured. Counting (`ultrastate_graph`'s feature `cover`) must be
+//! measured. Counting (`ultrastate_statechart`'s feature `cover`) must be
 //! off when measuring: one build of this bench together with a crate's
 //! tests would turn it on.
 //!
@@ -52,8 +52,10 @@ fn bench(c: &mut Criterion) {
         assert_eq!(declared::in_s211(declared), flat.in_s211());
     }
     // Counting is off when measuring; a test run only runs each once.
-    if ultrastate_graph::COVER_ON && std::env::args().any(|arg| arg == "--bench") {
-        eprintln!("statechart: ultrastate_graph is built with `cover`: build this bench alone");
+    if ultrastate_statechart::COVER_ON && std::env::args().any(|arg| arg == "--bench") {
+        eprintln!(
+            "statechart: ultrastate_statechart is built with `cover`: build this bench alone"
+        );
         std::process::exit(1);
     }
     let mut g = c.benchmark_group("statechart");
