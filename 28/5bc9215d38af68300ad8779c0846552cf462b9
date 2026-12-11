@@ -1,0 +1,124 @@
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Eval.lean
+  s_7fe132aa4b94e0::t_106c0a87995d1e 605-609
+  s_7fe132aa4b94e0::t_44c24222e239b7 78-80,85,401,614,627-630,645,648-649
+  s_7fe132aa4b94e0::t_1e31e47bfb8b0a 88-101,322,331-332,618
+  s_7fe132aa4b94e0::t_bffe7e8b7863cc 102-106,300
+  s_7fe132aa4b94e0::t_858d8c1f716c50 39-40,107-114,190-196,200,204,218-222,228,243-245,580-583
+  s_7fe132aa4b94e0::t_34e5028e20cc95 610
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/NotationTest.lean
+  s_7fe132aa4b94e0::t_e3bd503e1a3dd3 1-621
+openspec/changes/add-core-generation/proposal.md
+  s_7fe132aa4b94e0::t_169aef5f8099e8 36,113-115
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Erase.lean
+  s_7fe132aa4b94e0::t_858d8c1f716c50 1-113
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/EvalTest.lean
+  s_7fe132aa4b94e0::t_858d8c1f716c50 6,114-142
+  s_7fe132aa4b94e0::t_e95b07d043c9c3 143
+crates/ultrastate_graph/lean/UltrastateGraph.lean
+  s_7fe132aa4b94e0::t_e3bd503e1a3dd3 14
+  s_7fe132aa4b94e0::t_858d8c1f716c50 15-16
+  s_7fe132aa4b94e0::t_959c59f8498d7f 12
+  s_7fe132aa4b94e0::t_2618b6c98039b0 13
+  s_7fe132aa4b94e0::t_5607c44305ede4 11
+openspec/changes/add-core-generation/specs/ultrastate_graph/spec.md
+  s_7fe132aa4b94e0::t_169aef5f8099e8 9,59,66-68
+  s_7fe132aa4b94e0::t_1747f3534f1efb 125
+  s_7fe132aa4b94e0::t_9bb9b0feee84b6 19-22
+crates/ultrastate_graph/lean/UltrastateGraphTest.lean
+  s_7fe132aa4b94e0::t_e3bd503e1a3dd3 12
+  s_7fe132aa4b94e0::t_858d8c1f716c50 13-14
+  s_7fe132aa4b94e0::t_ea5d7cb19dba4c 10
+  s_7fe132aa4b94e0::t_8aae9ab0057bd9 11
+crates/ultrastate_graph/lean/UltrastateGraph/Core/SimpSet.lean
+  s_7fe132aa4b94e0::t_5b9ed31f766734 1-13
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/ErasureTest.lean
+  s_7fe132aa4b94e0::t_858d8c1f716c50 1-38
+openspec/changes/add-core-generation/tasks.md
+  s_7fe132aa4b94e0::t_169aef5f8099e8 26-27
+  s_7fe132aa4b94e0::t_a8a93507c057d2 28
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Denote.lean
+  s_7fe132aa4b94e0::t_5f2bb2127a6a7d 102-103,107
+  s_7fe132aa4b94e0::t_5b9ed31f766734 1-14,19-27,31-33,166-167
+  s_7fe132aa4b94e0::t_1e31e47bfb8b0a 29
+  s_7fe132aa4b94e0::t_08399dc31cdc27 79-87,97,99-101,108,110-113,116-130,133-134,150-151
+  s_7fe132aa4b94e0::t_9ebbb05dae88ab 90-92
+  s_7fe132aa4b94e0::t_b486feee632de1 141
+  s_7fe132aa4b94e0::t_858d8c1f716c50 28
+  s_7fe132aa4b94e0::t_3315c88cc18970 104,109,132,142,147,149,152-154
+  s_7fe132aa4b94e0::t_67aedb18c30e52 135,143-146
+  s_7fe132aa4b94e0::t_0e76c360b65b2d 54-55,60-61
+  s_7fe132aa4b94e0::t_9b02f2f1ce0dc0 69-77,96,98,105-106,148
+  s_7fe132aa4b94e0::t_5994e8cb43e533 36-44,47-52
+  s_7fe132aa4b94e0::t_5607c44305ede4 53,56-59,62-68,88,115,131,136-140,155-164
+  s_7fe132aa4b94e0::t_b32b8388e5df8e 34-35,45-46
+  s_7fe132aa4b94e0::t_ea5d7cb19dba4c 165
+  s_7fe132aa4b94e0::t_dc8c90ab5fc925 30
+  s_7fe132aa4b94e0::t_0c348d83f22e7e 15-18
+  s_7fe132aa4b94e0::t_54bcde8512e045 78,89,93-95,114
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/DenoteTest.lean
+  s_7fe132aa4b94e0::t_ea5d7cb19dba4c 1-40
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/EraseTest.lean
+  s_7fe132aa4b94e0::t_858d8c1f716c50 1-34
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Notation.lean
+  s_7fe132aa4b94e0::t_e3bd503e1a3dd3 1-754
+openspec/changes/add-core-generation/design.md
+  s_7fe132aa4b94e0::t_169aef5f8099e8 258,314,332-336,390,674-676
+  s_7fe132aa4b94e0::t_5062a070844102 728-730
+  s_7fe132aa4b94e0::t_36a1567905580f 295-309
+  s_7fe132aa4b94e0::t_fafc8b4bf46a3e 363-365,723-727,751-752
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Syntax.lean
+  s_7fe132aa4b94e0::t_94af641292b0ec 216-217
+  s_7fe132aa4b94e0::t_858d8c1f716c50 29-31,36-37,40-43,176-179,234-236
+  s_7fe132aa4b94e0::t_d8e2144a02cabc 237
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Logic.lean
+  s_7fe132aa4b94e0::t_cfd010b6d1c120 58,70,80-83,91-93,112,120
+  s_7fe132aa4b94e0::t_16139b9f371907 1-57,59-69,71-79,84-90,94-111,113-119,121-165
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/VcTest.lean
+  s_7fe132aa4b94e0::t_858d8c1f716c50 24
+  s_7fe132aa4b94e0::t_8aae9ab0057bd9 1-23,25-52
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/CheckTest.lean
+  s_7fe132aa4b94e0::t_858d8c1f716c50 6,95-155
+  s_7fe132aa4b94e0::t_94af641292b0ec 83-86
+  s_7fe132aa4b94e0::t_db39d484d344ac 156
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Check.lean
+  s_7fe132aa4b94e0::t_858d8c1f716c50 13-15,142-143,146,414-416,486-487,519-703
+  s_7fe132aa4b94e0::t_94af641292b0ec 493-495
+  s_7fe132aa4b94e0::t_ce59fde9fdb18f 704
+crates/ultrastate_graph/lean/UltrastateGraphTest/Utils/History.lean
+  s_7fe132aa4b94e0::t_858d8c1f716c50 1-57
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Vc.lean
+  s_7fe132aa4b94e0::t_7abd20b9637010 58,61-62,71-85,120
+  s_7fe132aa4b94e0::t_f06e952ec9c890 187
+  s_7fe132aa4b94e0::t_08399dc31cdc27 59-60,67-68
+  s_7fe132aa4b94e0::t_9ebbb05dae88ab 121-125
+  s_7fe132aa4b94e0::t_745b60022b76a5 189,192-214
+  s_7fe132aa4b94e0::t_6f8c23f1de49bb 1-32,44-57,63-66,69-70,86-94,99,112-118,126,128-135,138-145,148-152,155-159,161-162,165-169,172-184,186,188,191,221-240,243-253,255,259,274-280
+  s_7fe132aa4b94e0::t_4720e299fb0c63 33-38,40-43
+  s_7fe132aa4b94e0::t_0e76c360b65b2d 241-242
+  s_7fe132aa4b94e0::t_7d6feafac612ad 254,256-258,260-273
+  s_7fe132aa4b94e0::t_5a57060738b3d9 39
+  s_7fe132aa4b94e0::t_e5c94c5d86271e 95-98,100-111,119,127,136-137,146-147,153-154,160,163-164,170-171
+  s_7fe132aa4b94e0::t_ca4b35b540ee7b 190
+  s_7fe132aa4b94e0::t_ada4ed0a7b3f53 215-220
+  s_7fe132aa4b94e0::t_591bb3036274e6 185
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Erasure.lean
+  s_7fe132aa4b94e0::t_858d8c1f716c50 1-1907
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Domain.lean
+  s_7fe132aa4b94e0::t_50a13f7505b1cb 71-75,78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "285bc9215d38af68300ad8779c0846552cf462b9",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
