@@ -79,8 +79,10 @@ impl<M: Model, V> CheckerBuilder<M, V> {
     }
 
     /// Expands no state `depth` steps from an initial state; a run that
-    /// leaves a next state unvisited for that reason ends at
-    /// [`Bound::Depth`](crate::Bound::Depth).
+    /// leaves a next state of such a state unvisited ends at
+    /// [`Bound::Depth`](crate::Bound::Depth). A state's depth is that of the
+    /// path by which it was first generated: depth first, or on several
+    /// threads, that path need not be a shortest one.
     pub fn max_depth(self, depth: usize) -> Self {
         Self {
             max_depth: Some(depth),
@@ -89,7 +91,8 @@ impl<M: Model, V> CheckerBuilder<M, V> {
     }
 
     /// Starts no block of states once `timeout` has passed since the start;
-    /// a run stopped so ends at [`Bound::Time`](crate::Bound::Time).
+    /// a run with states left to visit then ends at
+    /// [`Bound::Time`](crate::Bound::Time).
     pub fn timeout(self, timeout: Duration) -> Self {
         Self {
             timeout: Some(timeout),

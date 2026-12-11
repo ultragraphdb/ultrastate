@@ -22,19 +22,20 @@ where
     A::Timer: Ord,
     H: Clone + Debug + Hash,
 {
-    /// The state after the network loses `envelope`.
+    /// The state after the network loses `envelope`; `None` if `envelope`
+    /// is not in flight.
     pub(crate) fn drop_msg(
         last: &ActorModelState<A, H>,
         envelope: Envelope<A::Msg>,
-    ) -> ActorModelState<A, H> {
+    ) -> Option<ActorModelState<A, H>> {
         let mut next = last.clone();
-        next.network.on_drop(envelope);
-        next
+        next.network.on_drop(envelope).then_some(next)
     }
 
     /// The state after `msg` from `src` is delivered to `dst`; `None` if
-    /// `dst` has no state or is crashed, or if the delivery is a no-op on a
-    /// network other than an ordered one.
+    /// `dst` has no state or is crashed, if the delivery is a no-op on a
+    /// network other than an ordered one, or if the message is not in
+    /// flight.
     pub(crate) fn deliver(
         &self,
         last: &ActorModelState<A, H>,
@@ -60,7 +61,9 @@ where
         // This happens even when the actor and the history are unchanged,
         // which an ordered network alone counts as a step.
         let mut next = last.clone();
-        next.network.on_deliver(Envelope::new(src, dst, msg));
+        if !next.network.on_deliver(Envelope::new(src, dst, msg)) {
+            return None;
+        }
         if let Cow::Owned(actor_state) = actor_state {
             next.actor_states[index] = Arc::new(actor_state);
         }
@@ -71,8 +74,9 @@ where
         Some(next)
     }
 
-    /// The state after `timer` of `id` fires; `None` if the expiry is a
-    /// no-op: the state unchanged, and the timer set again and nothing else.
+    /// The state after `timer` of `id` fires; `None` if the model has no
+    /// actor `id`, or if the expiry is a no-op: the state unchanged, and the
+    /// timer set again and nothing else.
     pub(crate) fn timeout(
         &self,
         last: &ActorModelState<A, H>,
@@ -80,7 +84,7 @@ where
         timer: &A::Timer,
     ) -> Option<ActorModelState<A, H>> {
         let index = usize::from(id);
-        let mut actor_state = Cow::Borrowed(&*last.actor_states[index]);
+        let mut actor_state = Cow::Borrowed(&**last.actor_states.get(index)?);
         let mut out = Out::new();
         self.actors[index].on_timeout(id, &mut actor_state, timer, &mut out);
         if is_no_op_with_timer(&actor_state, &out, timer) {
@@ -96,44 +100,48 @@ where
     }
 
     /// The state after `id` crashes: its timers and random choices are gone.
-    pub(crate) fn crash(last: &ActorModelState<A, H>, id: Id) -> ActorModelState<A, H> {
+    /// `None` if the model has no actor `id`.
+    pub(crate) fn crash(last: &ActorModelState<A, H>, id: Id) -> Option<ActorModelState<A, H>> {
         let index = usize::from(id);
         let mut next = last.clone();
-        next.timers_set[index].cancel_all();
+        next.timers_set.get_mut(index)?.cancel_all();
         next.random_choices[index].clear();
         next.crashed[index] = true;
-        next
+        Some(next)
     }
 
-    /// The state after the crashed `id` restarts from its storage.
-    ///
-    /// # Panics
-    ///
-    /// If `id` is not crashed: the model offers recovery of crashed actors
-    /// only.
-    pub(crate) fn recover(&self, last: &ActorModelState<A, H>, id: Id) -> ActorModelState<A, H> {
+    /// The state after the crashed `id` restarts from its storage; `None` if
+    /// the model has no actor `id` or `id` is not crashed.
+    pub(crate) fn recover(
+        &self,
+        last: &ActorModelState<A, H>,
+        id: Id,
+    ) -> Option<ActorModelState<A, H>> {
         let index = usize::from(id);
-        assert!(last.crashed[index], "only a crashed actor recovers");
+        if !*last.crashed.get(index)? {
+            return None;
+        }
         let mut out = Out::new();
         let actor_state = self.actors[index].on_start(id, &last.actor_storages[index], &mut out);
         let mut next = last.clone();
         next.actor_states[index] = Arc::new(actor_state);
         next.crashed[index] = false;
         self.process_commands(id, out, &mut next);
-        next
+        Some(next)
     }
 
     /// The state after `actor` takes the random choice `random` offered
-    /// under `key`, which is then withdrawn.
+    /// under `key`, which is then withdrawn; `None` if the model has no
+    /// actor `actor`.
     pub(crate) fn select_random(
         &self,
         last: &ActorModelState<A, H>,
         actor: Id,
         key: &str,
         random: &A::Random,
-    ) -> ActorModelState<A, H> {
+    ) -> Option<ActorModelState<A, H>> {
         let index = usize::from(actor);
-        let mut actor_state = Cow::Borrowed(&*last.actor_states[index]);
+        let mut actor_state = Cow::Borrowed(&**last.actor_states.get(index)?);
         let mut out = Out::new();
         self.actors[index].on_random(actor, &mut actor_state, random, &mut out);
         let mut next = last.clone();
@@ -142,6 +150,6 @@ where
             next.actor_states[index] = Arc::new(actor_state);
         }
         self.process_commands(actor, out, &mut next);
-        next
+        Some(next)
     }
 }

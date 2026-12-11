@@ -28,6 +28,12 @@ fn thread_count() -> usize {
 
 /// The model: a client and a counter, without properties.
 pub(crate) fn model() -> ActorModel<choice![Client, Counter], (), u8> {
+    model_with(false)
+}
+
+/// The model, its counter losing every increment when `loses_increments`:
+/// a deliberate bug, which the tests switch on for the checker to find.
+pub(crate) fn model_with(loses_increments: bool) -> ActorModel<choice![Client, Counter], (), u8> {
     ActorModel::<choice![Client, Counter], (), u8>::new((), 0)
         .actor(Choice::new(Client {
             threshold: 3,
@@ -39,6 +45,7 @@ pub(crate) fn model() -> ActorModel<choice![Client, Counter], (), u8> {
                     addr: 1.into(),
                     counter: 0,
                 },
+                loses_increments,
             })
             .or(),
         )
@@ -46,7 +53,14 @@ pub(crate) fn model() -> ActorModel<choice![Client, Counter], (), u8> {
 
 /// The model with its property: the client eventually succeeds.
 pub(crate) fn checked_model() -> ActorModel<choice![Client, Counter], (), u8> {
-    model().property(Expectation::Eventually, "success", |_, state| {
+    checked(model())
+}
+
+/// `model` with its property: the client eventually succeeds.
+pub(crate) fn checked(
+    model: ActorModel<choice![Client, Counter], (), u8>,
+) -> ActorModel<choice![Client, Counter], (), u8> {
+    model.property(Expectation::Eventually, "success", |_, state| {
         state.actor_states().iter().any(state_filter_success)
     })
 }
@@ -96,6 +110,8 @@ pub(crate) enum Msg {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) struct Counter {
     pub(crate) initial_state: CounterState,
+    /// The deliberate bug of [`model_with`]: an increment changes nothing.
+    pub(crate) loses_increments: bool,
 }
 
 pub(crate) type CounterSize = u32;
@@ -131,14 +147,14 @@ impl Actor for Counter {
         o: &mut Out<Self>,
     ) {
         match msg {
-            Msg::IncrementRequest(n) => {
+            Msg::IncrementRequest(n) if !self.loses_increments => {
                 *state.to_mut() = CounterState {
                     counter: state.counter + n,
                     ..**state
                 };
             }
             Msg::ReportRequest() => o.send(src, Msg::ReplyCount(state.counter)),
-            Msg::ReplyCount(_) => {}
+            Msg::IncrementRequest(_) | Msg::ReplyCount(_) => {}
         }
     }
 }

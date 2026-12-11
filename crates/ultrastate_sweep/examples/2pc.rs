@@ -25,6 +25,10 @@ type R = usize;
 #[derive(Clone)]
 pub(crate) struct TwoPhaseSys {
     pub(crate) rms: Range<R>,
+    /// A deliberate bug, which the tests switch on for the checker to find:
+    /// the transaction manager may commit before every resource manager
+    /// has prepared.
+    pub(crate) commits_unprepared: bool,
 }
 
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
@@ -84,7 +88,9 @@ impl Model for TwoPhaseSys {
     }
 
     fn actions(&self, state: &Self::State, actions: &mut Vec<Self::Action>) {
-        if state.tm_state == TmState::Init && state.tm_prepared.iter().all(|p| *p) {
+        if state.tm_state == TmState::Init
+            && (self.commits_unprepared || state.tm_prepared.iter().all(|p| *p))
+        {
             actions.push(Action::TmCommit);
         }
         if state.tm_state == TmState::Init {
@@ -190,22 +196,28 @@ pub(crate) fn run(args: &[String]) {
     match args.first().map(String::as_str) {
         Some("check") => {
             println!("Checking two phase commit with {rm_count} resource managers.");
-            let _checker = TwoPhaseSys { rms: 0..rm_count }
-                .checker()
-                .threads(thread_count())
-                .spawn_dfs()
-                .report(&mut WriteReporter::new(&mut std::io::stdout()));
+            let _checker = TwoPhaseSys {
+                rms: 0..rm_count,
+                commits_unprepared: false,
+            }
+            .checker()
+            .threads(thread_count())
+            .spawn_dfs()
+            .report(&mut WriteReporter::new(&mut std::io::stdout()));
         }
         Some("check-sym") => {
             println!(
                 "Checking two phase commit with {rm_count} resource managers using symmetry reduction."
             );
-            let _checker = TwoPhaseSys { rms: 0..rm_count }
-                .checker()
-                .threads(thread_count())
-                .symmetry()
-                .spawn_dfs()
-                .report(&mut WriteReporter::new(&mut std::io::stdout()));
+            let _checker = TwoPhaseSys {
+                rms: 0..rm_count,
+                commits_unprepared: false,
+            }
+            .checker()
+            .threads(thread_count())
+            .symmetry()
+            .spawn_dfs()
+            .report(&mut WriteReporter::new(&mut std::io::stdout()));
         }
         _ => {
             println!("USAGE:");

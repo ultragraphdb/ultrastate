@@ -183,6 +183,142 @@ fn the_depth_bound_ignores_next_states_already_generated() {
 }
 
 #[test]
+fn the_depth_bound_is_not_named_for_a_next_state_visited_later() {
+    // 0 -> 2 -> 3 -> 4 and 0 -> 1 -> 4, depth 2: depth first expands 2
+    // first, and 4, cut below 3, is visited later below 1.
+    let model = || {
+        DGraph::with_properties(Vec::new())
+            .with_path(vec![0, 2, 3, 4])
+            .with_path(vec![0, 1, 4])
+    };
+    for threads in [1, 2, 4] {
+        for checker in [
+            model()
+                .checker()
+                .max_depth(2)
+                .threads(threads)
+                .spawn_bfs()
+                .join(),
+            model()
+                .checker()
+                .max_depth(2)
+                .threads(threads)
+                .spawn_dfs()
+                .join(),
+        ] {
+            assert_eq!(checker.outcome().unwrap().states(), 5, "{threads} threads");
+        }
+    }
+}
+
+#[test]
+fn the_depth_bound_is_named_for_one_next_state_of_several_never_visited() {
+    // As above, with 3 -> 5: depth first cuts 4 and 5 below 3; 4 is
+    // visited later below 1, 5 never is.
+    let model = || {
+        DGraph::with_properties(Vec::new())
+            .with_path(vec![0, 2, 3, 4])
+            .with_path(vec![0, 2, 3, 5])
+            .with_path(vec![0, 1, 4])
+    };
+    for threads in [1, 4] {
+        for checker in [
+            model()
+                .checker()
+                .max_depth(2)
+                .threads(threads)
+                .spawn_bfs()
+                .join(),
+            model()
+                .checker()
+                .max_depth(2)
+                .threads(threads)
+                .spawn_dfs()
+                .join(),
+        ] {
+            match checker.outcome() {
+                Err(SweepError::Bounded {
+                    bound: Bound::Depth(2),
+                    receipt,
+                }) => assert_eq!(receipt.states(), 5),
+                other => panic!("expected the depth bound, got {other:?}"),
+            }
+        }
+    }
+}
+
+#[test]
+fn a_timeout_already_passed_starts_no_block() {
+    for checker in [
+        Grid { side: 2 }
+            .checker()
+            .timeout(Duration::ZERO)
+            .spawn_bfs()
+            .join(),
+        Grid { side: 2 }
+            .checker()
+            .timeout(Duration::ZERO)
+            .spawn_dfs()
+            .join(),
+        Grid { side: 2 }
+            .checker()
+            .timeout(Duration::ZERO)
+            .threads(4)
+            .spawn_bfs()
+            .join(),
+    ] {
+        match checker.outcome() {
+            Err(SweepError::Bounded {
+                bound: Bound::Time(Duration::ZERO),
+                receipt,
+            }) => assert_eq!(receipt.states(), 0),
+            other => panic!("expected the time bound, got {other:?}"),
+        }
+    }
+}
+
+/// A state 0 whose actions take `delay` to compute, and lead to 1.
+struct Slow {
+    delay: Duration,
+}
+
+impl Model for Slow {
+    type State = u8;
+    type Action = u8;
+
+    fn init_states(&self) -> Vec<u8> {
+        vec![0]
+    }
+
+    fn actions(&self, state: &u8, actions: &mut Vec<u8>) {
+        if *state == 0 {
+            std::thread::sleep(self.delay);
+            actions.push(1);
+        }
+    }
+
+    fn next_state(&self, _: &u8, action: u8) -> Option<u8> {
+        Some(action)
+    }
+}
+
+#[test]
+fn a_run_that_empties_its_frontier_after_the_timeout_is_complete() {
+    // The one block starts before the timeout and ends after it, with
+    // every state visited.
+    let checker = Slow {
+        delay: Duration::from_millis(1_000),
+    }
+    .checker()
+    .timeout(Duration::from_millis(500))
+    .spawn_bfs()
+    .join();
+    let receipt = checker.outcome().unwrap();
+    assert_eq!(receipt.states(), 2);
+    assert!(receipt.elapsed() >= Duration::from_millis(1_000));
+}
+
+#[test]
 fn the_time_bound_ends_a_run_naming_it() {
     let timeout = Duration::from_millis(100);
     for checker in [

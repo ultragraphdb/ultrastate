@@ -10,12 +10,12 @@
 //! properties and puts their next states on it, until the frontier is empty
 //! or a bound is reached.
 
-use crate::utils::eventually_bits::EventuallyBits;
+use crate::utils::abort_on_panic::AbortOnPanic;
+use crate::utils::block_counts::BlockCounts;
 use crate::utils::job::Job;
-use crate::utils::job_broker::JobBroker;
 use crate::utils::settings::Order;
 use crate::utils::shared::Shared;
-use crate::{Bound, CheckerVisitor, Expectation, Model, Path, SweepError};
+use crate::{Bound, CheckerVisitor, Expectation, Model, SweepError};
 use std::collections::VecDeque;
 use std::hash::Hash;
 use std::sync::atomic::Ordering;
@@ -53,20 +53,8 @@ where
     handles
 }
 
-/// Closes the market when the thread holding it unwinds from a panic, so
-/// that the other threads stop.
-struct AbortOnPanic<'a, J>(&'a JobBroker<J>);
-
-impl<J> Drop for AbortOnPanic<'_, J> {
-    fn drop(&mut self) {
-        if std::thread::panicking() {
-            self.0.abort();
-        }
-    }
-}
-
-/// A thread's loop: visit a block of states, stop at the time bound, share
-/// part of the frontier with waiting threads.
+/// A thread's loop: unless the time bound is reached, visit a block of
+/// states; share part of the frontier with waiting threads.
 fn work<M, V>(shared: &Shared<M>, visitor: Option<&V>)
 where
     M: Model,
@@ -87,13 +75,13 @@ where
                 return;
             }
         }
-        visit_block(shared, visitor, &mut pending);
         if let Some((deadline, timeout)) = deadline {
             if Instant::now() >= deadline {
                 shared.broker.stop(Bound::Time(timeout));
                 return;
             }
         }
+        visit_block(shared, visitor, &mut pending);
         if !shared.broker.is_open() {
             return;
         }
@@ -101,13 +89,6 @@ where
             shared.broker.split_and_push(&mut pending);
         }
     }
-}
-
-/// The events and steps a thread counted in a block.
-#[derive(Default)]
-struct Tally {
-    events: usize,
-    steps: usize,
 }
 
 /// Visits up to [`BLOCK`] states of `pending`.
@@ -118,7 +99,7 @@ where
     M::Action: Clone,
     V: CheckerVisitor<M>,
 {
-    let mut tally = Tally::default();
+    let mut counts = BlockCounts::default();
     let mut actions = Vec::new();
     for _ in 0..BLOCK {
         let Some(job) = pending.pop_back() else {
@@ -128,21 +109,22 @@ where
             pending.push_back(job);
             break;
         }
-        visit(shared, visitor, &job, pending, &mut actions, &mut tally);
+        visit(shared, visitor, &job, pending, &mut actions, &mut counts);
     }
-    let _: usize = shared.events.fetch_add(tally.events, Ordering::Relaxed);
-    let _: usize = shared.steps.fetch_add(tally.steps, Ordering::Relaxed);
+    let _: usize = shared.events.fetch_add(counts.events, Ordering::Relaxed);
+    let _: usize = shared.steps.fetch_add(counts.steps, Ordering::Relaxed);
 }
 
 /// Visits `job`'s state: shows it to the visitor, checks its properties,
-/// and expands it unless it lies at the depth bound.
+/// and expands it unless it lies at the depth bound. A terminal state is a
+/// counterexample to each `eventually` property its path left unsatisfied.
 fn visit<M, V>(
     shared: &Shared<M>,
     visitor: Option<&V>,
     job: &Job<M::State>,
     pending: &mut VecDeque<Job<M::State>>,
     actions: &mut Vec<M::Action>,
-    tally: &mut Tally,
+    counts: &mut BlockCounts,
 ) where
     M: Model,
     M::State: Hash + Clone,
@@ -151,66 +133,67 @@ fn visit<M, V>(
 {
     let _: usize = shared.depth.fetch_max(job.depth, Ordering::Relaxed);
     if let Some(visitor) = visitor {
-        match Path::from_action_indices(&shared.model, &job.path.indices()) {
+        match shared.path_to(job) {
             Ok(path) => visitor.visit(&shared.model, path),
             Err(error) => shared.record_error(error),
         }
     }
-    let ebits = check_properties(shared, job);
-    if shared
+    check_properties(shared, job);
+    let at_depth_bound = shared
         .settings
         .max_depth
-        .is_some_and(|max_depth| job.depth >= max_depth)
-    {
-        probe_cut(shared, &job.state, actions);
-        return;
-    }
-    let terminal = expand(shared, job, &ebits, pending, actions, tally);
+        .is_some_and(|max_depth| job.depth >= max_depth);
+    let terminal = if at_depth_bound {
+        note_cuts(shared, job, actions)
+    } else {
+        expand(shared, job, pending, actions, counts)
+    };
     if terminal {
         for (index, property) in shared.properties.iter().enumerate() {
-            if ebits.contains(index) {
-                shared.discover(property, &job.path);
+            if job.ebits.contains(index) {
+                shared.discover(property, job);
             }
         }
     }
 }
 
-/// Checks the properties without a discovery in `job`'s state: records an
-/// `always` property that fails and a `sometimes` property that holds, and
-/// returns `job`'s bits with those of the `eventually` properties that hold
-/// cleared.
-fn check_properties<M>(shared: &Shared<M>, job: &Job<M::State>) -> EventuallyBits
+/// Checks the `always` and `sometimes` properties without a discovery in
+/// `job`'s state: records one that fails or holds, respectively. The
+/// `eventually` properties are checked as each state is generated, into
+/// its job's bits.
+fn check_properties<M>(shared: &Shared<M>, job: &Job<M::State>)
 where
     M: Model,
     M::State: Hash + Clone,
     M::Action: Clone,
 {
-    let mut ebits = job.ebits.clone();
-    for (index, property) in shared.properties.iter().enumerate() {
+    for property in &shared.properties {
         if shared.discoveries.contains_key(property.name()) {
             continue;
         }
-        let holds = property.holds(&shared.model, &job.state);
+        let model = &shared.model;
         match property.expectation() {
-            Expectation::Always if !holds => shared.discover(property, &job.path),
-            Expectation::Sometimes if holds => shared.discover(property, &job.path),
-            Expectation::Eventually if holds => ebits.remove(index),
+            Expectation::Always if !property.holds(model, &job.state) => {
+                shared.discover(property, job);
+            }
+            Expectation::Sometimes if property.holds(model, &job.state) => {
+                shared.discover(property, job);
+            }
             Expectation::Always | Expectation::Sometimes | Expectation::Eventually => {}
         }
     }
-    ebits
 }
 
-/// Puts each next state of `job` not generated before on the frontier, and
-/// returns whether `job`'s state is terminal: no action leads to a next
-/// state within the boundary.
+/// Puts each next state of `job` not generated before, keyed with the
+/// `eventually` properties its path leaves unsatisfied, on the frontier,
+/// and returns whether `job`'s state is terminal: no action leads to a
+/// next state within the boundary.
 fn expand<M>(
     shared: &Shared<M>,
     job: &Job<M::State>,
-    ebits: &EventuallyBits,
     pending: &mut VecDeque<Job<M::State>>,
     actions: &mut Vec<M::Action>,
-    tally: &mut Tally,
+    counts: &mut BlockCounts,
 ) -> bool
 where
     M: Model,
@@ -221,22 +204,23 @@ where
     actions.clear();
     shared.model.actions(&job.state, actions);
     for (index, action) in actions.drain(..).enumerate() {
-        tally.events += 1;
+        counts.events += 1;
         let Some(next_state) = shared.model.next_state(&job.state, action) else {
             continue;
         };
         if !shared.model.within_boundary(&next_state) {
             continue;
         }
-        tally.steps += 1;
+        counts.steps += 1;
         terminal = false;
-        if !shared.generated.insert(shared.key(&next_state)) {
+        let ebits = shared.unsatisfied(&job.ebits, &next_state);
+        if !shared.generated.insert(shared.key(&next_state, &ebits)) {
             continue;
         }
         let next = Job {
             state: next_state,
             path: job.path.child(index),
-            ebits: ebits.clone(),
+            ebits,
             depth: job.depth + 1,
         };
         match shared.settings.order {
@@ -247,25 +231,31 @@ where
     terminal
 }
 
-/// Notes a cut at the depth bound if `state` has a next state within the
-/// boundary that was not generated.
-fn probe_cut<M>(shared: &Shared<M>, state: &M::State, actions: &mut Vec<M::Action>)
+/// Records as cut the key of each next state of `job`, at the depth bound,
+/// that lies within the boundary and is not generated yet, and returns
+/// whether `job`'s state is terminal. The run names the depth bound only if
+/// a key cut is never generated.
+fn note_cuts<M>(shared: &Shared<M>, job: &Job<M::State>, actions: &mut Vec<M::Action>) -> bool
 where
     M: Model,
     M::State: Hash + Clone,
     M::Action: Clone,
 {
+    let mut terminal = true;
     actions.clear();
-    shared.model.actions(state, actions);
+    shared.model.actions(&job.state, actions);
     for action in actions.drain(..) {
-        let Some(next_state) = shared.model.next_state(state, action) else {
+        let Some(next_state) = shared.model.next_state(&job.state, action) else {
             continue;
         };
-        if shared.model.within_boundary(&next_state)
-            && !shared.generated.contains(&shared.key(&next_state))
-        {
-            shared.depth_cut.store(true, Ordering::Relaxed);
-            return;
+        if !shared.model.within_boundary(&next_state) {
+            continue;
+        }
+        terminal = false;
+        let key = shared.key(&next_state, &shared.unsatisfied(&job.ebits, &next_state));
+        if !shared.generated.contains(&key) {
+            let _: bool = shared.cut.insert(key);
         }
     }
+    terminal
 }

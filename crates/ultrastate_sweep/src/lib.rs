@@ -23,8 +23,18 @@
 //! histories are checked against a [`SequentialSpec`] by a
 //! [`ConsistencyTester`].
 //!
-//! The crate is a port of stateright 0.31; README.md says what it keeps,
-//! what it drops and what it changes.
+//! A world of real code, a [`Scenario`], is explored on one world by
+//! [`explore`] (kept in the [`Arena`]) or [`explore_cloned`]: every answer to
+//! every random decision its [`Chooser`] is asked, within its [`Bounds`],
+//! states merged by a digest and each first merge audited. A failure gives
+//! the shortest list of answers, which [`replay`] replays as an ordinary
+//! test; [`side_by_side`] runs several explorations, one to a core.
+//!
+//! The crate is a port of stateright 0.31, with the techniques of
+//! longshore's explorer; README.md says what it keeps, what it drops and
+//! what it changes.
+
+#![deny(unsafe_code)]
 
 mod errors;
 mod extensions;
@@ -32,21 +42,28 @@ mod traits;
 mod types;
 mod utils;
 
-pub use errors::SweepError;
+pub use errors::{ExploreError, SweepError};
 pub use traits::{
-    Actor, CheckerVisitor, ConsistencyTester, Model, Reporter, Representative, Rewrite,
-    SequentialSpec,
+    Actor, CheckerVisitor, ConsistencyTester, Digest, KeptInArena, Model, Reporter, Representative,
+    Rewrite, Scenario, SequentialSpec,
 };
+#[cfg(all(unix, target_pointer_width = "64"))]
+pub use types::Arena;
 pub use types::{
-    ActorBoundary, ActorCommand, ActorModel, ActorModelAction, ActorModelState, Bound, Checker,
-    CheckerBuilder, Command, Condition, DenseNatMap, DenseNatMapIntoIter, DiscoveryClassification,
-    Envelope, Expectation, HashableHashMap, HashableHashSet, Id, LinearizabilityTester,
-    LossyNetwork, Network, NetworkDeliverableIter, NetworkIter, NoVisitor, OrlActor, OrlMsg,
-    OrlState, OrlStorage, OrlTimer, Out, Path, PathRecorder, Property, RandomChoices, Receipt,
+    ActorBoundary, ActorCommand, ActorModel, ActorModelAction, ActorModelState, Asked, Bound,
+    Bounds, Checker, CheckerBuilder, Chooser, Command, Condition, Decision, DenseNatMap,
+    DenseNatMapIntoIter, Digester, DiscoveryClassification, Envelope, Expectation, ExploreReport,
+    Fault, HashableHashMap, HashableHashSet, Id, Kind, LinearizabilityTester, LossyNetwork,
+    Network, NetworkDeliverableIter, NetworkIter, NoVisitor, OrlActor, OrlMsg, OrlState,
+    OrlStorage, OrlTimer, Out, Path, PathRecorder, Prng, Property, RandomChoices, Receipt,
     RecordMsg, Register, RegisterActor, RegisterActorState, RegisterMsg, RegisterOp, RegisterRet,
-    ReportDiscovery, RewritePlan, Sequencer, SequentialConsistencyTester, StateRecorder, Timers,
-    VecOp, VecRet, VectorClock, WORegister, WORegisterActor, WORegisterActorState, WORegisterMsg,
-    WORegisterOp, WORegisterRet, WriteReporter,
+    Replayed, ReportDiscovery, RewritePlan, Script, Seen, Sequencer, SequentialConsistencyTester,
+    StateRecorder, Stepped, Timers, VecOp, VecRet, VectorClock, WORegister, WORegisterActor,
+    WORegisterActorState, WORegisterMsg, WORegisterOp, WORegisterRet, WriteReporter, SEEN_MOST,
 };
+pub use utils::explore::{explore, explore_cloned};
 pub use utils::model_fns::{majority, model_peers, model_timeout, peer_ids};
 pub use utils::no_op::{is_no_op, is_no_op_with_timer};
+pub use utils::replay::replay;
+pub use utils::side_by_side::{side_by_side, side_by_side_on};
+pub use utils::world_fns::{NO_CYCLE, PANICKED, SETTLED};

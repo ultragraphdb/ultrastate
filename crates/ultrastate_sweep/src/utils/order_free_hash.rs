@@ -9,7 +9,7 @@
 //! The hash of an unordered collection: the same whatever the order its
 //! members are iterated in.
 
-use crate::utils::fingerprint::stable_hasher;
+use crate::utils::fingerprint::fingerprint;
 use std::cell::RefCell;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
@@ -29,11 +29,7 @@ pub(crate) fn hash_unordered<T: Hash, H: Hasher>(members: impl Iterator<Item = T
             .try_borrow_mut()
             .unwrap_or_else(|_| fallback.borrow_mut());
         buffer.clear();
-        buffer.extend(members.map(|member| {
-            let mut inner = stable_hasher();
-            member.hash(&mut inner);
-            inner.finish()
-        }));
+        buffer.extend(members.map(|member| fingerprint(&member)));
         buffer.sort_unstable();
         for hash in buffer.iter() {
             hasher.write_u64(*hash);

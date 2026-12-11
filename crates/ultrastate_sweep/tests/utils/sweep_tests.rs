@@ -6,12 +6,13 @@
 // Ported from stateright 0.31 (MIT License, Copyright (c) 2018 Jonathan
 // Nadal and other Stateright contributors); see LICENSE-stateright.
 
-//! The order of a sweep, its discoveries, and symmetry reduction.
+//! The order of a sweep, its discoveries, symmetry reduction, and a panic
+//! on one of several threads.
 
 use crate::utils_tests::linear_equation::{Guess, LinearEquation};
 use ultrastate_sweep::{
-    Bound, Id, Model, PathRecorder, Property, Representative, Rewrite, RewritePlan, StateRecorder,
-    SweepError,
+    Bound, Id, Model, Path, PathRecorder, Property, Representative, Rewrite, RewritePlan,
+    StateRecorder, SweepError,
 };
 
 #[test]
@@ -276,4 +277,29 @@ fn several_threads_visit_the_same_states() {
         .spawn_dfs()
         .join();
     assert_eq!(dfs.outcome().unwrap().states(), 256 * 256);
+}
+
+#[test]
+fn a_panic_on_a_thread_that_shares_the_frontier_ends_the_run() {
+    // Every thread but the first panics at its first visit, which it makes
+    // only once the first shares its frontier. The threads left must stop,
+    // or the first would wait for ever on the thread that panicked.
+    let checker = LinearEquation { a: 2, b: 4, c: 7 }
+        .checker()
+        .threads(4)
+        .visitor(|_: Path<(u8, u8), Guess>| {
+            assert_eq!(
+                std::thread::current().name(),
+                Some("sweep-0"),
+                "a visit on another thread"
+            );
+        })
+        .spawn_bfs()
+        .join();
+    match checker.outcome() {
+        Err(SweepError::Panicked { message }) => {
+            assert!(message.contains("a visit on another thread"), "{message}");
+        }
+        other => panic!("expected a panic, got {other:?}"),
+    }
 }

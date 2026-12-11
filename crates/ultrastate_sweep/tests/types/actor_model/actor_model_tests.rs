@@ -247,6 +247,33 @@ fn maintains_fixed_delta_despite_lossy_duplicating_network() {
 }
 
 #[test]
+fn a_duplicate_ping_counted_again_is_found_to_break_the_delta() {
+    let checker = PingPongCfg {
+        max_nat: 5,
+        maintains_history: false,
+    }
+    .into_model_with(true)
+    .checker()
+    .spawn_bfs()
+    .join();
+    // The shortest: the first ping delivered, and its duplicate after it.
+    let ping = Deliver {
+        src: Id::new(0),
+        dst: Id::new(1),
+        msg: Ping(0),
+    };
+    let found = checker.discovery("delta within 1").unwrap();
+    assert_eq!(
+        found.last_state().actor_states(),
+        [Arc::new(0), Arc::new(2)]
+    );
+    assert_eq!(found.into_actions(), [ping.clone(), ping.clone()]);
+    checker
+        .assert_discovery("delta within 1", &[ping.clone(), ping])
+        .unwrap();
+}
+
+#[test]
 fn may_never_reach_max_on_lossy_network() {
     let checker = PingPongCfg {
         max_nat: 5,

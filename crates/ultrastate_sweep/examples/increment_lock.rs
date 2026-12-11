@@ -45,6 +45,9 @@ pub(crate) struct State {
     i: u8,
     lock: bool,
     s: Vec<ProcState>,
+    /// A deliberate bug, which the tests switch on for the checker to find:
+    /// a thread takes the lock while another holds it.
+    ignores_the_lock: bool,
 }
 
 impl State {
@@ -54,6 +57,19 @@ impl State {
             i: 0,
             lock: false,
             s: vec![ProcState { t: 0, pc: 0 }; n],
+            ignores_the_lock: false,
+        }
+    }
+
+    /// The same, with the deliberate bug: the lock is taken while held.
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "the tests switch the deliberate bug on")
+    )]
+    pub(crate) fn ignoring_the_lock(self) -> Self {
+        Self {
+            ignores_the_lock: true,
+            ..self
         }
     }
 }
@@ -66,6 +82,7 @@ impl Representative for State {
             i: self.i,
             lock: self.lock,
             s: main_array,
+            ignores_the_lock: self.ignores_the_lock,
         }
     }
 }
@@ -81,7 +98,9 @@ impl Model for State {
     fn actions(&self, state: &Self::State, actions: &mut Vec<Self::Action>) {
         for thread_id in 0..self.s.len() {
             match state.s[thread_id].pc {
-                0 if !state.lock => actions.push(Action::Lock(thread_id)),
+                0 if !state.lock || self.ignores_the_lock => {
+                    actions.push(Action::Lock(thread_id));
+                }
                 1 => actions.push(Action::Read(thread_id)),
                 2 => actions.push(Action::Write(thread_id)),
                 3 if state.lock => actions.push(Action::Release(thread_id)),

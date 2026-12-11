@@ -8,30 +8,24 @@
 
 //! Fingerprints of states: a hash under fixed seeds, the same in every run.
 
-use ahash::{AHasher, RandomState};
-use std::hash::{BuildHasher, BuildHasherDefault, Hash, Hasher};
+use ahash::RandomState;
+use std::hash::{BuildHasherDefault, Hash, Hasher};
 
 const KEY1: u64 = 123_456_789_987_654_321;
 const KEY2: u64 = 98_765_432_123_456_789;
 const KEY3: u64 = 0;
 const KEY4: u64 = 0;
 
-/// The builder of [`stable_hasher`]s, for collections whose iteration
-/// order is to be the same in every run.
+/// The builder of the hashers of fingerprints, ahash under fixed seeds;
+/// also the hasher of collections whose iteration order is to be the same
+/// in every run.
 pub(crate) fn stable_build_hasher() -> RandomState {
     RandomState::with_seeds(KEY1, KEY2, KEY3, KEY4)
 }
 
-/// The hasher of fingerprints: ahash under fixed seeds.
-pub(crate) fn stable_hasher() -> AHasher {
-    stable_build_hasher().build_hasher()
-}
-
-/// The fingerprint of a value: its hash under [`stable_hasher`].
+/// The fingerprint of a value: its hash under [`stable_build_hasher`].
 pub(crate) fn fingerprint<T: Hash>(value: &T) -> u64 {
-    let mut hasher = stable_hasher();
-    value.hash(&mut hasher);
-    hasher.finish()
+    stable_build_hasher().hash_one(value)
 }
 
 /// A hasher of fingerprints that keeps the last `u64` written: a
@@ -44,10 +38,9 @@ impl Hasher for FingerprintHasher {
         self.0
     }
 
-    fn write(&mut self, bytes: &[u8]) {
-        for byte in bytes {
-            self.0 = self.0.rotate_left(8) ^ u64::from(*byte);
-        }
+    /// Never called: a set keyed by fingerprint hashes `u64`s only.
+    fn write(&mut self, _: &[u8]) {
+        unreachable!("a fingerprint is hashed whole, as a u64");
     }
 
     fn write_u64(&mut self, value: u64) {

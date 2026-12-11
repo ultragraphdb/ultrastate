@@ -22,7 +22,9 @@ pub enum SweepError {
     },
     /// The outcome was asked of a run not joined yet.
     Running,
-    /// A thread of the run panicked, most likely in the model's code.
+    /// A thread of the run panicked, most likely in the model's code. Only
+    /// a panic that unwinds is reported so; under `panic = "abort"`, as in
+    /// the workspace's release profile, a panic aborts the process.
     Panicked {
         /// The panic's message, where it was a string.
         message: String,

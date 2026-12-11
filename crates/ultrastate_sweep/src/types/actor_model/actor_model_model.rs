@@ -53,15 +53,19 @@ where
         self.offered_actions(state, actions);
     }
 
+    /// The state `action` leads to from `last`; `None` for a no-op, and for
+    /// an action `last` does not offer that delivers or drops a message
+    /// not in flight, recovers a live actor, or names an actor the model
+    /// lacks.
     fn next_state(&self, last: &Self::State, action: Self::Action) -> Option<Self::State> {
         match action {
-            ActorModelAction::Drop(envelope) => Some(Self::drop_msg(last, envelope)),
+            ActorModelAction::Drop(envelope) => Self::drop_msg(last, envelope),
             ActorModelAction::Deliver { src, dst, msg } => self.deliver(last, src, dst, msg),
             ActorModelAction::Timeout(id, timer) => self.timeout(last, id, &timer),
-            ActorModelAction::Crash(id) => Some(Self::crash(last, id)),
-            ActorModelAction::Recover(id) => Some(self.recover(last, id)),
+            ActorModelAction::Crash(id) => Self::crash(last, id),
+            ActorModelAction::Recover(id) => self.recover(last, id),
             ActorModelAction::SelectRandom { actor, key, random } => {
-                Some(self.select_random(last, actor, &key, &random))
+                self.select_random(last, actor, &key, &random)
             }
         }
     }

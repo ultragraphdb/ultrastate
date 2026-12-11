@@ -17,10 +17,47 @@
 # The crate's tests are not mutated; they are what a mutant is run
 # against. scripts/mutants.sh names the crates (--crate), and a
 # mutant is run against its own crate's tests.
+#
+# In ultrastate_sweep: the engines, where a wrong comparison or count
+# yields a plausible receipt rather than a crash. Of the `Model` sweep, the
+# frontier (the threads' walk and the market that shares jobs), the
+# fingerprints and the set of states generated, the bounds, and the counts
+# of the receipt. Of the exploration of a world, the walk, its copies and
+# the arena they live in, the merge by digest and its audit, the bounds and
+# budgets, the chooser and its script, the replays and the shortest list.
 examine_globs = [
     "crates/ultrastate_graph/src/types/graph/graph_check.rs",
     "crates/ultrastate_graph/src/types/graph/graph_rules.rs",
     "crates/ultrastate_graph/src/utils/check.rs",
+    "crates/ultrastate_sweep/src/types/arena/*.rs",
+    "crates/ultrastate_sweep/src/types/arena_world/mod.rs",
+    "crates/ultrastate_sweep/src/types/bounds/mod.rs",
+    "crates/ultrastate_sweep/src/types/checker/mod.rs",
+    "crates/ultrastate_sweep/src/types/checker_builder/mod.rs",
+    "crates/ultrastate_sweep/src/types/chooser/*.rs",
+    "crates/ultrastate_sweep/src/types/digester/*.rs",
+    "crates/ultrastate_sweep/src/types/explore_report/mod.rs",
+    "crates/ultrastate_sweep/src/types/kind/mod.rs",
+    "crates/ultrastate_sweep/src/types/prng/mod.rs",
+    "crates/ultrastate_sweep/src/types/receipt/mod.rs",
+    "crates/ultrastate_sweep/src/types/script/*.rs",
+    "crates/ultrastate_sweep/src/types/seen/mod.rs",
+    "crates/ultrastate_sweep/src/utils/arena_keeper.rs",
+    "crates/ultrastate_sweep/src/utils/broke.rs",
+    "crates/ultrastate_sweep/src/utils/clone_keeper.rs",
+    "crates/ultrastate_sweep/src/utils/eventually_bits.rs",
+    "crates/ultrastate_sweep/src/utils/explore.rs",
+    "crates/ultrastate_sweep/src/utils/fingerprint.rs",
+    "crates/ultrastate_sweep/src/utils/job_broker.rs",
+    "crates/ultrastate_sweep/src/utils/replay.rs",
+    "crates/ultrastate_sweep/src/utils/shared.rs",
+    "crates/ultrastate_sweep/src/utils/shortest.rs",
+    "crates/ultrastate_sweep/src/utils/side_by_side.rs",
+    "crates/ultrastate_sweep/src/utils/sweep.rs",
+    "crates/ultrastate_sweep/src/utils/trail.rs",
+    "crates/ultrastate_sweep/src/utils/walk/*.rs",
+    "crates/ultrastate_sweep/src/utils/world_fns.rs",
+    "crates/ultrastate_sweep/src/utils/world_state.rs",
 ]
 
 # The tests run under cargo-nextest, which bounds each test
@@ -69,6 +106,14 @@ build_timeout_multiplier = 50.0
 #       -f crates/ultrastate_graph/src/types/graph/graph_rules.rs \
 #       -f crates/ultrastate_graph/src/utils/check.rs | sort > all.txt
 #   comm -13 kept.txt all.txt
+#
+# and for ultrastate_sweep, its globs above taken as they are:
+#
+#   cargo mutants --list -p ultrastate_sweep | sort > kept.txt
+#   cargo mutants --list -p ultrastate_sweep --no-config $(sed -n \
+#       's|^ *"\(crates/ultrastate_sweep/[^"]*\)",$|--file=\1|p' \
+#       .cargo/mutants.toml) | sort > all.txt
+#   comm -13 kept.txt all.txt
 exclude_re = [
     # `j = up + 1` as `j = up * 1` starts the scan for states between a
     # parent and its child at the parent's own row, which `within` accepts
@@ -79,4 +124,38 @@ exclude_re = [
     # `s` itself, which would count only if its `up` were `s`; `up` is an
     # earlier row or NO_ROW (`parent_of`), and `s` < N ≤ NO_ROW.
     'replace \+ with \* in Graph<N>::has_substates$',
+    # ultrastate_sweep.
+    #
+    # `((a as u128) << 64) | b as u128`: the first has its low 64 bits zero
+    # and the second its high 64 bits zero, and on disjoint bits `|` and `^`
+    # agree.
+    'replace \| with \^ in Digester::digest$',
+    # `self.broken | later.broken` as `^`: at every call `self` has broken
+    # nothing, as the walk steps, and a replay goes on, only from a quiet
+    # point that broke nothing; and `0 ^ x == 0 | x`. With
+    # `assert!(self.broken == 0)` added to `Seen::then`, the 302 tests pass.
+    # Anchored by its place: the line's other mutants are not equivalent.
+    'types/seen/mod\.rs:122:33: replace \| with \^ in Seen::then$',
+    # `pending.len() > 1 && threads > 1` turned to `>= 1` in either place,
+    # or to `||`: the frontier is also offered when it holds one job, or on
+    # one thread, and `split_and_push` then shares nothing: one job split
+    # among `1 + waiting.min(1)` pieces gives pieces of 0, and on one thread
+    # no thread waits, so there is one piece. With the condition made `true`
+    # and `split_and_push` asserting that it pushes no batch for one job or
+    # one thread, the 302 tests pass.
+    'replace > with >= in work$',
+    'replace && with \|\| in work$',
+    # `elapsed > time_limit` as `>=`: they differ only when the clock reads
+    # the limit exactly, to the tick (41.67 ns on Apple silicon, 1 ns on
+    # Linux); the tests' limits are 200 ms and more, and none is zero.
+    "replace > with >= in Walk<'s, S, K>::run$",
+    # `while self.snaps.len() > snap` as `>=`: once the copies above `snap`
+    # are dropped, it looks at the copy below, which a decision always still
+    # needs (`refs > 0`), and stops. With `assert!` of that added after the
+    # loop of `release`, the 302 tests pass.
+    "replace > with >= in Walk<'_, S, K>::release$",
+    # Its body is `unreachable!()`: a set keyed by fingerprint hashes `u64`s,
+    # which `write_u64` takes, and never calls `write`; the 302 tests pass
+    # with it.
+    'replace <impl Hasher for FingerprintHasher>::write with \(\)$',
 ]

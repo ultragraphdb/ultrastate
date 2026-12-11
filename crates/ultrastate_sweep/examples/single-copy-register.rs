@@ -24,7 +24,10 @@ type RequestId = u64;
 type Value = char;
 
 #[derive(Clone)]
-pub(crate) struct SingleCopyActor;
+pub(crate) struct SingleCopyActor {
+    /// The deliberate bug of [`SingleCopyModelCfg::reads_stale`].
+    reads_stale: bool,
+}
 
 impl Actor for SingleCopyActor {
     type Msg = RegisterMsg<RequestId, Value, ()>;
@@ -55,7 +58,14 @@ impl Actor for SingleCopyActor {
                 *state.to_mut() = value;
                 o.send(src, RegisterMsg::PutOk(req_id));
             }
-            RegisterMsg::Get(req_id) => o.send(src, RegisterMsg::GetOk(req_id, **state)),
+            RegisterMsg::Get(req_id) => {
+                let value = if self.reads_stale {
+                    Value::default()
+                } else {
+                    **state
+                };
+                o.send(src, RegisterMsg::GetOk(req_id, value));
+            }
             RegisterMsg::Internal(()) | RegisterMsg::PutOk(_) | RegisterMsg::GetOk(_, _) => {}
         }
     }
@@ -66,6 +76,10 @@ pub(crate) struct SingleCopyModelCfg {
     pub(crate) client_count: usize,
     pub(crate) server_count: usize,
     pub(crate) network: Network<<SingleCopyActor as Actor>::Msg>,
+    /// A deliberate bug, which the tests switch on for the checker to find:
+    /// a server answers a read with the register's initial value, not the
+    /// one written.
+    pub(crate) reads_stale: bool,
 }
 
 /// The model of a single-copy register service, its history tested for
@@ -82,7 +96,11 @@ impl SingleCopyModelCfg {
             self.clone(),
             LinearizabilityTester::new(Register::new(Value::default())),
         )
-        .actors((0..self.server_count).map(|_| RegisterActor::Server(SingleCopyActor)))
+        .actors((0..self.server_count).map(|_| {
+            RegisterActor::Server(SingleCopyActor {
+                reads_stale: self.reads_stale,
+            })
+        }))
         .actors((0..self.client_count).map(|_| RegisterActor::Client {
             put_count: 1,
             server_count: self.server_count,
@@ -115,6 +133,7 @@ pub(crate) fn run(args: &[String]) {
                 client_count,
                 server_count: 1,
                 network,
+                reads_stale: false,
             }
             .into_model()
             .checker()

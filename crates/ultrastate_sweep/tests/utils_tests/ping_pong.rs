@@ -15,6 +15,9 @@ use ultrastate_sweep::{Actor, ActorModel, Expectation, Id, Out};
 /// one that matches its count.
 pub struct PingPongActor {
     pub serve_to: Option<Id>,
+    /// A deliberate bug: a ping is answered and counted whatever its
+    /// number, so a duplicate is counted again.
+    pub answers_any_ping: bool,
 }
 
 #[derive(Eq, Ord, PartialEq, PartialOrd, Clone, Debug, Hash)]
@@ -55,7 +58,7 @@ impl Actor for PingPongActor {
                 o.send(src, PingPongMsg::Ping(value + 1));
                 *state.to_mut() += 1;
             }
-            PingPongMsg::Ping(value) if **state == value => {
+            PingPongMsg::Ping(value) if **state == value || self.answers_any_ping => {
                 o.send(src, PingPongMsg::Pong(value));
                 *state.to_mut() += 1;
             }
@@ -74,11 +77,23 @@ pub type PingPongHistory = (u32, u32);
 
 impl PingPongCfg {
     pub fn into_model(self) -> ActorModel<PingPongActor, PingPongCfg, PingPongHistory> {
+        self.into_model_with(false)
+    }
+
+    /// The model, its actors answering any ping when `answers_any_ping`.
+    pub fn into_model_with(
+        self,
+        answers_any_ping: bool,
+    ) -> ActorModel<PingPongActor, PingPongCfg, PingPongHistory> {
         ActorModel::new(self, (0, 0))
             .actor(PingPongActor {
                 serve_to: Some(1.into()),
+                answers_any_ping,
             })
-            .actor(PingPongActor { serve_to: None })
+            .actor(PingPongActor {
+                serve_to: None,
+                answers_any_ping,
+            })
             .record_msg_in(|cfg, history, _| {
                 let (msg_in_count, msg_out_count) = *history;
                 cfg.maintains_history

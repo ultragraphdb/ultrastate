@@ -46,6 +46,8 @@ pub(crate) struct PingerState {
 #[derive(Clone)]
 pub(crate) struct PingerActor {
     peer_ids: Vec<Id>,
+    /// The deliberate bug of [`PingerModelCfg::forgets_the_no_op`].
+    forgets_the_no_op: bool,
 }
 
 impl PingerActor {
@@ -103,7 +105,9 @@ impl Actor for PingerActor {
         timer: &Self::Timer,
         o: &mut Out<Self>,
     ) {
-        o.set_timer(timer.clone(), model_timeout());
+        if !(self.forgets_the_no_op && *timer == PingerTimer::NoOp) {
+            o.set_timer(timer.clone(), model_timeout());
+        }
         match timer {
             PingerTimer::Even => self.ping(true, state, o),
             PingerTimer::Odd => self.ping(false, state, o),
@@ -116,6 +120,9 @@ impl Actor for PingerActor {
 pub(crate) struct PingerModelCfg {
     pub(crate) server_count: usize,
     pub(crate) network: Network<PingerMsg>,
+    /// A deliberate bug, which the tests switch on for the checker to find:
+    /// the no-op timer, once it fires, is not set again.
+    pub(crate) forgets_the_no_op: bool,
 }
 
 impl PingerModelCfg {
@@ -123,9 +130,16 @@ impl PingerModelCfg {
         ActorModel::new(self.clone(), ())
             .actors((0..self.server_count).map(|i| PingerActor {
                 peer_ids: model_peers(i, self.server_count),
+                forgets_the_no_op: self.forgets_the_no_op,
             }))
             .init_network(self.network)
             .property(Expectation::Always, "true", |_, _| true)
+            .property(Expectation::Always, "every timer stays set", |_, state| {
+                state
+                    .timers_set()
+                    .iter()
+                    .all(|timers| timers.iter().count() == 3)
+            })
     }
 }
 
@@ -142,6 +156,7 @@ pub(crate) fn run(args: &[String]) {
             let _checker = PingerModelCfg {
                 server_count: 3,
                 network,
+                forgets_the_no_op: false,
             }
             .into_model()
             .checker()

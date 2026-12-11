@@ -117,6 +117,15 @@ fn assert_no_discovery_names_an_unexpected_example() {
 }
 
 #[test]
+fn assert_no_discovery_names_an_unknown_property() {
+    let checker = graph().check();
+    assert_eq!(
+        checker.assert_no_discovery("absent").unwrap_err(),
+        SweepError::UnknownProperty { property: "absent" }
+    );
+}
+
+#[test]
 fn assert_discovery_accepts_another_discovery() {
     let checker = graph().with_path(vec![0, 5, 1]).check();
     checker.assert_discovery("is 1", &[5, 1]).unwrap();
@@ -155,6 +164,52 @@ fn assert_discovery_says_why_an_eventually_counterexample_is_invalid() {
     match checker.assert_discovery("odd", &[1]) {
         Err(SweepError::InvalidDiscovery { reason, .. }) => {
             assert!(reason.contains("satisfies eventually property"), "{reason}");
+            assert!(reason.contains("nonterminal"), "{reason}");
+        }
+        other => panic!("expected an invalid discovery, got {other:?}"),
+    }
+}
+
+/// A count from 0 that may step up, within 2, or wait; it never reaches
+/// 5. Every state offers both actions; at 2 neither leads to a next state
+/// within the boundary.
+struct Capped;
+
+impl Model for Capped {
+    type State = u8;
+    type Action = Option<u8>;
+
+    fn init_states(&self) -> Vec<u8> {
+        vec![0]
+    }
+
+    fn actions(&self, _: &u8, actions: &mut Vec<Option<u8>>) {
+        actions.extend([Some(1), None]);
+    }
+
+    fn next_state(&self, state: &u8, action: Option<u8>) -> Option<u8> {
+        action.map(|step| state + step)
+    }
+
+    fn within_boundary(&self, state: &u8) -> bool {
+        *state <= 2
+    }
+
+    fn properties(&self) -> Vec<Property<Self>> {
+        vec![Property::eventually("reaches 5", |_, s| *s == 5)]
+    }
+}
+
+#[test]
+fn assert_discovery_takes_a_state_without_next_state_within_the_boundary_as_terminal() {
+    let checker = Capped.checker().spawn_bfs().join();
+    let found = checker.assert_any_discovery("reaches 5").unwrap();
+    assert_eq!(found.clone().into_states(), vec![0, 1, 2]);
+    checker
+        .assert_discovery("reaches 5", &found.into_actions())
+        .unwrap();
+    match checker.assert_discovery("reaches 5", &[Some(1)]) {
+        Err(SweepError::InvalidDiscovery { reason, .. }) => {
             assert!(reason.contains("nonterminal"), "{reason}");
         }
         other => panic!("expected an invalid discovery, got {other:?}"),

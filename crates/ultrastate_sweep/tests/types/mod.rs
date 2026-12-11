@@ -10,9 +10,19 @@ mod actor_model;
 #[cfg(test)]
 mod actor_model_state;
 #[cfg(test)]
+mod arena;
+#[cfg(test)]
+mod arena_world;
+#[cfg(test)]
+mod bounds;
+#[cfg(test)]
 mod checker;
 #[cfg(test)]
+mod chooser;
+#[cfg(test)]
 mod dense_nat_map;
+#[cfg(test)]
+mod digester;
 #[cfg(test)]
 mod hashable_hash_map;
 #[cfg(test)]
@@ -28,6 +38,8 @@ mod orl_actor;
 #[cfg(test)]
 mod path;
 #[cfg(test)]
+mod prng;
+#[cfg(test)]
 mod property;
 #[cfg(test)]
 mod receipt;
@@ -37,6 +49,10 @@ mod register;
 mod register_actor;
 #[cfg(test)]
 mod rewrite_plan;
+#[cfg(test)]
+mod script;
+#[cfg(test)]
+mod seen;
 #[cfg(test)]
 mod sequential_consistency_tester;
 #[cfg(test)]

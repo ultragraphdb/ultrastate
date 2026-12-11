@@ -22,15 +22,100 @@ println!("{receipt}"); // states=…, events=…, steps=…, depth=…, sec=…
 - `Checker::outcome` is `Ok(Receipt)` only when the frontier emptied with
   nothing cut off; else `SweepError::Bounded { bound, receipt }` names the
   bound reached: `Bound::States` (`max_states`), `Bound::Depth`
-  (`max_depth`: a state at that depth had a next state not generated), or
-  `Bound::Time` (`timeout`). A panic in the model is `SweepError::Panicked`;
-  a path that does not replay (a nondeterministic model) is
-  `SweepError::Replay`.
+  (`max_depth`: a next state of a state at that depth was never visited),
+  or `Bound::Time` (`timeout`: no block of states starts after it, and
+  states were left). A path that does not replay, or replays to a state of
+  another fingerprint (a nondeterministic model), is `SweepError::Replay`.
+- A panic in the model is `SweepError::Panicked` only where panics unwind.
+  Under `panic = "abort"`, which the workspace's release profile sets, it
+  aborts the process.
 - A `Receipt` counts the distinct states visited, the events (actions
   offered by the states expanded), the steps (events whose next state
   exists and lies within the boundary), the greatest depth, and the time.
+  Where the model has `eventually` properties, a state is counted once for
+  each set of them that a path reaching it leaves unsatisfied.
+- States are merged on a 64-bit fingerprint (of the representative, under
+  symmetry) and never compared whole: of two states with one fingerprint,
+  the one generated second is dropped, and never visited. Nothing detects such a collision;
+  the world explorer, below, audits its merges instead.
 - `assert_properties`, `assert_any_discovery`, `assert_no_discovery` and
   `assert_discovery` return `Result`s instead of panicking.
+
+## Exploring a world
+
+Beside the `Model` engine, which holds each state as a value, the crate
+explores a world of real code stepped in place, with the techniques of
+longshore's explorer (`longshore_explore`, Apache-2.0, by the same
+author; the ported files name it).
+
+```rust,ignore
+#[global_allocator]
+static ALLOC: ultrastate_sweep::Arena<std::alloc::System> =
+    ultrastate_sweep::Arena::new(std::alloc::System);
+
+let report = explore(&scenario)?;          // the world kept in the arena
+let report = explore_cloned(&scenario)?;   // or copied by `Clone`
+let reports = side_by_side(&scenarios, explore); // one thread to a core
+assert_eq!(replay(&scenario, &answers).broken(), [property]);
+```
+
+- **A chooser asked every random decision.** A `Scenario` builds a world
+  around a `Chooser` and steps it; every fault (`chance`) and every draw
+  (`below`, of a `Kind`) is asked of the chooser, seeded (`Prng`) or
+  scripted (`Script`, a list of answers). The explorer's script answers 0
+  past its list and records each decision, with the fault and order
+  budgets left.
+- **Depth first over one world, copied only where a decision has answers
+  left.** A decision with answers left waits on the nearest copy below
+  it; when the walk first comes back to it, that copy is put back and the
+  steps between run again, copying its quiet point on the way. To try the
+  next answer, the quiet point before the step is put back and the step
+  run again with the answers it gave before.
+- **The world in an arena.** `Arena` is a global allocator: while a
+  thread explores, its world's allocations come from the thread's own
+  mapped region, bumped and never freed there, so a copy of the region's
+  bytes in use is the whole world, put back in place with every pointer
+  valid. What a step allocates while a panic unwinds, a caught panic's
+  message among it, is the world's too; the panic hook runs with the
+  arena off (the first world built wraps it), and a panic that leaves the
+  world is raised again with its message copied out of the arena.
+  `KeptInArena` (an `unsafe` trait) is the promise that a world lies
+  wholly there. Every `unsafe` block is in `types/arena` and
+  `types/arena_world`; the rest of the crate denies `unsafe_code`.
+  `explore_cloned` copies by `Clone` where the arena cannot be used.
+- **States merged by a digest, each first merge audited.** A state is
+  the `Digester` digest (two 64-bit FNV lanes over each word mixed by
+  murmur3's fmix64 and by splitmix64's finalizer) of the last quiet
+  point (`Scenario::digest`, leaving out what only records history), the
+  answers given since, the decision asked next and what was seen. The
+  first time a second list reaches a digest, the first list is replayed
+  on a fresh world, which must reach the same digest
+  (`ExploreError::Nondeterministic` otherwise) and be the same compared
+  whole (`Scenario::same`; `ExploreError::Collision` otherwise).
+- **Bounds stated, exhaustive by construction.** `Bounds` bound the
+  space (faults, departures from the first order, kinds taken as usual)
+  and the run (depth, states, time). A run ends when every answer is
+  tried, or fails naming what ended it: `ExploreError::Bounded` with the
+  bound (for depth, only where states are left unexplored), `Broken`
+  with the property and the shortest list of answers, which `replay`
+  replays as an ordinary test. `NO_CYCLE` breaks when a step that goes
+  on leaves the world at the digest of a quiet point the run passed,
+  unless `Bounds::repeats_allowed`; a step that ends the run is never a
+  repeat. `ExploreReport` counts states, events (answers offered),
+  answers tried, steps, steps run again, copies and audits.
+
+## Tested
+
+Each example and each model the tests use carries a deliberate bug of its
+own kind, which its tests switch on: a Paxos acceptor that accepts below
+its promise, a transaction manager that commits before every resource
+manager prepared, a Raft server that votes twice in a term, registers that
+read a stale value or take a second write, a link that numbers a resend
+anew, a ledger that credits twice, and more. The checker must find each, on the shortest path
+where it reports one, and must pass the model without it.
+`scripts/mutants.sh --crate ultrastate_sweep` mutates both engines: the
+frontier, the fingerprints and digests, the merge audit, the bounds, the
+counts, the arena and its copies, and the chooser.
 
 ## Kept
 
@@ -50,7 +135,7 @@ example is ported to `examples/`; each runs from its tests.
 |----------------------------------------------------------------|-------------------------------------------------------------------------|
 | The web Explorer (`serve`) and the on-demand checker behind it | A UI, not exploration; with it go `tiny_http` and `serde_json`          |
 | `spawn` (actors over UDP)                                      | Runs actors, explores nothing; with it go `crossbeam-utils` and `serde` |
-| The simulation checker and `Chooser`                           | Random walks are not exhaustive (G14); with it goes `rand`              |
+| The simulation checker and its `Chooser` (the `Chooser` here is longshore's) | Random walks are not exhaustive (G14); with it goes `rand`              |
 | `HasDiscoveries` / `finish_when`                               | Ending a run on discoveries is what G14 removes                         |
 | `format_action`, `format_step`, `as_svg`                       | Used by the Explorer only                                               |
 | `log`, `parking_lot`, `id-set`, `nohash-hasher`                | Replaced by `std` and a few lines each                                  |
@@ -91,6 +176,13 @@ actors under static dispatch).
   reliable link lost its wrapped actor's new state on a timer; it keeps it,
   and passes random choices on instead of `todo!()`.
 
-Known limitation kept from stateright: an `eventually` property is checked
-on acyclic paths only; a path into a state already visited is not taken as
-terminal.
+An `eventually` property's counterexample is a finite path from an
+initial state to a terminal state, one whose actions lead to no next state
+within the boundary, on which the property never holds; a state at the
+depth bound is terminal by the same rule. The set of states seen is keyed by
+the state's fingerprint and the `eventually` properties the path to it
+leaves unsatisfied, so paths that meet in a state are checked apart, and
+every such finite path is checked. A path that never ends is not: a cycle
+on which the property never holds, or an endless chain of new states, is
+no counterexample here. This limitation is kept from stateright, which
+also missed the finite paths through a state another path reached first.

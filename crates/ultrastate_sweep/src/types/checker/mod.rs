@@ -13,9 +13,9 @@ mod checker_assert;
 mod checker_drop;
 mod checker_report;
 
+use crate::utils::panic_message::panic_message;
 use crate::utils::shared::Shared;
 use crate::{DiscoveryClassification, Model, Path, Receipt, SweepError};
-use std::any::Any;
 use std::collections::BTreeMap;
 use std::hash::Hash;
 use std::sync::Arc;
@@ -133,16 +133,5 @@ where
             .iter()
             .find(|property| property.name() == name)
             .map(|property| DiscoveryClassification::from(property.expectation()))
-    }
-}
-
-/// The message of a panic whose payload is a string.
-fn panic_message(payload: &(dyn Any + Send)) -> String {
-    if let Some(message) = payload.downcast_ref::<&str>() {
-        (*message).to_owned()
-    } else if let Some(message) = payload.downcast_ref::<String>() {
-        message.clone()
-    } else {
-        "a panic without a message".to_owned()
     }
 }

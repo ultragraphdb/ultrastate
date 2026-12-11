@@ -8,6 +8,7 @@
 
 //! The market through which the checker's threads share their frontier.
 
+use crate::utils::market::Market;
 use crate::Bound;
 use std::collections::VecDeque;
 use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
@@ -22,14 +23,6 @@ use std::sync::{Condvar, Mutex, MutexGuard, PoisonError};
 pub(crate) struct JobBroker<Job> {
     market: Mutex<Market<Job>>,
     has_jobs: Condvar,
-}
-
-struct Market<Job> {
-    open: bool,
-    threads: usize,
-    working: usize,
-    batches: Vec<VecDeque<Job>>,
-    stopped: Option<Bound>,
 }
 
 impl<Job> JobBroker<Job> {

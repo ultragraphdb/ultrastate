@@ -154,6 +154,8 @@ pub(crate) enum RaftTimer {
 
 pub(crate) struct RaftActor {
     pub(crate) peer_ids: Vec<usize>,
+    /// The deliberate bug of [`RaftModelCfg::votes_twice`].
+    pub(crate) votes_twice: bool,
 }
 
 impl RaftActor {
@@ -162,7 +164,7 @@ impl RaftActor {
         (self.peer_ids.len() + 1).div_ceil(2)
     }
 
-    fn on_vote_request(state: &mut NodeState, args: &VoteRequestArgs, o: &mut Out<Self>) {
+    fn on_vote_request(&self, state: &mut NodeState, args: &VoteRequestArgs, o: &mut Out<Self>) {
         if args.cterm > state.current_term {
             state.step_down(args.cterm);
         }
@@ -171,7 +173,7 @@ impl RaftActor {
             || (args.clog_term == last_term && args.clog_length >= state.log.len());
         let granted = args.cterm == state.current_term
             && log_ok
-            && state.voted_for.is_none_or(|voted| voted == args.cid);
+            && (self.votes_twice || state.voted_for.is_none_or(|voted| voted == args.cid));
         if granted {
             state.voted_for = Some(args.cid);
         }
@@ -399,7 +401,7 @@ impl Actor for RaftActor {
     ) {
         let state = state.to_mut();
         match msg {
-            RaftMessage::VoteRequest(args) => Self::on_vote_request(state, &args, o),
+            RaftMessage::VoteRequest(args) => self.on_vote_request(state, &args, o),
             RaftMessage::VoteResponse(args) => self.on_vote_response(state, &args, o),
             RaftMessage::LogRequest(args) => Self::on_log_request(state, args, o),
             RaftMessage::LogResponse(args) => self.on_log_response(state, &args, o),
@@ -426,6 +428,9 @@ impl Actor for RaftActor {
 pub(crate) struct RaftModelCfg {
     pub(crate) server_count: usize,
     pub(crate) network: Network<<RaftActor as Actor>::Msg>,
+    /// A deliberate bug, which the tests switch on for the checker to find:
+    /// a server grants its vote in a term in which it voted for another.
+    pub(crate) votes_twice: bool,
 }
 
 /// Whether no two servers applied different entries at an index.
@@ -453,6 +458,7 @@ impl RaftModelCfg {
             .max_crashes((self.server_count - 1) / 2)
             .actors((0..self.server_count).map(|_| RaftActor {
                 peer_ids: peers.clone(),
+                votes_twice: self.votes_twice,
             }))
             .init_network(self.network)
             .property(Expectation::Sometimes, "Election Liveness", |_, state| {
@@ -495,6 +501,7 @@ pub(crate) fn run(args: &[String]) {
             let _checker = RaftModelCfg {
                 server_count,
                 network,
+                votes_twice: false,
             }
             .into_model()
             .checker()

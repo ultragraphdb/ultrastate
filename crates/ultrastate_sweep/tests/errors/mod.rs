@@ -6,4 +6,6 @@
 //! Tests of the errors.
 
 #[cfg(test)]
+mod explore_error_tests;
+#[cfg(test)]
 mod sweep_error_tests;

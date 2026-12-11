@@ -1,0 +1,171 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+//
+// Ported from longshore's explorer (`longshore_explore`), Apache-2.0.
+
+//! How far an exploration of a world looks.
+
+mod bounds_display;
+
+use crate::{Kind, Script};
+use std::time::Duration;
+
+/// How far an exploration of a [`Scenario`](crate::Scenario)'s world looks.
+///
+/// The faults, the departures from the first order of events and the kinds
+/// taken as usual bound the space: every run within them is explored. The
+/// depth, the states and the time bound the run: an exploration that
+/// reaches one fails naming it
+/// ([`ExploreError::Bounded`](crate::ExploreError::Bounded)).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Bounds {
+    faults: u32,
+    orders: Option<u32>,
+    depth: u32,
+    states: usize,
+    timeout: Duration,
+    repeats: bool,
+    usual: u8,
+}
+
+impl Default for Bounds {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Bounds {
+    /// Two faults, any departures from the first order, a depth of a
+    /// thousand steps, ten million states, a minute; a run may not come
+    /// back to a quiet point it passed; no kind taken as usual.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            faults: 2,
+            orders: None,
+            depth: 1_000,
+            states: 10_000_000,
+            timeout: Duration::from_secs(60),
+            repeats: false,
+            usual: 0,
+        }
+    }
+
+    /// At most `faults` faults fire in a run.
+    #[must_use]
+    pub const fn faults(mut self, faults: u32) -> Self {
+        self.faults = faults;
+        self
+    }
+
+    /// At most `orders` departures from the first order of events in a
+    /// run: picks answered other than the first.
+    #[must_use]
+    pub const fn orders(mut self, orders: u32) -> Self {
+        self.orders = Some(orders);
+        self
+    }
+
+    /// A run that has taken `depth` steps without ending is cut off there,
+    /// and the exploration fails naming the bound.
+    #[must_use]
+    pub const fn depth(mut self, depth: u32) -> Self {
+        self.depth = depth;
+        self
+    }
+
+    /// An exploration that finds more than `states` distinct states fails.
+    #[must_use]
+    pub const fn states(mut self, states: usize) -> Self {
+        self.states = states;
+        self
+    }
+
+    /// An exploration not finished after `timeout` fails.
+    #[must_use]
+    pub const fn timeout(mut self, timeout: Duration) -> Self {
+        self.timeout = timeout;
+        self
+    }
+
+    /// A step that returns [`Stepped::Going`](crate::Stepped::Going) may
+    /// leave the world at the digest of a quiet point the run passed:
+    /// [`NO_CYCLE`](crate::NO_CYCLE) is not checked, and the state is
+    /// merged by key as any other. For a world whose driver chooses each
+    /// event, where an event that changes nothing is no livelock. The bound
+    /// on depth still ends a run that never ends.
+    #[must_use]
+    pub const fn repeats_allowed(mut self) -> Self {
+        self.repeats = true;
+        self
+    }
+
+    /// Draws of `kind` take their usual outcome without being asked.
+    #[must_use]
+    pub const fn usual(mut self, kind: Kind) -> Self {
+        self.usual |= kind.bit();
+        self
+    }
+
+    /// The most faults in a run.
+    #[must_use]
+    pub const fn fault_budget(&self) -> u32 {
+        self.faults
+    }
+
+    /// The most departures from the first order in a run; `None` when
+    /// unbounded.
+    #[must_use]
+    pub const fn order_budget(&self) -> Option<u32> {
+        self.orders
+    }
+
+    /// The most steps in a run.
+    #[must_use]
+    pub const fn depth_max(&self) -> u32 {
+        self.depth
+    }
+
+    /// The most distinct states.
+    #[must_use]
+    pub const fn states_max(&self) -> usize {
+        self.states
+    }
+
+    /// The time the exploration may take.
+    #[must_use]
+    pub const fn time_limit(&self) -> Duration {
+        self.timeout
+    }
+
+    /// Whether a step that goes on may leave the world at the digest of a
+    /// quiet point the run passed ([`repeats_allowed`](Self::repeats_allowed)).
+    #[must_use]
+    pub const fn allows_repeats(&self) -> bool {
+        self.repeats
+    }
+
+    /// Whether draws of `kind` take their usual outcome without being
+    /// asked.
+    #[must_use]
+    pub const fn is_usual(&self, kind: Kind) -> bool {
+        self.usual & kind.bit() != 0
+    }
+
+    /// The script of a run within these bounds that gives `answers`.
+    pub(crate) fn script(&self, answers: &[u16]) -> Script {
+        let script = Script::new(answers, self.faults).usual_bits(self.usual);
+        match self.orders {
+            Some(n) => script.orders(n),
+            None => script,
+        }
+    }
+
+    /// The script of the explorer's world: no answers listed, and every
+    /// decision past them answered 0 and recorded.
+    pub(crate) fn branching(&self) -> Script {
+        self.script(&[]).branching()
+    }
+}

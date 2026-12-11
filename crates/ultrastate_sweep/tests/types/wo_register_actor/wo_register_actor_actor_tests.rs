@@ -8,13 +8,21 @@
 
 use std::borrow::Cow;
 use ultrastate_sweep::{
-    Actor, ActorModel, Expectation, Id, LinearizabilityTester, Model, Out, Rewrite, RewritePlan,
-    WORegister, WORegisterActor, WORegisterActorState, WORegisterMsg,
+    Actor, ActorModel, ActorModelAction, DiscoveryClassification, Expectation, Id,
+    LinearizabilityTester, Model, Out, Rewrite, RewritePlan, SweepError, WORegister,
+    WORegisterActor, WORegisterActorState, WORegisterMsg,
 };
 
 /// A server that keeps the first value written.
 #[derive(Clone)]
-struct WriteOnceServer;
+struct WriteOnceServer {
+    /// A deliberate bug: a second write of another value replaces the first
+    /// and succeeds.
+    overwrites: bool,
+}
+
+/// The server as it should be.
+const ONCE: WriteOnceServer = WriteOnceServer { overwrites: false };
 
 type Msg = WORegisterMsg<u64, char, ()>;
 
@@ -44,6 +52,10 @@ impl Actor for WriteOnceServer {
                     o.send(src, WORegisterMsg::PutOk(request_id));
                 }
                 Some(held) if held == value => o.send(src, WORegisterMsg::PutOk(request_id)),
+                Some(_) if self.overwrites => {
+                    *state.to_mut() = Some(value);
+                    o.send(src, WORegisterMsg::PutOk(request_id));
+                }
                 Some(_) => o.send(src, WORegisterMsg::PutFail(request_id)),
             },
             WORegisterMsg::Get(request_id) => {
@@ -66,9 +78,17 @@ impl Actor for WriteOnceServer {
 type History = LinearizabilityTester<Id, WORegister<char>>;
 
 fn model() -> ActorModel<WORegisterActor<WriteOnceServer>, (), History> {
+    model_of(ONCE, 2)
+}
+
+/// `clients` clients of `server`, each writing twice.
+fn model_of(
+    server: WriteOnceServer,
+    clients: usize,
+) -> ActorModel<WORegisterActor<WriteOnceServer>, (), History> {
     ActorModel::new((), LinearizabilityTester::new(WORegister::new(None)))
-        .actor(WORegisterActor::Server(WriteOnceServer))
-        .actors((0..2).map(|_| WORegisterActor::Client {
+        .actor(WORegisterActor::Server(server))
+        .actors((0..clients).map(|_| WORegisterActor::Client {
             put_count: 2,
             server_count: 1,
         }))
@@ -100,16 +120,46 @@ fn a_single_copy_write_once_register_is_linearizable() {
 }
 
 #[test]
+fn a_server_that_overwrites_is_found_not_linearizable() {
+    // One client: a history that is not linearizable is costly to tell, and
+    // the run tells it of every state that holds one.
+    let checker = model_of(WriteOnceServer { overwrites: true }, 1)
+        .checker()
+        .spawn_bfs()
+        .join();
+    assert!(matches!(
+        checker.assert_properties(),
+        Err(SweepError::Discovered {
+            property: "linearizable",
+            classification: DiscoveryClassification::Counterexample,
+            ..
+        })
+    ));
+    let (server, client) = (Id::from(0), Id::from(1));
+    let deliver = |src, dst, msg| ActorModelAction::Deliver { src, dst, msg };
+    // The shortest: a client's write acknowledged, and its second write, of
+    // another value, acknowledged too.
+    let shortest = [
+        deliver(client, server, WORegisterMsg::Put(1, 'A')),
+        deliver(server, client, WORegisterMsg::PutOk(1)),
+        deliver(client, server, WORegisterMsg::Put(2, 'Z')),
+        deliver(server, client, WORegisterMsg::PutOk(2)),
+    ];
+    assert_eq!(
+        checker.discovery("linearizable").unwrap().into_actions(),
+        shortest
+    );
+    checker.assert_discovery("linearizable", &shortest).unwrap();
+}
+
+#[test]
 fn names_clients_and_servers() {
     let client = WORegisterActor::<WriteOnceServer>::Client {
         put_count: 1,
         server_count: 1,
     };
     assert_eq!(client.name(), "Client");
-    assert_eq!(
-        WORegisterActor::Server(WriteOnceServer).name(),
-        "Write-once server"
-    );
+    assert_eq!(WORegisterActor::Server(ONCE).name(), "Write-once server");
 }
 
 #[test]

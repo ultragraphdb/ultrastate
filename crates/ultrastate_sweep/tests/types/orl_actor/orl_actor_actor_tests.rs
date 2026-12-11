@@ -6,12 +6,13 @@
 // Ported from stateright 0.31 (MIT License, Copyright (c) 2018 Jonathan
 // Nadal and other Stateright contributors); see LICENSE-stateright.
 
-//! An ordered reliable link over a lossy duplicating network.
+//! An ordered reliable link over a lossy duplicating network; a link that
+//! numbers a message it resends anew found to deliver it twice.
 
 use std::borrow::Cow;
 use ultrastate_sweep::{
-    Actor, ActorModel, ActorModelAction, Expectation, Id, LossyNetwork, Model, Network, OrlActor,
-    OrlMsg, Out,
+    Actor, ActorModel, ActorModelAction, Command, Envelope, Expectation, Id, LossyNetwork, Model,
+    Network, OrlActor, OrlMsg, OrlState, OrlTimer, Out,
 };
 
 pub enum TestActor {
@@ -54,12 +55,84 @@ impl Actor for TestActor {
     }
 }
 
+/// The link's state around a test actor's.
+type LinkState = OrlState<TestMsg, Received, ()>;
+
+/// What a link resends is numbered this much higher by [`Renumbering`].
+const RENUMBERED: u64 = 10;
+
+/// A link with a deliberate bug: a message it resends is numbered anew, so
+/// that its receiver cannot tell the copy from a new message.
+struct Renumbering(OrlActor<TestActor>);
+
+impl Actor for Renumbering {
+    type Msg = OrlMsg<TestMsg>;
+    type State = LinkState;
+    type Timer = OrlTimer<()>;
+    type Random = ();
+    type Storage = <OrlActor<TestActor> as Actor>::Storage;
+
+    fn on_start(&self, id: Id, storage: &Option<Self::Storage>, o: &mut Out<Self>) -> LinkState {
+        let mut link = Out::new();
+        let state = self.0.on_start(id, storage, &mut link);
+        o.append(&mut link);
+        state
+    }
+
+    fn on_msg(
+        &self,
+        id: Id,
+        state: &mut Cow<'_, LinkState>,
+        src: Id,
+        msg: Self::Msg,
+        o: &mut Out<Self>,
+    ) {
+        let mut link = Out::new();
+        self.0.on_msg(id, state, src, msg, &mut link);
+        o.append(&mut link);
+    }
+
+    fn on_timeout(
+        &self,
+        id: Id,
+        state: &mut Cow<'_, LinkState>,
+        timer: &Self::Timer,
+        o: &mut Out<Self>,
+    ) {
+        let mut link = Out::<OrlActor<TestActor>>::new();
+        self.0.on_timeout(id, state, timer, &mut link);
+        let mut renumbered: Out<Self> = link
+            .into_iter()
+            .map(|command| match command {
+                Command::Send(dst, OrlMsg::Deliver(seq, msg)) => {
+                    Command::Send(dst, OrlMsg::Deliver(seq + RENUMBERED, msg))
+                }
+                unchanged @ (Command::Send(_, OrlMsg::Ack(_))
+                | Command::CancelTimer(_)
+                | Command::SetTimer(_, _)
+                | Command::ChooseRandom(_, _)
+                | Command::Save(_)) => unchanged,
+            })
+            .collect();
+        o.append(&mut renumbered);
+    }
+}
+
 fn model() -> ActorModel<OrlActor<TestActor>> {
+    model_of(OrlActor::with_default_timeout)
+}
+
+/// A sender and a receiver, each a test actor in `link`.
+fn model_of<A>(link: fn(TestActor) -> A) -> ActorModel<A>
+where
+    A: Actor<Msg = OrlMsg<TestMsg>, State = LinkState>,
+    A::Timer: Ord,
+{
     ActorModel::new((), ())
-        .actor(OrlActor::with_default_timeout(TestActor::Sender {
+        .actor(link(TestActor::Sender {
             receiver_id: Id::from(1),
         }))
-        .actor(OrlActor::with_default_timeout(TestActor::Receiver))
+        .actor(link(TestActor::Receiver))
         .init_network(Network::new_unordered_duplicating([]))
         .lossy_network(LossyNetwork::Yes)
         .property(Expectation::Always, "no redelivery", |_, state| {
@@ -123,5 +196,36 @@ fn messages_are_eventually_delivered() {
                 },
             ],
         )
+        .unwrap();
+}
+
+#[test]
+fn a_link_that_numbers_a_resend_anew_is_found_to_deliver_twice() {
+    let checker = model_of(|actor| Renumbering(OrlActor::with_default_timeout(actor)))
+        .checker()
+        .spawn_bfs()
+        .join();
+    let (sender, receiver) = (Id::new(0), Id::new(1));
+    let deliver = |seq, value| ActorModelAction::Deliver {
+        src: sender,
+        dst: receiver,
+        msg: OrlMsg::Deliver(seq, TestMsg(value)),
+    };
+    let drop = |src, dst, msg| ActorModelAction::Drop(Envelope::new(src, dst, msg));
+    // The shortest within the network's bound of three messages: the second
+    // message delivered, the network emptied, both resent under new
+    // numbers, and the second one's copy delivered again.
+    let shortest = [
+        drop(sender, receiver, OrlMsg::Deliver(1, TestMsg(42))),
+        deliver(2, 43),
+        drop(sender, receiver, OrlMsg::Deliver(2, TestMsg(43))),
+        drop(receiver, sender, OrlMsg::Ack(2)),
+        ActorModelAction::Timeout(sender, OrlTimer::Network),
+        deliver(2 + RENUMBERED, 43),
+    ];
+    let found = checker.discovery("no redelivery").unwrap();
+    assert_eq!(found.into_actions(), shortest);
+    checker
+        .assert_discovery("no redelivery", &shortest)
         .unwrap();
 }

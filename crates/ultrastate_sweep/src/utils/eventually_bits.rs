@@ -10,8 +10,9 @@
 
 /// One bit for each property, by its index in the model's properties: set
 /// while the property is an `eventually` property that no state of the
-/// path has satisfied.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+/// path has satisfied. Sets built by inserting the same bits are equal and
+/// hash alike.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub(crate) struct EventuallyBits(Vec<u64>);
 
 impl EventuallyBits {
@@ -24,11 +25,9 @@ impl EventuallyBits {
         self.0[word] |= 1 << bit;
     }
 
-    /// Clears the bit of property `index`.
-    pub(crate) fn remove(&mut self, index: usize) {
-        if let Some(word) = self.0.get_mut(index / 64) {
-            *word &= !(1 << (index % 64));
-        }
+    /// Whether no bit is set.
+    pub(crate) fn is_clear(&self) -> bool {
+        self.0.iter().all(|word| *word == 0)
     }
 
     /// Whether the bit of property `index` is set.

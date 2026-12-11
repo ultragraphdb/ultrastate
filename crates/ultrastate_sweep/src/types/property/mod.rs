@@ -44,13 +44,14 @@ impl<M: Model> Property<M> {
     }
 
     /// A liveness property: every path reaches a state where `condition`
-    /// holds. The checker looks for a path to a terminal state on which it
-    /// never holds.
+    /// holds. The checker looks for a path to a terminal state, one whose
+    /// actions lead to no next state within the boundary, on which it never
+    /// holds.
     ///
-    /// Only acyclic paths are checked: a path that returns to a state
-    /// already visited, whether by a cycle or by a join of two paths, is not
-    /// taken as terminal, so a cycle on which `condition` never holds goes
-    /// unreported.
+    /// Only finite paths are checked: paths that meet in a state are told
+    /// apart by whether they satisfied `condition`, but a path that returns
+    /// to a state it passed is not taken as terminal, so a cycle on which
+    /// `condition` never holds goes unreported.
     pub fn eventually(name: &'static str, condition: Condition<M>) -> Self {
         Self::new(Expectation::Eventually, name, condition)
     }

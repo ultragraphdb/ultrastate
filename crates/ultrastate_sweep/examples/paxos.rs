@@ -114,6 +114,8 @@ pub(crate) struct PaxosState {
 #[derive(Clone)]
 pub(crate) struct PaxosActor {
     peer_ids: Vec<Id>,
+    /// The deliberate bug of [`PaxosModelCfg::accepts_below_promise`].
+    accepts_below_promise: bool,
 }
 
 type Msg = RegisterMsg<RequestId, Value, PaxosMsg>;
@@ -279,7 +281,7 @@ impl Actor for PaxosActor {
                 }
             }
             RegisterMsg::Internal(PaxosMsg::Accept { ballot, proposal }) => {
-                if state.ballot <= ballot {
+                if state.ballot <= ballot || self.accepts_below_promise {
                     let state = state.to_mut();
                     state.ballot = ballot;
                     state.accepted = Some((ballot, proposal));
@@ -307,6 +309,9 @@ pub(crate) struct PaxosModelCfg {
     pub(crate) client_count: usize,
     pub(crate) server_count: usize,
     pub(crate) network: Network<Msg>,
+    /// A deliberate bug, which the tests switch on for the checker to find:
+    /// an acceptor accepts a proposal of a ballot below the one it promised.
+    pub(crate) accepts_below_promise: bool,
 }
 
 /// The model of a Paxos register service, its history tested for
@@ -326,6 +331,7 @@ impl PaxosModelCfg {
         .actors((0..self.server_count).map(|i| {
             RegisterActor::Server(PaxosActor {
                 peer_ids: model_peers(i, self.server_count),
+                accepts_below_promise: self.accepts_below_promise,
             })
         }))
         .actors((0..self.client_count).map(|_| RegisterActor::Client {
@@ -359,6 +365,7 @@ pub(crate) fn run(args: &[String]) {
             client_count,
             server_count: 3,
             network: network.clone(),
+            accepts_below_promise: false,
         }
         .into_model()
         .checker()

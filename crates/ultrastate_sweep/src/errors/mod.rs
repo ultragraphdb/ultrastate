@@ -5,6 +5,8 @@
 
 //! The errors of the crate.
 
+mod explore_error;
 mod sweep_error;
 
+pub use explore_error::ExploreError;
 pub use sweep_error::SweepError;

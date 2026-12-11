@@ -66,6 +66,8 @@ enum AbdPhase {
 #[derive(Clone)]
 pub(crate) struct AbdActor {
     pub(crate) peers: Vec<Id>,
+    /// The deliberate bug of [`AbdModelCfg::reads_own_copy`].
+    pub(crate) reads_own_copy: bool,
 }
 
 type Msg = RegisterMsg<RequestId, Value, AbdMsg>;
@@ -136,6 +138,7 @@ impl AbdActor {
                 seq = (seq.0 + 1, id);
                 (val, None)
             }
+            None if self.reads_own_copy => (state.val, Some(state.val)),
             None => (highest, Some(highest)),
         };
         o.broadcast(
@@ -262,6 +265,10 @@ pub(crate) struct AbdModelCfg {
     pub(crate) client_count: usize,
     pub(crate) server_count: usize,
     pub(crate) network: Network<Msg>,
+    /// A deliberate bug, which the tests switch on for the checker to find:
+    /// a read returns the value of the server asked, not the newest of the
+    /// quorum.
+    pub(crate) reads_own_copy: bool,
 }
 
 /// The model of an ABD register service, its history tested for
@@ -278,6 +285,7 @@ impl AbdModelCfg {
         .actors((0..self.server_count).map(|i| {
             RegisterActor::Server(AbdActor {
                 peers: model_peers(i, self.server_count),
+                reads_own_copy: self.reads_own_copy,
             })
         }))
         .actors((0..self.client_count).map(|_| RegisterActor::Client {
@@ -312,6 +320,7 @@ pub(crate) fn run(args: &[String]) {
                 client_count,
                 server_count: 3,
                 network,
+                reads_own_copy: false,
             }
             .into_model()
             .checker()

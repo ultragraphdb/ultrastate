@@ -27,6 +27,12 @@ dashmap = "6.1"
 name = "ultrastate_sweep_tests"
 path = "tests/mod.rs"
 
+# A binary of its own, as a global allocator is a binary's: the arena not
+# installed.
+[[test]]
+name = "ultrastate_sweep_no_arena_tests"
+path = "tests/no_arena/mod.rs"
+
 [[example]]
 name = "2pc"
 path = "examples/2pc.rs"

@@ -14,7 +14,8 @@
 
 use std::borrow::Cow;
 use ultrastate_sweep::{
-    Actor, ActorModel, CheckerBuilder, Expectation, Id, Model, Network, Out, WriteReporter,
+    Actor, ActorModel, ActorModelState, CheckerBuilder, Expectation, Id, Model, Network, Out,
+    WriteReporter,
 };
 
 /// A Last Write Wins (LWW) register, implemented as a state-based CRDT.
@@ -29,6 +30,17 @@ pub(crate) struct LwwRegister<T> {
 impl<T: Clone> LwwRegister<T> {
     fn merge(a: &Self, b: &Self) -> Self {
         if (a.timestamp, a.updater_id) > (b.timestamp, b.updater_id) {
+            a.clone()
+        } else {
+            b.clone()
+        }
+    }
+
+    /// The merge without the tie-break: of two writes at the same time, the
+    /// one that arrives last wins. The deliberate bug of
+    /// [`model_with`].
+    fn merge_by_arrival(a: &Self, b: &Self) -> Self {
+        if a.timestamp > b.timestamp {
             a.clone()
         } else {
             b.clone()
@@ -75,6 +87,8 @@ impl LwwActorState {
 #[derive(Clone)]
 pub(crate) struct LwwActor {
     peers: Vec<Id>,
+    /// The deliberate bug of [`model_with`].
+    ties_by_arrival: bool,
 }
 
 impl LwwActor {
@@ -149,6 +163,7 @@ impl Actor for LwwActor {
     ) {
         let state_mut = state.to_mut();
         let merged = match &state_mut.register {
+            Some(register) if self.ties_by_arrival => LwwRegister::merge_by_arrival(register, &msg),
             Some(register) => LwwRegister::merge(register, &msg),
             None => msg,
         };
@@ -158,10 +173,18 @@ impl Actor for LwwActor {
 
 /// The checker of `num_actors` replicas, each a peer of all.
 pub(crate) fn build_checker(num_actors: usize) -> CheckerBuilder<ActorModel<LwwActor>> {
+    model_with(num_actors, false).checker()
+}
+
+/// The model of `num_actors` replicas, which break a tie between two writes
+/// at the same time by arrival when `ties_by_arrival`: a deliberate bug,
+/// which the tests switch on for the checker to find.
+pub(crate) fn model_with(num_actors: usize, ties_by_arrival: bool) -> ActorModel<LwwActor> {
     let nodes: Vec<_> = (0..num_actors).map(Id::from).collect();
     ActorModel::new((), ())
         .actors((0..num_actors).map(|_| LwwActor {
             peers: nodes.clone(),
+            ties_by_arrival,
         }))
         .init_network(Network::new_unordered_nonduplicating([]))
         .property(Expectation::Always, "eventually consistent", |_, state| {
@@ -173,7 +196,21 @@ pub(crate) fn build_checker(num_actors: usize) -> CheckerBuilder<ActorModel<LwwA
                     .windows(2)
                     .all(|pair| pair[0].register == pair[1].register)
         })
-        .checker()
+}
+
+/// Whether every replica's clock stands where it started: no clock set, and
+/// no replica that wrote after it held a value. A boundary under which each
+/// replica writes at most once, all at the same time.
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "the tests bound the deliberate bug with it")
+)]
+pub(crate) fn clocks_unmoved(state: &ActorModelState<LwwActor>) -> bool {
+    let start = LwwActorState::new();
+    state.actor_states().iter().all(|replica| {
+        (replica.local_clock, replica.maximum_used_clock)
+            == (start.local_clock, start.maximum_used_clock)
+    })
 }
 
 /// Runs the subcommand of `args`: `check [CLIENT_COUNT] [DEPTH]`.

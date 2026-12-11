@@ -76,20 +76,25 @@ where
     /// # Errors
     ///
     /// [`SweepError::Discovered`] if there is a discovery; else the error of
-    /// [`Checker::outcome`].
+    /// [`Checker::outcome`]; else [`SweepError::UnknownProperty`] if the
+    /// model has no such property.
     pub fn assert_no_discovery(&self, name: &'static str) -> Result<(), SweepError> {
-        if let Some(path) = self.discovery(name) {
-            let expectation = self
-                .model()
-                .property(name)
-                .map_or(Expectation::Always, |property| property.expectation());
-            return Err(discovered(name, expectation, &path));
+        let property = self.model().property(name);
+        if let (Some(property), Some(path)) = (&property, self.discovery(name)) {
+            return Err(discovered(name, property.expectation(), &path));
         }
-        self.outcome().map(|_| ())
+        let _: Receipt = self.outcome()?;
+        match property {
+            Some(_) => Ok(()),
+            None => Err(SweepError::UnknownProperty { property: name }),
+        }
     }
 
     /// That `actions`, taken from an initial state, are a discovery of the
-    /// property named `name`, and that the run found a discovery of it.
+    /// property named `name`, and that the run found a discovery of it. A
+    /// counterexample to an `eventually` property ends in a terminal state,
+    /// as the run takes it: no action leads to a next state within the
+    /// boundary.
     ///
     /// # Errors
     ///
@@ -115,9 +120,10 @@ where
                 Expectation::Always => !property.holds(model, path.last_state()),
                 Expectation::Sometimes => property.holds(model, path.last_state()),
                 Expectation::Eventually => {
-                    let mut offered = Vec::new();
-                    model.actions(path.last_state(), &mut offered);
-                    let terminal = offered.is_empty();
+                    let terminal = model
+                        .next_steps(path.last_state())
+                        .iter()
+                        .all(|(_, next)| !model.within_boundary(next));
                     let states = path.into_states();
                     let satisfied = states.iter().any(|state| property.holds(model, state));
                     if satisfied {

@@ -7,14 +7,17 @@
 // Nadal and other Stateright contributors); see LICENSE-stateright.
 
 //! The single-copy register example: linearizable with one server, not
-//! with two; and its command line.
+//! with two; a server that reads stale found; and its command line.
 
 #[path = "../../examples/single-copy-register.rs"]
 #[expect(dead_code, reason = "the example's entry point runs as a binary")]
 mod single_copy_register;
 
 use single_copy_register::SingleCopyModelCfg;
-use ultrastate_sweep::{ActorModelAction::Deliver, Id, Model, Network, RegisterMsg::*};
+use ultrastate_sweep::{
+    ActorModelAction::Deliver, DiscoveryClassification, Id, Model, Network, RegisterMsg::*,
+    SweepError,
+};
 
 #[test]
 fn one_server_is_linearizable() {
@@ -23,6 +26,7 @@ fn one_server_is_linearizable() {
         client_count: 2,
         server_count: 1,
         network: Network::new_unordered_nonduplicating([]),
+        reads_stale: false,
     }
     .into_model()
     .checker()
@@ -61,6 +65,7 @@ fn two_servers_are_not_linearizable() {
         client_count: 2,
         server_count: 2,
         network: Network::new_unordered_nonduplicating([]),
+        reads_stale: false,
     }
     .into_model()
     .checker()
@@ -123,6 +128,55 @@ fn two_servers_are_not_linearizable() {
     // Stateright ended this run at 54 states, once both properties had a
     // discovery; the run visits every state.
     assert_eq!(two_servers.outcome().unwrap().states(), 62);
+}
+
+#[test]
+fn a_server_that_reads_stale_is_found_not_linearizable() {
+    let checker = SingleCopyModelCfg {
+        client_count: 2,
+        server_count: 1,
+        network: Network::new_unordered_nonduplicating([]),
+        reads_stale: true,
+    }
+    .into_model()
+    .checker()
+    .spawn_bfs()
+    .join();
+    assert!(matches!(
+        checker.assert_properties(),
+        Err(SweepError::Discovered {
+            property: "linearizable",
+            classification: DiscoveryClassification::Counterexample,
+            ..
+        })
+    ));
+    // The shortest: a write acknowledged, then a read answered with the
+    // initial value.
+    let shortest = [
+        Deliver {
+            src: Id::from(1),
+            dst: Id::from(0),
+            msg: Put(1, 'A'),
+        },
+        Deliver {
+            src: Id::from(0),
+            dst: Id::from(1),
+            msg: PutOk(1),
+        },
+        Deliver {
+            src: Id::from(1),
+            dst: Id::from(0),
+            msg: Get(2),
+        },
+        Deliver {
+            src: Id::from(0),
+            dst: Id::from(1),
+            msg: GetOk(2, '\u{0}'),
+        },
+    ];
+    let found = checker.discovery("linearizable").unwrap().into_actions();
+    assert_eq!(found, shortest);
+    checker.assert_discovery("linearizable", &shortest).unwrap();
 }
 
 #[test]

@@ -9,11 +9,13 @@
 //! A path replayed through a model from action indices or actions, and
 //! written as action indices.
 
+use crate::utils::fingerprint::fingerprint;
 use crate::{Model, Path, SweepError};
+use std::hash::Hash;
 
 const NONDETERMINISM: &str = "a model that reads untracked external state (the file \
 system, a thread local, a source of randomness, or the iteration order of a hash map) \
-offers different initial states or actions for the same arguments";
+offers different initial states, actions or next states for the same arguments";
 
 impl<State, Action> Path<State, Action> {
     /// The path that `indices` name in `model`: the first index is that of
@@ -66,6 +68,36 @@ impl<State, Action> Path<State, Action> {
             steps.push((state, action));
         }
         Ok(Path::new(steps, last))
+    }
+
+    /// The path that `indices` name in `model`, as
+    /// [`Path::from_action_indices`] replays it, which must end in a state
+    /// whose fingerprint is `last`.
+    ///
+    /// # Errors
+    ///
+    /// The error of [`Path::from_action_indices`]; [`SweepError::Replay`] if
+    /// the path ends in a state of another fingerprint.
+    pub(crate) fn from_action_indices_to<M>(
+        model: &M,
+        indices: &[usize],
+        last: u64,
+    ) -> Result<Self, SweepError>
+    where
+        M: Model<State = State, Action = Action>,
+        State: Clone + Hash,
+        Action: Clone,
+    {
+        let path = Self::from_action_indices(model, indices)?;
+        if fingerprint(path.last_state()) != last {
+            return Err(SweepError::Replay {
+                message: format!(
+                    "the indices {indices:?} replay to another state than the run reached; \
+                     {NONDETERMINISM}"
+                ),
+            });
+        }
+        Ok(path)
     }
 
     /// The path from `init_state` that takes `actions` in `model`, or `None`

@@ -6,16 +6,34 @@
 //! Models shared by the tests.
 
 #[cfg(test)]
+pub mod bits_world;
+#[cfg(test)]
+pub mod chores_world;
+#[cfg(test)]
+pub mod counted;
+#[cfg(test)]
 pub mod dgraph;
 #[cfg(test)]
 pub mod fn_model;
 #[cfg(test)]
+pub mod graph_world;
+#[cfg(test)]
 pub mod grid;
+#[cfg(test)]
+pub mod ladder;
+#[cfg(test)]
+pub mod ledger_world;
 #[cfg(test)]
 pub mod linear_equation;
 #[cfg(test)]
 pub mod panicker;
 #[cfg(test)]
 pub mod ping_pong;
+#[cfg(test)]
+pub mod program_world;
+#[cfg(test)]
+pub mod toy_world;
+#[cfg(test)]
+pub mod tree;
 #[cfg(test)]
 pub mod unbounded;
