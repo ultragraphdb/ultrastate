@@ -1,0 +1,192 @@
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Eval.lean
+  s_7fe132aa4b94e0::t_3474a57e6c3b2c 15-16,33-34,38-39,131-136,558,563
+  s_7fe132aa4b94e0::t_6e92e553f54f14 547-556,564
+  s_7fe132aa4b94e0::t_b1e047712a5dd4 662-663
+  s_7fe132aa4b94e0::t_7e5240f31d7473 159-161
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/NotationTest.lean
+  s_7fe132aa4b94e0::t_425c2fe80e8c34 7,622-657
+  s_7fe132aa4b94e0::t_95c6dec9cdf7ee 658
+  s_7fe132aa4b94e0::t_a1e609805b9ba9 659
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Check.lean
+  s_7fe132aa4b94e0::t_ea05cbfd32bf94 45-52,69-74,277,280,396
+  s_7fe132aa4b94e0::t_957cc35703d120 124,167-172,190,197-200
+  s_7fe132aa4b94e0::t_af86d3aa975aef 201-202
+crates/ultrastate_graph/lean/lakefile.toml
+  s_7fe132aa4b94e0::t_6da7e0ad3d564e 20-24
+crates/ultrastate_graph/lean/UltrastateGraph/Emit/Decl.lean
+  s_7fe132aa4b94e0::t_6da7e0ad3d564e 1-336
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/FamilyTest.lean
+  s_7fe132aa4b94e0::t_d443ecb0df4555 45
+  s_7fe132aa4b94e0::t_95a59d25de3112 44,46-48
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Uses.lean
+  s_7fe132aa4b94e0::t_2e79e9fc6cf023 1-91
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/EvalTest.lean
+  s_7fe132aa4b94e0::t_96a863ea2de874 7,145-182,186,191-195,201-238
+  s_7fe132aa4b94e0::t_611a4db4bcb0f5 183-185,187-190,196-200
+  s_7fe132aa4b94e0::t_e28005d5a7ad3d 239
+crates/ultrastate_graph/lean/UltrastateGraph/Emit/Analysis.lean
+  s_7fe132aa4b94e0::t_6da7e0ad3d564e 1-196
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Erasure.lean
+  s_7fe132aa4b94e0::t_6e92e553f54f14 855-874,888-889,933-943,948-950
+  s_7fe132aa4b94e0::t_d9fa40575950d7 1518-1519
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Obligation.lean
+  s_7fe132aa4b94e0::t_59640e66458b00 266,268,270-271
+  s_7fe132aa4b94e0::t_daaa3674b6d61f 152-153,155,160-163
+  s_7fe132aa4b94e0::t_e911e3dfe2f1b7 157,159
+  s_7fe132aa4b94e0::t_15646e6ba7faf5 150
+  s_7fe132aa4b94e0::t_f816bb9664448e 1-60,145-149,151,154,156,164,194,200-201,203,215-219,225,230,232,235,237,239,241-245,247-248,250,260-265,267,269,272-273
+  s_7fe132aa4b94e0::t_1d3adfd1ea452e 61-144,165-166,182
+  s_7fe132aa4b94e0::t_19c0d185ecc3e4 188-192
+  s_7fe132aa4b94e0::t_0d896703af7fbe 253-255
+  s_7fe132aa4b94e0::t_a1abb17562b382 167-181,183-187,193,199,202,207-212,222-224,240,251-252,256-258
+  s_7fe132aa4b94e0::t_2bd5c34a866c9d 220-221
+  s_7fe132aa4b94e0::t_aacf08d9d5dca8 195-198,229,231,233-234,236,238
+  s_7fe132aa4b94e0::t_f86f0728b4059f 158,204-206,213-214,226-228,246,249,259
+crates/ultrastate_graph/lean/UltrastateGraph/Chart/Semantics.lean
+  s_7fe132aa4b94e0::t_cda97dfcf8433d 97
+  s_7fe132aa4b94e0::t_7e843c0ebb67e9 1-30,39,43-45,56-86,90,98-100,104-105,108,112,114-116,118-135,140-149,152-156,158-161,163-176,178-179,181-183,185-212
+  s_7fe132aa4b94e0::t_90aab457e8acaf 31-35,101-103,107,110,113,136-139,180,184
+  s_7fe132aa4b94e0::t_c1407e4a252e05 109,111
+  s_7fe132aa4b94e0::t_7a75509d0045d5 36-38,40-42,46-55,87-89,91-96,106,117,150-151,157,162,177
+crates/ultrastate_graph/lean/UltrastateGraph/Chart/Label.lean
+  s_7fe132aa4b94e0::t_330c6e7d967424 176,179
+  s_7fe132aa4b94e0::t_e4d4c5cc043f89 389-445,447-480,482-484
+  s_7fe132aa4b94e0::t_989c2d7998a2fa 446,481
+  s_7fe132aa4b94e0::t_8b9f72b932808d 308-388
+  s_7fe132aa4b94e0::t_9f7effb76d83af 172
+  s_7fe132aa4b94e0::t_77c13b3c28a489 193-257,259-267,273-307
+  s_7fe132aa4b94e0::t_810624f49a1764 152-158,161-170,173-175,177-178,180-191
+  s_7fe132aa4b94e0::t_fd784a8ba09c36 1-9,16-151,159-160,192,485-487
+  s_7fe132aa4b94e0::t_8e68d30327ff74 272
+  s_7fe132aa4b94e0::t_9ecd18b21ec2c5 268-271
+  s_7fe132aa4b94e0::t_69bfe9a1813439 10-15
+  s_7fe132aa4b94e0::t_43b5db1fab28d1 171
+  s_7fe132aa4b94e0::t_548f03784c57ac 258
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/CheckTest.lean
+  s_7fe132aa4b94e0::t_611a4db4bcb0f5 201,203
+  s_7fe132aa4b94e0::t_9bd0560e35240e 155-192
+  s_7fe132aa4b94e0::t_95a59d25de3112 195-198,205-206,210-211,214-216
+  s_7fe132aa4b94e0::t_d443ecb0df4555 199-200,202,204,207-209,212-213
+crates/ultrastate_graph/lean/UltrastateGraph/Chart/Syntax.lean
+  s_7fe132aa4b94e0::t_700bf353c5202e 86-92
+  s_7fe132aa4b94e0::t_f60e15dfa8d48b 1-85,93-96
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Domain.lean
+  s_7fe132aa4b94e0::t_957cc35703d120 39-47
+crates/ultrastate_graph/lean/UltrastateGraphTest/Utils/Constructs.lean
+  s_7fe132aa4b94e0::t_6da7e0ad3d564e 1-62
+crates/ultrastate_graph/lean/UltrastateGraphTest/Emit/Main.lean
+  s_7fe132aa4b94e0::t_6da7e0ad3d564e 1-26
+crates/ultrastate_graph/lean/UltrastateGraphTest/Chart/MachineTest.lean
+  s_7fe132aa4b94e0::t_1c9bb19e82a6a9 1-47,50-60,84-102,109-110
+  s_7fe132aa4b94e0::t_3a3ed24147fc84 48-49
+  s_7fe132aa4b94e0::t_69bfe9a1813439 61-83,103-108
+crates/ultrastate_graph/lean/UltrastateGraph.lean
+  s_7fe132aa4b94e0::t_7ab9e61295a79c 16-20
+  s_7fe132aa4b94e0::t_848493b9497c61 22
+  s_7fe132aa4b94e0::t_2e79e9fc6cf023 15
+  s_7fe132aa4b94e0::t_3eed429f2a8f7c 21
+  s_7fe132aa4b94e0::t_1c9bb19e82a6a9 23
+  s_7fe132aa4b94e0::t_6da7e0ad3d564e 24-25
+crates/ultrastate_graph/lean/UltrastateGraphTest.lean
+  s_7fe132aa4b94e0::t_7ab9e61295a79c 13-14
+  s_7fe132aa4b94e0::t_848493b9497c61 15
+  s_7fe132aa4b94e0::t_1c9bb19e82a6a9 16
+  s_7fe132aa4b94e0::t_6da7e0ad3d564e 17
+openspec/changes/add-core-generation/design.md
+  s_7fe132aa4b94e0::t_b7c08814f6382c 264-265,274-275,302-305,343-345,361
+  s_7fe132aa4b94e0::t_d304898dc14c24 388-392,398-410
+  s_7fe132aa4b94e0::t_3a3ed24147fc84 380-381,385-387,393-397,411-412
+  s_7fe132aa4b94e0::t_6352c8bf502756 413
+crates/ultrastate_graph/lean/UltrastateGraphTest/Chart/NotationTest.lean
+  s_7fe132aa4b94e0::t_8c9c342a03bc39 342-345
+  s_7fe132aa4b94e0::t_700bf353c5202e 318,322,326,330,334
+  s_7fe132aa4b94e0::t_848493b9497c61 1-317,319-321,323-325,327-329,331-333,335-341,346-362
+crates/ultrastate_graph/lean/UltrastateGraph/Chart/Flat.lean
+  s_7fe132aa4b94e0::t_cda97dfcf8433d 1-19,26-27,30-31,35-57,62-65,69-101,105-106,109-110,114-118,132,142,209-211
+  s_7fe132aa4b94e0::t_4a4ba723813592 119-124,126-129,134-140
+  s_7fe132aa4b94e0::t_aefc368aad9b04 141
+  s_7fe132aa4b94e0::t_986fc035f5431a 143-152,155,158-171,174-185,187-205,207-208
+  s_7fe132aa4b94e0::t_7a75509d0045d5 20-25,28-29,32-34,58-61,66-68,102-104,107-108,111-113
+  s_7fe132aa4b94e0::t_776b47498b857f 125
+  s_7fe132aa4b94e0::t_66bd0f151f3265 130-131,133,153-154,156-157,172-173,186,206
+crates/ultrastate_graph/lean/UltrastateGraphTest/Chart/SemanticsTest.lean
+  s_7fe132aa4b94e0::t_86518251bef5f0 337,339
+  s_7fe132aa4b94e0::t_2e79e9fc6cf023 141,264
+  s_7fe132aa4b94e0::t_4b29be66248688 1-140,142-162,341
+  s_7fe132aa4b94e0::t_262c89cd06eaaa 163-263,266-270
+  s_7fe132aa4b94e0::t_eff9460e982791 265
+  s_7fe132aa4b94e0::t_09ea1db2fed1e5 271-336,338,340
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/ErasureTest.lean
+  s_7fe132aa4b94e0::t_9bd0560e35240e 38-47
+crates/ultrastate_graph/lean/UltrastateGraph/Chart/Notation.lean
+  s_7fe132aa4b94e0::t_848493b9497c61 1-102,104-107,110-228
+  s_7fe132aa4b94e0::t_700bf353c5202e 103,108-109
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Pred.lean
+  s_7fe132aa4b94e0::t_3474a57e6c3b2c 73
+crates/ultrastate_graph/lean/UltrastateGraphTest/Chart/CheckTest.lean
+  s_7fe132aa4b94e0::t_2f5e4f01842507 192
+  s_7fe132aa4b94e0::t_cc7e47ca237fc6 1-4,6-53,55,57,64-79,81,99,101-163,172,175,177,193-194
+  s_7fe132aa4b94e0::t_3eed429f2a8f7c 5,178-188
+  s_7fe132aa4b94e0::t_776b47498b857f 176
+  s_7fe132aa4b94e0::t_6ca5c0808f979f 82-90,100
+  s_7fe132aa4b94e0::t_8c9c342a03bc39 91-98
+  s_7fe132aa4b94e0::t_79061d7bd38126 54,56,58-63,80
+  s_7fe132aa4b94e0::t_1f5c5f9c35050c 189-190
+  s_7fe132aa4b94e0::t_69bfe9a1813439 191
+  s_7fe132aa4b94e0::t_628c512ee550af 164-171,173-174
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Family.lean
+  s_7fe132aa4b94e0::t_3474a57e6c3b2c 27-28,30
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Denote.lean
+  s_7fe132aa4b94e0::t_6e92e553f54f14 28
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Notation.lean
+  s_7fe132aa4b94e0::t_7686f17964ffd7 61-62,242-243,268-273,275,617,650-653,721,745-749
+crates/ultrastate_graph/lean/UltrastateGraph/Emit/Module.lean
+  s_7fe132aa4b94e0::t_6da7e0ad3d564e 1-276
+openspec/changes/add-core-generation/specs/ultrastate_graph/spec.md
+  s_7fe132aa4b94e0::t_b7c08814f6382c 8
+crates/ultrastate_graph/lean/UltrastateGraph/Emit/Names.lean
+  s_7fe132aa4b94e0::t_6da7e0ad3d564e 1-100
+crates/ultrastate_graph/lean/UltrastateGraph/Chart/Machine.lean
+  s_7fe132aa4b94e0::t_3b423fa374449b 1-7,9-13,18-23,38-58,65,67,69-77,81-113,122,126,128-130,133,140,159-162
+  s_7fe132aa4b94e0::t_775f1902146678 24-37
+  s_7fe132aa4b94e0::t_1f5c5f9c35050c 145,154
+  s_7fe132aa4b94e0::t_2e79e9fc6cf023 8,14-17,59-64,66,68,78-80,114-121,123-125,127,131-132,134-139,141-144,146-153,155-158
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Vc.lean
+  s_7fe132aa4b94e0::t_989ab99b6a2346 229-230,255-259,263
+openspec/changes/add-core-generation/tasks.md
+  s_7fe132aa4b94e0::t_3a3ed24147fc84 36,39-42
+  s_7fe132aa4b94e0::t_d304898dc14c24 43
+crates/ultrastate_graph/lean/UltrastateGraph/Emit/Stmt.lean
+  s_7fe132aa4b94e0::t_6da7e0ad3d564e 1-229
+crates/ultrastate_graph/lean/UltrastateGraphTest/Emit/EmitTest.lean
+  s_7fe132aa4b94e0::t_6da7e0ad3d564e 1-271
+crates/ultrastate_graph/lean/UltrastateGraph/Emit/Expr.lean
+  s_7fe132aa4b94e0::t_6da7e0ad3d564e 1-434
+crates/ultrastate_graph/lean/UltrastateGraphTest/Emit/Registry.lean
+  s_7fe132aa4b94e0::t_6da7e0ad3d564e 1-28
+crates/ultrastate_graph/lean/UltrastateGraph/Chart/Tree.lean
+  s_7fe132aa4b94e0::t_7e843c0ebb67e9 1-80
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Logic.lean
+  s_7fe132aa4b94e0::t_3474a57e6c3b2c 9-11
+  s_7fe132aa4b94e0::t_6067b5dcf3691a 167-175,177
+  s_7fe132aa4b94e0::t_989ab99b6a2346 176
+crates/ultrastate_graph/lean/UltrastateGraph/Chart/Check.lean
+  s_7fe132aa4b94e0::t_79061d7bd38126 9-12,148-153,172-174,176,178-180,318
+  s_7fe132aa4b94e0::t_199a0c2d65d6fa 1-8,13-147,154-171,175,177,181-317,319-342
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8d6ce68425e69b370a9f745609f6f0702c211a60",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
