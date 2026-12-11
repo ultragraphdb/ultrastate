@@ -1,0 +1,50 @@
+examples/raft/paper/README.md
+  s_7fe132aa4b94e0::t_7abe5223a30952 43
+examples/raft/README.md
+  s_7fe132aa4b94e0::t_3476b75c11864a 3,5-8,11
+openspec/config.yaml
+  s_7fe132aa4b94e0::t_fa26ed04692b9e 5-7,10-12,15,32
+  s_7fe132aa4b94e0::t_ad3552ec891247 33-35
+openspec/changes/add-tla-generation/carried-over.md
+  s_7fe132aa4b94e0::t_622275e52a8ace 166-167,185-186,234-235,241-242
+examples/README.md
+  s_7fe132aa4b94e0::t_3476b75c11864a 3-4,6-9,21,27-37
+examples/vsr/paper/README.md
+  s_7fe132aa4b94e0::t_7abe5223a30952 37
+examples/paxos/code/README.md
+  s_7fe132aa4b94e0::t_3476b75c11864a 3-4,6-7
+examples/raft/code/README.md
+  s_7fe132aa4b94e0::t_3476b75c11864a 3-4,6-7
+openspec/changes/add-core-generation/tasks.md
+  s_7fe132aa4b94e0::t_622275e52a8ace 4-6
+examples/vsr/README.md
+  s_7fe132aa4b94e0::t_3476b75c11864a 3,5-8,11
+examples/vsr/code/README.md
+  s_7fe132aa4b94e0::t_3476b75c11864a 3-4,6-7
+openspec/changes/add-core-generation/design.md
+  s_7fe132aa4b94e0::t_622275e52a8ace 4-6
+examples/paxos/README.md
+  s_7fe132aa4b94e0::t_3476b75c11864a 3,5-8,11
+scripts/license-headers.py
+  s_7fe132aa4b94e0::t_c2364f1207fd99 13,35
+openspec/changes/add-core-generation/proposal.md
+  s_7fe132aa4b94e0::t_622275e52a8ace 6-8
+examples/paxos/paper/README.md
+  s_7fe132aa4b94e0::t_7abe5223a30952 43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fe9f20d64cdfad74e4dbddcda7bb079452c7c2c4",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
