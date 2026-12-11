@@ -25,6 +25,17 @@ open Lean Meta Elab Tactic
 structure VcCfg where
   unfold : Array Name
 
+/-- What a fault breaks, for a refusal: the obligation of G3 and the
+function, when the computed value is a fault written out in full. -/
+def faultMessage (what : String) (v : Lean.Expr) : MetaM MessageData := do
+  let v ← instantiateMVars v
+  if v.isAppOfArity ``Except.error 3 && !v.appArg!.hasFVar && !v.appArg!.hasMVar then
+    try
+      let f ← unsafe evalExpr Fault (mkConst ``Fault) v.appArg!
+      return m!"core_vc: obligation {f.obligation} unproved in function `{f.fn}`: {what} faults where the hypotheses hold"
+    catch _ => pure ()
+  return m!"core_vc: {what} faults: {v}"
+
 /-- A simp context: the default set, `core_eval`, the declarations to
 unfold, and the goal's hypotheses. -/
 def vcContext (cfg : VcCfg) : TacticM Simp.Context := withMainContext do
@@ -71,6 +82,10 @@ def settleRewrite (t : Lean.Expr) : TacticM Bool := do
     return true
   | none => return false
 
+/-- The value `v` of a computed `Except.ok v`. -/
+def okValue? (e : Lean.Expr) : Option Lean.Expr :=
+  if e.isAppOfArity ``Except.ok 3 then some (e.getArg! 2) else none
+
 /-- `e` simplified in the main goal's context. Before it is returned, each
 `if` left in it whose condition names no bound variable is settled. -/
 def compute (cfg : VcCfg) (e : Lean.Expr) : TacticM Computed := withMainContext do
@@ -79,14 +94,17 @@ def compute (cfg : VcCfg) (e : Lean.Expr) : TacticM Computed := withMainContext 
   -- The proof's type, stated as `e = r.expr` for the term passed in: simp's
   -- own may name a form of `e` it reduced first.
   let proof ← mkExpectedTypeHint (← r.getProof) (← mkEq e r.expr)
-  if (closedConds r.expr).isEmpty then
-    return .value r.expr proof
-  if ← settleRewrite r.expr then return .settled
+  if !(closedConds r.expr).isEmpty then
+    if ← settleRewrite r.expr then return .settled
+  -- A value held back by a boolean known only as a variable: the goal splits
+  -- on it, and each case has it replaced by its value.
+  if (okValue? r.expr).isNone && !r.expr.isAppOf ``Except.error then
+    if let some b := r.expr.find? fun x =>
+        x.isAppOfArity ``Val.bool 1 && x.appArg!.isFVar then
+      let gs ← (← getMainGoal).cases b.appArg!.fvarId!
+      replaceMainGoal (gs.map (·.mvarId)).toList
+      return .settled
   return .value r.expr proof
-
-/-- The value `v` of a computed `Except.ok v`. -/
-def okValue? (e : Lean.Expr) : Option Lean.Expr :=
-  if e.isAppOfArity ``Except.ok 3 then some (e.getArg! 2) else none
 
 /-- The value `v` of a computed `Option.some v`. -/
 def someValue? (e : Lean.Expr) : Option Lean.Expr :=
@@ -133,7 +151,7 @@ def vcStep (cfg : VcCfg) : TacticM Bool := withMainContext do
       match ← compute cfg (← mkAppM ``evalE #[c, env, s.getArg! 0]) with
       | .settled => return true
       | .value v pf =>
-        unless (okValue? v).isSome do throwError "core_vc: a condition that faults: {v}"
+        unless (okValue? v).isSome do throwError (← faultMessage "a condition" v)
         applyWith ``Runs.ite #[pf]
         return true
     | some ``Stmt.for_ =>
@@ -150,14 +168,14 @@ def vcStep (cfg : VcCfg) : TacticM Bool := withMainContext do
       match ← compute cfg (← mkAppM ``evalE #[c, env, s.getArg! 0]) with
       | .settled => return true
       | .value v pf =>
-        unless (okValue? v).isSome do throwError "core_vc: a match on a fault: {v}"
+        unless (okValue? v).isSome do throwError (← faultMessage "a match's value" v)
         applyWith ``Runs.match_ #[pf]
         return true
     | some ``Stmt.call =>
       match ← compute cfg (← mkAppM ``evalEs #[c, env, s.getArg! 1]) with
       | .settled => return true
       | .value vs hvs =>
-        unless (okValue? vs).isSome do throwError "core_vc: arguments that fault: {vs}"
+        unless (okValue? vs).isSome do throwError (← faultMessage "an argument" vs)
         match ← compute cfg (← mkAppM ``Ctx.sem? #[c, s.getArg! 0]) with
         | .settled => return true
         | .value _ hf =>
@@ -167,7 +185,7 @@ def vcStep (cfg : VcCfg) : TacticM Bool := withMainContext do
       match ← compute cfg (← mkAppM ``step #[c, env, s]) with
       | .settled => return true
       | .value v pf =>
-        unless (okValue? v).isSome do throwError "core_vc: the statement faults: {v}"
+        unless (okValue? v).isSome do throwError (← faultMessage "a statement" v)
         applyWith ``Runs.next #[pf]
         return true
   | some ``Loops, #[c, n, r, body, xs, env, q] =>
@@ -265,6 +283,11 @@ elab_rules : tactic
         let mut rest := #[]
         for h in gs do
           let ty ← instantiateMVars (← h.getType)
+          -- A state or an event known to conform by a hypothesis.
+          if let some (_, l, _) := ty.eq? then
+            if l.isAppOf ``Ctx.conforms then
+              setGoals [h]
+              if ← tryTactic (evalTactic (← `(tactic| assumption))) then continue
           if let some (_, l, _) := ty.eq? then
             if l.isAppOf ``Prog.table then
               setGoals [h]

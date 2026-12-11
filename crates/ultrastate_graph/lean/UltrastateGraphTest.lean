@@ -9,6 +9,7 @@ import UltrastateGraphTest.Core.CheckTest
 import UltrastateGraphTest.Core.FamilyTest
 import UltrastateGraphTest.Core.DenoteTest
 import UltrastateGraphTest.Core.VcTest
+import UltrastateGraphTest.Core.ObligationTest
 import UltrastateGraphTest.Core.NotationTest
 import UltrastateGraphTest.Chart.SemanticsTest
 import UltrastateGraphTest.Chart.CheckTest

@@ -3,6 +3,7 @@
 -- Licensed under the Apache License, Version 2.0 (the "License").
 -- SPDX-License-Identifier: Apache-2.0
 import UltrastateGraph.Core.Vc
+import UltrastateGraph.Core.Uses
 
 /-!
 The obligations of G3 as Lean propositions. A function of a program is
@@ -19,23 +20,6 @@ arises.
 namespace UltrastateGraph.Core
 
 open Lean Meta Elab Tactic
-
-/-- The obligation of G3 a fault breaks. -/
-def Fault.obligation : Fault → String
-  | .overflow _ => "G3.1, every intermediate value within its representation"
-  | .index _ => "G3.2, every index within its array's length"
-  | .divZero _ => "G3.3, every divisor and modulus not zero"
-  | .shift _ => "G3.4, every shift narrower than its operand"
-  | .domain _ => "G3.5, every value assigned to a domain or a record in it"
-  | .capacity _ => "G3.6, every sequence operation within its length and capacity, the outbox within its"
-  | .noArm _ => "G3.7, every match exhaustive"
-  | .type_ _ what => s!"Core.check: {what}"
-  | .ghost f => f.obligation
-
-/-- The function a fault stopped in. -/
-def Fault.fn : Fault → String
-  | .overflow f | .index f | .divZero f | .shift f | .domain f | .capacity f | .noArm f | .type_ f _ => f
-  | .ghost f => f.fn
 
 /-- What a call of function `fn` of `p` is evaluated in. -/
 def Prog.ctx (p : Prog) (fn : String) : Ctx := { prog := p, fns := fun _ => none, fn }
@@ -179,6 +163,10 @@ def inputContext (unfold : Array Name) (extra : Array Name) : TacticM Simp.Conte
       thms ← thms.addDeclToUnfold n
   for n in extra do
     thms ← if (← getConstInfo n).isDefinition then thms.addDeclToUnfold n else thms.addConst n
+  -- `all` and `any` stay until their list is known, then compute element by
+  -- element.
+  thms := thms.eraseCore (.decl ``List.all_eq_true)
+  thms := thms.eraseCore (.decl ``List.any_eq_true)
   Simp.mkContext (simpTheorems := #[thms]) (congrTheorems := ← getSimpCongrTheorems)
 
 /-- The input hypotheses of a goal, simplified by `ctx`; none if one
@@ -186,7 +174,8 @@ became `False`. -/
 def simpInputs (ctx : Simp.Context) (g : MVarId) : TacticM (Option MVarId) := g.withContext do
   let hyps := (← g.getDecl).lctx.decls.toArray.filterMap id |>.filter isInputHyp
   try
-    match (← simpGoal g ctx (simplifyTarget := false) (fvarIdsToSimp := hyps.map (·.fvarId))).1 with
+    match (← simpGoal g ctx #[← Simp.getSimprocs] (simplifyTarget := false)
+        (fvarIdsToSimp := hyps.map (·.fvarId))).1 with
     | none => return none
     | some (_, g) => return some g
   catch _ => return some g
@@ -230,8 +219,32 @@ partial def destructInputs (ctx : Simp.Context) (fuel : Nat) : TacticM Unit := d
     if fuel == 0 then
       left := left.push g'
       continue
-    let held ← g'.withContext do
-      heldBack ((← g'.getDecl).lctx.decls.toArray.filterMap id |>.filter isInputHyp)
+    -- An `if` or a `match` in a hypothesis split first: it names a variant
+    -- or a case.
+    let inputs ← g'.withContext do
+      return (← g'.getDecl).lctx.decls.toArray.filterMap id |>.filter isInputHyp
+    let mut splitGoals : Option (List MVarId) := none
+    let before := ((← g'.getDecl).lctx.decls.toArray.filterMap id).map (·.fvarId)
+    for d in inputs do
+      setGoals [g']
+      if ← tryTactic (evalTactic (← `(tactic| split at $(mkIdent d.userName):ident))) then
+        -- What the split assumes is about the inputs too.
+        let mut gs := #[]
+        for s in ← getGoals do
+          let mut s := s
+          for e in (← s.getDecl).lctx.decls.toArray.filterMap id do
+            if !before.contains e.fvarId && !e.isImplementationDetail &&
+                (← s.withContext (isProp e.type)) then
+              s ← s.rename e.fvarId (← mkFreshUserName inputTag)
+          gs := gs.push s
+        splitGoals := some gs.toList
+        break
+    if let some gs := splitGoals then
+      setGoals gs
+      destructInputs ctx (fuel - 1)
+      left := left ++ (← getGoals)
+      continue
+    let held ← g'.withContext (heldBack inputs)
     match held with
     | none => left := left.push g'
     | some x =>
@@ -241,8 +254,36 @@ partial def destructInputs (ctx : Simp.Context) (fuel : Nat) : TacticM Unit := d
       left := left ++ (← getGoals)
   setGoals left.toList
 
+/-- Whether a proposition is a fact about integers or booleans that
+`omega` or `decide` may use: a comparison of integers, or a boolean equal
+to a constant. -/
+def isFact (t : Lean.Expr) : MetaM Bool := do
+  let t ← instantiateMVars t
+  let t := if t.isAppOfArity ``Not 1 then t.appArg! else t
+  match t.getAppFnArgs with
+  | (``LE.le, #[ty, _, _, _]) | (``LT.lt, #[ty, _, _, _]) => return ty.isConstOf ``Int
+  | (``Eq, #[ty, _, _]) => return ty.isConstOf ``Int || ty.isConstOf ``Bool
+  | _ => return false
+
+/-- Each goal with only the facts about its inputs kept: the hypotheses
+tagged `core_in` that are no `isFact` cleared, and the equations a split
+left about the inputs' parts. -/
+def keepFacts : TacticM Unit := do
+  let mut left := #[]
+  for g in ← getGoals do
+    let mut g := g
+    for d in ((← g.getDecl).lctx.decls.toArray.filterMap id).reverse do
+      if d.isImplementationDetail then continue
+      let prop ← g.withContext (isProp d.type)
+      if prop && !(← g.withContext (isFact d.type)) &&
+          (isInputHyp d || d.userName.isInaccessibleUserName || d.userName.hasMacroScopes) then
+        try g ← g.clear d.fvarId catch _ => pure ()
+    left := left.push g
+  setGoals left.toList
+
 /-- `core_inputs [d, ...]` takes the hypotheses tagged `core_in` apart
-into the inputs' fields, unfolding `d, ...` (the program and its parts). -/
+into the inputs' fields, unfolding `d, ...` (the program and its parts),
+and keeps only the facts about the fields. -/
 syntax (name := coreInputs) "core_inputs" (num)? (" [" ident,* "]")? : tactic
 
 elab_rules : tactic
@@ -257,17 +298,37 @@ elab_rules : tactic
       ``Rep.min, ``Rep.max, ``Rep.unsigned, ``Rep.bits, ``Pred.eval, ``Term.eval, ``Cmp.eval, ``Ctx.relEnv,
       ``Bool.and_eq_true, ``beq_iff_eq, ``decide_eq_true_eq]
     destructInputs ctx ((k.map (·.getNat)).getD 64)
+    keepFacts
 
 /-- `core_obligation [d, ...]` proves `p.Obliged fn`: the inputs taken apart
-by `core_inputs`, then `core_vc` under the postcondition `True`. -/
-macro "core_obligation" " [" ids:ident,* "]" : tactic => `(tactic| (
-  intro state event args core_in_all
-  have core_in_copy := core_in_all
-  simp only [Prog.isInput, Bool.and_eq_true] at core_in_all core_in_copy
-  obtain ⟨⟨hs, he⟩, _⟩ := core_in_all
-  obtain ⟨⟨core_in_s, core_in_e⟩, core_in_a⟩ := core_in_copy
-  core_inputs [$ids,*]
-  all_goals core_vc [$ids,*]
-  all_goals assumption))
+by `core_inputs`, the event only if the function reads it, then `core_vc`
+under the postcondition `True`. -/
+syntax (name := coreObligation) "core_obligation" " [" ident,* "]" : tactic
+
+elab_rules : tactic
+  | `(tactic| core_obligation [$ids,*]) => do
+    let goal ← getMainGoal
+    let t ← whnfR (← instantiateMVars (← goal.getType))
+    let (p, fn) ← match t.getAppFnArgs with
+      | (``Prog.Obliged, #[p, fn]) => pure (p, fn)
+      | _ => throwError "core_obligation: the goal is no `Prog.Obliged p fn`"
+    let reads ← unsafe evalExpr Bool (mkConst ``Bool) (← mkAppM ``Prog.readsEvent #[p, fn])
+    evalTactic (← `(tactic| (
+      intro state event args core_in_all
+      have core_in_copy := core_in_all
+      simp only [Prog.isInput, Bool.and_eq_true] at core_in_all core_in_copy
+      obtain ⟨⟨hs, he⟩, _⟩ := core_in_all
+      obtain ⟨⟨core_in_s, core_in_e⟩, core_in_a⟩ := core_in_copy)))
+    unless reads do evalTactic (← `(tactic| clear core_in_e))
+    evalTactic (← `(tactic| core_inputs [$ids,*]))
+    -- Each case in turn; the first that fails is the refusal.
+    for g in ← getGoals do
+      setGoals [g]
+      evalTactic (← `(tactic| core_vc [$ids,*]))
+      -- A fault is refused by `core_vc` where it arises; what is left is
+      -- the state at an action's end, held to its record (G3.5).
+      for left in ← getGoals do
+        left.withContext do
+          throwError m!"core_obligation: obligation G3.5, every value assigned to a domain or a record in it, unproved in function {fn}: the state at the action's end needs{indentExpr (← instantiateMVars (← left.getType))}"
 
 end UltrastateGraph.Core

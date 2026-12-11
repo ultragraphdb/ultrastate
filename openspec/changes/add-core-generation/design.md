@@ -370,6 +370,17 @@ domains. The obligations are the conditions `core_vc` leaves when it runs
 a function under the postcondition `True`: each operation's condition is a
 goal of its own, at the statement it belongs to.
 
+`core_obligation` proves a function obliged: it takes the inputs apart
+into their fields, each with its domain's bounds (a sequence by its
+length, an enumeration by its variant, the event only if the function
+reads it), and runs `core_vc` under the postcondition `True`. A refusal
+names the obligation, the function, and the condition that fails, such as
+`5 ≤ hi` for an action that raises `lo` alone under `lo ≤ hi`. A function
+called inside an expression is evaluated in place, every case of its
+inputs with it; a rule that takes the callee's value from its own proved
+obligation, so that a quorum check costs one case, is the next step, as
+the protocols' cores call their reads functions in conditions.
+
 Each obligation is what makes its operation's printed form (G5) exact:
 obligation 1 makes a wrapping operation equal to the mathematical one,
 obligation 3 lets a divisor be printed as a non-zero type, obligation 4

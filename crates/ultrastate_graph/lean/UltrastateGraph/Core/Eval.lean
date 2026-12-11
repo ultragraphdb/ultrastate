@@ -42,6 +42,23 @@ inductive Fault where
   | ghost (fault : Fault)
   deriving Repr, DecidableEq, Inhabited
 
+/-- The obligation of G3 a fault breaks. -/
+def Fault.obligation : Fault → String
+  | .overflow _ => "G3.1, every intermediate value within its representation"
+  | .index _ => "G3.2, every index within its array's length"
+  | .divZero _ => "G3.3, every divisor and modulus not zero"
+  | .shift _ => "G3.4, every shift narrower than its operand"
+  | .domain _ => "G3.5, every value assigned to a domain or a record in it"
+  | .capacity _ => "G3.6, every sequence operation within its length and capacity"
+  | .noArm _ => "G3.7, every match exhaustive"
+  | .type_ _ what => s!"Core.check: {what}"
+  | .ghost f => f.obligation
+
+/-- The function a fault stopped in. -/
+def Fault.fn : Fault → String
+  | .overflow f | .index f | .divZero f | .shift f | .domain f | .capacity f | .noArm f | .type_ f _ => f
+  | .ghost f => f.fn
+
 /-- A local: its name, whether it may be assigned, its type if it may,
 and its value. -/
 structure Local where
