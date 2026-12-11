@@ -243,6 +243,30 @@ tlx -tlc w8: n=15 median speedup 22.7x (min 5.0, max 59.3); median mem ratio 6.3
 bbcvc tla-rs w1: n=15 median speedup 13.5x (min 0.8, max 68.0); median mem ratio 12.5x; big3 speedups [1.1, 0.8, 1.3]
 bbcvc tla-rs w8: n=15 median speedup 12.8x (min 0.7, max 68.0); median mem ratio 12.3x; big3 speedups [0.7, 0.9, 0.7]
 
+## The Synod cluster
+
+`examples/paxos/spec/MCSynodCluster.tla` with `N = 3`, `MaxDecree = 1`, `Buggy = FALSE`, 8 workers, the same
+machine. Library modules: TLAPS library (tlapm `451dd89`), CommunityModules `Functions` and `Folds` (`debd73d`),
+Lamport's `Voting` and `Consensus` (tlaplus/Examples `efba04f`). tlx `e5efd88` with `-tlc -fpmem 1024 -maxmem 4096`
+unless stated; `tla-rs` `f1f6c66`. Memory is the process group's resident size, sampled every 2 s.
+
+| Run | `MaxBallot` | Outcome | Distinct | Generated | Depth | Wall | Peak MB |
+|---|---|---|---|---|---|---|---|
+| tlx compiled (default tier) | 1 | pass | 3,085,868 | 337,715,383 | 59 | 138.8 s | 4,191 (flat from 30 s) |
+| tlx `-interp` | 1 | stopped | 207,881 | 16,787,314 | – | 335 s | 1,078 |
+| `tla-rs` | 1 | stopped | 110,133 | 8,166,439 | – | 325 s | 115 |
+| `tla-rs`, no-op steps left out | 1 | **pass** | **3,085,868** | 15,662,382 | 59 | 457.5 s | 1,232 (260, 459, 638, 787, 966, 1,106, 1,213 by minute) |
+| tlx compiled, `Buggy = TRUE`, 1 worker | 1 | `V!Spec` violated, trace 16 | 20,611 | 1,594,531 | 16 | 49.0 s | 3,675 |
+| tlx compiled, `-fpmem 4096 -maxmem 8192` | 2 | killed at the 16 GB cap | 58,922 | 2,678,629 | – | 70.4 s | 16,029 |
+| tlx compiled, `-maxmem 4096 -stats`, SIGTERM at 12 GB | 2 | stopped | 45,345 | 2,273,161 | – | 67.0 s | 12,004 |
+
+tlx's `-stats` report of the last run: live allocated 5,513,876,568 bytes against a budget of 4,294,967,296 at
+pressure stage 4; peak RSS 12,589,006,848 bytes; fingerprint table 1,072,719,488 bytes; 35,033 archived states;
+one layout-miss restart.
+
+tlx `-interp` against the compiled tier: about 140,000 distinct states after 223 s against 20 s; once running,
+about 650 against 25,000 distinct states a second.
+
 ## Excluded tools, every parsed result
 
 ### tla-mc
