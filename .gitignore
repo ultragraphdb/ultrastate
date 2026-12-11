@@ -21,5 +21,3 @@ rustc-ice-*.txt
 # RustRover
 .idea/
 
-# Lean's build output (Lake)
-.lake/

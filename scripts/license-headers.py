@@ -10,7 +10,7 @@
     scripts/license-headers.py --check   # list files without it, or with a
                                          # previous holder's; exit 1 if any
 
-Covers the Rust and Lean sources under crates/ and bench/ and the scripts
+Covers the Rust sources under crates/ and bench/ and the scripts
 under scripts/, tracked or not yet tracked (ignored files are skipped). A
 header line that names a previous holder of this repository's code
 (`PREVIOUS`) is rewritten in place, in whatever comment it stands; a file
@@ -32,7 +32,7 @@ PREVIOUS = [
     "Copyright 2026 Carver Automation Corporation.",
     "Copyright 2026 Marvin Hansen",
 ]
-COMMENT = {".rs": "//", ".sh": "#", ".py": "#", ".lean": "--"}
+COMMENT = {".rs": "//", ".sh": "#", ".py": "#"}
 ROOTS = ("crates", "bench", "scripts")
 HEAD = 8  # lines in which a header is looked for
 

@@ -2,17 +2,17 @@ schema: spec-driven
 
 # Project context, shown to AI when creating artifacts.
 context: |
-  ultrastate: algorithms and protocols proved in Lean and generated as safe
-  Rust. Its crate `ultrastate_graph` (moved from longshore's `longshore_statechart`
+  ultrastate: algorithms and protocols specified in TLA+ and generated as
+  safe Rust, the generated code verified against its specification. Its
+  crate `ultrastate_graph` (moved from longshore's `longshore_statechart`
   on 2026-12-10) declares a hierarchical state machine once: static
   dispatch, its graph as data, coverage, and its drawing in the Linear
-  Statechart Notation. The active change `add-core-generation` makes the
-  whole core of an algorithm generated from a proved Lean model, after
-  avionics' model-based engineering. longshore is the first user.
+  Statechart Notation. Its crate `ultrastate_sweep` explores models and
+  real code exhaustively within declared bounds. The change
+  `add-tla-generation` designs the generation. longshore is the first user.
 
   Tech stack: Rust, stable toolchain, edition 2021, `rust-version` 1.89;
-  Lean 4 on a pinned toolchain, no Mathlib; stateright (the fork
-  marvin-hansen/stateright) for explorations.
+  `ultrastate_sweep` (ported from stateright 0.31) for explorations.
 
   Conventions, carried over from longshore:
   - `cargo fmt`, and `cargo clippy --workspace --all-targets -- -D warnings`
@@ -29,10 +29,10 @@ context: |
   - Feature branches and pull requests; nothing is pushed to `main`
     directly. Commits are signed.
 
-  Principles for generated cores: Lean is the source and nothing proved is
-  derived from Rust; every domain has a lower and an upper bound; a
-  generated core forbids `unsafe`, allocates nothing and has no path to a
-  panic; what a check establishes is stated exactly: proved, by
+  Principles for generated cores: the specification is the source and
+  nothing checked is derived from Rust; every domain has a lower and an
+  upper bound; a generated core forbids `unsafe`, allocates nothing and has
+  no path to a panic; what a check establishes is stated exactly: proved, by
   construction, explored within declared bounds, or trusted.
 
 rules:

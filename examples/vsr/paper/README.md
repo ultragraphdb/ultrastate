@@ -34,7 +34,7 @@ generated code must fail at the first step that shows the bug.
 
 ## Departures from the paper
 
-Every place where the model in [`../proof/`](../proof) differs from the paper,
+Every place where the model differs from the paper,
 with its reason. A departure not listed here is a defect of the model.
 
 | Paper | Model | Reason |

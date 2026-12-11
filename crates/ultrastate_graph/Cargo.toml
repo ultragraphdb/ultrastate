@@ -10,8 +10,6 @@ readme = "README.md"
 autotests = false
 # Not published until a published crate needs it (`add-statechart`).
 publish = false
-# The Lean library is built with Lake, and no part of the crate.
-exclude = ["lean/"]
 
 [features]
 # Counts every state entered and every outcome taken: for a user's tests

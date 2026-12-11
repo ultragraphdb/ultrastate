@@ -163,8 +163,8 @@ Coq (Verdi). The Lean design used them only to choose invariants. A
 TLAPS proof of Paxos can be the proof of the abstract specification, with
 the implementation held to that specification by refinement.
 
-Each example keeps the folders `paper/` and `code/`. The proof folder
-becomes the specification's.
+Each example keeps the folders `paper/` and `code/`. The specification's
+folder replaces `proof/`.
 
 Material:
 - **`examples/paxos/paper/README.md`:** the sections in scope, the claims,
@@ -182,8 +182,8 @@ Material:
     the decree.
   - **The deliberate bug:** a vote below `nextBal`.
 
-  It is removed with the rest of Lean; its content belongs in the new
-  example.
+  It was removed with the rest of Lean; commit `427604d` is the last to
+  hold it. Its content belongs in the new example.
 - **`examples/raft/paper/`, `examples/vsr/paper/`:** the publications.
 
 ## How to choose a domain (a guide, unchanged)
@@ -231,10 +231,12 @@ qualified compiler.
   exhaustive by construction.
 
 ## Not carried over
-These are removed once `add-core-generation` is closed:
+These were removed on 2026-12-11; commit `427604d` is the last to hold
+them:
 - **The Lean library:** `Core`, its semantics and program logic, charts in
   Lean, the obligation tactic, the emitter.
 - **The Lean examples' proof folders:** `examples/*/proof`.
 - **The Lean gates and CI job:** `scripts/test-lean.sh` and the `lean` job.
 - **The Lean refinement spike:** `bench/spikes/lean_refinement`. Its
-  stateright model of the spike's machine stays useful as a reference.
+  stateright model of the spike's machine is a reference for the new
+  design.
