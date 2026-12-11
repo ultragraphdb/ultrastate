@@ -33,7 +33,7 @@ which links Lean to compiled Rust, was evaluated and rejected the same day
 ## What Changes
 - **`Core`, a language embedded in Lean** for writing an algorithm's or a
   protocol's core: bounded integer domains, booleans, records, fixed
-  arrays, enumerations with payloads, tokens, and a bounded outbox;
+  arrays, bounded sequences, enumerations with payloads, and a bounded outbox;
   expressions and statements with Rust's meaning; functions without
   recursion; loops only over bounded domains. Its semantics, `Core.eval`,
   is a total Lean function, and the theorems of a core are proved about it.
@@ -110,8 +110,9 @@ which links Lean to compiled Rust, was evaluated and rejected the same day
   §5) and Revisited's optimizations (§6).
 
 ## Impact
-- Affected specs: `ultrastate_graph` (ADDED: a core written in Lean; domains,
-  tokens and records; obligations discharged before generation; a whole
+
+- Affected specs: `ultrastate_graph` (ADDED: a core written in Lean; domains
+  and records; obligations discharged before generation; a whole
   core generated as safe Rust; explicit bounds and a generated
   exploration; a receipt for every core; generated cores as fast as
   hand-written ones; the dispatch of hand-written machines held to the

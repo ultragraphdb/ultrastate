@@ -36,6 +36,8 @@ inductive Fault where
   | noArm (fn : String)
   /-- A program `Core.check` refuses. -/
   | type_ (fn : String) (what : String)
+  /-- A fault inside a ghost update, which erasing ghost fields erases. -/
+  | ghost (fault : Fault)
   deriving Repr, DecidableEq, Inhabited
 
 /-- A local: its name, whether it may be assigned, its type if it may,
@@ -73,12 +75,42 @@ def Env.trim (env : Env) (n : Nat) : Env :=
 arguments, to the environment after and its result. -/
 abbrev Sem := Env → List Val → Except Fault (Env × Option Val)
 
+/-- The meanings of the functions a function may call, by name. -/
+abbrev Table := String → Option Sem
+
 /-- What an expression is evaluated in: the program, the meanings of the
 functions it may call, and the name of the function evaluated. -/
 structure Ctx where
   prog : Prog
-  fns : List (String × Sem)
+  fns : Table
   fn : String
+
+/-- The element at position `i`, counting the first of `xs` as `k`: each
+element compared with `i` in turn, so that a symbolic `i` leaves a
+condition on each element and the list itself concrete. -/
+def getFrom (i : Nat) : Nat → List Val → Option Val
+  | _, [] => none
+  | k, x :: xs => if i = k then some x else getFrom i (k + 1) xs
+
+/-- The elements with the one at position `i` replaced by `v`, counting the
+first of `xs` as `k`: the list keeps its length, each element under its
+own condition. -/
+def setFrom (i : Nat) (v : Val) : Nat → List Val → List Val
+  | _, [] => []
+  | k, x :: xs => (if i = k then v else x) :: setFrom i v (k + 1) xs
+
+/-- The position of the field named `f`. -/
+def fieldIdx (f : String) : List (String × Ty) → Option Nat
+  | [] => none
+  | (g, _) :: gs => if g == f then some 0 else (fieldIdx f gs).map (· + 1)
+
+/-- The values of a record's fields, of `fs` the fields of `d` still
+unmatched, without those of ghost fields; values past the declared fields
+are kept. -/
+def RecDecl.visibleOf (d : RecDecl) : List (String × Ty) → List Val → List Val
+  | (f, _) :: fs, v :: vs => if d.isGhost f then d.visibleOf fs vs else v :: d.visibleOf fs vs
+  | [], vs => vs
+  | _ :: _, [] => []
 
 /-- A count of `n` held in the narrowest representation of `0` to `most`. -/
 def countOf (n most : Nat) : Val :=
@@ -155,14 +187,21 @@ def holds (op : BinOp) (o : Ordering) : Except Fault Val :=
   | .gt => .ok (.bool (o == .gt))
   | _ => c.type_ "an operator of records"
 
+/-- The values of the fields of a record named `n` that are no ghost
+fields. -/
+def visible (n : String) (vs : List Val) : List Val :=
+  match c.prog.record? n with
+  | some d => d.visibleOf d.fields vs
+  | none => vs
+
 /-- The value of a binary operator on two values, both evaluated. A shift's
 amount may be held in any representation; every other integer operator
 takes two integers of one. Records of integer fields compare in their
-fields' order. -/
+fields' order, ghost fields left out. -/
 def binop (op : BinOp) (a b : Val) : Except Fault Val :=
   match op, a, b with
   | op, .record n vs, .record m ws =>
-    match ints vs, ints ws with
+    match ints (c.visible n vs), ints (c.visible m ws) with
     | some xs, some ys =>
       if n == m && xs.map (·.2) == ys.map (·.2) then c.holds op (lex xs ys)
       else c.type_ "a comparison of two records of different types"
@@ -176,15 +215,17 @@ def binop (op : BinOp) (a b : Val) : Except Fault Val :=
   | op, .int x r, .int y s => if r = s then c.arith op x y r else c.type_ "integers of two representations"
   | _, _, _ => c.type_ "an operator's operands"
 
-/-- The relation's variables, from a record's integer fields. -/
-def relEnv (fields : List (String × Ty)) (vs : List Val) (name : String) : Int :=
-  match (fields.zip vs).find? (·.1.1 == name) with
+/-- The relation's variables, from a record's integer fields that are no
+ghost fields. -/
+def relEnv (d : RecDecl) (vs : List Val) (name : String) : Int :=
+  if d.isGhost name then 0 else
+  match (d.fields.zip vs).find? (·.1.1 == name) with
   | some (_, .int x _) => x
   | _ => 0
 
 /-- Whether `v` is a value of `t`, looking `n` levels deep: each integer of
 a domain in it, each record satisfying its relation, each sequence within
-its capacity. -/
+its capacity. A record's ghost fields are not looked into. -/
 def conformsN : Nat → Ty → Val → Bool
   | 0, _, _ => false
   | n + 1, t, v =>
@@ -199,8 +240,9 @@ def conformsN : Nat → Ty → Val → Bool
       match c.prog.record? name with
       | some decl =>
         name == name' && decl.fields.length == vs.length &&
-          (decl.fields.zip vs).all (fun (f, v) => conformsN n f.2 v) &&
-          decl.rel.eval (relEnv decl.fields vs)
+          ((decl.fields.filter (!decl.isGhost ·.1)).zip (decl.visibleOf decl.fields vs)).all
+            (fun (f, v) => conformsN n f.2 v) &&
+          decl.rel.eval (relEnv decl vs)
       | none => false
     | .enum e, .variant name vs =>
       match c.prog.enum? e with
@@ -255,7 +297,7 @@ def setField (v : Val) (f : String) (x : Val) : Except Fault Val :=
   | .record name vs =>
     match c.prog.record? name with
     | some decl =>
-      match decl.fields.findIdx? (·.1 == f) with
+      match fieldIdx f decl.fields with
       | some i => .ok (.record name (vs.set i x))
       | none => c.type_ s!"no field `{f}` in `{name}`"
     | none => c.type_ s!"no record `{name}`"
@@ -277,7 +319,7 @@ def pos (i : Val) (n : Nat) : Except Fault Nat :=
 def at_ (v i : Val) : Except Fault Val := do
   let vs ← c.elems v
   let k ← c.pos i vs.length
-  match vs[k]? with
+  match getFrom k 0 vs with
   | some x => .ok x
   | none => .error (.index c.fn)
 
@@ -286,8 +328,8 @@ def setAt (v i x : Val) : Except Fault Val := do
   let vs ← c.elems v
   let k ← c.pos i vs.length
   match v with
-  | .seq cap _ => .ok (.seq cap (vs.set k x))
-  | _ => .ok (.arr (vs.set k x))
+  | .seq cap _ => .ok (.seq cap (setFrom k x 0 vs))
+  | _ => .ok (.arr (setFrom k x 0 vs))
 
 /-- A sequence's capacity and elements. -/
 def seq (v : Val) : Except Fault (Nat × List Val) :=
@@ -356,7 +398,7 @@ def narrow (v : Val) (d : String) : Except Fault Val :=
 
 /-- A function's meaning, by its name. -/
 def sem? (f : String) : Option Sem :=
-  (c.fns.find? (·.1 == f)).map (·.2)
+  c.fns f
 
 end Ctx
 
@@ -535,6 +577,10 @@ def step (c : Ctx) (env : Env) : Stmt → Except Fault Env
       .ok { after with locals := env.locals }
     | none => c.type_ s!"no function `{f}` before `{c.fn}`"
   | .match_ s cases => do runCases c env (← evalE c env s) cases
+  | .ghost body =>
+    match exec c env body with
+    | .ok e => .ok (e.trim env.locals.length)
+    | .error f => .error (.ghost f)
 
 /-- The environment after statements, in order. -/
 def exec (c : Ctx) (env : Env) : List Stmt → Except Fault Env
@@ -556,16 +602,20 @@ def runCases (c : Ctx) (env : Env) (v : Val) : List Case → Except Fault Env
     | none => runCases c env v ks
 end
 
+/-- `env` with each argument bound to its parameter, if it is a value of
+the parameter's type. -/
+def Ctx.bindParams (c : Ctx) (env : Env) : List (String × Ty) → List Val → Except Fault Env
+  | (n, t) :: ps, a :: as => do c.bindParams (env.bind n (← c.conform t a)) ps as
+  | _, _ => .ok env
+
 /-- A function's meaning, given the meanings of the functions before it:
 its arguments bound to its parameters, its body run, an action's state
 held to its record (G3.5), and its result evaluated. -/
-def Fn.sem (p : Prog) (before : List (String × Sem)) (f : Fn) : Sem := fun env args =>
+def Fn.sem (p : Prog) (before : Table) (f : Fn) : Sem := fun env args =>
   let c : Ctx := { prog := p, fns := before, fn := f.name }
   if args.length != f.params.length then c.type_ s!"`{f.name}` called with {args.length} arguments"
   else do
-    let mut inner := { env with locals := [] }
-    for ((n, t), a) in f.params.zip args do
-      inner := inner.bind n (← c.conform t a)
+    let inner ← c.bindParams { env with locals := [] } f.params args
     let after ← exec c inner f.body
     if f.kind == .action then
       let _ ← c.conform (.record p.state) after.state
@@ -574,10 +624,10 @@ def Fn.sem (p : Prog) (before : List (String × Sem)) (f : Fn) : Sem := fun env 
       | some (t, e) => do pure (some (← c.conform t (← evalE c after e)))
     .ok ({ after with locals := env.locals }, r)
 
-/-- The meanings of a program's functions, each built from those before
-it. -/
-def Prog.sems (p : Prog) : List (String × Sem) :=
-  p.fns.foldl (fun before f => before ++ [(f.name, f.sem p before)]) []
+/-- The meanings of a program's functions, by name, each built from those
+before it. A meaning is built only when its name is looked up. -/
+def Prog.table (p : Prog) : Table :=
+  p.fns.foldl (fun before f n => if n == f.name then some (f.sem p before) else before n) fun _ => none
 
 /-- What a call of a program's function gives: the state after, the
 outputs emitted and the result; or the fault that stopped it. -/
@@ -592,11 +642,11 @@ structure Outcome where
 no input of the program, as Rust's types make it none. -/
 def eval (p : Prog) (fn : String) (state event : Val) (args : List Val := []) :
     Except Fault Outcome :=
-  let c : Ctx := { prog := p, fns := [], fn }
+  let c : Ctx := { prog := p, fns := fun _ => none, fn }
   if !c.conforms (.record p.state) state then .error (.type_ fn s!"a state that is no value of `{p.state}`")
   else if !c.conforms (.enum p.event) event then .error (.type_ fn s!"an event that is no value of `{p.event}`")
-  else match p.sems.find? (·.1 == fn) with
-    | some (_, sem) => do
+  else match p.table fn with
+    | some sem => do
       let (after, r) ← sem { state, event } args
       .ok { state := after.state, out := after.out, result := r }
     | none => .error (.type_ fn s!"no function `{fn}`")

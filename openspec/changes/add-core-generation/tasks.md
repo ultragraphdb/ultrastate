@@ -23,13 +23,15 @@ generated, explored and replayed, each in `examples/<protocol>/` with its
 
 - [x] 2.1 `crates/ultrastate_graph/lean/`, the Lake package `UltrastateGraph`: pinned toolchain, Lean's core only,
   license headers, left out of the crate's Cargo package
-- [ ] 2.2 Domains (bounds required, the representation chosen from them, the predicate language with its `eval`), size
-  parameters with their outer domains, tokens with their owners, records with their relations
+- [x] 2.2 Domains (bounds required, the representation chosen from them, the predicate language with its `eval`), size
+  parameters with their outer domains, records with their relations (tokens, bounds known only at run time, go to the
+  reconfiguration change)
 - [x] 2.3 The types, expressions and statements of G1, each operator with Rust's meaning: bounded sequences and their
   operations, `Option`, lexicographic order of records, `let mut` locals assigned in `for` loops; `Core.check`,
   decidable; `Core.eval`, total
-- [ ] 2.4 Readable syntax by Lean macros; the denotation tactic proving a definition equal to a plain Lean function
-- [ ] 2.5 Durable and ghost fields: `Core.check` refusing a read or an assignment of a ghost field outside a ghost
+- [x] 2.4 Readable syntax by Lean macros; the program logic (a rule for each form of statement, proved from `Core.eval`)
+  and `core_vc`, which applies it one statement at a time, proving a definition equal to a plain Lean function
+- [x] 2.5 Durable and ghost fields: `Core.check` refusing a read or an assignment of a ghost field outside a ghost
   update; the library's theorem that erasing ghost fields leaves every other field's run unchanged
 - [ ] 2.6 Review of group 2
 
@@ -41,7 +43,8 @@ generated, explored and replayed, each in `examples/<protocol>/` with its
 
 ## 4. Obligations, and the generator
 - [ ] 4.1 The obligations of G3 as Lean propositions over a core; their discharge by `omega` and `decide` from the domains, with the core refused, naming the obligation and the function, when one is unproved
-- [ ] 4.2 The printer: each construct of `Core` to Rust, syntax-directed, each with its own tests; domains, tokens, records, enumerations, functions, the state with the flat dispatch, `GRAPH` and coverage marks
+- [ ] 4.2 The printer: each construct of `Core` to Rust, syntax-directed, each with its own tests; domains, records,
+  enumerations, functions, the state with the flat dispatch, `GRAPH` and coverage marks
 - [ ] 4.3 The module: `#![forbid(unsafe_code)]`, no allocation, no panicking construct, each operation in the form G5's
   table gives it (wrapping arithmetic and shifts, `NonZero` divisors, indexes by domain), clippy clean, deterministic
   bytes, each item naming its `Core` definition and reference section; the traceability table beside it
@@ -138,7 +141,7 @@ written.
 ## 11. Documentation
 
 - [ ] 11.1 `docs/ultrastate_graph.md` and a page of its own on generated cores: the method from reference to receipt;
-  `Core`; domains, tokens and records, with the guide to choosing a domain; obligations; generation; bounds and
+  `Core`; domains and records, with the guide to choosing a domain; obligations; generation; bounds and
   back-to-back testing; the explorer, `ultrastate_sweep`, and its origin; protocols as clusters; the big three, each
   from its paper, with its departures; what is proved, by construction, explored and trusted; where the idea comes from;
   qualification readiness and the next milestone; how to run each part

@@ -68,9 +68,14 @@ def Domain.mem (d : Domain) (x : Int) : Bool :=
 def Domain.rep? (d : Domain) : Option Rep :=
   Rep.narrowest d.lo d.hi
 
+/-- The `k` integers from `x` on that `d` holds, in order. -/
+def Domain.from (d : Domain) (x : Int) : Nat → List Int
+  | 0 => []
+  | k + 1 => if d.mem x then x :: d.from (x + 1) k else d.from (x + 1) k
+
 /-- The domain's values, in order. -/
 def Domain.values (d : Domain) : List Int :=
-  ((List.range (d.hi - d.lo + 1).toNat).map fun (i : Nat) => d.lo + (i : Int)).filter d.mem
+  d.from d.lo (d.hi - d.lo + 1).toNat
 
 /-- A value of the domain, as a Lean type. -/
 abbrev Domain.Val (d : Domain) : Type :=

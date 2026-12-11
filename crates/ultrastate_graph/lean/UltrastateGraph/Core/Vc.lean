@@ -1,0 +1,280 @@
+-- Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+--
+-- Licensed under the Apache License, Version 2.0 (the "License").
+-- SPDX-License-Identifier: Apache-2.0
+import UltrastateGraph.Core.Logic
+import UltrastateGraph.Core.Denote
+
+/-!
+`core_vc`, the verification-condition generator: proves a goal about
+`Core.eval` by the rules of `Logic`, one statement at a time.
+
+For each statement it simplifies only what the rule needs (the step's
+environment after, a condition's value, a callee's meaning) and applies the
+rule. An `if` left in what it simplified is a condition an operation needs:
+proved or refuted by `omega` from the hypotheses, it becomes a hypothesis;
+otherwise the goal splits on it. A goal of another kind (a value's type, a
+function's postcondition) is left to `core_denote`'s loop.
+-/
+
+namespace UltrastateGraph.Core
+
+open Lean Meta Elab Tactic
+
+/-- The declarations to unfold besides `core_eval`, set by `core_vc`. -/
+structure VcCfg where
+  unfold : Array Name
+
+/-- A simp context: the default set, `core_eval`, the declarations to
+unfold, and the goal's hypotheses. -/
+def vcContext (cfg : VcCfg) : TacticM Simp.Context := withMainContext do
+  let mut thms ← getSimpTheorems
+  for n in cfg.unfold do
+    -- A program stays folded: each of its fields is given by an equation,
+    -- so a lookup unfolds only the field it reads.
+    let info ← getConstInfo n
+    if info.type.isConstOf ``Prog then
+      for field in [``Prog.domains, ``Prog.records, ``Prog.enums, ``Prog.state, ``Prog.event,
+                    ``Prog.output, ``Prog.outbox, ``Prog.fns] do
+        let lhs := mkApp (mkConst field) (mkConst n (info.levelParams.map mkLevelParam))
+        let eq ← mkEq lhs (← whnfD lhs)
+        thms ← thms.add (.other (field ++ n)) #[] (← mkExpectedTypeHint (← mkEqRefl lhs) eq)
+    else
+      thms ← thms.addDeclToUnfold n
+  for h in ← getLCtx do
+    if !h.isImplementationDetail && (← isProp h.type) then
+      thms ← thms.add (.fvar h.fvarId) #[] h.toExpr
+  let some ext ← getSimpExtension? `core_eval | throwError "core_vc: no simp set `core_eval`"
+  Simp.mkContext (simpTheorems := #[thms, ← ext.getTheorems]) (congrTheorems := ← getSimpCongrTheorems)
+
+/-- What simplifying a term gave. -/
+inductive Computed where
+  /-- Its normal form, and a proof that the term equals it. -/
+  | value (e proof : Lean.Expr)
+  /-- The main goal changed: a condition became a hypothesis, or the goal
+  split on it. -/
+  | settled
+
+/-- Settles one condition named in `t`, as `settleIn` does, and rewrites
+it in each goal that results with the hypothesis that settles it, where
+one does. Whether a condition was settled. -/
+def settleRewrite (t : Lean.Expr) : TacticM Bool := do
+  match ← settleIn t with
+  | some settled =>
+    let mut goals := #[]
+    for (g, fact) in settled do
+      setGoals [g]
+      if let some h := fact then
+        let _ ← tryTactic (rewriteWith h)
+      goals := goals ++ (← getGoals)
+    setGoals goals.toList
+    return true
+  | none => return false
+
+/-- `e` simplified in the main goal's context. Before it is returned, each
+`if` left in it whose condition names no bound variable is settled. -/
+def compute (cfg : VcCfg) (e : Lean.Expr) : TacticM Computed := withMainContext do
+  let ctx ← vcContext cfg
+  let (r, _) ← Lean.Meta.simp e ctx #[← Simp.getSimprocs]
+  -- The proof's type, stated as `e = r.expr` for the term passed in: simp's
+  -- own may name a form of `e` it reduced first.
+  let proof ← mkExpectedTypeHint (← r.getProof) (← mkEq e r.expr)
+  if (closedConds r.expr).isEmpty then
+    return .value r.expr proof
+  if ← settleRewrite r.expr then return .settled
+  return .value r.expr proof
+
+/-- The value `v` of a computed `Except.ok v`. -/
+def okValue? (e : Lean.Expr) : Option Lean.Expr :=
+  if e.isAppOfArity ``Except.ok 3 then some (e.getArg! 2) else none
+
+/-- The value `v` of a computed `Option.some v`. -/
+def someValue? (e : Lean.Expr) : Option Lean.Expr :=
+  if e.isAppOfArity ``Option.some 2 then some (e.getArg! 1) else none
+
+/-- Applies `rule` to the main goal, and closes those of its hypotheses
+that `proofs` prove, in order, each matched by its type; the hypotheses
+left become the main goals. -/
+def applyWith (rule : Name) (proofs : Array Lean.Expr) : TacticM Unit := do
+  let g ← getMainGoal
+  let gs ← g.apply (← mkConstWithFreshMVarLevels rule)
+  let mut rest := #[]
+  let mut ps := proofs.toList
+  for h in gs do
+    if let p :: more := ps then
+      if ← isDefEq (← h.getType) (← inferType p) then
+        h.assign p
+        ps := more
+        continue
+    rest := rest.push h
+  unless ps.isEmpty do throwError "core_vc: rule {rule} takes no hypothesis proved by {ps}"
+  replaceMainGoal (← rest.filterM fun h => return !(← h.isAssigned)).toList
+
+/-- One rule applied to the main goal, or one condition settled; whether
+the goal changed. -/
+def vcStep (cfg : VcCfg) : TacticM Bool := withMainContext do
+  let g ← getMainGoal
+  let t ← whnfR (← instantiateMVars (← g.getType))
+  match t.getAppFn.constName?, t.getAppArgs with
+  | some ``Runs, #[c, env, ss, _] =>
+    -- A branch chosen by a condition not yet settled.
+    let ssR ← whnfR ss
+    if ssR.isAppOfArity ``ite 5 then
+      if (closedConds ssR).isEmpty then return false
+      return ← settleRewrite ssR
+    let ss ← whnfD ssR
+    if ss.isAppOfArity ``List.nil 1 then
+      applyWith ``Runs.nil #[]
+      return true
+    unless ss.isAppOfArity ``List.cons 3 do return false
+    let s ← whnfD (ss.getArg! 1)
+    match s.getAppFn.constName? with
+    | some ``Stmt.ite =>
+      match ← compute cfg (← mkAppM ``evalE #[c, env, s.getArg! 0]) with
+      | .settled => return true
+      | .value v pf =>
+        unless (okValue? v).isSome do throwError "core_vc: a condition that faults: {v}"
+        applyWith ``Runs.ite #[pf]
+        return true
+    | some ``Stmt.for_ =>
+      match ← compute cfg (← mkAppM ``Prog.domain? #[← mkAppM ``Ctx.prog #[c], s.getArg! 1]) with
+      | .settled => return true
+      | .value dv hd =>
+        let some dom := someValue? dv | throwError "core_vc: no domain {s.getArg! 1}"
+        match ← compute cfg (← mkAppM ``Domain.rep? #[dom]) with
+        | .settled => return true
+        | .value _ hr =>
+          applyWith ``Runs.for_ #[hd, hr]
+          return true
+    | some ``Stmt.match_ =>
+      match ← compute cfg (← mkAppM ``evalE #[c, env, s.getArg! 0]) with
+      | .settled => return true
+      | .value v pf =>
+        unless (okValue? v).isSome do throwError "core_vc: a match on a fault: {v}"
+        applyWith ``Runs.match_ #[pf]
+        return true
+    | some ``Stmt.call =>
+      match ← compute cfg (← mkAppM ``evalEs #[c, env, s.getArg! 1]) with
+      | .settled => return true
+      | .value vs hvs =>
+        unless (okValue? vs).isSome do throwError "core_vc: arguments that fault: {vs}"
+        match ← compute cfg (← mkAppM ``Ctx.sem? #[c, s.getArg! 0]) with
+        | .settled => return true
+        | .value _ hf =>
+          applyWith ``Runs.call #[hvs, hf]
+          return true
+    | _ =>
+      match ← compute cfg (← mkAppM ``step #[c, env, s]) with
+      | .settled => return true
+      | .value v pf =>
+        unless (okValue? v).isSome do throwError "core_vc: the statement faults: {v}"
+        applyWith ``Runs.next #[pf]
+        return true
+  | some ``Loops, #[c, n, r, body, xs, env, q] =>
+    let xs ← whnfD xs
+    if xs.isAppOfArity ``List.nil 1 then
+      g.replaceTargetDefEq (mkApp q env).headBeta >>= fun g => replaceMainGoal [g]
+      return true
+    unless xs.isAppOfArity ``List.cons 3 do return false
+    let unfolded ← unfoldDefinition? (mkAppN (mkConst ``Loops) #[c, n, r, body, xs, env, q])
+    let some u := unfolded | return false
+    replaceMainGoal [← g.replaceTargetDefEq (← whnfCore u)]
+    return true
+  | some ``Cases, #[_, _, _, _, _] =>
+    let _ ← tryTactic (evalTactic (← `(tactic| simp only [Cases, armBinds, String.reduceEq, String.reduceBEq,
+      ite_true, ite_false, Bool.false_eq_true, Option.map_some, List.zip_cons_cons,
+      List.zip_nil_left, List.zip_nil_right, Env.bindAll, List.foldl_cons, List.foldl_nil, beq_self_eq_true,
+      reduceCtorEq])))
+    return true
+  | some ``SemRuns, #[sem, env, args, _] =>
+    let sem ← instantiateMVars sem
+    unless sem.isAppOfArity ``Fn.sem 3 do return false
+    let f := sem.getArg! 2
+    -- The arguments bound, computed first: a condition settled here changes
+    -- the goal, and the step starts again.
+    let c ← mkAppM ``Ctx.mk #[sem.getArg! 0, sem.getArg! 1, ← mkAppM ``Fn.name #[f]]
+    let start ← mkAppM ``Env.mk #[← mkAppM ``Env.state #[env], ← mkAppM ``Env.event #[env],
+      ← mkAppOptM ``List.nil #[mkConst ``Local], ← mkAppM ``Env.out #[env]]
+    match ← compute cfg (← mkAppM ``Ctx.bindParams #[c, start, ← mkAppM ``Fn.params #[f], args]) with
+    | .settled => return true
+    | .value bv hb =>
+      unless (okValue? bv).isSome do throwError "core_vc: arguments that are no values of their types: {bv}"
+      let gs ← g.apply (← mkConstWithFreshMVarLevels ``Fn.semRuns)
+      let mut rest := #[]
+      for h in gs do
+        if ← h.isAssigned then continue
+        let ty ← instantiateMVars (← h.getType)
+        if let some (_, lhs, _) := ty.eq? then
+          if lhs.isAppOf ``Ctx.bindParams then
+            unless ← isDefEq (← inferType hb) ty do throwError "core_vc: arguments bound otherwise than computed"
+            h.assign hb
+            continue
+        rest := rest.push h
+      replaceMainGoal (← rest.filterM fun h => return !(← h.isAssigned)).toList
+      return true
+  | some ``And, #[_, _] =>
+    applyWith ``And.intro #[]
+    return true
+  | some ``True, #[] =>
+    applyWith ``True.intro #[]
+    return true
+  | some ``Returns, #[c, after, res, pr] =>
+    let res ← whnfD res
+    let unfolded ← unfoldDefinition? (mkAppN (mkConst ``Returns) #[c, after, res, pr])
+    let some u := unfolded | return false
+    replaceMainGoal [← g.replaceTargetDefEq (← whnfCore u)]
+    return true
+  | _, _ => return false
+
+/-- `core_vc [d, ...]` proves a goal about `Core.eval` by the rules of the
+program logic, unfolding the library's definitions and the program's own,
+`d, ...`, only where a rule needs a value. -/
+syntax (name := coreVc) "core_vc" (" [" ident,* "]")? : tactic
+
+/-- Applies rules and settles conditions, goal by goal, until no rule
+applies to any goal; then `core_denote`'s loop works what is left. -/
+partial def vcLoop (cfg : VcCfg) (fuel : Nat) : TacticM Unit := do
+  let mut left : Array MVarId := #[]
+  for g in (← getGoals) do
+    setGoals [g]
+    if (← g.isAssigned) then continue
+    -- A branch whose hypotheses contradict each other needs nothing more.
+    if (← tryTactic (evalTactic (← `(tactic| contradiction)))) then continue
+    if fuel > 0 && (← vcStep cfg) then
+      vcLoop cfg (fuel - 1)
+    left := left ++ (← getGoals)
+  setGoals left.toList
+
+elab_rules : tactic
+  | `(tactic| core_vc $[[$ids,*]]?) => do
+    let ids : Array Ident := (ids.map (·.getElems)).getD #[]
+    let names ← ids.mapM fun i => realizeGlobalConstNoOverloadWithInfo i
+    let goal ← getMainGoal
+    let t ← whnfR (← instantiateMVars (← goal.getType))
+    if let some (_, lhs, _) := t.eq? then
+      if lhs.isAppOf ``eval then
+        let p := lhs.getArg! 0
+        let fn := lhs.getArg! 1
+        let gs ← goal.apply (← mkConstWithFreshMVarLevels ``eval_eq)
+        let cfg : VcCfg := { unfold := names }
+        let mut rest := #[]
+        for h in gs do
+          let ty ← instantiateMVars (← h.getType)
+          if let some (_, l, _) := ty.eq? then
+            if l.isAppOf ``Prog.table then
+              setGoals [h]
+              match ← compute cfg (← mkAppM ``Prog.table #[p, fn]) with
+              | .settled => throwError "core_vc: the function's lookup split the goal"
+              | .value _ pf =>
+                unless ← isDefEq (← inferType pf) ty do throwError "core_vc: no function {fn}"
+                h.assign pf
+              continue
+          rest := rest.push h
+        setGoals rest.toList
+    let cfg : VcCfg := { unfold := names }
+    vcLoop cfg 10000
+    let lemmas : Array (TSyntax ``Lean.Parser.Tactic.simpLemma) ←
+      ids.mapM fun i => `(Lean.Parser.Tactic.simpLemma| $i:ident)
+    denote (evalTactic (← `(tactic| simp [core_eval, $lemmas,*]))) 200
+
+end UltrastateGraph.Core

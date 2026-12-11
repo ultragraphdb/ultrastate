@@ -8,6 +8,12 @@ import UltrastateGraph.Core.Syntax
 import UltrastateGraph.Core.Eval
 import UltrastateGraph.Core.Check
 import UltrastateGraph.Core.Family
+import UltrastateGraph.Core.Denote
+import UltrastateGraph.Core.Logic
+import UltrastateGraph.Core.Vc
+import UltrastateGraph.Core.Notation
+import UltrastateGraph.Core.Erase
+import UltrastateGraph.Core.Erasure
 
 /-!
 The Lean library of ultrastate_graph: `Core`, the language an algorithm's

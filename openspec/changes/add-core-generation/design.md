@@ -255,7 +255,7 @@ is therefore made with the release profile and target that ship.
 - **Types.** Domains (G2); `bool`; records of named fields; fixed arrays
   `[T; N]` whose length is a constant or a size parameter (G2); bounded
   sequences `Seq T N` (below); `Option T`; enumerations whose variants
-  carry fields (events, messages, outputs); tokens (G2); the outbox, a
+  carry fields (events, messages, outputs); the outbox, a
   bounded sequence of outputs. Every type may appear in a field of a record,
   a variant or an array, so a message may carry a log.
 - **Bounded sequences.** `Seq T N` holds between 0 and `N` values of `T`:
@@ -292,20 +292,26 @@ is therefore made with the release profile and target that ship.
 - **Functions**: parameters and results of `Core` types; a guard reads the
   state and the event; an action may also assign to the state and emit. The
   call graph is acyclic: no recursion.
-- **Durable and ghost fields.** A field of a core's state may be declared
-  `durable`, kept across a crash (G15), or `ghost`, kept for proofs only. A
-  ghost field may be read only by ghost updates and by theorems, and may be
-  assigned only by ghost updates, which `Core.check` enforces; it may have a
-  type outside `Core` (a Lean `List` of every message ever sent). Ghost
-  fields are never generated, never written by the codec, and left out of
-  the replay's comparison and the explorer's digest. Because no other field
-  reads them, erasing them leaves every other field's run unchanged; the
-  library proves that once, for every program that checks.
+- **Durable and ghost fields.** A field of a record may be declared
+  `durable`, kept across a crash (G15), or `ghost`, kept for proofs only,
+  with a type of `Core`. A ghost update, a block of statements of its own,
+  is the only place a ghost field is read or assigned; it assigns only
+  ghost fields and its own locals, emits nothing, and calls no action,
+  which `Core.check` enforces. A record with a ghost field is built only in
+  a ghost update, and its relation names no ghost field. Ghost fields are
+  never generated, never written by the codec, and left out of the
+  replay's comparison and the explorer's digest. The library proves once,
+  for every program that checks (`eval_erase`), that the program without
+  its ghost updates, run on the inputs with their ghost fields erased,
+  gives the outcome with its ghost fields erased, or the same fault; a run
+  that faults inside a ghost update is the one exception, since the erased
+  program never runs it. A history of the cluster, such as every message
+  ever sent, is kept in the Lean cluster state (G15), not in a core.
 - **Semantics**: `Core.eval`, a total Lean function, gives every program its
   meaning; `Core.check`, decidable, types it. A program that does not check
   is refused before anything else.
 
-### G2 Domains, tokens and records
+### G2 Domains, size parameters and records
 
 - **A size parameter** is a constant of a core with an outer domain of its
   own (a cluster's size `n` with `1 ≤ n ≤ 7` and `n % 2 = 1`). Array
@@ -323,11 +329,11 @@ is therefore made with the release profile and target that ship.
   both bounds, or that no Rust type holds, is refused. It is generated as a
   newtype with a private field and one constructor returning `None` outside
   the domain, `get`, `MIN`, `MAX`, and the usual derives.
-- **A dependent domain** (a replica's index below its configuration's size,
-  `{ i // i < c.size }`) is a **token** minted by its owner: generated with
-  private fields and one method on the owner's type that alone creates it;
-  it carries the owner's identity, which the owner's methods taking it
-  check; it lies within a fixed outer domain, so it too has both bounds.
+- **A domain bounded by a value known only at run time** (a replica's
+  index below its current configuration's size) is not in this change. It
+  comes with reconfiguration, which changes a configuration while the core
+  runs; that change brings it as a token minted by its owner. Here every
+  bound is a constant or a size parameter, fixed for each instance.
 - **A record** whose fields are related (`durable ≤ committed ≤ prepared`)
   carries the relation as a predicate over its fields; its constructor
   checks it, and every `Core` function that assigns to it proves it kept.
@@ -354,7 +360,9 @@ prints it:
 A core whose obligations are not all proved is not generated, and the
 emitter names the obligation and the function. Termination needs no
 obligation: `Core` has no recursion, and its loops run over bounded
-domains.
+domains. The obligations are the conditions `core_vc` leaves when it runs
+a function under the postcondition `True`: each operation's condition is a
+goal of its own, at the statement it belongs to.
 
 Each obligation is what makes its operation's printed form (G5) exact:
 obligation 1 makes a wrapping operation equal to the mathematical one,
@@ -379,7 +387,7 @@ prints them) identify the chart's outcomes uniquely, also a theorem.
 
 ### G5 The whole core generated as safe Rust
 `lake exe emit <core>` prints one Rust module for a core: its domains,
-tokens, records and enumerations; its functions; its state type with the
+records and enumerations; its functions; its state type with the
 flat dispatch as a `match` on leaf and signal; its `GRAPH` (for drawing and
 coverage, through `ultrastate_graph`'s runtime types) and coverage
 marks; its trace codec (G8); and its exploration (G7). The module:
@@ -663,8 +671,9 @@ Rust:
   log can hold in its lifetime, not by `u64::MAX` for want of thought.
 - **Make the domain the precondition.** A function that needs `n ≠ 0` takes
   a domain without 0, and its obligation is discharged by the domain.
-- **A bound that is another value's**: a token minted by that value,
-  carrying its identity, inside a fixed outer domain.
+- **A bound that is another value's**: a size parameter, when the value
+  is fixed for an instance; one that changes at run time waits for
+  reconfiguration's tokens.
 - **Values in a relation**: a record carrying the relation.
 - **A result that may leave its domain**: `Option` in the type, the theorem
   saying when it is `some`; a conversion is `From` only where Lean proves the
@@ -711,8 +720,14 @@ built so that qualification, where a user needs it, has its evidence:
   or plain Lean → Lean macros give it a readable syntax; the spike's machine
   and the test machines are the first worked examples.
 - Proofs about `Core.eval` are heavier than about plain functions → a
-  denotation tactic proves each definition equal to a plain Lean function,
-  and the protocol proofs use that.
+  program logic, one rule for each form of statement proved once from
+  `Core.eval`'s definitions, and `core_vc`, which applies the rules one
+  statement at a time and simplifies only what the next rule needs; a
+  function is proved equal to a plain Lean function that way, and the
+  protocol proofs use that. Measured (M3 Max): a vote by a node known only
+  by its domain, 8 s; a loop over three symbolic votes (eight cases) and
+  the quorum's output for any two voters, 20 s together. Unfolding the
+  whole of `Core.eval` at once did not finish the vote in 78 s.
 - Obligations add work to every function → most are discharged by `omega`
   from the domains' bounds; one that is hard is a sign a domain is too wide.
 - The language may lack a construct a core needs → it grows by one construct
@@ -733,8 +748,8 @@ built so that qualification, where a user needs it, has its evidence:
 - Proving the big three is a large piece of work: Verdi's proof of Raft in
   Coq took about 50,000 lines → the order is Synod, Parliament, then the
   other two on the cluster the Synod proves out; invariants are taken from
-  the published mechanized proofs; the denotation tactic keeps the proofs
-  about plain Lean functions; each paper's scope leaves out
+  the published mechanized proofs; `core_vc` keeps the proofs about plain
+  Lean functions; each paper's scope leaves out
   reconfiguration and compaction.
 - `decide` on a large chart can be slow in the kernel → the flattening is
   proved once for all charts, not per chart; no `native_decide`.

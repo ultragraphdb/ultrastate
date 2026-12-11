@@ -6,7 +6,7 @@
 in Lean for an algorithm's or a protocol's core: domains, `bool`, records,
 fixed arrays, bounded sequences `Seq T N` with `len`, `get`, `set`, `last`,
 `push`, `truncate`, `take`, `drop` and `append`, `Option`, enumerations
-whose variants carry fields of any of these types, tokens and a bounded
+whose variants carry fields of any of these types, and a bounded
 outbox; expressions with Rust's meaning for every operator, `/` and `%` on
 unsigned domains, and lexicographic comparison of records of domains;
 `let`, `let mut` locals, assignment to locals, to the state's fields and to
@@ -16,8 +16,10 @@ outbox, and calls without recursion. A state field MAY be declared
 `durable`, kept across a crash, or `ghost`, kept for proofs only; a ghost
 field SHALL be read and assigned only by ghost updates and theorems, SHALL
 NOT be generated, written by the codec, compared by the replay or digested
-by the explorer, and the library SHALL prove that erasing ghost fields
-leaves every other field's run unchanged. `Core.check` SHALL
+by the explorer, and the library SHALL prove, for every program that
+checks, that the program without its ghost updates, run on inputs with
+their ghost fields erased, gives the outcome with its ghost fields erased,
+or the same fault, unless the run faults inside a ghost update. `Core.check` SHALL
 type a program, decidably, and `Core.eval` SHALL give every program that
 checks its meaning as a total Lean function; a core's theorems SHALL be
 proved about `Core.eval`, directly or through a function proved equal to
@@ -54,17 +56,16 @@ package.
 - **WHEN** a `Core` function assigns a record to a field of an enumeration's type
 - **THEN** `Core.check` refuses it, naming the function and the field, and nothing is generated
 
-### Requirement: Domains, tokens and records
+### Requirement: Domains and records
 Every domain SHALL be declared with a lower bound, an upper bound and a
 predicate in `Core`'s predicate language (comparisons between its
 variables and with constants, `%` by a constant, `&&`, `||`, `!`); a domain
 without both bounds, or whose bounds no Rust integer type holds, SHALL be
 refused. A domain SHALL be generated as a newtype of the narrowest Rust
 integer type that holds its bounds, with a private field and one
-constructor returning `None` outside the domain. A domain bounded by
-another value SHALL be a token whose only constructor is a method of that
-value's type, carrying that value's identity, which the methods taking it
-SHALL check, and lying within a fixed outer domain. Fields in a relation
+constructor returning `None` outside the domain. Every bound SHALL be a
+constant or a size parameter; a bound known only at run time is not part
+of this requirement. Fields in a relation
 SHALL form a record whose constructor checks the relation and whose every
 assignment in `Core` is proved to keep it. Each generated constructor SHALL
 be held to its Lean meaning over every value of a representation of up to
@@ -78,10 +79,6 @@ recorded seed.
 #### Scenario: An unbounded domain
 - **WHEN** a domain is declared with no upper bound
 - **THEN** it is refused, naming the domain and the missing bound
-
-#### Scenario: A token of another owner
-- **WHEN** a token minted by one configuration is passed to a method of another
-- **THEN** the method refuses it
 
 ### Requirement: Size parameters
 
@@ -125,7 +122,7 @@ the emitter SHALL name the obligation and the function.
 
 ### Requirement: A whole core generated as safe Rust
 `lake exe emit` SHALL generate a core as one Rust module: its domains,
-tokens, records and enumerations, its functions, its state with the
+records and enumerations, its functions, its state with the
 dispatch as a flat `match` on leaf and signal, its graph and coverage
 marks, its trace codec and its exploration. The dispatch SHALL be the
 library's flattening of the chart, proved in Lean equal to the notation's

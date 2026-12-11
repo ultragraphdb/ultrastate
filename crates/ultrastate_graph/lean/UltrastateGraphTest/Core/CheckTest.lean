@@ -3,6 +3,7 @@
 -- Licensed under the Apache License, Version 2.0 (the "License").
 -- SPDX-License-Identifier: Apache-2.0
 import UltrastateGraphTest.Utils.Counter
+import UltrastateGraphTest.Utils.History
 
 /-! Tests of `Core.check`: what it accepts, and each refusal, by its words. -/
 
@@ -79,6 +80,10 @@ def enumField : Prog := {
                                          rel := .cmp .le (.var "votes") (.lit 1) }] } ==
   some "record `S`: its relation names a variable that is no integer field"
 
+-- A type's name names one declaration: no domain shares it with a record.
+#guard refusal { prog with domains := prog.domains ++ [{ name := "S", lo := 0, hi := 1 }] } ==
+  some "domain `S` shares its name with a record or enumeration"
+
 -- A domain refused is a program refused.
 #guard refusal { prog with domains := prog.domains ++ [{ name := "Bad", lo := 2, hi := 1 }] } ==
   some "domain `Bad`: its upper bound 1 is below its lower bound 2"
@@ -86,5 +91,67 @@ def enumField : Prog := {
 -- Records compare only if every field is an integer.
 #guard refusal (withFn { name := "c", result := some (.bool, .bin .lt .state .state) }) ==
   some "function `c`: a comparison of S, whose fields are not all integers"
+
+section Ghost
+
+open UltrastateGraphTest.Utils
+open UltrastateGraphTest.Utils.History (stateRec)
+
+/-- `History.prog` with an action of `body` at the end. -/
+def ghostAct (body : List Stmt) : Prog :=
+  History.withFn { name := "g", kind := .action, body }
+
+/-- `History`'s state record with `n` a ghost field its relation names. -/
+def ghostInRel : RecDecl :=
+  { stateRec with durable := [], ghost := ["n", "sent"], rel := .cmp .le (.var "n") (.lit 9) }
+
+-- A ghost field read and assigned in a ghost update, through a local of
+-- its own: accepted.
+#guard History.prog.checks
+example : History.prog.checks = true := by decide
+
+-- A ghost field read outside a ghost update: refused, naming the function
+-- and the field.
+#guard refusal (ghostAct [.let_ "x" (.seq small 2) false (History.st "sent")]) ==
+  some "function `g`: reads ghost field `sent` outside a ghost update"
+#guard refusal (History.withFn { name := "peek", result := some (.seq small 2, History.st "sent") }) ==
+  some "function `peek`: reads ghost field `sent` outside a ghost update"
+
+-- A ghost field assigned outside a ghost update, or a record with one
+-- built there.
+#guard refusal (ghostAct [.assign (.field .state "sent") (.empty small 2)]) ==
+  some "function `g`: assigns ghost field `sent` outside a ghost update"
+#guard refusal (ghostAct [.assign .state (.record "S" [n8 0, .empty small 2])]) ==
+  some "function `g`: builds `S`, whose field `sent` is ghost, outside a ghost update"
+
+-- A ghost update assigns only ghost fields and its own locals, emits
+-- nothing and calls no action.
+#guard refusal (ghostAct [.ghost [.assign (.field .state "n") (n8 1)]]) ==
+  some "function `g`: a ghost update assigns `state.n`, which is no ghost field and no local of its own"
+#guard refusal (ghostAct [.let_ "c" small true (n8 0), .ghost [.assign (.var "c") (n8 1)]]) ==
+  some "function `g`: a ghost update assigns `c`, which is no ghost field and no local of its own"
+#guard refusal (ghostAct [.ghost [.emit (.variant "Out" "Sum" [n8 1])]]) ==
+  some "function `g`: a ghost update emits"
+#guard refusal (ghostAct [.ghost [.call "add" [n8 1]]]) ==
+  some "function `g`: a ghost update calls action `add`"
+
+-- Durable and ghost fields are fields of their record, none both; a
+-- relation names no ghost field; a name ghost in one record is ghost in
+-- every other.
+#guard refusal { History.prog with records := [{ stateRec with ghost := ["x"] }] } ==
+  some "record `S`: declares `x` ghost, which is no field of it"
+#guard refusal { History.prog with records := [{ stateRec with durable := ["x"] }] } ==
+  some "record `S`: declares `x` durable, which is no field of it"
+#guard refusal { History.prog with records := [{ stateRec with durable := ["n", "sent"] }] } ==
+  some "record `S`: field `sent` is both durable and ghost"
+#guard refusal { History.prog with records := [ghostInRel] } ==
+  some "record `S`: its relation names ghost field `n`"
+#guard refusal { History.prog with records := [stateRec, { name := "R", fields := [("sent", small)] }] } ==
+  some "record `R`: field `sent` is ghost in another record, and not in this one"
+
+-- Records compare on their fields that are no ghost fields.
+#guard refusal (History.withFn { name := "c", result := some (.bool, .bin .eq .state .state) }) == none
+
+end Ghost
 
 end UltrastateGraphTest.Core.CheckTest

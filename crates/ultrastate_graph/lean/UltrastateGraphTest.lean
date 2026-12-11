@@ -7,5 +7,10 @@ import UltrastateGraphTest.Core.DomainTest
 import UltrastateGraphTest.Core.EvalTest
 import UltrastateGraphTest.Core.CheckTest
 import UltrastateGraphTest.Core.FamilyTest
+import UltrastateGraphTest.Core.DenoteTest
+import UltrastateGraphTest.Core.VcTest
+import UltrastateGraphTest.Core.NotationTest
+import UltrastateGraphTest.Core.EraseTest
+import UltrastateGraphTest.Core.ErasureTest
 
 /-! The Lean library's tests: each module's checks run when it is built. -/

@@ -3,6 +3,7 @@
 -- Licensed under the Apache License, Version 2.0 (the "License").
 -- SPDX-License-Identifier: Apache-2.0
 import UltrastateGraphTest.Utils.Counter
+import UltrastateGraphTest.Utils.History
 
 /-! Tests of `Core.eval`: each construct's meaning, and each fault. -/
 
@@ -109,5 +110,35 @@ def compare (op : BinOp) (a b : Expr) : Option Val :=
 #guard compare .ge (pos 3 0) (pos 2 9) == some (.bool true)
 #guard compare .eq (pos 3 2) (pos 3 2) == some (.bool true)
 #guard compare .ne (pos 3 2) (pos 2 3) == some (.bool true)
+
+section Ghost
+
+open UltrastateGraphTest.Utils
+
+/-- The outcome of adding `v` to the history `sent`. -/
+def added (v : Int) (sent : List Int) : Outcome :=
+  ⟨History.state v (sent ++ [v]), [.variant "Sum" [.int v .u8]], none⟩
+
+-- A ghost update runs like a block: the history records each value added.
+#guard (eval History.prog "handle" (History.state 0) (History.add 3)).toOption == some (added 3 [])
+#guard (eval History.prog "handle" (History.state 3 [3]) (History.add 5)).toOption == some (added 5 [3])
+
+-- A fault in a ghost update is a ghost fault: the history past its
+-- capacity.
+#guard fault History.prog "handle" (History.state 5 [3, 5]) (History.add 1) == some (.ghost (.capacity "add"))
+
+-- A record's ghost fields are not looked into: a state whose ghost field
+-- holds no value of its type is a state.
+#guard (eval (History.withFn { name := "total", result := some (History.small, History.st "n") }) "total"
+    (.record "S" [.int 4 .u8, .bool true]) (History.add 0)).toOption.map (·.result) ==
+  some (some (.int 4 .u8))
+
+-- Records compare on their fields that are no ghost fields.
+#guard (eval (History.withFn { name := "same", params := [("o", .record "S")],
+                               result := some (.bool, .bin .eq .state (.var "o")) }) "same"
+    (History.state 1 [3]) (History.add 0) [History.state 1 [4]]).toOption.map (·.result) ==
+  some (some (.bool true))
+
+end Ghost
 
 end UltrastateGraphTest.Core.EvalTest

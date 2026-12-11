@@ -26,12 +26,20 @@ inductive Ty where
   deriving Repr, DecidableEq, Inhabited
 
 /-- A record: named fields, and a relation between its integer fields,
-which every value of the record satisfies. -/
+which every value of the record satisfies. `durable` names the fields kept
+across a crash; `ghost` names the fields kept for proofs only, which only
+ghost updates read and assign, and which no generated code holds. -/
 structure RecDecl where
   name : String
   fields : List (String × Ty)
   rel : Pred := .true_
+  durable : List String := []
+  ghost : List String := []
   deriving Repr, Inhabited
+
+/-- Whether the field named `f` is a ghost field. -/
+def RecDecl.isGhost (d : RecDecl) (f : String) : Bool :=
+  d.ghost.contains f
 
 /-- A variant of an enumeration, with its fields. -/
 structure Variant where
@@ -165,6 +173,10 @@ inductive Stmt where
   /-- A call of an action. -/
   | call (fn : String) (args : List Expr)
   | match_ (scrut : Expr) (arms : List Case)
+  /-- A ghost update: a block that assigns only ghost fields and its own
+  locals, emits nothing and calls no action. Erasing ghost fields erases
+  it. -/
+  | ghost (body : List Stmt)
 
 /-- An arm of a `match` statement. -/
 inductive Case where
@@ -201,6 +213,8 @@ structure Prog where
   outbox : Nat
   fns : List Fn := []
 
+deriving instance Repr for Expr, Arm, Place, Stmt, Case, Fn, Prog
+
 /-- The function named `name`. -/
 def Prog.fn? (p : Prog) (name : String) : Option Fn :=
   p.fns.find? (·.name == name)
@@ -216,5 +230,9 @@ def Prog.record? (p : Prog) (name : String) : Option RecDecl :=
 /-- The enumeration named `name`. -/
 def Prog.enum? (p : Prog) (name : String) : Option EnumDecl :=
   p.enums.find? (·.name == name)
+
+/-- The names of the ghost fields of every record. -/
+def Prog.ghostNames (p : Prog) : List String :=
+  p.records.flatMap (·.ghost)
 
 end UltrastateGraph.Core

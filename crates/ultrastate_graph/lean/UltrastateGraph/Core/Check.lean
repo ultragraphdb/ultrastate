@@ -10,7 +10,9 @@ declarations name what exists and refer to one another without a cycle;
 every expression has a type; an integer operator takes operands of one
 representation; a function that only reads assigns to no state and emits
 nothing; a call reaches only a function before the caller; every `match`
-has an arm for each variant (G3.7). A refusal names the function, or the
+has an arm for each variant (G3.7); a ghost field is read and assigned only
+in a ghost update, which assigns nothing else but its own locals, emits
+nothing and calls no action. A refusal names the function, or the
 declaration, and what is wrong.
 -/
 
@@ -137,10 +139,11 @@ def bindArm (t : Ty) (name : String) (binds : List String) : Checked Scope := do
     fail sc s!"arm `{name}` binds {binds.length} fields of {tys.length}"
   else .ok ((binds.zip tys).foldl (fun s (n, u) => s.bind n u) sc)
 
-/-- Whether every field of the record `r` is an integer. -/
+/-- Whether every field of the record `r` but its ghost fields is an
+integer. -/
 def intRecord (r : String) : Bool :=
   match sc.prog.record? r with
-  | some decl => decl.fields.all fun (_, t) => (rep? sc t).isSome
+  | some decl => decl.fields.all fun (f, t) => decl.isGhost f || (rep? sc t).isSome
   | none => false
 
 /-- The type of an integer operator's result. -/
@@ -408,6 +411,9 @@ def checkStmt (sc : Scope) : Stmt → Checked Scope
     checkCases sc t cases
     if covers sc t (caseNames cases) then .ok sc
     else fail sc s!"a match on {t.show} without an arm for every value"
+  | .ghost body => do
+    let _ ← checkStmts sc body
+    .ok sc
 
 /-- The scope after statements, in order. -/
 def checkStmts (sc : Scope) : List Stmt → Checked Scope
@@ -477,13 +483,16 @@ def Prog.checkFn (p : Prog) (before : List Fn) (f : Fn) : Checked Unit := do
     p.checkTy s!"function `{f.name}`, its result" t
     expect after (← typeOf after e) t "the result"
 
-/-- `Core.check`: whether `Core` gives the program a meaning, or why not. -/
-def check (p : Prog) : Checked Unit := do
+/-- Whether the program's declarations and functions are typed. -/
+def Prog.checkTypes (p : Prog) : Checked Unit := do
   for d in p.domains do
     if let some why := d.refusal then .error why
   if !distinct (p.domains.map (·.name)) then .error "two domains of one name"
   if !distinct (p.records.map (·.name) ++ p.enums.map (·.name)) then
     .error "two records or enumerations of one name"
+  for d in p.domains do
+    if (p.record? d.name).isSome || (p.enum? d.name).isSome then
+      .error s!"domain `{d.name}` shares its name with a record or enumeration"
   for r in p.records do
     for (f, t) in r.fields do
       p.checkTy s!"record `{r.name}`, field `{f}`" t
@@ -506,6 +515,192 @@ def check (p : Prog) : Checked Unit := do
   for f in p.fns do
     p.checkFn before f
     before := before ++ [f]
+
+namespace Ghost
+
+/-- A refusal in the function `fn`. -/
+def fail {α : Type} (fn what : String) : Checked α :=
+  .error s!"function `{fn}`: {what}"
+
+mutual
+/-- Whether an expression outside a ghost update reads no ghost field and
+builds no record that has one. `gs` names the ghost fields. -/
+def expr (p : Prog) (gs : List String) (fn : String) : Expr → Checked Unit
+  | .field e f => if gs.contains f then fail fn s!"reads ghost field `{f}` outside a ghost update"
+    else expr p gs fn e
+  | .record n args =>
+    match (p.record? n).map (·.ghost) with
+    | some (g :: _) => fail fn s!"builds `{n}`, whose field `{g}` is ghost, outside a ghost update"
+    | _ => exprs p gs fn args
+  | .bool _ | .num _ _ | .var _ | .state | .event | .none_ _ | .empty _ _ => .ok ()
+  | .index e i | .bin _ e i | .push e i | .take e i | .drop e i | .append e i => do
+    expr p gs fn e
+    expr p gs fn i
+  | .not e | .some_ e | .fill e _ | .widen e _ | .narrow e _ | .len e | .last e => expr p gs fn e
+  | .ite c a b | .set c a b => do
+    expr p gs fn c
+    expr p gs fn a
+    expr p gs fn b
+  | .variant _ _ args | .call _ args => exprs p gs fn args
+  | .match_ s arms => do
+    expr p gs fn s
+    arms_ p gs fn arms
+
+/-- Whether expressions outside a ghost update read no ghost field. -/
+def exprs (p : Prog) (gs : List String) (fn : String) : List Expr → Checked Unit
+  | [] => .ok ()
+  | e :: es => do
+    expr p gs fn e
+    exprs p gs fn es
+
+/-- Whether the bodies of arms outside a ghost update read no ghost
+field. -/
+def arms_ (p : Prog) (gs : List String) (fn : String) : List Arm → Checked Unit
+  | [] => .ok ()
+  | .mk _ _ body :: as => do
+    expr p gs fn body
+    arms_ p gs fn as
+end
+
+/-- Whether a place outside a ghost update goes through no ghost field. -/
+def place (p : Prog) (gs : List String) (fn : String) : Place → Checked Unit
+  | .var _ | .state => .ok ()
+  | .field q f => if gs.contains f then fail fn s!"assigns ghost field `{f}` outside a ghost update"
+    else place p gs fn q
+  | .index q i => do
+    place p gs fn q
+    expr p gs fn i
+
+/-- Whether a place goes through a ghost field. -/
+def Place.throughGhost (gs : List String) : Place → Bool
+  | .var _ | .state => false
+  | .field q f => gs.contains f || throughGhost gs q
+  | .index q _ => throughGhost gs q
+
+/-- The local a place is in; none for the state. -/
+def Place.root? : Place → Option String
+  | .var n => some n
+  | .state => none
+  | .field q _ | .index q _ => root? q
+
+mutual
+/-- Whether a statement in a ghost update assigns only ghost fields and
+the update's own locals, `own`, those it declares with `let`, emits
+nothing and calls no action; the update's own locals after it. -/
+def inGhost (gs : List String) (fn : String) (own : List String) : Stmt → Checked (List String)
+  | .let_ n _ _ _ => .ok (n :: own)
+  | .assign q _ =>
+    if Place.throughGhost gs q || (Place.root? q).any own.contains then .ok own
+    else fail fn s!"a ghost update assigns `{q.show}`, which is no ghost field and no local of its own"
+  | .ite _ yes no => do
+    let _ ← inGhosts gs fn own yes
+    let _ ← inGhosts gs fn own no
+    .ok own
+  | .for_ _ _ body => do
+    let _ ← inGhosts gs fn own body
+    .ok own
+  | .emit _ => fail fn "a ghost update emits"
+  | .call f _ => fail fn s!"a ghost update calls action `{f}`"
+  | .match_ _ cases => do
+    inGhostCases gs fn own cases
+    .ok own
+  | .ghost body => do
+    let _ ← inGhosts gs fn own body
+    .ok own
+
+/-- Whether statements in a ghost update assign only ghost fields and its
+own locals, emit nothing and call no action. -/
+def inGhosts (gs : List String) (fn : String) (own : List String) : List Stmt → Checked (List String)
+  | [] => .ok own
+  | s :: ss => do inGhosts gs fn (← inGhost gs fn own s) ss
+
+/-- Whether the cases' bodies in a ghost update assign only ghost fields
+and its own locals. -/
+def inGhostCases (gs : List String) (fn : String) (own : List String) : List Case → Checked Unit
+  | [] => .ok ()
+  | .mk _ _ body :: ks => do
+    let _ ← inGhosts gs fn own body
+    inGhostCases gs fn own ks
+end
+
+mutual
+/-- Whether a statement outside a ghost update reads and assigns no ghost
+field, and each ghost update in it keeps to its rules. -/
+def stmt (p : Prog) (gs : List String) (fn : String) : Stmt → Checked Unit
+  | .let_ _ _ _ e | .emit e => expr p gs fn e
+  | .assign q e => do
+    place p gs fn q
+    expr p gs fn e
+  | .ite c yes no => do
+    expr p gs fn c
+    stmts p gs fn yes
+    stmts p gs fn no
+  | .for_ _ _ body => stmts p gs fn body
+  | .call _ args => exprs p gs fn args
+  | .match_ s cases => do
+    expr p gs fn s
+    cases_ p gs fn cases
+  | .ghost body => do
+    let _ ← inGhosts gs fn [] body
+    .ok ()
+
+/-- Whether statements outside a ghost update read and assign no ghost
+field. -/
+def stmts (p : Prog) (gs : List String) (fn : String) : List Stmt → Checked Unit
+  | [] => .ok ()
+  | s :: ss => do
+    stmt p gs fn s
+    stmts p gs fn ss
+
+/-- Whether the cases' bodies outside a ghost update read and assign no
+ghost field. -/
+def cases_ (p : Prog) (gs : List String) (fn : String) : List Case → Checked Unit
+  | [] => .ok ()
+  | .mk _ _ body :: ks => do
+    stmts p gs fn body
+    cases_ p gs fn ks
+end
+
+/-- Whether a record declares its durable and ghost fields among its
+fields, none both, names no ghost field in its relation, and has a field
+of a name ghost in another record only as a ghost field. -/
+def record (gs : List String) (r : RecDecl) : Checked Unit := do
+  let names := r.fields.map (·.1)
+  r.durable.forM fun f =>
+    if names.contains f then .ok ()
+    else .error s!"record `{r.name}`: declares `{f}` durable, which is no field of it"
+  r.ghost.forM fun f =>
+    if names.contains f then .ok ()
+    else .error s!"record `{r.name}`: declares `{f}` ghost, which is no field of it"
+  r.ghost.forM fun f =>
+    if r.durable.contains f then .error s!"record `{r.name}`: field `{f}` is both durable and ghost" else .ok ()
+  r.rel.vars.forM fun v =>
+    if r.isGhost v then .error s!"record `{r.name}`: its relation names ghost field `{v}`" else .ok ()
+  names.forM fun f =>
+    if gs.contains f && !r.isGhost f then
+      .error s!"record `{r.name}`: field `{f}` is ghost in another record, and not in this one"
+    else .ok ()
+
+/-- Whether a function reads and assigns ghost fields only in ghost
+updates, and each ghost update keeps to its rules. -/
+def fn (p : Prog) (gs : List String) (f : Fn) : Checked Unit := do
+  stmts p gs f.name f.body
+  match f.result with
+  | some (_, e) => expr p gs f.name e
+  | none => .ok ()
+
+end Ghost
+
+/-- Whether the program's durable and ghost fields are declared, and its
+ghost fields read and assigned, as `Core.check` requires. -/
+def Prog.checkGhost (p : Prog) : Checked Unit := do
+  p.records.forM (Ghost.record p.ghostNames)
+  p.fns.forM (Ghost.fn p p.ghostNames)
+
+/-- `Core.check`: whether `Core` gives the program a meaning, or why not. -/
+def check (p : Prog) : Checked Unit := do
+  p.checkTypes
+  p.checkGhost
 
 /-- Whether `Core.check` accepts the program. -/
 def Prog.checks (p : Prog) : Bool :=
