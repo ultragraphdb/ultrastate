@@ -1,0 +1,187 @@
+crates/ultrastate_graph/lean/lakefile.toml
+  s_7fe132aa4b94e0::t_05f5a5d469ed2f 35
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 22,26-27
+  s_7fe132aa4b94e0::t_53a85732a18de7 39-44
+  s_7fe132aa4b94e0::t_72894e0cf8128f 21,23-25,28-34
+openspec/changes/add-core-generation/design.md
+  s_7fe132aa4b94e0::t_565a89eeb6d18f 384-388
+  s_7fe132aa4b94e0::t_515d76864491bd 455-458,464-473
+  s_7fe132aa4b94e0::t_7c39b4eb9a229f 389-395
+  s_7fe132aa4b94e0::t_43cfb646066432 452-454
+crates/ultrastate_graph/lean/UltrastateGraphTest/Emit/Main.lean
+  s_7fe132aa4b94e0::t_05f5a5d469ed2f 5,9-11,18-20,22-24,30-41
+  s_7fe132aa4b94e0::t_7939a86b65b3b1 6,12-13,25-29
+crates/ultrastate_graph/lean/UltrastateGraphFixture/Axioms/ExampleNativeDecide.lean
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 1-15
+crates/ultrastate_graph/lean/UltrastateGraphTest/Utils/Lamp.lean
+  s_7fe132aa4b94e0::t_ce44ec00145208 1-44
+crates/ultrastate_graph/lean/UltrastateGraphTest/Printers/Driver.lean
+  s_7fe132aa4b94e0::t_53a85732a18de7 1-4,6-11,14,18,21-114,179-180,183-187,189-209,212-219,222-223,226-228
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 5,12-13,15-17,19-20,115-178,181-182,188,210-211,220-221,224-225
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Call.lean
+  s_7fe132aa4b94e0::t_f514755cabd432 41-42,44-47,68,70-73,75
+  s_7fe132aa4b94e0::t_7c39b4eb9a229f 9-13
+  s_7fe132aa4b94e0::t_3fbb17de5b3242 96
+  s_7fe132aa4b94e0::t_5b697635bf781d 69,74,76
+  s_7fe132aa4b94e0::t_fc66aef2eb2e39 1-4,6-8,14-21,98-110,112-119
+  s_7fe132aa4b94e0::t_fac567a0de6e4d 5
+  s_7fe132aa4b94e0::t_bf4efcbd6c29ab 22-40,43,48-67,77
+  s_7fe132aa4b94e0::t_112ea48601f774 78-95,97
+  s_7fe132aa4b94e0::t_c1c363dda37463 111
+crates/ultrastate_graph/lean/generated/wide.rs
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 1-327
+crates/ultrastate_graph/lean/UltrastateGraphTest/Printers/PrintersTest.lean
+  s_7fe132aa4b94e0::t_53a85732a18de7 1-6,8,11-14,17-97,136-137
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 7,9-10,15-16,98-135
+crates/ultrastate_graph/lean/UltrastateGraphTest/Axioms/Main.lean
+  s_7fe132aa4b94e0::t_72894e0cf8128f 1-36
+crates/ultrastate_graph/lean/UltrastateGraph/Emit/Module.lean
+  s_7fe132aa4b94e0::t_e3c92bdb004da0 20-22,30-33
+  s_7fe132aa4b94e0::t_ce44ec00145208 419-420,448-452
+  s_7fe132aa4b94e0::t_3de0570b49baf7 34-39,108-134,144-146,188-269,271-272,274-275,301-368,373-375,377-379,381-392,394,412-413,415-418,453
+crates/ultrastate_graph/lean/UltrastateGraphTest/Emit/MachineEmitTest.lean
+  s_7fe132aa4b94e0::t_ce44ec00145208 1-249
+crates/ultrastate_graph/lean/UltrastateGraphTest.lean
+  s_7fe132aa4b94e0::t_ce44ec00145208 19
+  s_7fe132aa4b94e0::t_53a85732a18de7 22
+openspec/changes/add-core-generation/tasks.md
+  s_7fe132aa4b94e0::t_565a89eeb6d18f 46,56
+  s_7fe132aa4b94e0::t_b1784e3745cf42 47
+  s_7fe132aa4b94e0::t_697a910188abd2 48-49
+  s_7fe132aa4b94e0::t_5251ea752b94ca 54-55
+crates/ultrastate_graph/lean/generated/lamp_machine.rs
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 1-573
+  s_7fe132aa4b94e0::t_db85441561f2dc 574-576
+crates/ultrastate_graph/lean/generated/counter.rs
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 1-472
+  s_7fe132aa4b94e0::t_81519850a62606 473-475
+crates/ultrastate_graph/lean/UltrastateGraphFixture/Axioms/NativeDecide.lean
+  s_7fe132aa4b94e0::t_72894e0cf8128f 1-16
+crates/ultrastate_graph/lean/UltrastateGraphTest/Emit/EmitTest.lean
+  s_7fe132aa4b94e0::t_acfaedbf75add3 460
+  s_7fe132aa4b94e0::t_7939a86b65b3b1 6,449-459,461-463
+  s_7fe132aa4b94e0::t_788e677a8950a1 293
+  s_7fe132aa4b94e0::t_b03939486b333b 24-44,72-73,92-94,114-116,171,224-268,325-326,329,331-332,334-336,338,340-444,446-448
+crates/ultrastate_graph/lean/UltrastateGraph/Chart/Flat.lean
+  s_7fe132aa4b94e0::t_ce44ec00145208 10-11,51-52,81,113
+crates/ultrastate_graph/lean/UltrastateGraphTest/Utils/Every.lean
+  s_7fe132aa4b94e0::t_ce44ec00145208 1-60
+crates/ultrastate_graph/lean/UltrastateGraph/Chart/Machine.lean
+  s_7fe132aa4b94e0::t_73b0f01608bb43 160-176
+crates/ultrastate_graph/lean/UltrastateGraphTest/Printers/Rng.lean
+  s_7fe132aa4b94e0::t_53a85732a18de7 1-59
+crates/ultrastate_graph/lean/UltrastateGraph.lean
+  s_7fe132aa4b94e0::t_ce44ec00145208 29
+  s_7fe132aa4b94e0::t_35273b1e1a6f3f 24-26
+.github/workflows/ci.yml
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 90-92,94,97-101
+  s_7fe132aa4b94e0::t_72894e0cf8128f 89,93,95
+crates/ultrastate_graph/lean/UltrastateGraph/Emit/Stmt.lean
+  s_7fe132aa4b94e0::t_78fa2c6ed21a75 42,48-50,52,129
+  s_7fe132aa4b94e0::t_ce44ec00145208 247
+  s_7fe132aa4b94e0::t_ffe4ae943c6e40 19-22,32-41,43-44,46,51,53-55,122-128,130-133
+crates/ultrastate_graph/lean/generated/history.rs
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 1-235
+  s_7fe132aa4b94e0::t_58edde1535c5b9 236-238
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Obligation.lean
+  s_7fe132aa4b94e0::t_75fca4ffe96347 23-27,30-33,40-44,46-51,57-59
+crates/ultrastate_graph/lean/generated/counter_machine.rs
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 1-613
+  s_7fe132aa4b94e0::t_271dc341dd6cc2 614-616
+crates/ultrastate_graph/lean/release_object/unchecked_index.rs
+  s_7fe132aa4b94e0::t_72894e0cf8128f 1-26
+crates/ultrastate_graph/lean/UltrastateGraphTest/Emit/Registry.lean
+  s_7fe132aa4b94e0::t_ce44ec00145208 9-11,14,33-41
+  s_7fe132aa4b94e0::t_53a85732a18de7 12,26-27
+  s_7fe132aa4b94e0::t_b0c411045dec1b 42
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Vc.lean
+  s_7fe132aa4b94e0::t_35273b1e1a6f3f 7
+  s_7fe132aa4b94e0::t_46b5b420680d15 94-164,167-170
+  s_7fe132aa4b94e0::t_269aed9dfbe0c3 42-44,62-64,165-166,172-176,178-180,183-194,197-198,203,356-358
+  s_7fe132aa4b94e0::t_fac567a0de6e4d 6
+crates/ultrastate_graph/lean/printers/harness.rs
+  s_7fe132aa4b94e0::t_53a85732a18de7 1-11,16-18,20-140,143-160,178-180,182-211,214-220,231,234-240,242,255,286,288,290-293,295-303,306-317,326-327,336,338-341,351-352,378,380-381,383,385,387-390,393-396,399-418
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 12-15,19,141-142,161-177,181,212-213,221-230,232-233,241,243-254,256-285,287,289,294,304-305,318-325,328-335,337,342-350,353-377,379,382,384,386,391-392,397-398
+crates/ultrastate_graph/lean/UltrastateGraph/Emit/Expr.lean
+  s_7fe132aa4b94e0::t_78fa2c6ed21a75 151-156,315-319
+  s_7fe132aa4b94e0::t_f7a735f68a6631 21-27,410-414
+crates/ultrastate_graph/lean/UltrastateGraphTest/Printers/Cases.lean
+  s_7fe132aa4b94e0::t_53a85732a18de7 1-28,34-168,174-194,196-225
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 29-33,169-173,195
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Obliged.lean
+  s_7fe132aa4b94e0::t_fac567a0de6e4d 1-124
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/ObligationTest.lean
+  s_7fe132aa4b94e0::t_269aed9dfbe0c3 65-76
+crates/ultrastate_graph/lean/generated/constructs.rs
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 1-835
+  s_7fe132aa4b94e0::t_dcefbf1bfc71be 836-838
+crates/ultrastate_graph/lean/generated/exprs.rs
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 1-610
+  s_7fe132aa4b94e0::t_995cb473c74771 611-613
+crates/ultrastate_graph/lean/release_object/Cargo.toml
+  s_7fe132aa4b94e0::t_72894e0cf8128f 1-20,26-31
+  s_7fe132aa4b94e0::t_496bcd1b37759f 21-25
+crates/ultrastate_graph/lean/UltrastateGraphTest/Utils/Wide.lean
+  s_7fe132aa4b94e0::t_53a85732a18de7 1-43
+scripts/test-lean.sh
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 8-10,16-52,56-58,66-68,73,80-81,135-192,195,203-204,213,220-222,225,230,232-236,240-241,244-246,249,253-254,256-264,266-267,274,292,355-358,361,366-371,381,397,404-405,407-408,411,414,423-424,426-431,437-443,446-448,450,453-475,479,482-486,488-545,551,555-556,568,571-572
+  s_7fe132aa4b94e0::t_72894e0cf8128f 1,7,11-15,53-55,61-65,69-71,74-79,84,86-134,193-194,196-202,205-212,214-219,223-224,226-229,231,237-239,242-243,247-248,250-252,255,265,268-273,275-291,293-350,548-550,552-554,558-566,569-570,573-574
+  s_7fe132aa4b94e0::t_53a85732a18de7 351-354,359-360,362-365,372-380,382-396,398-403,406,409-410,412-413,415-422,425,432-436,444-445,449,451-452,476-478,480-481,487,546-547,557,567
+crates/ultrastate_graph/lean/generated/every_machine.rs
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 1-1124
+  s_7fe132aa4b94e0::t_90498ed484d265 1125-1127
+crates/ultrastate_graph/lean/UltrastateGraph/Core/Inputs.lean
+  s_7fe132aa4b94e0::t_6d13ea4708bf83 203-213
+  s_7fe132aa4b94e0::t_35273b1e1a6f3f 1-4,6-72,100-135,137-187,189-195,198-202,214-222,225-226
+  s_7fe132aa4b94e0::t_75fca4ffe96347 188,196-197
+  s_7fe132aa4b94e0::t_269aed9dfbe0c3 73-99,136
+  s_7fe132aa4b94e0::t_56fb8cd41fc667 5,223-224
+crates/ultrastate_graph/lean/generated/stmts.rs
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 1-452
+  s_7fe132aa4b94e0::t_3c15a510fa8e88 453-455
+crates/ultrastate_graph/lean/UltrastateGraphTest/Printers/MachineCases.lean
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 1-154
+crates/ultrastate_graph/lean/UltrastateGraphFixture/Axioms/Sorry.lean
+  s_7fe132aa4b94e0::t_72894e0cf8128f 1-14
+crates/ultrastate_graph/lean/UltrastateGraphTest/Printers/Main.lean
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 9,12-13,23-25,27,30,49,51,53-54,56-58
+  s_7fe132aa4b94e0::t_53a85732a18de7 1-8,10-11,14-22,26,28-29,31-48,50,52,55,59
+crates/ultrastate_graph/lean/UltrastateGraphTest/Printers/Space.lean
+  s_7fe132aa4b94e0::t_53a85732a18de7 1-272
+crates/ultrastate_graph/lean/UltrastateGraphTest/Chart/MachineTest.lean
+  s_7fe132aa4b94e0::t_b684e33828d774 138
+  s_7fe132aa4b94e0::t_7287e7d81226d0 7,111-137,139-153
+  s_7fe132aa4b94e0::t_01ea520cfde838 154
+crates/ultrastate_graph/lean/UltrastateGraph/Emit/Decl.lean
+  s_7fe132aa4b94e0::t_78fa2c6ed21a75 111,148
+crates/ultrastate_graph/lean/UltrastateGraph/Emit/Trace.lean
+  s_7fe132aa4b94e0::t_c203b33b39c23c 1-36
+crates/ultrastate_graph/lean/printers/Cargo.toml
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 8-12,26-39
+  s_7fe132aa4b94e0::t_53a85732a18de7 1-7,13-25
+crates/ultrastate_graph/lean/UltrastateGraphFixture/Axioms/ExampleSorry.lean
+  s_7fe132aa4b94e0::t_2910e62a0b7d49 1-15
+crates/ultrastate_graph/lean/UltrastateGraphTest/Axioms/Audit.lean
+  s_7fe132aa4b94e0::t_72894e0cf8128f 1-72
+crates/ultrastate_graph/lean/UltrastateGraph/Emit/Machine.lean
+  s_7fe132aa4b94e0::t_ce44ec00145208 1-163,172,179-453,455-457
+  s_7fe132aa4b94e0::t_76af192a6fec92 164-171,173-178,454
+crates/ultrastate_graph/lean/UltrastateGraphTest/Core/NotationTest.lean
+  s_7fe132aa4b94e0::t_fb51fb0a5a3e06 151,153,156-159,164,170,203,205-206,215-217,222,228,278,309-310
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cdf37997b5ed1884da6a84bc85b2c54cccf01522",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
