@@ -70,7 +70,7 @@ def Pred.vars : Pred → List String
   | .and p q | .or p q => p.vars ++ q.vars
   | .not p => p.vars
 
-/-- The first remainder by zero in a term, which the language refuses. -/
+/-- Whether a term takes a remainder by zero, which the language refuses. -/
 def Term.remByZero : Term → Bool
   | .var _ | .lit _ => false
   | .rem t m => m == 0 || t.remByZero

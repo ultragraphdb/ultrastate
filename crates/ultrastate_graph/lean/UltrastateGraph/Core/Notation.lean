@@ -58,6 +58,8 @@ declare_syntax_cat core_arm
 declare_syntax_cat core_stmt (behavior := both)
 /-- An item of a program: a declaration, the program's header, a function. -/
 declare_syntax_cat core_item (behavior := both)
+/-- A field of a record: `x : T`, `durable x : T` or `ghost x : T`. -/
+declare_syntax_cat core_field (behavior := both)
 
 /-! ### Types -/
 
@@ -237,6 +239,8 @@ syntax (name := sIfElseIf) "if " core_expr coreBlock " else " core_stmt : core_s
 syntax (name := sFor) "for " ident " in " ident coreBlock : core_stmt
 /-- `emit e`: an output put in the outbox. -/
 syntax (name := sEmit) &"emit" core_expr : core_stmt
+/-- `ghost { … }`: a ghost update. -/
+syntax (name := sGhost) &"ghost" coreBlock : core_stmt
 /-- An expression: a call of an action, a `match`, or a function's result. -/
 syntax (name := sExpr) core_expr : core_stmt
 
@@ -261,8 +265,14 @@ syntax (name := iDomainOpen) withPosition(&"domain" ident " := " (colGt term)? "
 arrive here. -/
 syntax (name := iDomainBare) withPosition(&"domain" ident " := " (colGt term)?
   (" where " core_pred)?) : core_item
+/-- A field kept across a crash, or not. -/
+syntax (name := fPlain) coreParam : core_field
+/-- A field kept across a crash. -/
+syntax (name := fDurable) &"durable" coreParam : core_field
+/-- A field kept for proofs only. -/
+syntax (name := fGhost) &"ghost" coreParam : core_field
 /-- A record, its fields, and an optional relation between them. -/
-syntax (name := iRecord) &"record" ident " { " coreParam,*,? " }" (" where " core_pred)? : core_item
+syntax (name := iRecord) &"record" ident " { " core_field,*,? " }" (" where " core_pred)? : core_item
 /-- An enumeration and its variants. -/
 syntax (name := iEnum) &"enum" ident " { " coreVariant,*,? " }" : core_item
 /-- The record of the program's state. -/
@@ -604,6 +614,7 @@ partial def expStmt (d : Decls) (stx : Lean.Syntax) : Lean.MacroM Lean.Term := d
     if !d.domains.contains dom then Lean.Macro.throwErrorAt stx[3] s!"no domain `{dom}`"
     `(Stmt.for_ $(strTerm (nameOf stx[1])) $(strTerm dom) $(← expBlock d stx[4]))
   else if k == ``sEmit then `(Stmt.emit $(← expExpr d stx[1]))
+  else if k == ``sGhost then `(Stmt.ghost $(← expBlock d stx[1]))
   else if k == ``sExpr then
     let e := stx[0]
     let ek := e.getKind
@@ -635,6 +646,10 @@ end
 /-- The names and types of fields or parameters. -/
 def expParams (d : Decls) (ps : Array Lean.Syntax) : Lean.MacroM Lean.Term := do
   listTerm (← ps.mapM fun p => do `(($(strTerm (nameOf p[0])), $(← expTy d p[2]))))
+
+/-- The `x : T` of a record's field, marked or not. -/
+def fieldParam (f : Lean.Syntax) : Lean.Syntax :=
+  if f.getKind == ``fPlain then f[0] else f[1]
 
 /-- A function: `kind` is `FnKind.reads` or `FnKind.action`. Its block's
 last item is its result if it declares a result type. -/
@@ -703,7 +718,7 @@ def declare (d : Decls) (stx : Lean.Syntax) : Lean.MacroM Decls := do
   if k == ``iDomain || k == ``iDomainOpen || k == ``iDomainBare then
     pure { d with domains := d.domains ++ [← builtin stx[1]] }
   else if k == ``iRecord then
-    let fs := stx[3].getSepArgs.toList.map (nameOf ·[0])
+    let fs := stx[3].getSepArgs.toList.map fun f => nameOf (fieldParam f)[0]
     pure { d with records := d.records ++ [(← builtin stx[1], fs)] }
   else if k == ``iEnum then
     let vs := stx[3].getSepArgs.toList.map fun v =>
@@ -727,8 +742,11 @@ def expProg (stx : Lean.Syntax) : Lean.MacroM Lean.Term := do
     i.getKind == ``iDomain || i.getKind == ``iDomainOpen || i.getKind == ``iDomainBare).mapM expDomain
   let records ← (items.filter (·.getKind == ``iRecord)).mapM fun i => do
     let rel ← if i[5].getNumArgs == 0 then `(Pred.true_) else expPred i[5][1]
-    `(({ name := $(strTerm (nameOf i[1])), fields := $(← expParams d i[3].getSepArgs),
-         rel := $rel } : RecDecl))
+    let fields := i[3].getSepArgs
+    let marked (k : Lean.SyntaxNodeKind) : Lean.MacroM Lean.Term :=
+      listTerm ((fields.filter (·.getKind == k)).map fun f => strTerm (nameOf (fieldParam f)[0]))
+    `(({ name := $(strTerm (nameOf i[1])), fields := $(← expParams d (fields.map fieldParam)),
+         rel := $rel, durable := $(← marked ``fDurable), ghost := $(← marked ``fGhost) } : RecDecl))
   let enums ← (items.filter (·.getKind == ``iEnum)).mapM fun i => do
     let vs ← i[3].getSepArgs.mapM fun v => do
       let fs ← if v[1].getNumArgs == 0 then `([]) else expParams d v[1][1].getSepArgs

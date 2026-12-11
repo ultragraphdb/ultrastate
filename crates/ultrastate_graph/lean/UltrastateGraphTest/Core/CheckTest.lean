@@ -152,6 +152,66 @@ example : History.prog.checks = true := by decide
 -- Records compare on their fields that are no ghost fields.
 #guard refusal (History.withFn { name := "c", result := some (.bool, .bin .eq .state .state) }) == none
 
+/-- A read of `sent` outside a ghost update. -/
+def readsSent : String := "function `g`: reads ghost field `sent` outside a ghost update"
+
+/-- An assignment of `state.n` inside a ghost update. -/
+def assignsN : String :=
+  "function `g`: a ghost update assigns `state.n`, which is no ghost field and no local of its own"
+
+/-- The last element of `sent`. -/
+def lastSent : Expr := .last (History.st "sent")
+
+-- A ghost field read in a condition, a loop, a case, an arm, an argument
+-- or an output: refused.
+#guard refusal (ghostAct [.ite (.bin .gt (.len (History.st "sent")) (n8 0)) [] []]) == some readsSent
+#guard refusal (ghostAct [.for_ "i" "Small" [.assign (.field .state "n") (.index (History.st "sent") (.var "i"))]]) ==
+  some readsSent
+#guard refusal (ghostAct [.match_ .event [.mk "Add" ["v"] [.assign (.field .state "n") lastSent]]]) ==
+  some readsSent
+#guard refusal (ghostAct [.assign (.field .state "n") (.match_ .event [.mk "_" [] lastSent])]) == some readsSent
+#guard refusal (ghostAct [.call "add" [lastSent]]) == some readsSent
+#guard refusal (ghostAct [.emit (.variant "Out" "Sum" [lastSent])]) == some readsSent
+
+-- A ghost update nested in a branch, in another ghost update, or holding a
+-- `match` or a loop, keeps to its rules.
+#guard refusal (ghostAct [.ite (.bool true) [.ghost [.assign (.field .state "n") (n8 1)]] []]) == some assignsN
+#guard refusal (ghostAct [.ghost [.ghost [.assign (.field .state "n") (n8 1)]]]) == some assignsN
+#guard refusal (ghostAct [.ghost [.match_ .event [.mk "Add" ["v"] [.assign (.field .state "n") (.var "v")]]]]) ==
+  some assignsN
+#guard refusal (ghostAct [.ghost [.for_ "i" "Small" [.emit (.variant "Out" "Sum" [n8 1])]]]) ==
+  some "function `g`: a ghost update emits"
+
+-- A local of a ghost update's block is gone after it.
+#guard refusal (ghostAct [.ghost [.ite (.bool true) [.let_ "x" small true (n8 1)] [], .assign (.var "x") (n8 2)]]) ==
+  some "function `g`: no local `x`"
+
+-- A function's result that reads a ghost field.
+#guard refusal (History.withFn { name := "res", kind := .action, result := some (small, lastSent) }) ==
+  some "function `res`: reads ghost field `sent` outside a ghost update"
+
 end Ghost
+
+section Declared
+
+-- A type written in a `let`, a `None` or an empty sequence names only
+-- declared types.
+#guard refusal (withFn { name := "x", kind := .action, body := [.let_ "o" (.opt (.record "Nope")) false (.none_ (.record "S"))] }) ==
+  some "function `x`: local `o`: no record `Nope`"
+#guard refusal (withFn { name := "x", result := some (.opt small, .none_ (.dom "Nope")) }) ==
+  some "function `x`: `None`: no domain `Nope`"
+#guard refusal (withFn { name := "x", result := some (.seq small 2, .empty (.enum "Nope") 2) }) ==
+  some "function `x`: an empty sequence: no enumeration `Nope`"
+
+-- `&`, `|` and `^` of signed integers are typed; `/` and `%` are not.
+#guard refusal (withFn { name := "x", result := some (.int .i8, .bin .band (.num 1 .i8) (.num 1 .i8)) }) == none
+#guard refusal (withFn { name := "x", result := some (.int .i8, .bin .div (.num 1 .i8) (.num 1 .i8)) }) ==
+  some "function `x`: `/` of signed integers"
+
+-- An arithmetic operator on records is refused as such, not as a comparison.
+#guard refusal (withFn { name := "x", result := some (.record "S", .bin .add .state .state) }) ==
+  some "function `x`: `+` of records"
+
+end Declared
 
 end UltrastateGraphTest.Core.CheckTest

@@ -226,7 +226,8 @@ def vcStep (cfg : VcCfg) : TacticM Bool := withMainContext do
     return true
   | _, _ => return false
 
-/-- `core_vc [d, ...]` proves a goal about `Core.eval` by the rules of the
+/-- `core_vc [d, ...]` proves a goal `eval … = .ok o`, or that some outcome
+`o` has it, about `Core.eval` by the rules of the
 program logic, unfolding the library's definitions and the program's own,
 `d, ...`, only where a rule needs a value. -/
 syntax (name := coreVc) "core_vc" (" [" ident,* "]")? : tactic
@@ -251,11 +252,15 @@ elab_rules : tactic
     let names ← ids.mapM fun i => realizeGlobalConstNoOverloadWithInfo i
     let goal ← getMainGoal
     let t ← whnfR (← instantiateMVars (← goal.getType))
-    if let some (_, lhs, _) := t.eq? then
+    -- `eval … = .ok o`, or `∃ o, eval … = .ok o` with the postcondition `True`.
+    let (body, rule) := match t.getAppFnArgs with
+      | (``Exists, #[_, .lam _ _ b _]) => (b, ``eval_ok)
+      | _ => (t, ``eval_eq)
+    if let some (_, lhs, _) := body.eq? then
       if lhs.isAppOf ``eval then
         let p := lhs.getArg! 0
         let fn := lhs.getArg! 1
-        let gs ← goal.apply (← mkConstWithFreshMVarLevels ``eval_eq)
+        let gs ← goal.apply (← mkConstWithFreshMVarLevels rule)
         let cfg : VcCfg := { unfold := names }
         let mut rest := #[]
         for h in gs do

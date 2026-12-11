@@ -35,4 +35,14 @@ example : eval prog.erase "handle" ((state 0).erase prog) ((Val.variant "Add" [.
     .error (.type_ "handle" "an event that is no value of `Ev`") :=
   eval_erase_error (args := []) (by decide) rfl rfl
 
+/-- `History.prog` with an action that sets the total outside its domain. -/
+def overflowing : Prog :=
+  withFn { name := "over", kind := .action, body := [.assign (.field .state "n") (.num 10 .u8)] }
+
+/-- A fault in a function's body, outside a ghost update, is the erased
+program's fault. -/
+example : eval overflowing.erase "over" ((state 0).erase overflowing) ((add 1).erase overflowing) =
+    .error (.domain "over") :=
+  eval_erase_error (args := []) (by decide) rfl rfl
+
 end UltrastateGraphTest.Core.ErasureTest

@@ -36,6 +36,15 @@ def Rep.min (r : Rep) : Int :=
 def Rep.max (r : Rep) : Int :=
   if r.unsigned then (2 ^ r.bits - 1 : Nat) else (2 ^ (r.bits - 1) - 1 : Nat)
 
+/-- The bits of `x` in the representation, two's complement for a
+signed one, as a natural number below `2 ^ r.bits`. -/
+def Rep.toBits (r : Rep) (x : Int) : Nat :=
+  (x % (2 ^ r.bits : Nat)).toNat
+
+/-- The value whose bits in the representation are `n`. -/
+def Rep.ofBits (r : Rep) (n : Nat) : Int :=
+  if !r.unsigned && n ≥ 2 ^ (r.bits - 1) then (n : Int) - (2 ^ r.bits : Nat) else n
+
 /-- Whether `x` lies within the representation. -/
 def Rep.holds (r : Rep) (x : Int) : Bool :=
   decide (r.min ≤ x ∧ x ≤ r.max)

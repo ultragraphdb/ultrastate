@@ -42,6 +42,14 @@ def BinOp.show : BinOp → String
   | .lt => "<" | .le => "<=" | .eq => "==" | .ne => "!=" | .ge => ">=" | .gt => ">"
   | .and => "&&" | .or => "||" | .min => "min" | .max => "max"
 
+/-- Whether every name a type uses is declared. -/
+def Prog.checkTy (p : Prog) (where_ : String) : Ty → Checked Unit
+  | .bool | .int _ => .ok ()
+  | .dom d => if (p.domain? d).isSome then .ok () else .error s!"{where_}: no domain `{d}`"
+  | .record r => if (p.record? r).isSome then .ok () else .error s!"{where_}: no record `{r}`"
+  | .enum e => if (p.enum? e).isSome then .ok () else .error s!"{where_}: no enumeration `{e}`"
+  | .arr t _ | .seq t _ | .opt t => p.checkTy where_ t
+
 namespace Check
 
 /-- What an expression is typed in: the program, the function it is in,
@@ -57,6 +65,12 @@ variable (sc : Scope)
 /-- A refusal in the scope's function. -/
 def fail {α : Type} (what : String) : Checked α :=
   .error s!"function `{sc.fn.name}`: {what}"
+
+/-- Every name type `t` uses declared, or a refusal naming `what`. -/
+def declared (t : Ty) (what : String) : Checked Unit :=
+  match sc.prog.checkTy what t with
+  | .ok () => .ok ()
+  | .error m => fail sc m
 
 /-- The scope with a local. -/
 def Scope.bind (name : String) (t : Ty) (mutable : Bool := false) : Scope :=
@@ -107,7 +121,7 @@ def callee (f : String) : Checked Fn :=
   | none => fail sc s!"calls `{f}`, which is no function before it"
 
 /-- The types the arms of a `match` on a value of `t` bind, by arm name;
-none for a name that is no arm of `t`. -/
+a refusal for a name that is no arm of `t`. -/
 def armFields (t : Ty) (name : String) : Checked (List Ty) :=
   if name == "_" then .ok [] else
   match t with
@@ -150,11 +164,12 @@ def intRecord (r : String) : Bool :=
 def binTy (op : BinOp) (a b : Ty) : Checked Ty :=
   match a, b with
   | .record r, .record r' =>
-    if r != r' then fail sc s!"a comparison of {r} and {r'}"
-    else if !intRecord sc r then fail sc s!"a comparison of {r}, whose fields are not all integers"
-    else match op with
-      | .lt | .le | .eq | .ne | .ge | .gt => .ok .bool
-      | _ => fail sc s!"`{op.show}` of records"
+    match op with
+    | .lt | .le | .eq | .ne | .ge | .gt =>
+      if r != r' then fail sc s!"a comparison of {r} and {r'}"
+      else if !intRecord sc r then fail sc s!"a comparison of {r}, whose fields are not all integers"
+      else .ok .bool
+    | _ => fail sc s!"`{op.show}` of records"
   | _, _ =>
   match op with
   | .and | .or =>
@@ -172,11 +187,17 @@ def binTy (op : BinOp) (a b : Ty) : Checked Ty :=
     match rep? sc a, rep? sc b with
     | some r, some s => if r == s then .ok .bool else fail sc s!"a comparison of {a.show} and {b.show}"
     | _, _ => fail sc s!"a comparison of {a.show} and {b.show}"
-  | .div | .rem | .band | .bor | .bxor =>
+  | .div | .rem =>
     match rep? sc a, rep? sc b with
     | some r, some s =>
       if r != s then fail sc s!"`{op.show}` of {a.show} and {b.show}, two representations"
       else if !r.unsigned then fail sc s!"`{op.show}` of signed integers"
+      else .ok (.int r)
+    | _, _ => fail sc s!"`{op.show}` of {a.show} and {b.show}"
+  | .band | .bor | .bxor =>
+    match rep? sc a, rep? sc b with
+    | some r, some s =>
+      if r != s then fail sc s!"`{op.show}` of {a.show} and {b.show}, two representations"
       else .ok (.int r)
     | _, _ => fail sc s!"`{op.show}` of {a.show} and {b.show}"
   | .add | .sub | .mul | .min | .max =>
@@ -253,10 +274,10 @@ def typeOf (sc : Scope) : Expr → Checked Ty
       for (t, (f, u)) in ts.zip v.fields do
         expect sc t u s!"field `{f}` of variant `{n}`"
       .ok (.enum e)
-  | .none_ t => .ok (.opt t)
+  | .none_ t => do declared sc t "`None`"; .ok (.opt t)
   | .some_ e => do .ok (.opt (← typeOf sc e))
   | .fill e n => do .ok (.arr (← typeOf sc e) n)
-  | .empty t cap => .ok (.seq t cap)
+  | .empty t cap => do declared sc t "an empty sequence"; .ok (.seq t cap)
   | .widen e r => do
     match rep? sc (← typeOf sc e) with
     | some s => if s.within r then .ok (.int r) else fail sc s!"a widening of {s.show} to {r.show}"
@@ -372,6 +393,7 @@ mutual
 /-- The scope after a statement, if it is typed. -/
 def checkStmt (sc : Scope) : Stmt → Checked Scope
   | .let_ n t m e => do
+    declared sc t s!"local `{n}`"
     expect sc (← typeOf sc e) t s!"local `{n}`"
     .ok (sc.bind n t m)
   | .assign p e => do
@@ -433,14 +455,6 @@ def checkCases (sc : Scope) (t : Ty) : List Case → Checked Unit
     checkCase sc t k
     checkCases sc t ks
 end
-
-/-- Whether every name a type uses is declared. -/
-def Prog.checkTy (p : Prog) (where_ : String) : Ty → Checked Unit
-  | .bool | .int _ => .ok ()
-  | .dom d => if (p.domain? d).isSome then .ok () else .error s!"{where_}: no domain `{d}`"
-  | .record r => if (p.record? r).isSome then .ok () else .error s!"{where_}: no record `{r}`"
-  | .enum e => if (p.enum? e).isSome then .ok () else .error s!"{where_}: no enumeration `{e}`"
-  | .arr t _ | .seq t _ | .opt t => p.checkTy where_ t
 
 /-- The records and enumerations a type names. -/
 def Ty.names : Ty → List String

@@ -852,6 +852,26 @@ theorem write_erase (ht : TableErased p t t') (env : Env) :
     exact Erased.bind (read_erase ht env q h.1) fun u => Erased.bind (evalE_erase ht env i h.2) fun k =>
       Erased.bind (Erased.of_eq (setAt_erase ⟨p, t, fn⟩ u k v)) fun w => write_erase ht env q w h.1
 
+/-- A local checked again after a write inside it, in the erased program
+and environment: the environment, erased. -/
+theorem recheck_erase (e : Env) (q : Place) :
+    Ctx.recheck ⟨p.erase, t', fn⟩ (e.erase p) q = (Ctx.recheck ⟨p, t, fn⟩ e q).map (Env.erase p) := by
+  simp only [Ctx.recheck, Env.find?_erase]
+  cases q.inLocal? with
+  | none => rfl
+  | some n =>
+    simp only
+    cases e.find? n with
+    | none => rfl
+    | some l =>
+      obtain ⟨name, m, ty, w⟩ := l
+      cases ty with
+      | none => rfl
+      | some ty =>
+        simp only [Option.map_some]
+        rw [conform_prog, conform_erase ⟨p, t, fn⟩ rfl ty w]
+        cases Ctx.conform ⟨p, t, fn⟩ ty w <;> rfl
+
 /-- An erased value assigned to a place that goes through no ghost field, in
 the erased program and environment: the environment after, erased. -/
 theorem assign_erase (ht : TableErased p t t') (env : Env) (q : Place) (v : Val)
@@ -865,7 +885,8 @@ theorem assign_erase (ht : TableErased p t t') (env : Env) (q : Place) (v : Val)
   | ok ty =>
     simp only [bind, Except.bind]
     rw [conform_prog]
-    exact Erased.bind (Erased.of_eq (conform_erase ⟨p, t, fn⟩ rfl ty v)) fun w => write_erase ht env q w h
+    exact Erased.bind (Erased.of_eq (conform_erase ⟨p, t, fn⟩ rfl ty v)) fun w =>
+      Erased.bind (write_erase ht env q w h) fun e => Erased.of_eq (recheck_erase e q)
 
 end Places
 
@@ -909,12 +930,24 @@ theorem write_names (c : Ctx) : ∀ (q : Place) (env : Env) (v : Val) (e : Env),
     obtain ⟨_, _, _, _, _, _, h⟩ := h
     exact write_names c q env _ e h
 
+/-- A local checked again is the environment it was given. -/
+theorem recheck_ok (c : Ctx) {env e : Env} {q : Place} (h : c.recheck env q = .ok e) : e = env := by
+  simp only [Ctx.recheck] at h
+  split at h
+  · split at h
+    · simp only [Except.bind_eq_ok'] at h
+      obtain ⟨_, _, h⟩ := h
+      cases h; rfl
+    · cases h; rfl
+  · cases h; rfl
+
 /-- Assigning a place keeps the locals' names. -/
 theorem assign_names (c : Ctx) {env e : Env} {q : Place} {v : Val} (h : c.assign env q v = .ok e) :
     e.names = env.names := by
   simp only [Ctx.assign, Except.bind_eq_ok'] at h
-  obtain ⟨_, _, _, _, h⟩ := h
-  exact write_names c q env _ e h
+  obtain ⟨_, _, _, _, a, hw, hr⟩ := h
+  rw [recheck_ok c hr]
+  exact write_names c q env _ a hw
 
 /-- An environment after a block, its block's locals left out, has the
 locals it had before the block. -/
@@ -1482,7 +1515,8 @@ theorem step_ghost (hG : GhostRule p) : ∀ (env : Env) (s : Stmt) (own own' : L
       obtain ⟨_, _, h⟩ := h
       have hn := assign_names _ h
       simp only [Ctx.assign, Except.bind_eq_ok'] at h
-      obtain ⟨_, _, _, _, h⟩ := h
+      obtain ⟨_, _, _, _, a, h, hr⟩ := h
+      cases recheck_ok _ hr
       simp only [Bool.or_eq_true, Option.any_eq_true] at hq
       rcases hq with hq | ⟨y, hy, hyo⟩
       · exact GhostInv.same hi (write_ghost _ rfl hG q env _ e hq h) hn

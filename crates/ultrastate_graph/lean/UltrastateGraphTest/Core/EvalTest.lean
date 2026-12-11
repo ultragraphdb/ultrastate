@@ -4,6 +4,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 import UltrastateGraphTest.Utils.Counter
 import UltrastateGraphTest.Utils.History
+import UltrastateGraphTest.Core.NotationTest
 
 /-! Tests of `Core.eval`: each construct's meaning, and each fault. -/
 
@@ -140,5 +141,100 @@ def added (v : Int) (sent : List Int) : Outcome :=
   some (some (.bool true))
 
 end Ghost
+
+section Operations
+
+open UltrastateGraphTest.Core.NotationTest (exprs)
+
+/-- A state of `exprs`: `n` 2, flags, a log of 7 and 8, an option of 4,
+a pair, and 300. -/
+def st0 : Val := .record "S" [.int 2 .u8, .arr [.bool false, .bool true, .bool false],
+  .seq 4 [.int 7 .u8, .int 8 .u8], .opt (some (.int 4 .u8)), .record "P" [.int 1 .u8, .int 2 .u8], .int 300 .u16]
+
+/-- An event of `exprs`: `Put` of 3 and 4. -/
+def put34 : Val := .variant "Put" [.int 3 .u8, .int 4 .u8]
+
+/-- The result of `exprs`'s function `f` from `st0` and `put34`. -/
+def result (f : String) : Option Val :=
+  ((eval exprs f st0 put34).toOption).bind (·.result)
+
+-- Each operator with Rust's precedence and meaning.
+#guard result "arith" == some (.int 6 .u8)
+#guard result "bits" == some (.int 1 .u8)
+#guard result "minMax" == some (.int 2 .u8)
+-- `push`, `take`, `drop`, `append` and `set` in a chain: [7, 8] to [2, 1].
+#guard result "seq" == some (.seq 4 [.int 2 .u8, .int 1 .u8])
+#guard result "last" == some (.int 8 .u8)
+#guard result "len" == some (.int 2 .u8)
+#guard result "narrow" == some (.opt none)
+#guard result "widen" == some (.int 2 .u16)
+-- `match` on an event, on an option, and by path with a wildcard.
+#guard result "matchEv" == some (.int 3 .u8)
+#guard result "matchOpt" == some (.int 5 .u8)
+#guard result "matchPath" == some (.int 7 .u8)
+#guard result "record" == some (.int 1 .u8)
+#guard result "ite" == some (.int 2 .u8)
+#guard result "call" == some (.int 5 .u8)
+
+/-- `exprs` with one more function, `q`, whose result is `e`. -/
+def seqOf (e : Expr) : Prog :=
+  { exprs with fns := exprs.fns ++ [{ name := "q", result := some (.seq (.dom "Small") 4, e) }] }
+
+/-- `q`'s result, if it ends without a fault. -/
+def q (e : Expr) : Option Val :=
+  (eval (seqOf e) "q" st0 put34).toOption.bind (·.result)
+
+/-- The fault `q` stops with, if any. -/
+def qFault (e : Expr) : Option Fault :=
+  fault (seqOf e) "q" st0 put34
+
+/-- `state.log`. -/
+def log : Expr := .field .state "log"
+
+-- Sequence operations at their edges: `take` and `drop` within the length,
+-- `append` within the capacity, `set` within the length (G3.6, G3.2).
+#guard qFault (.take log (.num 3 .u8)) == some (.capacity "q")
+#guard q (.drop log (.num 2 .u8)) == some (.seq 4 [])
+#guard q (.append log log) == some (.seq 4 [.int 7 .u8, .int 8 .u8, .int 7 .u8, .int 8 .u8])
+#guard qFault (.append (.append log log) log) == some (.capacity "q")
+#guard qFault (.set log (.num 2 .u8) (.num 1 .u8)) == some (.index "q")
+
+/-- A function whose result is `op` of the `i8`s `x` and `y`. -/
+def signed (op : BinOp) (x y : Int) : Option Val :=
+  match eval (withFn { name := "b", result := some (.int .i8, .bin op (.num x .i8) (.num y .i8)) })
+      "b" (state 0) tick with
+  | .ok o => o.result
+  | .error _ => none
+
+-- `&`, `|` and `^` of signed integers, on their two's complement as Rust's.
+#guard signed .band (-1) 5 == some (.int 5 .i8)
+#guard signed .bor (-6) 1 == some (.int (-5) .i8)
+#guard signed .bxor (-1) 1 == some (.int (-2) .i8)
+#guard signed .band (-128) (-1) == some (.int (-128) .i8)
+
+end Operations
+
+section Relation
+
+/-- `prog` with record `B`, `lo <= hi`, and a function that breaks the
+relation of a local `B` by assigning one field. -/
+def relProg : Prog := { prog with
+  records := prog.records ++ [{ name := "B", fields := [("lo", small), ("hi", small)],
+                                 rel := .cmp .le (.var "lo") (.var "hi") }]
+  fns := prog.fns ++ [
+    { name := "broken", result := some (.bool, .bin .gt (.field (.var "b") "lo") (.field (.var "b") "hi")),
+      body := [.let_ "b" (.record "B") true (.record "B" [n8 1, n8 3]),
+               .assign (.field (.var "b") "lo") (n8 9)] },
+    { name := "kept", result := some (.bool, .bin .le (.field (.var "b") "lo") (.field (.var "b") "hi")),
+      body := [.let_ "b" (.record "B") true (.record "B" [n8 1, n8 3]),
+               .assign (.field (.var "b") "lo") (n8 2)] }] }
+
+-- A field of a local record assigned so that its relation breaks faults
+-- (G3.5); one that keeps it does not.
+#guard relProg.checks
+#guard fault relProg "broken" (state 0) tick == some (.domain "broken")
+#guard ((eval relProg "kept" (state 0) tick).toOption.bind (·.result)) == some (.bool true)
+
+end Relation
 
 end UltrastateGraphTest.Core.EvalTest

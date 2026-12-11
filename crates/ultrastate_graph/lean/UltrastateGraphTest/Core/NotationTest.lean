@@ -4,6 +4,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 import UltrastateGraph.Core.Notation
 import UltrastateGraphTest.Utils.Counter
+import UltrastateGraphTest.Utils.History
 import UltrastateGraphTest.Core.FamilyTest
 import Lean.Elab.Command
 
@@ -617,5 +618,43 @@ run_cmd do
   unless ← parses `core_stmt "if ok { x := 1u8 }" do throwError "a block after a condition"
   unless ← parses `core_stmt "match e { V => x := 1u8 }" do throwError "a block after a scrutinee"
   unless ← parses `core_expr "S { x: 1u8 }" do throwError "a record"
+
+/-! ### Durable and ghost fields, and ghost updates -/
+
+/-- `History.prog`, written in the notation. -/
+def history : Prog := core! {
+  domain Small := 0 ..= 9
+  record S { durable n : Small, ghost sent : Seq Small 2 }
+  enum Ev { Add { v : Small } }
+  enum Out { Sum { n : Small } }
+  state S
+  event Ev
+  output Out
+  outbox 1
+  action add(v : Small) {
+    state.n := v
+    ghost {
+      let mut k : Small := v
+      k := v
+      state.sent := state.sent.push(k)
+    }
+    emit Out::Sum(state.n)
+  }
+  action handle() {
+    match event { Add(v) => add(v) }
+  }
+}
+
+example : history = UltrastateGraphTest.Utils.History.prog := rfl
+
+-- A field named as a marker is a plain field.
+#guard (core! {
+  record R { ghost : bool, durable : bool }
+  enum E { A }
+  state R
+  event E
+  output E
+  outbox 0
+}).records.map (fun r => (r.fields.map (·.1), r.durable, r.ghost)) == [(["ghost", "durable"], [], [])]
 
 end UltrastateGraphTest.Core.NotationTest

@@ -10,6 +10,11 @@ import UltrastateGraphTest.Core.FamilyTest
 import UltrastateGraphTest.Core.DenoteTest
 import UltrastateGraphTest.Core.VcTest
 import UltrastateGraphTest.Core.NotationTest
+import UltrastateGraphTest.Chart.SemanticsTest
+import UltrastateGraphTest.Chart.CheckTest
+import UltrastateGraphTest.Chart.NotationTest
+import UltrastateGraphTest.Chart.MachineTest
+import UltrastateGraphTest.Emit.EmitTest
 import UltrastateGraphTest.Core.EraseTest
 import UltrastateGraphTest.Core.ErasureTest
 

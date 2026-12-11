@@ -12,8 +12,8 @@ after, the outputs and the result, or the fault that stopped it.
 Each function's meaning is built from the meanings of the functions
 before it, so a call reaches only those and nothing recurses. Every way a
 step could fail in Rust is a `Fault`, named by the obligation (G3) that
-rules it out; a fault `type_` is one `Core.check` refuses before anything
-runs.
+rules it out. A fault `type_` is a program `Core.check` refuses, or a call
+of `Core.eval` on a state or an event that is no value of its type.
 -/
 
 namespace UltrastateGraph.Core
@@ -30,11 +30,13 @@ inductive Fault where
   | shift (fn : String)
   /-- A value assigned outside its domain or its record's relation (G3.5). -/
   | domain (fn : String)
-  /-- A sequence or the outbox past its capacity (G3.6). -/
+  /-- A sequence operation outside the sequence's length or capacity, or
+  the outbox past its capacity (G3.6). -/
   | capacity (fn : String)
   /-- A `match` with no arm for its value (G3.7). -/
   | noArm (fn : String)
-  /-- A program `Core.check` refuses. -/
+  /-- A program `Core.check` refuses, or a state or an event that is no
+  value of its type. -/
   | type_ (fn : String) (what : String)
   /-- A fault inside a ghost update, which erasing ghost fields erases. -/
   | ghost (fault : Fault)
@@ -126,6 +128,12 @@ def armBinds (name : String) (binds : List String) (v : Val) : Option (List (Str
     | .opt (some x) => if name == "Some" then some (binds.zip [x]) else none
     | _ => none
 
+/-- The local a field or an element of which a place is, if any. -/
+def Place.inLocal? : Place → Option String
+  | .field (.var n) _ | .index (.var n) _ => some n
+  | .field p _ | .index p _ => p.inLocal?
+  | .var _ | .state => none
+
 namespace Ctx
 
 variable (c : Ctx)
@@ -148,9 +156,9 @@ def arith (op : BinOp) (x y : Int) (r : Rep) : Except Fault Val :=
       else if y = 0 then .error (.divZero c.fn) else .ok (.int (x.tdiv y) r)
   | .rem => if !r.unsigned then c.type_ "`%` of signed integers"
       else if y = 0 then .error (.divZero c.fn) else .ok (.int (x.tmod y) r)
-  | .band => if r.unsigned then .ok (.int (x.toNat &&& y.toNat : Nat) r) else c.type_ "`&` of signed integers"
-  | .bor => if r.unsigned then .ok (.int (x.toNat ||| y.toNat : Nat) r) else c.type_ "`|` of signed integers"
-  | .bxor => if r.unsigned then .ok (.int (x.toNat ^^^ y.toNat : Nat) r) else c.type_ "`^` of signed integers"
+  | .band => .ok (.int (r.ofBits (r.toBits x &&& r.toBits y)) r)
+  | .bor => .ok (.int (r.ofBits (r.toBits x ||| r.toBits y)) r)
+  | .bxor => .ok (.int (r.ofBits (r.toBits x ^^^ r.toBits y)) r)
   | .lt => .ok (.bool (decide (x < y)))
   | .le => .ok (.bool (decide (x ≤ y)))
   | .eq => .ok (.bool (decide (x = y)))
@@ -536,12 +544,24 @@ def write (env : Env) : Place → Val → Except Fault Env
   | .field p f, v => do write env p (← c.setField (← c.read env p) f v)
   | .index p i, v => do write env p (← c.setAt (← c.read env p) (← evalE c env i) v)
 
+/-- `env`, if the local place `p` lies inside, if any, is a value of its
+type, relation included (G3.5). -/
+def recheck (env : Env) (p : Place) : Except Fault Env :=
+  match p.inLocal? with
+  | some n =>
+    match env.find? n with
+    | some ⟨_, _, some t, w⟩ => do let _ ← c.conform t w; .ok env
+    | _ => .ok env
+  | none => .ok env
+
 /-- `env` with `v` assigned to a place, if `v` is a value of the place's
+type and, for a place inside a local, the local after is a value of its
 type (G3.5). -/
 def assign (env : Env) (p : Place) (v : Val) : Except Fault Env := do
   let t ← c.placeTy env p
   let v ← c.conform t v
-  c.write env p v
+  let after ← c.write env p v
+  c.recheck after p
 
 /-- `env` with `v` emitted, within the outbox's capacity (G3.6). -/
 def emit (env : Env) (v : Val) : Except Fault Env :=
@@ -639,7 +659,8 @@ structure Outcome where
 
 /-- `Core.eval`: the function `fn` of `p` called in `state`, handling
 `event`, with `args`. A state or an event that is no value of its type is
-no input of the program, as Rust's types make it none. -/
+no input of the program, as Rust's types make it none; an argument that is
+no value of its parameter's type is a fault `domain`, as at any call. -/
 def eval (p : Prog) (fn : String) (state event : Val) (args : List Val := []) :
     Except Fault Outcome :=
   let c : Ctx := { prog := p, fns := fun _ => none, fn }

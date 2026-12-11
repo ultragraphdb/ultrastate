@@ -17,3 +17,8 @@ name = "UltrastateGraph"
 # The library's tests: `#guard`s and `example`s, checked when built.
 [[lean_lib]]
 name = "UltrastateGraphTest"
+
+# `lake exe emit <core>`: the Rust module of a core, on standard output.
+[[lean_exe]]
+name = "emit"
+root = "UltrastateGraphTest.Emit.Main"

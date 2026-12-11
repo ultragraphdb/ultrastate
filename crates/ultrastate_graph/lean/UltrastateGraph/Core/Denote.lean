@@ -25,7 +25,7 @@ attribute [core_eval] eval Prog.table Fn.sem Ctx.conforms Ctx.depth Ty.depth Ctx
   Rep.within Rep.min Rep.max Rep.bits Rep.unsigned Domain.mem Pred.eval Cmp.eval Term.eval Ctx.relEnv
   exec step runCases runCase evalE evalEs evalArm evalArms armBinds Ctx.assign Ctx.placeTy Ctx.write
   Ctx.write.go Ctx.read Ctx.field Ctx.setField Ctx.conform Ctx.binop Ctx.arith Ctx.fit Ctx.ints Ctx.lex
-  Ctx.holds Ctx.visible RecDecl.visibleOf RecDecl.isGhost Ctx.elems Ctx.pos Ctx.at_ Ctx.setAt Ctx.seq Ctx.upTo Ctx.len Ctx.last Ctx.push Ctx.take
+  Ctx.holds Place.inLocal? Ctx.recheck Ctx.visible RecDecl.visibleOf RecDecl.isGhost Ctx.elems Ctx.pos Ctx.at_ Ctx.setAt Ctx.seq Ctx.upTo Ctx.len Ctx.last Ctx.push Ctx.take
   Ctx.drop Ctx.append Ctx.widen Ctx.narrow Ctx.sem? Ctx.emit Ctx.type_ countOf fieldIdx getFrom setFrom Ctx.bindParams Env.find? Env.bind
   Env.bindAll Env.trim Domain.from List.foldlM_nil List.foldlM_cons List.getElem?_set List.getElem_set Except.map bind Except.bind pure Except.pure
 

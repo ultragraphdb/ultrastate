@@ -6,7 +6,9 @@ import UltrastateGraph.Core.Eval
 
 /-!
 A program logic for `Core`: judgments that a run ends without a fault in a
-state a property holds of, and one rule for each form of statement, each
+state a property holds of, a rule for each statement that runs a block
+(`if`, `for`, `match`, a call) and one for a statement whose step is known
+(`Runs.next`, for `let`, assignment, `emit` and a ghost update), each
 proved from `Core.eval`'s definitions. `core_vc` applies the rules one
 statement at a time, so a proof unfolds only the next statement; what an
 operation needs (no overflow, an index in bounds) is left as a goal of its
@@ -161,5 +163,16 @@ theorem eval_eq {p : Prog} {fn : String} {state event : Val} {args : List Val} {
     eval p fn state event args = .ok o := by
   obtain ⟨⟨after, res⟩, hsem, hp⟩ := k
   simp [eval, hs, he, ht, hsem, bind, Except.bind, hp]
+
+/-- A call of a program's function ends without a fault, from its
+meaning's run, on a state and an event that are values of their types. -/
+theorem eval_ok {p : Prog} {fn : String} {state event : Val} {args : List Val} {sem : Sem}
+    (hs : Ctx.conforms { prog := p, fns := fun _ => none, fn } (.record p.state) state = true)
+    (he : Ctx.conforms { prog := p, fns := fun _ => none, fn } (.enum p.event) event = true)
+    (ht : p.table fn = some sem)
+    (k : SemRuns sem { state, event } args fun _ => True) :
+    ∃ o, eval p fn state event args = .ok o := by
+  obtain ⟨⟨after, res⟩, hsem, _⟩ := k
+  exact ⟨⟨after.state, after.out, res⟩, by simp [eval, hs, he, ht, hsem, bind, Except.bind]⟩
 
 end UltrastateGraph.Core

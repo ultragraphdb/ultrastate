@@ -33,13 +33,14 @@ generated, explored and replayed, each in `examples/<protocol>/` with its
   and `core_vc`, which applies it one statement at a time, proving a definition equal to a plain Lean function
 - [x] 2.5 Durable and ghost fields: `Core.check` refusing a read or an assignment of a ghost field outside a ghost
   update; the library's theorem that erasing ghost fields leaves every other field's run unchanged
-- [ ] 2.6 Review of group 2
+- [x] 2.6 Review of group 2
 
 ## 3. Charts, and their dispatch flattened
-- [ ] 3.1 Charts in `Core` with every construct of the notation (S0); `WellFormed`, the rules (S3), decidable
-- [ ] 3.2 The notation's semantics (S1) as a function; labels, and the theorem that they identify outcomes
-- [ ] 3.3 `flatten`, and the theorem that the flat table is the hierarchical semantics for every well-formed chart
-- [ ] 3.4 Review of group 3
+
+- [x] 3.1 Charts in `Core` with every construct of the notation (S0); `WellFormed`, the rules (S3), decidable
+- [x] 3.2 The notation's semantics (S1) as a function; labels, and the theorem that they identify outcomes
+- [x] 3.3 `flatten`, and the theorem that the flat table is the hierarchical semantics for every well-formed chart
+- [x] 3.4 Review of group 3
 
 ## 4. Obligations, and the generator
 - [ ] 4.1 The obligations of G3 as Lean propositions over a core; their discharge by `omega` and `decide` from the domains, with the core refused, naming the obligation and the function, when one is unproved

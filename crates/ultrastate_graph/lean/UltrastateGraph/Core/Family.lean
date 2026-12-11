@@ -24,8 +24,9 @@ structure Family where
 def Family.at? (f : Family) (n : Int) : Option Prog :=
   if f.size.mem n then some (f.prog n) else none
 
-/-- Whether `Core.check` accepts the program of every size. -/
+/-- Whether the outer domain is one with at least one size, and `Core.check`
+accepts the program of every size. -/
 def Family.checks (f : Family) : Bool :=
-  f.size.values.all fun n => (f.prog n).checks
+  f.size.refusal.isNone && !f.size.values.isEmpty && f.size.values.all fun n => (f.prog n).checks
 
 end UltrastateGraph.Core

@@ -41,4 +41,9 @@ def voted (n who : Int) : Option Val :=
 #guard (cluster.at? 3).map (fun p => eval p "vote" (.record "S" [.arr (List.replicate 3 (.bool false))])
   (.variant "Vote" [.int 3 .u8])) matches some (.error (.type_ "vote" _))
 
+-- A family whose outer domain is refused, or admits no size, does not
+-- check: no statement about every size holds of nothing.
+#guard !({ cluster with size := { name := "N", lo := 5, hi := 1 } } : Family).checks
+#guard !({ cluster with size := { name := "N", lo := 1, hi := 3, pred := .cmp .gt (.var "x") (.lit 3) } } : Family).checks
+
 end UltrastateGraphTest.Core.FamilyTest

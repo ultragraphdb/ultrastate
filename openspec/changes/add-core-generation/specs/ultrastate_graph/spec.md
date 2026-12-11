@@ -5,7 +5,7 @@
 `UltrastateGraph` in the crate's directory, `Core`, a language embedded
 in Lean for an algorithm's or a protocol's core: domains, `bool`, records,
 fixed arrays, bounded sequences `Seq T N` with `len`, `get`, `set`, `last`,
-`push`, `truncate`, `take`, `drop` and `append`, `Option`, enumerations
+`push`, `take`, `drop` and `append`, `Option`, enumerations
 whose variants carry fields of any of these types, and a bounded
 outbox; expressions with Rust's meaning for every operator, `/` and `%` on
 unsigned domains, and lexicographic comparison of records of domains;

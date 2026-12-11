@@ -261,8 +261,8 @@ is therefore made with the release profile and target that ship.
 - **Bounded sequences.** `Seq T N` holds between 0 and `N` values of `T`:
   a log, a ledger, the entries a message carries. Its operations are
   `len`; `get i` and `set i v`, each with `i < len` as its obligation;
-  `last`, with `len > 0`; `push v`, with `len < N`; `truncate k`, with
-  `k ≤ len`; `take k` and `drop k`, with `k ≤ len`; `append s`, with the sum
+  `last`, with `len > 0`; `push v`, with `len < N`; `take k` (Rust's
+  `truncate`) and `drop k`, with `k ≤ len`; `append s`, with the sum
   of the lengths at most `N`; and assignment of a whole sequence. Its Lean
   meaning is `{ l : List T // l.length ≤ N }`. It is printed as a struct of
   an array `[T; N]` and a length of the domain `0 ≤ len ≤ N`, every slot at
@@ -271,7 +271,8 @@ is therefore made with the release profile and target that ship.
   `Seq` of outputs.
 - **Expressions**, each with Rust's meaning: the arguments, constants and
   fields; `+`, `-`, `*`; `/` and `%` on unsigned domains (signed ones are
-  left out until a core needs them); `&`, `|`, `^`, `<<`, `>>`;
+  left out until a core needs them); `&`, `|`, `^` (on a signed domain, on
+  its two's complement), `<<`, `>>`;
   comparisons, of domains and, lexicographically by field order, of records
   whose fields are all domains (Raft's `(term, index)`, Viewstamped
   Replication's `(view, op)`, a ballot's `(number, priest)`); `min`, `max`;
@@ -298,7 +299,10 @@ is therefore made with the release profile and target that ship.
   is the only place a ghost field is read or assigned; it assigns only
   ghost fields and its own locals, emits nothing, and calls no action,
   which `Core.check` enforces. A record with a ghost field is built only in
-  a ghost update, and its relation names no ghost field. Ghost fields are
+  a ghost update, and its relation names no ghost field; a whole record may
+  be copied outside one, its ghost fields with it, which erasure drops from
+  both sides. `core!` writes `durable x : T`, `ghost x : T` and
+  `ghost { … }`. Ghost fields are
   never generated, never written by the codec, and left out of the
   replay's comparison and the explorer's digest. The library proves once,
   for every program that checks (`eval_erase`), that the program without
@@ -336,7 +340,9 @@ is therefore made with the release profile and target that ship.
   bound is a constant or a size parameter, fixed for each instance.
 - **A record** whose fields are related (`durable ≤ committed ≤ prepared`)
   carries the relation as a predicate over its fields; its constructor
-  checks it, and every `Core` function that assigns to it proves it kept.
+  checks it, and every `Core` function that assigns to it proves it kept:
+  a local record after each assignment inside it, the state at the end of
+  every action, one another action calls among them.
 - **Checked against its meaning**: each generated constructor against the
   predicate's `eval`, over every value of a representation of up to 16 bits,
   and above that over the edges (the bounds, their neighbours, the
@@ -352,7 +358,7 @@ prints it:
 3. every divisor and every modulus is not zero;
 4. every shift is narrower than its operand;
 5. every value assigned to a domain or a record lies in it;
-6. every `push`, `append`, `truncate`, `take`, `drop`, `get`, `set` and
+6. every `push`, `append`, `take`, `drop`, `get`, `set` and
    `last` of a sequence keeps within its length and its capacity, and the
    outputs one step can emit fit the outbox's capacity;
 7. every `match` is exhaustive (by `Core.check`).
@@ -371,19 +377,40 @@ makes a masked shift equal to the plain one, and obligation 2 makes an
 index's bounds check never fail.
 
 ### G4 Charts, and their dispatch flattened
-A chart in `Core` has every construct of the notation (S0): states and
+
+A chart in Lean has every construct of the notation (S0): states and
 their parents, entry and exit actions, initial transitions with actions,
 shallow and deep history, transitions with one or more triggers, targets
 entered directly or through history, internal transitions, `pass`, nested
-choices after an optional action. Its guards and actions are `Core`
-functions. `WellFormed` is the notation's rules (S3) as a decidable
-predicate. The library gives the notation's semantics (S1) as a function,
-and `flatten`, which computes for each leaf and signal the ordered
-outcomes, each with its guards, its exits, its action, its entries and its
-target leaf and history update. One theorem of the library proves, for
-every well-formed chart, that dispatching through the flat table is the
-hierarchical semantics. Labels (`state.TRIGGER[guard]…`, as `GRAPH.label`
-prints them) identify the chart's outcomes uniquely, also a theorem.
+choices after an optional action; `chart! { … }` writes it in S0's
+grammar. A machine is a `Core` program and its chart: the chart's signals
+are the variants of the program's event, its guards are functions of the
+program that only read and give a `bool`, its actions are actions of the
+program, none taking arguments; an entry, exit or initial action reads no
+event, itself or through a call, since none is in hand at the start.
+`WellFormed` is the notation's rules (S3) as a decidable predicate, each
+refusal worded as Rust's `checked()` words it, and one more: every name is
+an identifier of ASCII letters, digits and `_`.
+
+The library gives the notation's semantics (S1) as a function, `dispatch`,
+over any guards and actions, and `flatten`, which computes for each leaf
+and signal a tree of what one event does: the actions before choices, the
+guards in order, and the outcomes, each with its exits, its action and its
+entries, each with its action, and how its target lands: at a leaf known
+from the chart, or, through history, at a leaf chosen by what the target
+remembers, one case for each thing it can remember, each with what the
+states with history above that leaf come to remember. Run in order without
+the chart, the tree does what `dispatch` does: a theorem of the library (`flatten_dispatch`), for every chart,
+configuration and state, well
+formed or not. A remembered state a history cannot hold, which no run
+writes, counts as nothing remembered, so that the tree's cases are the
+states it can hold. The emitter prints the tree as a `match` on leaf and
+signal. Labels (`state.TRIGGER[guard]…`, as `GRAPH.label` prints them)
+identify the chart's outcomes: a well-formed chart prints none twice (`labels_printed_unique`), and every outcome
+`dispatch` reports is one of
+them (`dispatch_mem`). The semantics reproduces QP's log
+of `qhsmtst` and the crate's test runs of the lamp, the toaster and the
+machine of every kind.
 
 ### G5 The whole core generated as safe Rust
 `lake exe emit <core>` prints one Rust module for a core: its domains,
