@@ -4,6 +4,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 import UltrastateGraph.Chart.Machine
 import UltrastateGraph.Chart.Notation
+import UltrastateGraph.Core.Notation
 import UltrastateGraphTest.Utils.Counter
 
 /-! Tests of a machine: the counter's program driven by a chart whose
@@ -106,5 +107,49 @@ def refusal (c : Chart) : Option String :=
 #guard refusal (chart! { machine M; initial -> a; state a { entry / handle; Tick / tick; } }) ==
   some "`handle` is an entry, exit or initial action and reads the event"
 #guard refusal (chart! { machine M; initial -> a; state a { exit / tick; Tick / handle; } }) == none
+
+/-! ### The obligation of a step -/
+
+/-- A machine whose step's action and entry action each emit once, into an
+outbox of one: each function alone ends without a fault, the step does
+not. -/
+def twoEmits : Machine where
+  prog := core! {
+    domain Small := 0 ..= 9
+    record S { n : Small }
+    enum Ev { Go }
+    enum Out { X }
+    state S
+    event Ev
+    output Out
+    outbox 1
+    action a() { emit Out::X }
+    action b() { emit Out::X }
+  }
+  chart := chart! {
+    machine Two;
+    initial -> s1;
+    state s1 { Go -> s2 / a; }
+    state s2 { entry / b; }
+  }
+
+-- Each function, on every state, ends without a fault.
+#guard (List.range 10).all fun n => ["a", "b"].all fun f =>
+  (UltrastateGraph.Core.eval twoEmits.prog f (.record "S" [.int n .u8]) (.variant "Go" [])).toBool
+-- The step from `s1` faults: two outputs into an outbox of one (G3.6).
+#guard match twoEmits.step { leaf := "s1" } (.record "S" [.int 0 .u8]) (.variant "Go" []) with
+  | .error f => f.obligation.startsWith "G3.6"
+  | .ok _ => false
+-- So the machine is not obliged, though each function is.
+example : ¬ twoEmits.Obliged := by
+  intro ⟨_, h⟩
+  obtain ⟨r, hr⟩ := h { leaf := "s1" } (.record "S" [.int 0 .u8]) (.variant "Go" []) (by decide) (by decide) (by decide)
+  have : (twoEmits.step { leaf := "s1" } (.record "S" [.int 0 .u8]) (.variant "Go" [])).toBool = false := by decide
+  rw [hr] at this
+  cases this
+
+-- Valid configurations: a leaf, and memory a history can hold.
+#guard machine.valid { leaf := "idle" }
+#guard !machine.valid { leaf := "nowhere" }
 
 end UltrastateGraphTest.Chart.MachineTest

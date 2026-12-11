@@ -21,8 +21,12 @@ import UltrastateGraph.Chart.Check
 import UltrastateGraph.Chart.Label
 import UltrastateGraph.Chart.Notation
 import UltrastateGraph.Chart.Machine
+import UltrastateGraph.Core.Obliged
+import UltrastateGraph.Core.Call
+import UltrastateGraph.Core.Inputs
 import UltrastateGraph.Core.Obligation
 import UltrastateGraph.Emit.Module
+import UltrastateGraph.Emit.Machine
 import UltrastateGraph.Core.Erase
 import UltrastateGraph.Core.Erasure
 

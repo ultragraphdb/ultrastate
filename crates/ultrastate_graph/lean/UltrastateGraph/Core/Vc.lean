@@ -3,6 +3,8 @@
 -- Licensed under the Apache License, Version 2.0 (the "License").
 -- SPDX-License-Identifier: Apache-2.0
 import UltrastateGraph.Core.Logic
+import UltrastateGraph.Core.Call
+import UltrastateGraph.Core.Inputs
 import UltrastateGraph.Core.Denote
 
 /-!
@@ -37,8 +39,9 @@ def faultMessage (what : String) (v : Lean.Expr) : MetaM MessageData := do
   return m!"core_vc: {what} faults: {v}"
 
 /-- A simp context: the default set, `core_eval`, the declarations to
-unfold, and the goal's hypotheses. -/
-def vcContext (cfg : VcCfg) : TacticM Simp.Context := withMainContext do
+unfold, and the goal's hypotheses; with `keepRuns`, a function's meaning
+`Fn.sem` stays folded. -/
+def vcContext (cfg : VcCfg) (keepRuns : Bool := false) : TacticM Simp.Context := withMainContext do
   let mut thms ← getSimpTheorems
   for n in cfg.unfold do
     -- A program stays folded: each of its fields is given by an equation,
@@ -56,7 +59,9 @@ def vcContext (cfg : VcCfg) : TacticM Simp.Context := withMainContext do
     if !h.isImplementationDetail && (← isProp h.type) then
       thms ← thms.add (.fvar h.fvarId) #[] h.toExpr
   let some ext ← getSimpExtension? `core_eval | throwError "core_vc: no simp set `core_eval`"
-  Simp.mkContext (simpTheorems := #[thms, ← ext.getTheorems]) (congrTheorems := ← getSimpCongrTheorems)
+  let mut eval ← ext.getTheorems
+  if keepRuns then eval := eval.eraseCore (.decl ``Fn.sem)
+  Simp.mkContext (simpTheorems := #[thms, eval]) (congrTheorems := ← getSimpCongrTheorems)
 
 /-- What simplifying a term gave. -/
 inductive Computed where
@@ -86,25 +91,116 @@ def settleRewrite (t : Lean.Expr) : TacticM Bool := do
 def okValue? (e : Lean.Expr) : Option Lean.Expr :=
   if e.isAppOfArity ``Except.ok 3 then some (e.getArg! 2) else none
 
+/-- A proof of `(p.ctx a).conforms t v = true` from a hypothesis of the
+same conformance in a call of another function, if there is one. -/
+def conformsFromHyp (goal : Lean.Expr) : MetaM (Option Lean.Expr) := do
+  let some (_, lhs, _) := goal.eq? | return none
+  unless lhs.isAppOfArity ``Ctx.conforms 3 do return none
+  let c := lhs.getArg! 0
+  unless c.isAppOfArity ``Prog.ctx 2 do return none
+  for d in ← getLCtx do
+    if d.isImplementationDetail then continue
+    let ty ← instantiateMVars d.type
+    let some (_, l, _) := ty.eq? | continue
+    unless l.isAppOfArity ``Ctx.conforms 3 && (l.getArg! 0).isAppOfArity ``Prog.ctx 2 do continue
+    if (← isDefEq (l.getArg! 1) (lhs.getArg! 1)) && (← isDefEq (l.getArg! 2) (lhs.getArg! 2)) then
+      let eq ← mkAppM ``Prog.ctx_conforms
+        #[c.getArg! 0, c.getArg! 1, (l.getArg! 0).getArg! 1, lhs.getArg! 1, lhs.getArg! 2]
+      return some (← mkEqTrans eq d.toExpr)
+  return none
+
+/-- A run of a function that a hypothesis proves obliged, in `t`, on an
+environment that has emitted nothing: its value obtained by `call_value`,
+taken apart as an input, and the run's result made a hypothesis, so that
+the callee is not run again. Whether a run was found. -/
+def callStep (cfg : VcCfg) (t : Lean.Expr) : TacticM Bool := withMainContext do
+  let some run := t.find? fun x => x.isAppOfArity ``Fn.sem 5 | return false
+  let args := run.getAppArgs
+  let (p, before, f, env, vs) := (args[0]!, args[1]!, args[2]!, args[3]!, args[4]!)
+  let env ← whnfR env
+  unless env.isAppOfArity ``Env.mk 4 do return false
+  unless (← whnfR (env.getArg! 3)).isAppOfArity ``List.nil 1 do return false
+  let name ← whnfD (← mkAppM ``Fn.name #[f])
+  let res ← whnfD (← mkAppM ``Fn.result #[f])
+  unless res.isAppOfArity ``Option.some 2 do return false
+  let te ← whnfD res.appArg!
+  unless te.isAppOfArity ``Prod.mk 4 do return false
+  let mut hob? := none
+  for d in ← getLCtx do
+    if d.isImplementationDetail then continue
+    let ty ← instantiateMVars d.type
+    if ty.isAppOfArity ``Prog.Obliged 2 then
+      if (← isDefEq (ty.getArg! 0) p) && (← isDefEq (ty.getArg! 1) name) then
+        hob? := some d.toExpr
+  let some hob := hob? | return false
+  let (st, ev, locals) := (env.getArg! 0, env.getArg! 1, env.getArg! 2)
+  -- The callee is the program's function of its name.
+  let ht ← mkFreshExprMVar (← mkEq (← mkAppM ``Prog.table #[p, ← mkAppM ``Fn.name #[f]])
+    (← mkAppM ``Option.some #[← mkAppM ``Fn.sem #[p, before, f]]))
+  ht.mvarId!.refl
+  -- Its inputs are of their types.
+  let hin ← mkFreshExprMVar (← mkEq (← mkAppM ``Prog.isInput #[p, name, st, ev, vs]) (mkConst ``Bool.true))
+  let gs ← Tactic.run hin.mvarId! do
+    evalTactic (← `(tactic| simp only [Prog.isInput, Bool.and_eq_true]))
+    evalTactic (← `(tactic| refine ⟨⟨?_, ?_⟩, ?_⟩))
+    let lemmas : Array (TSyntax ``Lean.Parser.Tactic.simpLemma) ←
+      cfg.unfold.mapM fun n => `(Lean.Parser.Tactic.simpLemma| $(mkIdent n):ident)
+    let mut left := #[]
+    for g in ← getGoals do
+      setGoals [g]
+      if let some pf ← g.withContext (conformsFromHyp (← instantiateMVars (← g.getType))) then
+        g.assign pf
+        continue
+      denote (evalTactic (← `(tactic| simp [core_eval, Prog.ctx, Prog.fn?, $lemmas,*]))) 50
+      left := left ++ (← getGoals)
+    setGoals left.toList
+  unless gs.isEmpty do return false
+  let hr ← mkExpectedTypeHint (← mkEqRefl res) (← mkEq (← mkAppM ``Fn.result #[f]) res)
+  let pf ← mkAppOptM ``call_value #[p, before, f, st, ev, locals, vs, te.getArg! 2, te.getArg! 3,
+    hob, ht, hin, hr]
+  let g ← getMainGoal
+  let g ← g.assert `core_call_pf (← inferType pf) pf
+  let (_, g) ← g.intro1P
+  setGoals [g]
+  let (hpf, v, hrun, hv) := (mkIdent `core_call_pf, mkIdent `core_call_v, mkIdent `core_call, mkIdent `core_in_call)
+  evalTactic (← `(tactic| obtain ⟨_, $v:ident, $hrun:ident, $hv:ident⟩ := $hpf:ident))
+  destructInputs (← inputsContext cfg.unfold) 64
+  keepFacts
+  return true
+
 /-- `e` simplified in the main goal's context. Before it is returned, each
-`if` left in it whose condition names no bound variable is settled. -/
+`if` left in it whose condition names no bound variable is settled. When a
+hypothesis proves a function obliged, a run of a function (`Fn.sem` applied
+to an environment and arguments) stays folded first: a run of an obliged
+function is taken from its obligation by `callStep`, and any other run is
+unfolded after. -/
 def compute (cfg : VcCfg) (e : Lean.Expr) : TacticM Computed := withMainContext do
-  let ctx ← vcContext cfg
-  let (r, _) ← Lean.Meta.simp e ctx #[← Simp.getSimprocs]
+  let obliged ← (← getLCtx).anyM fun d => do
+    return !d.isImplementationDetail && (← instantiateMVars d.type).isAppOfArity ``Prog.Obliged 2
+  let (r, _) ← Lean.Meta.simp e (← vcContext cfg obliged) #[← Simp.getSimprocs]
   -- The proof's type, stated as `e = r.expr` for the term passed in: simp's
   -- own may name a form of `e` it reduced first.
-  let proof ← mkExpectedTypeHint (← r.getProof) (← mkEq e r.expr)
-  if !(closedConds r.expr).isEmpty then
-    if ← settleRewrite r.expr then return .settled
+  let mut proof ← mkExpectedTypeHint (← r.getProof) (← mkEq e r.expr)
+  let mut v := r.expr
+  if !(closedConds v).isEmpty then
+    if ← settleRewrite v then return .settled
+  if obliged && (okValue? v).isNone && !v.isAppOf ``Except.error then
+    if ← callStep cfg v then return .settled
+  if obliged && (v.find? fun x => x.isAppOf ``Fn.sem && x.getAppNumArgs ≥ 5).isSome then
+    let (r', _) ← Lean.Meta.simp v (← vcContext cfg) #[← Simp.getSimprocs]
+    proof ← mkEqTrans proof (← mkExpectedTypeHint (← r'.getProof) (← mkEq v r'.expr))
+    v := r'.expr
+    if !(closedConds v).isEmpty then
+      if ← settleRewrite v then return .settled
   -- A value held back by a boolean known only as a variable: the goal splits
   -- on it, and each case has it replaced by its value.
-  if (okValue? r.expr).isNone && !r.expr.isAppOf ``Except.error then
-    if let some b := r.expr.find? fun x =>
+  if (okValue? v).isNone && !v.isAppOf ``Except.error then
+    if let some b := v.find? fun x =>
         x.isAppOfArity ``Val.bool 1 && x.appArg!.isFVar then
       let gs ← (← getMainGoal).cases b.appArg!.fvarId!
       replaceMainGoal (gs.map (·.mvarId)).toList
       return .settled
-  return .value r.expr proof
+  return .value v proof
 
 /-- The value `v` of a computed `Option.some v`. -/
 def someValue? (e : Lean.Expr) : Option Lean.Expr :=
@@ -257,8 +353,9 @@ partial def vcLoop (cfg : VcCfg) (fuel : Nat) : TacticM Unit := do
   for g in (← getGoals) do
     setGoals [g]
     if (← g.isAssigned) then continue
-    -- A branch whose hypotheses contradict each other needs nothing more.
-    if (← tryTactic (evalTactic (← `(tactic| contradiction)))) then continue
+    -- A branch whose hypotheses contradict each other, up to reducible
+    -- definitions, needs nothing more.
+    if (← tryTactic (evalTactic (← `(tactic| with_reducible contradiction)))) then continue
     if fuel > 0 && (← vcStep cfg) then
       vcLoop cfg (fuel - 1)
     left := left ++ (← getGoals)

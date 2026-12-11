@@ -7,7 +7,8 @@ import UltrastateGraph.Chart.Semantics
 /-!
 The dispatch flattened: for each leaf and signal, a tree of what one event
 does, computed from the chart alone. Its nodes are the actions before
-choices, the guards in order, and the outcomes, each with its exits, its
+choices, the guards in order, and the outcomes: a `pass`, followed by what
+the parent does; an internal transition; a transition with its exits, its
 action and its entries, and how its target lands: at a leaf known from the
 chart, or, through history, at a leaf chosen by what the target remembers,
 one case for each thing it can remember. `flatten_dispatch` proves that
@@ -47,6 +48,8 @@ inductive Flat where
   | test (guard : String) (yes no : Flat)
   /-- An internal transition, with its action. -/
   | stay (tran : Tran) (action : Option String)
+  /-- A `pass`: the event left to the parent, whose handling is `next`. -/
+  | pass (tran : Tran) (next : Flat)
   /-- A transition: its exits, action and entries, then its landing. -/
   | move (tran : Tran) (steps : List Step) (land : Land)
   deriving Repr, DecidableEq
@@ -75,7 +78,7 @@ mutual
 def flatOutcome (gs : List String) : Outcome → Flat
   | .go t h a => .move ⟨s, sig, gs⟩ (c.transit leaf s t a) (c.landing t h)
   | .stay a => .stay ⟨s, sig, gs⟩ a
-  | .pass => k
+  | .pass => .pass ⟨s, sig, gs⟩ k
   | .choice (some a) bs => .act a (flatBranches gs bs)
   | .choice none bs => flatBranches gs bs
 
@@ -107,6 +110,7 @@ def Flat.run {ε σ : Type} (fx : Effects ε σ) (cfg : Config) :
   | .act a next, x => do next.run fx cfg (← fx.act a x)
   | .test g yes no, x => do if ← fx.guard g x then yes.run fx cfg x else no.run fx cfg x
   | .stay t a, x => do .ok (some (t, cfg, ← fx.runOpt a x))
+  | .pass _ next, x => next.run fx cfg x
   | .move t ss land, x => do
     let (post, leaf, ws) := land.resolve cfg.memory
     let x ← fx.runSteps (ss ++ post) x

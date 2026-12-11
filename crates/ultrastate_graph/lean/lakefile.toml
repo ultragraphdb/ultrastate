@@ -18,7 +18,27 @@ name = "UltrastateGraph"
 [[lean_lib]]
 name = "UltrastateGraphTest"
 
-# `lake exe emit <core>`: the Rust module of a core, on standard output.
+# Deliberate offences the checks of scripts/test-lean.sh must catch, such as
+# a theorem, or an `example`, proved by `sorry`. Not a default target: `lake build` leaves it
+# out, and the script builds it by name.
+[[lean_lib]]
+name = "UltrastateGraphFixture"
+roots = ["UltrastateGraphFixture.Axioms.Sorry", "UltrastateGraphFixture.Axioms.NativeDecide",
+    "UltrastateGraphFixture.Axioms.ExampleSorry", "UltrastateGraphFixture.Axioms.ExampleNativeDecide"]
+
+# `lake exe axioms [module…]`: every declaration of the libraries named, held
+# to the axioms propext, Classical.choice and Quot.sound.
+[[lean_exe]]
+name = "axioms"
+root = "UltrastateGraphTest.Axioms.Main"
+
+# `lake exe emit <name>`: the Rust module of a core or a machine, on standard output.
 [[lean_exe]]
 name = "emit"
 root = "UltrastateGraphTest.Emit.Main"
+
+# `lake exe cases [--driver] <name>`: the printers' check cases of a core or a
+# machine, or the Rust driver its generated module's cases run through.
+[[lean_exe]]
+name = "cases"
+root = "UltrastateGraphTest.Printers.Main"

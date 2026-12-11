@@ -1,0 +1,39 @@
+# Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License").
+# SPDX-License-Identifier: Apache-2.0
+
+# The crate the printers' checks of scripts/test-lean.sh run in. The script
+# copies this manifest and harness.rs into .lake/test-lean/printers/<name>/ and
+# writes src/ there: each generated module from `lake exe emit`, with its
+# driver from `lake exe cases --driver` declared as its child module, and
+# main.rs, which checks every module against its cases from `lake exe
+# cases`. The checks run in both profiles below. Its own workspace: not a
+# member of the repository's, which builds without Lean.
+[package]
+name = "ultrastate_printers"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+publish = false
+
+[workspace]
+
+# A machine's `GRAPH` and `COVER` are the runtime's types. The path is from
+# a copy at .lake/test-lean/printers/<name>/.
+[dependencies]
+ultrastate_graph = { path = "../../../../.." }
+
+# Overflow checks and debug assertions on: an operation printed without its
+# wrapping form panics where Lean faults on overflow.
+[profile.dev]
+overflow-checks = true
+debug-assertions = true
+
+# The profile a generated core ships with (release_object/Cargo.toml), but
+# unwinding, so that the harness catches a panic and names its case.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "unwind"

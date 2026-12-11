@@ -108,7 +108,7 @@ def domainText (d : Domain) (origin : String) : M (List String) := do
       [s!"{tab}{tab}if {cond.1} \{", s!"{tab}{tab}{tab}Some(Self(x))", s!"{tab}{tab}} else \{",
        s!"{tab}{tab}{tab}None", s!"{tab}{tab}}"]
   pure ([s!"/// {origin}: the integers from {d.lo} to {d.hi}{predDoc}.",
-         "#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]",
+         "#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Hash)]",
          s!"pub struct {n}({r.show});",
          "",
          s!"impl {n} \{",
@@ -145,7 +145,7 @@ def recordText (p : Prog) (d : RecDecl) (withDefault : Bool) : M (List String) :
   let doc := [s!"/// From `Core` record `{d.name}`{relDoc}."] ++
     (if d.durable.isEmpty then [] else ["///", s!"/// Durable fields: {nameList d.durable}."]) ++
     (if d.ghost.isEmpty then [] else ["///", s!"/// Ghost fields, kept for proofs only and not generated: {nameList d.ghost}."])
-  let derives := if ints then "Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash"
+  let derives := if ints then "Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Hash"
     else "Clone, Copy, Debug, PartialEq, Eq, Hash"
   let decl := if fields.isEmpty then [s!"pub struct {n} \{}"] else
     s!"pub struct {n} \{" :: fields.map (fun (f, t) => s!"{tab}{lower f}: {t.rust},") ++ ["}"]

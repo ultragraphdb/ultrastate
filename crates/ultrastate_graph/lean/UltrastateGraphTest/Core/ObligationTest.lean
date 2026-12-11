@@ -62,4 +62,16 @@ error: core_obligation: obligation G3.5, every value assigned to a domain or a r
 example : prog.Obliged "raiseLo" := by
   core_obligation [prog, small, node, st, n8]
 
+set_option maxHeartbeats 4000000 in
+-- A count of three votes, each adding 1 to a `u8`, stays below its bound.
+theorem count_obliged : prog.Obliged "count" := by
+  core_obligation [prog, small, node, st, n8]
+
+set_option maxHeartbeats 4000000 in
+-- A vote sets one node's vote and reads the count, taken from
+-- `count_obliged` rather than run; `n`, `lo` and `hi` keep their bounds and
+-- `lo ≤ hi`.
+theorem vote_obliged : prog.Obliged "vote" := by
+  core_obligation [prog, small, node, st, n8] using [count_obliged]
+
 end UltrastateGraphTest.Core.ObligationTest

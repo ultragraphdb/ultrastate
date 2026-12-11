@@ -18,9 +18,13 @@ G3.3 makes unreachable. A domain's value is read by `get()` where an
 integer stands, and an integer becomes a domain's value through the
 domain's tuple constructor, which the module may call and which checks
 nothing: G3.5 puts the value in the domain, and the value is the one
-`Core.eval` holds even where it does not. An array is indexed by `[]`,
-which G3.2 keeps in bounds; a bounded sequence is read through its total
-methods, `get(i).unwrap_or(d)` with `d` the element's default.
+`Core.eval` holds even where it does not. An array is indexed by `[]` at
+a constant index, which the compiler checks against its length, and read
+through `get(i).copied().unwrap_or(d)` at any other, `d` the element's
+default, whose `None` G3.2 rules out; a bounded sequence is read through
+its total methods, `get(i).unwrap_or(d)`. An array's element set, `set`,
+is a block that copies the array and writes the element through
+`get_mut`, so no index can panic.
 -/
 
 namespace UltrastateGraph.Emit
@@ -143,6 +147,12 @@ def coerce (c : Ctx) (e : Expr) (o : Out) (expected : Ty) : M Out := do
   | .dom d, .dom _ => pure (s!"{upper d}({recv c e o}.get())", pPost)
   | .int _, .dom _ => pure (s!"{recv c e o}.get()", pPost)
   | _, _ => pure o
+
+/-- Whether an index is a constant, which the compiler checks against its
+array's length. -/
+def constIndex : Expr → Bool
+  | .num x _ => 0 ≤ x
+  | _ => false
 
 /-- An index as a `usize`: a constant as it is, any other integer through
 `toUsize`. -/
@@ -302,6 +312,11 @@ def pe (c : Ctx) : Expr → M Out
     let ix ← index c i (← pe c i)
     match ← c.ty e with
     | .seq t _ => pure (s!"{recv c e o}.get({ix}).unwrap_or({t.default})", pPost)
+    | .arr t _ =>
+      -- A constant index is checked by the compiler; any other is read
+      -- through `get`, whose `None` G3.2 rules out.
+      if constIndex i then pure (s!"{recv c e o}[{ix}]", pPost)
+      else pure (s!"{recv c e o}.get({ix}).copied().unwrap_or({t.default})", pPost)
     | _ => pure (s!"{recv c e o}[{ix}]", pPost)
   | .bin op a b => do binApply c op a b (← pe c a) (← pe c b)
   | .not (.bin op a b) => do
@@ -392,7 +407,11 @@ def pe (c : Ctx) : Expr → M Out
       pure (s!"{recv c s o}.set({ix}, {if byValue c.prog u then x.1 else "&" ++ wrap pUnary x})", pPost)
     | .arr u _ =>
       let x ← coerce c v (← pe c v) u
-      pure (s!"\{ let mut a_ = {o.1}; a_[{ix}] = {x.1}; a_ }", pPost)
+      -- The array, the index and the value are bound at once, so that a
+      -- binding of a `set` nested in one of them shadows none of these.
+      if constIndex i then pure (s!"\{ let (mut a_, v_) = ({o.1}, {x.1}); a_[{ix}] = v_; a_ }", pPost)
+      else pure (s!"\{ let (mut a_, i_, v_) = ({o.1}, {ix}, {x.1}); " ++
+        "if let Some(x_) = a_.get_mut(i_) { *x_ = v_; } a_ }", pPost)
     | t => .error s!"an element set in {t.show}"
   | .call f args => do
     let g ← c.fn f

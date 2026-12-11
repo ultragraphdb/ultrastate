@@ -43,18 +43,21 @@ generated, explored and replayed, each in `examples/<protocol>/` with its
 - [x] 3.4 Review of group 3
 
 ## 4. Obligations, and the generator
-- [ ] 4.1 The obligations of G3 as Lean propositions over a core; their discharge by `omega` and `decide` from the domains, with the core refused, naming the obligation and the function, when one is unproved
-- [ ] 4.2 The printer: each construct of `Core` to Rust, syntax-directed, each with its own tests; domains, records,
+
+- [x] 4.1 The obligations of G3 as Lean propositions over a core; their discharge by `omega` and `decide` from the
+  domains, with the core refused, naming the obligation and the function, when one is unproved
+- [x] 4.2 The printer: each construct of `Core` to Rust, syntax-directed, each with its own tests; domains, records,
   enumerations, functions, the state with the flat dispatch, `GRAPH` and coverage marks
 - [ ] 4.3 The module: `#![forbid(unsafe_code)]`, no allocation, no panicking construct, each operation in the form G5's
   table gives it (wrapping arithmetic and shifts, `NonZero` divisors, indexes by domain), clippy clean, deterministic
   bytes, each item naming its `Core` definition and reference section; the traceability table beside it
-- [ ] 4.4 The printers' checks: every generated constructor and function against its Lean meaning, exhaustively up to 16 bits, edges and 10,000 seeded values above
-- [ ] 4.5 `scripts/test-lean.sh`: `lake build`; the axioms of every theorem and obligation held to `propext`,
+- [x] 4.4 The printers' checks: every generated constructor and function against its Lean meaning, exhaustively up to 16
+  bits, edges and 10,000 seeded values above
+- [x] 4.5 `scripts/test-lean.sh`: `lake build`; the axioms of every theorem and obligation held to `propext`,
   `Classical.choice` and `Quot.sound`, a deliberate `sorry` and a deliberate `native_decide` each caught; every
   generated module held to the emitter; the printers' checks; every generated core's release object checked for a path
   to a panic, an index printed deliberately without its enum caught; in CI on every pull request, its time recorded
-- [ ] 4.6 Review of group 4
+- [x] 4.6 Review of group 4
 
 ## 5. The explorer, `ultrastate_sweep`
 - [ ] 5.1 `crates/ultrastate_sweep`, ported from stateright 0.31 as the fork `marvin-hansen/stateright` has it: stateright's MIT notice kept beside the workspace's (each ported file naming both), the workspace's lints and conventions, its tests and examples carried over and passing

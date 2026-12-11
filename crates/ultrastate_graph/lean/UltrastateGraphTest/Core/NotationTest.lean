@@ -148,22 +148,26 @@ def exprs : Prog := core! {
   output Ev
   outbox 1
   reads num() -> u8 { 5u8 }
-  reads neg() -> i8 { -5i8 }
+  reads negative() -> i8 { -5i8 }
   reads lean() -> u16 { (2 * 150 : u16) }
-  reads bools() -> bool { true && !false }
+  reads bools() -> bool { state.flags[0u8] && !state.flags[1u8] }
   reads arith() -> u8 { 1u8 + 2u8 * 3u8 - 8u8 / 2u8 % 3u8 }
   reads bits() -> u8 { 1u8 | 2u8 ^ 3u8 & 4u8 << 1u8 >> 2u8 }
-  reads logic() -> bool { 1u8 < 2u8 && 2u8 <= 3u8 || 3u8 == 3u8 && 1u8 != 2u8 || 4u8 >= 4u8 && 5u8 > 4u8 }
+  reads logic() -> bool {
+    state.n < 2u8 && state.p.a <= 3u8 || state.p.b == 3u8 && state.n != 2u8 ||
+      state.w >= 4u16 && state.p.a > 4u8
+  }
   reads paren() -> u8 { (1u8 + 2u8) * 3u8 }
   reads path() -> Small { state.p.a }
   reads field() -> Small { (state.p).b }
   reads index() -> bool { state.flags[1u8] }
-  reads minMax() -> u8 { state.n.min(3u8).max(1u8) }
+  reads minMax() -> u8 { state.n.min(3u8).max(state.p.a) }
   reads seq() -> Seq Small 4 {
     state.log.push(1u8).take(3u8).drop(1u8).append(Seq::<Small, 4>::new()).set(0u8, 2u8)
   }
   reads last() -> Small { state.log.last() }
   reads len() -> u8 { state.log.len() }
+  reads isEmpty() -> bool { state.log.len() == 0u8 }
   reads record() -> Small { P { b: 3u8, a: 1u8 }.a }
   reads put() -> Ev { Ev::Put(1u8, 2u8) }
   reads putNamed() -> Ev { Ev::Put { w: 2u8, v: 1u8 } }
@@ -196,9 +200,10 @@ def num (x : Int) (r : Rep := .u8) : Expr := .num x r
 def st (f : String) : Expr := .field .state f
 
 #guard resultOf "num" == expect (.int .u8) (num 5)
-#guard resultOf "neg" == expect (.int .i8) (num (-5) .i8)
+#guard resultOf "negative" == expect (.int .i8) (num (-5) .i8)
 #guard resultOf "lean" == expect (.int .u16) (num 300 .u16)
-#guard resultOf "bools" == expect .bool (.bin .and (.bool true) (.not (.bool false)))
+#guard resultOf "bools" == expect .bool
+  (.bin .and (.index (st "flags") (num 0)) (.not (.index (st "flags") (num 1))))
 -- `*`, `/` and `%` bind tighter than `+` and `-`; each is left-associative.
 #guard resultOf "arith" == expect (.int .u8)
   (.bin .sub (.bin .add (num 1) (.bin .mul (num 2) (num 3))) (.bin .rem (.bin .div (num 8) (num 2)) (num 3)))
@@ -207,19 +212,20 @@ def st (f : String) : Expr := .field .state f
   (.bin .bor (num 1) (.bin .bxor (num 2) (.bin .band (num 3) (.bin .shr (.bin .shl (num 4) (num 1)) (num 2)))))
 -- Comparisons bind tighter than `&&`, `&&` tighter than `||`.
 #guard resultOf "logic" == expect .bool
-  (.bin .or (.bin .or (.bin .and (.bin .lt (num 1) (num 2)) (.bin .le (num 2) (num 3)))
-                      (.bin .and (.bin .eq (num 3) (num 3)) (.bin .ne (num 1) (num 2))))
-            (.bin .and (.bin .ge (num 4) (num 4)) (.bin .gt (num 5) (num 4))))
+  (.bin .or (.bin .or (.bin .and (.bin .lt (st "n") (num 2)) (.bin .le (.field (st "p") "a") (num 3)))
+                      (.bin .and (.bin .eq (.field (st "p") "b") (num 3)) (.bin .ne (st "n") (num 2))))
+            (.bin .and (.bin .ge (st "w") (num 4 .u16)) (.bin .gt (.field (st "p") "a") (num 4))))
 #guard resultOf "paren" == expect (.int .u8) (.bin .mul (.bin .add (num 1) (num 2)) (num 3))
 #guard resultOf "path" == expect (.dom "Small") (.field (st "p") "a")
 #guard resultOf "field" == expect (.dom "Small") (.field (st "p") "b")
 #guard resultOf "index" == expect .bool (.index (st "flags") (num 1))
-#guard resultOf "minMax" == expect (.int .u8) (.bin .max (.bin .min (st "n") (num 3)) (num 1))
+#guard resultOf "minMax" == expect (.int .u8) (.bin .max (.bin .min (st "n") (num 3)) (.field (st "p") "a"))
 #guard resultOf "seq" == expect (.seq (.dom "Small") 4)
   (.set (.append (.drop (.take (.push (st "log") (num 1)) (num 3)) (num 1)) (.empty (.dom "Small") 4))
     (num 0) (num 2))
 #guard resultOf "last" == expect (.dom "Small") (.last (st "log"))
 #guard resultOf "len" == expect (.int .u8) (.len (st "log"))
+#guard resultOf "isEmpty" == expect .bool (.bin .eq (.len (st "log")) (num 0))
 -- Fields constructed by name are put in the order the record declares.
 #guard resultOf "record" == expect (.dom "Small") (.field (.record "P" [num 1, num 3]) "a")
 #guard resultOf "put" == expect (.enum "Ev") (.variant "Ev" "Put" [num 1, num 2])
@@ -269,7 +275,7 @@ def stmts : Prog := core! {
   action branches() {
     if state.n == 0u8 { bump() }
     if state.n == 1u8 { bump() } else { bump(); bump() }
-    if state.n == 2u8 { bump() } else if state.n == 3u8 { bump() } else { }
+    if state.n == 2u8 { bump() } else if state.n == 3u8 { bump(); bump() } else { }
   }
   action loop() { for i in Small { emit Out::Done(i) } }
   #[ref = "Raft §5.3"]
@@ -300,7 +306,8 @@ def expectBody (b : List Stmt) : String :=
 #guard bodyOf "branches" == expectBody [
   .ite (.bin .eq (st "n") (num 0)) [.call "bump" []] [],
   .ite (.bin .eq (st "n") (num 1)) [.call "bump" []] [.call "bump" [], .call "bump" []],
-  .ite (.bin .eq (st "n") (num 2)) [.call "bump" []] [.ite (.bin .eq (st "n") (num 3)) [.call "bump" []] []]]
+  .ite (.bin .eq (st "n") (num 2)) [.call "bump" []]
+    [.ite (.bin .eq (st "n") (num 3)) [.call "bump" [], .call "bump" []] []]]
 #guard bodyOf "loop" == expectBody [.for_ "i" "Small" [.emit (.variant "Out" "Done" [.var "i"])]]
 #guard bodyOf "cases" == expectBody [
   .match_ .event [.mk "Tick" [] [.call "bump" [], .call "bump" []],

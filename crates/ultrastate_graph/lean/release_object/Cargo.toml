@@ -1,0 +1,31 @@
+# Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License").
+# SPDX-License-Identifier: Apache-2.0
+
+# The crate scripts/test-lean.sh builds the generated modules in, to check
+# their release object for a path to a panic. The script copies this manifest
+# into .lake/test-lean/release_object/<name>/ and writes src/ there: each
+# core's module from `lake exe emit`, or the deliberate fixture
+# unchecked_index.rs. Its own workspace: not a member of the repository's,
+# which builds without Lean.
+[package]
+name = "ultrastate_release_object"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+publish = false
+
+[workspace]
+
+# A machine's `GRAPH` and `COVER` are the runtime's types. The path is from
+# the copy at .lake/test-lean/release_object/<name>/.
+[dependencies]
+ultrastate_graph = { path = "../../../../.." }
+
+# The profile a generated core ships with.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"

@@ -157,6 +157,23 @@ def stepFlat (cfg : Config) (state event : Val) : Except Fault (Option Tran × C
 theorem stepFlat_eq (cfg : Config) (state event : Val) : m.stepFlat cfg state event = m.step cfg state event := by
   simp only [stepFlat, step, Chart.flatten_dispatch]
 
+/-- Whether a configuration is one the chart can be in: its leaf a state
+without substates, and each remembered state one its history can hold. -/
+def valid (cfg : Config) : Bool :=
+  (m.chart.decl? cfg.leaf).isSome && m.chart.isLeaf cfg.leaf &&
+    cfg.memory.all fun (t, v) => (m.chart.candidates t).contains v
+
+/-- The machine is obliged (G3, for a step): from every state its record
+admits, `start` ends without a fault; and from every configuration the
+chart can be in, every such state and every event of the event's type, a
+step ends without a fault. A step runs several actions on one outbox, so
+this holds the outputs of the whole step to the outbox's capacity, which
+the obligations of its functions, each run alone, do not. -/
+def Obliged : Prop :=
+  (∀ state, m.ctx.conforms (.record m.prog.state) state = true → ∃ r, m.start state = .ok r) ∧
+  ∀ cfg state event, m.valid cfg = true → m.ctx.conforms (.record m.prog.state) state = true →
+    m.ctx.conforms (.enum m.prog.event) event = true → ∃ r, m.step cfg state event = .ok r
+
 end Machine
 
 end UltrastateGraph.Chart

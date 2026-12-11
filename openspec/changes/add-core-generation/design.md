@@ -381,6 +381,18 @@ inputs with it; a rule that takes the callee's value from its own proved
 obligation, so that a quorum check costs one case, is the next step, as
 the protocols' cores call their reads functions in conditions.
 
+The emitter's registry of test cores prints programs whose obligations
+fail on purpose, to check the printers where `Core.eval` faults; a core
+that ships is registered with the proofs of `Prog.Obligations` and
+`Machine.Obliged`, so one without them is not generated.
+
+A machine adds one obligation of its own (`Machine.Obliged`): from every
+configuration its chart can be in, every state its record admits and
+every event, `start` and a step end without a fault. A step runs several
+actions on one outbox, its exits', its transition's and its entries', so
+the outputs of a whole step must fit the outbox, which the obligations of
+its functions, each run alone, do not give.
+
 Each obligation is what makes its operation's printed form (G5) exact:
 obligation 1 makes a wrapping operation equal to the mathematical one,
 obligation 3 lets a divisor be printed as a non-zero type, obligation 4
@@ -435,27 +447,30 @@ marks; its trace codec (G8); and its exploration (G7). The module:
   that G3 has not proved in bounds;
 - prints each operation in a form that cannot panic:
 
-  | `Core`                 | Rust                                                                                                                                                                          | Exact when                                    |
-  |------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------|
-  | `+`, `-`, `*`          | `wrapping_add`, `wrapping_sub`, `wrapping_mul`                                                                                                                                | the result fits its representation (G3.1)     |
-  | `/`, `%`               | the dividend divided by a `NonZeroU8`…`NonZeroU64` divisor, through the standard `Div` and `Rem` impls that cannot panic; unsigned domains only                               | the divisor's domain excludes 0 (G3.3)        |
-  | `<<`, `>>`             | `wrapping_shl`, `wrapping_shr`                                                                                                                                                | the shift is narrower than its operand (G3.4) |
-  | `a[i]`                 | `a[i.index()]`, the array's length equal to the size of `i`'s domain where it can be; a domain of up to 256 values used as an index printed as a fieldless `#[repr(u8)]` enum | `i` lies within `a`'s length (G3.2)           |
-  | a narrowing conversion | `TryFrom`, its `Err` arm the domain's outcome for a value out of range                                                                                                        | always (no obligation)                        |
-  | a `Seq` operation      | the array slot at the length, the length a domain; `get`, `set` and `last` index as `a[i]` does                                                                               | the operation's obligation holds (G3.6)       |
-  | `for` over a domain    | `for v in Domain::VALUES`, a generated constant array                                                                                                                         | always (no obligation)                        |
+  | `Core`                 | Rust                                                                                                                                                                                | Exact when                                    |
+  |------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------|
+  | `+`, `-`, `*`          | `wrapping_add`, `wrapping_sub`, `wrapping_mul`                                                                                                                                      | the result fits its representation (G3.1)     |
+  | `/`, `%`               | the dividend divided by a `NonZeroU8`…`NonZeroU64` divisor, through the standard `Div` and `Rem` impls that cannot panic; unsigned domains only                                     | the divisor's domain excludes 0 (G3.3)        |
+  | `<<`, `>>`             | `wrapping_shl`, `wrapping_shr`                                                                                                                                                      | the shift is narrower than its operand (G3.4) |
+  | `a[i]`                 | a constant index as `a[k]`, which the compiler checks; any other as `a.get(i)` read with the type's default for `None`, and written through `a.get_mut(i)`, a `None` left unwritten | `i` lies within `a`'s length (G3.2)           |
+  | a narrowing conversion | `TryFrom`, its `Err` arm the domain's outcome for a value out of range                                                                                                              | always (no obligation)                        |
+  | a `Seq` operation      | the array slot at the length, the length a domain; `get`, `set` and `last` index as `a[i]` does                                                                                     | the operation's obligation holds (G3.6)       |
+  | `for` over a domain    | `for v in Domain::VALUES`, a generated constant array                                                                                                                               | always (no obligation)                        |
 
   The wrapping forms mean the same in the development and release
   profiles; plain `+` panics in one and wraps in the other, and so differs
   between them exactly where an obligation would be false. Signed `/` and
   `%` are left out of `Core` until a core needs them;
-- holds, in the binary that ships, no path to a panic: the core is built
-  with the release profile and target that ship (`panic = "abort"`, fat
-  LTO), and the check fails if the object refers to `core::panicking` or
-  `panic_bounds_check`. A bounds check the optimizer could not remove fails
-  the check, and the emitter then prints that index as a `match` over its
-  enum. The claim of the source is proved (G3); the claim of the binary is
-  checked;
+- holds, in its compiled object, no path to a panic: `scripts/test-lean.sh`
+  builds every registered core and machine with the release profile that
+  ships (`opt-level = 3`, one codegen unit, `panic = "abort"`), every item
+  compiled (`-C link-dead-code`), and fails if the object refers to
+  `core::panicking`, `panic_bounds_check` or a `*_fail` helper, naming the
+  functions that do; a deliberate fixture, an array indexed by a plain
+  integer, must be refused. Fat LTO applies to a binary, not to a library's
+  object, whose items it would drop. `Ord` is not derived, as its `clamp`
+  can panic; `PartialOrd` gives `Core`'s order. The claim of the source is
+  proved (G3); the claim of the object is checked;
 - is the same bytes on every host for the same core;
 - names, on every generated item, the `Core` definition it came from and the
   reference section that definition carries (`@[ref "VR Revisited §4.2"]`);

@@ -17,8 +17,9 @@ Each construct's Rust:
   field private; `MIN`, `MAX`, `VALUES`, `new` (`None` outside the domain,
   its predicate in `i128`) and `get`;
 * a record: a struct of private fields, its ghost fields left out; `new`
-  (`None` when the relation fails) and a getter for each field; `Ord`
-  derived when every field is an integer, which is `Core`'s order;
+  (`None` when the relation fails) and a getter for each field;
+  `PartialOrd` derived when every field is an integer, which is `Core`'s
+  order (`Ord` is not, as its `clamp` can panic);
 * an enumeration: an enum with named fields; `Option T`: `Option<T>`;
   `[T; N]`: `[T; N]`;
 * `Seq T N`: a struct `SeqNT` of `[T; N]` and a length of the domain
@@ -26,13 +27,16 @@ Each construct's Rust:
   total; the outbox: `Outbox`, the sequence of outputs;
 * a function: a method of the state's struct (see `Stmt.lean`).
 
-The module contains no `unsafe`, allocates nothing, and calls no `panic!`,
-`unwrap`, `expect` or `unreachable!`; the one construct that can panic is
-an array's index, which G3.2 keeps in bounds. Items follow the program's
-order, sequences in the order a walk of the program first meets them, so
-the same program gives the same bytes on every host. The printer refuses a
-program `Core.check` refuses, and a program whose Rust names would clash;
-the refusal names the program's name that clashes.
+The module forbids `unsafe` (`#![forbid(unsafe_code)]`), allocates
+nothing, and calls no `panic!`, `unwrap`, `expect` or `unreachable!`; an
+index that is no constant is read through `get` and written through
+`get_mut`, whose `None` G3.2 rules out, so no index can panic. Items follow
+the program's order, sequences in the order a walk of the program first
+meets them, so the same program gives the same bytes on every host. The
+printer refuses a program `Core.check` refuses, and a program two of whose
+names Rust would print alike, or one of whose names Rust would print as a
+name the module or the prelude gives another meaning (`checkNames`); the
+refusal names the program's names that clash.
 -/
 
 namespace UltrastateGraph.Core
@@ -102,6 +106,33 @@ def Case.tysAll : List Case → List Ty
 end
 
 mutual
+/-- The names the arms of an expression and of its subexpressions bind. -/
+def Expr.binds : Expr → List String
+  | .bool _ | .num _ _ | .var _ | .state | .event | .none_ _ | .empty _ _ => []
+  | .field e _ | .not e | .some_ e | .fill e _ | .widen e _ | .narrow e _ | .len e | .last e => e.binds
+  | .index a b | .bin _ a b | .push a b | .take a b | .drop a b | .append a b => a.binds ++ b.binds
+  | .ite a b c | .set a b c => a.binds ++ b.binds ++ c.binds
+  | .record _ args | .variant _ _ args | .call _ args => Expr.bindsAll args
+  | .match_ s arms => s.binds ++ Arm.bindsAll arms
+
+/-- The names expressions bind. -/
+def Expr.bindsAll : List Expr → List String
+  | [] => []
+  | e :: es => e.binds ++ Expr.bindsAll es
+
+/-- The names arms bind. -/
+def Arm.bindsAll : List Arm → List String
+  | [] => []
+  | .mk _ bs e :: as => bs ++ e.binds ++ Arm.bindsAll as
+end
+
+/-- The names the arms of a place's indexes bind. -/
+def Place.binds : Place → List String
+  | .var _ | .state => []
+  | .field p _ => p.binds
+  | .index p i => p.binds ++ i.binds
+
+mutual
 /-- The locals a statement binds, with the arms' bindings and the loops'
 values. -/
 def Stmt.binds : Stmt → List String
@@ -110,8 +141,9 @@ def Stmt.binds : Stmt → List String
   | .ite c yes no => c.binds ++ Stmt.bindsAll yes ++ Stmt.bindsAll no
   | .ghost body => Stmt.bindsAll body
   | .match_ s cases => s.binds ++ Case.bindsAll cases
-  | .emit e | .assign _ e => e.binds
-  | .call _ args => args.flatMap Expr.binds
+  | .emit e => e.binds
+  | .assign p e => p.binds ++ e.binds
+  | .call _ args => Expr.bindsAll args
 
 /-- The locals statements bind. -/
 def Stmt.bindsAll : List Stmt → List String
@@ -122,16 +154,6 @@ def Stmt.bindsAll : List Stmt → List String
 def Case.bindsAll : List Case → List String
   | [] => []
   | .mk _ bs body :: ks => bs ++ Stmt.bindsAll body ++ Case.bindsAll ks
-
-/-- The names the arms of an expression bind. -/
-def Expr.binds : Expr → List String
-  | .match_ s arms => s.binds ++ Arm.bindsAll arms
-  | _ => []
-
-/-- The names arms bind. -/
-def Arm.bindsAll : List Arm → List String
-  | [] => []
-  | .mk _ bs e :: as => bs ++ e.binds ++ Arm.bindsAll as
 end
 
 /-- Every type the program names: of its records' fields that are no
@@ -163,10 +185,94 @@ def defaultsN (p : Prog) : Nat → Ty → List String
     | .arr u _ => defaultsN p k u
     | _ => []
 
+mutual
+/-- The element types of the arrays an expression, typed in `sc`, indexes
+at an index that is no constant: those read through `get(i)`, its `None`
+replaced by the element's default. -/
+def Expr.readElems (sc : Check.Scope) : Expr → List Ty
+  | .index a i =>
+    let here := match typeOf sc a with
+      | .ok (.arr t _) => if UltrastateGraph.Emit.constIndex i then [] else [t]
+      | _ => []
+    here ++ a.readElems sc ++ i.readElems sc
+  | .bool _ | .num _ _ | .var _ | .state | .event | .none_ _ | .empty _ _ => []
+  | .field e _ | .not e | .some_ e | .fill e _ | .widen e _ | .narrow e _ | .len e | .last e =>
+    e.readElems sc
+  | .bin _ a b | .push a b | .take a b | .drop a b | .append a b => a.readElems sc ++ b.readElems sc
+  | .ite a b c | .set a b c => a.readElems sc ++ b.readElems sc ++ c.readElems sc
+  | .record _ args | .variant _ _ args | .call _ args => Expr.readElemsAll sc args
+  | .match_ s arms =>
+    s.readElems sc ++ match typeOf sc s with
+      | .ok t => Arm.readElemsAll sc t arms
+      | .error _ => []
+
+/-- The element types of the arrays expressions index. -/
+def Expr.readElemsAll (sc : Check.Scope) : List Expr → List Ty
+  | [] => []
+  | e :: es => e.readElems sc ++ Expr.readElemsAll sc es
+
+/-- The element types of the arrays the bodies of arms on a value of `t`
+index, each body typed with its arm's fields bound. -/
+def Arm.readElemsAll (sc : Check.Scope) (t : Ty) : List Arm → List Ty
+  | [] => []
+  | .mk name bs e :: as =>
+    (match Check.bindArm sc t name bs with
+     | .ok inner => e.readElems inner
+     | .error _ => []) ++ Arm.readElemsAll sc t as
+end
+
+/-- The element types of the arrays a place's indexes index. -/
+def Place.readElems (sc : Check.Scope) : Place → List Ty
+  | .var _ | .state => []
+  | .field p _ => p.readElems sc
+  | .index p i => p.readElems sc ++ i.readElems sc
+
+mutual
+/-- The element types of the arrays a statement's expressions, typed in
+`sc`, index at an index that is no constant. -/
+def Stmt.readElems (sc : Check.Scope) : Stmt → List Ty
+  | .let_ _ _ _ e | .emit e => e.readElems sc
+  | .assign p e => p.readElems sc ++ e.readElems sc
+  | .ite c yes no => c.readElems sc ++ Stmt.readElemsAll sc yes ++ Stmt.readElemsAll sc no
+  | .for_ n d body => Stmt.readElemsAll (sc.bind n (.dom d)) body
+  | .ghost body => Stmt.readElemsAll sc body
+  | .call _ args => Expr.readElemsAll sc args
+  | .match_ s cases =>
+    s.readElems sc ++ match typeOf sc s with
+      | .ok t => Case.readElemsAll sc t cases
+      | .error _ => []
+
+/-- The element types of the arrays statements index, each statement typed
+in the scope the statements before it leave. -/
+def Stmt.readElemsAll (sc : Check.Scope) : List Stmt → List Ty
+  | [] => []
+  | s :: ss => s.readElems sc ++ Stmt.readElemsAll ((checkStmt sc s).toOption.getD sc) ss
+
+/-- The element types of the arrays the bodies of cases on a value of `t`
+index. -/
+def Case.readElemsAll (sc : Check.Scope) (t : Ty) : List Case → List Ty
+  | [] => []
+  | .mk name bs body :: ks =>
+    (match Check.bindArm sc t name bs with
+     | .ok inner => Stmt.readElemsAll inner body
+     | .error _ => []) ++ Case.readElemsAll sc t ks
+end
+
+/-- The element types of the arrays the program's functions index at an
+index that is no constant, in their bodies and their results. -/
+def Prog.readElems (p : Prog) : List Ty :=
+  let before := (List.range p.fns.length).map fun i => p.fns.take i
+  (p.fns.zip before).flatMap fun (f, bs) =>
+    let sc : Check.Scope := { prog := p, fn := f, before := bs, locals := f.params.map fun (n, t) => (n, t, false) }
+    Stmt.readElemsAll sc f.body ++
+      (f.result.map fun (_, e) => e.readElems ((checkStmts sc f.body).toOption.getD sc)).getD []
+
 /-- The records and enumerations whose `DEFAULT` the module prints: those
-the slots of its sequences need. -/
+the slots of its sequences need, and those an array read at an index that
+is no constant needs. -/
 def Prog.defaults (p : Prog) : List String :=
-  dedup (p.seqs.flatMap fun (t, _) => defaultsN p (p.records.length + p.enums.length + t.depth + 1) t)
+  let fuel (t : Ty) := p.records.length + p.enums.length + t.depth + 1
+  dedup ((p.seqs.map (·.1) ++ p.readElems).flatMap fun t => defaultsN p (fuel t) t)
 
 mutual
 /-- The domains a `for` runs over. -/
@@ -192,34 +298,100 @@ open UltrastateGraph.Core
 
 /-! ### Names -/
 
-/-- The first name of `ns` that stands twice, if any. -/
-def twice? (ns : List String) : Option String :=
-  let rec go : List String → List String → Option String
-    | _, [] => none
-    | seen, n :: rest => if seen.contains n then some n else go (n :: seen) rest
-  go [] ns
+/-- Of things each described and printed under a name, the first two
+printed alike: both descriptions and the name. -/
+def clash? : List (String × String) → Option (String × String × String)
+  | [] => none
+  | (d, n) :: rest =>
+    match rest.find? (·.2 == n) with
+    | some (d', _) => some (d, d', n)
+    | none => clash? rest
+
+/-- Refuses things of which two are printed alike, naming both. -/
+def refuseClash (what : String) (xs : List (String × String)) : M Unit :=
+  match clash? xs with
+  | some (a, b, n) => .error s!"{what}{a} and {b} are both printed as `{n}`"
+  | none => pure ()
+
+/-- Names that a declaration may not be printed as: `Self`, and the
+prelude's names the module uses unqualified, which a declaration of the
+module would shadow. -/
+def preludeNames : List String := ["Self", "Option", "Some", "None"]
+
+/-- Names that a field, a method or a local may not be printed as, which a
+raw identifier cannot escape. -/
+def unescapable : List String := ["self", "Self", "super", "crate", "_"]
+
+/-- Refuses a thing printed as a name of `taken`, naming it. -/
+def refuseTaken (what : String) (taken : List String) (xs : List (String × String)) : M Unit :=
+  match xs.find? (taken.contains ·.2) with
+  | some (d, n) => .error s!"{what}{d} is printed as `{n}`, a name the printer reserves"
+  | none => pure ()
+
+/-- The program's Rust types, each described and with its Rust name: its
+domains, records and enumerations, its bounded sequences and their length
+domains, and the outbox. -/
+def typeNames (p : Prog) : List (String × String) :=
+  p.domains.map (fun d => (s!"domain `{d.name}`", upper d.name)) ++
+    p.records.map (fun r => (s!"record `{r.name}`", upper r.name)) ++
+    p.enums.map (fun e => (s!"enumeration `{e.name}`", upper e.name)) ++
+    p.seqs.map (fun (t, n) => (s!"the sequence `{(Ty.seq t n).show}`", (Ty.seq t n).rust)) ++
+    (dedup (p.seqs.map (·.2))).map (fun n => (s!"the length of a sequence of capacity {n}", s!"Len{n}")) ++
+    [("the outbox", "Outbox")]
+
+/-- Whether two of a function's local names may be printed as one
+identifier: alike, or one as the other with the leading `_` of a local
+the code does not read. The identifier, if so. -/
+def localsAlike (a b : String) : Option String :=
+  if snake a == snake b then some (lower a)
+  else if "_" ++ snake a == snake b then some (snake b)
+  else if snake a == "_" ++ snake b then some (snake a)
+  else none
+
+/-- Refuses a function two of whose distinct locals, parameters, arm
+bindings and loop values may be printed as one identifier, or one of
+which takes a name the printer reserves: `self` and the others a raw
+identifier cannot escape, `event` and `outbox`, which it passes, and
+every name ending in `_`, which it gives its own bindings. -/
+def checkLocals (f : Fn) : M Unit := do
+  let names := dedup (f.params.map (·.1) ++ Stmt.bindsAll f.body ++ (f.result.map (·.2.binds)).getD [])
+  for n in names do
+    if (reserved ++ unescapable).contains (snake n) || (snake n).endsWith "_" then
+      .error s!"function `{f.name}`: the local `{n}` takes a name the printer reserves"
+  let rec go : List String → M Unit
+    | [] => pure ()
+    | a :: rest => do
+      for b in rest do
+        if let some n := localsAlike a b then
+          .error s!"function `{f.name}`: the locals `{a}` and `{b}` are both printed as `{n}`"
+      go rest
+  go names
 
 /-- Whether the program's Rust names are distinct where Rust needs them
 distinct, and none is reserved; the refusal names the clash. -/
 def checkNames (p : Prog) : M Unit := do
-  let types := p.domains.map (upper ·.name) ++ p.records.map (upper ·.name) ++
-    p.enums.map (upper ·.name) ++ dedup (p.seqs.flatMap fun (t, n) => [(Ty.seq t n).rust, s!"Len{n}"]) ++
-    ["Outbox"]
-  if let some n := twice? types then .error s!"two declarations printed as the Rust type `{n}`"
+  let types := typeNames p
+  refuseClash "" types
+  refuseTaken "" preludeNames types
   for r in p.records do
-    let fs := (r.fields.filter (!r.isGhost ·.1)).map (lower ·.1)
-    if let some n := twice? ("new" :: fs) then .error s!"record `{r.name}`: two members printed as `{n}`"
+    let fs := (r.fields.filter (!r.isGhost ·.1)).map fun (f, _) => (s!"field `{f}`", lower f)
+    refuseClash s!"record `{r.name}`: " (("its constructor", "new") :: fs)
+    refuseTaken s!"record `{r.name}`: " unescapable fs
   for e in p.enums do
-    if let some n := twice? (e.variants.map (upper ·.name)) then
-      .error s!"enumeration `{e.name}`: two variants printed as `{n}`"
-  let getters := ((p.record? p.state).map fun d => (d.fields.filter (!d.isGhost ·.1)).map (lower ·.1)).getD []
-  if let some n := twice? ("new" :: getters ++ p.fns.map (lower ·.name)) then
-    .error s!"two methods of the state printed as `{n}`"
+    let vs := e.variants.map fun v => (s!"variant `{v.name}`", upper v.name)
+    refuseClash s!"enumeration `{e.name}`: " (("its default", "DEFAULT") :: vs)
+    refuseTaken s!"enumeration `{e.name}`: " unescapable vs
+    for v in e.variants do
+      let fs := v.fields.map fun (f, _) => (s!"field `{f}`", lower f)
+      refuseClash s!"variant `{e.name}::{v.name}`: " fs
+      refuseTaken s!"variant `{e.name}::{v.name}`: " unescapable fs
+  let getters := ((p.record? p.state).map fun d =>
+    (d.fields.filter (!d.isGhost ·.1)).map fun (f, _) => (s!"the getter of field `{f}`", lower f)).getD []
+  let methods := getters ++ p.fns.map fun f => (s!"function `{f.name}`", lower f.name)
+  refuseClash "the state's methods: " (("its constructor", "new") :: methods)
+  refuseTaken "the state's methods: " unescapable methods
   for f in p.fns do
-    let locals := f.params.map (·.1) ++ Stmt.bindsAll f.body ++ (f.result.map (·.2.binds)).getD []
-    for n in locals do
-      if (reserved ++ ["a_"]).contains (snake n) then
-        .error s!"function `{f.name}`: the local `{n}` takes a name the printer reserves"
+    checkLocals f
 
 /-! ### The module -/
 
@@ -237,11 +409,15 @@ def moduleDoc (name : String) : List String :=
    "//! A domain is a newtype of the narrowest Rust integer that holds it, a record a struct of",
    "//! private fields without its ghost fields, an enumeration an enum with named fields, and",
    "//! each `Seq T N` a struct of `[T; N]` and a length. Every operation is printed in a form",
-   "//! that cannot panic, but an array's index, and equals `Core.eval`'s operation whenever the",
-   "//! program's obligations (G3) hold."]
+   "//! that cannot panic, and equals `Core.eval`'s operation whenever the program's obligations",
+   "//! (G3) hold."]
 
-/-- The module of a program, its items separated by blank lines. -/
-def moduleText (name : String) (p0 : Prog) : M String := do
+/-- The inner attribute after the module's doc comment: the module holds no
+`unsafe`, whatever crate includes it. -/
+def forbidUnsafe : List String := ["", "#![forbid(unsafe_code)]"]
+
+/-- A checked program with its ghost updates erased, and its items. -/
+def moduleParts (name : String) (p0 : Prog) : M (Prog × List (List String)) := do
   match check p0 with
   | .ok () => pure ()
   | .error m => .error s!"`Core.check` refuses `{name}`: {m}"
@@ -269,8 +445,12 @@ def moduleText (name : String) (p0 : Prog) : M String := do
   let fns ← (p.fns.zip before).mapM fun (f, bs) => fnText p bs f tab
   let impl := if fns.isEmpty then [] else
     [[s!"impl {upper p.state} \{", "\n\n".intercalate (fns.map ("\n".intercalate ·)), "}"]]
-  let items := domains ++ lens ++ records ++ enums ++ seqTexts ++ [outbox] ++ impl
-  pure ("\n".intercalate (license ++ [""] ++ moduleDoc name) ++ "\n\n" ++
+  pure (p, domains ++ lens ++ records ++ enums ++ seqTexts ++ [outbox] ++ impl)
+
+/-- The module of a program, its items separated by blank lines. -/
+def moduleText (name : String) (p0 : Prog) : M String := do
+  let (_, items) ← moduleParts name p0
+  pure ("\n".intercalate (license ++ [""] ++ moduleDoc name ++ forbidUnsafe) ++ "\n\n" ++
     "\n\n".intercalate (items.map ("\n".intercalate ·)) ++ "\n")
 
 end UltrastateGraph.Emit

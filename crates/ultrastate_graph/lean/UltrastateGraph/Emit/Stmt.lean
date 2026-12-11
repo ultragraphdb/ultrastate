@@ -16,7 +16,10 @@ or calls an action that does (`takesOutbox`), so that an entry action,
 which no event reaches, takes none. A parameter, a local or a binding the
 code does not read is named with a leading `_`, a local is `mut` only if a
 later statement assigns to it, and nested `if`s without `else` are joined
-by `&&`, as Rust's lints require.
+by `&&`, as Rust's lints require. An assignment to an element at an index
+that is no constant is a block: the value and each such index bound at
+once, then the element written through `get_mut`, which borrows the place
+only after they are read.
 -/
 
 namespace UltrastateGraph.Emit
@@ -26,19 +29,30 @@ open UltrastateGraph.Core
 /-- One level of indentation. -/
 def tab : String := "    "
 
-/-- A place as the left side of an assignment: a sequence's element through
-its array, which G3.2 keeps within the sequence's length. -/
-def lvalue (c : Ctx) : Place → M String
-  | .var n => pure (if c.unread.contains n then "_" ++ snake n else lower n)
-  | .state => pure "*self"
-  | .field .state f => pure s!"self.{lower f}"
-  | .field p f => do pure s!"{← lvalue c p}.{lower f}"
+/-- A place as the left side of an assignment: the place, whether it is a
+slot to write through `*`, the indexes that are no constant, and the
+`if let` lines that open before it. An element at the `k`-th index that
+is no constant is reached as `slot{k}_` through `get_mut(i{k}_)`, whose
+`None` G3.2 rules out, `i{k}_` that index bound before; a sequence's
+element through its array. -/
+def lvalue (c : Ctx) : Place → M (String × Bool × List String × List String)
+  | .var n => pure (if c.unread.contains n then "_" ++ snake n else lower n, false, [], [])
+  | .state => pure ("*self", false, [], [])
+  | .field .state f => pure (s!"self.{lower f}", false, [], [])
+  | .field p f => do
+    let (base, _, ixs, opens) ← lvalue c p
+    pure (s!"{base}.{lower f}", false, ixs, opens)
   | .index p i => do
-    let base ← lvalue c p
+    let (base, _, ixs, opens) ← lvalue c p
     let ix ← index c i (← pe c i)
-    match ← placeTy c.sc p with
-    | .seq _ _ => pure s!"{base}.items[{ix}]"
-    | _ => pure s!"{base}[{ix}]"
+    let arr := match ← placeTy c.sc p with
+      | .seq _ _ => s!"{base}.items"
+      | _ => base
+    if constIndex i then pure (s!"{arr}[{ix}]", false, ixs, opens)
+    else
+      let k := opens.length
+      let slot := s!"slot{k}_"
+      pure (slot, true, ixs ++ [ix], opens ++ [s!"if let Some({slot}) = {arr}.get_mut(i{k}_) \{"])
 
 /-- The arguments of a call of `g`: the event if `g` takes it, the outbox
 if `g` takes it, then each argument as its parameter takes it, by value or
@@ -105,7 +119,18 @@ def ps (c : Ctx) (ind : String) : Stmt → M (List String)
   | .assign p e => do
     let t ← placeTy c.sc p
     let v ← coerce c e (← pe c e) t
-    pure [s!"{ind}{← lvalue c p} = {v.1};"]
+    let (place, slot, ixs, opens) ← lvalue c p
+    if opens.isEmpty then return [s!"{ind}{place} = {v.1};"]
+    -- The value and the indexes are bound before `get_mut` borrows the
+    -- place, as they may read it; in a block, so that no binding shadows
+    -- another.
+    let names := "v_" :: (List.range ixs.length).map (s!"i{·}_")
+    let bind := s!"{ind}{tab}let ({", ".intercalate names}) = ({", ".intercalate (v.1 :: ixs)});"
+    let depth := opens.length
+    let indent (k : Nat) := ind ++ tab ++ String.join (List.replicate k tab)
+    pure ([s!"{ind}\{", bind] ++ (opens.zipIdx.map fun (o, k) => indent k ++ o) ++
+      [indent depth ++ s!"{if slot then "*" else ""}{place} = v_;"] ++
+      ((List.range depth).reverse.map fun k => indent k ++ "}") ++ [s!"{ind}}"])
   | .ite cnd [inner@(.ite _ _ [])] [] => do
     psIf c ind [condOut cnd (← pe c cnd)] inner
   | .ite cnd yes [s@(.ite _ _ _)] => do
@@ -219,7 +244,7 @@ def fnText (p : Prog) (before : List Fn) (f : Fn) (ind : String) : M (List Strin
     (if all.length > 7 then
       [s!"{ind}#[expect(clippy::too_many_arguments, reason = \"one argument for each parameter of the `Core` function\")]"]
      else []) ++
-    (if inner.length + 2 > 70 then
+    (if inner.length > 70 then
       [s!"{ind}#[expect(clippy::too_many_lines, reason = \"one line for each line of the `Core` function\")]"]
      else [])
   let sig := s!"{ind}pub fn {lower f.name}({", ".intercalate all}){ret}"
