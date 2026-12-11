@@ -1,0 +1,503 @@
+crates/ultrastate_sweep/tests/types/dense_nat_map/dense_nat_map_index_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-46
+crates/ultrastate_sweep/tests/examples/increment_lock_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-30
+crates/ultrastate_sweep/src/types/orl_timer.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-19
+crates/ultrastate_sweep/src/utils/trail.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-68
+crates/ultrastate_sweep/src/types/register_msg.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-72
+crates/ultrastate_sweep/src/types/orl_state.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-41
+crates/ultrastate_sweep/src/extensions/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-10
+crates/ultrastate_sweep/tests/utils_tests/unbounded.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-41
+crates/ultrastate_sweep/tests/utils_tests/fn_model.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-34
+crates/ultrastate_sweep/tests/types/hashable_hash_map/hashable_hash_map_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-86
+crates/ultrastate_sweep/tests/types/register_actor/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-9
+crates/ultrastate_sweep/src/types/dense_nat_map/dense_nat_map_from.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-51
+crates/ultrastate_sweep/tests/types/id/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-9
+examples/paxos/paper/README.md
+  s_7fe132aa4b94e0::t_2c9d803bb67b74 46
+  s_7fe132aa4b94e0::t_e9bb4a613266d4 47
+  s_7fe132aa4b94e0::t_9dd2dafbc95382 48-62
+crates/ultrastate_sweep/src/types/path/path_replay.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-139
+crates/ultrastate_sweep/src/types/sequential_consistency_tester/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-65
+crates/ultrastate_sweep/src/types/discovery_classification.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-41
+crates/ultrastate_sweep/src/types/checker/checker_drop.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-19
+crates/ultrastate_sweep/tests/utils_tests/grid.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-63
+crates/ultrastate_sweep/src/types/actor_model/actor_model_actions.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-74
+crates/ultrastate_sweep/tests/types/wo_register/wo_register_sequential_spec_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-82
+crates/ultrastate_sweep/tests/types/rewrite_plan/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-9
+crates/ultrastate_sweep/src/types/actor_model_state/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-85
+crates/ultrastate_sweep/examples/paxos.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-392
+crates/ultrastate_sweep/tests/utils_tests/dgraph.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-75
+crates/ultrastate_sweep/src/traits/checker_visitor.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-31
+crates/ultrastate_sweep/src/types/register_actor_state.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-24
+crates/ultrastate_sweep/tests/types/register/register_sequential_spec_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-58
+crates/ultrastate_sweep/src/utils/register_client.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-60
+crates/ultrastate_sweep/src/types/actor_model/actor_model_model.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-76
+crates/ultrastate_sweep/tests/types/hashable_hash_set/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-9
+crates/ultrastate_sweep/src/types/orl_storage.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-28
+crates/ultrastate_sweep/tests/types/checker/checker_assert_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-162
+crates/ultrastate_sweep/examples/lww-register.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-203
+crates/ultrastate_sweep/src/types/register/register_sequential_spec.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-40
+crates/ultrastate_sweep/tests/types/actor_model_state/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-9
+crates/ultrastate_sweep/src/types/network/network_delivery.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-96
+crates/ultrastate_sweep/tests/types/dense_nat_map/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-11
+crates/ultrastate_sweep/tests/types/actor_model_state/actor_model_state_traits_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-157
+crates/ultrastate_sweep/src/types/orl_msg.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-22
+crates/ultrastate_sweep/src/types/bound/bound_display.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-19
+crates/ultrastate_sweep/tests/examples/bounded_examples_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-104
+crates/ultrastate_sweep/tests/types/property/property_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-55
+crates/ultrastate_sweep/src/types/register_actor/register_actor_actor.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-155
+crates/ultrastate_sweep/src/utils/settings.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-31
+crates/ultrastate_sweep/tests/types/network/network_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-120
+crates/ultrastate_sweep/tests/types/sequential_consistency_tester/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-9
+crates/ultrastate_sweep/tests/extensions/sequential_spec_vec_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-69
+crates/ultrastate_sweep/src/types/dense_nat_map/dense_nat_map_index.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-33
+crates/ultrastate_sweep/tests/types/checker/checker_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-141
+Cargo.toml
+  s_7fe132aa4b94e0::t_643b5c91fef196 7
+crates/ultrastate_sweep/tests/types/timers_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-38
+crates/ultrastate_sweep/tests/types/checker/checker_eventually_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-110
+crates/ultrastate_sweep/src/types/id/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-58
+crates/ultrastate_sweep/tests/extensions/actor_std_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-67
+crates/ultrastate_sweep/src/types/lossy_network.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-19
+crates/ultrastate_sweep/tests/traits/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-13
+crates/ultrastate_sweep/LICENSE-stateright
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-22
+crates/ultrastate_sweep/tests/types/path/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-11
+crates/ultrastate_sweep/src/types/id/id_fmt.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-24
+crates/ultrastate_sweep/src/types/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-115
+crates/ultrastate_sweep/src/utils/sweep.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-271
+crates/ultrastate_sweep/src/types/wo_register_actor/wo_register_actor_actor.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-152
+crates/ultrastate_sweep/src/utils/job.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-21
+crates/ultrastate_sweep/src/errors/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-10
+crates/ultrastate_sweep/src/traits/sequential_spec.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-37
+crates/ultrastate_sweep/src/types/register/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-28
+crates/ultrastate_sweep/src/types/sequential_consistency_tester/sequential_consistency_tester_consistency.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-66
+crates/ultrastate_sweep/src/traits/rewrite.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-22
+crates/ultrastate_sweep/tests/types/wo_register/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-9
+crates/ultrastate_sweep/tests/utils_tests/panicker.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-36
+examples/paxos/proof/lean-toolchain
+  s_7fe132aa4b94e0::t_01a785ad98493e 1
+crates/ultrastate_sweep/tests/types/rewrite_plan/rewrite_plan_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-86
+crates/ultrastate_sweep/tests/types/orl_actor/orl_actor_handlers_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-213
+crates/ultrastate_sweep/src/types/actor_model/actor_model_next_state.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-147
+crates/ultrastate_sweep/tests/types/register/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-9
+crates/ultrastate_sweep/tests/examples/single_copy_register_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-132
+crates/ultrastate_sweep/examples/increment_lock.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-163
+crates/ultrastate_sweep/src/types/hashable_hash_set/hashable_hash_set_hash.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-40
+examples/paxos/proof/Paxos.lean
+  s_7fe132aa4b94e0::t_91f6c3f9955590 1-10
+crates/ultrastate_sweep/src/types/actor_model/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-163
+crates/ultrastate_sweep/src/extensions/actor_std.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-68
+crates/ultrastate_sweep/tests/types/dense_nat_map/dense_nat_map_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-109
+crates/ultrastate_sweep/tests/types/actor_model/actor_model_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-805
+crates/ultrastate_sweep/Cargo.toml
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-71
+crates/ultrastate_sweep/tests/utils/model_fns_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-36
+crates/ultrastate_sweep/src/types/property/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-83
+crates/ultrastate_sweep/src/types/wo_register_msg/wo_register_msg_rewrite.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-31
+crates/ultrastate_sweep/tests/types/hashable_hash_map/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-9
+crates/ultrastate_sweep/src/utils/model_fns.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-38
+crates/ultrastate_sweep/tests/extensions/rewrite_std_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-69
+crates/ultrastate_sweep/tests/types/sequential_consistency_tester/sequential_consistency_tester_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-118
+crates/ultrastate_sweep/src/types/hashable_hash_map/hashable_hash_map_rewrite.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-24
+crates/ultrastate_sweep/tests/types/actor_model/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-11
+crates/ultrastate_sweep/src/errors/sweep_error/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-69
+crates/ultrastate_sweep/src/utils/no_op.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-38
+crates/ultrastate_sweep/src/types/dense_nat_map/dense_nat_map_rewrite.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-28
+crates/ultrastate_sweep/src/traits/consistency_tester.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-57
+crates/ultrastate_sweep/tests/types/linearizability_tester/linearizability_tester_consistency_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-60
+crates/ultrastate_sweep/src/types/vec_op.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-20
+crates/ultrastate_sweep/src/types/linearizability_tester/linearizability_tester_serialize.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-114
+crates/ultrastate_sweep/src/extensions/sequential_spec_vec.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-41
+crates/ultrastate_sweep/src/types/checker/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-148
+crates/ultrastate_sweep/src/traits/actor/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-82
+crates/ultrastate_sweep/tests/types/linearizability_tester/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-11
+crates/ultrastate_sweep/src/types/vec_ret.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-20
+crates/ultrastate_sweep/src/types/checker/checker_assert.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-161
+crates/ultrastate_sweep/src/errors/sweep_error/sweep_error_display.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-41
+crates/ultrastate_sweep/src/types/actor_model/actor_model_commands.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-70
+crates/ultrastate_sweep/src/utils/shared.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-184
+crates/ultrastate_sweep/src/types/hashable_hash_set/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-92
+crates/ultrastate_sweep/tests/errors/sweep_error_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-66
+crates/ultrastate_sweep/src/types/envelope/envelope_rewrite.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-21
+crates/ultrastate_sweep/src/utils/fingerprint.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-59
+crates/ultrastate_sweep/tests/utils_tests/ping_pong.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-135
+crates/ultrastate_sweep/src/types/command.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-31
+crates/ultrastate_sweep/src/types/dense_nat_map_into_iter.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-32
+crates/ultrastate_sweep/src/types/path/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-71
+crates/ultrastate_sweep/src/types/no_visitor.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-18
+crates/ultrastate_sweep/tests/types/orl_actor/orl_actor_actor_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-127
+crates/ultrastate_sweep/src/types/report_discovery.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-38
+crates/ultrastate_sweep/examples/increment.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-246
+crates/ultrastate_sweep/tests/extensions/rewrite_containers_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-63
+crates/ultrastate_sweep/src/types/vector_clock/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-58
+crates/ultrastate_sweep/tests/types/wo_register_actor/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-9
+examples/paxos/proof/README.md
+  s_7fe132aa4b94e0::t_fc99eb243a8cc9 18-27
+  s_7fe132aa4b94e0::t_1e1c6936753736 8
+crates/ultrastate_sweep/tests/types/property/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-9
+crates/ultrastate_sweep/examples/linearizable-register.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-333
+crates/ultrastate_sweep/tests/utils_tests/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-21
+crates/ultrastate_sweep/tests/examples/linearizable_register_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-111
+crates/ultrastate_sweep/src/types/timers.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-56
+crates/ultrastate_sweep/tests/errors/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-9
+crates/ultrastate_sweep/src/utils/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-20
+crates/ultrastate_sweep/src/types/network_deliverable_iter.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-56
+crates/ultrastate_sweep/src/types/state_recorder.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-48
+crates/ultrastate_sweep/tests/traits/actor/actor_choice_handlers_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-182
+crates/ultrastate_sweep/src/types/receipt/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-77
+crates/ultrastate_sweep/src/types/checker_builder/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-120
+crates/ultrastate_sweep/src/types/checker/checker_report.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-54
+crates/ultrastate_sweep/src/types/hashable_hash_map/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-92
+crates/ultrastate_sweep/src/types/network/network_rewrite.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-26
+crates/ultrastate_sweep/tests/types/network/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-9
+crates/ultrastate_sweep/tests/types/checker/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-17
+crates/ultrastate_sweep/src/types/linearizability_tester/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-76
+.github/workflows/ci.yml
+  s_7fe132aa4b94e0::t_e424e9d1c0b719 95
+  s_7fe132aa4b94e0::t_0e88e26c8ea73a 91-93,100-101
+crates/ultrastate_sweep/tests/extensions/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-15
+crates/ultrastate_sweep/src/types/hashable_hash_set/hashable_hash_set_rewrite.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-18
+crates/ultrastate_sweep/tests/traits/actor/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-11
+crates/ultrastate_sweep/src/types/linearizability_tester/linearizability_tester_consistency.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-71
+crates/ultrastate_sweep/src/traits/model.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-96
+crates/ultrastate_sweep/src/types/rewrite_plan/rewrite_plan_sort.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-82
+crates/ultrastate_sweep/src/utils/eventually_bits.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-40
+crates/ultrastate_sweep/tests/types/vector_clock/vector_clock_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-173
+crates/ultrastate_sweep/src/types/property/property_clone.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-17
+crates/ultrastate_sweep/src/types/vector_clock/vector_clock_display.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-22
+crates/ultrastate_sweep/tests/examples/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-21
+crates/ultrastate_sweep/tests/examples/two_pc_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-43
+crates/ultrastate_sweep/src/types/network/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-114
+crates/ultrastate_sweep/src/types/network/network_from_str.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-27
+crates/ultrastate_sweep/src/types/wo_register_ret.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-20
+crates/ultrastate_sweep/src/types/wo_register/wo_register_sequential_spec.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-46
+examples/paxos/proof/PaxosTest.lean
+  s_7fe132aa4b94e0::t_0f18f4048d73b5 1-7
+crates/ultrastate_sweep/src/types/checker_builder/checker_builder_spawn.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-52
+crates/ultrastate_sweep/src/types/bound/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-26
+crates/ultrastate_sweep/src/types/hashable_hash_map/hashable_hash_map_hash.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-40
+crates/ultrastate_sweep/src/traits/reporter.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-39
+crates/ultrastate_sweep/src/types/wo_register/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-29
+crates/ultrastate_sweep/tests/examples/increment_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-53
+crates/ultrastate_sweep/src/types/actor_model_state/actor_model_state_traits.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-100
+crates/ultrastate_sweep/src/utils/job_broker.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-126
+crates/ultrastate_sweep/tests/traits/sequential_spec_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-30
+crates/ultrastate_sweep/src/extensions/rewrite_std.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-105
+crates/ultrastate_sweep/src/types/expectation.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-32
+crates/ultrastate_sweep/tests/traits/actor/actor_choice_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-140
+crates/ultrastate_sweep/tests/utils/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-15
+crates/ultrastate_sweep/src/types/receipt/receipt_display.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-23
+crates/ultrastate_sweep/src/types/register_ret.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-18
+crates/ultrastate_sweep/src/types/dense_nat_map/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-115
+crates/ultrastate_sweep/tests/utils/no_op_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-63
+crates/ultrastate_sweep/tests/types/receipt/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-9
+crates/ultrastate_sweep/src/traits/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-24
+crates/ultrastate_sweep/src/types/actor_model_action.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-44
+crates/ultrastate_sweep/src/types/sequential_consistency_tester/sequential_consistency_tester_serialize.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-85
+crates/ultrastate_sweep/src/types/vector_clock/vector_clock_cmp.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-47
+crates/ultrastate_sweep/tests/types/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-49
+crates/ultrastate_sweep/src/types/orl_actor/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-57
+crates/ultrastate_sweep/src/types/rewrite_plan/rewrite_plan_debug.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-20
+crates/ultrastate_sweep/tests/types/orl_actor/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-11
+crates/ultrastate_sweep/tests/types/actor_model/actor_model_commands_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-93
+crates/ultrastate_sweep/tests/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-21
+crates/ultrastate_sweep/examples/raft.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-520
+crates/ultrastate_sweep/src/types/wo_register_actor_state.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-42
+crates/ultrastate_sweep/src/types/wo_register_op.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-18
+crates/ultrastate_sweep/tests/examples/paxos_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-109
+crates/ultrastate_sweep/tests/types/hashable_hash_set/hashable_hash_set_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-84
+crates/ultrastate_sweep/src/types/random_choices.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-60
+crates/ultrastate_sweep/src/types/register_actor/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-32
+crates/ultrastate_sweep/src/types/path_recorder.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-53
+crates/ultrastate_sweep/tests/types/checker/checker_drop_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-63
+crates/ultrastate_sweep/src/types/out/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-83
+crates/ultrastate_sweep/examples/single-copy-register.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-139
+crates/ultrastate_sweep/src/types/write_reporter.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-69
+crates/ultrastate_sweep/tests/utils/sweep_exhaustive_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-241
+crates/ultrastate_sweep/src/types/out/out_traits.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-49
+crates/ultrastate_sweep/src/types/orl_actor/orl_actor_actor.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-199
+examples/paxos/proof/Paxos/Synod.lean
+  s_7fe132aa4b94e0::t_865e840268d35c 29
+  s_7fe132aa4b94e0::t_a3e0d703c29393 342-347
+  s_7fe132aa4b94e0::t_1bc2b61940aa50 1-28,30-341,348-402
+crates/ultrastate_sweep/src/types/wo_register_actor/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-28
+crates/ultrastate_sweep/src/types/envelope/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-60
+crates/ultrastate_sweep/tests/traits/model_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-28
+examples/paxos/proof/PaxosTest/SynodTest.lean
+  s_7fe132aa4b94e0::t_eacc27509f4ee8 88
+  s_7fe132aa4b94e0::t_a416338813aefa 7-10,16-87,89-224,226-231
+  s_7fe132aa4b94e0::t_5744a01f537efd 1-6,11-15,225,232-233
+crates/ultrastate_sweep/tests/types/vector_clock/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-9
+crates/ultrastate_sweep/src/types/path/path_display.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-22
+crates/ultrastate_sweep/examples/timers.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-164
+crates/ultrastate_sweep/tests/utils/sweep_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-279
+crates/ultrastate_sweep/tests/types/receipt/receipt_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-34
+crates/ultrastate_sweep/tests/types/path/path_replay_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-96
+crates/ultrastate_sweep/tests/types/wo_register_actor/wo_register_actor_actor_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-176
+crates/ultrastate_sweep/src/types/network_iter.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-81
+crates/ultrastate_sweep/src/lib.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-52
+crates/ultrastate_sweep/src/traits/representative.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-22
+crates/ultrastate_sweep/tests/types/checker/checker_report_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-146
+crates/ultrastate_sweep/tests/utils_tests/linear_equation.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-65
+crates/ultrastate_sweep/src/types/register_op.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-18
+crates/ultrastate_sweep/src/traits/actor/actor_choice.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-210
+openspec/changes/add-core-generation/tasks.md
+  s_7fe132aa4b94e0::t_490721ae6a44e5 64-65
+  s_7fe132aa4b94e0::t_c085d90f697280 63
+  s_7fe132aa4b94e0::t_97c639766584ca 66-68
+crates/ultrastate_sweep/src/types/rewrite_plan/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-37
+crates/ultrastate_sweep/tests/types/register_actor/register_actor_actor_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-101
+crates/ultrastate_sweep/examples/2pc.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-221
+examples/paxos/proof/lakefile.toml
+  s_7fe132aa4b94e0::t_ac4945cb33a883 1-22
+crates/ultrastate_sweep/src/types/wo_register_msg/mod.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-79
+crates/ultrastate_sweep/tests/types/path/path_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-32
+crates/ultrastate_sweep/examples/interaction.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-221
+scripts/test-lean.sh
+  s_7fe132aa4b94e0::t_c59b9c4624849e 9,180,185,192
+  s_7fe132aa4b94e0::t_52f2202030b286 29,241,244-246,250-253,267,270,273-274,291
+  s_7fe132aa4b94e0::t_c34d26cae0a3a8 24-26,176-179,181-184,186-191,193-198,597
+crates/ultrastate_sweep/tests/types/id/id_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-36
+crates/ultrastate_sweep/tests/types/linearizability_tester/linearizability_tester_tests.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-208
+crates/ultrastate_sweep/README.md
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-96
+crates/ultrastate_sweep/src/utils/order_free_hash.rs
+  s_7fe132aa4b94e0::t_643b5c91fef196 1-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cfe32ac92fd1c52c943fc7b94439c029db9e9856",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
