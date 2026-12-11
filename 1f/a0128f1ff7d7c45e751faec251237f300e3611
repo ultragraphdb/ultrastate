@@ -1,0 +1,154 @@
+crates/ultrastate_statechart/tests/utils_tests/charts/nets.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-221
+crates/ultrastate_statechart/tests/utils_tests/charts/log.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-79
+crates/ultrastate_statechart/tests/types/row/row_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-44
+crates/ultrastate_statechart/tests/utils_tests/interp.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-302
+crates/ultrastate_statechart/tests/utils/check_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-41
+crates/ultrastate_statechart/tests/types/label/label_display_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-14
+bench/spikes/ultrastate_statechart/compile.py
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-146
+crates/ultrastate_statechart/tests/utils/qmodel_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-148
+crates/ultrastate_statechart/src/macros/mod.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-185
+crates/ultrastate_bench/benches/dispatch/main.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 20,55
+  s_7fe132aa4b94e0::t_d47c91cc31c710 56-58
+crates/ultrastate_statechart/tests/errors/drawing_error_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-43
+crates/ultrastate_statechart/tests/types/graph/graph_default_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-13
+crates/ultrastate_statechart/tests/fixtures/lib.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-59
+crates/ultrastate_statechart/tests/types/view/view_default_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-15
+crates/ultrastate_statechart/tests/utils_tests/worlds.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-211
+crates/ultrastate_statechart/tests/types/counts/counts_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-53
+crates/ultrastate_bench/benches/dispatch/declared.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 9
+crates/ultrastate_statechart/tests/model/qhsmtst.qmodel
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-218
+openspec/config.yaml
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 7
+crates/ultrastate_statechart/tests/model/pelican.qmodel
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-147
+crates/ultrastate_statechart/tests/utils/thread_shard_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-49
+crates/ultrastate_statechart/tests/utils_tests/random.rs
+  s_7fe132aa4b94e0::t_18c147971cb2e3 161-166
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-160,167-298
+crates/ultrastate_statechart/tests/mod.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-17
+crates/ultrastate_statechart/tests/utils_tests/charts/lamp.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-85
+crates/ultrastate_statechart/tests/types/graph/graph_check_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-381
+crates/ultrastate_statechart/src/utils/qmodel.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-250
+AGENTS.md
+  s_7fe132aa4b94e0::t_8ffb6b423242bc 3-4
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 5
+crates/ultrastate_statechart/tests/types/unhandled/unhandled_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-36
+crates/ultrastate_statechart/tests/utils/draw_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-366
+crates/ultrastate_statechart/README.md
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-13
+Cargo.toml
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 5,18,29
+crates/ultrastate_statechart/tests/utils_tests/charts/pelican.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-185
+crates/ultrastate_statechart/tests/types/graph/graph_rules_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-239
+.cargo/mutants.toml
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 29-31,103-107
+crates/ultrastate_bench/src/lib.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 6,8
+crates/ultrastate_statechart/tests/utils_tests/charts/toaster.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-114
+scripts/test.sh
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 16
+.github/workflows/ci.yml
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 52,75
+bench/results/ultrastate_statechart_dispatch.md
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-159
+crates/ultrastate_statechart/tests/types/coverage/coverage_run.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-168
+crates/ultrastate_statechart/tests/types/cover/cover_shard_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-21
+crates/ultrastate_statechart/tests/fixtures/bin/rows_too_many.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-16
+crates/ultrastate_statechart/tests/macros/statechart_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-422
+crates/ultrastate_statechart/tests/utils/draw_plan_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-91
+crates/ultrastate_bench/benches/counting/main.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 7,70
+crates/ultrastate_statechart/src/lib.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-36
+crates/ultrastate_statechart/tests/errors/qmodel_error_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-26
+crates/ultrastate_statechart/tests/types/tables/tables_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-23
+crates/ultrastate_statechart/tests/utils/run_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-217
+crates/ultrastate_statechart/src/types/coverage/mod.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-151
+crates/ultrastate_statechart/tests/types/cover/cover_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-206
+crates/ultrastate_statechart/tests/utils_tests/charts/deep.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-151
+crates/ultrastate_bench/Cargo.toml
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 3,15,20
+crates/ultrastate_statechart/tests/utils_tests/charts/qhsmtst.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-242
+crates/ultrastate_statechart/tests/utils_tests/interp_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-97
+crates/ultrastate_statechart/Cargo.toml
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-45
+openspec/specs/ultrastate_statechart/spec.md
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-167
+scripts/mutants.sh
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 11,37,53,136,146
+crates/ultrastate_statechart/tests/model/nets.shapes.qmodel
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-68
+crates/ultrastate_statechart/tests/utils_tests/charts/every.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-179
+docs/ultrastate_statechart.md
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-994
+crates/ultrastate_statechart/tests/model/log.qmodel
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-59
+openspec/changes/add-tla-generation/carried-over.md
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 15-16
+crates/ultrastate_statechart/tests/model/toaster.qmodel
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-77
+crates/ultrastate_statechart/tests/model/every.qmodel
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-209
+crates/ultrastate_statechart/tests/types/coverage/coverage_tests.rs
+  s_7fe132aa4b94e0::t_2e270a6a9579fe 1-34
+Cargo.lock
+  s_7fe132aa4b94e0::t_e3eb81bb98b073 712,716,720
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1fa0128f1ff7d7c45e751faec251237f300e3611",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
