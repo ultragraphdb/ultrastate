@@ -1,0 +1,74 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+
+mod generator_items;
+mod generator_values;
+
+use ultrastate_tla::TlaModel;
+
+use crate::{CrateSubject, GenError, GeneratedCrate, Printer, RustType, TypeTable};
+
+/// The generator: the crate of a `TLA-core` node specification's model. It prints `Step(s, e)`
+/// as `step` and `InitNode(p)` as `init_node`, with every operator they call, the node's types,
+/// the model's constants, the local events and the index of `Message`.
+pub struct Generator<'m> {
+    model: &'m TlaModel,
+    multiple: bool,
+}
+
+impl<'m> Generator<'m> {
+    /// The generator of `model`'s crate, laid out one module per type and arm if `multiple`.
+    #[must_use]
+    pub fn new(model: &'m TlaModel, multiple: bool) -> Self {
+        Self { model, multiple }
+    }
+
+    /// The crate's items.
+    ///
+    /// # Errors
+    /// - [`GenError::Subset`] or [`GenError::Unsupported`] when a type or construct has no Rust
+    ///   form here, or `InitNode` is not a `Node`;
+    /// - [`GenError::Range`] when an integer may leave `i32`, or the domains need more than
+    ///   `i32` to store;
+    /// - [`GenError::Evaluation`] when `tla-rs` cannot evaluate a domain or a set of values.
+    pub fn generate(&self) -> Result<GeneratedCrate, GenError> {
+        let model = self.model;
+        let module = model.module();
+        let step = module
+            .definition("Step")
+            .ok_or_else(|| GenError::unsupported("the missing definition Step", None))?;
+        let source = module.definition_location(step).module().to_owned();
+        let mut printer = Printer::new(model, TypeTable::read(model)?)?;
+        let node = RustType::Struct("Node".to_owned());
+        let _step = printer
+            .print_definition("Step", &[node.clone(), RustType::Union("Event".to_owned())])?;
+        let storage = RustType::Int(printer.table().int_range());
+        let (_, init) = printer.print_definition("InitNode", &[storage])?;
+        if init != node {
+            return Err(GenError::unsupported(
+                "InitNode, whose value is not a Node",
+                None,
+            ));
+        }
+        let local_events = module
+            .definition("LocalEvent")
+            .map(|_| generator_values::values_const(&printer, "LocalEvent", "Event"))
+            .transpose()?;
+        let index = printer.table().index_impl("Message")?;
+        let messages = generator_values::count(&printer, "Message")?;
+        if !index.contains(&format!("pub const COUNT: usize = {messages};")) {
+            return Err(GenError::Internal(
+                "the index does not count every Message".to_owned(),
+            ));
+        }
+        let items = generator_items::items(&printer, local_events, &index, self.multiple)?;
+        Ok(GeneratedCrate::new(
+            CrateSubject::of(&source),
+            &source,
+            items,
+            self.multiple,
+        ))
+    }
+}

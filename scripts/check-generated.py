@@ -111,8 +111,9 @@ def check_regenerated(crate, generator):
     if not command:
         return ["Cargo.toml: no Command: line to regenerate from"]
     args = command.split()
-    if args[0] != "gen2":
-        return [f"Cargo.toml: a command for {args[0]}, not gen2"]
+    # gen is ultrastate_codegen's binary; gen2, the spike's, wrote the crates before it.
+    if args[0] not in ("gen", "gen2"):
+        return [f"Cargo.toml: a command for {args[0]}, not gen"]
     with tempfile.TemporaryDirectory() as tmp:
         # The last argument is the out folder; the crate lands in <out>/<name>.
         run = subprocess.run([generator, *args[1:-1], tmp], cwd=ROOT, capture_output=True, text=True)

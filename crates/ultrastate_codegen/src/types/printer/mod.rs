@@ -1,0 +1,187 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+
+mod printer_arith;
+mod printer_bound;
+mod printer_builtin;
+mod printer_call;
+mod printer_case;
+mod printer_except;
+mod printer_expr;
+mod printer_helpers;
+mod printer_instance;
+mod printer_record;
+
+use std::collections::{HashMap, HashSet};
+
+use tla_tools_resolve::{DefId, Expr, ModuleId, RootName, Spec};
+use ultrastate_tla::{Location, TlaModel};
+
+use crate::types::const_value::ConstValue;
+use crate::types::top_case::TopCase;
+use crate::utils::names::upper;
+use crate::{FnItem, GenError, RustType, TypeTable};
+
+/// Printed Rust and its type.
+pub(crate) type Printed = (String, RustType);
+
+/// A constant operator with an integer value, as the crate's `pub const`: its name, value, and
+/// where the specification defines it.
+pub(crate) type SentinelConst = (String, i64, Location);
+
+/// The printer: Rust for the definitions of a model, each operator a function, with the types
+/// it meets added to its [`TypeTable`].
+pub struct Printer<'m> {
+    model: &'m TlaModel,
+    table: TypeTable,
+    consts: Vec<(String, ConstValue)>,
+    fns: Vec<FnItem>,
+    sentinels: Vec<SentinelConst>,
+    /// The local names the function being printed has taken.
+    used: HashSet<String>,
+    /// Each printed operator: its Rust name, result type and parameter types.
+    instances: HashMap<DefId, (String, RustType, Vec<RustType>)>,
+    top: Option<TopCase>,
+}
+
+impl<'m> Printer<'m> {
+    /// A printer of `model`'s definitions over the types of `table`.
+    ///
+    /// # Errors
+    /// [`GenError::Unsupported`] when a constant of the root module is neither an integer nor a
+    /// boolean.
+    pub fn new(model: &'m TlaModel, table: TypeTable) -> Result<Self, GenError> {
+        let spec = model.module().spec();
+        let mut consts = Vec::new();
+        for constant in model.constants() {
+            if !matches!(spec.lookup(constant.name()), Some(RootName::Const(_))) {
+                continue;
+            }
+            let value = match constant.value() {
+                "TRUE" => ConstValue::Bool(true),
+                "FALSE" => ConstValue::Bool(false),
+                text => ConstValue::Int(text.parse().map_err(|_| {
+                    GenError::unsupported(format!("the constant {constant}"), None)
+                })?),
+            };
+            consts.push((upper(constant.name()), value));
+        }
+        Ok(Self {
+            model,
+            table,
+            consts,
+            fns: Vec::new(),
+            sentinels: Vec::new(),
+            used: HashSet::new(),
+            instances: HashMap::new(),
+            top: None,
+        })
+    }
+
+    /// Prints the module-level definition `name` with parameters of `params` as a function, and
+    /// every operator it calls; returns the function's name and result type. A definition
+    /// already printed is not printed again.
+    ///
+    /// # Errors
+    /// The first construct the printer refuses, or a [`GenError::Range`] for an integer that may
+    /// leave `i32`.
+    pub fn print_definition(
+        &mut self,
+        name: &str,
+        params: &[RustType],
+    ) -> Result<(String, RustType), GenError> {
+        let def = self.def_id(name)?;
+        self.instance(def, params)
+    }
+
+    /// The functions printed, each after the functions it calls.
+    #[must_use]
+    pub fn functions(&self) -> &[FnItem] {
+        &self.fns
+    }
+
+    /// The types, with the structs record literals added.
+    #[must_use]
+    pub fn table(&self) -> &TypeTable {
+        &self.table
+    }
+
+    /// The model's constants by Rust name, in declaration order.
+    pub(crate) fn consts(&self) -> &[(String, ConstValue)] {
+        &self.consts
+    }
+
+    /// The constant operators with an integer value met, in the order met.
+    pub(crate) fn sentinels(&self) -> &[SentinelConst] {
+        &self.sentinels
+    }
+
+    /// The model.
+    pub(crate) fn model(&self) -> &'m TlaModel {
+        self.model
+    }
+
+    /// The resolved specification.
+    fn spec(&self) -> &'m Spec {
+        self.model.module().spec()
+    }
+
+    /// The module-level definition `name`.
+    fn def_id(&self, name: &str) -> Result<DefId, GenError> {
+        self.model
+            .module()
+            .definition(name)
+            .ok_or_else(|| GenError::unsupported(format!("the missing definition {name}"), None))
+    }
+
+    /// `stem`, or `stem_2`, `stem_3`, ... if the function already uses it: no local shadows another.
+    fn fresh(&mut self, stem: &str) -> String {
+        let mut name = stem.to_owned();
+        let mut k = 1;
+        while self.used.contains(&name) {
+            k += 1;
+            name = format!("{stem}_{k}");
+        }
+        let _new = self.used.insert(name.clone());
+        name
+    }
+
+    /// Frees `name` once its scope has ended: a sibling scope may take it again.
+    fn release(&mut self, name: &str) {
+        let _was = self.used.remove(name);
+    }
+
+    /// Where byte `offset` of `module` stands.
+    fn location(&self, module: ModuleId, offset: u32) -> Location {
+        self.model.module().location(module, offset)
+    }
+
+    /// Where `expr`, written in the definition `ctx`, stands.
+    fn at(&self, ctx: DefId, expr: &Expr) -> Location {
+        self.location(self.spec().def(ctx).module, expr.span.start)
+    }
+
+    /// The refusal of `construct` at `expr`, written in the definition `ctx`.
+    fn refuse(&self, ctx: DefId, expr: &Expr, construct: &str) -> GenError {
+        GenError::unsupported(construct, Some(self.at(ctx, expr)))
+    }
+
+    /// Whether `def` belongs to the specification rather than a standard module.
+    fn is_user(&self, def: DefId) -> bool {
+        !self.model.module().is_standard(def)
+    }
+
+    /// The `index`th of `args`.
+    fn arg<'e>(
+        &self,
+        ctx: DefId,
+        expr: &Expr,
+        args: &'e [Expr],
+        index: usize,
+    ) -> Result<&'e Expr, GenError> {
+        args.get(index)
+            .ok_or_else(|| self.refuse(ctx, expr, "an operator applied to too few arguments"))
+    }
+}

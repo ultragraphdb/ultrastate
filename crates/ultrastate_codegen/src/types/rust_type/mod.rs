@@ -1,0 +1,51 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+
+mod rust_type_merge;
+mod rust_type_print;
+
+use crate::IntRange;
+
+/// The Rust type of a value of the specification, as the printer computes it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum RustType {
+    /// An integer with the values it may take: computed as `i32`, stored as `Int`.
+    Int(IntRange),
+    /// A boolean.
+    Bool,
+    /// The enum of a set of strings, by name.
+    Enum(String),
+    /// A subset of the domain constant named, as a bitset `Set`; the name is empty for a set
+    /// literal whose domain the context has not fixed.
+    Bits(String),
+    /// A function over the domain constant named, of that many values, as an array.
+    Array(String, usize, Box<RustType>),
+    /// A struct, by name.
+    Struct(String),
+    /// The enum of a union of tagged records, by name.
+    Union(String),
+    /// A sequence of at most one element.
+    Opt(Box<RustType>),
+    /// A type no expression has fixed yet: the element of `<<>>`.
+    Unknown,
+}
+
+impl RustType {
+    /// Whether the type is an integer.
+    #[must_use]
+    pub fn is_int(&self) -> bool {
+        matches!(self, Self::Int(_))
+    }
+
+    /// The values of an integer type.
+    #[must_use]
+    pub fn range(&self) -> Option<IntRange> {
+        if let Self::Int(range) = self {
+            Some(*range)
+        } else {
+            None
+        }
+    }
+}

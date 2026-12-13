@@ -1,0 +1,122 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+
+mod generated_crate_files;
+
+use crate::{CrateSubject, FnItem, TypeItem};
+
+/// The items of a generated crate, before they are laid out in files: constants, type aliases,
+/// types, functions and helpers, each named, with the subject its documentation names.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GeneratedCrate {
+    subject: CrateSubject,
+    source_module: String,
+    constants: Vec<(String, String)>,
+    aliases: Vec<(String, String)>,
+    types: Vec<TypeItem>,
+    fns: Vec<FnItem>,
+    helpers: Vec<(String, String)>,
+    multiple: bool,
+    int_type: String,
+    set_type: String,
+}
+
+/// The parts [`GeneratedCrate::new`] takes, by name.
+pub(crate) struct CrateItems {
+    /// The constants by name; the local events, `LOCAL_EVENT`, last.
+    pub constants: Vec<(String, String)>,
+    /// The aliases `Int` and `Set`.
+    pub aliases: Vec<(String, String)>,
+    /// The types.
+    pub types: Vec<TypeItem>,
+    /// The functions.
+    pub fns: Vec<FnItem>,
+    /// The helpers the code calls.
+    pub helpers: Vec<(String, String)>,
+    /// The storage types of `Int` and `Set`.
+    pub storage: (String, String),
+}
+
+impl GeneratedCrate {
+    pub(crate) fn new(
+        subject: CrateSubject,
+        source_module: &str,
+        items: CrateItems,
+        multiple: bool,
+    ) -> Self {
+        Self {
+            subject,
+            source_module: source_module.to_owned(),
+            constants: items.constants,
+            aliases: items.aliases,
+            types: items.types,
+            fns: items.fns,
+            helpers: items.helpers,
+            multiple,
+            int_type: items.storage.0,
+            set_type: items.storage.1,
+        }
+    }
+
+    /// The module of the specification the crate implements, which defines `Step`.
+    #[must_use]
+    pub fn source_module(&self) -> &str {
+        &self.source_module
+    }
+
+    /// What the documentation calls the node.
+    #[must_use]
+    pub fn subject(&self) -> &CrateSubject {
+        &self.subject
+    }
+
+    /// Whether the crate is laid out one module per type and arm.
+    #[must_use]
+    pub fn is_multiple(&self) -> bool {
+        self.multiple
+    }
+
+    /// The storage type of `Int`: `i8`, `i16` or `i32`.
+    #[must_use]
+    pub fn int_type(&self) -> &str {
+        &self.int_type
+    }
+
+    /// The storage type of `Set`: `u8`, `u16`, `u32` or `u64`.
+    #[must_use]
+    pub fn set_type(&self) -> &str {
+        &self.set_type
+    }
+
+    /// The constants by name, with their code.
+    #[must_use]
+    pub fn constants(&self) -> &[(String, String)] {
+        &self.constants
+    }
+
+    /// The type aliases by name, with their code.
+    #[must_use]
+    pub fn aliases(&self) -> &[(String, String)] {
+        &self.aliases
+    }
+
+    /// The types.
+    #[must_use]
+    pub fn types(&self) -> &[TypeItem] {
+        &self.types
+    }
+
+    /// The functions, each after the functions it calls.
+    #[must_use]
+    pub fn functions(&self) -> &[FnItem] {
+        &self.fns
+    }
+
+    /// The helpers the code calls, by name, with their code.
+    #[must_use]
+    pub fn helpers(&self) -> &[(String, String)] {
+        &self.helpers
+    }
+}

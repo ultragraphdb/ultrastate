@@ -1,0 +1,109 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+use std::sync::OnceLock;
+
+use ultrastate_tla::TlaModel;
+
+/// The repository's root.
+pub fn repo() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+/// The folder of the single-decree Synod specification.
+pub fn synod_spec() -> PathBuf {
+    repo().join("examples/paxos/paxos_simple/spec")
+}
+
+/// The model configuration of the committed crate.
+pub fn synod_config() -> PathBuf {
+    synod_spec().join("MCSynodCluster.cfg")
+}
+
+/// The committed crate `paxos_single`.
+pub fn committed_crate() -> PathBuf {
+    repo().join("examples/paxos/paxos_simple/out/paxos_single")
+}
+
+/// The fixture `file`.
+pub fn fixture(file: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures")
+        .join(file)
+}
+
+/// The Synod model: the one model this test process holds.
+pub fn synod_model() -> &'static TlaModel {
+    static MODEL: OnceLock<TlaModel> = OnceLock::new();
+    MODEL.get_or_init(|| TlaModel::load(&synod_config()).unwrap())
+}
+
+/// An empty folder `name` for one test.
+pub fn scratch(name: &str) -> PathBuf {
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join("ultrastate_codegen")
+        .join(name);
+    if dir.exists() {
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+/// The text of a generated file below its header and `Content:` line.
+pub fn body(text: &str) -> String {
+    let lines: Vec<&str> = text.lines().collect();
+    let header = lines
+        .iter()
+        .take_while(|l| **l == "//" || **l == "#" || l.starts_with("// ") || l.starts_with("# "))
+        .count();
+    let rest: Vec<&str> = lines[header..]
+        .iter()
+        .copied()
+        .skip_while(|l| l.is_empty())
+        .collect();
+    rest.join("\n") + "\n"
+}
+
+/// Every file below `dir`, by its path from `dir`, with its body.
+pub fn bodies(dir: &Path) -> Vec<(PathBuf, String)> {
+    let mut out = Vec::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(next) = stack.pop() {
+        for entry in std::fs::read_dir(&next).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                stack.push(path);
+            } else {
+                let text = std::fs::read_to_string(&path).unwrap();
+                out.push((path.strip_prefix(dir).unwrap().to_path_buf(), body(&text)));
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+/// Runs `gen` with `args` from the repository's root.
+pub fn run_gen(args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_gen"))
+        .args(args)
+        .current_dir(repo())
+        .output()
+        .unwrap()
+}
+
+/// Compiles the library `lib_rs` with `rustc` and `args` into `out_dir`.
+pub fn rustc_lib(lib_rs: &Path, out_dir: &Path, args: &[&str]) -> Output {
+    Command::new("rustc")
+        .args(["--edition", "2021", "--crate-type", "lib", "--out-dir"])
+        .arg(out_dir)
+        .args(args)
+        .arg(lib_rs)
+        .output()
+        .unwrap()
+}

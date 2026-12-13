@@ -1,0 +1,201 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+
+use std::collections::HashSet;
+
+use tla_tools_resolve::{Builtin, DefId, Expr, ExprKind, Local};
+
+use super::{Printed, Printer};
+use crate::types::arm_scope::ArmScope;
+use crate::types::env::Env;
+use crate::types::top_case::TopCase;
+use crate::utils::code::{bare, uses, variant};
+use crate::utils::hoist::hoist;
+use crate::utils::names::{cite, snake};
+use crate::utils::tidy::tidy;
+use crate::{FnGroup, FnItem, GenError, RustType, TypeField};
+
+impl Printer<'_> {
+    /// `CASE x.tag = "A" -> ... [] x.tag = "B" -> ...` as a `match` on `x`'s variant. The arms
+    /// of a function's top-level `CASE` become functions of their own.
+    pub(crate) fn case(
+        &mut self,
+        ctx: DefId,
+        expr: &Expr,
+        env: &mut Env,
+        want: Option<&RustType>,
+    ) -> Result<Printed, GenError> {
+        let ExprKind::Case { arms, other } = &expr.kind else {
+            return Err(GenError::Internal("a CASE expected".to_owned()));
+        };
+        let tags: Option<Vec<(Local, String)>> = arms.iter().map(|(c, _)| tag_of(c)).collect();
+        let Some(tags) = tags.filter(|t| t.windows(2).all(|w| w[0].0 == w[1].0)) else {
+            return Err(self.refuse(ctx, expr, "a CASE on other than one record's tag"));
+        };
+        let Some((local, _)) = tags.first() else {
+            return Err(self.refuse(ctx, expr, "a CASE without arms"));
+        };
+        let (scrutinee, sty) = env.local(local)?;
+        let RustType::Union(union) = sty else {
+            return Err(self.refuse(ctx, expr, "a CASE on the tag of other than a union"));
+        };
+        let variants = self.table.union_variants(&union)?.to_vec();
+        let covered = variants
+            .iter()
+            .all(|v| tags.iter().any(|(_, t)| t == v.tag()));
+        if !covered && other.is_none() {
+            return Err(self.refuse(
+                ctx,
+                expr,
+                &format!("a CASE whose tags do not cover {union}"),
+            ));
+        }
+        let top = self.top.take();
+        let mut ty = want.cloned().unwrap_or(RustType::Unknown);
+        let mut code = format!("match {scrutinee} {{\n");
+        for ((_, tag), (cond, body)) in tags.iter().zip(arms) {
+            let Some(v) = variants.iter().find(|v| v.tag() == tag) else {
+                return Err(self.refuse(
+                    ctx,
+                    cond,
+                    &format!("the tag {tag:?}, which {union} lacks"),
+                ));
+            };
+            let scope = ArmScope {
+                union: &union,
+                scrutinee: &scrutinee,
+                tag,
+                fields: v.fields(),
+                cond,
+                body,
+            };
+            let (arm, bt) = self.case_arm(ctx, &scope, env, top.as_ref(), &ty)?;
+            ty = ty.merge(&bt)?;
+            code.push_str(&arm);
+        }
+        if let (false, Some(rest)) = (covered, other) {
+            let (rest, _) = self.ex(ctx, rest, env, Some(&ty))?;
+            code.push_str(&format!("        _ => {},\n", bare(&rest)));
+        }
+        self.top = top;
+        code.push_str("    }");
+        Ok((code, ty))
+    }
+
+    /// The `match` arm for one tag, and the type of its body.
+    fn case_arm(
+        &mut self,
+        ctx: DefId,
+        scope: &ArmScope<'_>,
+        env: &mut Env,
+        top: Option<&TopCase>,
+        ty: &RustType,
+    ) -> Result<(String, RustType), GenError> {
+        let (scrutinee, fields) = (scope.scrutinee, scope.fields);
+        let _previous = env.variant.insert(
+            scrutinee.to_owned(),
+            (scope.union.to_owned(), scope.tag.to_owned()),
+        );
+        let bound = |f: &TypeField| format!("{scrutinee}_{}", snake(f.name()));
+        let saved_used = top.map(|t| {
+            let names: HashSet<String> = t
+                .params
+                .iter()
+                .map(|(n, _)| n.clone())
+                .chain(fields.iter().map(bound))
+                .collect();
+            std::mem::replace(&mut self.used, names)
+        });
+        let want = if *ty == RustType::Unknown {
+            None
+        } else {
+            Some(ty)
+        };
+        let printed = self.ex(ctx, scope.body, env, want);
+        if let Some(saved) = saved_used {
+            self.used = saved;
+        }
+        let _matched = env.variant.remove(scrutinee);
+        let (b, bt) = printed?;
+        let used: Vec<&TypeField> = fields.iter().filter(|f| uses(&b, &bound(f))).collect();
+        let mut binds: Vec<String> = used
+            .iter()
+            .map(|f| format!("{}: {}", snake(f.name()), bound(f)))
+            .collect();
+        if used.len() < fields.len() {
+            binds.push("..".to_owned());
+        }
+        let pattern = variant(scope.union, scope.tag, &binds.join(", "));
+        let arm = match top {
+            Some(t) => self.arm_function(t, scope, (&b, &bt), &used, env)?,
+            None => bare(&b),
+        };
+        Ok((format!("        {pattern} => {arm},\n"), bt))
+    }
+
+    /// The arm `b` of the top-level `CASE` of `t` as a function of its own, named after its
+    /// caller and its tag, taking the parameters and variant fields it uses; returns its call.
+    fn arm_function(
+        &mut self,
+        t: &TopCase,
+        scope: &ArmScope<'_>,
+        (b, bt): (&str, &RustType),
+        used: &[&TypeField],
+        env: &Env,
+    ) -> Result<String, GenError> {
+        let helper = format!("{}_{}", t.name, snake(scope.tag));
+        let mut params = Vec::new();
+        for (n, ty) in t
+            .params
+            .iter()
+            .filter(|(n, _)| n != scope.scrutinee && uses(b, n))
+        {
+            params.push((n.clone(), ty.compute_type()?));
+        }
+        for f in used {
+            params.push((
+                format!("{}_{}", scope.scrutinee, snake(f.name())),
+                f.ty().storage_type()?,
+            ));
+        }
+        let sig: Vec<String> = params.iter().map(|(n, ty)| format!("{n}: {ty}")).collect();
+        let args: Vec<String> = params.iter().map(|(n, _)| n.clone()).collect();
+        let at = cite(&self.location(env.module, scope.cond.span.start));
+        let fn_names: Vec<String> = self.fns.iter().map(|f| f.name().to_owned()).collect();
+        let body = bare(&tidy(&hoist(b, &args, &fn_names))?);
+        let code = format!(
+            "/// From the arm `{}.tag = \"{}\"` of `{}` ({at}).\nfn {helper}({}) -> {} {{\n    {body}\n}}\n",
+            scope.scrutinee,
+            scope.tag,
+            t.def_name,
+            sig.join(", "),
+            bt.compute_type()?,
+        );
+        self.fns
+            .push(FnItem::new(&helper, code, FnGroup::Arm, false));
+        Ok(format!("{helper}({})", args.join(", ")))
+    }
+}
+
+/// The local and tag of a `CASE` condition `x.tag = "A"`.
+fn tag_of(cond: &Expr) -> Option<(Local, String)> {
+    let ExprKind::Builtin {
+        op: Builtin::Eq,
+        args,
+    } = &cond.kind
+    else {
+        return None;
+    };
+    let [left, right] = args.as_slice() else {
+        return None;
+    };
+    let (ExprKind::Dot { record, field }, ExprKind::Str(tag)) = (&left.kind, &right.kind) else {
+        return None;
+    };
+    let ExprKind::Local(local) = &record.kind else {
+        return None;
+    };
+    (field.as_str() == "tag").then(|| (*local, tag.as_str().to_owned()))
+}

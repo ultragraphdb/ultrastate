@@ -1,0 +1,123 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+
+mod gen_command_run;
+
+use std::path::{Path, PathBuf};
+
+use crate::GenError;
+
+/// How `gen` is called.
+pub(crate) const USAGE: &str = "usage: gen [--multiple_out_files] [--folder_out_name=<name>] \
+<spec folder> <model config> <crate's parent folder | out file>";
+
+/// A run of `gen`, as its command line gives it: the flags, the folder of the specification,
+/// the model's configuration, and where to write. An existing folder receives the crate
+/// `<folder>/<name>`; any other path receives one file.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GenCommand {
+    flags: Vec<String>,
+    multiple: bool,
+    crate_name: Option<String>,
+    spec_dir: PathBuf,
+    config: PathBuf,
+    out: PathBuf,
+}
+
+impl GenCommand {
+    /// The run `args` describe: flags (`--multiple_out_files`, `--folder_out_name=<name>`) in
+    /// any position, then the spec folder, the model config and the out path.
+    ///
+    /// # Errors
+    /// [`GenError::Usage`] for an unknown flag, a crate name outside `[a-z][a-z0-9_]*`, or other
+    /// than three paths.
+    pub fn parse(args: &[String]) -> Result<Self, GenError> {
+        let (flags, paths): (Vec<String>, Vec<String>) =
+            args.iter().cloned().partition(|a| a.starts_with("--"));
+        let mut multiple = false;
+        let mut crate_name = None;
+        for flag in &flags {
+            if flag == "--multiple_out_files" {
+                multiple = true;
+            } else if let Some(name) = flag.strip_prefix("--folder_out_name=") {
+                let valid = name.starts_with(|c: char| c.is_ascii_lowercase())
+                    && name
+                        .chars()
+                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
+                if !valid {
+                    return Err(GenError::Usage(format!(
+                        "{flag}: a crate name of lowercase letters, digits and `_`, starting with a letter"
+                    )));
+                }
+                crate_name = Some(name.to_owned());
+            } else {
+                return Err(GenError::Usage(format!("unknown flag {flag}\n{USAGE}")));
+            }
+        }
+        let [spec_dir, config, out] = paths.as_slice() else {
+            return Err(GenError::Usage(format!(
+                "{} paths given, 3 expected\n{USAGE}",
+                paths.len()
+            )));
+        };
+        Ok(Self {
+            flags,
+            multiple,
+            crate_name,
+            spec_dir: PathBuf::from(spec_dir),
+            config: PathBuf::from(config),
+            out: PathBuf::from(out),
+        })
+    }
+
+    /// Whether the crate is laid out one module per type and arm.
+    #[must_use]
+    pub fn is_multiple(&self) -> bool {
+        self.multiple
+    }
+
+    /// The crate's name, and its folder's below the out folder.
+    #[must_use]
+    pub fn crate_name(&self) -> Option<&str> {
+        self.crate_name.as_deref()
+    }
+
+    /// The folder of the specification.
+    #[must_use]
+    pub fn spec_dir(&self) -> &Path {
+        &self.spec_dir
+    }
+
+    /// The model's configuration; its root module is the `.tla` file of the same stem.
+    #[must_use]
+    pub fn config(&self) -> &Path {
+        &self.config
+    }
+
+    /// Where to write.
+    #[must_use]
+    pub fn out(&self) -> &Path {
+        &self.out
+    }
+
+    /// The run as a command from the repository's root `top`, which `make check-generated`
+    /// replays: `gen`, the flags as given, and each path from `top` where it lies below it.
+    #[must_use]
+    pub fn command_line(&self, top: &Path) -> String {
+        let from_top = |p: &Path| {
+            let abs = std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+            abs.strip_prefix(top)
+                .map_or_else(|_| p.display().to_string(), |r| r.display().to_string())
+        };
+        let mut words = vec!["gen".to_owned()];
+        words.extend(self.flags.iter().cloned());
+        words.extend([
+            from_top(&self.spec_dir),
+            from_top(&self.config),
+            from_top(&self.out),
+        ]);
+        words.join(" ")
+    }
+}

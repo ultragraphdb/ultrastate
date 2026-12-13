@@ -59,24 +59,24 @@ or in `ultrastate_sweep` are checked.
 
 ## 4. `ultrastate_codegen`: the printer
 
-- [ ] 4.1 Create the crate and the `gen` binary with the spike's flags (`--multiple_out_files`,
+- [x] 4.1 Create the crate and the `gen` binary with the spike's flags (`--multiple_out_files`,
   `--folder_out_name=<name>`) and the model config as input
 - [ ] 4.2 Types: records as structs with private fields and getters, tagged unions as enums with unit variants,
   bitsets, fixed arrays, sequences with a length, sentinels; tests per construct
-- [ ] 4.3 Integer sizing: the storage type from the domains and intermediates by interval arithmetic; `rem_euclid`;
+- [x] 4.3 Integer sizing: the storage type from the domains and intermediates by interval arithmetic; `rem_euclid`;
   the `at`, `get_mut`, `narrow` and `witness` helpers with `debug_assert!` fallbacks
 - [ ] 4.4 Expressions and the step: `IF`, `CASE`, `LET`, `EXCEPT`, bounded quantifiers, set operations, `CHOOSE` as
   least or greatest; per-function fresh names; hoisting of repeated calls
-- [ ] 4.5 The printer's checks against the source semantics: every arithmetic and comparison construct over every
+- [x] 4.5 The printer's checks against the source semantics: every arithmetic and comparison construct over every
   value of its operand domains up to 16 bits, in the dev and release profiles, against `tla-rs`
-- [ ] 4.6 Layout: single file and one module per type and arm, with precise imports and re-exports; equal public APIs
+- [x] 4.6 Layout: single file and one module per type and arm, with precise imports and re-exports; equal public APIs
   in both layouts
-- [ ] 4.7 Provenance header (license, time, generator, `tla-rs` commit, source and commit, model, command, content
+- [x] 4.7 Provenance header (license, time, generator, `tla-rs` commit, source and commit, model, command, content
   hash); value lists in the Rust type's order; each item names its definition and line
-- [ ] 4.8 Publishing through a staging folder: unchanged files untouched, hand edits replaced, stale files removed,
+- [x] 4.8 Publishing through a staging folder: unchanged files untouched, hand edits replaced, stale files removed,
   foreign files stop the run; tests for each
-- [ ] 4.9 The release-object panic check, with the fixture that indexes by a plain integer
-- [ ] 4.10 Regenerate `paxos_single` with `gen`: the code below every header equals the spike's output, and
+- [x] 4.9 The release-object panic check, with the fixture that indexes by a plain integer
+- [x] 4.10 Regenerate `paxos_single` with `gen`: the code below every header equals the spike's output, and
   `make check-generated` passes with `ULTRASTATE_GENERATOR` set to `gen`
 - [ ] 4.11 Review of group 4
 

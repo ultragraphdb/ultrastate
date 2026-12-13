@@ -6,6 +6,7 @@ members = [
     "crates/ultrastate_bench",
     "crates/ultrastate_sweep",
     "crates/ultrastate_tla",
+    "crates/ultrastate_codegen",
     "examples/paxos/paxos_simple/out/paxos_single",
 ]
 
@@ -18,15 +19,20 @@ license = "Apache-2.0"
 [workspace.dependencies]
 # Internal Dependencies.
 ultrastate_statechart = { path = "crates/ultrastate_statechart" }
+ultrastate_tla = { path = "crates/ultrastate_tla" }
 
 # bbcvc's tla-rs, pinned by commit: the TLA+ checker, front end and oracle (add-tla-generation,
-# D4 and D5). Only ultrastate_tla depends on it; the commit changes only through the
-# conformance gate.
+# D4 and D5). Only ultrastate_tla depends on it, and ultrastate_codegen on its resolved tree and
+# values; the commit changes only through the conformance gate.
 tla-tools-checker = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
 tla-tools-parser = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
 tla-tools-eval = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
 tla-tools-resolve = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
 tla-tools-value = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
+
+# The generator's text rewrites and content hashes (ultrastate_codegen).
+regex = "1"
+sha2 = "0.11"
 
 # Test and benchmark Dependencies.
 hegeltest = "0.54"

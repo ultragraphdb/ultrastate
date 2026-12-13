@@ -1,0 +1,233 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+
+use tla_tools_resolve::{DefId, Expr, ExprKind};
+
+use super::{Printed, Printer};
+use crate::types::const_value::ConstValue;
+use crate::types::env::Env;
+use crate::utils::code::{bare, paren};
+use crate::utils::names::upper;
+use crate::{GenError, IntRange, RustType};
+
+impl Printer<'_> {
+    /// Rust for `expr`, written in the definition `ctx`, and its type; `want` is the type the
+    /// context expects.
+    pub(crate) fn ex(
+        &mut self,
+        ctx: DefId,
+        expr: &Expr,
+        env: &mut Env,
+        want: Option<&RustType>,
+    ) -> Result<Printed, GenError> {
+        match &expr.kind {
+            ExprKind::Bool(value) => Ok((value.to_string(), RustType::Bool)),
+            ExprKind::Int(value) => self.int_literal(ctx, expr, *value),
+            ExprKind::Str(text) => self.str_lit(ctx, expr, text.as_str(), want),
+            ExprKind::Const(_) => self.constant(ctx, expr),
+            ExprKind::Local(local) => env.local(local),
+            ExprKind::Call { .. } => self.call(ctx, expr, env, want),
+            ExprKind::Builtin { .. } => self.builtin(ctx, expr, env),
+            ExprKind::And(items) => self.junction(ctx, items, env, true),
+            ExprKind::Or(items) => self.junction(ctx, items, env, false),
+            ExprKind::If { .. } => self.if_then_else(ctx, expr, env, want),
+            ExprKind::Case { .. } => self.case(ctx, expr, env, want),
+            ExprKind::Quant { .. } => self.quantifier(ctx, expr, env),
+            ExprKind::Choose { .. } => self.choose(ctx, expr, env),
+            ExprKind::SetEnum(items) => self.set_enum(ctx, expr, items, env, want),
+            ExprKind::SetFilter { .. } => self.set_filter(ctx, expr, env),
+            ExprKind::Tuple(items) => self.tuple(ctx, expr, items, env),
+            ExprKind::Record(fields) => self.record(ctx, fields, env),
+            ExprKind::Function { .. } => self.function(ctx, expr, env),
+            ExprKind::FuncApp { .. } => self.func_app(ctx, expr, env),
+            ExprKind::Dot { .. } => self.dot(ctx, expr, env),
+            ExprKind::Except { .. } => self.except(ctx, expr, env),
+            ExprKind::Var(_)
+            | ExprKind::CallParam { .. }
+            | ExprKind::CallConst { .. }
+            | ExprKind::OpArg(_)
+            | ExprKind::UnboundedQuant { .. }
+            | ExprKind::SetMap { .. }
+            | ExprKind::RecordSet(_)
+            | ExprKind::FuncSet { .. }
+            | ExprKind::Product(_)
+            | ExprKind::BoxAction { .. }
+            | ExprKind::AngleAction { .. }
+            | ExprKind::Fairness { .. } => Err(self.refuse(ctx, expr, refused(&expr.kind))),
+        }
+    }
+
+    /// An integer literal.
+    fn int_literal(&self, ctx: DefId, expr: &Expr, value: i64) -> Result<Printed, GenError> {
+        let range = IntRange::point(value);
+        if !range.fits_i32() {
+            return Err(GenError::Range {
+                what: format!("the literal {value}, outside i32"),
+                location: Some(self.at(ctx, expr)),
+            });
+        }
+        Ok((value.to_string(), RustType::Int(range)))
+    }
+
+    /// A constant of the model: an integer by its `pub const`, a boolean folded to its value.
+    fn constant(&self, ctx: DefId, expr: &Expr) -> Result<Printed, GenError> {
+        let ExprKind::Const(id) = &expr.kind else {
+            return Err(GenError::Internal("a constant expected".to_owned()));
+        };
+        let declared = self.spec().constants.get(id.index());
+        let name = declared.map(|c| upper(c.name.as_str())).unwrap_or_default();
+        match self
+            .consts
+            .iter()
+            .find(|(n, _)| *n == name)
+            .map(|(_, v)| *v)
+        {
+            Some(ConstValue::Bool(value)) => Ok((value.to_string(), RustType::Bool)),
+            Some(ConstValue::Int(value)) => Ok((name, RustType::Int(IntRange::point(value)))),
+            None => Err(self.refuse(ctx, expr, "a constant without an integer or boolean value")),
+        }
+    }
+
+    /// A conjunction (`and`) or disjunction: each part as an operand, a part equal to the unit
+    /// dropped, and the whole folded to the zero when a part is the zero.
+    fn junction(
+        &mut self,
+        ctx: DefId,
+        items: &[Expr],
+        env: &mut Env,
+        and: bool,
+    ) -> Result<Printed, GenError> {
+        let (unit, zero, op) = if and {
+            ("true", "false", " && ")
+        } else {
+            ("false", "true", " || ")
+        };
+        let mut parts = Vec::new();
+        for item in items {
+            let part = paren(&self.ex(ctx, item, env, None)?.0);
+            if part != unit {
+                parts.push(part);
+            }
+        }
+        if parts.iter().any(|p| p == zero) {
+            return Ok((zero.to_owned(), RustType::Bool));
+        }
+        if parts.is_empty() {
+            Ok((unit.to_owned(), RustType::Bool))
+        } else {
+            Ok((parts.join(op), RustType::Bool))
+        }
+    }
+
+    /// `IF c THEN t ELSE o`, whose type joins both branches'.
+    fn if_then_else(
+        &mut self,
+        ctx: DefId,
+        expr: &Expr,
+        env: &mut Env,
+        want: Option<&RustType>,
+    ) -> Result<Printed, GenError> {
+        let ExprKind::If {
+            cond,
+            then,
+            otherwise,
+        } = &expr.kind
+        else {
+            return Err(GenError::Internal("an IF expected".to_owned()));
+        };
+        let (c, _) = self.ex(ctx, cond, env, None)?;
+        let (t, tt) = self.ex(ctx, then, env, want)?;
+        let (o, ot) = self.ex(ctx, otherwise, env, want.or(Some(&tt)))?;
+        let code = format!("if {} {{ {} }} else {{ {} }}", bare(&c), bare(&t), bare(&o));
+        Ok((code, tt.merge(&ot)?))
+    }
+
+    /// A sequence of at most one element, as an `Option`.
+    fn tuple(
+        &mut self,
+        ctx: DefId,
+        expr: &Expr,
+        items: &[Expr],
+        env: &mut Env,
+    ) -> Result<Printed, GenError> {
+        match items {
+            [] => Ok((
+                "None".to_owned(),
+                RustType::Opt(Box::new(RustType::Unknown)),
+            )),
+            [one] => {
+                let (c, t) = self.ex(ctx, one, env, None)?;
+                Ok((format!("Some({})", t.store(&c)), RustType::Opt(Box::new(t))))
+            }
+            [_, _, ..] => Err(self.refuse(ctx, expr, "a sequence of more than one element")),
+        }
+    }
+
+    /// A set of integers written out, as a bitset over the domain `want` names.
+    fn set_enum(
+        &mut self,
+        ctx: DefId,
+        expr: &Expr,
+        items: &[Expr],
+        env: &mut Env,
+        want: Option<&RustType>,
+    ) -> Result<Printed, GenError> {
+        let ty = if let Some(RustType::Bits(domain)) = want {
+            RustType::Bits(domain.clone())
+        } else {
+            RustType::Bits(String::new())
+        };
+        if items.is_empty() {
+            return Ok(("0".to_owned(), ty));
+        }
+        let mut parts = Vec::new();
+        for item in items {
+            let (code, item_ty) = self.ex(ctx, item, env, None)?;
+            if !item_ty.is_int() {
+                return Err(self.refuse(ctx, expr, "a set of other than integers"));
+            }
+            parts.push(format!("bit({})", bare(&code)));
+        }
+        Ok((parts.join(" | "), ty))
+    }
+}
+
+/// What the printer calls a construct it does not translate.
+fn refused(kind: &ExprKind) -> &'static str {
+    match kind {
+        ExprKind::Var(_) => "a state variable",
+        ExprKind::CallParam { .. } => "an operator parameter applied",
+        ExprKind::CallConst { .. } => "a constant operator applied",
+        ExprKind::OpArg(_) => "an operator passed as an argument",
+        ExprKind::UnboundedQuant { .. } => "an unbounded quantifier",
+        ExprKind::SetMap { .. } => "a set map {e : x \\in S}",
+        ExprKind::RecordSet(_) => "a set of records as a value",
+        ExprKind::FuncSet { .. } => "a set of functions as a value",
+        ExprKind::Product(_) => "a Cartesian product",
+        ExprKind::BoxAction { .. } | ExprKind::AngleAction { .. } => "an action",
+        ExprKind::Fairness { .. } => "a fairness condition",
+        ExprKind::Bool(_)
+        | ExprKind::Int(_)
+        | ExprKind::Str(_)
+        | ExprKind::Const(_)
+        | ExprKind::Local(_)
+        | ExprKind::Call { .. }
+        | ExprKind::Builtin { .. }
+        | ExprKind::And(_)
+        | ExprKind::Or(_)
+        | ExprKind::If { .. }
+        | ExprKind::Case { .. }
+        | ExprKind::Quant { .. }
+        | ExprKind::Choose { .. }
+        | ExprKind::SetEnum(_)
+        | ExprKind::SetFilter { .. }
+        | ExprKind::Tuple(_)
+        | ExprKind::Record(_)
+        | ExprKind::Function { .. }
+        | ExprKind::FuncApp { .. }
+        | ExprKind::Dot { .. }
+        | ExprKind::Except { .. } => "an expression",
+    }
+}

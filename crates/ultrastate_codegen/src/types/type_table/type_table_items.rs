@@ -1,0 +1,163 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+
+use crate::utils::code::variant;
+use crate::utils::names::{cite, pascal, snake};
+use crate::{GenError, TypeDef, TypeField, TypeItem, TypeKind, TypeTable, TypeVariant};
+
+/// The derives of every generated type: values are `Copy`, compared and hashed by content.
+const DERIVE: &str = "#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]";
+
+impl TypeTable {
+    /// One item per type, in the order of [`TypeTable::defs`]: its definition, with its getters,
+    /// and the `From` impls into each union that holds all its variants. `field_vis` is the
+    /// visibility of struct fields: private in one file, `pub(crate) ` across files.
+    ///
+    /// # Errors
+    /// [`GenError::Internal`] when a field's type is still unknown.
+    pub fn type_items(&self, field_vis: &str) -> Result<Vec<TypeItem>, GenError> {
+        let mut items = Vec::new();
+        for def in &self.defs {
+            let doc = format!("/// `{}` ({}).", def.name(), cite(def.location()));
+            let code = match def.kind() {
+                TypeKind::Struct(fields) => struct_code(def, &doc, fields, field_vis)?,
+                TypeKind::Enum(values) => enum_code(def, &doc, values),
+                TypeKind::Union(variants) => union_code(def, &doc, variants)?,
+            };
+            items.push(TypeItem::new(def.name(), code));
+        }
+        for (big, code) in self.conversions() {
+            if let Some(item) = items.iter_mut().find(|item| item.name() == big) {
+                item.add_impl("from", &code);
+            }
+        }
+        Ok(items)
+    }
+
+    /// For each pair of unions where the first's variants all belong to the second, the second's
+    /// name and the `From` impl between them. The second has more variants, or is `Event`: a node
+    /// without local events has an `Event` equal to its `Message`.
+    fn conversions(&self) -> Vec<(String, String)> {
+        let unions: Vec<(&str, &[TypeVariant])> = self
+            .defs
+            .iter()
+            .filter_map(|def| match def.kind() {
+                TypeKind::Union(variants) => Some((def.name(), variants.as_slice())),
+                TypeKind::Struct(_) | TypeKind::Enum(_) => None,
+            })
+            .collect();
+        let mut out = Vec::new();
+        for (small, svs) in &unions {
+            for (big, bvs) in &unions {
+                let larger = bvs.len() > svs.len() || (*big == EVENT && bvs.len() == svs.len());
+                if small == big || !larger || !svs.iter().all(|v| bvs.contains(v)) {
+                    continue;
+                }
+                out.push(((*big).to_owned(), from_code(small, big, svs)));
+            }
+        }
+        out
+    }
+}
+
+/// The name of the node's events.
+const EVENT: &str = "Event";
+
+/// The struct `def` with its fields and getters.
+fn struct_code(
+    def: &TypeDef,
+    doc: &str,
+    fields: &[TypeField],
+    field_vis: &str,
+) -> Result<String, GenError> {
+    let mut decls = Vec::new();
+    let mut getters = Vec::new();
+    for field in fields {
+        let (n, f, at) = (field.name(), snake(field.name()), cite(field.location()));
+        let storage = field.ty().storage_type()?;
+        decls.push(format!(
+            "    /// `{n}` ({at}).\n    {field_vis}{f}: {storage},"
+        ));
+        // A getter gives an integer field as `i32`, so the storage type stays internal.
+        let (ty, get) = if field.ty().is_int() {
+            ("i32".to_owned(), format!("i32::from(self.{f})"))
+        } else {
+            (storage, format!("self.{f}"))
+        };
+        getters.push(format!(
+            "    /// `{n}` ({at}).\n    #[must_use]\n    pub fn {f}(&self) -> {ty} {{\n        {get}\n    }}"
+        ));
+    }
+    let name = def.name();
+    Ok(format!(
+        "{doc}\n{DERIVE}\npub struct {name} {{\n{}\n}}\n\nimpl {name} {{\n{}\n}}\n",
+        decls.join("\n"),
+        getters.join("\n\n")
+    ))
+}
+
+/// The enum `def` of unit variants, one per string.
+fn enum_code(def: &TypeDef, doc: &str, values: &[String]) -> String {
+    let variants: Vec<String> = values
+        .iter()
+        .map(|v| format!("    /// `\"{v}\"`.\n    {},", pascal(v)))
+        .collect();
+    format!(
+        "{doc}\n{DERIVE}\npub enum {} {{\n{}\n}}\n",
+        def.name(),
+        variants.join("\n")
+    )
+}
+
+/// The enum `def` of a union, a unit variant for a tag without fields.
+fn union_code(def: &TypeDef, doc: &str, variants: &[TypeVariant]) -> Result<String, GenError> {
+    let mut out = Vec::new();
+    for v in variants {
+        let mut fields = Vec::new();
+        for field in v.fields() {
+            fields.push(format!(
+                "        /// `{}` ({}).\n        {}: {},",
+                field.name(),
+                cite(field.location()),
+                snake(field.name()),
+                field.ty().storage_type()?
+            ));
+        }
+        let tag = v.tag();
+        out.push(if fields.is_empty() {
+            format!("    /// `tag = \"{tag}\"`.\n    {tag},")
+        } else {
+            format!(
+                "    /// `tag = \"{tag}\"`.\n    {tag} {{\n{}\n    }},",
+                fields.join("\n")
+            )
+        });
+    }
+    Ok(format!(
+        "{doc}\n{DERIVE}\npub enum {} {{\n{}\n}}\n",
+        def.name(),
+        out.join("\n")
+    ))
+}
+
+/// `impl From<small> for big`: each variant to the variant of the same tag.
+fn from_code(small: &str, big: &str, variants: &[TypeVariant]) -> String {
+    let arms: Vec<String> = variants
+        .iter()
+        .map(|v| {
+            let fields: Vec<String> = v.fields().iter().map(|f| snake(f.name())).collect();
+            let inner = fields.join(", ");
+            format!(
+                "            {} => {},",
+                variant(small, v.tag(), &inner),
+                variant(big, v.tag(), &inner)
+            )
+        })
+        .collect();
+    format!(
+        "impl From<{small}> for {big} {{\n    fn from(x: {small}) -> Self {{\n        match x {{\n{}\n        }}\n    }}\n}}\n",
+        arms.join("\n")
+    )
+}
