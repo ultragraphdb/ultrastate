@@ -1,6 +1,6 @@
 # Multi-Paxos: the paper
 
-[`paxos.pdf`](paxos.pdf): Leslie Lamport, *The Part-Time Parliament*, ACM Transactions on Computer Systems 16(2), May
+[`lamport-paxos.pdf`](lamport-paxos.pdf): Leslie Lamport, *The Part-Time Parliament*, ACM Transactions on Computer Systems 16(2), May
 1998, 133–169; minor corrections 29 August 2000.
 
 ## Sections in scope
