@@ -1,4 +1,4 @@
-# The spike: generator and harness
+# The spike: generator, harness and obligations
 
 Reference code for `add-tla-generation`. It produced `examples/paxos/paxos_simple/out/paxos_single`
 and the measurements in `openspec/notes/2026-12-11-design.md` (*Evidence*) and
@@ -14,6 +14,7 @@ Each folder is its own Cargo project and depends on `tla-rs` by git, pinned to c
 | [`generator`](generator) | `gen2`: reads a priest spec through `tla-rs` and prints a `no_std` Rust crate (`--multiple_out_files`, `--folder_out_name=<name>`) or a single file, and optionally α |
 | [`harness`](harness) | the Synod cluster of generated priests explored by `ultrastate_sweep`, with the checks against `tla-rs` |
 | [`buggy_core`](buggy_core) | the priest generated with `Buggy = TRUE`, the harness's bug control |
+| [`obligations`](obligations) | `obligations`: checks each arm of `Step` over the fields it reads, abstracting `s`-only operator calls by their results; run as `obligations <spec dir> <cfg> <budget>` with `tla/small.cfg` or `tla/large.cfg` |
 
 ## Running it
 

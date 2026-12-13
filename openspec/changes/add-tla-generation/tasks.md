@@ -20,27 +20,27 @@ or in `ultrastate_sweep` are checked.
 
 ## 1. The pinned tool and the conformance gate
 
-- [ ] 1.1 Add `tla-rs` as a workspace git dependency pinned to `f1f6c668965d`, used only by `ultrastate_tla`
-- [ ] 1.2 A memory watchdog for `tla-rs` runs (`scripts/`), ending a run past its cap and reporting cap and peak;
+- [x] 1.1 Add `tla-rs` as a workspace git dependency pinned to `f1f6c668965d`, used only by `ultrastate_tla`
+- [x] 1.2 A memory watchdog for `tla-rs` runs (`scripts/`), ending a run past its cap and reporting cap and peak;
   tested with a model that exceeds a small cap
-- [ ] 1.3 Record TLC's results (verdict, distinct and generated counts, depth, counterexample length) for the 15
+- [x] 1.3 Record TLC's results (verdict, distinct and generated counts, depth, counterexample length) for the 15
   evaluated models and the Synod cluster in a committed table, with each model's source and commit
-- [ ] 1.4 The gate: rerun every recorded model against the pinned `tla-rs` under the watchdog and compare; a fixture
+- [x] 1.4 The gate: rerun every recorded model against the pinned `tla-rs` under the watchdog and compare; a fixture
   with a wrong recorded count must fail it
-- [ ] 1.5 Add a deadlock-checking model to the gate, recorded from TLC
-- [ ] 1.6 CI job for the gate within the library's three-minute budget; larger models on a schedule
+- [x] 1.5 Add a deadlock-checking model to the gate, recorded from TLC
+- [x] 1.6 CI job for the gate within the library's three-minute budget; larger models on a schedule
 - [ ] 1.7 Review of group 1
 
 ## 2. `ultrastate_tla`: loading and the `TLA-core` subset
 
-- [ ] 2.1 Create the crate (errors, types, traits per the repository's structure) with a loader over `tla-rs`
+- [x] 2.1 Create the crate (errors, types, traits per the repository's structure) with a loader over `tla-rs`
   (`load`, `bind_model`) that takes a spec folder, its `lib/`, and a model config with its root module
-- [ ] 2.2 One process per model: a guard that refuses a second model load in a process, with a test
-- [ ] 2.3 Typing: `Node`, `Event`, `Message` and every domain read from the resolved tree, each with its bounds and its
+- [x] 2.2 One process per model: a guard that refuses a second model load in a process, with a test
+- [x] 2.3 Typing: `Node`, `Event`, `Message` and every domain read from the resolved tree, each with its bounds and its
   sentinel; tested on `SynodPriest.tla`
-- [ ] 2.4 The subset checker: refuse unbounded domains, duplicate tags, primed variables, `ENABLED`, temporal
+- [x] 2.4 The subset checker: refuse unbounded domains, duplicate tags, primed variables, `ENABLED`, temporal
   operators, recursion and unbounded quantifiers, naming construct and location; one fixture module per refusal
-- [ ] 2.5 The cluster subset: `net` over the finite `Message` set, crash as an event, history variables; accept
+- [x] 2.5 The cluster subset: `net` over the finite `Message` set, crash as an event, history variables; accept
   `SynodCluster.tla`
 - [ ] 2.6 Review of group 2
 

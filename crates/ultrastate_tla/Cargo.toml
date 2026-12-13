@@ -1,0 +1,40 @@
+[package]
+name = "ultrastate_tla"
+description = "TLA-core specifications through tla-rs: loading, the subset check, typing, obligations and the oracle"
+edition = "2024"
+# tla-rs needs 1.90.
+rust-version = "1.90"
+version.workspace = true
+license.workspace = true
+repository = "https://github.com/ultragraphdb/ultrastate"
+readme = "README.md"
+autotests = false
+publish = false
+
+[dependencies]
+tla-tools-checker.workspace = true
+tla-tools-eval.workspace = true
+tla-tools-parser.workspace = true
+tla-tools-resolve.workspace = true
+tla-tools-value.workspace = true
+
+[[test]]
+name = "ultrastate_tla_tests"
+path = "tests/mod.rs"
+
+# A binary of its own: the process holds one model, so loading a second must be refused here
+# and nowhere else.
+[[test]]
+name = "process_guard_tests"
+path = "tests/utils/process_guard_tests.rs"
+
+# A process of its own: it holds the model of the typing cases.
+[[test]]
+name = "typing_tests"
+path = "tests/types/typing_tests.rs"
+
+[dev-dependencies]
+tla-tools-resolve.workspace = true
+
+[lints]
+workspace = true
