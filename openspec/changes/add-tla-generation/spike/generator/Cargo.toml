@@ -1,0 +1,25 @@
+# The spike generator: TLA-core priest spec to a no_std Rust crate. Reference code for
+# add-tla-generation, outside the workspace (see ../README.md).
+[package]
+name = "generate-spike"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[[bin]]
+name = "gen2"
+path = "src/bin/gen2.rs"
+
+[dependencies]
+regex = "1"
+sha2 = "0.10"
+tla-tools-checker = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
+tla-tools-eval = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
+tla-tools-resolve = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
+tla-tools-value = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

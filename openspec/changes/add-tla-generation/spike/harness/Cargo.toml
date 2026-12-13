@@ -1,0 +1,26 @@
+# The spike harness: the Synod cluster of generated priests, explored by ultrastate_sweep and
+# checked against tla-rs. Reference code for add-tla-generation, outside the workspace.
+[package]
+name = "synod-spike-v2"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[features]
+buggy = ["dep:synod_core_buggy"]
+
+[dependencies]
+synod_core = { package = "paxos_single", path = "../../../../../examples/paxos/paxos_simple/out/paxos_single" }
+synod_core_buggy = { path = "../buggy_core", optional = true }
+ultrastate_sweep = { path = "../../../../../crates/ultrastate_sweep" }
+tla-tools-checker = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
+tla-tools-eval = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
+tla-tools-resolve = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
+tla-tools-value = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
+dashmap = "6"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
