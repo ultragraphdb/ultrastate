@@ -1,0 +1,14 @@
+Cargo.lock
+  h_080fb89ca1f0c4 81,83,251,253
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9e81ba24a646a5752200956ffe2249f97e1a7710",
+  "prompts": {},
+  "humans": {
+    "h_080fb89ca1f0c4": {
+      "author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
