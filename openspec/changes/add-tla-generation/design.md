@@ -126,6 +126,12 @@ their diffs are reviewed, and `make build`, `make test` and the lints cover them
 records its command and content hash. A build-time generator would hide the code from review and
 make every build depend on `tla-rs` and the spec.
 
+**D16 Sequences declare their capacity with `BSeq(S, n)`.** A library module `BoundedSeq` defines
+`BSeq(S, n) == UNION {[1..k -> S] : k \in 0..n}`, the sequences over `S` of length at most `n`.
+The typer recognizes `BSeq` by name and the printer emits an array of `n` elements with a length.
+The definition is plain TLA+, so `tla-rs` and TLC check a spec that uses it unchanged. A capacity
+in the model configuration would hide a type in the configuration and depend on directives (D11).
+
 ## What is proved, by construction, checked, and trusted
 
 | Claim | Status | How |

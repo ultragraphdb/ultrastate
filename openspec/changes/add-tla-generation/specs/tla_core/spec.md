@@ -8,7 +8,8 @@ Each field's domain SHALL be finite and built from:
 - records;
 - functions over finite domains;
 - subsets of finite domains;
-- sequences with a declared capacity.
+- sequences with a declared capacity, written `BSeq(S, n)`: the sequences over `S` of length at
+  most `n`, defined in the library module `BoundedSeq`.
 
 A domain that needs "none" SHALL declare a sentinel beside it, such as `NoBallot == -1` with
 `OptBallot == Ballot \cup {NoBallot}`.
@@ -32,7 +33,8 @@ message.
 
 ### Requirement: The step is a pure, total, deterministic operator
 `Step(s, e)` SHALL return `[node |-> s2, out |-> m]`, with `s2` in `Node` and `m` a sequence of at
-most the outbox's capacity of messages. It SHALL have exactly one result for every event in every
+most the outbox's capacity of messages. The capacity is `n` when the step's result type declares
+`out` as `BSeq(Message, n)`, and one otherwise. It SHALL have exactly one result for every event in every
 state. An event whose action is not enabled SHALL return the state unchanged with no messages.
 The step SHALL use only:
 - `IF`, `CASE` and `LET`;
