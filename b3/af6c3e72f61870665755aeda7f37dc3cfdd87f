@@ -1,0 +1,35 @@
+crates/ultrastate_codegen/tests/fixtures/Choose.tla
+  s_7fe132aa4b94e0::t_d2fd848e0f44a3 17,64,75
+  s_7fe132aa4b94e0::t_e3d9bb21405886 15-16,31-32,39-41,53,57-59,62,71-74,81-83
+  s_7fe132aa4b94e0::t_48be62b82f6d2a 1-14,18-30,33-38,42-52,54-56,60-61,63,65-70,76-80,84
+crates/ultrastate_codegen/Cargo.toml
+  s_7fe132aa4b94e0::t_2f626063549ac4 43-47
+crates/ultrastate_codegen/src/types/printer/printer_quant.rs
+  s_7fe132aa4b94e0::t_8e0b005aefd562 178-179,182
+  s_7fe132aa4b94e0::t_909f044b475969 138-139,171,177,180-181
+  s_7fe132aa4b94e0::t_7a8fe736882b33 9,70-71,90-99,106-137,140,142-154,158-161
+  s_7fe132aa4b94e0::t_cf4ebd1a258bf4 141,183
+crates/ultrastate_codegen/tests/types/printer/printer_quant_tests.rs
+  s_7fe132aa4b94e0::t_6ba8f9298c5a72 35-45,54-80,82-90,95-105,110-112,117,130-134,142,144-156,160-219
+  s_7fe132aa4b94e0::t_2f626063549ac4 1-34,46-53,106-108,159,220
+  s_7fe132aa4b94e0::t_ab94de3f052753 118-129,135-141,143
+  s_7fe132aa4b94e0::t_e3d9bb21405886 81,91-94,109,113-116,157-158
+openspec/changes/add-tla-generation/tasks.md
+  s_7fe132aa4b94e0::t_aeb1bbb068ab28 68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b3af6c3e72f61870665755aeda7f37dc3cfdd87f",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
