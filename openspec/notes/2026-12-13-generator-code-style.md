@@ -82,7 +82,18 @@ that output small, total and easy to read, so the check is cheap and a reviewer 
      written, so the generator never replaces or deletes a file it did not write.
 
    The crate is committed: the checks hold for this code, and a change to the specification or
-   the generator shows as a diff of the Rust.
+   the generator shows as a diff of the Rust. The header's `Command:` line records the run, with
+   paths from the repository's root, and `make check-generated` (`scripts/check-generated.py`)
+   checks the committed crates:
+   - every file against its recorded hash, which needs only Python and catches a hand edit;
+   - if `ULTRASTATE_GENERATOR` names the generator binary, a replay of the command into a
+     temporary folder, compared file by file, which catches a change to the specification, the
+     model or the generator that nobody regenerated for.
+
+   The generator reads the model from the config `tla-rs` checks (`MCSynodCluster.cfg`, loaded
+   with its root module `MCSynodCluster.tla`), so the crate's constants are the checked ones by
+   construction. Generated values come in Rust's order of the type, not `tla-rs`'s: `tla-rs`
+   orders strings by when they were interned, so its order changed with the modules a run loaded.
 10. **One crate per name, one file or one module per type.** `--folder_out_name=<name>` writes
     the crate to `out/<name>/` and names it `<name>`: Cargo requires unique package names in a
     workspace, so each generated crate takes its own (`paxos_single` for the Synod priest). By
@@ -137,10 +148,9 @@ successor check each side has 15,662,381 edges.
   `step` stays total on it, but only T3's domain covers its result.
 - **The crate's extra lints** (`indexing_slicing`, `as_conversions`) are crate attributes. Ultra
   Style keeps one lint table for the workspace; they move there once the other crates comply.
-- **A check that the committed crate is current**: `make check-generated` would regenerate into a
-  temporary folder and compare hashes, catching a specification or generator change nobody
-  regenerated for. A check of the recorded hashes alone, which needs no generator, would catch
-  hand edits.
+- **`make check-generated` in CI**: the regeneration needs the generator binary, which lives
+  outside the repository until the generator becomes a crate; until then CI runs only the hash
+  check.
 - **The generator itself** is a spike: one 1,800-line file in the scratchpad. It becomes a crate
   under the openspec change `add-tla-generation`.
 

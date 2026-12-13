@@ -5,12 +5,13 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-13 07:36:08 UTC
+// Generated:  2026-12-13 07:42:48 UTC
 // Generator:  generate-spike 0.0.0 (gen2)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate c18e425b4c5a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 0f8e3cba64fe, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
-// Content:    sha256 70b4aeb7a23cbcebd5604fff143c67f6ea54e5777574ea3dbd4e7238350e4ba1
+// Command:    gen2 --multiple_out_files --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
+// Content:    sha256 7f47d6cc5601af8735e2429d5548cf382ae8384277a4c65f3529748413b2f850
 
 //! The model's constants, the specification's constant operators, the domains and the local events.
 
@@ -39,10 +40,8 @@ pub const PRIEST: [i32; 3] = [0, 1, 2];
 
 /// The values of `LocalEvent` (SynodPriest.tla:54).
 pub const LOCAL_EVENT: [Event; 31] = [
-    Event::SendLastVote,
-    Event::SendVoted,
-    Event::Succeed,
-    Event::Forget,
+    Event::TryNewBallot { b: 0 },
+    Event::TryNewBallot { b: 1 },
     Event::SendNextBallot { to: 0 },
     Event::SendNextBallot { to: 1 },
     Event::SendNextBallot { to: 2 },
@@ -52,22 +51,24 @@ pub const LOCAL_EVENT: [Event; 31] = [
     Event::SendSuccess { to: 0 },
     Event::SendSuccess { to: 1 },
     Event::SendSuccess { to: 2 },
-    Event::TryNewBallot { b: 0 },
-    Event::TryNewBallot { b: 1 },
     Event::StartPolling { q: 0, d: 0 },
-    Event::StartPolling { q: 1, d: 0 },
-    Event::StartPolling { q: 2, d: 0 },
-    Event::StartPolling { q: 4, d: 0 },
-    Event::StartPolling { q: 3, d: 0 },
-    Event::StartPolling { q: 5, d: 0 },
-    Event::StartPolling { q: 6, d: 0 },
-    Event::StartPolling { q: 7, d: 0 },
     Event::StartPolling { q: 0, d: 1 },
+    Event::StartPolling { q: 1, d: 0 },
     Event::StartPolling { q: 1, d: 1 },
+    Event::StartPolling { q: 2, d: 0 },
     Event::StartPolling { q: 2, d: 1 },
-    Event::StartPolling { q: 4, d: 1 },
+    Event::StartPolling { q: 3, d: 0 },
     Event::StartPolling { q: 3, d: 1 },
+    Event::StartPolling { q: 4, d: 0 },
+    Event::StartPolling { q: 4, d: 1 },
+    Event::StartPolling { q: 5, d: 0 },
     Event::StartPolling { q: 5, d: 1 },
+    Event::StartPolling { q: 6, d: 0 },
     Event::StartPolling { q: 6, d: 1 },
+    Event::StartPolling { q: 7, d: 0 },
     Event::StartPolling { q: 7, d: 1 },
+    Event::SendLastVote,
+    Event::SendVoted,
+    Event::Succeed,
+    Event::Forget,
 ];
