@@ -1,0 +1,23 @@
+openspec/notes/2026-12-13-generator-code-style.md
+  s_7fe132aa4b94e0::t_716a6b7e9b483f 94-114
+  s_7fe132aa4b94e0::t_e2fc1422f5770c 1-93,115-154
+examples/paxos/paxos_simple/out/README.md
+  s_7fe132aa4b94e0::t_6a89666e972c1b 6-7,10-17
+  s_7fe132aa4b94e0::t_ebf53c88fa9614 3-5,9,18-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c18e425b4c5a699d170d2d439ee96d30955fd6e3",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
