@@ -4,7 +4,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 mod load_error;
+mod obligation_error;
 mod subset_error;
 
 pub use load_error::LoadError;
+pub use obligation_error::ObligationError;
 pub use subset_error::SubsetError;

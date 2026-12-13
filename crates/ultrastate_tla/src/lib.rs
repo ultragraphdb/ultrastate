@@ -13,14 +13,19 @@
 //! or cluster specification is written in, and names the construct and where it stands.
 //! [`NodeTypes`] and [`ClusterTypes`] read a checked model's types: the node's record, its events
 //! and messages, the cluster's variables, each domain with its bounds and its sentinel.
+//!
+//! [`Obligations`] checks, before generation, that every arm of a node's `Step` evaluates,
+//! keeps the node in `Node` and sends at most the outbox's capacity of messages in `Message`,
+//! over every type-admitted state and every event of its tag.
 
 mod errors;
 mod types;
 mod utils;
 
-pub use errors::{LoadError, SubsetError};
+pub use errors::{LoadError, ObligationError, SubsetError};
 pub use types::{
-    ClusterTypes, ClusterVariable, EnumType, Field, FunctionType, IntDomain, Location,
-    ModelConstant, NodeTypes, RecordType, Refusal, Sentinel, SubsetCheck, TlaModel, TlaModule,
-    TlaType, UnionType, Variant,
+    ArmReport, ClusterTypes, ClusterVariable, EnumType, Field, FunctionType, IntDomain, Location,
+    ModelConstant, NodeTypes, ObligationFailure, ObligationReport, ObligationSettings,
+    ObligationSubject, Obligations, OperatorReport, RecordType, Refusal, Sentinel, StepArm,
+    SubsetCheck, TlaModel, TlaModule, TlaType, UnionType, Variant, Violation,
 };

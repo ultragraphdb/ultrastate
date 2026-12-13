@@ -46,15 +46,15 @@ or in `ultrastate_sweep` are checked.
 
 ## 3. `ultrastate_tla`: obligations
 
-- [ ] 3.1 The read set of each arm, following operator calls; the completeness check by random nodes with unread
+- [x] 3.1 The read set of each arm, following operator calls; the completeness check by random nodes with unread
   fields changed
-- [ ] 3.2 The per-arm check over the read fields: evaluates, stays in `Node`, outbox within capacity and in `Message`
-- [ ] 3.3 Abstraction of `s`-only operator calls by their result sets, a rewrite of a cloned tree, the budget, and the
+- [x] 3.2 The per-arm check over the read fields: evaluates, stays in `Node`, outbox within capacity and in `Message`
+- [x] 3.3 Abstraction of `s`-only operator calls by their result sets, a rewrite of a cloned tree, the budget, and the
   joint confirmation of an abstracted failure
-- [ ] 3.4 Tag coverage of the arms
-- [ ] 3.5 The spike's mutants as fixtures: the removed `lastTried` guard, `MaxVoteDec` without its no-ballot case,
+- [x] 3.4 Tag coverage of the arms
+- [x] 3.5 The spike's mutants as fixtures: the removed `lastTried` guard, `MaxVoteDec` without its no-ballot case,
   `MaxVoteDec(s) + 1` as the decree; each must fail with arm, state and event named
-- [ ] 3.6 The Synod priest's obligations at 5 priests, ballots 0–3, decrees 0–2 within 60 s and a memory bound
+- [x] 3.6 The Synod priest's obligations at 5 priests, ballots 0–3, decrees 0–2 within 60 s and a memory bound
 - [ ] 3.7 Review of group 3
 
 ## 4. `ultrastate_codegen`: the printer

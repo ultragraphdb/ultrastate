@@ -6,4 +6,6 @@
 #[cfg(test)]
 mod load_error_tests;
 #[cfg(test)]
+mod obligation_error_tests;
+#[cfg(test)]
 mod subset_error_tests;

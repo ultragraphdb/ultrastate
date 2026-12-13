@@ -1,0 +1,167 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+
+mod obligations_abstract;
+mod obligations_arms;
+mod obligations_check;
+mod obligations_joint;
+mod obligations_reads;
+mod obligations_verdict;
+
+use tla_tools_eval::Value;
+use tla_tools_resolve::{DefBody, DefId, Expr, ExprKind};
+use tla_tools_value::Symbol;
+
+use crate::utils::admission::Admission;
+use crate::utils::arm_plan::ArmPlan;
+use crate::utils::value_domain::ValueDomain;
+use crate::{
+    NodeTypes, ObligationError, ObligationSettings, RecordType, Refusal, StepArm, SubsetError,
+    TlaModel, TlaType,
+};
+
+/// The obligations of a node specification's `Step`, checked before generation.
+///
+/// Each arm of `Step`'s `CASE`, for every type-admitted node `s`, reachable or not, and every
+/// event `e` of the arm's tag, must evaluate without error, keep the node in `Node`, and send at
+/// most the outbox's capacity of messages, each in `Message`. The check varies only the fields
+/// of `s` an arm reads, the others fixed. When an arm's joint check exceeds the abstraction
+/// limit, each call of an operator with `s` alone is checked on its own, and the arm is checked
+/// with those calls replaced by values from their result sets; a failure there is confirmed by
+/// the joint check before it is reported.
+pub struct Obligations<'m> {
+    model: &'m TlaModel,
+    settings: ObligationSettings,
+    node: RecordType,
+    message: TlaType,
+    admission: Admission,
+    fields: Vec<(Symbol, ValueDomain)>,
+    base: Vec<Value>,
+    step: DefId,
+    arms: Vec<StepArm>,
+    plans: Vec<ArmPlan>,
+}
+
+impl<'m> Obligations<'m> {
+    /// The obligations of the node specification `model` holds, checked with `settings`.
+    ///
+    /// # Errors
+    /// - [`ObligationError::Types`] when the types of `Node`, `Event` or `Message` cannot be
+    ///   read or enumerated;
+    /// - [`ObligationError::StepShape`] when `Step(s, e)` is missing or not a `CASE`;
+    /// - [`ObligationError::ArmWithoutTag`], [`ObligationError::TagRepeated`],
+    ///   [`ObligationError::TagOutsideEvent`] or [`ObligationError::TagMissing`] when the arms'
+    ///   tags are not distinct literals covering `Event`.
+    pub fn new(model: &'m TlaModel, settings: ObligationSettings) -> Result<Self, ObligationError> {
+        let types = NodeTypes::read(model).map_err(ObligationError::Types)?;
+        let node = TlaType::Record(types.node().clone());
+        let event = TlaType::Union(types.event().clone());
+        let message = TlaType::Union(types.message().clone());
+        let admission = Admission::new(model, &[&node, &event, &message]).map_err(types_error)?;
+        let mut fields = Vec::new();
+        let mut base = Vec::new();
+        for field in types.node().fields() {
+            let domain = ValueDomain::of(field.ty(), &admission).map_err(types_error)?;
+            let first = domain
+                .get(0)
+                .ok_or_else(|| types_error(format!("the field {} has no value", field.name())))?;
+            base.push(first);
+            fields.push((Symbol::intern(field.name()), domain));
+        }
+        let (step, arms, plans) = obligations_arms::read_arms(model, &types, &admission)?;
+        Ok(Self {
+            model,
+            settings,
+            node: types.node().clone(),
+            message,
+            admission,
+            fields,
+            base,
+            step,
+            arms,
+            plans,
+        })
+    }
+
+    /// The arms of `Step`, in the `CASE`'s order.
+    #[must_use]
+    pub fn arms(&self) -> &[StepArm] {
+        &self.arms
+    }
+
+    /// The settings the check runs with.
+    #[must_use]
+    pub fn settings(&self) -> &ObligationSettings {
+        &self.settings
+    }
+
+    /// The guard and the value of arm `index` of `Step`'s `CASE`.
+    fn arm_exprs(&self, index: usize) -> Option<(&'m Expr, &'m Expr)> {
+        let DefBody::Expr(body) = &self.model.module().spec().def(self.step).body else {
+            return None;
+        };
+        let ExprKind::Case { arms, .. } = &body.kind else {
+            return None;
+        };
+        arms.get(index).map(|(guard, value)| (guard, value))
+    }
+
+    /// The position of the arm `tag`.
+    fn arm_position(&self, tag: &str) -> Result<usize, ObligationError> {
+        self.arms
+            .iter()
+            .position(|arm| arm.tag() == tag)
+            .ok_or_else(|| ObligationError::UnknownArm(tag.to_owned()))
+    }
+
+    /// The number of nodes that vary the fields at the positions `support`.
+    fn nodes(&self, support: &[usize]) -> u128 {
+        support.iter().fold(1_u128, |size, &field| {
+            size.saturating_mul(
+                self.fields
+                    .get(field)
+                    .map_or(1, |(_, domain)| domain.size()),
+            )
+        })
+    }
+
+    /// The node with the fields at the positions `support` set to the mixed-radix digits of
+    /// `index`, the first varying fastest, and every other field at its first value.
+    fn node(&self, support: &[usize], index: u128) -> Option<Value> {
+        let mut values = self.base.clone();
+        let mut rest = index;
+        for &field in support {
+            let (_, domain) = self.fields.get(field)?;
+            *values.get_mut(field)? = domain.get(rest % domain.size())?;
+            rest /= domain.size();
+        }
+        Some(self.record(values))
+    }
+
+    /// The node whose fields have `values`, in `Node`'s order.
+    fn record(&self, values: Vec<Value>) -> Value {
+        Value::record(
+            self.fields
+                .iter()
+                .map(|(name, _)| *name)
+                .zip(values)
+                .collect(),
+        )
+    }
+
+    /// The names of the fields at the positions `support`.
+    fn field_names(&self, support: &[usize]) -> Vec<String> {
+        support
+            .iter()
+            .filter_map(|&field| self.fields.get(field))
+            .map(|(name, _)| name.as_str().to_owned())
+            .collect()
+    }
+}
+
+/// The type error `message` describes.
+fn types_error(message: String) -> ObligationError {
+    ObligationError::Types(SubsetError::new(Refusal::UnsupportedType(message), None))
+}

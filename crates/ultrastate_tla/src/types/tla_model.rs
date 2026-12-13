@@ -4,10 +4,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use std::path::Path;
+use std::sync::Arc;
 
 use tla_tools_checker::load::{self, Library};
 use tla_tools_eval::{ConstBinding, Evaluator, Value, bind_model};
-use tla_tools_resolve::{DefId, Expr};
+use tla_tools_resolve::{DefId, Expr, Spec};
 
 use crate::types::tla_module::library_of;
 use crate::utils::process_guard;
@@ -20,6 +21,8 @@ pub struct TlaModel {
     module: TlaModule,
     evaluator: Evaluator,
     constants: Vec<ModelConstant>,
+    bindings: Vec<ConstBinding>,
+    overrides: Vec<(DefId, ConstBinding)>,
 }
 
 impl TlaModel {
@@ -45,12 +48,14 @@ impl TlaModel {
             .map_err(|error| LoadError::Bind(format!("{error:?}")))?;
         let module = TlaModule::from_spec(loaded.spec, &root);
         let constants = constants(&module, &bound.constants);
-        let evaluator =
-            Evaluator::new(module.shared_spec(), bound.constants).with_overrides(bound.overrides);
+        let evaluator = Evaluator::new(module.shared_spec(), bound.constants.clone())
+            .with_overrides(bound.overrides.clone());
         Ok(Self {
             module,
             evaluator,
             constants,
+            bindings: bound.constants,
+            overrides: bound.overrides,
         })
     }
 
@@ -64,6 +69,12 @@ impl TlaModel {
     #[must_use]
     pub fn evaluator(&self) -> &Evaluator {
         &self.evaluator
+    }
+
+    /// An evaluator over `spec`, a rewritten copy of the model's specification with the same
+    /// definitions and constants, bound as the model binds them.
+    pub(crate) fn evaluator_over(&self, spec: Arc<Spec>) -> Evaluator {
+        Evaluator::new(spec, self.bindings.clone()).with_overrides(self.overrides.clone())
     }
 
     /// The constants and the values the configuration gives them, in declaration order.
