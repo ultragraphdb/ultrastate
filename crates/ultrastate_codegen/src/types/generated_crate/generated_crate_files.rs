@@ -31,17 +31,6 @@ impl GeneratedCrate {
         files
     }
 
-    /// The crate's items as one file outside a crate, below the provenance header.
-    #[must_use]
-    pub fn core_file(&self) -> String {
-        format!(
-            "//! {}: types, `step` and `init_node` from {}.tla.\n\n{}",
-            self.subject().short(),
-            self.source_module(),
-            self.one_file()
-        )
-    }
-
     /// The documentation and attributes of `src/lib.rs`.
     pub(crate) fn crate_doc(&self) -> String {
         let text = format!(

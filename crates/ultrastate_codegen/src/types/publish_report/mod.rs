@@ -3,7 +3,8 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use std::fmt;
+mod publish_report_display;
+
 use std::path::{Path, PathBuf};
 
 /// What publishing a crate changed: the files written, kept unchanged, and removed.
@@ -53,18 +54,5 @@ impl PublishReport {
 
     pub(crate) fn remove(&mut self, path: PathBuf) {
         self.removed.push(path);
-    }
-}
-
-impl fmt::Display for PublishReport {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "published {}: {} written, {} unchanged, {} removed",
-            self.dir.display(),
-            self.written.len(),
-            self.kept.len(),
-            self.removed.len()
-        )
     }
 }

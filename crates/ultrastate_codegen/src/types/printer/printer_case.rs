@@ -146,12 +146,16 @@ impl Printer<'_> {
         env: &Env,
     ) -> Result<String, GenError> {
         let helper = format!("{}_{}", t.name, snake(scope.tag));
+        let at = self.location(env.module, scope.cond.span.start);
+        let what = format!(
+            "the arm `{}.tag = \"{}\"` of {}",
+            scope.scrutinee, scope.tag, t.def_name
+        );
+        self.claim_fn(&helper, &what, Some(at.clone()))?;
+        // The arm reads its variant's fields through their bindings; it takes the matched value
+        // itself only when it uses it whole, as in `Send(s, e)`.
         let mut params = Vec::new();
-        for (n, ty) in t
-            .params
-            .iter()
-            .filter(|(n, _)| n != scope.scrutinee && uses(b, n))
-        {
+        for (n, ty) in t.params.iter().filter(|(n, _)| uses(b, n)) {
             params.push((n.clone(), ty.compute_type()?));
         }
         for f in used {
@@ -162,7 +166,7 @@ impl Printer<'_> {
         }
         let sig: Vec<String> = params.iter().map(|(n, ty)| format!("{n}: {ty}")).collect();
         let args: Vec<String> = params.iter().map(|(n, _)| n.clone()).collect();
-        let at = cite(&self.location(env.module, scope.cond.span.start));
+        let at = cite(&at);
         let fn_names: Vec<String> = self.fns.iter().map(|f| f.name().to_owned()).collect();
         let body = bare(&tidy(&hoist(b, &args, &fn_names))?);
         let code = format!(

@@ -3,5 +3,8 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+// `printer_arith_tests`, `printer_bound_tests` and `printer_expr_tests` are test targets of their
+// own (`Cargo.toml`): each process holds the model of its fixture.
+
 #[cfg(test)]
 mod printer_tests;

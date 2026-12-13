@@ -6,10 +6,11 @@
 //! `gen`: a `TLA-core` node specification's model to a `no_std` Rust crate.
 //!
 //! ```text
-//! gen [--multiple_out_files] [--folder_out_name=<name>] <spec folder> <model config> <out>
+//! gen [--multiple_out_files] --folder_out_name=<name> <spec folder> <model config> <out folder>
 //! ```
 //!
-//! With an existing folder as `<out>`, it writes the crate `<out>/<name>`; otherwise one file.
+//! It writes the crate `<out folder>/<name>`: one `src/lib.rs`, or with `--multiple_out_files` one
+//! file per item group.
 
 use std::process::ExitCode;
 

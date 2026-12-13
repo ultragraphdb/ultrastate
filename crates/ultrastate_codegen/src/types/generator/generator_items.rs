@@ -20,18 +20,22 @@ pub(super) fn items(
     let table = printer.table();
     let range = table.int_range();
     let int_type = int_type(range)?;
-    let widest = table
-        .domains()
-        .values()
-        .filter(|values| values.iter().all(|x| (0..64).contains(x)))
-        .map(Vec::len)
-        .max()
-        .unwrap_or(1);
-    let (set_type, set_bits) = set_type(widest);
-    let mut constants = constants(printer);
+    // Bit `x` holds the value `x`, so `Set` needs a bit for every value up to the greatest.
+    let positions = table
+        .set_values()
+        .map_or(1, |values| values.hi().saturating_add(1));
+    let (set_type, set_bits) = set_type(positions);
+    let mut constants = constants(printer)?;
     if let Some(local_events) = local_events {
-        constants.push(("LOCAL_EVENT".to_owned(), local_events));
+        claim(
+            &mut constants,
+            "LOCAL_EVENT",
+            "the definition LocalEvent",
+            local_events,
+        )?;
     }
+    let constants: Vec<(String, String)> =
+        constants.into_iter().map(|(n, (_, c))| (n, c)).collect();
     let aliases = vec![
         (
             "Int".to_owned(),
@@ -45,7 +49,7 @@ pub(super) fn items(
         (
             "Set".to_owned(),
             format!(
-                "/// A subset of a domain of at most {set_bits} integers in `0..{set_bits}`, as a bitset.\n\
+                "/// A set of integers in `0..{set_bits}` as a bitset: bit `x` holds the value `x`.\n\
                  pub type Set = {set_type};\n"
             ),
         ),
@@ -76,33 +80,79 @@ pub(super) fn items(
     })
 }
 
+/// The crate's constants by Rust name, each with what it comes from and its code.
+type Constants = Vec<(String, (String, String))>;
+
 /// The model's integer constants, the constant operators with an integer value, and the
-/// domains, by name.
-fn constants(printer: &Printer<'_>) -> Vec<(String, String)> {
+/// domains, by name, each citing where the specification declares or defines it.
+///
+/// # Errors
+/// [`GenError::Unsupported`] when two of them print as the same name.
+fn constants(printer: &Printer<'_>) -> Result<Constants, GenError> {
     let mut constants = Vec::new();
-    for (name, value) in printer.consts() {
-        if let ConstValue::Int(value) = value {
-            let code = format!("/// The model's `{name}`.\npub const {name}: i32 = {value};\n");
-            constants.push((name.clone(), code));
+    for c in printer.consts() {
+        if let ConstValue::Int(value) = c.value {
+            let (name, at) = (&c.name, cite(&c.at));
+            let code = format!(
+                "/// The model's `{}` ({at}).\npub const {name}: i32 = {value};\n",
+                c.tla
+            );
+            claim(
+                &mut constants,
+                name,
+                &format!("the constant {}", c.tla),
+                code,
+            )?;
         }
     }
-    for (name, value, at) in printer.sentinels() {
-        let code = format!(
-            "/// From `{name}` ({}).\npub const {name}: i32 = {value};\n",
-            cite(at)
-        );
-        constants.push((name.clone(), code));
+    for c in printer.sentinels() {
+        if let ConstValue::Int(value) = c.value {
+            let (name, at) = (&c.name, cite(&c.at));
+            let code = format!(
+                "/// From `{}` ({at}).\npub const {name}: i32 = {value};\n",
+                c.tla
+            );
+            claim(
+                &mut constants,
+                name,
+                &format!("the definition {}", c.tla),
+                code,
+            )?;
+        }
     }
-    for (name, values) in printer.table().domains() {
+    let table = printer.table();
+    for (name, values) in table.domains() {
+        let source = table
+            .domain_source(name)
+            .ok_or_else(|| GenError::Internal(format!("the domain {name} without a source")))?;
+        let doc = match &source.owner {
+            Some(owner) => format!("The values of `{owner}` ({})", cite(&source.at)),
+            None => format!("The values of the set at {}", cite(&source.at)),
+        };
         let vs: Vec<String> = values.iter().map(i64::to_string).collect();
         let code = format!(
-            "/// The domain `{name}`.\npub const {name}: [i32; {}] = [{}];\n",
+            "/// {doc}.\npub const {name}: [i32; {}] = [{}];\n",
             values.len(),
             vs.join(", ")
         );
-        constants.push((name.clone(), code));
+        claim(&mut constants, name, &source.describe(), code)?;
     }
-    constants
+    Ok(constants)
+}
+
+/// Adds the constant `name`, from `owner`, with `code` to `constants`.
+///
+/// # Errors
+/// [`GenError::Unsupported`] when another constant of that name comes from elsewhere.
+fn claim(constants: &mut Constants, name: &str, owner: &str, code: String) -> Result<(), GenError> {
+    if let Some((_, (known, _))) = constants.iter().find(|(n, _)| n == name) {
+        return Err(GenError::unsupported(
+            format!("{known} and {owner}, which both print as the constant {name}"),
+            None,
+        ));
+    }
+    constants.push((name.to_owned(), (owner.to_owned(), code)));
+    Ok(())
 }
 
 /// The smallest signed type holding `range`.
@@ -123,11 +173,15 @@ fn int_type(range: IntRange) -> Result<&'static str, GenError> {
 }
 
 /// The smallest unsigned type with at least `bits` bits, and its bits.
-fn set_type(bits: usize) -> (&'static str, u32) {
+fn set_type(bits: i64) -> (&'static str, u32) {
     match bits {
-        0..=8 => ("u8", 8),
+        i64::MIN..=8 => ("u8", 8),
         9..=16 => ("u16", 16),
         17..=32 => ("u32", 32),
         _ => ("u64", 64),
     }
 }
+
+#[cfg(test)]
+#[path = "../../../tests/types/generator/generator_items_tests.rs"]
+mod generator_items_tests;

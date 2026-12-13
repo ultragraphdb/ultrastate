@@ -10,17 +10,17 @@ use std::path::{Path, PathBuf};
 use crate::GenError;
 
 /// How `gen` is called.
-pub(crate) const USAGE: &str = "usage: gen [--multiple_out_files] [--folder_out_name=<name>] \
-<spec folder> <model config> <crate's parent folder | out file>";
+pub(crate) const USAGE: &str = "usage: gen [--multiple_out_files] --folder_out_name=<name> \
+<spec folder> <model config> <out folder>";
 
-/// A run of `gen`, as its command line gives it: the flags, the folder of the specification,
-/// the model's configuration, and where to write. An existing folder receives the crate
-/// `<folder>/<name>`; any other path receives one file.
+/// A run of `gen`, as its command line gives it: the flags, the folder that holds the module
+/// defining `Step`, the model's configuration, and the existing folder that receives the crate
+/// `<out>/<name>`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GenCommand {
     flags: Vec<String>,
     multiple: bool,
-    crate_name: Option<String>,
+    crate_name: String,
     spec_dir: PathBuf,
     config: PathBuf,
     out: PathBuf,
@@ -31,8 +31,8 @@ impl GenCommand {
     /// any position, then the spec folder, the model config and the out path.
     ///
     /// # Errors
-    /// [`GenError::Usage`] for an unknown flag, a crate name outside `[a-z][a-z0-9_]*`, or other
-    /// than three paths.
+    /// [`GenError::Usage`] for an unknown flag, a missing `--folder_out_name`, a crate name
+    /// outside `[a-z][a-z0-9_]*`, or other than three paths.
     pub fn parse(args: &[String]) -> Result<Self, GenError> {
         let (flags, paths): (Vec<String>, Vec<String>) =
             args.iter().cloned().partition(|a| a.starts_with("--"));
@@ -62,6 +62,11 @@ impl GenCommand {
                 paths.len()
             )));
         };
+        let Some(crate_name) = crate_name else {
+            return Err(GenError::Usage(format!(
+                "--folder_out_name=<name>: the folder and name of the crate\n{USAGE}"
+            )));
+        };
         Ok(Self {
             flags,
             multiple,
@@ -80,11 +85,11 @@ impl GenCommand {
 
     /// The crate's name, and its folder's below the out folder.
     #[must_use]
-    pub fn crate_name(&self) -> Option<&str> {
-        self.crate_name.as_deref()
+    pub fn crate_name(&self) -> &str {
+        &self.crate_name
     }
 
-    /// The folder of the specification.
+    /// The folder that holds the module defining `Step`.
     #[must_use]
     pub fn spec_dir(&self) -> &Path {
         &self.spec_dir
@@ -96,7 +101,7 @@ impl GenCommand {
         &self.config
     }
 
-    /// Where to write.
+    /// The folder that receives the crate.
     #[must_use]
     pub fn out(&self) -> &Path {
         &self.out

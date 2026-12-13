@@ -5,6 +5,8 @@
 
 mod generated_crate_files;
 
+use std::path::{Path, PathBuf};
+
 use crate::{CrateSubject, FnItem, TypeItem};
 
 /// The items of a generated crate, before they are laid out in files: constants, type aliases,
@@ -13,6 +15,7 @@ use crate::{CrateSubject, FnItem, TypeItem};
 pub struct GeneratedCrate {
     subject: CrateSubject,
     source_module: String,
+    source_file: PathBuf,
     constants: Vec<(String, String)>,
     aliases: Vec<(String, String)>,
     types: Vec<TypeItem>,
@@ -42,13 +45,14 @@ pub(crate) struct CrateItems {
 impl GeneratedCrate {
     pub(crate) fn new(
         subject: CrateSubject,
-        source_module: &str,
+        (source_module, source_file): (&str, &Path),
         items: CrateItems,
         multiple: bool,
     ) -> Self {
         Self {
             subject,
             source_module: source_module.to_owned(),
+            source_file: source_file.to_path_buf(),
             constants: items.constants,
             aliases: items.aliases,
             types: items.types,
@@ -64,6 +68,12 @@ impl GeneratedCrate {
     #[must_use]
     pub fn source_module(&self) -> &str {
         &self.source_module
+    }
+
+    /// The file of the module that defines `Step`.
+    #[must_use]
+    pub fn source_file(&self) -> &Path {
+        &self.source_file
     }
 
     /// What the documentation calls the node.

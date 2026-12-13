@@ -16,7 +16,7 @@ impl TypeTable {
     /// visibility of struct fields: private in one file, `pub(crate) ` across files.
     ///
     /// # Errors
-    /// [`GenError::Internal`] when a field's type is still unknown.
+    /// [`GenError::Unsupported`] for a struct field whose type no expression fixed.
     pub fn type_items(&self, field_vis: &str) -> Result<Vec<TypeItem>, GenError> {
         let mut items = Vec::new();
         for def in &self.defs {
@@ -76,6 +76,16 @@ fn struct_code(
     let mut getters = Vec::new();
     for field in fields {
         let (n, f, at) = (field.name(), snake(field.name()), cite(field.location()));
+        if !field.ty().is_fixed() {
+            return Err(GenError::unsupported(
+                format!(
+                    "the field {n} of {}, whose type no expression fixes, as the outbox of a node \
+                     that never sends",
+                    def.name()
+                ),
+                Some(field.location().clone()),
+            ));
+        }
         let storage = field.ty().storage_type()?;
         decls.push(format!(
             "    /// `{n}` ({at}).\n    {field_vis}{f}: {storage},"

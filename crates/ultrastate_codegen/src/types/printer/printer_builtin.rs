@@ -33,44 +33,12 @@ impl Printer<'_> {
                 let (b, _) = self.ex(ctx, self.arg(ctx, expr, args, 1)?, env, None)?;
                 Ok((format!("!{} || {}", paren(&a), paren(&b)), RustType::Bool))
             }
-            Builtin::In | Builtin::NotIn => {
-                let (x, _) = self.ex(ctx, self.arg(ctx, expr, args, 0)?, env, None)?;
-                let (s, st) = self.ex(ctx, self.arg(ctx, expr, args, 1)?, env, None)?;
-                if !matches!(st, RustType::Bits(_)) {
-                    return Err(self.refuse(ctx, expr, "membership in other than a bitset"));
-                }
-                let test = format!("bit_in({}, {})", bare(&x), bare(&s));
-                let code = if *op == Builtin::In {
-                    test
-                } else {
-                    format!("!{test}")
-                };
-                Ok((code, RustType::Bool))
-            }
-            Builtin::SubsetEq => {
-                let (a, _) = self.ex(ctx, self.arg(ctx, expr, args, 0)?, env, None)?;
-                let (b, _) = self.ex(ctx, self.arg(ctx, expr, args, 1)?, env, None)?;
-                Ok((
-                    format!("{} & !{} == 0", paren(&a), paren(&b)),
-                    RustType::Bool,
-                ))
-            }
-            Builtin::Cup | Builtin::Cap | Builtin::SetMinus => {
-                let (a, at) = self.ex(ctx, self.arg(ctx, expr, args, 0)?, env, None)?;
-                let (b, bt) = self.ex(ctx, self.arg(ctx, expr, args, 1)?, env, Some(&at))?;
-                if !matches!(at, RustType::Bits(_)) || !matches!(bt, RustType::Bits(_)) {
-                    return Err(self.refuse(ctx, expr, "a set operation on other than bitsets"));
-                }
-                let (a, b) = (paren(&a), paren(&b));
-                let code = if *op == Builtin::Cup {
-                    format!("{a} | {b}")
-                } else if *op == Builtin::Cap {
-                    format!("{a} & {b}")
-                } else {
-                    format!("{a} & !{b}")
-                };
-                Ok((code, at.merge(&bt)?))
-            }
+            Builtin::In
+            | Builtin::NotIn
+            | Builtin::SubsetEq
+            | Builtin::Cup
+            | Builtin::Cap
+            | Builtin::SetMinus => self.set_op(ctx, expr, *op, args, env),
             Builtin::Boolean
             | Builtin::String
             | Builtin::And
@@ -88,6 +56,47 @@ impl Printer<'_> {
             | Builtin::PlusArrow
             | Builtin::Cdot => Err(self.refuse(ctx, expr, &format!("the operator {op:?}"))),
         }
+    }
+
+    /// Membership, inclusion and the set operations, on bitsets.
+    fn set_op(
+        &mut self,
+        ctx: DefId,
+        expr: &Expr,
+        op: Builtin,
+        args: &[Expr],
+        env: &mut Env,
+    ) -> Result<Printed, GenError> {
+        let (a, at) = self.ex(ctx, self.arg(ctx, expr, args, 0)?, env, None)?;
+        let want = matches!(at, RustType::Bits(_)).then_some(&at);
+        let (b, bt) = self.ex(ctx, self.arg(ctx, expr, args, 1)?, env, want)?;
+        if op == Builtin::In || op == Builtin::NotIn {
+            if !matches!(bt, RustType::Bits(_)) {
+                return Err(self.refuse(ctx, expr, "membership in other than a bitset"));
+            }
+            let test = format!("bit_in({}, {})", bare(&a), bare(&b));
+            let code = if op == Builtin::In {
+                test
+            } else {
+                format!("!{test}")
+            };
+            return Ok((code, RustType::Bool));
+        }
+        if !matches!(at, RustType::Bits(_)) || !matches!(bt, RustType::Bits(_)) {
+            return Err(self.refuse(ctx, expr, "a set operation on other than bitsets"));
+        }
+        let (a, b) = (paren(&a), paren(&b));
+        if op == Builtin::SubsetEq {
+            return Ok((format!("{a} & !{b} == 0"), RustType::Bool));
+        }
+        let code = if op == Builtin::Cup {
+            format!("{a} | {b}")
+        } else if op == Builtin::Cap {
+            format!("{a} & {b}")
+        } else {
+            format!("{a} & !{b}")
+        };
+        Ok((code, at.merge(&bt)?))
     }
 
     /// `a = b` (`eq`) or `a # b`. A string literal goes right, so the left side fixes the enum

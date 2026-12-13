@@ -7,7 +7,7 @@ use std::path::Path;
 
 use ultrastate_codegen::{CrateWriter, GenError, GeneratedFile, Provenance};
 
-use crate::utils_tests::scratch;
+use crate::utils_tests::{bodies, scratch};
 
 fn provenance(time: &str) -> Provenance {
     Provenance::new(time, "Spec.tla", "c", true, "N = 1", "gen")
@@ -124,11 +124,52 @@ fn stage_replaces_an_old_staging_folder() {
 }
 
 #[test]
-fn reports_code_rustfmt_rejects() {
+fn reports_code_rustfmt_rejects_and_leaves_no_staging_folder() {
     let dir = scratch("writer_rustfmt");
     let broken = [GeneratedFile::new("src/lib.rs", "fn (\n".to_owned())];
     let error = CrateWriter::new(&dir)
         .write(&broken, &provenance("t1"))
         .unwrap_err();
     assert!(matches!(error, GenError::Rustfmt(_)), "{error}");
+    assert!(!dir.join(".staging").exists());
+    assert!(!dir.join("src").exists());
+}
+
+#[test]
+fn a_hand_written_manifest_stops_the_run() {
+    let dir = scratch("writer_manifest");
+    std::fs::write(dir.join("Cargo.toml"), "[package]\nname = \"mine\"\n").unwrap();
+    let error = CrateWriter::new(&dir)
+        .write(&files(""), &provenance("t1"))
+        .unwrap_err();
+    assert!(
+        matches!(&error, GenError::NotGenerated(path) if path.ends_with("Cargo.toml")),
+        "{error}"
+    );
+    assert_eq!(read(&dir, "Cargo.toml"), "[package]\nname = \"mine\"\n");
+    assert!(!dir.join("src").exists());
+}
+
+#[test]
+fn a_rustfmt_configuration_above_the_crate_changes_nothing() {
+    let long = "/// g.\npub fn g(first_argument: u32, second_argument: u32, third_argument: u32) -> u32 {\n    first_argument + second_argument + third_argument\n}\n";
+    let plain = scratch("writer_fmt_plain");
+    let _plain = CrateWriter::new(&plain)
+        .write(&files(long), &provenance("t1"))
+        .unwrap();
+    let parent = scratch("writer_fmt_configured");
+    std::fs::write(
+        parent.join("rustfmt.toml"),
+        "max_width = 40\nhard_tabs = true\n",
+    )
+    .unwrap();
+    let configured = parent.join("p");
+    let _configured = CrateWriter::new(&configured)
+        .write(&files(long), &provenance("t1"))
+        .unwrap();
+    assert_eq!(bodies(&configured), bodies(&plain));
+    assert!(read(&plain, "src/lib.rs").contains(
+        "pub fn g(first_argument: u32, second_argument: u32, third_argument: u32) -> u32 {"
+    ));
+    assert!(!configured.join(".staging").exists());
 }

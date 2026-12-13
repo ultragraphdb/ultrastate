@@ -81,10 +81,11 @@ fn the_committed_crate_has_no_path_to_a_panic_on_the_board() {
             .lines()
             .any(|l| l == THUMB)
     });
-    if !has_thumb {
-        eprintln!("skipped: the target {THUMB} is not installed");
-        return;
-    }
+    assert!(
+        has_thumb,
+        "the target {THUMB} is not installed, so the crate's build for the board goes unchecked: \
+         rustup target add {THUMB}"
+    );
     let check = PanicCheck::new(&scratch("panic_thumb")).with_target(THUMB);
     let lib = committed_crate().join("src/lib.rs");
     check

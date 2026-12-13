@@ -7,7 +7,7 @@ use std::path::Path;
 
 use ultrastate_codegen::{GenCommand, GenError};
 
-use crate::utils_tests::{fixture, repo, scratch, synod_model};
+use crate::utils_tests::{fixture, repo, scratch, synod_config, synod_model};
 
 fn parse(args: &[&str]) -> Result<GenCommand, GenError> {
     let owned: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
@@ -25,17 +25,27 @@ fn reads_flags_in_any_position() {
     ])
     .unwrap();
     assert!(command.is_multiple());
-    assert_eq!(command.crate_name(), Some("p_1"));
+    assert_eq!(command.crate_name(), "p_1");
     assert_eq!(command.spec_dir(), Path::new("spec"));
     assert_eq!(command.config(), Path::new("a.cfg"));
     assert_eq!(command.out(), Path::new("out"));
 }
 
 #[test]
-fn defaults_to_one_module_without_a_name() {
-    let command = parse(&["spec", "a.cfg", "out.rs"]).unwrap();
+fn defaults_to_one_module() {
+    let command = parse(&["--folder_out_name=p", "spec", "a.cfg", "out"]).unwrap();
     assert!(!command.is_multiple());
-    assert_eq!(command.crate_name(), None);
+}
+
+#[test]
+fn refuses_a_missing_crate_name() {
+    let error = parse(&["spec", "a.cfg", "out"]).unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .starts_with("--folder_out_name=<name>: the folder and name of the crate\nusage: gen"),
+        "{error}"
+    );
 }
 
 #[test]
@@ -74,6 +84,7 @@ fn replays_from_the_repository_root() {
     let spec = repo().join("examples/paxos/paxos_simple/spec");
     let args = [
         "--multiple_out_files".to_owned(),
+        "--folder_out_name=p".to_owned(),
         spec.display().to_string(),
         spec.join("MCSynodCluster.cfg").display().to_string(),
         "/nowhere/out".to_owned(),
@@ -81,7 +92,7 @@ fn replays_from_the_repository_root() {
     let command = GenCommand::parse(&args).unwrap();
     assert_eq!(
         command.command_line(&top),
-        "gen --multiple_out_files examples/paxos/paxos_simple/spec \
+        "gen --multiple_out_files --folder_out_name=p examples/paxos/paxos_simple/spec \
          examples/paxos/paxos_simple/spec/MCSynodCluster.cfg /nowhere/out"
     );
 }
@@ -105,12 +116,10 @@ fn refuses_a_foreign_file_before_loading() {
 fn a_second_model_is_refused_in_one_process() {
     let _synod = synod_model();
     let args = [
+        "--folder_out_name=p".to_owned(),
         fixture("").display().to_string(),
         fixture("Constructs.cfg").display().to_string(),
-        scratch("gen_command_second")
-            .join("out.rs")
-            .display()
-            .to_string(),
+        scratch("gen_command_second").display().to_string(),
     ];
     let error = GenCommand::parse(&args).unwrap().run().unwrap_err();
     assert!(matches!(error, GenError::Load(_)), "{error}");
@@ -119,10 +128,51 @@ fn a_second_model_is_refused_in_one_process() {
 #[test]
 fn refuses_a_missing_spec_folder() {
     let args = [
+        "--folder_out_name=p".to_owned(),
         "/no/such/spec".to_owned(),
         "a.cfg".to_owned(),
-        "out.rs".to_owned(),
+        scratch("gen_command_no_spec").display().to_string(),
     ];
     let error = GenCommand::parse(&args).unwrap().run().unwrap_err();
     assert!(matches!(error, GenError::Io { .. }), "{error}");
+}
+
+#[test]
+fn refuses_an_out_path_that_is_not_a_folder() {
+    let out = scratch("gen_command_out_file").join("out.rs");
+    let args = [
+        "--folder_out_name=p".to_owned(),
+        fixture("").display().to_string(),
+        fixture("Constructs.cfg").display().to_string(),
+        out.display().to_string(),
+    ];
+    let error = GenCommand::parse(&args).unwrap().run().unwrap_err();
+    assert!(
+        error.to_string().starts_with(&format!(
+            "{} is not a folder: gen writes the crate <out>/<name> into an existing folder\nusage:",
+            out.display()
+        )),
+        "{error}"
+    );
+    assert!(!out.exists());
+}
+
+#[test]
+fn refuses_a_spec_folder_that_does_not_hold_the_step_module() {
+    let _synod = synod_model();
+    let elsewhere = repo().join("crates");
+    let args = [
+        "--folder_out_name=p".to_owned(),
+        elsewhere.display().to_string(),
+        synod_config().display().to_string(),
+        scratch("gen_command_elsewhere").display().to_string(),
+    ];
+    let error = GenCommand::parse(&args).unwrap().run().unwrap_err();
+    assert!(matches!(error, GenError::Usage(_)), "{error}");
+    assert!(
+        error
+            .to_string()
+            .contains("SynodPriest.tla, the module that defines Step"),
+        "{error}"
+    );
 }

@@ -4,9 +4,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 pub(crate) mod arm_scope;
+pub(crate) mod const_item;
 pub(crate) mod const_value;
 mod crate_subject;
 mod crate_writer;
+pub(crate) mod domain_source;
 pub(crate) mod env;
 mod fn_group;
 mod fn_item;

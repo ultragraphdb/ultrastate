@@ -5,37 +5,37 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-13 09:31:36 UTC
+// Generated:  2026-12-13 12:23:24 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 8ea796b6736b, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 8a6c631aae02, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Command:    gen --multiple_out_files --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 7f47d6cc5601af8735e2429d5548cf382ae8384277a4c65f3529748413b2f850
+// Content:    sha256 67e603347a9effc950a25d9ecd1d7e12b85dec578e8185909b74ffad33a24127
 
 //! The model's constants, the specification's constant operators, the domains and the local events.
 
 use crate::Event;
 
-/// The model's `N`.
+/// The model's `N` (SynodPriest.tla:20).
 pub const N: i32 = 3;
 
-/// The model's `MAX_BALLOT`.
+/// The model's `MaxBallot` (SynodPriest.tla:21).
 pub const MAX_BALLOT: i32 = 1;
 
-/// The model's `MAX_DECREE`.
+/// The model's `MaxDecree` (SynodPriest.tla:22).
 pub const MAX_DECREE: i32 = 1;
 
-/// From `NO_BALLOT` (SynodPriest.tla:28).
+/// From `NoBallot` (SynodPriest.tla:28).
 pub const NO_BALLOT: i32 = -1;
 
-/// From `NO_DECREE` (SynodPriest.tla:29).
+/// From `NoDecree` (SynodPriest.tla:29).
 pub const NO_DECREE: i32 = -1;
 
-/// The domain `BALLOT`.
+/// The values of `Ballot` (SynodPriest.tla:26).
 pub const BALLOT: [i32; 2] = [0, 1];
 
-/// The domain `PRIEST`.
+/// The values of `Priest` (SynodPriest.tla:25).
 pub const PRIEST: [i32; 3] = [0, 1, 2];
 
 /// The values of `LocalEvent` (SynodPriest.tla:54).

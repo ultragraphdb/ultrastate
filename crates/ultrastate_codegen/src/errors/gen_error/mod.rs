@@ -3,7 +3,10 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use std::fmt;
+mod gen_error_display;
+mod gen_error_error;
+mod gen_error_from;
+
 use std::path::{Path, PathBuf};
 
 use ultrastate_tla::{LoadError, Location, SubsetError};
@@ -39,8 +42,8 @@ pub enum GenError {
         /// `tla-rs`'s message.
         message: String,
     },
-    /// A file under the crate's `src/` lacks the generated-code header: the generator never
-    /// replaces or deletes a file it did not write.
+    /// The crate's `Cargo.toml` or a file under its `src/` lacks the generated-code header: the
+    /// generator never replaces or deletes a file it did not write.
     NotGenerated(PathBuf),
     /// Reading or writing a file failed.
     Io {
@@ -77,63 +80,5 @@ impl GenError {
             path: path.to_path_buf(),
             message: error.to_string(),
         }
-    }
-}
-
-impl fmt::Display for GenError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Usage(message) => write!(f, "{message}"),
-            Self::Load(error) => write!(f, "{error}"),
-            Self::Subset(error) => write!(f, "{error}"),
-            Self::Unsupported {
-                construct,
-                location,
-            } => write_at(
-                f,
-                location.as_ref(),
-                &format!("not translated: {construct}"),
-            ),
-            Self::Range { what, location } => write_at(f, location.as_ref(), what),
-            Self::Evaluation { what, message } => {
-                write!(f, "tla-rs could not evaluate {what}: {message}")
-            }
-            Self::NotGenerated(path) => write!(
-                f,
-                "{} is not generated: move it out of src/ before generating",
-                path.display()
-            ),
-            Self::Io { path, message } => write!(f, "{}: {message}", path.display()),
-            Self::Rustfmt(message) => write!(f, "{message}"),
-            Self::PanicPath { object, helpers } => write!(
-                f,
-                "{} references panic helpers: {}",
-                object.display(),
-                helpers.join(", ")
-            ),
-            Self::Internal(message) => write!(f, "a fault of the generator: {message}"),
-        }
-    }
-}
-
-/// `message`, after `location` when there is one.
-fn write_at(f: &mut fmt::Formatter<'_>, location: Option<&Location>, message: &str) -> fmt::Result {
-    match location {
-        Some(location) => write!(f, "{location}: {message}"),
-        None => write!(f, "{message}"),
-    }
-}
-
-impl std::error::Error for GenError {}
-
-impl From<LoadError> for GenError {
-    fn from(error: LoadError) -> Self {
-        Self::Load(error)
-    }
-}
-
-impl From<SubsetError> for GenError {
-    fn from(error: SubsetError) -> Self {
-        Self::Subset(error)
     }
 }

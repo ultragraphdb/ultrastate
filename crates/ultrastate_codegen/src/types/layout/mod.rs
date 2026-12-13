@@ -103,37 +103,10 @@ impl<'c> Layout<'c> {
 
     /// The modules `step`, one per arm, `operators` and `utils`.
     fn function_modules(&self, mods: &mut Vec<ModFile>) {
+        self.step_modules(mods);
         let g = self.generated;
         let in_group = |group: FnGroup| g.functions().iter().filter(move |f| f.group() == group);
         let named = |f: &FnItem| (f.name().to_owned(), f.is_public());
-        let step_doc = format!(
-            "`step`: a {}'s next state and outgoing message for one event, one module per event.",
-            g.subject().noun()
-        );
-        let step_code = in_group(FnGroup::Step).map(FnItem::code).collect();
-        mods.push(ModFile::new(
-            &["step"],
-            true,
-            &step_doc,
-            in_group(FnGroup::Step).map(named).collect(),
-            step_code,
-        ));
-        for f in in_group(FnGroup::Arm) {
-            let module = f
-                .name()
-                .strip_prefix("step_")
-                .unwrap_or(f.name())
-                .to_owned();
-            let arm_doc = format!("The arm of `step` for the event `{}`.", pascal_of(&module));
-            let arm = vec![(f.name().to_owned(), false)];
-            mods.push(ModFile::new(
-                &["step", &module],
-                false,
-                &arm_doc,
-                arm,
-                crate_visible(f.code()),
-            ));
-        }
         let ops_doc = format!(
             "The operators of {}.tla that `step` and `init_node` call.",
             g.source_module()
@@ -173,6 +146,41 @@ impl<'c> Layout<'c> {
             helpers,
             helpers_code,
         ));
+    }
+
+    /// The module `step` and one module per arm.
+    fn step_modules(&self, mods: &mut Vec<ModFile>) {
+        let g = self.generated;
+        let in_group = |group: FnGroup| g.functions().iter().filter(move |f| f.group() == group);
+        let named = |f: &FnItem| (f.name().to_owned(), f.is_public());
+        let step_doc = format!(
+            "`step`: a {}'s next state and outgoing message for one event, one module per event.",
+            g.subject().noun()
+        );
+        let step_code = in_group(FnGroup::Step).map(FnItem::code).collect();
+        mods.push(ModFile::new(
+            &["step"],
+            true,
+            &step_doc,
+            in_group(FnGroup::Step).map(named).collect(),
+            step_code,
+        ));
+        for f in in_group(FnGroup::Arm) {
+            let module = f
+                .name()
+                .strip_prefix("step_")
+                .unwrap_or(f.name())
+                .to_owned();
+            let arm_doc = format!("The arm of `step` for the event `{}`.", pascal_of(&module));
+            let arm = vec![(f.name().to_owned(), false)];
+            mods.push(ModFile::new(
+                &["step", &module],
+                false,
+                &arm_doc,
+                arm,
+                crate_visible(f.code()),
+            ));
+        }
     }
 }
 

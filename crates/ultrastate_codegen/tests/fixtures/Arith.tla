@@ -3,12 +3,10 @@
 (* The integer operators the printer translates, and their tables over every operand: two
    operands of 8 bits each, or one of 16 bits. *)
 EXTENDS Integers
-VARIABLE x
 
 Node == [id : 0..1]
 Message == [tag : {"Nop"}]
 Event == Message
-TypeOK == x \in 0..1
 
 Add(a, b) == a + b
 Sub(a, b) == a - b

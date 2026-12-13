@@ -92,7 +92,7 @@ fn a_sentinel_is_a_constant() {
         .unwrap();
     assert_eq!(
         code,
-        "/// From `NO_LEVEL` (Constructs.tla:10).\npub const NO_LEVEL: i32 = -1;\n"
+        "/// From `NoLevel` (Constructs.tla:9).\npub const NO_LEVEL: i32 = -1;\n"
     );
 }
 

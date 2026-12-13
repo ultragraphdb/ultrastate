@@ -6,7 +6,7 @@
 //! The helpers a generated crate may call. The generator prints each only where it is used.
 
 /// Each helper's name and code, for sets of `set_bits` bits. A helper may call one listed
-/// before it: `bit_in` calls `bit`, `digit` calls `narrow`.
+/// before it: `digit` calls `narrow`.
 pub(crate) fn helpers(set_bits: u32) -> [(&'static str, String); 8] {
     [
         (
@@ -19,13 +19,19 @@ pub(crate) fn helpers(set_bits: u32) -> [(&'static str, String); 8] {
         ),
         (
             "bit",
-            "/// The set `{x}`; empty for an `x` no `Set` holds.\nfn bit(x: i32) -> Set {\n    \
-             let one: Set = 1;\n    u32::try_from(x).ok().and_then(|x| one.checked_shl(x)).unwrap_or(0)\n}\n"
-                .into(),
+            format!(
+                "/// The set `{{x}}`. The generator admits only elements in `0..{set_bits}`, so the fallback\n\
+                 /// is never taken.\nfn bit(x: i32) -> Set {{\n    \
+                 let one: Set = 1;\n    let b = u32::try_from(x).ok().and_then(|x| one.checked_shl(x));\n    \
+                 debug_assert!(b.is_some(), \"an element in 0..{set_bits}\");\n    b.unwrap_or(0)\n}}\n"
+            ),
         ),
         (
             "bit_in",
-            "/// `x \\in s`.\nfn bit_in(x: i32, s: Set) -> bool {\n    (bit(x) & s) != 0\n}\n".into(),
+            "/// `x \\in s`; false for an `x` no `Set` holds.\n\
+             fn bit_in(x: i32, s: Set) -> bool {\n    \
+             u32::try_from(x).ok().and_then(|x| s.checked_shr(x)).is_some_and(|r| r & 1 == 1)\n}\n"
+                .into(),
         ),
         (
             "bits",

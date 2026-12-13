@@ -3,13 +3,14 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use tla_tools_resolve::{Builtin, DefBody, Expr, ExprKind};
 use ultrastate_tla::{
     Field, FunctionType, IntDomain, Location, NodeTypes, RecordType, TlaModel, TlaType, UnionType,
 };
 
+use crate::types::domain_source::DomainSource;
 use crate::utils::names::upper;
 use crate::{GenError, IntRange, RustType, TypeDef, TypeField, TypeKind, TypeTable, TypeVariant};
 
@@ -28,13 +29,19 @@ impl TypeTable {
         let mut table = Self {
             defs: Vec::new(),
             domains: BTreeMap::new(),
+            sources: BTreeMap::new(),
+            reserved: reserved_names(model),
             int_range: IntRange::point(0),
+            set_values: None,
             field_values: HashMap::new(),
             anonymous: 0,
         };
-        let _node = table.classify(model, &TlaType::Record(types.node().clone()))?;
-        let _event = table.classify(model, &TlaType::Union(types.event().clone()))?;
-        let _message = table.classify(model, &TlaType::Union(types.message().clone()))?;
+        let node = TlaType::Record(types.node().clone());
+        let _node = table.classify(model, &node, &definition_at(model, "Node"))?;
+        let event = TlaType::Union(types.event().clone());
+        let _event = table.classify(model, &event, &definition_at(model, "Event"))?;
+        let message = TlaType::Union(types.message().clone());
+        let _message = table.classify(model, &message, &definition_at(model, "Message"))?;
         if types.event().name() != Some("Event") {
             // `Event` names another union, as `Event == Message` does: `Event` gets its variants.
             let variants = table
@@ -46,16 +53,18 @@ impl TypeTable {
                 .push(TypeDef::new("Event", TypeKind::Union(variants), at));
         }
         if model.module().definition("LocalEvent").is_some() {
-            let _local = table.classify(model, &model.type_of("LocalEvent")?)?;
+            let local = model.type_of("LocalEvent")?;
+            let _local = table.classify(model, &local, &definition_at(model, "LocalEvent"))?;
         }
         Ok(table)
     }
 
-    /// The Rust type of `ty`, with every named type it uses defined.
+    /// The Rust type of `ty`, written at `at`, with every named type it uses defined.
     pub(crate) fn classify(
         &mut self,
         model: &TlaModel,
         ty: &TlaType,
+        at: &Location,
     ) -> Result<RustType, GenError> {
         match ty {
             TlaType::Bool(_) => Ok(RustType::Bool),
@@ -69,8 +78,8 @@ impl TypeTable {
                 }
                 Ok(RustType::Enum(name.to_owned()))
             }
-            TlaType::Subset(element) => self.bits_type(element),
-            TlaType::Function(function) => self.array_type(model, function),
+            TlaType::Subset(element) => self.bits_type(model, element, at),
+            TlaType::Function(function) => self.array_type(model, function, at),
             TlaType::Record(record) => self.record_type(model, record),
             TlaType::Union(union) => self.union_type(model, union),
             TlaType::Tuple(_) => Err(GenError::unsupported("a Cartesian product", None)),
@@ -86,25 +95,52 @@ impl TypeTable {
         Ok(RustType::Int(IntRange::new(lo, hi)))
     }
 
-    /// The domain constant of `domain`, registered: the definition's name in upper case.
-    fn domain_constant(&mut self, domain: &IntDomain) -> String {
-        let name = domain.name().map_or_else(|| self.anonymous_domain(), upper);
-        self.register_domain(&name, domain.values().to_vec());
-        name
+    /// The domain constant of `domain`, written at `at`, registered: the definition's name in
+    /// upper case, or a fresh name for a set no definition names.
+    fn domain_constant(
+        &mut self,
+        model: &TlaModel,
+        domain: &IntDomain,
+        at: &Location,
+    ) -> Result<String, GenError> {
+        let (name, source) = match domain.name() {
+            Some(owner) => (
+                upper(owner),
+                DomainSource {
+                    owner: Some(owner.to_owned()),
+                    at: definition_at(model, owner),
+                },
+            ),
+            None => (
+                self.anonymous_domain(),
+                DomainSource {
+                    owner: None,
+                    at: at.clone(),
+                },
+            ),
+        };
+        self.register_domain(&name, source, domain.values().to_vec())?;
+        Ok(name)
     }
 
-    /// `Set` for the subsets of `element`, a set of integers in `0..64`.
-    fn bits_type(&mut self, element: &TlaType) -> Result<RustType, GenError> {
+    /// `Set` for the subsets of `element`, a set of integers in `0..64`, written at `at`.
+    fn bits_type(
+        &mut self,
+        model: &TlaModel,
+        element: &TlaType,
+        at: &Location,
+    ) -> Result<RustType, GenError> {
         let TlaType::Int(domain) = element else {
             return Err(GenError::unsupported("SUBSET of other than integers", None));
         };
-        if !domain.values().iter().all(|v| (0..64).contains(v)) {
+        let (Some(lo), Some(hi)) = (domain.lower(), domain.upper()) else {
             return Err(GenError::unsupported(
-                "SUBSET of integers outside 0..64, which a bitset does not hold",
-                None,
+                "SUBSET of an empty set",
+                Some(at.clone()),
             ));
-        }
-        Ok(RustType::Bits(self.domain_constant(domain)))
+        };
+        self.note_set(IntRange::new(lo, hi), at)?;
+        Ok(RustType::Bits(self.domain_constant(model, domain, at)?))
     }
 
     /// An array for the functions of `function`, whose domain is `0..n`.
@@ -112,6 +148,7 @@ impl TypeTable {
         &mut self,
         model: &TlaModel,
         function: &FunctionType,
+        at: &Location,
     ) -> Result<RustType, GenError> {
         let TlaType::Int(domain) = function.domain() else {
             return Err(GenError::unsupported(
@@ -126,8 +163,8 @@ impl TypeTable {
                 None,
             ));
         }
-        let dom = self.domain_constant(domain);
-        let range = self.classify(model, function.range())?;
+        let dom = self.domain_constant(model, domain, at)?;
+        let range = self.classify(model, function.range(), at)?;
         Ok(RustType::Array(dom, domain.values().len(), Box::new(range)))
     }
 
@@ -178,7 +215,7 @@ impl TypeTable {
             .map(|f| {
                 Ok(TypeField::new(
                     f.name(),
-                    self.classify(model, f.ty())?,
+                    self.classify(model, f.ty(), f.location())?,
                     f.location().clone(),
                 ))
             })
@@ -194,6 +231,20 @@ impl TypeTable {
 /// `name`, or the refusal of an unnamed `what`: a Rust type needs a name.
 fn named<'n>(name: Option<&'n str>, what: &str) -> Result<&'n str, GenError> {
     name.ok_or_else(|| GenError::unsupported(format!("{what} that no definition names"), None))
+}
+
+/// The constant names the specification's own definitions and constants print as.
+fn reserved_names(model: &TlaModel) -> BTreeSet<String> {
+    let spec = model.module().spec();
+    let defs = spec.defs.iter().filter_map(|def| {
+        let standard = spec
+            .modules
+            .get(def.module.index())
+            .is_some_and(|m| m.is_standard);
+        (!standard).then(|| upper(def.name.as_str()))
+    });
+    let constants = spec.constants.iter().map(|c| upper(c.name.as_str()));
+    defs.chain(constants).collect()
 }
 
 /// Where the definition `name` stands.

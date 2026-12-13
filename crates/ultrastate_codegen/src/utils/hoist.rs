@@ -19,8 +19,8 @@ pub(crate) fn hoist(code: &str, params: &[String], fns: &[String]) -> String {
             format!("{f}({first})"),
         ] {
             let local = format!("{f}_value");
-            if count_calls(&code, &call) >= 2 && !uses(&code, &local) {
-                code = code.replace(&call, &local);
+            if calls(&code, &call).len() >= 2 && !uses(&code, &local) {
+                code = replace_calls(&code, &call, &local);
                 lets.push_str(&format!("let {local} = {call}; "));
                 break;
             }
@@ -33,14 +33,33 @@ pub(crate) fn hoist(code: &str, params: &[String], fns: &[String]) -> String {
     }
 }
 
-/// The occurrences of `call` in `code` that are not the tail of a longer name.
-fn count_calls(code: &str, call: &str) -> usize {
+/// The byte offsets of the occurrences of `call` in `code` that are calls of their own: not
+/// the tail of a longer name, nor a method after `.`.
+fn calls(code: &str, call: &str) -> Vec<usize> {
     let bytes = code.as_bytes();
     code.match_indices(call)
-        .filter(|(i, _)| {
+        .map(|(i, _)| i)
+        .filter(|i| {
             i.checked_sub(1)
                 .and_then(|before| bytes.get(before))
-                .is_none_or(|b| !b.is_ascii_alphanumeric() && *b != b'_')
+                .is_none_or(|b| !b.is_ascii_alphanumeric() && *b != b'_' && *b != b'.')
         })
-        .count()
+        .collect()
 }
+
+/// `code` with each call of its own of `call` replaced by `local`.
+fn replace_calls(code: &str, call: &str, local: &str) -> String {
+    let mut out = String::new();
+    let mut last = 0;
+    for at in calls(code, call) {
+        out.push_str(code.get(last..at).unwrap_or_default());
+        out.push_str(local);
+        last = at + call.len();
+    }
+    out.push_str(code.get(last..).unwrap_or_default());
+    out
+}
+
+#[cfg(test)]
+#[path = "../../tests/utils/hoist_tests.rs"]
+mod hoist_tests;

@@ -11,7 +11,7 @@ use std::sync::OnceLock;
 
 use ultrastate_codegen::{GeneratedCrate, Generator};
 
-use crate::utils_tests::{bodies, body, committed_crate, rustc_lib, scratch, synod_model};
+use crate::utils_tests::{bodies, committed_crate, rustc_lib, scratch, synod_model};
 
 fn generated(multiple: bool) -> &'static GeneratedCrate {
     static MULTI: OnceLock<GeneratedCrate> = OnceLock::new();
@@ -158,16 +158,6 @@ fn both_layouts_compile_as_a_no_std_library() {
             String::from_utf8_lossy(&output.stderr)
         );
     }
-}
-
-#[test]
-fn the_core_file_carries_its_own_doc() {
-    let core = generated(false).core_file();
-    assert!(core.starts_with(
-        "//! The Synod priest: types, `step` and `init_node` from SynodPriest.tla.\n\n"
-    ));
-    assert!(core.contains("pub fn step(s: Node, e: Event) -> NodeOut {"));
-    assert_eq!(body(&core), core);
 }
 
 #[test]

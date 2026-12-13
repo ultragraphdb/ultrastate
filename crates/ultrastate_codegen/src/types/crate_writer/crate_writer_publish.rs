@@ -7,70 +7,12 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 use crate::utils::files::{
-    files_below, is_generated, read, recorded_hash, remove_empty_dirs, sha256, split_header, write,
+    files_below, read, recorded_hash, remove_empty_dirs, sha256, split_header, write,
 };
 use crate::utils::rustfmt::rustfmt;
-use crate::{GenError, GeneratedFile, Provenance, PublishReport};
-
-/// The writer of a generated crate's folder. It formats the crate in a staging folder inside
-/// the crate's folder and publishes it file by file:
-/// - a file whose recorded hash and content both equal the new hash stays as it is;
-/// - a file edited by hand no longer matches its hash and is replaced;
-/// - a generated file the run no longer produces is removed;
-/// - a file under `src/` without the generated header stops the run before anything is written.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct CrateWriter {
-    dir: PathBuf,
-}
+use crate::{CrateWriter, GenError, GeneratedFile, Provenance, PublishReport};
 
 impl CrateWriter {
-    /// The writer of the crate folder `dir`.
-    #[must_use]
-    pub fn new(dir: &Path) -> Self {
-        Self {
-            dir: dir.to_path_buf(),
-        }
-    }
-
-    /// The crate's folder.
-    #[must_use]
-    pub fn dir(&self) -> &Path {
-        &self.dir
-    }
-
-    /// Writes `files` with the headers of `provenance`, formatted, and publishes them.
-    ///
-    /// # Errors
-    /// [`GenError::NotGenerated`] before anything is written when `src/` holds a file the
-    /// generator did not write; [`GenError::Io`] or [`GenError::Rustfmt`] when writing or
-    /// formatting fails.
-    pub fn write(
-        &self,
-        files: &[GeneratedFile],
-        provenance: &Provenance,
-    ) -> Result<PublishReport, GenError> {
-        self.check_sources()?;
-        let staging = self.stage(files, provenance)?;
-        let report = self.publish(&staging)?;
-        std::fs::remove_dir_all(&staging).map_err(|error| GenError::io(&staging, &error))?;
-        Ok(report)
-    }
-
-    /// Refuses a file below `src/` that lacks the generated-code header: the generator never
-    /// replaces or deletes a file it did not write.
-    ///
-    /// # Errors
-    /// [`GenError::NotGenerated`] naming the first such file.
-    pub fn check_sources(&self) -> Result<(), GenError> {
-        for file in files_below(&self.dir.join("src"))? {
-            let text = std::fs::read_to_string(&file).unwrap_or_default();
-            if !is_generated(&text) {
-                return Err(GenError::NotGenerated(file));
-            }
-        }
-        Ok(())
-    }
-
     /// Writes `files` with their headers to a fresh staging folder in the crate's folder and
     /// formats them; returns the staging folder.
     ///
@@ -81,7 +23,7 @@ impl CrateWriter {
         files: &[GeneratedFile],
         provenance: &Provenance,
     ) -> Result<PathBuf, GenError> {
-        let staging = self.dir.join(".staging");
+        let staging = self.staging();
         if staging.exists() {
             std::fs::remove_dir_all(&staging).map_err(|error| GenError::io(&staging, &error))?;
         }
@@ -96,7 +38,7 @@ impl CrateWriter {
         let lib = staging.join("src/lib.rs");
         if lib.exists() {
             // rustfmt follows the `mod` declarations from lib.rs into every module file.
-            rustfmt(&lib)?;
+            rustfmt(&lib, &staging.join("rustfmt.toml"))?;
         }
         Ok(staging)
     }

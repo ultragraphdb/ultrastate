@@ -25,15 +25,20 @@ ultrastate_tla.workspace = true
 name = "ultrastate_codegen_tests"
 path = "tests/mod.rs"
 
-# A process of its own: it holds the model of the constructs fixture.
-[[test]]
-name = "constructs_tests"
-path = "tests/types/generator/constructs_tests.rs"
-
 # A process of its own: it holds the model of the arithmetic fixture.
 [[test]]
-name = "semantics_tests"
-path = "tests/types/printer/semantics_tests.rs"
+name = "printer_arith_tests"
+path = "tests/types/printer/printer_arith_tests.rs"
+
+# A process of its own: it holds the model of the constructs fixture.
+[[test]]
+name = "printer_expr_tests"
+path = "tests/types/printer/printer_expr_tests.rs"
+
+# A process of its own: it holds the model of the bounds fixture.
+[[test]]
+name = "printer_bound_tests"
+path = "tests/types/printer/printer_bound_tests.rs"
 
 [lints]
 workspace = true

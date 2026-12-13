@@ -46,3 +46,7 @@ pub(crate) fn pascal_of(snake_name: &str) -> String {
 pub(crate) fn cite(location: &Location) -> String {
     format!("{}.tla:{}", location.module(), location.line())
 }
+
+#[cfg(test)]
+#[path = "../../tests/utils/names_tests.rs"]
+mod names_tests;

@@ -12,6 +12,7 @@ mod printer_except;
 mod printer_expr;
 mod printer_helpers;
 mod printer_instance;
+mod printer_quant;
 mod printer_record;
 
 use std::collections::{HashMap, HashSet};
@@ -19,26 +20,25 @@ use std::collections::{HashMap, HashSet};
 use tla_tools_resolve::{DefId, Expr, ModuleId, RootName, Spec};
 use ultrastate_tla::{Location, TlaModel};
 
+use crate::types::const_item::ConstItem;
 use crate::types::const_value::ConstValue;
 use crate::types::top_case::TopCase;
+use crate::utils::helpers::helpers;
 use crate::utils::names::upper;
 use crate::{FnItem, GenError, RustType, TypeTable};
 
 /// Printed Rust and its type.
 pub(crate) type Printed = (String, RustType);
 
-/// A constant operator with an integer value, as the crate's `pub const`: its name, value, and
-/// where the specification defines it.
-pub(crate) type SentinelConst = (String, i64, Location);
-
 /// The printer: Rust for the definitions of a model, each operator a function, with the types
 /// it meets added to its [`TypeTable`].
 pub struct Printer<'m> {
     model: &'m TlaModel,
     table: TypeTable,
-    consts: Vec<(String, ConstValue)>,
+    consts: Vec<ConstItem>,
     fns: Vec<FnItem>,
-    sentinels: Vec<SentinelConst>,
+    /// The constant operators with an integer value met, each the crate's `pub const`.
+    sentinels: Vec<ConstItem>,
     /// The local names the function being printed has taken.
     used: HashSet<String>,
     /// Each printed operator: its Rust name, result type and parameter types.
@@ -53,9 +53,10 @@ impl<'m> Printer<'m> {
     /// [`GenError::Unsupported`] when a constant of the root module is neither an integer nor a
     /// boolean.
     pub fn new(model: &'m TlaModel, table: TypeTable) -> Result<Self, GenError> {
-        let spec = model.module().spec();
+        let module = model.module();
+        let spec = module.spec();
         let mut consts = Vec::new();
-        for constant in model.constants() {
+        for (constant, declared) in model.constants().iter().zip(&spec.constants) {
             if !matches!(spec.lookup(constant.name()), Some(RootName::Const(_))) {
                 continue;
             }
@@ -66,7 +67,12 @@ impl<'m> Printer<'m> {
                     GenError::unsupported(format!("the constant {constant}"), None)
                 })?),
             };
-            consts.push((upper(constant.name()), value));
+            consts.push(ConstItem {
+                name: upper(constant.name()),
+                tla: constant.name().to_owned(),
+                value,
+                at: module.location(declared.module, declared.span.start),
+            });
         }
         Ok(Self {
             model,
@@ -108,13 +114,13 @@ impl<'m> Printer<'m> {
         &self.table
     }
 
-    /// The model's constants by Rust name, in declaration order.
-    pub(crate) fn consts(&self) -> &[(String, ConstValue)] {
+    /// The model's constants of the root module, in declaration order.
+    pub(crate) fn consts(&self) -> &[ConstItem] {
         &self.consts
     }
 
     /// The constant operators with an integer value met, in the order met.
-    pub(crate) fn sentinels(&self) -> &[SentinelConst] {
+    pub(crate) fn sentinels(&self) -> &[ConstItem] {
         &self.sentinels
     }
 
@@ -171,6 +177,21 @@ impl<'m> Printer<'m> {
     /// Whether `def` belongs to the specification rather than a standard module.
     fn is_user(&self, def: DefId) -> bool {
         !self.model.module().is_standard(def)
+    }
+
+    /// Refuses the function `name` for `what` when another function or a helper takes the name.
+    fn claim_fn(&self, name: &str, what: &str, at: Option<Location>) -> Result<(), GenError> {
+        let taken = if self.fns.iter().any(|f| f.name() == name) {
+            "another operator or arm"
+        } else if helpers(0).iter().any(|(helper, _)| *helper == name) {
+            "a helper of the crate"
+        } else {
+            return Ok(());
+        };
+        Err(GenError::unsupported(
+            format!("{what}, whose function {name} {taken} already takes"),
+            at,
+        ))
     }
 
     /// The `index`th of `args`.

@@ -5,13 +5,13 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-13 09:31:36 UTC
+// Generated:  2026-12-13 12:23:24 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 8ea796b6736b, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 8a6c631aae02, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Command:    gen --multiple_out_files --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 231871314d23438acfede8a814ee16950ac21f17042e1555799e3b407a18b093
+// Content:    sha256 8e5f4e50a5e0042f47e1871c64e96d4296efdd147c0ee5f8860bea2f274914a3
 
 //! The helpers the generated code calls.
 
@@ -24,18 +24,21 @@ pub(crate) fn narrow(x: i32) -> Int {
     Int::try_from(x).unwrap_or(Int::MIN)
 }
 
-/// The set `{x}`; empty for an `x` no `Set` holds.
+/// The set `{x}`. The generator admits only elements in `0..8`, so the fallback
+/// is never taken.
 pub(crate) fn bit(x: i32) -> Set {
     let one: Set = 1;
-    u32::try_from(x)
-        .ok()
-        .and_then(|x| one.checked_shl(x))
-        .unwrap_or(0)
+    let b = u32::try_from(x).ok().and_then(|x| one.checked_shl(x));
+    debug_assert!(b.is_some(), "an element in 0..8");
+    b.unwrap_or(0)
 }
 
-/// `x \in s`.
+/// `x \in s`; false for an `x` no `Set` holds.
 pub(crate) fn bit_in(x: i32, s: Set) -> bool {
-    (bit(x) & s) != 0
+    u32::try_from(x)
+        .ok()
+        .and_then(|x| s.checked_shr(x))
+        .is_some_and(|r| r & 1 == 1)
 }
 
 /// `Cardinality(s)`.

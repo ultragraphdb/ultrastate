@@ -39,6 +39,21 @@ impl RustType {
         matches!(self, Self::Int(_))
     }
 
+    /// Whether every part of the type is fixed: no [`RustType::Unknown`] in it.
+    #[must_use]
+    pub fn is_fixed(&self) -> bool {
+        match self {
+            Self::Unknown => false,
+            Self::Array(_, _, element) | Self::Opt(element) => element.is_fixed(),
+            Self::Int(_)
+            | Self::Bool
+            | Self::Enum(_)
+            | Self::Bits(_)
+            | Self::Struct(_)
+            | Self::Union(_) => true,
+        }
+    }
+
     /// The values of an integer type.
     #[must_use]
     pub fn range(&self) -> Option<IntRange> {

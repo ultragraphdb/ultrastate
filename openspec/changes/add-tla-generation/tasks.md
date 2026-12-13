@@ -78,7 +78,7 @@ or in `ultrastate_sweep` are checked.
 - [x] 4.9 The release-object panic check, with the fixture that indexes by a plain integer
 - [x] 4.10 Regenerate `paxos_single` with `gen`: the code below every header equals the spike's output, and
   `make check-generated` passes with `ULTRASTATE_GENERATOR` set to `gen`
-- [ ] 4.11 Review of group 4
+- [x] 4.11 Review of group 4
 
 ## 5. Conformance: the generated cluster held to its spec
 

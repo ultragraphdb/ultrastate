@@ -6,8 +6,9 @@
 mod generator_items;
 mod generator_values;
 
-use ultrastate_tla::TlaModel;
+use ultrastate_tla::{SubsetCheck, TlaModel, TlaModule};
 
+use crate::utils::modules::module_file;
 use crate::{CrateSubject, GenError, GeneratedCrate, Printer, RustType, TypeTable};
 
 /// The generator: the crate of a `TLA-core` node specification's model. It prints `Step(s, e)`
@@ -25,9 +26,12 @@ impl<'m> Generator<'m> {
         Self { model, multiple }
     }
 
-    /// The crate's items.
+    /// The crate's items. The module that defines `Step` must pass the subset check of a node
+    /// specification first.
     ///
     /// # Errors
+    /// - [`GenError::Load`] when the module that defines `Step` cannot be read on its own;
+    /// - [`GenError::Subset`] for the first construct the subset check refuses in that module;
     /// - [`GenError::Subset`] or [`GenError::Unsupported`] when a type or construct has no Rust
     ///   form here, or `InitNode` is not a `Node`;
     /// - [`GenError::Range`] when an integer may leave `i32`, or the domains need more than
@@ -40,6 +44,16 @@ impl<'m> Generator<'m> {
             .definition("Step")
             .ok_or_else(|| GenError::unsupported("the missing definition Step", None))?;
         let source = module.definition_location(step).module().to_owned();
+        let source_file = module_file(module.root(), &source).ok_or_else(|| {
+            GenError::unsupported(
+                format!("the module {source}, whose file is neither beside the root module nor in its lib/"),
+                None,
+            )
+        })?;
+        let check = SubsetCheck::node(&TlaModule::read(&source_file)?);
+        if let Some(refusal) = check.refusals().first() {
+            return Err(GenError::Subset(refusal.clone()));
+        }
         let mut printer = Printer::new(model, TypeTable::read(model)?)?;
         let node = RustType::Struct("Node".to_owned());
         let _step = printer
@@ -66,7 +80,7 @@ impl<'m> Generator<'m> {
         let items = generator_items::items(&printer, local_events, &index, self.multiple)?;
         Ok(GeneratedCrate::new(
             CrateSubject::of(&source),
-            &source,
+            (&source, &source_file),
             items,
             self.multiple,
         ))

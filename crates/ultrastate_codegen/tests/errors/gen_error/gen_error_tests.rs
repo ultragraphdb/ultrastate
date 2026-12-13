@@ -59,7 +59,7 @@ fn not_generated_tells_to_move_the_file() {
     let error = GenError::NotGenerated(PathBuf::from("src/hand.rs"));
     assert_eq!(
         error.to_string(),
-        "src/hand.rs is not generated: move it out of src/ before generating"
+        "src/hand.rs is not generated: move it out of the crate's folder before generating"
     );
 }
 

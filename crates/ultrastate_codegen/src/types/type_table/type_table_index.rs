@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use crate::types::variant_index::VariantIndex;
-use crate::utils::code::variant;
+use crate::utils::code::{bare, variant};
 use crate::utils::names::snake;
 use crate::{GenError, TypeTable, TypeVariant};
 
@@ -82,12 +82,16 @@ impl TypeTable {
         let sum = if terms.is_empty() {
             "0".to_owned()
         } else {
-            terms.join(" + ")
+            bare(&terms.join(" + "))
         };
+        // The sum is computed only for a value inside the domains, where it fits in `i32`.
         let index = if checks.is_empty() {
             format!("Some({sum})")
         } else {
-            format!("({}).then_some({sum})", checks.join(" && "))
+            format!(
+                "if {} {{ Some({sum}) }} else {{ None }}",
+                checks.join(" && ")
+            )
         };
         let value = format!("Some({})", variant("Self", v.tag(), &digits.join(", ")));
         let range = if radix == 1 {

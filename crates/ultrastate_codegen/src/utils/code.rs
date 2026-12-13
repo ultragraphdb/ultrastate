@@ -20,11 +20,18 @@ pub(crate) fn is_simple(code: &str) -> bool {
     let ident = !c.is_empty()
         && !c.starts_with(|ch: char| ch.is_ascii_digit())
         && c.chars().all(|ch| ch.is_ascii_alphanumeric() || ch == '_');
-    let number = !c.is_empty()
-        && c.trim_start_matches('-')
-            .chars()
-            .all(|ch| ch.is_ascii_digit());
+    let digits = c.strip_prefix('-').unwrap_or(&c);
+    let number = !digits.is_empty() && digits.chars().all(|ch| ch.is_ascii_digit());
     ident || number
+}
+
+/// Whether `code` holds integer literals and operators alone, which Rust gives no type until
+/// the context does: `7`, `(-7)`, `(7 + 1)`.
+pub(crate) fn is_untyped(code: &str) -> bool {
+    let c = bare(code);
+    c.chars().any(|ch| ch.is_ascii_digit())
+        && c.chars()
+            .all(|ch| ch.is_ascii_digit() || matches!(ch, ' ' | '(' | ')' | '+' | '-' | '*'))
 }
 
 /// Whether `code` uses the variable `name`: as a whole identifier, not as a field after `.`.
@@ -103,3 +110,7 @@ pub(crate) fn paren(code: &str) -> String {
     let s = bare(code);
     if atomic(&s) { s } else { format!("({s})") }
 }
+
+#[cfg(test)]
+#[path = "../../tests/utils/code_tests.rs"]
+mod code_tests;

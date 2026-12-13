@@ -5,7 +5,9 @@
 
 //! `gen` as a process: each run loads its own model.
 
-use crate::utils_tests::{body, fixture, run_gen, scratch};
+use crate::utils_tests::{
+    bodies, committed_crate, fixture, run_gen, rustc_lib, scratch, synod_spec,
+};
 
 fn stderr(output: &std::process::Output) -> String {
     String::from_utf8_lossy(&output.stderr).into_owned()
@@ -23,45 +25,30 @@ fn refuses_a_wrong_command_line() {
 }
 
 #[test]
-fn writes_one_file_for_a_path_that_is_not_a_folder() {
-    let dir = scratch("gen_one_file");
+fn refuses_an_out_path_that_is_not_a_folder() {
+    let dir = scratch("gen_out_not_a_folder");
     let out = dir.join("constructs.rs");
     let spec = fixture("");
     let config = fixture("Constructs.cfg");
-    let output = run_gen(&[
-        spec.to_str().unwrap(),
-        config.to_str().unwrap(),
-        out.to_str().unwrap(),
-    ]);
-    assert!(output.status.success(), "{}", stderr(&output));
-    assert!(
-        stderr(&output).contains("(Int = i8, Set = u8)"),
-        "{}",
-        stderr(&output)
-    );
-    let text = std::fs::read_to_string(&out).unwrap();
-    assert!(text.starts_with("// GENERATED CODE. DO NOT EDIT"));
-    assert!(text.contains("// Model:      K = 2, Strict = FALSE\n"));
-    assert!(
-        body(&text)
-            .starts_with("//! The node: types, `step` and `init_node` from Constructs.tla.\n")
-    );
-}
-
-#[test]
-fn multiple_files_need_a_folder() {
-    let dir = scratch("gen_multiple_needs_folder");
-    let out = dir.join("missing");
-    let spec = fixture("");
-    let config = fixture("Constructs.cfg");
-    let output = run_gen(&[
-        "--multiple_out_files",
-        spec.to_str().unwrap(),
-        config.to_str().unwrap(),
-        out.to_str().unwrap(),
-    ]);
-    assert_eq!(output.status.code(), Some(1));
-    assert!(stderr(&output).contains("--multiple_out_files writes a crate"));
+    for flags in [
+        &["--folder_out_name=c"][..],
+        &["--multiple_out_files", "--folder_out_name=c"],
+    ] {
+        let mut args = flags.to_vec();
+        args.extend([
+            spec.to_str().unwrap(),
+            config.to_str().unwrap(),
+            out.to_str().unwrap(),
+        ]);
+        let output = run_gen(&args);
+        assert_eq!(output.status.code(), Some(1));
+        assert!(
+            stderr(&output).contains("is not a folder"),
+            "{}",
+            stderr(&output)
+        );
+        assert!(!out.exists());
+    }
 }
 
 #[test]
@@ -109,14 +96,14 @@ fn writes_and_publishes_a_crate() {
 }
 
 /// Each refusal fixture, the message `gen` must stop with.
-const REFUSALS: [(&str, &str); 8] = [
+const REFUSALS: [(&str, &str); 17] = [
     (
         "Overflow.cfg",
         "Overflow.tla:7:30: `i32::from(e_l) * i32::from(e_l)` may take values outside i32",
     ),
     (
         "ZeroDivisor.cfg",
-        "ZeroDivisor.tla:6:63: `5.rem_euclid(i32::from(e_l))`, whose divisor may be zero or negative",
+        "ZeroDivisor.tla:6:63: `i32::rem_euclid(5, i32::from(e_l))`, whose divisor may be zero or negative",
     ),
     ("NoStep.cfg", "not translated: the missing definition Step"),
     (
@@ -129,7 +116,7 @@ const REFUSALS: [(&str, &str); 8] = [
     ),
     (
         "Unbounded.cfg",
-        "Unbounded.tla:6:40: not translated: an unbounded quantifier",
+        "Unbounded.tla:6:40: a quantifier without a set",
     ),
     (
         "Powerset.cfg",
@@ -139,6 +126,49 @@ const REFUSALS: [(&str, &str); 8] = [
         "Tuple.cfg",
         "Tuple.tla:6:63: not translated: a sequence of more than one element",
     ),
+    (
+        "Recursive.cfg",
+        "Recursive.tla:6:11: the definition Sum reaches itself",
+    ),
+    (
+        "StateVariable.cfg",
+        "StateVariable.tla:5:10: the state variable x in a node specification",
+    ),
+    (
+        "NoSend.cfg",
+        "NodeBase.tla:9:23: not translated: the field out of NodeOut, whose type no expression \
+         fixes, as the outbox of a node that never sends",
+    ),
+    (
+        "WideSet.cfg",
+        "WideSet.tla:9:46: not translated: a set that may hold values in 0..=64, outside the \
+         0..64 a bitset holds",
+    ),
+    (
+        "NegativeElement.cfg",
+        "NegativeElement.tla:9:15: not translated: a set that may hold values in -1..=-1, \
+         outside the 0..64 a bitset holds",
+    ),
+    (
+        "DomainClash.cfg",
+        "DomainClash.tla:6:1: not translated: the definition lowLevel and the definition \
+         low_level, which both print as the constant LOW_LEVEL",
+    ),
+    (
+        "OpenDomain.cfg",
+        "OpenDomain.tla:7:20: not translated: a set that reads a parameter, a bound variable or \
+         a LET definition, whose values the generator cannot list",
+    ),
+    (
+        "LetBound.cfg",
+        "LetBound.tla:7:20: not translated: a range a..b other than the set of a bound or of a \
+         set filter",
+    ),
+    (
+        "HelperClash.cfg",
+        "HelperClash.tla:5:1: not translated: the operator Bit, whose function bit a helper of \
+         the crate already takes",
+    ),
 ];
 
 #[test]
@@ -147,11 +177,11 @@ fn refuses_what_it_cannot_translate() {
     for (config, message) in REFUSALS {
         let spec = fixture("nodes");
         let cfg = fixture(&format!("nodes/{config}"));
-        let out = dir.join("out.rs");
         let output = run_gen(&[
+            "--folder_out_name=refused",
             spec.to_str().unwrap(),
             cfg.to_str().unwrap(),
-            out.to_str().unwrap(),
+            dir.to_str().unwrap(),
         ]);
         assert_eq!(
             output.status.code(),
@@ -164,23 +194,107 @@ fn refuses_what_it_cannot_translate() {
             "{config}: {}",
             stderr(&output)
         );
+        assert!(!dir.join("refused").exists(), "{config}");
     }
+}
+
+/// Generates the crate `name` of the node fixture `config` into a fresh folder; returns its
+/// `src/lib.rs`.
+fn generate_node(config: &str, name: &str) -> std::path::PathBuf {
+    let dir = scratch(&format!("gen_{name}"));
+    let spec = fixture("nodes");
+    let cfg = fixture(&format!("nodes/{config}"));
+    let flag = format!("--folder_out_name={name}");
+    let output = run_gen(&[
+        &flag,
+        spec.to_str().unwrap(),
+        cfg.to_str().unwrap(),
+        dir.to_str().unwrap(),
+    ]);
+    assert!(output.status.success(), "{config}: {}", stderr(&output));
+    dir.join(name).join("src/lib.rs")
 }
 
 #[test]
 fn a_node_without_local_events_converts_its_messages_into_events() {
-    let dir = scratch("gen_plain");
-    let out = dir.join("plain.rs");
-    let spec = fixture("nodes");
-    let config = fixture("nodes/Plain.cfg");
-    let output = run_gen(&[
-        spec.to_str().unwrap(),
-        config.to_str().unwrap(),
-        out.to_str().unwrap(),
-    ]);
-    assert!(output.status.success(), "{}", stderr(&output));
-    let text = std::fs::read_to_string(&out).unwrap();
+    let lib = generate_node("Plain.cfg", "plain");
+    let text = std::fs::read_to_string(&lib).unwrap();
     assert!(text.contains("pub enum Event {"), "{text}");
     assert!(text.contains("impl From<Message> for Event {"), "{text}");
     assert!(!text.contains("LOCAL_EVENT"), "{text}");
+}
+
+/// Each fixture whose crate once failed to compile, and a line its crate must hold.
+const COMPILES: [(&str, &str); 4] = [
+    (
+        "ArmEvent.cfg",
+        "Event::Set { l: e_l } => step_set(s, e, e_l),",
+    ),
+    ("HoistTail.cfg", "let top_value = top(s);"),
+    (
+        "Literal.cfg",
+        "i32::rem_euclid(7, 3) + i32::div_euclid(-7, 2)",
+    ),
+    (
+        "TidyRem.cfg",
+        "r.c = i32::from(s.a) < i32::from(s.b).rem_euclid(300);",
+    ),
+];
+
+#[test]
+fn each_crate_that_once_failed_to_compile_compiles() {
+    for (config, line) in COMPILES {
+        let name = config.trim_end_matches(".cfg").to_lowercase();
+        let lib = generate_node(config, &name);
+        let text = std::fs::read_to_string(&lib).unwrap();
+        assert!(text.contains(line), "{config}: {text}");
+        let out = lib.parent().unwrap();
+        let output = rustc_lib(&lib, out, &["-D", "warnings"]);
+        assert!(
+            output.status.success(),
+            "{config}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+}
+
+#[test]
+fn the_same_code_whichever_root_module_is_loaded() {
+    let copy = scratch("gen_root_modules").join("spec");
+    copy_dir(&synod_spec(), &copy);
+    std::fs::write(
+        copy.join("SynodPriest.cfg"),
+        "CONSTANTS\n  N = 3\n  MaxBallot = 1\n  MaxDecree = 1\n  Buggy = FALSE\n",
+    )
+    .unwrap();
+    let mut crates = Vec::new();
+    for config in ["MCSynodCluster.cfg", "SynodPriest.cfg"] {
+        let out = scratch(&format!("gen_root_{config}"));
+        let cfg = copy.join(config);
+        let output = run_gen(&[
+            "--multiple_out_files",
+            "--folder_out_name=paxos_single",
+            copy.to_str().unwrap(),
+            cfg.to_str().unwrap(),
+            out.to_str().unwrap(),
+        ]);
+        assert!(output.status.success(), "{config}: {}", stderr(&output));
+        crates.push(bodies(&out.join("paxos_single")));
+    }
+    assert_eq!(crates[0], crates[1]);
+    assert_eq!(crates[0], bodies(&committed_crate()));
+}
+
+/// Copies the folder `from`, with its subfolders, to `to`.
+fn copy_dir(from: &std::path::Path, to: &std::path::Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for entry in std::fs::read_dir(from).unwrap() {
+        let path = entry.unwrap().path();
+        let target = to.join(path.file_name().unwrap());
+        if path.is_dir() {
+            copy_dir(&path, &target);
+        } else {
+            let _bytes = std::fs::copy(&path, &target).unwrap();
+        }
+    }
 }

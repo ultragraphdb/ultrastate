@@ -33,15 +33,14 @@ pub(crate) fn tidy(code: &str) -> Result<String, GenError> {
         else {
             continue;
         };
-        // An arithmetic operand next to the comparison keeps its `i32`: `a < b + 1` must not wrap.
+        // An arithmetic operand next to the comparison keeps its `i32`: `a < b + 1` must not
+        // wrap, and in `a < b.rem_euclid(300)` the method belongs to the right operand.
         let before = code
             .get(..whole.start())
             .and_then(|text| text.trim_end().chars().last())
             .is_some_and(arith);
-        let after = code
-            .get(whole.end()..)
-            .and_then(|text| text.trim_start().chars().next())
-            .is_some_and(arith);
+        let rest = code.get(whole.end()..).unwrap_or_default();
+        let after = rest.starts_with('.') || rest.trim_start().chars().next().is_some_and(arith);
         if before || after {
             continue;
         }
@@ -57,3 +56,7 @@ pub(crate) fn tidy(code: &str) -> Result<String, GenError> {
     out.push_str(code.get(last..).unwrap_or_default());
     Ok(out)
 }
+
+#[cfg(test)]
+#[path = "../../tests/utils/tidy_tests.rs"]
+mod tidy_tests;

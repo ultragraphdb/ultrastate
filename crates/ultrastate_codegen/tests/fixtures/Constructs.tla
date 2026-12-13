@@ -3,7 +3,6 @@
 (* A node that uses each construct of TLA-core the printer handles. *)
 EXTENDS Integers, FiniteSets
 CONSTANTS K, Strict
-VARIABLE x
 
 Slot == 0..(K - 1)
 Level == 0..3
@@ -59,5 +58,4 @@ Fresh == [i \in 1..5 |-> Outcome(Step(InitNode(0), Probes[i]))]
 Merged == [i \in 1..5 |->
              Outcome(Step(Step(InitNode(1), [tag |-> "Merge", q |-> {0, 1}]).node, Probes[i]))]
 
-TypeOK == x \in 0..1
 ====

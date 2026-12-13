@@ -8,6 +8,8 @@ use tla_tools_value::Value;
 use ultrastate_tla::Location;
 
 use super::{Printed, Printer};
+use crate::types::const_item::ConstItem;
+use crate::types::const_value::ConstValue;
 use crate::types::env::Env;
 use crate::types::top_case::TopCase;
 use crate::utils::code::{bare, uses};
@@ -99,12 +101,14 @@ impl Printer<'_> {
             .get(&def)
             .map(|names| names.iter().map(|n| snake(n.as_str())).collect())
             .unwrap_or_default();
+        let at = self.model.module().definition_location(def);
         let DefBody::Expr(body) = &info.body else {
             return Err(GenError::unsupported(
                 format!("the function definition {def_name}"),
-                Some(self.model.module().definition_location(def)),
+                Some(at),
             ));
         };
+        self.claim_fn(&name, &format!("the operator {def_name}"), Some(at.clone()))?;
         let mut env = Env::new(info.module);
         for (slot, (n, t)) in names.iter().zip(tys).enumerate() {
             env.bind(slot, n.clone(), t.clone());
@@ -136,7 +140,7 @@ impl Printer<'_> {
         let public = PUBLIC.contains(&def_name);
         let code = format!(
             "/// From `{def_name}` ({}).\n{}{}fn {name}({}) -> {} {{\n    {code}\n}}\n",
-            cite(&self.model.module().definition_location(def)),
+            cite(&at),
             if public { "#[must_use]\n" } else { "" },
             if public { "pub " } else { "" },
             params.join(", "),
@@ -157,15 +161,22 @@ impl Printer<'_> {
         if spec.param_names.get(&def).is_some_and(|p| !p.is_empty()) {
             return None;
         }
-        let name = upper(spec.def(def).name.as_str());
-        if let Some((_, value, _)) = self.sentinels.iter().find(|(n, _, _)| *n == name) {
-            return Some((name, RustType::Int(IntRange::point(*value))));
+        let tla = spec.def(def).name.as_str();
+        let name = upper(tla);
+        if let Some(found) = self.sentinels.iter().find(|c| c.tla == tla)
+            && let ConstValue::Int(value) = found.value
+        {
+            return Some((name, RustType::Int(IntRange::point(value))));
         }
         let Ok(Value::Int(value)) = self.model.eval_definition(def) else {
             return None;
         };
-        let at = self.model.module().definition_location(def);
-        self.sentinels.push((name.clone(), i64::from(value), at));
+        self.sentinels.push(ConstItem {
+            name: name.clone(),
+            tla: tla.to_owned(),
+            value: ConstValue::Int(i64::from(value)),
+            at: self.model.module().definition_location(def),
+        });
         Some((name, RustType::Int(IntRange::point(i64::from(value)))))
     }
 }

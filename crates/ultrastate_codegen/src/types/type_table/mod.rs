@@ -7,20 +7,27 @@ mod type_table_index;
 mod type_table_items;
 mod type_table_read;
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use ultrastate_tla::Location;
 
+use crate::types::domain_source::DomainSource;
 use crate::utils::names::pascal;
 use crate::{GenError, IntRange, RustType, TypeDef, TypeField, TypeKind, TypeVariant};
 
 /// The types a generated crate defines, in the order they were met, with the integer domains the
-/// generated code names as constants and the range of every integer domain met.
+/// generated code names as constants, the range of every integer domain met, and the values any
+/// bitset may hold.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TypeTable {
     defs: Vec<TypeDef>,
     domains: BTreeMap<String, Vec<i64>>,
+    sources: BTreeMap<String, DomainSource>,
+    /// The constant names the specification's definitions and constants print as: no set that
+    /// no definition names takes one.
+    reserved: BTreeSet<String>,
     int_range: IntRange,
+    set_values: Option<IntRange>,
     field_values: HashMap<(String, String), Vec<i64>>,
     anonymous: usize,
 }
@@ -88,6 +95,16 @@ impl TypeTable {
         }
     }
 
+    /// The values any bitset may hold: bit `x` holds the value `x`. `None` when no set was met.
+    pub(crate) fn set_values(&self) -> Option<IntRange> {
+        self.set_values
+    }
+
+    /// Where the domain constant `name` comes from.
+    pub(crate) fn domain_source(&self, name: &str) -> Option<&DomainSource> {
+        self.sources.get(name)
+    }
+
     /// Notes `values` among the integers met.
     pub(crate) fn note(&mut self, values: &[i64]) {
         for value in values {
@@ -95,22 +112,69 @@ impl TypeTable {
         }
     }
 
-    /// Registers the domain constant `name` with `values`, unless one is registered.
-    pub(crate) fn register_domain(&mut self, name: &str, values: Vec<i64>) {
-        if self.domains.contains_key(name) {
-            return;
+    /// Notes `range` among the values a bitset holds; refused unless it lies in `0..64`, the
+    /// bits of the widest `Set`.
+    ///
+    /// # Errors
+    /// [`GenError::Unsupported`] at `at` for a value outside `0..64`.
+    pub(crate) fn note_set(&mut self, range: IntRange, at: &Location) -> Result<(), GenError> {
+        if !IntRange::new(0, 63).contains(&range) {
+            return Err(GenError::unsupported(
+                format!(
+                    "a set that may hold values in {}..={}, outside the 0..64 a bitset holds",
+                    range.lo(),
+                    range.hi()
+                ),
+                Some(at.clone()),
+            ));
+        }
+        self.set_values = Some(self.set_values.map_or(range, |known| known.hull(&range)));
+        Ok(())
+    }
+
+    /// Registers the domain constant `name` from `source` with `values`. The same definition may
+    /// register its constant again, which changes nothing.
+    ///
+    /// # Errors
+    /// [`GenError::Unsupported`] when another definition or set registered `name`.
+    pub(crate) fn register_domain(
+        &mut self,
+        name: &str,
+        source: DomainSource,
+        values: Vec<i64>,
+    ) -> Result<(), GenError> {
+        if let Some(known) = self.sources.get(name) {
+            if known.owner.is_some() && known.owner == source.owner {
+                return Ok(());
+            }
+            return Err(GenError::unsupported(
+                format!(
+                    "{} and {}, which both print as the constant {name}",
+                    known.describe(),
+                    source.describe()
+                ),
+                Some(source.at),
+            ));
         }
         self.note(&values);
         let _new = self.domains.insert(name.to_owned(), values);
+        let _source = self.sources.insert(name.to_owned(), source);
+        Ok(())
     }
 
-    /// A fresh name for a domain no definition names: `DOM`, `DOM_2`, ...
+    /// A fresh name for a domain no definition names: `DOM`, `DOM_2`, ..., skipping every name
+    /// a definition or constant of the specification prints as.
     pub(crate) fn anonymous_domain(&mut self) -> String {
-        self.anonymous += 1;
-        if self.anonymous == 1 {
-            "DOM".to_owned()
-        } else {
-            format!("DOM_{}", self.anonymous)
+        loop {
+            self.anonymous += 1;
+            let name = if self.anonymous == 1 {
+                "DOM".to_owned()
+            } else {
+                format!("DOM_{}", self.anonymous)
+            };
+            if !self.reserved.contains(&name) && !self.domains.contains_key(&name) {
+                return name;
+            }
         }
     }
 

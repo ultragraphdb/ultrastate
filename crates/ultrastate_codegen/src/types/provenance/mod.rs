@@ -1,0 +1,77 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+
+mod provenance_header;
+
+use std::path::{Path, PathBuf};
+
+use crate::utils::git::git;
+use crate::utils::utc::utc_now;
+
+/// What made a generated file, from what, and when: the header every generated file opens with.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Provenance {
+    generated: String,
+    source: String,
+    commit: String,
+    committed: bool,
+    model: String,
+    command: String,
+}
+
+impl Provenance {
+    /// The provenance of a file generated now from the module file `source`, read with the
+    /// files `inputs` (the model's configuration and every module), under the model constants
+    /// `model` (as `N = 3, ...`), by `command`. `git` runs in `spec_dir`. The source is a path
+    /// from the repository's root, so the header names no machine; it is marked uncommitted when
+    /// any of `inputs` has uncommitted changes.
+    #[must_use]
+    pub fn collect(
+        spec_dir: &Path,
+        source: &Path,
+        inputs: &[PathBuf],
+        model: &str,
+        command: &str,
+    ) -> Self {
+        let top = git(spec_dir, &["rev-parse", "--show-toplevel"]);
+        let shown = source.strip_prefix(&top).map_or_else(
+            |_| source.display().to_string(),
+            |p| p.display().to_string(),
+        );
+        let paths: Vec<String> = inputs.iter().map(|p| p.display().to_string()).collect();
+        let mut args = vec!["status", "--porcelain", "--"];
+        args.extend(paths.iter().map(String::as_str));
+        let dirty = git(spec_dir, &args);
+        Self::new(
+            &utc_now(),
+            &shown,
+            &git(spec_dir, &["rev-parse", "--short=12", "HEAD"]),
+            dirty.is_empty(),
+            model,
+            command,
+        )
+    }
+
+    /// The provenance with each part given: the time, the source path and its commit, whether
+    /// the source is committed, the model constants and the command.
+    #[must_use]
+    pub fn new(
+        generated: &str,
+        source: &str,
+        commit: &str,
+        committed: bool,
+        model: &str,
+        command: &str,
+    ) -> Self {
+        Self {
+            generated: generated.to_owned(),
+            source: source.to_owned(),
+            commit: commit.to_owned(),
+            committed,
+            model: model.to_owned(),
+            command: command.to_owned(),
+        }
+    }
+}

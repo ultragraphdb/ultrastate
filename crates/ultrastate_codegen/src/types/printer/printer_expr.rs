@@ -78,12 +78,7 @@ impl Printer<'_> {
         };
         let declared = self.spec().constants.get(id.index());
         let name = declared.map(|c| upper(c.name.as_str())).unwrap_or_default();
-        match self
-            .consts
-            .iter()
-            .find(|(n, _)| *n == name)
-            .map(|(_, v)| *v)
-        {
+        match self.consts.iter().find(|c| c.name == name).map(|c| c.value) {
             Some(ConstValue::Bool(value)) => Ok((value.to_string(), RustType::Bool)),
             Some(ConstValue::Int(value)) => Ok((name, RustType::Int(IntRange::point(value)))),
             None => Err(self.refuse(ctx, expr, "a constant without an integer or boolean value")),
@@ -165,7 +160,8 @@ impl Printer<'_> {
         }
     }
 
-    /// A set of integers written out, as a bitset over the domain `want` names.
+    /// A set of integers written out, as a bitset over the domain `want` names. Each element
+    /// must lie in `0..64`: bit `x` holds the value `x`.
     fn set_enum(
         &mut self,
         ctx: DefId,
@@ -185,9 +181,10 @@ impl Printer<'_> {
         let mut parts = Vec::new();
         for item in items {
             let (code, item_ty) = self.ex(ctx, item, env, None)?;
-            if !item_ty.is_int() {
+            let Some(range) = item_ty.range() else {
                 return Err(self.refuse(ctx, expr, "a set of other than integers"));
-            }
+            };
+            self.table.note_set(range, &self.at(ctx, item))?;
             parts.push(format!("bit({})", bare(&code)));
         }
         Ok((parts.join(" | "), ty))

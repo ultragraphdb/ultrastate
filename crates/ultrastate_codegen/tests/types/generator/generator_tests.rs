@@ -27,18 +27,33 @@ fn lists_the_local_events_in_rust_order() {
 }
 
 #[test]
-fn cites_each_sentinel_and_domain() {
+fn cites_each_constant_by_its_definition_and_line() {
     assert_eq!(
         constant("NO_BALLOT"),
-        "/// From `NO_BALLOT` (SynodPriest.tla:28).\npub const NO_BALLOT: i32 = -1;\n"
+        "/// From `NoBallot` (SynodPriest.tla:28).\npub const NO_BALLOT: i32 = -1;\n"
     );
     assert_eq!(
         constant("PRIEST"),
-        "/// The domain `PRIEST`.\npub const PRIEST: [i32; 3] = [0, 1, 2];\n"
+        "/// The values of `Priest` (SynodPriest.tla:25).\npub const PRIEST: [i32; 3] = [0, 1, 2];\n"
     );
     assert_eq!(
         constant("N"),
-        "/// The model's `N`.\npub const N: i32 = 3;\n"
+        "/// The model's `N` (SynodPriest.tla:20).\npub const N: i32 = 3;\n"
+    );
+    assert_eq!(
+        constant("MAX_BALLOT"),
+        "/// The model's `MaxBallot` (SynodPriest.tla:21).\npub const MAX_BALLOT: i32 = 1;\n"
+    );
+}
+
+#[test]
+fn names_the_file_of_the_module_that_defines_step() {
+    let g = Generator::new(synod_model(), false).generate().unwrap();
+    assert!(
+        g.source_file()
+            .ends_with("examples/paxos/paxos_simple/spec/SynodPriest.tla"),
+        "{}",
+        g.source_file().display()
     );
 }
 

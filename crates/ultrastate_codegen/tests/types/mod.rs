@@ -4,17 +4,17 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #[cfg(test)]
-mod crate_subject_tests;
+mod crate_subject;
 #[cfg(test)]
-mod crate_writer_tests;
+mod crate_writer;
 #[cfg(test)]
-mod gen_command_tests;
+mod gen_command;
 #[cfg(test)]
-mod gen_report_tests;
+mod gen_report;
 #[cfg(test)]
 mod generated_crate;
 #[cfg(test)]
-mod generated_file_tests;
+mod generated_file;
 #[cfg(test)]
 mod generator;
 #[cfg(test)]
@@ -24,9 +24,9 @@ mod panic_check;
 #[cfg(test)]
 mod printer;
 #[cfg(test)]
-mod provenance_tests;
+mod provenance;
 #[cfg(test)]
-mod publish_report_tests;
+mod publish_report;
 #[cfg(test)]
 mod rust_type;
 #[cfg(test)]

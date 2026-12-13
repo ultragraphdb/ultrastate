@@ -5,13 +5,13 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-13 09:31:36 UTC
+// Generated:  2026-12-13 12:23:24 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 8ea796b6736b, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 8a6c631aae02, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Command:    gen --multiple_out_files --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 8d1155c85cfce1352bfe8d6def6300a6926834e80e9ddcf0412b2e266a016b1a
+// Content:    sha256 07a628ed7a730f17fbd8c507799b6410a2b20099ad814d795d2ebe07f4da28c3
 
 //! The position of a `Message` among all values of `Message`, and its inverse.
 
@@ -26,36 +26,58 @@ impl Message {
     #[must_use]
     pub fn index(self) -> Option<usize> {
         let i = match self {
-            Self::NextBallot { to, b } => ((0..=2).contains(&to) && (0..=1).contains(&b))
-                .then_some(i32::from(to) * 2 + i32::from(b)),
+            Self::NextBallot { to, b } => {
+                if (0..=2).contains(&to) && (0..=1).contains(&b) {
+                    Some(i32::from(to) * 2 + i32::from(b))
+                } else {
+                    None
+                }
+            }
             Self::LastVote {
                 to,
                 b,
                 pst,
                 vbal,
                 vdec,
-            } => ((0..=2).contains(&to)
-                && (0..=1).contains(&b)
-                && (0..=2).contains(&pst)
-                && (-1..=1).contains(&vbal)
-                && (-1..=1).contains(&vdec))
-            .then_some(
-                6 + i32::from(to) * 54
-                    + i32::from(b) * 27
-                    + i32::from(pst) * 9
-                    + (i32::from(vbal) + 1) * 3
-                    + (i32::from(vdec) + 1),
-            ),
+            } => {
+                if (0..=2).contains(&to)
+                    && (0..=1).contains(&b)
+                    && (0..=2).contains(&pst)
+                    && (-1..=1).contains(&vbal)
+                    && (-1..=1).contains(&vdec)
+                {
+                    Some(
+                        6 + i32::from(to) * 54
+                            + i32::from(b) * 27
+                            + i32::from(pst) * 9
+                            + (i32::from(vbal) + 1) * 3
+                            + (i32::from(vdec) + 1),
+                    )
+                } else {
+                    None
+                }
+            }
             Self::BeginBallot { to, b, d } => {
-                ((0..=2).contains(&to) && (0..=1).contains(&b) && (0..=1).contains(&d))
-                    .then_some(168 + i32::from(to) * 4 + i32::from(b) * 2 + i32::from(d))
+                if (0..=2).contains(&to) && (0..=1).contains(&b) && (0..=1).contains(&d) {
+                    Some(168 + i32::from(to) * 4 + i32::from(b) * 2 + i32::from(d))
+                } else {
+                    None
+                }
             }
             Self::Voted { to, b, pst } => {
-                ((0..=2).contains(&to) && (0..=1).contains(&b) && (0..=2).contains(&pst))
-                    .then_some(180 + i32::from(to) * 6 + i32::from(b) * 3 + i32::from(pst))
+                if (0..=2).contains(&to) && (0..=1).contains(&b) && (0..=2).contains(&pst) {
+                    Some(180 + i32::from(to) * 6 + i32::from(b) * 3 + i32::from(pst))
+                } else {
+                    None
+                }
             }
-            Self::Success { to, d } => ((0..=2).contains(&to) && (0..=1).contains(&d))
-                .then_some(198 + i32::from(to) * 2 + i32::from(d)),
+            Self::Success { to, d } => {
+                if (0..=2).contains(&to) && (0..=1).contains(&d) {
+                    Some(198 + i32::from(to) * 2 + i32::from(d))
+                } else {
+                    None
+                }
+            }
         };
         i.and_then(|i| usize::try_from(i).ok())
     }

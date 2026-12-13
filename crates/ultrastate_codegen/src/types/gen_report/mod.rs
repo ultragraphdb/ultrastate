@@ -3,26 +3,27 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use std::fmt;
+mod gen_report_display;
+
 use std::path::{Path, PathBuf};
 
 use crate::PublishReport;
 
-/// What a run of `gen` wrote: the crate's folder or the file, the storage types of `Int` and
-/// `Set`, and for a crate what publishing changed.
+/// What a run of `gen` wrote: the crate's folder, the storage types of `Int` and `Set`, and what
+/// publishing changed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GenReport {
     path: PathBuf,
     int_type: String,
     set_type: String,
-    publish: Option<PublishReport>,
+    publish: PublishReport,
 }
 
 impl GenReport {
     pub(crate) fn new(
         path: &Path,
         (int_type, set_type): (String, String),
-        publish: Option<PublishReport>,
+        publish: PublishReport,
     ) -> Self {
         Self {
             path: path.to_path_buf(),
@@ -32,7 +33,7 @@ impl GenReport {
         }
     }
 
-    /// The crate's folder, or the file written.
+    /// The crate's folder.
     #[must_use]
     pub fn path(&self) -> &Path {
         &self.path
@@ -50,25 +51,9 @@ impl GenReport {
         &self.set_type
     }
 
-    /// What publishing the crate changed; `None` for a single file.
+    /// What publishing the crate changed.
     #[must_use]
-    pub fn publish(&self) -> Option<&PublishReport> {
-        self.publish.as_ref()
-    }
-}
-
-impl fmt::Display for GenReport {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "wrote {} (Int = {}, Set = {})",
-            self.path.display(),
-            self.int_type,
-            self.set_type
-        )?;
-        if let Some(publish) = &self.publish {
-            write!(f, "\n{publish}")?;
-        }
-        Ok(())
+    pub fn publish(&self) -> &PublishReport {
+        &self.publish
     }
 }

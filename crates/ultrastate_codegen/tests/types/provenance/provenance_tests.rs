@@ -3,9 +3,12 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
 use ultrastate_codegen::Provenance;
 
-use crate::utils_tests::synod_spec;
+use crate::utils_tests::{scratch, synod_spec};
 
 fn provenance(committed: bool) -> Provenance {
     Provenance::new(
@@ -63,7 +66,15 @@ fn toml_header_comments_with_hashes() {
 #[test]
 fn collect_names_the_source_from_the_repository_root() {
     let spec = std::fs::canonicalize(synod_spec()).unwrap();
-    let header = Provenance::collect(&spec, "SynodPriest.tla", "N = 3", "gen").header();
+    let source = spec.join("SynodPriest.tla");
+    let header = Provenance::collect(
+        &spec,
+        &source,
+        std::slice::from_ref(&source),
+        "N = 3",
+        "gen",
+    )
+    .header();
     assert!(
         header.contains(
             "// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate "
@@ -71,4 +82,64 @@ fn collect_names_the_source_from_the_repository_root() {
         "{header}"
     );
     assert!(header.contains(" UTC\n"));
+}
+
+/// Runs `git` in `dir` with `args`, which must succeed.
+fn git(dir: &Path, args: &[&str]) {
+    let output = Command::new("git")
+        .arg("-C")
+        .arg(dir)
+        .args([
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "commit.gpgsign=false",
+        ])
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn collect_marks_a_change_in_any_input_uncommitted() {
+    let repo = std::fs::canonicalize(scratch("provenance_repo")).unwrap();
+    git(&repo, &["init", "-q"]);
+    for file in ["Node.tla", "MC.tla", "MC.cfg"] {
+        std::fs::write(repo.join(file), "x\n").unwrap();
+    }
+    git(&repo, &["add", "."]);
+    git(&repo, &["commit", "-q", "-m", "inputs"]);
+    let inputs: Vec<PathBuf> = ["MC.cfg", "MC.tla", "Node.tla"]
+        .iter()
+        .map(|f| repo.join(f))
+        .collect();
+    let source = repo.join("Node.tla");
+    let collect = || Provenance::collect(&repo, &source, &inputs, "", "gen").header();
+    assert!(
+        collect().contains("// Source:     Node.tla (ultrastate "),
+        "{}",
+        collect()
+    );
+    assert!(collect().contains(", committed)\n"), "{}", collect());
+    for file in ["MC.cfg", "MC.tla"] {
+        std::fs::write(repo.join(file), "changed\n").unwrap();
+        assert!(
+            collect().contains(", uncommitted changes)\n"),
+            "{file}: {}",
+            collect()
+        );
+        git(&repo, &["checkout", "-q", "--", file]);
+        assert!(
+            collect().contains(", committed)\n"),
+            "{file}: {}",
+            collect()
+        );
+    }
 }

@@ -1,0 +1,82 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+
+//! The unit tests of `src/utils/code.rs`, compiled into the library: the helpers are internal.
+
+use crate::utils::code::{atomic, bare, is_simple, is_untyped, paren, uses, variant};
+
+#[test]
+fn prints_a_variant_with_and_without_fields() {
+    assert_eq!(variant("Event", "Reset", ""), "Event::Reset");
+    assert_eq!(variant("Event", "Reset", "  "), "Event::Reset");
+    assert_eq!(variant("Event", "Set", "l: 1"), "Event::Set { l: 1 }");
+}
+
+#[test]
+fn a_name_or_a_literal_is_simple() {
+    for code in ["x", "e_l", "(x)", "12", "-3", "(-3)"] {
+        assert!(is_simple(code), "{code}");
+    }
+    for code in ["", "1x", "x + 1", "f(x)", "s.n", "-", "--3"] {
+        assert!(!is_simple(code), "{code}");
+    }
+}
+
+#[test]
+fn uses_a_whole_identifier_but_no_field() {
+    assert!(uses("e + 1", "e"));
+    assert!(uses("f(e)", "e"));
+    assert!(uses("e.l", "e"));
+    assert!(uses("x_e + e", "e"));
+    assert!(!uses("e_l + 1", "e"));
+    assert!(!uses("s.e", "e"));
+    assert!(!uses("le", "e"));
+    assert!(!uses("anything", ""));
+}
+
+#[test]
+fn bare_drops_only_parentheses_around_all() {
+    assert_eq!(bare(" ((a + b)) "), "a + b");
+    assert_eq!(bare("(a) + (b)"), "(a) + (b)");
+    assert_eq!(bare("f(x)"), "f(x)");
+    assert_eq!(bare("()"), "");
+}
+
+#[test]
+fn an_operand_without_a_space_outside_brackets_is_atomic() {
+    for code in ["x", "f(a, b)", "s.n", "[1, 2]", "(x)"] {
+        assert!(atomic(code), "{code}");
+    }
+    // `atomic` looks through parentheses around all: `(a + b)` is `a + b`.
+    for code in [
+        "a + b",
+        "(a + b)",
+        "-x",
+        "!x",
+        "&x",
+        "f(a) + 1",
+        "S { a: 1 }",
+    ] {
+        assert!(!atomic(code), "{code}");
+    }
+}
+
+#[test]
+fn paren_wraps_what_is_not_atomic() {
+    assert_eq!(paren("a + b"), "(a + b)");
+    assert_eq!(paren("((a + b))"), "(a + b)");
+    assert_eq!(paren("f(a + b)"), "f(a + b)");
+    assert_eq!(paren("-x"), "(-x)");
+}
+
+#[test]
+fn literals_alone_are_untyped() {
+    for code in ["7", "(-7)", "(7 + 1) * 2"] {
+        assert!(is_untyped(code), "{code}");
+    }
+    for code in ["N", "i32::from(x)", "x + 1", "()", ""] {
+        assert!(!is_untyped(code), "{code}");
+    }
+}

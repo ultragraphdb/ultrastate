@@ -5,15 +5,15 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-13 09:31:36 UTC
+// Generated:  2026-12-13 12:23:24 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 8ea796b6736b, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 8a6c631aae02, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Command:    gen --multiple_out_files --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 be8a2aeeaa26bd3992401821a0c957958e2cbc3a8a3667beb97dac98503c7c08
+// Content:    sha256 9e064339afeed65288e87fdadb07353d96c4d4a4501709441f9c38e61b4cefc6
 
 //! The type `Set`.
 
-/// A subset of a domain of at most 8 integers in `0..8`, as a bitset.
+/// A set of integers in `0..8` as a bitset: bit `x` holds the value `x`.
 pub type Set = u8;

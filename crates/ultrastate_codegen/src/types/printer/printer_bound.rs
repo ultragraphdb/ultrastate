@@ -3,21 +3,27 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use tla_tools_resolve::{Bound, DefId, Expr, ExprKind, Pattern};
+use tla_tools_resolve::{DefId, Expr, ExprKind, Pattern, Scope};
 
 use super::{Printed, Printer};
+use crate::types::domain_source::DomainSource;
 use crate::types::env::Env;
+use crate::utils::closed::is_closed;
 use crate::utils::code::{bare, paren, uses};
 use crate::utils::names::{snake, upper};
-use crate::utils::tidy::regex;
 use crate::{GenError, IntRange, RustType};
 
 /// The values a bitset's elements may take when its domain is not known.
 const ANY_BIT: IntRange = IntRange::new(0, 63);
 
+/// An iterator over a bound's set, as Rust: its code, the values it yields, and the domain
+/// constant of the set; `None` for a range `a..b`.
+pub(crate) type BoundIter = (String, IntRange, Option<String>);
+
 impl Printer<'_> {
-    /// The integers of the set `expr`, written in the definition `ctx`.
-    pub(crate) fn int_values(&mut self, ctx: DefId, expr: &Expr) -> Result<Vec<i64>, GenError> {
+    /// The integers of the closed set `expr`, written in the definition `ctx`, as `tla-rs`
+    /// evaluates them.
+    fn int_values(&mut self, ctx: DefId, expr: &Expr) -> Result<Vec<i64>, GenError> {
         let value = if let ExprKind::Call { def, args, .. } = &expr.kind
             && args.is_empty()
         {
@@ -35,30 +41,61 @@ impl Printer<'_> {
             message: error.0,
         })?;
         let values: Option<Vec<i64>> = elements.iter().map(|v| v.as_int().map(i64::from)).collect();
-        let values =
-            values.ok_or_else(|| self.refuse(ctx, expr, "a bound over other than integers"))?;
-        self.table.note(&values);
-        Ok(values)
+        values.ok_or_else(|| self.refuse(ctx, expr, "a bound over other than integers"))
     }
 
-    /// The domain constant of the integer set `expr`, named after a definition if it is one.
+    /// The domain constant of the integer set `expr`, registered: named after the definition
+    /// without parameters `expr` calls, or a fresh name for any other closed set.
     pub(crate) fn domain(&mut self, ctx: DefId, expr: &Expr) -> Result<String, GenError> {
-        let name = if let ExprKind::Call { def, args, .. } = &expr.kind
+        if let ExprKind::Call {
+            def,
+            scope: Scope::Global,
+            args,
+        } = &expr.kind
             && args.is_empty()
+            && self.is_user(*def)
         {
-            upper(self.model.module().definition_name(*def))
-        } else {
-            self.table.anonymous_domain()
-        };
-        if !self.table.domains().contains_key(&name) {
+            let owner = self.model.module().definition_name(*def).to_owned();
+            let name = upper(&owner);
+            let known = self.table.domain_source(&name);
+            if known.is_some_and(|s| s.owner.as_deref() == Some(owner.as_str())) {
+                return Ok(name);
+            }
             let values = self.int_values(ctx, expr)?;
-            self.table.register_domain(&name, values);
+            let at = self.model.module().definition_location(*def);
+            let source = DomainSource {
+                owner: Some(owner),
+                at,
+            };
+            self.table.register_domain(&name, source, values)?;
+            return Ok(name);
         }
+        if !is_closed(expr) {
+            return Err(self.refuse(
+                ctx,
+                expr,
+                "a set that reads a parameter, a bound variable or a LET definition, whose \
+                 values the generator cannot list",
+            ));
+        }
+        let values = self.int_values(ctx, expr)?;
+        self.anonymous(values, self.at(ctx, expr))
+    }
+
+    /// A fresh domain constant of `values`, for the set at `at`.
+    fn anonymous(
+        &mut self,
+        values: Vec<i64>,
+        at: ultrastate_tla::Location,
+    ) -> Result<String, GenError> {
+        let name = self.table.anonymous_domain();
+        let source = DomainSource { owner: None, at };
+        self.table.register_domain(&name, source, values)?;
         Ok(name)
     }
 
     /// The values of the domain constant `name`.
-    fn domain_range(&self, name: &str) -> IntRange {
+    pub(crate) fn domain_range(&self, name: &str) -> IntRange {
         let values = self.table.domains().get(name);
         match (
             values.and_then(|v| v.first()),
@@ -97,30 +134,33 @@ impl Printer<'_> {
         Ok(self.fresh(&stem))
     }
 
-    /// An iterator over the integer set `set`, as Rust, with the values it yields.
+    /// An iterator over the integer set `set`: a definition without parameters by its domain
+    /// constant, a range `a..b` by a Rust range, and a bitset by its elements.
     pub(crate) fn iter_of(
         &mut self,
         ctx: DefId,
         set: &Expr,
         env: &mut Env,
-    ) -> Result<(String, IntRange), GenError> {
-        if let ExprKind::Call { def, args, .. } = &set.kind {
-            if args.is_empty() && self.is_user(*def) {
+    ) -> Result<BoundIter, GenError> {
+        if let ExprKind::Call { def, scope, args } = &set.kind {
+            if args.is_empty() && self.is_user(*def) && matches!(scope, Scope::Global) {
                 let dom = self.domain(ctx, set)?;
-                return Ok((format!("{dom}.iter().copied()"), self.domain_range(&dom)));
+                let range = self.domain_range(&dom);
+                return Ok((format!("{dom}.iter().copied()"), range, Some(dom)));
             }
             if self.model.module().definition_name(*def) == ".." {
                 let (a, ar) = self.int_operand_of(ctx, set, args, 0, env)?;
                 let (b, br) = self.int_operand_of(ctx, set, args, 1, env)?;
                 let code = format!("({}..={})", paren(&a), paren(&b));
-                return Ok((code, IntRange::new(ar.lo(), br.hi())));
+                return Ok((code, IntRange::new(ar.lo(), br.hi()), None));
             }
         }
         let (s, ty) = self.ex(ctx, set, env, None)?;
         let RustType::Bits(domain) = &ty else {
             return Err(self.refuse(ctx, set, "a bound over other than integers or a bitset"));
         };
-        Ok((format!("bits({})", bare(&s)), self.domain_range(domain)))
+        let range = self.domain_range(domain);
+        Ok((format!("bits({})", bare(&s)), range, Some(domain.clone())))
     }
 
     /// The `index`th argument of the range `a..b` as an integer.
@@ -140,7 +180,12 @@ impl Printer<'_> {
     }
 
     /// The local slot a bound introduces: one name, not a tuple.
-    fn one_slot(&self, ctx: DefId, expr: &Expr, pattern: &Pattern) -> Result<usize, GenError> {
+    pub(crate) fn one_slot(
+        &self,
+        ctx: DefId,
+        expr: &Expr,
+        pattern: &Pattern,
+    ) -> Result<usize, GenError> {
         match pattern {
             Pattern::Names(slots) => match slots.as_slice() {
                 [slot] => Ok(*slot),
@@ -150,116 +195,8 @@ impl Printer<'_> {
         }
     }
 
-    /// `\A` or `\E` over bounded sets, as `all` or `any`.
-    pub(crate) fn quantifier(
-        &mut self,
-        ctx: DefId,
-        expr: &Expr,
-        env: &mut Env,
-    ) -> Result<Printed, GenError> {
-        let ExprKind::Quant {
-            quantifier,
-            bounds,
-            body,
-        } = &expr.kind
-        else {
-            return Err(GenError::Internal("a quantifier expected".to_owned()));
-        };
-        // `Quantifier` belongs to `tla-tools-ast`, which the workspace does not depend on.
-        let method = match format!("{quantifier:?}").as_str() {
-            "Exists" => "any",
-            "Forall" => "all",
-            _ => return Err(self.refuse(ctx, expr, "a temporal quantifier")),
-        };
-        self.nested(ctx, expr, bounds, body, env, method)
-    }
-
-    /// The quantifier `method` over `bounds`, outermost first, around `body`.
-    fn nested(
-        &mut self,
-        ctx: DefId,
-        expr: &Expr,
-        bounds: &[Bound],
-        body: &Expr,
-        env: &mut Env,
-        method: &str,
-    ) -> Result<Printed, GenError> {
-        let Some((bound, inner_bounds)) = bounds.split_first() else {
-            return self.ex(ctx, body, env, None);
-        };
-        let (it, range) = self.iter_of(ctx, &bound.set, env)?;
-        let name = self.bound_name(ctx, env, &bound.set)?;
-        let slot = self.one_slot(ctx, expr, &bound.pattern)?;
-        env.bind(slot, name.clone(), RustType::Int(range));
-        let (inner, _) = self.nested(ctx, expr, inner_bounds, body, env, method)?;
-        self.release(&name);
-        let param = if uses(&inner, &name) {
-            name
-        } else {
-            "_".to_owned()
-        };
-        Ok((
-            format!("{it}.{method}(|{param}| {})", bare(&inner)),
-            RustType::Bool,
-        ))
-    }
-
-    /// `CHOOSE x \in S : P(x)` as the first `x` in ascending order that satisfies `P`.
-    pub(crate) fn choose(
-        &mut self,
-        ctx: DefId,
-        expr: &Expr,
-        env: &mut Env,
-    ) -> Result<Printed, GenError> {
-        let ExprKind::Choose { pattern, set, body } = &expr.kind else {
-            return Err(GenError::Internal("a CHOOSE expected".to_owned()));
-        };
-        let Some(set) = set else {
-            return Err(self.refuse(ctx, expr, "an unbounded CHOOSE"));
-        };
-        let slot = self.one_slot(ctx, expr, pattern)?;
-        let (it, range) = self.iter_of(ctx, set, env)?;
-        let name = self.bound_name(ctx, env, set)?;
-        env.bind(slot, name.clone(), RustType::Int(range));
-        let (b, _) = self.ex(ctx, body, env, None)?;
-        self.release(&name);
-        let b = self.least(&it, &name, &bare(&b))?;
-        Ok((
-            format!("witness({it}.find(|&{name}| {}))", bare(&b)),
-            RustType::Int(range),
-        ))
-    }
-
-    /// `P(v)` for a CHOOSE body `P(v) && (0..=(v - 1)).all(|x| !P(x))` over a domain that is
-    /// exactly `0..len`: `find` visits it in ascending order, so its first witness has no smaller
-    /// one in `0..v`. Over a subset or a domain with gaps the conjunct is kept.
-    fn least(&self, it: &str, v: &str, body: &str) -> Result<String, GenError> {
-        let dom = it.split('.').next().unwrap_or_default();
-        let ascending = self.table.domains().get(dom).is_some_and(|vs| {
-            vs.iter()
-                .copied()
-                .eq(0..i64::try_from(vs.len()).unwrap_or(0))
-        });
-        let tail = regex(&format!(
-            r"^(.*) && \(0\.\.=\({v} - 1\)\)\.all\(\|(\w+)\| !(.*)\)$"
-        ))?;
-        let Some(m) = tail.captures(body) else {
-            return Ok(body.to_owned());
-        };
-        let (Some(head), Some(x), Some(rest)) = (m.get(1), m.get(2), m.get(3)) else {
-            return Ok(body.to_owned());
-        };
-        let renamed = regex(&format!(r"\b{}\b", x.as_str()))?
-            .replace_all(rest.as_str(), v)
-            .into_owned();
-        if ascending && bare(&renamed) == bare(head.as_str()) {
-            Ok(bare(head.as_str()))
-        } else {
-            Ok(body.to_owned())
-        }
-    }
-
-    /// `{x \in S : P(x)}` as the bitset of the elements of `S` that satisfy `P`.
+    /// `{x \in S : P(x)}` as the bitset of the elements of `S` that satisfy `P`. Its domain is
+    /// `S`'s, or for a range `a..b` every value the range may take.
     pub(crate) fn set_filter(
         &mut self,
         ctx: DefId,
@@ -270,8 +207,15 @@ impl Printer<'_> {
             return Err(GenError::Internal("a set filter expected".to_owned()));
         };
         let slot = self.one_slot(ctx, expr, &bound.pattern)?;
-        let (it, range) = self.iter_of(ctx, &bound.set, env)?;
-        let dom = self.domain(ctx, &bound.set)?;
+        let (it, range, dom) = self.iter_of(ctx, &bound.set, env)?;
+        self.table.note_set(range, &self.at(ctx, expr))?;
+        let dom = match dom {
+            Some(dom) => dom,
+            None => self.anonymous(
+                (range.lo()..=range.hi()).collect(),
+                self.at(ctx, &bound.set),
+            )?,
+        };
         let name = self.bound_name(ctx, env, &bound.set)?;
         env.bind(slot, name.clone(), RustType::Int(range));
         let (p, _) = self.ex(ctx, pred, env, None)?;

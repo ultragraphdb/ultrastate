@@ -7,7 +7,7 @@ use tla_tools_resolve::{DefId, Expr};
 
 use super::{Printed, Printer};
 use crate::types::env::Env;
-use crate::utils::code::{bare, paren};
+use crate::utils::code::{bare, is_untyped, paren};
 use crate::{GenError, IntRange, RustType};
 
 /// The bitsets' widest possible domain: `Cardinality` of a `Set` never exceeds it.
@@ -48,7 +48,12 @@ impl Printer<'_> {
                 } else {
                     ("div_euclid", ar.div(&br))
                 };
-                let code = format!("{}.{method}({})", paren(&a), bare(&b));
+                // A method on literals alone does not compile: `7.rem_euclid(3)` has no type.
+                let code = if is_untyped(&a) {
+                    format!("i32::{method}({}, {})", bare(&a), bare(&b))
+                } else {
+                    format!("{}.{method}({})", paren(&a), bare(&b))
+                };
                 if br.lo() < 1 {
                     return Err(GenError::Range {
                         what: format!("`{code}`, whose divisor may be zero or negative"),
@@ -78,6 +83,11 @@ impl Printer<'_> {
                     RustType::Int(IntRange::new(0, bits)),
                 ))
             }
+            ".." => Err(self.refuse(
+                ctx,
+                expr,
+                "a range a..b other than the set of a bound or of a set filter",
+            )),
             other => Err(self.refuse(
                 ctx,
                 expr,
