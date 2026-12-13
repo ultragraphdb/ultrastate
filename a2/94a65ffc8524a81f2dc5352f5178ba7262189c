@@ -1,0 +1,156 @@
+conformance/models/SpecifyingSystems/RealTime/HourClock.tla
+  s_7fe132aa4b94e0::t_40ff436f58fc38 1-9
+conformance/models/ewd840/EWD840.cfg
+  s_7fe132aa4b94e0::t_aade0ec6d6e8d3 1-14
+conformance/licenses/tlapm.txt
+  s_7fe132aa4b94e0::t_a4f2a070ae75cd 1-26
+conformance/models/Disruptor/MCDisruptor_MPMC_liveliness.cfg
+  s_7fe132aa4b94e0::t_aade0ec6d6e8d3 1-22
+makefile
+  s_7fe132aa4b94e0::t_cb75b2fe375501 15-16,33-35
+  s_7fe132aa4b94e0::t_33a8073723fd5a 36
+conformance/models/ReadersWriters/ReadersWriters.tla
+  s_7fe132aa4b94e0::t_aade0ec6d6e8d3 1-123
+conformance/models/transaction_commit/TCommitDeadlock.cfg
+  s_7fe132aa4b94e0::t_2f1ce17f528cb6 1-6
+conformance/models/lamport_mutex/MCLamportMutex.tla
+  s_7fe132aa4b94e0::t_40ff436f58fc38 1-7
+conformance/models/transaction_commit/TwoPhase.tla
+  s_7fe132aa4b94e0::t_aade0ec6d6e8d3 1-176
+conformance/licenses/tlaplus-Examples.md
+  s_7fe132aa4b94e0::t_a4f2a070ae75cd 1-24
+conformance/fixtures/wrong-count.tsv
+  s_7fe132aa4b94e0::t_7be3b5533b1bdb 1-4
+conformance/README.md
+  s_7fe132aa4b94e0::t_601eda7eda8c6f 45-46
+  s_7fe132aa4b94e0::t_a150ebc6a05dac 1-44,47-50,54-71
+  s_7fe132aa4b94e0::t_a16331ee2a0e21 51-53
+conformance/models/SpecificationRefinement/abstract.tla
+  s_7fe132aa4b94e0::t_40ff436f58fc38 1-30
+.gitignore
+  s_7fe132aa4b94e0::t_a16331ee2a0e21 24-26
+conformance/models/lamport_mutex/LamportMutex.tla
+  s_7fe132aa4b94e0::t_40ff436f58fc38 1-184
+conformance/models/Disruptor/RingBuffer.tla
+  s_7fe132aa4b94e0::t_aade0ec6d6e8d3 1-92
+conformance/models/ewd840/EWD840.tla
+  s_7fe132aa4b94e0::t_aade0ec6d6e8d3 1-177
+conformance/licenses/CommunityModules.txt
+  s_7fe132aa4b94e0::t_a4f2a070ae75cd 1-21
+conformance/models/SpecificationRefinement/bad.cfg
+  s_7fe132aa4b94e0::t_40ff436f58fc38 1-5
+scripts/tests/conformance_gate_tests.py
+  s_7fe132aa4b94e0::t_452c27b0834eea 1-135
+.github/workflows/conformance.yml
+  s_7fe132aa4b94e0::t_ab3c1cc639ce02 7-8,58,62
+  s_7fe132aa4b94e0::t_9f7ffdde3a5a58 1-6,9-34,36-54,56-57,59-61,63-64
+  s_7fe132aa4b94e0::t_0cef44068d1539 35
+  s_7fe132aa4b94e0::t_bad235dd1bf374 55
+scripts/tests/watchdog_tests.py
+  s_7fe132aa4b94e0::t_5dc56a08b690f4 20
+  s_7fe132aa4b94e0::t_78c15b28e2775c 1-19,21-78
+conformance/expected.tsv
+  s_7fe132aa4b94e0::t_7be3b5533b1bdb 1-7,10-34
+  s_7fe132aa4b94e0::t_3758c3e5800afc 8-9
+conformance/models/ewd840/SyncTerminationDetection.cfg
+  s_7fe132aa4b94e0::t_aade0ec6d6e8d3 1-13
+scripts/watchdog.py
+  s_7fe132aa4b94e0::t_ed4ff9c1d2e484 1-136
+conformance/models/ewd840/SyncTerminationDetection.tla
+  s_7fe132aa4b94e0::t_aade0ec6d6e8d3 1-67
+conformance/models/ReadersWriters/MC.tla
+  s_7fe132aa4b94e0::t_aade0ec6d6e8d3 1-13
+conformance/models/SpecifyingSystems/RealTime/MCRealTimeHourClock.tla
+  s_7fe132aa4b94e0::t_40ff436f58fc38 1-45
+conformance/models/SpecifyingSystems/RealTime/MCRealTimeHourClock.cfg
+  s_7fe132aa4b94e0::t_40ff436f58fc38 1-10
+scripts/conformance-gate.py
+  s_7fe132aa4b94e0::t_5dc56a08b690f4 40
+  s_7fe132aa4b94e0::t_d7f773eccff63c 14
+  s_7fe132aa4b94e0::t_9ed29742cc8e2a 109-111,118,125-130,146,155-156
+  s_7fe132aa4b94e0::t_2be4229f9dde83 15-17,24-26,175-176,178-179
+  s_7fe132aa4b94e0::t_0ca60f0bc5ead9 186
+  s_7fe132aa4b94e0::t_d259be95dcd4b7 1-13,18-23,27-39,41-108,112-117,119-124,131-145,147-154,157-174,177,180-185,187-208
+conformance/models/lamport_mutex/MCLamportMutex.cfg
+  s_7fe132aa4b94e0::t_aade0ec6d6e8d3 1-9
+conformance/models/ReadersWriters/MC.cfg
+  s_7fe132aa4b94e0::t_aade0ec6d6e8d3 1-12
+conformance/models/Disruptor/Disruptor_MPMC.tla
+  s_7fe132aa4b94e0::t_aade0ec6d6e8d3 1-208
+conformance/models/Disruptor/MCDisruptor_MPMC.tla
+  s_7fe132aa4b94e0::t_aade0ec6d6e8d3 1-41
+conformance/models/SpecificationRefinement/bad.tla
+  s_7fe132aa4b94e0::t_40ff436f58fc38 1-49
+conformance/lib/FiniteSetTheorems.tla
+  s_7fe132aa4b94e0::t_2b7bf97951a951 1-382
+conformance/lib/Folds.tla
+  s_7fe132aa4b94e0::t_ad520543b51ac8 1-41
+conformance/lib/Functions.tla
+  s_7fe132aa4b94e0::t_047f77a49b7d77 1-177
+conformance/lib/NaturalsInduction.tla
+  s_7fe132aa4b94e0::t_85d9a36bdd40ad 1-180
+conformance/lib/TLAPS.tla
+  s_7fe132aa4b94e0::t_c3f48c13e84b87 1-493
+conformance/lib/WellFoundedInduction.tla
+  s_7fe132aa4b94e0::t_337b680410b113 1-317
+conformance/models/DieHard/DieHard.cfg
+  s_7fe132aa4b94e0::t_7e148fc1d2f741 1-2
+conformance/models/DieHard/DieHard.tla
+  s_7fe132aa4b94e0::t_6a619b4d1d8663 1-136
+conformance/models/MultiPaxos-SMR/MultiPaxos.tla
+  s_7fe132aa4b94e0::t_6fe65f5032cbd4 1-585
+conformance/models/MultiPaxos-SMR/MultiPaxos_MC.tla
+  s_7fe132aa4b94e0::t_89accd1c8edbf7 1-75
+conformance/models/MultiPaxos-SMR/MultiPaxos_MC_small.cfg
+  s_7fe132aa4b94e0::t_86544078be8551 1-15
+conformance/models/Paxos/Consensus.tla
+  s_7fe132aa4b94e0::t_22a08851f7aa04 1-69
+conformance/models/Paxos/MCPaxos.cfg
+  s_7fe132aa4b94e0::t_c9ad3c6dc87edc 1-13
+conformance/models/Paxos/MCPaxos.tla
+  s_7fe132aa4b94e0::t_2af16ca6f700a8 1-74
+conformance/models/Paxos/MCVoting.cfg
+  s_7fe132aa4b94e0::t_4efd10c310eb3c 1-12
+conformance/models/Paxos/MCVoting.tla
+  s_7fe132aa4b94e0::t_3cf1a9bb54969b 1-55
+conformance/models/Paxos/Paxos.tla
+  s_7fe132aa4b94e0::t_4c9499b406fd9d 1-217
+conformance/models/Paxos/Voting.tla
+  s_7fe132aa4b94e0::t_787d12e5c7e9ee 1-197
+conformance/models/PaxosHowToWinATuringAward/Consensus.tla
+  s_7fe132aa4b94e0::t_b4c08f5ebb179e 1-117
+conformance/models/PaxosHowToWinATuringAward/MCPaxos.tla
+  s_7fe132aa4b94e0::t_5a3666608b40af 1-45
+conformance/models/PaxosHowToWinATuringAward/MCPaxosTiny.cfg
+  s_7fe132aa4b94e0::t_e73b1ca27371a7 1-35
+conformance/models/PaxosHowToWinATuringAward/Paxos.tla
+  s_7fe132aa4b94e0::t_d375641fe63c0e 1-395
+conformance/models/PaxosHowToWinATuringAward/Voting.tla
+  s_7fe132aa4b94e0::t_9c9be5bfc05d7e 1-316
+conformance/models/transaction_commit/PaxosCommit.cfg
+  s_7fe132aa4b94e0::t_5f9703d951aa59 1-8
+conformance/models/transaction_commit/PaxosCommit.tla
+  s_7fe132aa4b94e0::t_6fefec8692aa43 1-281
+conformance/models/transaction_commit/TCommit.cfg
+  s_7fe132aa4b94e0::t_ef10e841196daa 1-5
+conformance/models/transaction_commit/TCommit.tla
+  s_7fe132aa4b94e0::t_7d7cc9f687ded6 1-66
+conformance/models/transaction_commit/TwoPhase.cfg
+  s_7fe132aa4b94e0::t_c4e248ba70ffec 1-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a294a65ffc8524a81f2dc5352f5178ba7262189c",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
