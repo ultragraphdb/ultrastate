@@ -1,0 +1,50 @@
+openspec/changes/add-tla-generation/carried-over.md
+  s_7fe132aa4b94e0::t_f2aef1db211dee 178,182,188
+RELATED_WORK.md
+  s_7fe132aa4b94e0::t_be740e4da670d6 22-27,38-43,61-67
+  s_7fe132aa4b94e0::t_e93664cc5cef46 68
+examples/paxos/paxos_multi/README.md
+  s_7fe132aa4b94e0::t_7901f69a641254 7
+  s_7fe132aa4b94e0::t_72c290f53700d9 5,14,16
+examples/paxos/paxos_multi/paper/README.md
+  s_7fe132aa4b94e0::t_7901f69a641254 1-27
+openspec/notes/2026-12-11-checker-evaluation-data.md
+  s_7fe132aa4b94e0::t_f2aef1db211dee 248
+examples/paxos/paxos_simple/README.md
+  s_7fe132aa4b94e0::t_7901f69a641254 9
+  s_7fe132aa4b94e0::t_73dc181697db0e 5,7,16
+examples/README.md
+  s_7fe132aa4b94e0::t_7901f69a641254 9,11-16,31
+openspec/notes/2026-12-11-design.md
+  s_7fe132aa4b94e0::t_be740e4da670d6 652-658
+  s_7fe132aa4b94e0::t_f21a97bba0a039 66-68,509-511
+  s_7fe132aa4b94e0::t_f2aef1db211dee 77,215,624
+  s_7fe132aa4b94e0::t_91754400ee631b 4,630-638
+examples/paxos/paxos_simple/out/README.md
+  s_7fe132aa4b94e0::t_7901f69a641254 3
+  s_7fe132aa4b94e0::t_db391a31ce6149 6
+examples/paxos/paxos_multi/out/README.md
+  s_7fe132aa4b94e0::t_4d857f0cafb446 6
+examples/paxos/paxos_simple/spec/README.md
+  s_7fe132aa4b94e0::t_66a670b8829a94 13,24
+examples/raft/README.md
+  s_7fe132aa4b94e0::t_9362f51c4b2106 7
+examples/vsr/README.md
+  s_7fe132aa4b94e0::t_27992f7dfd7f2c 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "607914a273f075e00233cd365d9b0d27ac4e7fb6",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
