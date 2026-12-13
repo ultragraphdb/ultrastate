@@ -1,0 +1,88 @@
+examples/paxos/paxos_simple/out/paxos_single/src/types/node/mod.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/step/voted.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+openspec/notes/2026-12-13-generator-code-style.md
+  s_7fe132aa4b94e0::t_49fb8d92f8d775 85-96,151-153
+examples/paxos/paxos_simple/out/paxos_single/src/step/last_vote.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/types/node_out.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/Cargo.toml
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 3,6,8
+examples/paxos/paxos_simple/out/paxos_single/src/types/event/mod.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/step/begin_ballot.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/types/mod.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/step/try_new_ballot.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/step/send_voted.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/step/send_last_vote.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/types/int.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/types/set.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/lib.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/step/success.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/utils.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/types/vote_slot/mod.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/types/message/message_index.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/step/forget.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/step/send_begin_ballot.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/step/mod.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/step/start_polling.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/step/succeed.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/step/send_success.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/types/event/event_from.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/operators.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/types/status.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/types/local_event/mod.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+scripts/check-generated.py
+  s_7fe132aa4b94e0::t_b264feb21754e6 1-161
+examples/paxos/paxos_simple/out/paxos_single/src/step/send_next_ballot.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/step/next_ballot.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+examples/paxos/paxos_simple/out/paxos_single/src/types/message/mod.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13
+makefile
+  s_7fe132aa4b94e0::t_5c1842d604e5af 13-14,27-29
+  s_7fe132aa4b94e0::t_47c3adcff75162 30
+examples/paxos/paxos_simple/out/paxos_single/src/constants.rs
+  s_7fe132aa4b94e0::t_ca81de8c6dd71c 8,11,13-14,43-44,56,58,60,62-64,66,68,70-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4b810437c6d90820cd8a3090db836cb3e91cba5a",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
