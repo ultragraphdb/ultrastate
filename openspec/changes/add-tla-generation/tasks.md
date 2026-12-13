@@ -65,7 +65,7 @@ or in `ultrastate_sweep` are checked.
   bitsets, fixed arrays, sequences with a length, sentinels; tests per construct
 - [x] 4.3 Integer sizing: the storage type from the domains and intermediates by interval arithmetic; `rem_euclid`;
   the `at`, `get_mut`, `narrow` and `witness` helpers with `debug_assert!` fallbacks
-- [ ] 4.4 Expressions and the step: `IF`, `CASE`, `LET`, `EXCEPT`, bounded quantifiers, set operations, `CHOOSE` as
+- [x] 4.4 Expressions and the step: `IF`, `CASE`, `LET`, `EXCEPT`, bounded quantifiers, set operations, `CHOOSE` as
   least or greatest; per-function fresh names; hoisting of repeated calls
 - [x] 4.5 The printer's checks against the source semantics: every arithmetic and comparison construct over every
   value of its operand domains up to 16 bits, in the dev and release profiles, against `tla-rs`

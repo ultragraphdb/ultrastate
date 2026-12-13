@@ -40,5 +40,10 @@ path = "tests/types/printer/printer_expr_tests.rs"
 name = "printer_bound_tests"
 path = "tests/types/printer/printer_bound_tests.rs"
 
+# A process of its own: it holds the model of the CHOOSE fixture.
+[[test]]
+name = "printer_quant_tests"
+path = "tests/types/printer/printer_quant_tests.rs"
+
 [lints]
 workspace = true

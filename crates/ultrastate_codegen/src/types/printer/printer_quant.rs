@@ -6,6 +6,7 @@
 use tla_tools_resolve::{Bound, DefId, Expr, ExprKind};
 
 use super::{Printed, Printer};
+use crate::types::const_value::ConstValue;
 use crate::types::env::Env;
 use crate::utils::code::{bare, uses};
 use crate::utils::tidy::regex;
@@ -66,7 +67,8 @@ impl Printer<'_> {
         ))
     }
 
-    /// `CHOOSE x \in S : P(x)` as the first `x` in ascending order that satisfies `P`.
+    /// `CHOOSE x \in S : P(x)` as the first `x` in ascending order that satisfies `P`, or the
+    /// last in a reverse scan when `P` asks for the greatest.
     pub(crate) fn choose(
         &mut self,
         ctx: DefId,
@@ -85,30 +87,78 @@ impl Printer<'_> {
         env.bind(slot, name.clone(), RustType::Int(range));
         let (b, _) = self.ex(ctx, body, env, None)?;
         self.release(&name);
-        let ascending = it.ends_with(".iter().copied()") && self.is_zero_based(dom.as_deref());
-        let b = least(ascending, &name, &bare(&b))?;
+        let constant = it.ends_with(".iter().copied()");
+        let span = dom
+            .as_deref()
+            .filter(|_| constant)
+            .and_then(|d| self.span(d));
+        let b = bare(&b);
+        let (it, b) = match self.greatest(span.map(|(_, hi)| hi), &name, &b)? {
+            Some(head) => (format!("{it}.rev()"), head),
+            None => (it, least(span.is_some_and(|(lo, _)| lo == 0), &name, &b)?),
+        };
         Ok((
             format!("witness({it}.find(|&{name}| {}))", bare(&b)),
             RustType::Int(range),
         ))
     }
 
-    /// Whether the domain constant `dom` holds exactly `0..len`.
-    fn is_zero_based(&self, dom: Option<&str>) -> bool {
-        dom.and_then(|d| self.table.domains().get(d))
-            .is_some_and(|vs| {
-                vs.iter()
-                    .copied()
-                    .eq(0..i64::try_from(vs.len()).unwrap_or(0))
-            })
+    /// The least and greatest value of the domain constant `dom` when it holds every integer
+    /// between them, in ascending order.
+    fn span(&self, dom: &str) -> Option<(i64, i64)> {
+        let vs = self.table.domains().get(dom)?;
+        let (lo, hi) = (*vs.first()?, *vs.last()?);
+        (0_i64..)
+            .zip(vs)
+            .all(|(i, v)| lo.checked_add(i) == Some(*v))
+            .then_some((lo, hi))
+    }
+
+    /// `P(v)` for a CHOOSE body `P(v) && ((v + 1)..=M).all(|x| !P(x))` when `top` is the greatest
+    /// value of a domain without gaps, iterated ascending, and `M` is `top` as a literal or a
+    /// constant: a reverse scan visits the domain in descending order, so its first witness has no
+    /// greater one in `v + 1..=top`. `None` for any other body or domain.
+    fn greatest(&self, top: Option<i64>, v: &str, body: &str) -> Result<Option<String>, GenError> {
+        let Some(top) = top else {
+            return Ok(None);
+        };
+        let tail = regex(&format!(
+            r"^(.*) && \(\({v} \+ 1\)\.\.=(\w+)\)\.all\(\|(\w+)\| !(.*)\)$"
+        ))?;
+        let Some(m) = tail.captures(body) else {
+            return Ok(None);
+        };
+        let (Some(head), Some(hi), Some(x), Some(rest)) = (m.get(1), m.get(2), m.get(3), m.get(4))
+        else {
+            return Ok(None);
+        };
+        if self.int_value(hi.as_str()) != Some(top) {
+            return Ok(None);
+        }
+        let head = head.as_str();
+        Ok(negates(x.as_str(), rest.as_str(), v, head)?.then(|| bare(head)))
+    }
+
+    /// The value of `code`: an integer literal, or the name of an integer constant of the model
+    /// or a constant operator met.
+    fn int_value(&self, code: &str) -> Option<i64> {
+        code.parse().ok().or_else(|| {
+            self.consts
+                .iter()
+                .chain(&self.sentinels)
+                .find(|c| c.name == code)
+                .and_then(|c| match c.value {
+                    ConstValue::Int(value) => Some(value),
+                    ConstValue::Bool(_) => None,
+                })
+        })
     }
 }
 
-/// `P(v)` for a CHOOSE body `P(v) && (0..=(v - 1)).all(|x| !P(x))` when the iteration is
-/// `ascending`, over a domain that is exactly `0..len`: `find` visits it in ascending order, so
-/// its first witness has no smaller one in `0..v`. Otherwise, as over a bitset or a domain with
-/// gaps, the conjunct is kept.
-fn least(ascending: bool, v: &str, body: &str) -> Result<String, GenError> {
+/// `P(v)` for a CHOOSE body `P(v) && (0..=(v - 1)).all(|x| !P(x))` when `zero_based`: the
+/// iteration is ascending over a domain that is exactly `0..len`, so `find`'s first witness has no
+/// smaller one in `0..v`. Otherwise, as over a bitset or a domain with gaps, the conjunct is kept.
+fn least(zero_based: bool, v: &str, body: &str) -> Result<String, GenError> {
     let tail = regex(&format!(
         r"^(.*) && \(0\.\.=\({v} - 1\)\)\.all\(\|(\w+)\| !(.*)\)$"
     ))?;
@@ -118,12 +168,16 @@ fn least(ascending: bool, v: &str, body: &str) -> Result<String, GenError> {
     let (Some(head), Some(x), Some(rest)) = (m.get(1), m.get(2), m.get(3)) else {
         return Ok(body.to_owned());
     };
-    let renamed = regex(&format!(r"\b{}\b", x.as_str()))?
-        .replace_all(rest.as_str(), v)
-        .into_owned();
-    if ascending && bare(&renamed) == bare(head.as_str()) {
+    if zero_based && negates(x.as_str(), rest.as_str(), v, head.as_str())? {
         Ok(bare(head.as_str()))
     } else {
         Ok(body.to_owned())
     }
+}
+
+/// Whether the conjunct `!rest` over `x` negates the predicate `head` over `v`: `rest` does not
+/// use `v`, and with `x` renamed to `v` it is `head`.
+fn negates(x: &str, rest: &str, v: &str, head: &str) -> Result<bool, GenError> {
+    let renamed = regex(&format!(r"\b{x}\b"))?.replace_all(rest, v);
+    Ok(!uses(rest, v) && bare(&renamed) == bare(head))
 }
