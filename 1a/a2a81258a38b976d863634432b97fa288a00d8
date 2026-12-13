@@ -1,0 +1,86 @@
+crates/ultrastate_sweep/tests/utils_tests/tiny_graph.rs
+  s_7fe132aa4b94e0::t_b8378eb67d06db 27,33,45
+  s_7fe132aa4b94e0::t_532f98f133fdc1 80-82
+  s_7fe132aa4b94e0::t_6aae429579770a 1-26,28-32,34-44,46-79,83-84
+crates/ultrastate_sweep/src/utils/job_broker.rs
+  s_7fe132aa4b94e0::t_d3dbef74e84fe9 38,99-102,105,108,115-117,125-128
+  s_7fe132aa4b94e0::t_4bb4145f78afae 129
+crates/ultrastate_sweep/tests/types/checker/checker_eventually_oracle_tests.rs
+  s_7fe132aa4b94e0::t_532f98f133fdc1 112-115,165-167
+  s_7fe132aa4b94e0::t_bbc6e8158a0635 51-52,54-56,71-79,99-100,117,137-138,141-144,146-155,159-160,164
+  s_7fe132aa4b94e0::t_b8378eb67d06db 28,53,101,110
+  s_7fe132aa4b94e0::t_ed8f2b62cf5123 87-88,111,116,120,139-140,145
+  s_7fe132aa4b94e0::t_cb4129fab23d4c 104-109
+  s_7fe132aa4b94e0::t_289cf23fc2e245 1-27,29-50,57-70,80-86,89-98,102-103,118-119,121-136,156-158,161-163,168
+openspec/changes/add-tla-generation/carried-over.md
+  s_7fe132aa4b94e0::t_d84feadfcb6f9e 24-27,29-31
+  s_7fe132aa4b94e0::t_1acd71fa0e93f8 28
+crates/ultrastate_sweep/tests/utils_tests/mod.rs
+  s_7fe132aa4b94e0::t_532f98f133fdc1 36
+  s_7fe132aa4b94e0::t_0716bd8a8483b7 35
+crates/ultrastate_sweep/src/utils/job.rs
+  s_7fe132aa4b94e0::t_fe1f49a5bd8269 13
+crates/ultrastate_sweep/tests/utils/liveness_tests.rs
+  s_7fe132aa4b94e0::t_b8378eb67d06db 94-98,108-109,140
+  s_7fe132aa4b94e0::t_0edd4758c775ac 220-251
+  s_7fe132aa4b94e0::t_b11d18bd4ac5a0 1-75,77-81,88-93,99-107,110-139,141-213,218-219
+  s_7fe132aa4b94e0::t_cbaa1bad6d324c 76
+  s_7fe132aa4b94e0::t_532f98f133fdc1 82-87,214-217
+crates/ultrastate_sweep/src/utils/market.rs
+  s_7fe132aa4b94e0::t_d3dbef74e84fe9 27-28
+crates/ultrastate_sweep/tests/types/path/path_tests.rs
+  s_7fe132aa4b94e0::t_b11d18bd4ac5a0 33-49
+crates/ultrastate_sweep/README.md
+  s_7fe132aa4b94e0::t_3f74cbd5d9978c 27,177-195
+crates/ultrastate_sweep/tests/types/checker/checker_eventually_tests.rs
+  s_7fe132aa4b94e0::t_cb4129fab23d4c 9-10,75-76,87-89,91,95-107,109-117,119-124,145-147
+  s_7fe132aa4b94e0::t_344fbc4680b481 108,118
+crates/ultrastate_sweep/src/types/path/path_display.rs
+  s_7fe132aa4b94e0::t_ed89444f9bd4e9 14,18-21
+crates/ultrastate_sweep/tests/types/checker/mod.rs
+  s_7fe132aa4b94e0::t_0716bd8a8483b7 13-14
+crates/ultrastate_sweep/src/types/checker/checker_assert.rs
+  s_7fe132aa4b94e0::t_532f98f133fdc1 138
+  s_7fe132aa4b94e0::t_c5a7cc69b15652 128-131
+  s_7fe132aa4b94e0::t_07b86e245c3fd6 95-98,137,140
+crates/ultrastate_sweep/src/types/receipt/mod.rs
+  s_7fe132aa4b94e0::t_080a6ccfd9870b 48
+crates/ultrastate_sweep/src/types/property/mod.rs
+  s_7fe132aa4b94e0::t_080a6ccfd9870b 21-23,47-51,53-54
+openspec/notes/2026-12-11-design.md
+  s_7fe132aa4b94e0::t_d5a54cd7c65c3e 468,482-495
+  s_7fe132aa4b94e0::t_d84feadfcb6f9e 498-501
+  s_7fe132aa4b94e0::t_b5dc97a5bd3e45 467,469-481
+  s_7fe132aa4b94e0::t_774928369980ad 496-497
+crates/ultrastate_sweep/tests/utils/mod.rs
+  s_7fe132aa4b94e0::t_b11d18bd4ac5a0 19-20
+crates/ultrastate_sweep/src/utils/liveness.rs
+  s_7fe132aa4b94e0::t_b8378eb67d06db 125-127
+  s_7fe132aa4b94e0::t_a1a24f1ccec9f9 1-107,109-110,112-124,128-150,157-248
+  s_7fe132aa4b94e0::t_0edd4758c775ac 108,111
+  s_7fe132aa4b94e0::t_532f98f133fdc1 151-156
+crates/ultrastate_sweep/src/types/path/mod.rs
+  s_7fe132aa4b94e0::t_ed89444f9bd4e9 16-18,23,30-50
+crates/ultrastate_sweep/src/utils/sweep.rs
+  s_7fe132aa4b94e0::t_c0b483e8240602 11-12,17,32-34,57-76,142,168-169,171,176,200-201,208,224,240-242,257
+crates/ultrastate_sweep/src/utils/shared.rs
+  s_7fe132aa4b94e0::t_fe1f49a5bd8269 18,61,87-89,121-131,200-203
+crates/ultrastate_sweep/src/utils/mod.rs
+  s_7fe132aa4b94e0::t_9c69dd3e43af78 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1aa2a81258a38b976d863634432b97fa288a00d8",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
