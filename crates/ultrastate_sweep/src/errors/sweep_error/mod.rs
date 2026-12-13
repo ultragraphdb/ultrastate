@@ -20,6 +20,14 @@ pub enum SweepError {
         /// The counts when the run ended.
         receipt: Receipt,
     },
+    /// A complete run of a model that declares fairness and an `eventually`
+    /// property found no fair behavior: every behavior loops in a way the
+    /// fairness classes rule out, or ends in a terminal state where a class
+    /// is enabled. Every `eventually` property would hold vacuously.
+    NoFairBehavior {
+        /// The counts when the run ended.
+        receipt: Receipt,
+    },
     /// The outcome was asked of a run not joined yet.
     Running,
     /// A thread of the run panicked, most likely in the model's code. Only

@@ -24,6 +24,8 @@ mod dense_nat_map;
 #[cfg(test)]
 mod digester;
 #[cfg(test)]
+mod fairness;
+#[cfg(test)]
 mod hashable_hash_map;
 #[cfg(test)]
 mod hashable_hash_set;

@@ -50,16 +50,17 @@ pub use traits::{
 #[cfg(all(unix, target_pointer_width = "64"))]
 pub use types::Arena;
 pub use types::{
-    ActorBoundary, ActorCommand, ActorModel, ActorModelAction, ActorModelState, Asked, Bound,
-    Bounds, Checker, CheckerBuilder, Chooser, Command, Condition, Decision, DenseNatMap,
+    ActionClass, ActorBoundary, ActorCommand, ActorModel, ActorModelAction, ActorModelState, Asked,
+    Bound, Bounds, Checker, CheckerBuilder, Chooser, Command, Condition, Decision, DenseNatMap,
     DenseNatMapIntoIter, Digester, DiscoveryClassification, Envelope, Expectation, ExploreReport,
-    Fault, HashableHashMap, HashableHashSet, Id, Kind, LinearizabilityTester, LossyNetwork,
-    Network, NetworkDeliverableIter, NetworkIter, NoVisitor, OrlActor, OrlMsg, OrlState,
-    OrlStorage, OrlTimer, Out, Path, PathRecorder, Prng, Property, RandomChoices, Receipt,
-    RecordMsg, Register, RegisterActor, RegisterActorState, RegisterMsg, RegisterOp, RegisterRet,
-    Replayed, ReportDiscovery, RewritePlan, Script, Seen, Sequencer, SequentialConsistencyTester,
-    StateRecorder, Stepped, Timers, VecOp, VecRet, VectorClock, WORegister, WORegisterActor,
-    WORegisterActorState, WORegisterMsg, WORegisterOp, WORegisterRet, WriteReporter, SEEN_MOST,
+    Fairness, Fault, HashableHashMap, HashableHashSet, Id, Kind, LinearizabilityTester,
+    LossyNetwork, Network, NetworkDeliverableIter, NetworkIter, NoVisitor, OrlActor, OrlMsg,
+    OrlState, OrlStorage, OrlTimer, Out, Path, PathRecorder, Prng, Property, RandomChoices,
+    Receipt, RecordMsg, Register, RegisterActor, RegisterActorState, RegisterMsg, RegisterOp,
+    RegisterRet, Replayed, ReportDiscovery, RewritePlan, Script, Seen, Sequencer,
+    SequentialConsistencyTester, StateRecorder, Stepped, Strength, Timers, VecOp, VecRet,
+    VectorClock, WORegister, WORegisterActor, WORegisterActorState, WORegisterMsg, WORegisterOp,
+    WORegisterRet, WriteReporter, SEEN_MOST,
 };
 pub use utils::explore::{explore, explore_cloned};
 pub use utils::model_fns::{majority, model_peers, model_timeout, peer_ids};

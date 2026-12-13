@@ -15,11 +15,11 @@ use crate::utils::job::Job;
 use crate::utils::job_broker::JobBroker;
 use crate::utils::settings::Settings;
 use crate::utils::trail::Trail;
-use crate::{Bound, Model, Path, Property, Receipt, SweepError};
+use crate::{Bound, Fairness, Model, Path, Property, Receipt, SweepError};
 use dashmap::{DashMap, DashSet};
 use std::collections::VecDeque;
 use std::hash::Hash;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -27,6 +27,7 @@ use std::time::{Duration, Instant};
 pub(crate) struct Shared<M: Model> {
     pub(crate) model: M,
     pub(crate) properties: Vec<Property<M>>,
+    pub(crate) fairness: Vec<Fairness<M>>,
     pub(crate) settings: Settings<M::State>,
     pub(crate) started: Instant,
     pub(crate) generated: DashSet<u64, BuildFingerprintHasher>,
@@ -39,6 +40,9 @@ pub(crate) struct Shared<M: Model> {
     pub(crate) steps: AtomicUsize,
     pub(crate) depth: AtomicUsize,
     pub(crate) error: Mutex<Option<SweepError>>,
+    /// Set when the fairness check finds no fair behavior in a run that no
+    /// bound ended.
+    pub(crate) no_fair_behavior: AtomicBool,
     pub(crate) broker: JobBroker<Job<M::State>>,
 }
 
@@ -52,6 +56,7 @@ where
     /// boundary on the frontier, each once.
     pub(crate) fn new(model: M, settings: Settings<M::State>) -> Self {
         let properties = model.properties();
+        let fairness = model.fairness();
         let generated = DashSet::default();
         let mut jobs = VecDeque::new();
         for (index, state) in model.init_states().into_iter().enumerate() {
@@ -70,6 +75,7 @@ where
         Self {
             model,
             properties,
+            fairness,
             settings,
             started: Instant::now(),
             generated,
@@ -80,6 +86,7 @@ where
             steps: AtomicUsize::new(0),
             depth: AtomicUsize::new(0),
             error: Mutex::new(None),
+            no_fair_behavior: AtomicBool::new(false),
             broker,
         }
     }

@@ -21,14 +21,17 @@ Open in `ultrastate_sweep`:
 - **With a depth bound, the states a run visits depend on the search
   order.** A state first reached at the bound by a long path hides
   successors a shorter path would reach. `max_depth` documents this.
-- **`eventually` has no fairness.** Paths to a terminal state and cycles
-  are checked (after Stateright PRs #88 and #89), so every loop counts,
-  including one where an action stays enabled and is never taken; livelock
-  under fair scheduling is not checked. The draft's T6 plans fairness:
-  components by Tarjan's algorithm with the decomposition for strong
-  fairness (PRs #90 and #94), and a report when no fair behaviour exists.
-  The oracle over every graph on three states (28,672 cases) is in the
-  tests.
+- **Fairness for `eventually` is built** (task group 6). `Model::fairness`
+  declares classes of actions weakly or strongly fair (default none, so a
+  model without them keeps its results). Under fairness, Tarjan's
+  components of the states where the property does not hold replace the
+  back-edge test, with enabledness counted over all next states, and a
+  strong class removes the states that enable it before the rest is split
+  again (after Stateright PRs #90 and #94). A run with no fair behavior
+  fails its outcome with `SweepError::NoFairBehavior`. The three-state
+  oracle, extended with every weak and strong assignment over the graph's
+  three actions (774,144 cases), matches a reference that enumerates fair
+  lassos with BFS, DFS and three threads.
 - **Deadlock is not a built-in property:** "no step enabled while work is
   pending" is checked only where a model states it.
 

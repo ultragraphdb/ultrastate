@@ -9,7 +9,7 @@
 //! A nondeterministic system: its initial states, its actions and their
 //! effect.
 
-use crate::{CheckerBuilder, Property};
+use crate::{CheckerBuilder, Fairness, Property};
 use std::hash::Hash;
 
 /// A nondeterministic system's evolution: the states it starts in, the
@@ -77,6 +77,43 @@ pub trait Model: Sized {
         self.properties()
             .into_iter()
             .find(|property| property.name() == name)
+    }
+
+    /// The classes of actions the model declares weakly or strongly fair;
+    /// by default none.
+    ///
+    /// Fairness constrains only the `eventually` properties and follows
+    /// TLA+'s `WF` and `SF`. With no class declared, every loop and every
+    /// terminal state where an `eventually` property does not hold is a
+    /// counterexample. With classes declared, only fair behaviors count:
+    ///
+    /// - A behavior is a loop that repeats forever, or a terminal state,
+    ///   which counts as repeating forever.
+    /// - A class is enabled in a state when the model offers an action of
+    ///   the class there with a next state, inside the boundary or not.
+    /// - A loop is weakly fair to a class if it takes a step of the class
+    ///   or passes a state where the class is not enabled; strongly fair
+    ///   if it takes a step of the class or no state of the loop enables
+    ///   it.
+    /// - A terminal state is fair only if no class is enabled there.
+    ///
+    /// A class must stay the same when the model's symmetry swaps
+    /// processes, because a symmetry class is judged by the first state
+    /// the search reached in it. A complete run in which no behavior is
+    /// fair fails its outcome with
+    /// [`SweepError::NoFairBehavior`](crate::SweepError::NoFairBehavior);
+    /// on a graph explored whole this happens only when the boundary cuts
+    /// off every step of a fair class that stays enabled.
+    ///
+    /// A class is a predicate over the model's [`Model::Action`] rather
+    /// than a set of action values: an action often carries data (a
+    /// message, a timer) and a class is usually a family, such as every
+    /// step of one process, as a TLA+ `WF_vars(A)` names an action formula
+    /// that many steps satisfy. A predicate needs neither `Eq` nor `Hash`
+    /// on the action and is a function pointer, as a property's
+    /// [`Condition`](crate::Condition) is.
+    fn fairness(&self) -> Vec<Fairness<Self>> {
+        Vec::new()
     }
 
     /// Whether `state` lies within the part of the state space to explore.

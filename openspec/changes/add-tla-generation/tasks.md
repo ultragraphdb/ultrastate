@@ -99,13 +99,13 @@ or in `ultrastate_sweep` are checked.
 
 ## 6. `ultrastate_sweep`: fairness
 
-- [ ] 6.1 A fairness declaration on `Model` (weakly and strongly fair actions), additive, with existing results
+- [x] 6.1 A fairness declaration on `Model` (weakly and strongly fair actions), additive, with existing results
   unchanged when none is declared
-- [ ] 6.2 Tarjan's strongly connected components over the states where `P` is false, replacing the back-edge test
+- [x] 6.2 Tarjan's strongly connected components over the states where `P` is false, replacing the back-edge test
   under fairness, with enabledness counted over all successors
-- [ ] 6.3 Weak fairness; strong fairness by removal and decomposition
-- [ ] 6.4 The "no fair behaviour" outcome
-- [ ] 6.5 The three-state oracle extended with fairness assignments against a reference that enumerates fair lassos
+- [x] 6.3 Weak fairness; strong fairness by removal and decomposition
+- [x] 6.4 The "no fair behaviour" outcome
+- [x] 6.5 The three-state oracle extended with fairness assignments against a reference that enumerates fair lassos
 - [ ] 6.6 Review of group 6
 
 ## 7. Single-decree Paxos end to end

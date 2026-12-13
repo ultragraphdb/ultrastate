@@ -8,6 +8,7 @@
 
 //! A run's discoveries checked against its properties' expectations.
 
+use crate::utils::fair::ends_fairly;
 use crate::{Checker, DiscoveryClassification, Expectation, Model, Path, Receipt, SweepError};
 use std::fmt::Debug;
 use std::hash::Hash;
@@ -95,7 +96,10 @@ where
     /// counterexample to an `eventually` property passes no state where it
     /// holds and either ends in a terminal state, one where no action leads
     /// to a next state within the boundary, or returns to a state of the
-    /// path, equal to its last.
+    /// path, equal to its last. If the model declares fairness, it ends
+    /// fairly: in a terminal state that enables no class, or in a loop that
+    /// takes each class it enables in every state (weak) or in any state
+    /// (strong).
     ///
     /// # Errors
     ///
@@ -112,6 +116,7 @@ where
         let property = model
             .property(name)
             .ok_or(SweepError::UnknownProperty { property: name })?;
+        let fairness = model.fairness();
         let mut reasons = Vec::new();
         for init_state in model.init_states() {
             let Some(path) = Path::from_actions(model, init_state, actions) else {
@@ -129,6 +134,11 @@ where
                         .steps()
                         .iter()
                         .any(|(state, _)| state == path.last_state());
+                    let fair =
+                        fairness.is_empty() || ends_fairly(model, &fairness, &path, terminal);
+                    if (terminal || loops) && !fair {
+                        reasons.push("incorrect counterexample is unfair");
+                    }
                     let states = path.into_states();
                     let satisfied = states.iter().any(|state| property.holds(model, state));
                     if satisfied {
@@ -137,7 +147,7 @@ where
                     if !terminal && !loops {
                         reasons.push("incorrect counterexample is nonterminal and does not loop");
                     }
-                    !satisfied && (terminal || loops)
+                    !satisfied && (terminal || loops) && fair
                 }
             };
             if valid {

@@ -18,6 +18,7 @@ use crate::utils::shared::Shared;
 use crate::{DiscoveryClassification, Model, Path, Receipt, SweepError};
 use std::collections::BTreeMap;
 use std::hash::Hash;
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::thread::JoinHandle;
 use std::time::Duration;
@@ -93,7 +94,8 @@ where
     /// [`SweepError::Running`] if the run is not joined;
     /// [`SweepError::Panicked`] or [`SweepError::Replay`] if it failed;
     /// [`SweepError::Bounded`] naming the bound if it ended with states
-    /// left unvisited.
+    /// left unvisited; [`SweepError::NoFairBehavior`] if the model declares
+    /// fairness and an `eventually` property, and no behavior is fair.
     pub fn outcome(&self) -> Result<Receipt, SweepError> {
         if self.elapsed.is_none() {
             return Err(SweepError::Running);
@@ -102,10 +104,13 @@ where
             return Err(error);
         }
         let receipt = self.receipt();
-        match self.shared.bound() {
-            Some(bound) => Err(SweepError::Bounded { bound, receipt }),
-            None => Ok(receipt),
+        if let Some(bound) = self.shared.bound() {
+            return Err(SweepError::Bounded { bound, receipt });
         }
+        if self.shared.no_fair_behavior.load(Ordering::Relaxed) {
+            return Err(SweepError::NoFairBehavior { receipt });
+        }
+        Ok(receipt)
     }
 
     /// The discoveries so far, by property name.

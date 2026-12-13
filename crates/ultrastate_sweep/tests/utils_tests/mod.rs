@@ -16,6 +16,8 @@ pub mod dgraph;
 #[cfg(test)]
 pub mod diagonal_grid;
 #[cfg(test)]
+pub mod fair_lassos;
+#[cfg(test)]
 pub mod fn_model;
 #[cfg(test)]
 pub mod graph_world;
@@ -27,6 +29,8 @@ pub mod ladder;
 pub mod ledger_world;
 #[cfg(test)]
 pub mod linear_equation;
+#[cfg(test)]
+pub mod livelock;
 #[cfg(test)]
 pub mod panicker;
 #[cfg(test)]

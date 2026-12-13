@@ -18,6 +18,8 @@ fn cases() -> impl Iterator<Item = TinyGraph> {
                 edges,
                 inits,
                 targets,
+                weak: 0,
+                strong: 0,
             })
         })
     })

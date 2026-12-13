@@ -67,6 +67,9 @@ jobs:
         run: |
           cargo test --workspace
           cargo test -p ultrastate_bench --bench dispatch
+      - name: Fairness oracle
+        # 774,144 cases; ignored in debug builds, where they take about 100 s.
+        run: cargo test --release -p ultrastate_sweep checker_fairness_oracle
       - name: Counting in an exploration
         # The counters' tests in an exploration's build: nothing counted,
         # and the same states visited as in a test build.

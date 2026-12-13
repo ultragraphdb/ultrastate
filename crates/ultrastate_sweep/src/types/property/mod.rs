@@ -50,8 +50,9 @@ impl<M: Model> Property<M> {
     /// next state within the boundary, or returns to a state of the path
     /// and so loops forever ([`Path::loop_start`](crate::Path::loop_start)).
     ///
-    /// Every behavior counts, with no fairness: a loop where an action
-    /// stays enabled and is never taken is a counterexample.
+    /// Without fairness, every behavior counts: a loop where an action
+    /// stays enabled and is never taken is a counterexample. A model that
+    /// declares fairness ([`Model::fairness`]) counts only fair behaviors.
     pub fn eventually(name: &'static str, condition: Condition<M>) -> Self {
         Self::new(Expectation::Eventually, name, condition)
     }

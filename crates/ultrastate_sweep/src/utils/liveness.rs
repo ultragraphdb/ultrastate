@@ -17,19 +17,19 @@
 //!
 //! The search runs on one thread because telling a cycle from two paths
 //! that meet needs the order of a single depth-first search.
+//!
+//! A model that declares fairness is checked by [`fair`](crate::utils::fair)
+//! instead.
 
+use crate::utils::fair;
 use crate::utils::fingerprint::{fingerprint, BuildFingerprintHasher};
 use crate::utils::panic_message::panic_message;
 use crate::utils::shared::Shared;
-use crate::{Bound, Expectation, Model, Path, Property, SweepError};
+use crate::utils::watch::Watch;
+use crate::{Expectation, Model, Path, Property, SweepError};
 use std::collections::HashMap;
 use std::hash::Hash;
 use std::thread::JoinHandle;
-use std::time::Instant;
-
-/// The steps between two looks at the clock and at whether the run was
-/// aborted.
-const BLOCK: usize = 1_024;
 
 /// Where a state reached by the search stands.
 enum Mark {
@@ -80,6 +80,10 @@ where
     if shared.broker.aborted() {
         return;
     }
+    if !shared.fairness.is_empty() {
+        fair::check(shared);
+        return;
+    }
     for property in &shared.properties {
         if property.expectation() == Expectation::Eventually && !search(shared, property) {
             return;
@@ -97,13 +101,9 @@ where
     M::Action: Clone,
 {
     let model = &shared.model;
-    let deadline = shared
-        .settings
-        .timeout
-        .map(|timeout| (shared.started + timeout, timeout));
+    let mut watch = Watch::new(shared);
     let mut marks: HashMap<u64, Mark, BuildFingerprintHasher> = HashMap::default();
     let mut path: Vec<Frame<M::State, M::Action>> = Vec::new();
-    let mut steps = 0;
     for (init_index, init_state) in model.init_states().into_iter().enumerate() {
         if property.holds(model, &init_state) {
             continue;
@@ -116,8 +116,7 @@ where
         let _: Option<Mark> = marks.insert(key, Mark::OnPath(0));
         path.push(frame(model, init_state, key, init_index));
         while let Some(top) = path.last_mut() {
-            steps += 1;
-            if steps % BLOCK == 0 && stopped(shared, deadline) {
+            if watch.tick() {
                 return false;
             }
             match try_next(shared, property, &marks, top) {
@@ -225,24 +224,4 @@ where
     let mut indices: Vec<usize> = path.iter().map(|frame| frame.index).collect();
     indices.extend(closing);
     Path::from_action_indices_to(&shared.model, &indices, last)
-}
-
-/// Whether the search must stop: the run was aborted, or `deadline` passed,
-/// which stops the run at its time bound.
-fn stopped<M>(shared: &Shared<M>, deadline: Option<(Instant, std::time::Duration)>) -> bool
-where
-    M: Model,
-    M::State: Hash + Clone,
-    M::Action: Clone,
-{
-    if shared.broker.aborted() {
-        return true;
-    }
-    match deadline {
-        Some((deadline, timeout)) if Instant::now() >= deadline => {
-            shared.broker.stop(Bound::Time(timeout));
-            true
-        }
-        _ => false,
-    }
 }

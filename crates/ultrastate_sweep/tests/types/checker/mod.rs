@@ -14,6 +14,10 @@ mod checker_eventually_oracle_tests;
 #[cfg(test)]
 mod checker_eventually_tests;
 #[cfg(test)]
+mod checker_fairness_oracle_tests;
+#[cfg(test)]
+mod checker_fairness_tests;
+#[cfg(test)]
 mod checker_report_tests;
 #[cfg(test)]
 mod checker_tests;

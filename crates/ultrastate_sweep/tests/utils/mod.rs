@@ -14,6 +14,8 @@ mod explore_differential_tests;
 #[cfg(test)]
 mod explore_tests;
 #[cfg(test)]
+mod fair;
+#[cfg(test)]
 mod job_broker_tests;
 #[cfg(test)]
 mod liveness_tests;

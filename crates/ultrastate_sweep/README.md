@@ -193,7 +193,55 @@ an action back to a state on the current path.
 - Only generated states are searched, so under a bound the check covers
   what the search reached; a state at the depth bound whose next states
   were cut is not terminal.
-- There is no fairness: a loop in which an action stays enabled and is
-  never taken is a counterexample.
+- Without fairness, a loop in which an action stays enabled and is never
+  taken is a counterexample.
 - A `Receipt` counts distinct states; the check visits no state the search
   did not.
+
+### Fairness
+
+`Model::fairness` declares classes of actions weakly or strongly fair
+(`Fairness::weak`, `Fairness::strong`); by default it declares none, and
+the check above runs unchanged. A class is a predicate over the model's
+action, given the class's index, so one function can define a class per
+process. A class is enabled in a state when one of its actions leads to a
+next state, inside the boundary or not; a step takes it when its action
+belongs to it.
+
+Fair means what TLA+'s `WF` and `SF` mean. A behavior is a loop that
+repeats forever, or a terminal state, which counts as repeating forever. A
+loop is weakly fair to a class if it takes a step of the class or passes a
+state where the class is not enabled; strongly fair if it takes a step of
+the class or no state of the loop enables it. A terminal state is fair only
+if no class is enabled there. A class must stay the same when the model's
+symmetry swaps processes. To carry a TLA+ spec's liveness verdicts over,
+the classes name the actions of its `WF` and `SF` clauses.
+
+With fairness declared, the check follows stateright PRs #90 and #94. It
+builds the graph of the states the search generated and, for each
+`eventually` property:
+
+- reports a path to a terminal state where the property does not hold and
+  no class is enabled;
+- else splits the states where the property does not hold into strongly
+  connected components (Tarjan's algorithm). A component with a step
+  inside it is fair unless a weak class is enabled in each of its states
+  and taken by none of its steps. A strong class enabled in some of its
+  states and taken by none removes the states that enable it, and the rest
+  is split again. A class counts as enabled over all of a state's next
+  states, not only those inside the component.
+- The counterexample is a lasso into the first fair part, nearest the
+  initial states. Its loop takes a step of each class the part takes, and
+  passes a state where each weak class it does not take is not enabled;
+  `Path::loop_start` names the state the loop returns to.
+
+The check is bounded like the one without fairness: only generated states,
+a state cut at the depth bound is not terminal, and a time bound or a
+dropped run stops it.
+
+When no property has a fair counterexample, no bound ended the run, and
+not one behavior is fair, the outcome is `SweepError::NoFairBehavior`
+rather than a vacuous pass. On a graph explored whole this happens only
+where the boundary cuts off every step of a fair class that stays enabled,
+since a component no step leaves takes every class it enables.
+`assert_discovery` checks that an `eventually` counterexample ends fairly.

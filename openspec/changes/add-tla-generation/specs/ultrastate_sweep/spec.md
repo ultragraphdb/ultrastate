@@ -27,29 +27,51 @@ every run.
 - **THEN** every run reports the same depth and the same number of states
 
 ### Requirement: Fairness for eventually
-A model SHALL be able to declare actions as weakly or strongly fair. Under fairness, a violation
-of `eventually P` SHALL be a strongly connected component of the states where `P` is false, found
-by Tarjan's algorithm, that is fair:
-- **weak fairness:** no weakly fair action is enabled in every state of the component and never
-  taken inside it;
-- **strong fairness:** where a strongly fair action is enabled somewhere in the component and
-  never taken inside it, the states that enable it are removed and the rest is decomposed again.
+A model SHALL be able to declare classes of actions weakly or strongly fair. Fairness SHALL follow
+TLA+'s `WF` and `SF`, so that a liveness verdict of the explorer means what the same verdict of
+`tla-rs` means:
+- **behaviour:** a lasso, a path into a loop that repeats forever; a run that ends in a terminal
+  state counts as staying there forever;
+- **enabled:** a class is enabled in a state when the model offers an action of the class there
+  that has a next state, whether that next state lies inside the boundary or not. The boundary
+  limits what is explored, not what the model can do;
+- **weak fairness:** a loop is weakly fair to a class if it takes a step of the class or passes a
+  state where the class is not enabled;
+- **strong fairness:** a loop is strongly fair to a class if it takes a step of the class or no
+  state of the loop enables it;
+- **terminal state:** fair only if no fair class is enabled there;
+- **violation:** `eventually P` fails exactly when some fair behaviour never reaches a state where
+  `P` holds.
 
-An action SHALL count as enabled in a state when any successor of the state takes it.
+The check SHALL find fair loops among the strongly connected components of the states where `P`
+is false, by Tarjan's algorithm: a weak class enabled in every state of a component and taken by
+none of its steps rules the component out; a strong class enabled in some of its states and taken
+by none removes the states that enable it, and the rest is decomposed again.
+
+Each class SHALL stay the same when the model's symmetry swaps processes, because a symmetry class
+is judged by the first state the search reached in it. To carry a spec's liveness verdicts over to
+generated code, the cluster's classes SHALL name the actions of the spec's `WF` and `SF` clauses.
 Declaring fairness SHALL be additive: a model that declares none SHALL keep its current results.
 
 #### Scenario: A livelock under fair scheduling
 - **WHEN** a model loops in states where `P` is false while a weakly fair action that leads to `P` stays enabled
 - **THEN** the checker does not report that loop under weak fairness, and does report it without fairness
 
+#### Scenario: Weak and strong fairness differ
+- **WHEN** a loop where `P` is false disables a fair action in one of its states and never takes it
+- **THEN** the checker reports the loop under weak fairness of that action and not under strong fairness
+
 #### Scenario: The fairness oracle
-- **WHEN** the three-state oracle is extended with every weak and strong fairness assignment over its actions
-- **THEN** the checker's verdicts equal a reference computed by enumerating the fair lassos
+- **WHEN** the three-state oracle is extended with every assignment of no, weak or strong fairness to its three actions (774,144 cases)
+- **THEN** the checker's verdicts equal a reference computed by enumerating the fair lassos, with BFS, DFS and three threads
 
 ### Requirement: No fair behaviour is reported
-When the fairness assumptions leave no infinite execution, the run SHALL report that as an outcome
-of its own instead of passing vacuously.
+A run SHALL report an outcome of its own, instead of passing vacuously, when it is complete, its
+model declares fairness and an `eventually` property, and it finds no fair behaviour. With
+enabledness decided by the model, a graph explored whole always holds a fair behaviour, because a
+component no step leaves takes every class it enables; so this outcome means the boundary cut off
+every way a fair class could continue. A run ended by a bound SHALL report the bound instead.
 
-#### Scenario: Contradictory fairness
-- **WHEN** every infinite execution of a model leaves a weakly fair action enabled and untaken
+#### Scenario: A fair exit outside the boundary
+- **WHEN** a state loops on itself and its only weakly fair exit leads outside the boundary
 - **THEN** the run reports that no fair behaviour exists

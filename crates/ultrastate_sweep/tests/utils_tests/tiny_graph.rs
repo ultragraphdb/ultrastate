@@ -4,22 +4,26 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! A directed graph on the states 0, 1 and 2, given by bit masks, with one
-//! `eventually` property over a target set; and the answer to that property
-//! computed without a search.
+//! `eventually` property over a target set and fairness over its actions;
+//! and the answer to that property, without fairness, computed without a
+//! search.
 
-use ultrastate_sweep::{Model, Property};
+use ultrastate_sweep::{Fairness, Model, Property};
 
 /// The number of states.
 pub const STATES: u8 = 3;
 
 /// A graph on [`STATES`] states: bit `3 * from + to` of `edges` is the edge
 /// from `from` to `to`; bit `s` of `inits` makes `s` initial, of `targets`
-/// makes `s` a target.
+/// makes `s` a target. The action of the edge to `s` is `s`; bit `s` of
+/// `strong` makes it strongly fair, else bit `s` of `weak` weakly fair.
 #[derive(Clone, Copy, Debug)]
 pub struct TinyGraph {
     pub edges: u16,
     pub inits: u8,
     pub targets: u8,
+    pub weak: u8,
+    pub strong: u8,
 }
 
 impl TinyGraph {
@@ -74,6 +78,25 @@ impl Model for TinyGraph {
 
     fn next_state(&self, _: &Self::State, action: Self::Action) -> Option<Self::State> {
         Some(action)
+    }
+
+    fn fairness(&self) -> Vec<Fairness<Self>> {
+        (0..STATES)
+            .filter_map(|s| {
+                let index = usize::from(s);
+                if self.strong & (1 << s) != 0 {
+                    Some(Fairness::strong("to", index, |_, index, action| {
+                        usize::from(*action) == index
+                    }))
+                } else if self.weak & (1 << s) != 0 {
+                    Some(Fairness::weak("to", index, |_, index, action| {
+                        usize::from(*action) == index
+                    }))
+                } else {
+                    None
+                }
+            })
+            .collect()
     }
 
     fn properties(&self) -> Vec<Property<Self>> {

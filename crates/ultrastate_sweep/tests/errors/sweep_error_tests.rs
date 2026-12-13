@@ -21,6 +21,11 @@ fn each_error_says_what_failed() {
             "the run reached the bound of 1 states with states left unvisited \
              (states=1, events=2, steps=3, depth=4, sec=0)",
         ),
+        (
+            SweepError::NoFairBehavior { receipt },
+            "no behavior of the run is fair: the fairness classes rule out every one \
+             (states=1, events=2, steps=3, depth=4, sec=0)",
+        ),
         (SweepError::Running, "the run has not been joined"),
         (
             SweepError::Panicked {

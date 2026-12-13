@@ -14,6 +14,10 @@ impl fmt::Display for SweepError {
             SweepError::Bounded { bound, receipt } => {
                 write!(f, "the run reached {bound} with states left unvisited ({receipt})")
             }
+            SweepError::NoFairBehavior { receipt } => write!(
+                f,
+                "no behavior of the run is fair: the fairness classes rule out every one ({receipt})"
+            ),
             SweepError::Running => f.write_str("the run has not been joined"),
             SweepError::Panicked { message } => write!(f, "a thread of the run panicked: {message}"),
             SweepError::Replay { message } => write!(f, "a path did not replay: {message}"),
