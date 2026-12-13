@@ -13,7 +13,8 @@ use crate::{GenError, RustType};
 
 impl Printer<'_> {
     /// A call: a standard operator inline, a module-level operator as a function call (a
-    /// constant operator with an integer value as its `pub const`), a `LET` definition inlined.
+    /// constant operator with an integer value as its `pub const`), a `LET` definition by its
+    /// local when one holds it, inlined otherwise.
     pub(crate) fn call(
         &mut self,
         ctx: DefId,
@@ -62,6 +63,11 @@ impl Printer<'_> {
     ) -> Result<Printed, GenError> {
         let spec = self.spec();
         let parent = env.ancestor(hops)?;
+        if args.is_empty()
+            && let Some(bound) = env.bound_let(def, parent)
+        {
+            return Ok(bound);
+        }
         let mut printed = Vec::new();
         for arg in args {
             printed.push(self.ex(ctx, arg, env, None)?);

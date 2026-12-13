@@ -45,5 +45,10 @@ path = "tests/types/printer/printer_bound_tests.rs"
 name = "printer_quant_tests"
 path = "tests/types/printer/printer_quant_tests.rs"
 
+# A process of its own: it holds the model of the LET fixture.
+[[test]]
+name = "printer_let_tests"
+path = "tests/types/printer/printer_let_tests.rs"
+
 [lints]
 workspace = true

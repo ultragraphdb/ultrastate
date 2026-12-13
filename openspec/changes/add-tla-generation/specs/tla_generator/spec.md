@@ -33,6 +33,8 @@ The generator SHALL size each type from the spec's domains:
 `%` SHALL print as `rem_euclid`.
 Reads and narrowings that the obligations prove in range SHALL go through helpers whose fallback
 only a generator bug can reach, with a `debug_assert!` on that fallback.
+A `LET` definition without parameters that its `IN` body uses twice or more SHALL be computed once
+before the body when one use is evaluated whenever the body is, and printed at each use otherwise.
 
 #### Scenario: Synod sizes
 - **WHEN** the Synod priest is generated with 3 priests, ballots 0–1 and decrees 0–1

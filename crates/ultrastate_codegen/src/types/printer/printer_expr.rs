@@ -22,6 +22,10 @@ impl Printer<'_> {
         env: &mut Env,
         want: Option<&RustType>,
     ) -> Result<Printed, GenError> {
+        let groups = self.in_body(ctx, expr);
+        if !groups.is_empty() {
+            return self.let_in(ctx, expr, &groups, env, want);
+        }
         match &expr.kind {
             ExprKind::Bool(value) => Ok((value.to_string(), RustType::Bool)),
             ExprKind::Int(value) => self.int_literal(ctx, expr, *value),

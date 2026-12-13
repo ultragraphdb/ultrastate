@@ -7,7 +7,7 @@
 
 use ultrastate_tla::Location;
 
-use crate::utils::names::{cite, pascal, pascal_of, snake, upper};
+use crate::utils::names::{cite, is_keyword, pascal, pascal_of, snake, upper};
 
 #[test]
 fn snake_breaks_before_each_capital() {
@@ -41,4 +41,14 @@ fn cites_module_and_line() {
         cite(&Location::new("SynodPriest", 38, 5)),
         "SynodPriest.tla:38"
     );
+}
+
+#[test]
+fn keywords_are_the_rust_keywords() {
+    for word in ["type", "match", "ref", "in", "gen", "Self", "yield"] {
+        assert!(is_keyword(word), "{word}");
+    }
+    for word in ["q", "types", "matches", "In", "self_"] {
+        assert!(!is_keyword(word), "{word}");
+    }
 }

@@ -66,7 +66,8 @@ or in `ultrastate_sweep` are checked.
 - [x] 4.3 Integer sizing: the storage type from the domains and intermediates by interval arithmetic; `rem_euclid`;
   the `at`, `get_mut`, `narrow` and `witness` helpers with `debug_assert!` fallbacks
 - [x] 4.4 Expressions and the step: `IF`, `CASE`, `LET`, `EXCEPT`, bounded quantifiers, set operations, `CHOOSE` as
-  least or greatest; per-function fresh names; hoisting of repeated calls
+  least or greatest; per-function fresh names; hoisting of repeated calls; a `LET` definition used twice or
+  more, one use evaluated whenever its `IN` body is, computed once there
 - [x] 4.5 The printer's checks against the source semantics: every arithmetic and comparison construct over every
   value of its operand domains up to 16 bits, in the dev and release profiles, against `tla-rs`
 - [x] 4.6 Layout: single file and one module per type and arm, with precise imports and re-exports; equal public APIs

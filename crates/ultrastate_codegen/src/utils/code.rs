@@ -87,10 +87,11 @@ fn encloses_all(s: &str) -> bool {
     true
 }
 
-/// Whether `code` needs no parentheses as an operand: no space outside brackets, no prefix.
+/// Whether `code` needs no parentheses as an operand: no space outside brackets, no prefix, and
+/// not a block, which Rust reads as a statement of its own at the start of one.
 pub(crate) fn atomic(code: &str) -> bool {
     let s = bare(code);
-    if s.starts_with('-') || s.starts_with('!') || s.starts_with('&') {
+    if s.starts_with(['-', '!', '&', '{']) {
         return false;
     }
     let mut depth = 0_i32;

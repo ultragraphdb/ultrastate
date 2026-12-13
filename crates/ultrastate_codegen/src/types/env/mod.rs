@@ -5,14 +5,14 @@
 
 use std::collections::HashMap;
 
-use tla_tools_resolve::{Local, ModuleId};
+use tla_tools_resolve::{DefId, Local, ModuleId};
 
 use crate::types::frame::Frame;
 use crate::{GenError, RustType};
 
 /// The locals in scope where the printer stands: a chain of frames as the resolved tree counts
-/// them, the module whose text the expressions come from, and the locals a `match` has bound to
-/// one variant of their union.
+/// them, the module whose text the expressions come from, the locals a `match` has bound to
+/// one variant of their union, and the `LET` definitions bound to a local.
 pub(crate) struct Env {
     /// The frames, the first the definition's own.
     pub frames: Vec<Frame>,
@@ -22,6 +22,8 @@ pub(crate) struct Env {
     pub module: ModuleId,
     /// A local matched as one variant of its union: its name to the union and tag.
     pub variant: HashMap<String, (String, String)>,
+    /// A `LET` definition computed once: the frame it was defined in, the local and its type.
+    pub lets: HashMap<DefId, (usize, String, RustType)>,
 }
 
 impl Env {
@@ -35,6 +37,7 @@ impl Env {
             cur: 0,
             module,
             variant: HashMap::new(),
+            lets: HashMap::new(),
         }
     }
 
@@ -66,6 +69,19 @@ impl Env {
         if let Some(frame) = self.frames.get_mut(self.cur) {
             let _previous = frame.slots.insert(slot, (name, ty));
         }
+    }
+
+    /// Binds the `LET` definition `def` of the current frame to the local `name` of type `ty`.
+    pub(crate) fn bind_let(&mut self, def: DefId, name: String, ty: RustType) {
+        let _previous = self.lets.insert(def, (self.cur, name, ty));
+    }
+
+    /// The local and type bound to the `LET` definition `def` of frame `frame`.
+    pub(crate) fn bound_let(&self, def: DefId, frame: usize) -> Option<(String, RustType)> {
+        self.lets
+            .get(&def)
+            .filter(|(at, _, _)| *at == frame)
+            .map(|(_, name, ty)| (name.clone(), ty.clone()))
     }
 
     /// Enters a new frame whose parent is `parent`, and returns the frame it left.

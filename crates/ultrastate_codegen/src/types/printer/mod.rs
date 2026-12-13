@@ -12,6 +12,7 @@ mod printer_except;
 mod printer_expr;
 mod printer_helpers;
 mod printer_instance;
+mod printer_let;
 mod printer_quant;
 mod printer_record;
 
@@ -22,6 +23,7 @@ use ultrastate_tla::{Location, TlaModel};
 
 use crate::types::const_item::ConstItem;
 use crate::types::const_value::ConstValue;
+use crate::types::let_groups::LetGroups;
 use crate::types::top_case::TopCase;
 use crate::utils::helpers::helpers;
 use crate::utils::names::upper;
@@ -44,6 +46,10 @@ pub struct Printer<'m> {
     /// Each printed operator: its Rust name, result type and parameter types.
     instances: HashMap<DefId, (String, RustType, Vec<RustType>)>,
     top: Option<TopCase>,
+    /// The definitions of each `LET`, by where its `IN` body starts.
+    lets: LetGroups,
+    /// The `LET`s whose `IN` body the printer is in.
+    entered: HashSet<usize>,
 }
 
 impl<'m> Printer<'m> {
@@ -83,6 +89,8 @@ impl<'m> Printer<'m> {
             used: HashSet::new(),
             instances: HashMap::new(),
             top: None,
+            lets: LetGroups::new(spec),
+            entered: HashSet::new(),
         })
     }
 

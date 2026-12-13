@@ -5,13 +5,13 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-13 09:31:36 UTC
+// Generated:  2026-12-13 13:17:36 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 8ea796b6736b, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate e03bf40ee7d6, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Command:    gen --multiple_out_files --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 0d663073d834140974e64ee170de69af871677ea18f2823301549f93bc9aaeb5
+// Content:    sha256 ab2523a1f603eddf19d3b58108592fbf7b6ff27f39cb600e44ce588e3b0841a3
 
 //! The operators of SynodPriest.tla that `step` and `init_node` call.
 
@@ -99,19 +99,23 @@ pub(crate) fn max_vote_bal(s: Node) -> i32 {
 
 /// From `MaxVoteDec` (SynodPriest.tla:89).
 pub(crate) fn max_vote_dec(s: Node) -> i32 {
-    let max_vote_bal_value = max_vote_bal(s);
-    if max_vote_bal_value == NO_BALLOT {
-        NO_DECREE
-    } else {
-        i32::from(
-            at(
-                &s.prev_votes,
-                witness(PRIEST.iter().copied().find(|&p| {
-                    has_bal(s, p) && (i32::from(at(&s.prev_votes, p).bal) == max_vote_bal_value)
-                })),
+    {
+        let mb = max_vote_bal(s);
+        if mb == NO_BALLOT {
+            NO_DECREE
+        } else {
+            i32::from(
+                at(
+                    &s.prev_votes,
+                    witness(
+                        PRIEST.iter().copied().find(|&p| {
+                            has_bal(s, p) && (i32::from(at(&s.prev_votes, p).bal) == mb)
+                        }),
+                    ),
+                )
+                .dec,
             )
-            .dec,
-        )
+        }
     }
 }
 

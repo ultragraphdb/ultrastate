@@ -42,6 +42,20 @@ pub(crate) fn pascal_of(snake_name: &str) -> String {
     snake_name.split('_').map(pascal).collect()
 }
 
+/// The keywords of Rust 2024, strict and reserved: no local takes one as its name.
+const KEYWORDS: [&str; 52] = [
+    "abstract", "as", "async", "await", "become", "box", "break", "const", "continue", "crate",
+    "do", "dyn", "else", "enum", "extern", "false", "final", "fn", "for", "gen", "if", "impl",
+    "in", "let", "loop", "macro", "match", "mod", "move", "mut", "override", "priv", "pub", "ref",
+    "return", "self", "Self", "static", "struct", "super", "trait", "true", "try", "type",
+    "typeof", "unsafe", "unsized", "use", "virtual", "where", "while", "yield",
+];
+
+/// Whether `name` is a keyword of Rust.
+pub(crate) fn is_keyword(name: &str) -> bool {
+    KEYWORDS.contains(&name)
+}
+
 /// `location` as a generated doc cites it: `SynodPriest.tla:38`.
 pub(crate) fn cite(location: &Location) -> String {
     format!("{}.tla:{}", location.module(), location.line())

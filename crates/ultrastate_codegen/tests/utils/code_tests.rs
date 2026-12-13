@@ -58,6 +58,7 @@ fn an_operand_without_a_space_outside_brackets_is_atomic() {
         "&x",
         "f(a) + 1",
         "S { a: 1 }",
+        "{ let a = 1; a }",
     ] {
         assert!(!atomic(code), "{code}");
     }
@@ -69,6 +70,7 @@ fn paren_wraps_what_is_not_atomic() {
     assert_eq!(paren("((a + b))"), "(a + b)");
     assert_eq!(paren("f(a + b)"), "f(a + b)");
     assert_eq!(paren("-x"), "(-x)");
+    assert_eq!(paren("{ let a = f(x); a }"), "({ let a = f(x); a })");
 }
 
 #[test]

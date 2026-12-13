@@ -117,6 +117,21 @@ fn the_least_is_a_forward_scan_over_0_to_n_only() {
     );
 }
 
+#[test]
+fn step_add_computes_the_let_once() {
+    let code = function("step_add");
+    assert!(
+        code.contains("{ let q = s.q | bit(i32::from(e_p)); quiet({ let mut r = s; r.q = q; "),
+        "{code}"
+    );
+    assert_eq!(code.matches("bit(").count(), 1, "{code}");
+    assert!(
+        code.contains("r.slot = narrow(greatest_slot(q));"),
+        "{code}"
+    );
+    assert!(code.contains("r.ldom = narrow(least_dom(q));"), "{code}");
+}
+
 /// The values of the function `value`, a tuple or another function, in ascending arguments.
 fn func_values(value: &Value) -> Vec<Value> {
     let value = value.materialize().unwrap();
