@@ -34,13 +34,16 @@ impl PanicCheck {
         crate_name: &str,
         probe: &str,
     ) -> Result<[PathBuf; 2], GenError> {
-        let dir = &self.out_dir;
+        let dir = &std::path::absolute(&self.out_dir)
+            .map_err(|error| GenError::io(&self.out_dir, &error))?;
         std::fs::create_dir_all(dir).map_err(|error| GenError::io(dir, &error))?;
+        let lib_rs = &std::path::absolute(lib_rs).map_err(|error| GenError::io(lib_rs, &error))?;
         let suffix = self.target.as_deref().unwrap_or("host");
         let rlib = dir.join(format!("lib{crate_name}.rlib"));
         let object = dir.join(format!("{crate_name}-{suffix}.o"));
         let emit = format!("link={},obj={}", rlib.display(), object.display());
         self.rustc(
+            dir,
             lib_rs,
             &[
                 "--crate-type",
@@ -64,14 +67,15 @@ impl PanicCheck {
             "--emit",
             &probe_emit,
         ];
-        self.rustc(&probe_rs, &args)?;
+        self.rustc(dir, &probe_rs, &args)?;
         Ok([object, probe_object])
     }
 
-    /// Runs `rustc` on `source` with the release flags, the target, and `args`.
-    fn rustc(&self, source: &Path, args: &[&str]) -> Result<(), GenError> {
+    /// Runs `rustc` in `dir` on `source` with the release flags, the target, and `args`. Its
+    /// intermediate files go to `dir`, so checks writing to different folders do not share them.
+    fn rustc(&self, dir: &Path, source: &Path, args: &[&str]) -> Result<(), GenError> {
         let mut rustc = Command::new("rustc");
-        let _flags = rustc.args(RELEASE).args(args).arg(source);
+        let _flags = rustc.current_dir(dir).args(RELEASE).args(args).arg(source);
         if let Some(target) = &self.target {
             let _target = rustc.args(["--target", target]);
         }
