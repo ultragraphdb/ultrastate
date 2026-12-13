@@ -1,0 +1,29 @@
+openspec/changes/add-tla-generation/tasks.md
+  s_7fe132aa4b94e0::t_d249aae3454edb 32
+conformance/expected.tsv
+  s_7fe132aa4b94e0::t_a92038f52c4a30 34
+scripts/conformance-gate.py
+  s_7fe132aa4b94e0::t_daea33936523f0 24-28,33-34,51-52,57-58,81-107,181-183,218-221,225-226
+scripts/tests/conformance_gate_tests.py
+  s_7fe132aa4b94e0::t_d39493d615bbcf 128,135-163
+scripts/tests/watchdog_tests.py
+  s_7fe132aa4b94e0::t_70bd984aa8df3a 38
+scripts/watchdog.py
+  s_7fe132aa4b94e0::t_61998274430a54 63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0fa011d77eeb793553b3b0d3526435eedec1a76b",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
