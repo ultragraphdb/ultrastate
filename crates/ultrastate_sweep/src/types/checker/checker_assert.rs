@@ -8,7 +8,7 @@
 
 //! A run's discoveries checked against its properties' expectations.
 
-use crate::utils::fair::ends_fairly;
+use crate::utils::fair::{ends_fairly, stutters};
 use crate::{Checker, DiscoveryClassification, Expectation, Model, Path, Receipt, SweepError};
 use std::fmt::Debug;
 use std::hash::Hash;
@@ -134,8 +134,8 @@ where
                         .steps()
                         .iter()
                         .any(|(state, _)| state == path.last_state());
-                    let fair =
-                        fairness.is_empty() || ends_fairly(model, &fairness, &path, terminal);
+                    let stutters = stutters(model, &fairness, path.last_state());
+                    let fair = fairness.is_empty() || ends_fairly(model, &fairness, &path);
                     if (terminal || loops) && !fair {
                         reasons.push("incorrect counterexample is unfair");
                     }
@@ -144,10 +144,10 @@ where
                     if satisfied {
                         reasons.push("incorrect counterexample satisfies eventually property");
                     }
-                    if !terminal && !loops {
+                    if !terminal && !loops && !stutters {
                         reasons.push("incorrect counterexample is nonterminal and does not loop");
                     }
-                    !satisfied && (terminal || loops) && fair
+                    !satisfied && (terminal || loops || stutters) && fair
                 }
             };
             if valid {

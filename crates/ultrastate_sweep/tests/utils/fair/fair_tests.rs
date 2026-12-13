@@ -20,6 +20,10 @@ fn any<M: Model>(_: &M, _: usize, _: &M::Action) -> bool {
 /// The calls to [`slow_never`] so far.
 static SLOW_CALLS: AtomicUsize = AtomicUsize::new(0);
 
+/// The calls to [`dropped_never`] so far: a counter of its own, so that
+/// another test's check, running at the same time, cannot move it.
+static DROPPED_CALLS: AtomicUsize = AtomicUsize::new(0);
+
 /// False, after 100 µs.
 fn slow_never() -> bool {
     let _: usize = SLOW_CALLS.fetch_add(1, Ordering::Relaxed);
@@ -27,11 +31,29 @@ fn slow_never() -> bool {
     false
 }
 
-/// A chain of states from 0 to `len`, its step weakly fair; `slow` makes
-/// its property [`slow_never`].
+/// False, after 100 µs; counted in [`DROPPED_CALLS`].
+fn dropped_never() -> bool {
+    let _: usize = DROPPED_CALLS.fetch_add(1, Ordering::Relaxed);
+    std::thread::sleep(Duration::from_micros(100));
+    false
+}
+
+/// How a chain's property decides.
+#[derive(Clone, Copy)]
+enum Slow {
+    /// At once.
+    No,
+    /// Through [`slow_never`].
+    Timed,
+    /// Through [`dropped_never`].
+    Dropped,
+}
+
+/// A chain of states from 0 to `len`, its step weakly fair; `slow` says
+/// how its property decides.
 struct Chain {
     len: u32,
-    slow: bool,
+    slow: Slow,
 }
 
 impl Model for Chain {
@@ -57,10 +79,10 @@ impl Model for Chain {
     }
 
     fn properties(&self) -> Vec<Property<Self>> {
-        if self.slow {
-            vec![Property::eventually("never", |_, _| slow_never())]
-        } else {
-            vec![Property::eventually("never", |_, _| false)]
+        match self.slow {
+            Slow::No => vec![Property::eventually("never", |_, _| false)],
+            Slow::Timed => vec![Property::eventually("never", |_, _| slow_never())],
+            Slow::Dropped => vec![Property::eventually("never", |_, _| dropped_never())],
         }
     }
 }
@@ -69,7 +91,7 @@ impl Model for Chain {
 fn a_state_cut_at_the_depth_bound_is_not_terminal_and_no_fair_behavior_is_not_claimed() {
     let checker = Chain {
         len: 10,
-        slow: false,
+        slow: Slow::No,
     }
     .checker()
     .max_depth(3)
@@ -85,11 +107,57 @@ fn a_state_cut_at_the_depth_bound_is_not_terminal_and_no_fair_behavior_is_not_cl
     ));
 }
 
+/// A chain of states from 0 to 10 whose step belongs to no class: a class
+/// is declared, but it holds no action.
+struct UnfairChain;
+
+impl Model for UnfairChain {
+    type State = u32;
+    type Action = ();
+
+    fn init_states(&self) -> Vec<u32> {
+        vec![0]
+    }
+
+    fn actions(&self, state: &u32, actions: &mut Vec<()>) {
+        if *state < 10 {
+            actions.push(());
+        }
+    }
+
+    fn next_state(&self, state: &u32, (): ()) -> Option<u32> {
+        Some(state + 1)
+    }
+
+    fn fairness(&self) -> Vec<Fairness<Self>> {
+        vec![Fairness::weak("none", 0, |_, _, _| false)]
+    }
+
+    fn properties(&self) -> Vec<Property<Self>> {
+        vec![Property::eventually("never", |_, _| false)]
+    }
+}
+
+#[test]
+fn a_state_that_enables_no_class_is_a_stuttering_counterexample_under_any_bound() {
+    // Every state enables no class, so the behavior may stutter at the
+    // first, whether or not a bound cut the chain.
+    for checker in [
+        UnfairChain.checker().spawn_bfs().join(),
+        UnfairChain.checker().max_depth(3).spawn_bfs().join(),
+        UnfairChain.checker().max_states(2).spawn_dfs().join(),
+    ] {
+        let found = checker.discovery("never").unwrap();
+        assert_eq!(found.loop_start(), None);
+        assert_eq!(found.into_states(), vec![0]);
+    }
+}
+
 #[test]
 fn a_state_left_unvisited_at_the_state_bound_is_not_terminal() {
     let checker = Chain {
         len: 10,
-        slow: false,
+        slow: Slow::No,
     }
     .checker()
     .max_states(2)
@@ -109,7 +177,7 @@ fn a_state_left_unvisited_at_the_state_bound_is_not_terminal() {
 fn the_terminal_state_of_a_chain_is_a_fair_counterexample() {
     let checker = Chain {
         len: 50,
-        slow: false,
+        slow: Slow::No,
     }
     .checker()
     .spawn_dfs()
@@ -124,7 +192,7 @@ fn the_terminal_state_of_a_chain_is_a_fair_counterexample() {
 fn the_check_stops_at_the_time_bound() {
     let checker = Chain {
         len: 5_000,
-        slow: true,
+        slow: Slow::Timed,
     }
     .checker()
     .timeout(Duration::from_millis(50))
@@ -144,18 +212,18 @@ fn the_check_stops_at_the_time_bound() {
 fn a_dropped_run_stops_its_check() {
     let checker = Chain {
         len: 1_000_000,
-        slow: true,
+        slow: Slow::Dropped,
     }
     .checker()
     .spawn_bfs();
-    while SLOW_CALLS.load(Ordering::Relaxed) == 0 {
+    while DROPPED_CALLS.load(Ordering::Relaxed) == 0 {
         std::thread::yield_now();
     }
     drop(checker);
     std::thread::sleep(Duration::from_millis(400));
-    let after_drop = SLOW_CALLS.load(Ordering::Relaxed);
+    let after_drop = DROPPED_CALLS.load(Ordering::Relaxed);
     std::thread::sleep(Duration::from_millis(400));
-    assert_eq!(SLOW_CALLS.load(Ordering::Relaxed), after_drop);
+    assert_eq!(DROPPED_CALLS.load(Ordering::Relaxed), after_drop);
 }
 
 /// A chain 0, 1, 2 whose last state panics when asked for its actions.
@@ -238,16 +306,17 @@ fn a_fair_loop_returns_to_the_same_state() {
 }
 
 #[test]
-fn under_symmetry_a_fair_loop_returns_to_an_equivalent_state() {
+fn fairness_under_symmetry_is_refused_and_not_checked() {
     let checker = Swap
         .checker()
         .symmetry_fn(|s| (s.0.min(s.1), s.0.max(s.1)))
         .spawn_bfs()
         .join();
-    let found = checker.discovery("equal").unwrap();
-    assert_eq!(found.loop_start(), Some(0));
-    assert_eq!(found.into_states(), vec![(0, 1), (1, 0)]);
-    assert_eq!(checker.outcome().unwrap().states(), 1);
+    assert_eq!(checker.discovery("equal"), None);
+    assert!(matches!(
+        checker.outcome(),
+        Err(SweepError::FairnessUnderSymmetry)
+    ));
 }
 
 /// [`crate::utils_tests::livelock::Livelock`] without waiting, with 70
@@ -294,8 +363,13 @@ impl Model for Classes {
 fn a_class_past_the_first_64_counts() {
     let fair = Classes { finish: Some(69) }.checker().spawn_bfs().join();
     assert_eq!(fair.assert_properties().unwrap().states(), 2);
+    // With no class holding `Finish`, trying enables none: the behavior
+    // may stutter there.
     let unfair = Classes { finish: None }.checker().spawn_bfs().join();
-    assert_eq!(unfair.discovery("finished").unwrap().loop_start(), Some(0));
+    assert_eq!(
+        unfair.discovery("finished").unwrap().into_states(),
+        vec![TRYING]
+    );
 }
 
 /// A state that loops for ever, whose initial states are none from the

@@ -249,9 +249,13 @@ impl Model for NeverDone {
 
     fn fairness(&self) -> Vec<Fairness<Self>> {
         let strength = self.0.finish.unwrap_or(Strength::Weak);
-        vec![Fairness::new(strength, "finish", 0, |_, _, a| {
+        let mut classes = vec![Fairness::new(strength, "finish", 0, |_, _, a| {
             *a == Act::Finish
-        })]
+        })];
+        if self.0.wait {
+            classes.push(Fairness::weak("resume", 1, |_, _, a| *a == Act::Resume));
+        }
+        classes
     }
 
     fn properties(&self) -> Vec<Property<Self>> {
@@ -299,4 +303,102 @@ fn assert_discovery_rejects_a_loop_unfair_to_a_strong_class() {
         .assert_discovery("never", &[Act::Wait, Act::Resume])
         .unwrap_err();
     assert!(matches!(error, SweepError::InvalidDiscovery { .. }));
+}
+
+/// From 0, two unfair steps: to 1, which offers only a weakly fair step to
+/// 9, outside the boundary; and to 3, which offers nothing.
+struct TwoEnds;
+
+impl Model for TwoEnds {
+    type State = u8;
+    type Action = u8;
+
+    fn init_states(&self) -> Vec<u8> {
+        vec![0]
+    }
+
+    fn actions(&self, state: &u8, actions: &mut Vec<u8>) {
+        match *state {
+            0 => actions.extend([1, 3]),
+            1 => actions.push(9),
+            _ => {}
+        }
+    }
+
+    fn next_state(&self, _: &u8, action: u8) -> Option<u8> {
+        Some(action)
+    }
+
+    fn within_boundary(&self, state: &u8) -> bool {
+        *state < 5
+    }
+
+    fn fairness(&self) -> Vec<Fairness<Self>> {
+        vec![Fairness::weak("go", 0, |_, _, action| *action == 9)]
+    }
+
+    fn properties(&self) -> Vec<Property<Self>> {
+        vec![Property::eventually("never", |_, _| false)]
+    }
+}
+
+#[test]
+fn a_terminal_state_that_enables_a_fair_class_is_no_fair_counterexample() {
+    // 0 and 3 enable no class, so a behavior may stutter at either; 1 is
+    // terminal within the boundary but enables the fair step out of it.
+    let checker = TwoEnds.checker().spawn_bfs().join();
+    assert_eq!(checker.discovery("never").unwrap().into_states(), vec![0]);
+    checker.assert_discovery("never", &[]).unwrap();
+    checker.assert_discovery("never", &[3]).unwrap();
+    let refused = checker.assert_discovery("never", &[1]);
+    assert!(
+        matches!(refused, Err(SweepError::InvalidDiscovery { .. })),
+        "{refused:?}"
+    );
+}
+
+/// From 0, an unfair step to the goal, 1; a weak class over an action the
+/// model never offers.
+struct Stutter;
+
+impl Model for Stutter {
+    type State = u8;
+    type Action = u8;
+
+    fn init_states(&self) -> Vec<u8> {
+        vec![0]
+    }
+
+    fn actions(&self, state: &u8, actions: &mut Vec<u8>) {
+        if *state == 0 {
+            actions.push(1);
+        }
+    }
+
+    fn next_state(&self, _: &u8, action: u8) -> Option<u8> {
+        Some(action)
+    }
+
+    fn fairness(&self) -> Vec<Fairness<Self>> {
+        vec![Fairness::weak("absent", 0, |_, _, action| *action == 7)]
+    }
+
+    fn properties(&self) -> Vec<Property<Self>> {
+        vec![Property::eventually("goal", |_, s| *s == 1)]
+    }
+}
+
+#[test]
+fn a_behavior_may_stutter_for_ever_where_no_fair_class_is_enabled() {
+    // As TLA+'s Init /\ [][Next]_v /\ WF_v(A): the unfair step to the goal
+    // need never be taken, so the behavior may stay at 0.
+    for checker in [
+        Stutter.checker().spawn_bfs().join(),
+        Stutter.checker().spawn_dfs().join(),
+    ] {
+        let found = checker.discovery("goal").unwrap();
+        assert_eq!(found.loop_start(), None);
+        assert_eq!(found.into_states(), vec![0]);
+        checker.assert_discovery("goal", &[]).unwrap();
+    }
 }

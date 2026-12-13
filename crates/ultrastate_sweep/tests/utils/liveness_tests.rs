@@ -105,6 +105,10 @@ fn under_symmetry_a_loop_returns_to_an_equivalent_state() {
 /// The calls to [`slow_never`] so far.
 static SLOW_CALLS: AtomicUsize = AtomicUsize::new(0);
 
+/// The calls to [`dropped_never`] so far: a counter of its own, so that
+/// another test's check, running at the same time, cannot move it.
+static DROPPED_CALLS: AtomicUsize = AtomicUsize::new(0);
+
 /// False, after 100 µs.
 fn slow_never() -> bool {
     let _: usize = SLOW_CALLS.fetch_add(1, Ordering::Relaxed);
@@ -112,10 +116,19 @@ fn slow_never() -> bool {
     false
 }
 
+/// False, after 100 µs; counted in [`DROPPED_CALLS`].
+fn dropped_never() -> bool {
+    let _: usize = DROPPED_CALLS.fetch_add(1, Ordering::Relaxed);
+    std::thread::sleep(Duration::from_micros(100));
+    false
+}
+
 /// A chain of states from 0 to `len`; each state but the last has one next
-/// state.
+/// state. Its property decides through [`dropped_never`] if `dropped`, else
+/// through [`slow_never`].
 struct Chain {
     len: u32,
+    dropped: bool,
 }
 
 impl Model for Chain {
@@ -137,7 +150,11 @@ impl Model for Chain {
     }
 
     fn properties(&self) -> Vec<Property<Self>> {
-        vec![Property::eventually("never", |_, _| slow_never())]
+        if self.dropped {
+            vec![Property::eventually("never", |_, _| dropped_never())]
+        } else {
+            vec![Property::eventually("never", |_, _| slow_never())]
+        }
     }
 }
 
@@ -145,11 +162,14 @@ impl Model for Chain {
 fn the_check_stops_at_the_time_bound() {
     // The search, which never calls the condition, ends well within the
     // bound; the check, at 100 µs a state, would need 0.5 s for the chain.
-    let checker = Chain { len: 5_000 }
-        .checker()
-        .timeout(Duration::from_millis(50))
-        .spawn_bfs()
-        .join();
+    let checker = Chain {
+        len: 5_000,
+        dropped: false,
+    }
+    .checker()
+    .timeout(Duration::from_millis(50))
+    .spawn_bfs()
+    .join();
     assert_eq!(checker.discovery("never"), None);
     assert_eq!(checker.receipt().states(), 5_001);
     assert!(matches!(
@@ -163,7 +183,13 @@ fn the_check_stops_at_the_time_bound() {
 
 #[test]
 fn the_check_finds_the_terminal_state_of_a_chain() {
-    let checker = Chain { len: 50 }.checker().spawn_dfs().join();
+    let checker = Chain {
+        len: 50,
+        dropped: false,
+    }
+    .checker()
+    .spawn_dfs()
+    .join();
     let found = checker.discovery("never").unwrap();
     assert_eq!(found.loop_start(), None);
     assert_eq!(found.last_state(), &50);
@@ -171,16 +197,21 @@ fn the_check_finds_the_terminal_state_of_a_chain() {
 
 #[test]
 fn a_dropped_run_stops_its_check() {
-    let checker = Chain { len: 1_000_000 }.checker().spawn_bfs();
-    while SLOW_CALLS.load(Ordering::Relaxed) == 0 {
+    let checker = Chain {
+        len: 1_000_000,
+        dropped: true,
+    }
+    .checker()
+    .spawn_bfs();
+    while DROPPED_CALLS.load(Ordering::Relaxed) == 0 {
         std::thread::yield_now();
     }
     drop(checker);
     // The check looks every 1,024 steps, about 0.1 s here.
     std::thread::sleep(Duration::from_millis(400));
-    let after_drop = SLOW_CALLS.load(Ordering::Relaxed);
+    let after_drop = DROPPED_CALLS.load(Ordering::Relaxed);
     std::thread::sleep(Duration::from_millis(400));
-    assert_eq!(SLOW_CALLS.load(Ordering::Relaxed), after_drop);
+    assert_eq!(DROPPED_CALLS.load(Ordering::Relaxed), after_drop);
 }
 
 /// A chain 0, 1, 2 whose last state panics when asked for its actions.

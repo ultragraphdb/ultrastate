@@ -13,7 +13,9 @@
 //! release builds: `cargo test --release -p ultrastate_sweep
 //! checker_fairness_oracle`, which CI runs.
 
-use crate::utils_tests::fair_lassos::{fair_eventually_holds, fair_loop, has_fair_behavior};
+use crate::utils_tests::fair_lassos::{
+    fair_eventually_holds, fair_loop, has_fair_behavior, may_stop,
+};
 use crate::utils_tests::tiny_graph::{TinyGraph, STATES};
 use ultrastate_sweep::{Checker, Model, SweepError};
 
@@ -77,9 +79,9 @@ fn invalid(graph: TinyGraph, checker: &Checker<TinyGraph>) -> Option<String> {
             Some(format!("{states:?} loops unfairly from {at}"))
         }
         Some(_) => None,
-        None if !graph.successors(last).is_empty() => {
-            Some(format!("{states:?} ends where a step is possible"))
-        }
+        None if !may_stop(graph, last) => Some(format!(
+            "{states:?} ends where it may not stop: a fair step is enabled, or with no class declared, any step"
+        )),
         None => None,
     }
 }
@@ -126,8 +128,8 @@ fn tally(first: u8, check: fn(TinyGraph) -> Checker<TinyGraph>) -> Tally {
 }
 
 /// The violations the reference counts among the cases whose action 0 has
-/// the fairness `first`: 314,640 in all.
-const VIOLATIONS: [usize; 3] = [115_600, 100_960, 98_080];
+/// the fairness `first`: 344,400 in all.
+const VIOLATIONS: [usize; 3] = [130_384, 108_160, 105_856];
 
 fn assert_complete(first: u8, check: fn(TinyGraph) -> Checker<TinyGraph>) {
     let violations = VIOLATIONS[usize::from(first)];

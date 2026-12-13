@@ -23,8 +23,10 @@ pub enum Act {
     Finish,
 }
 
-/// The process; `finish` is the fairness of `Finish`, if any. Done is
-/// terminal.
+/// The process; `finish` is the fairness of `Finish`, if any. With `wait`
+/// and fairness of `Finish`, `Resume` is weakly fair too, so that a
+/// behavior cannot stop for ever in waiting, where no other fair action is
+/// enabled. Done is terminal.
 #[derive(Clone, Copy, Debug)]
 pub struct Livelock {
     pub finish: Option<Strength>,
@@ -57,10 +59,16 @@ impl Model for Livelock {
     }
 
     fn fairness(&self) -> Vec<Fairness<Self>> {
-        self.finish
-            .map(|strength| Fairness::new(strength, "finish", 0, |_, _, a| *a == Act::Finish))
-            .into_iter()
-            .collect()
+        let Some(strength) = self.finish else {
+            return Vec::new();
+        };
+        let mut classes = vec![Fairness::new(strength, "finish", 0, |_, _, a| {
+            *a == Act::Finish
+        })];
+        if self.wait {
+            classes.push(Fairness::weak("resume", 1, |_, _, a| *a == Act::Resume));
+        }
+        classes
     }
 
     fn properties(&self) -> Vec<Property<Self>> {

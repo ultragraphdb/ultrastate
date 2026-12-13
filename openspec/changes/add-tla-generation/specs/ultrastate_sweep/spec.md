@@ -30,8 +30,8 @@ every run.
 A model SHALL be able to declare classes of actions weakly or strongly fair. Fairness SHALL follow
 TLA+'s `WF` and `SF`, so that a liveness verdict of the explorer means what the same verdict of
 `tla-rs` means:
-- **behaviour:** a lasso, a path into a loop that repeats forever; a run that ends in a terminal
-  state counts as staying there forever;
+- **behaviour:** a lasso, a path into a loop that repeats forever, or a path that stops at a state
+  and stutters there forever;
 - **enabled:** a class is enabled in a state when the model offers an action of the class there
   that has a next state, whether that next state lies inside the boundary or not. The boundary
   limits what is explored, not what the model can do;
@@ -39,7 +39,9 @@ TLA+'s `WF` and `SF`, so that a liveness verdict of the explorer means what the 
   state where the class is not enabled;
 - **strong fairness:** a loop is strongly fair to a class if it takes a step of the class or no
   state of the loop enables it;
-- **terminal state:** fair only if no fair class is enabled there;
+- **stuttering:** a behaviour may stop at any state where no fair class is enabled, as a TLA+
+  behaviour may stutter. With no class declared, the check instead assumes the model always takes
+  a step it can, as TLA+'s `WF_vars(Next)` does, so a behaviour stops only at a terminal state;
 - **violation:** `eventually P` fails exactly when some fair behaviour never reaches a state where
   `P` holds.
 
@@ -48,17 +50,27 @@ is false, by Tarjan's algorithm: a weak class enabled in every state of a compon
 none of its steps rules the component out; a strong class enabled in some of its states and taken
 by none removes the states that enable it, and the rest is decomposed again.
 
-Each class SHALL stay the same when the model's symmetry swaps processes, because a symmetry class
-is judged by the first state the search reached in it. To carry a spec's liveness verdicts over to
-generated code, the cluster's classes SHALL name the actions of the spec's `WF` and `SF` clauses.
+A run of a model that declares fairness SHALL NOT use symmetry: its outcome SHALL refuse the run
+and the fairness check SHALL NOT run, because a class per process is not symmetric and a check over
+symmetry classes could miss a fair loop that passes from one process to another. To carry a spec's
+liveness verdicts over to generated code, the cluster's classes SHALL name the actions of the
+spec's `WF` and `SF` clauses.
 Declaring fairness SHALL be additive: a model that declares none SHALL keep its current results.
 
 #### Scenario: A livelock under fair scheduling
 - **WHEN** a model loops in states where `P` is false while a weakly fair action that leads to `P` stays enabled
 - **THEN** the checker does not report that loop under weak fairness, and does report it without fairness
 
+#### Scenario: A behaviour stutters where no fair class is enabled
+- **WHEN** a model's only step to `P` is unfair and its one fair class is never enabled
+- **THEN** the checker reports a counterexample that stops at the initial state, as TLA+ does for `Init /\ [][Next]_v /\ WF_v(A)`
+
+#### Scenario: Fairness under symmetry
+- **WHEN** a model declares fairness and the run uses symmetry
+- **THEN** the outcome refuses the run, and no `eventually` counterexample is reported
+
 #### Scenario: Weak and strong fairness differ
-- **WHEN** a loop where `P` is false disables a fair action in one of its states and never takes it
+- **WHEN** a loop where `P` is false, each of whose states enables a fair class, disables a fair action in one of its states and never takes it
 - **THEN** the checker reports the loop under weak fairness of that action and not under strong fairness
 
 #### Scenario: The fairness oracle

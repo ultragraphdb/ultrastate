@@ -204,25 +204,29 @@ an action back to a state on the current path.
 (`Fairness::weak`, `Fairness::strong`); by default it declares none, and
 the check above runs unchanged. A class is a predicate over the model's
 action, given the class's index, so one function can define a class per
-process. A class is enabled in a state when one of its actions leads to a
+process; such classes are not symmetric, so a run with symmetry is not
+checked under fairness: its outcome is `SweepError::FairnessUnderSymmetry`. A class is enabled in a state when one of its actions leads to a
 next state, inside the boundary or not; a step takes it when its action
 belongs to it.
 
 Fair means what TLA+'s `WF` and `SF` mean. A behavior is a loop that
-repeats forever, or a terminal state, which counts as repeating forever. A
-loop is weakly fair to a class if it takes a step of the class or passes a
-state where the class is not enabled; strongly fair if it takes a step of
-the class or no state of the loop enables it. A terminal state is fair only
-if no class is enabled there. A class must stay the same when the model's
-symmetry swaps processes. To carry a TLA+ spec's liveness verdicts over,
-the classes name the actions of its `WF` and `SF` clauses.
+repeats forever, or a path that stops at a state and stutters there
+forever, which it may wherever no class is enabled. A loop is weakly fair
+to a class if it takes a step of the class or passes a state where the
+class is not enabled; strongly fair if it takes a step of the class or no
+state of the loop enables it. With no class declared, the check above
+assumes the model always takes a step it can, as TLA+'s `WF_vars(Next)`;
+one weak class over every action gives the same verdicts on a model whose
+steps stay within its boundary. To carry a TLA+
+spec's liveness verdicts over, the classes name the actions of its `WF`
+and `SF` clauses.
 
 With fairness declared, the check follows stateright PRs #90 and #94. It
 builds the graph of the states the search generated and, for each
 `eventually` property:
 
-- reports a path to a terminal state where the property does not hold and
-  no class is enabled;
+- reports a path to the nearest state where the property does not hold
+  and no class is enabled, to stutter there;
 - else splits the states where the property does not hold into strongly
   connected components (Tarjan's algorithm). A component with a step
   inside it is fair unless a weak class is enabled in each of its states
@@ -235,9 +239,14 @@ builds the graph of the states the search generated and, for each
   passes a state where each weak class it does not take is not enabled;
   `Path::loop_start` names the state the loop returns to.
 
-The check is bounded like the one without fairness: only generated states,
-a state cut at the depth bound is not terminal, and a time bound or a
-dropped run stops it.
+The check builds the graph of every generated state in memory, with the
+classes each state enables and each step takes, and runs on one thread:
+it needs several times the memory of the search's visited set.
+
+The check is bounded like the one without fairness: it covers only
+generated states, and a time bound or a dropped run stops it. Whether a
+behavior may stop at a state depends only on the classes the model enables
+there, so a bound that cut a state's next states changes nothing about it.
 
 When no property has a fair counterexample, no bound ended the run, and
 not one behavior is fair, the outcome is `SweepError::NoFairBehavior`

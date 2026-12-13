@@ -14,6 +14,10 @@
 //! enumerates every subset of the graph's edges, keeps the strongly
 //! connected ones, and judges each by the classes its states enable and
 //! its edges take. It uses no search order and no component algorithm.
+//!
+//! A behavior may also stop at a state for ever. With a fair action
+//! declared it may stop, as a TLA+ behavior stutters, wherever no fair
+//! action is enabled; with none declared, only where no action is.
 
 use crate::utils_tests::tiny_graph::{TinyGraph, STATES};
 use std::sync::OnceLock;
@@ -103,10 +107,23 @@ pub fn fair_loop(graph: TinyGraph, loop_edges: u16) -> bool {
     })
 }
 
+/// Whether a behavior of `graph` may stop at `state` for ever: with a fair
+/// action declared, if `state` enables no fair action; else if it has no
+/// successors.
+pub fn may_stop(graph: TinyGraph, state: u8) -> bool {
+    let fair = graph.weak | graph.strong;
+    if fair == 0 {
+        graph.successors(state).is_empty()
+    } else {
+        (0..STATES)
+            .all(|action| fair & (1 << action) == 0 || graph.edges & edge(state, action) == 0)
+    }
+}
+
 /// Whether `graph` has a fair behavior that passes no state of `avoid`:
 /// a path from an initial state outside `avoid`, through states outside
-/// it, to a state with no successors (which enables nothing, so is fair),
-/// or into a fair loop.
+/// it, to a state where a behavior may stop ([`may_stop`]), or into a fair
+/// loop.
 pub fn has_fair_behavior_avoiding(graph: TinyGraph, avoid: u8) -> bool {
     let open = !avoid & ((1 << STATES) - 1);
     let mut inner = 0u16;
@@ -122,8 +139,8 @@ pub fn has_fair_behavior_avoiding(graph: TinyGraph, avoid: u8) -> bool {
     let reached = (0..STATES)
         .filter(|s| starts & (1 << s) != 0)
         .fold(0u8, |acc, s| acc | reachable(inner, s));
-    let terminal = (0..STATES).any(|s| reached & (1 << s) != 0 && graph.successors(s).is_empty());
-    terminal
+    let stops = (0..STATES).any(|s| reached & (1 << s) != 0 && may_stop(graph, s));
+    stops
         || loops_within(inner)
             .iter()
             .any(|l| states_of(*l) & !reached == 0 && fair_loop(graph, *l))

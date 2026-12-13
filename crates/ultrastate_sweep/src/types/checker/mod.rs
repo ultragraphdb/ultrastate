@@ -93,7 +93,9 @@ where
     ///
     /// [`SweepError::Running`] if the run is not joined;
     /// [`SweepError::Panicked`] or [`SweepError::Replay`] if it failed;
-    /// [`SweepError::Bounded`] naming the bound if it ended with states
+    /// [`SweepError::FairnessUnderSymmetry`] if the model declares fairness
+    /// and the run uses symmetry; [`SweepError::Bounded`] naming the bound
+    /// if it ended with states
     /// left unvisited; [`SweepError::NoFairBehavior`] if the model declares
     /// fairness and an `eventually` property, and no behavior is fair.
     pub fn outcome(&self) -> Result<Receipt, SweepError> {
@@ -102,6 +104,9 @@ where
         }
         if let Some(error) = self.shared.error() {
             return Err(error);
+        }
+        if !self.shared.fairness.is_empty() && self.shared.settings.symmetry.is_some() {
+            return Err(SweepError::FairnessUnderSymmetry);
         }
         let receipt = self.receipt();
         if let Some(bound) = self.shared.bound() {

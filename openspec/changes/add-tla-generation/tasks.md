@@ -106,7 +106,7 @@ or in `ultrastate_sweep` are checked.
 - [x] 6.3 Weak fairness; strong fairness by removal and decomposition
 - [x] 6.4 The "no fair behaviour" outcome
 - [x] 6.5 The three-state oracle extended with fairness assignments against a reference that enumerates fair lassos
-- [ ] 6.6 Review of group 6
+- [x] 6.6 Review of group 6
 
 ## 7. Single-decree Paxos end to end
 

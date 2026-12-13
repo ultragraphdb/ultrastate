@@ -28,6 +28,11 @@ pub enum SweepError {
         /// The counts when the run ended.
         receipt: Receipt,
     },
+    /// The model declares fairness and the run uses symmetry. A class per
+    /// process is not symmetric, and the check judges a symmetry class by
+    /// one of its states, so it could miss a fair counterexample; the
+    /// fairness check does not run.
+    FairnessUnderSymmetry,
     /// The outcome was asked of a run not joined yet.
     Running,
     /// A thread of the run panicked, most likely in the model's code. Only

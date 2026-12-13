@@ -9,24 +9,31 @@ use super::graph::classify;
 use super::mask::{and_into, both_but, is_empty, or_into, set};
 use crate::{Fairness, Model, Path, Strength};
 
-/// Whether `path` ends fairly under `fairness`: in a `terminal` state that
-/// enables no class, or by returning to an earlier state equal to its last,
-/// from which the states and steps to the end take each class they enable
-/// everywhere (a weak class) or anywhere (a strong class).
+/// Whether a behavior may stutter at `state` for ever under `fairness`:
+/// some class is declared, and `state` enables none.
+pub(crate) fn stutters<M: Model>(model: &M, fairness: &[Fairness<M>], state: &M::State) -> bool {
+    let words = fairness.len().div_ceil(64);
+    !fairness.is_empty() && is_empty(&enabled(model, fairness, state, words))
+}
+
+/// Whether `path` ends fairly under `fairness`: in a state where it may
+/// stutter for ever ([`stutters`]), or by returning to an earlier state
+/// equal to its last, from which the states and steps to the end take each
+/// class they enable everywhere (a weak class) or anywhere (a strong
+/// class).
 pub(crate) fn ends_fairly<M>(
     model: &M,
     fairness: &[Fairness<M>],
     path: &Path<M::State, M::Action>,
-    terminal: bool,
 ) -> bool
 where
     M: Model,
     M::State: PartialEq,
 {
-    let words = fairness.len().div_ceil(64);
-    if terminal && is_empty(&enabled(model, fairness, path.last_state(), words)) {
+    if stutters(model, fairness, path.last_state()) {
         return true;
     }
+    let words = fairness.len().div_ceil(64);
     let mut weak = vec![0; words];
     let mut strong = vec![0; words];
     for (bit, class) in fairness.iter().enumerate() {

@@ -87,20 +87,26 @@ pub trait Model: Sized {
     /// terminal state where an `eventually` property does not hold is a
     /// counterexample. With classes declared, only fair behaviors count:
     ///
-    /// - A behavior is a loop that repeats forever, or a terminal state,
-    ///   which counts as repeating forever.
+    /// - A behavior is a loop that repeats forever, or a path that stops
+    ///   at a state and stutters there forever, which it may wherever no
+    ///   class is enabled, as a TLA+ behavior may.
     /// - A class is enabled in a state when the model offers an action of
     ///   the class there with a next state, inside the boundary or not.
     /// - A loop is weakly fair to a class if it takes a step of the class
     ///   or passes a state where the class is not enabled; strongly fair
     ///   if it takes a step of the class or no state of the loop enables
     ///   it.
-    /// - A terminal state is fair only if no class is enabled there.
     ///
-    /// A class must stay the same when the model's symmetry swaps
-    /// processes, because a symmetry class is judged by the first state
-    /// the search reached in it. A complete run in which no behavior is
-    /// fair fails its outcome with
+    /// With no class declared, the check instead assumes the model always
+    /// takes a step it can, as TLA+'s `WF_vars(Next)`: one weak class over
+    /// every action gives the same verdicts on a model whose steps stay
+    /// within its boundary. A run with symmetry is not
+    /// checked under fairness: its outcome is
+    /// [`SweepError::FairnessUnderSymmetry`](crate::SweepError::FairnessUnderSymmetry),
+    /// because a class per process is not symmetric. A complete run of a
+    /// model with an
+    /// `eventually` property in which no behavior is fair fails its
+    /// outcome with
     /// [`SweepError::NoFairBehavior`](crate::SweepError::NoFairBehavior);
     /// on a graph explored whole this happens only when the boundary cuts
     /// off every step of a fair class that stays enabled.

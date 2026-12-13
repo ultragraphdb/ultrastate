@@ -10,11 +10,13 @@
 //! once the search has ended, on the graph of the states it generated.
 //!
 //! A fair counterexample to `eventually P` is a path from an initial state
-//! through states where `P` does not hold that ends in a terminal state
-//! where no class is enabled, or loops in a fair part of a strongly
-//! connected component of those states ([`part`]). A class counts as
-//! enabled in a state when an action of the class leads to any next
-//! state, not only to one inside the component.
+//! through states where `P` does not hold that ends in a state where no
+//! class is enabled, where the behavior stutters for ever as TLA+ allows,
+//! or loops in a fair part of a strongly connected component of those
+//! states ([`part`]). A class counts as enabled in a state when an action
+//! of the class leads to any next state, not only to one inside the
+//! component. A run with symmetry is not checked: the outcome refuses it
+//! ([`SweepError::FairnessUnderSymmetry`](crate::SweepError::FairnessUnderSymmetry)).
 //!
 //! When no property has a fair counterexample and no bound ended the run,
 //! the same search over every state tells whether any behavior is fair.
@@ -36,7 +38,7 @@ use lasso::Lasso;
 use mask::is_empty;
 use std::hash::Hash;
 use std::sync::atomic::Ordering;
-pub(crate) use verdict::ends_fairly;
+pub(crate) use verdict::{ends_fairly, stutters};
 
 /// A pass that stopped because the run was aborted or reached its time
 /// bound.
@@ -51,6 +53,9 @@ where
     M::State: Hash + Clone,
     M::Action: Clone,
 {
+    if shared.settings.symmetry.is_some() {
+        return;
+    }
     let mut watch = Watch::new(shared);
     let properties: Vec<&Property<M>> = shared
         .properties
@@ -95,9 +100,9 @@ struct Search<'a> {
 
 impl Search<'_> {
     /// A fair behavior through states where `holds` is false, or through
-    /// any state if `holds` is `None`: a path to a terminal state where no
-    /// class is enabled, else a loop in the first fair part, in order of
-    /// distance from the initial states.
+    /// any state if `holds` is `None`: a path to the nearest state where no
+    /// class is enabled, to stutter there for ever, else a loop in the
+    /// first fair part, in order of distance from the initial states.
     fn counterexample<M>(
         &mut self,
         holds: Option<&[bool]>,
@@ -110,11 +115,11 @@ impl Search<'_> {
     {
         let graph = self.graph;
         let reach = reach::reach(graph, holds, watch)?;
-        let terminal = reach
+        let stutter = reach
             .order
             .iter()
-            .find(|&&state| graph.terminal[state] && is_empty(graph.enabled_in(state)));
-        if let Some(&state) = terminal {
+            .find(|&&state| is_empty(graph.enabled_in(state)));
+        if let Some(&state) = stutter {
             let (init, edges) = reach.stem(state);
             return Ok(Some(Lasso {
                 init,
