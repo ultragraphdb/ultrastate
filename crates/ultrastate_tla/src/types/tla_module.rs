@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use tla_tools_checker::load::{self, Library};
-use tla_tools_resolve::{DefId, ModuleId, RootName, Spec};
+use tla_tools_resolve::{DefId, Expr, ExprKind, ModuleId, RootName, Spec};
 
 use crate::{LoadError, Location};
 
@@ -86,7 +86,8 @@ impl TlaModule {
             .is_some_and(|info| info.is_standard)
     }
 
-    /// Where byte `offset` of module `module` stands.
+    /// Where byte `offset` of module `module` stands; line 0 and column 0 of a module `?` for a
+    /// module the specification does not hold.
     #[must_use]
     pub fn location(&self, module: ModuleId, offset: u32) -> Location {
         let Some(info) = self.module_info(module) else {
@@ -107,9 +108,55 @@ impl TlaModule {
         self.location(info.module, info.span.start)
     }
 
+    /// Where `expr`, written in the body of `ctx`, stands. A reference an `INSTANCE` replaced
+    /// with a definition, as `K` under `WITH K <- Nat`, stands at that substitution in the
+    /// instancing module.
+    pub(crate) fn expr_location(&self, ctx: DefId, expr: &Expr) -> Location {
+        let module = self.spec.def(ctx).module;
+        self.substitution_location(ctx, module, expr)
+            .unwrap_or_else(|| self.location(module, expr.span.start))
+    }
+
+    /// Where the substitution stands that put the call `expr` where the module `module` writes
+    /// another name, if an `INSTANCE` did.
+    fn substitution_location(&self, ctx: DefId, module: ModuleId, expr: &Expr) -> Option<Location> {
+        let ExprKind::Call { def, args, .. } = &expr.kind else {
+            return None;
+        };
+        let written = self.text(module, expr.span.start, expr.span.end)?;
+        let name = self.definition_name(*def);
+        let is_identifier = written
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_');
+        if !args.is_empty() || written == name || !is_identifier {
+            return None;
+        }
+        let (instancing, span) = self.spec.instance_spans.get(&ctx)?;
+        let instance = self.text(*instancing, span.start, span.end)?;
+        let offset = substitution_offset(instance, written)?;
+        let offset = span.start + u32::try_from(offset).ok()?;
+        Some(self.location(*instancing, offset))
+    }
+
+    /// The text of module `module` from byte `start` to byte `end`.
+    fn text(&self, module: ModuleId, start: u32, end: u32) -> Option<&str> {
+        let source = &self.module_info(module)?.source;
+        source.get(usize::try_from(start).ok()?..usize::try_from(end).ok()?)
+    }
+
     fn module_info(&self, module: ModuleId) -> Option<&tla_tools_resolve::ModuleInfo> {
         self.spec.modules.get(module.index())
     }
+}
+
+/// The byte offset in the text `instance` of the substitution `name <- ...`.
+fn substitution_offset(instance: &str, name: &str) -> Option<usize> {
+    instance.match_indices(name).find_map(|(offset, _)| {
+        let before = instance.get(..offset)?.chars().next_back();
+        let after = instance.get(offset + name.len()..)?.trim_start();
+        let is_word = before.is_none_or(|c| !(c.is_ascii_alphanumeric() || c == '_'));
+        (is_word && after.starts_with("<-")).then_some(offset)
+    })
 }
 
 /// The folders a module's imports resolve from: its own and that folder's `lib/`.

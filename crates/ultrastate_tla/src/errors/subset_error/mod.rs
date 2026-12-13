@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use std::fmt;
+mod subset_error_display;
 
 use crate::{Location, Refusal};
 
@@ -33,14 +33,3 @@ impl SubsetError {
         self.location.as_ref()
     }
 }
-
-impl fmt::Display for SubsetError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match &self.location {
-            Some(location) => write!(f, "{location}: {}", self.refusal),
-            None => write!(f, "{}", self.refusal),
-        }
-    }
-}
-
-impl std::error::Error for SubsetError {}

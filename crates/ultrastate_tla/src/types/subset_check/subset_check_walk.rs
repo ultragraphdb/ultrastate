@@ -5,22 +5,14 @@
 
 use std::collections::HashSet;
 
-use tla_tools_resolve::{Bound, Builtin, DefBody, DefId, ExceptKey, ExceptUpdate, Expr, ExprKind};
+use tla_tools_resolve::{
+    Bound, Builtin, DefBody, DefId, ExceptKey, ExceptUpdate, Expr, ExprKind, Scope,
+};
 use tla_tools_value::Symbol;
 
+use super::subset_check_mode::Mode;
+use crate::utils::standard;
 use crate::{Location, Refusal, SubsetError, TlaModule};
-
-/// Which `TLA-core` the walk checks.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Mode {
-    /// A node specification: its step is a pure operator, so primes are refused.
-    Node,
-    /// A cluster specification: `Init` and `Next` prime its variables.
-    Cluster,
-}
-
-/// The standard definitions that name an unbounded domain.
-const UNBOUNDED: [&str; 4] = ["Nat", "Int", "Real", "Seq"];
 
 /// A walk over the definitions a module's roots reach, collecting refusals.
 pub(super) struct Walk<'m> {
@@ -99,7 +91,10 @@ impl<'m> Walk<'m> {
             | ExprKind::Var(_)
             | ExprKind::Const(_)
             | ExprKind::Local(_) => {}
-            ExprKind::Call { def, args, .. } => self.call(ctx, expr, *def, args),
+            ExprKind::Call { def, scope, args } => {
+                self.scope(ctx, scope);
+                self.call(ctx, expr, *def, args);
+            }
             ExprKind::CallParam { args, .. } => {
                 self.refused(ctx, expr, Refusal::OperatorParameter, args)
             }
@@ -202,17 +197,24 @@ impl<'m> Walk<'m> {
         }
     }
 
-    /// The call `expr` of `def`: a standard unbounded domain is refused, another definition
-    /// walked.
+    /// The arguments of the parameterized instances `scope` applies a definition through, as
+    /// `k` in `I(k)!Op`.
+    fn scope(&mut self, ctx: DefId, scope: &Scope) {
+        if let Scope::Instance { parent, args } = scope {
+            self.all(ctx, args);
+            self.scope(ctx, parent);
+        }
+    }
+
+    /// The call `expr` of `def`: a standard definition `TLA-core` refuses is refused, another
+    /// definition walked.
     fn call(&mut self, ctx: DefId, expr: &Expr, def: DefId, args: &[Expr]) {
         self.all(ctx, args);
         if !self.module.is_standard(def) {
             self.definition(def);
             return;
         }
-        let name = self.module.definition_name(def);
-        if UNBOUNDED.contains(&name) {
-            let refusal = Refusal::UnboundedDomain(name.to_owned());
+        if let Some(refusal) = standard::refusal(self.module.definition_name(def)) {
             self.at(ctx, expr, refusal);
         }
     }
@@ -249,7 +251,7 @@ impl<'m> Walk<'m> {
             return None;
         };
         let name = self.module.definition_name(*def);
-        (self.module.is_standard(*def) && UNBOUNDED.contains(&name)).then(|| name.to_owned())
+        (self.module.is_standard(*def) && standard::is_unbounded(name)).then(|| name.to_owned())
     }
 
     /// The operator `op` at `expr`.
@@ -291,9 +293,7 @@ impl<'m> Walk<'m> {
 
     /// Refuses `refusal` at `expr`, written in the body of `ctx`.
     fn at(&mut self, ctx: DefId, expr: &Expr, refusal: Refusal) {
-        let location = self
-            .module
-            .location(self.module.spec().def(ctx).module, expr.span.start);
+        let location = self.module.expr_location(ctx, expr);
         self.refuse(refusal, Some(location));
     }
 }

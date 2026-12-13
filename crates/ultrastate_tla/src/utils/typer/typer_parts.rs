@@ -13,8 +13,8 @@ use crate::{Field, RecordType, Refusal, SubsetError, TlaType, UnionType, Variant
 
 impl Typer<'_> {
     /// The type of the union `expr`: tagged record sets make a union type; a record set and a
-    /// sentinel record make a record type; anything else is a set of integers, with a sentinel
-    /// if one part is a single definition.
+    /// sentinel record outside it make a record type; anything else is a set of integers, with a
+    /// sentinel outside the other parts if one part is a single definition.
     pub(super) fn union_type(
         &mut self,
         ctx: DefId,
@@ -41,7 +41,9 @@ impl Typer<'_> {
             }
             return tagged_union(name, variants);
         }
-        let sentinel = parts.iter().find_map(|part| single_definition(part));
+        let sentinel = parts
+            .iter()
+            .find_map(|part| single_definition(part).map(|def| (*part, def)));
         let record = parts.iter().find_map(|part| {
             if let ExprKind::RecordSet(fields) = &part.kind {
                 Some((*part, fields))
@@ -49,18 +51,20 @@ impl Typer<'_> {
                 None
             }
         });
+        let what = name.unwrap_or("a set");
         if let Some((record, fields)) = record {
-            let sentinel_name =
-                sentinel.map(|def| self.model.module().definition_name(def).to_owned());
-            if parts.len() != 2 || sentinel_name.is_none() {
-                let what = format!(
-                    "{}, a record set beside other values",
-                    name.unwrap_or("a set")
-                );
+            let Some((part, def)) = sentinel.filter(|_| parts.len() == 2) else {
+                let what = format!("{what}, a record set beside other values");
                 return Err(self.refuse(ctx, expr, Refusal::UnsupportedType(what)));
-            }
-            return self.record_set_type(ctx, record, fields, name, sentinel_name.as_deref());
+            };
+            self.record_sentinel(ctx, record, part, def, what)?;
+            let sentinel_name = self.model.module().definition_name(def).to_owned();
+            return self.record_set_type(ctx, record, fields, name, Some(&sentinel_name));
         }
+        let sentinel = match sentinel {
+            Some((part, def)) => self.int_sentinel(ctx, &parts, part, def, what)?,
+            None => None,
+        };
         self.int_type(ctx, expr, name, sentinel)
     }
 
@@ -79,7 +83,7 @@ impl Typer<'_> {
         if let ExprKind::Call { def, args, .. } = &part.kind
             && args.is_empty()
             && !self.model.module().is_standard(*def)
-            && let TlaType::Union(union) = self.definition_type(*def)?
+            && let TlaType::Union(union) = self.called_type(ctx, part, *def)?
         {
             return Ok(Some(union.variants().to_vec()));
         }
@@ -103,7 +107,9 @@ impl Typer<'_> {
                 tags = Some(self.tags(ctx, set)?);
                 continue;
             }
-            let ty = self.set_type(ctx, set, None)?;
+            let ty = self
+                .set_type(ctx, set, None)
+                .map_err(|error| field_error(field.as_str(), error))?;
             typed.push(Field::new(field.as_str(), ty, self.at(ctx, set)));
         }
         let Some(tags) = tags else {
@@ -119,7 +125,7 @@ impl Typer<'_> {
     /// The tags the set `set` of a `tag` field lists.
     fn tags(&self, ctx: DefId, set: &Expr) -> Result<Vec<String>, SubsetError> {
         if let ExprKind::SetEnum(items) = &set.kind
-            && let Some(tags) = super::string_items(items)
+            && let Some(tags) = super::typer_values::string_items(items)
         {
             return Ok(tags);
         }
@@ -156,6 +162,18 @@ fn single_definition(part: &Expr) -> Option<DefId> {
         return None;
     };
     args.is_empty().then_some(*def)
+}
+
+/// `error`, met typing the field `field`: an unbounded domain is refused by the field's name.
+fn field_error(field: &str, error: SubsetError) -> SubsetError {
+    let Refusal::UnboundedDomain(domain) = error.refusal() else {
+        return error;
+    };
+    let refusal = Refusal::UnboundedField {
+        field: field.to_owned(),
+        domain: domain.clone(),
+    };
+    SubsetError::new(refusal, error.location().cloned())
 }
 
 /// The union of `variants`, refused if two carry the same tag.

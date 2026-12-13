@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use std::fmt;
+mod obligation_failure_display;
 
 use crate::{ObligationSubject, Violation};
 
@@ -56,19 +56,5 @@ impl ObligationFailure {
     #[must_use]
     pub fn violation(&self) -> &Violation {
         &self.violation
-    }
-}
-
-impl fmt::Display for ObligationFailure {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "{}: {}\n  s = {}",
-            self.subject, self.violation, self.state
-        )?;
-        match &self.event {
-            Some(event) => write!(f, "\n  e = {event}"),
-            None => Ok(()),
-        }
     }
 }

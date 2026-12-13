@@ -4,8 +4,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #[cfg(test)]
-mod load_error_tests;
+mod load_error;
 #[cfg(test)]
-mod obligation_error_tests;
+mod obligation_error;
 #[cfg(test)]
-mod subset_error_tests;
+mod subset_error;

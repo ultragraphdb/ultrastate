@@ -7,7 +7,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use tla_tools_checker::load::{self, Library};
-use tla_tools_eval::{ConstBinding, Evaluator, Value, bind_model};
+use tla_tools_eval::{ConstBinding, Evaluator, Frames, SpecExpr, Value, bind_model};
 use tla_tools_resolve::{DefId, Expr, Spec};
 
 use crate::types::tla_module::library_of;
@@ -30,22 +30,30 @@ impl TlaModel {
     /// stem beside it, as with TLC, and modules resolve from the configuration's folder and that
     /// folder's `lib/`.
     ///
+    /// The process may load the model it holds again while the configuration and every module
+    /// beside it read as they did when it first loaded.
+    ///
     /// # Errors
     /// - [`LoadError::SecondModel`] when the process holds another model;
+    /// - [`LoadError::Changed`] when the process holds this model but its files have changed;
     /// - [`LoadError::Load`] when `tla-rs` cannot read, parse or resolve a module or the
     ///   configuration;
     /// - [`LoadError::Bind`] when the configuration does not bind the constants.
     pub fn load(config: &Path) -> Result<Self, LoadError> {
         let key = std::fs::canonicalize(config).unwrap_or_else(|_| config.to_path_buf());
-        process_guard::load_once(&key.display().to_string(), || Self::load_unguarded(config))
+        let root = config.with_extension("tla");
+        let files = process_guard::files_of(config, &library_of(&root));
+        process_guard::load_once(&key.display().to_string(), files, || {
+            Self::load_unguarded(config)
+        })
     }
 
     fn load_unguarded(config: &Path) -> Result<Self, LoadError> {
         let root = config.with_extension("tla");
         let loaded = load::load(&root, config, &Library::new(&library_of(&root)))
-            .map_err(|error| LoadError::Load(format!("{error:?}")))?;
+            .map_err(|error| LoadError::Load(error.message().to_owned()))?;
         let bound = bind_model(&loaded.spec, &loaded.config)
-            .map_err(|error| LoadError::Bind(format!("{error:?}")))?;
+            .map_err(|error| LoadError::Bind(error.message))?;
         let module = TlaModule::from_spec(loaded.spec, &root);
         let constants = constants(&module, &bound.constants);
         let evaluator = Evaluator::new(module.shared_spec(), bound.constants.clone())
@@ -110,22 +118,71 @@ impl TlaModel {
             .map_err(|error| error.message)
     }
 
-    /// The value of `expr`, written in the body of the definition `def`, which takes no
-    /// parameters.
+    /// The value of `expr`, written in the body of the module-level definition `def`. The
+    /// parameters of `def` are not bound, so `expr` must not read them.
     ///
     /// # Errors
-    /// `tla-rs`'s message when `expr` is not part of `def` or its evaluation fails.
+    /// A message when `def` is defined inside another definition, as a `LET` definition is, or
+    /// `expr` is not part of `def`; `tla-rs`'s message when the evaluation fails.
     pub fn eval_in(&self, def: DefId, expr: &Expr) -> Result<Value, String> {
-        let Some(handle) = self.evaluator.spec_expr(def, expr) else {
+        self.eval_with(&self.module_frames(def)?, def, expr)
+    }
+
+    /// The definition, or the value, the configuration replaces the definition `def` with.
+    pub(crate) fn override_of(&self, def: DefId) -> Option<&ConstBinding> {
+        self.overrides
+            .iter()
+            .rev()
+            .find_map(|(replaced, binding)| (*replaced == def).then_some(binding))
+    }
+
+    /// The frame of the module-level definition `def`, with no parameter bound.
+    pub(crate) fn module_frames(&self, def: DefId) -> Result<Frames, String> {
+        let info = self.module.spec().def(def);
+        if info.depth > 0 {
             return Err(format!(
-                "{expr:?} is not part of {}",
-                self.module.definition_name(def)
+                "{} is defined inside another definition",
+                info.name
             ));
-        };
-        let frames = self.evaluator.module_frames(def);
+        }
+        Ok(self.evaluator.module_frames(def))
+    }
+
+    /// The frames of the definition `def` applied by the call `call`, written in the body of
+    /// `ctx`, whose frames are `caller`.
+    pub(crate) fn call_frames(
+        &self,
+        caller: &Frames,
+        ctx: DefId,
+        call: &Expr,
+        def: DefId,
+    ) -> Result<Frames, String> {
+        let handle = self.handle(ctx, call)?;
         self.evaluator
-            .eval_in(&frames, &handle, None, None)
+            .call_frames(caller, &handle, def)
             .map_err(|error| error.message)
+    }
+
+    /// The value of `expr`, written in the body of `ctx`, in `ctx`'s frames `frames`.
+    pub(crate) fn eval_with(
+        &self,
+        frames: &Frames,
+        ctx: DefId,
+        expr: &Expr,
+    ) -> Result<Value, String> {
+        let handle = self.handle(ctx, expr)?;
+        self.evaluator
+            .eval_in(frames, &handle, None, None)
+            .map_err(|error| error.message)
+    }
+
+    fn handle(&self, def: DefId, expr: &Expr) -> Result<SpecExpr, String> {
+        self.evaluator.spec_expr(def, expr).ok_or_else(|| {
+            format!(
+                "the expression is not part of {}",
+                self.module.definition_name(def)
+            )
+        })
     }
 }
 

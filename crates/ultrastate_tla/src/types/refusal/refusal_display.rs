@@ -5,45 +5,7 @@
 
 use std::fmt;
 
-/// A construct `TLA-core` refuses.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Refusal {
-    /// The specification lacks a definition `TLA-core` requires, such as `Step` or `Node`.
-    MissingDefinition(String),
-    /// A domain without both bounds, as written: `Nat`, `Int`, `STRING`, `Seq(S)`.
-    UnboundedDomain(String),
-    /// A record field whose domain has no upper bound: the field and its domain as written.
-    UnboundedField {
-        /// The field.
-        field: String,
-        /// Its domain.
-        domain: String,
-    },
-    /// A state variable the type invariant gives no finite type.
-    UntypedVariable(String),
-    /// Two record sets of one union carry the same tag.
-    DuplicateTag(String),
-    /// A state variable in a node specification, whose step is a pure operator.
-    StateVariable(String),
-    /// A primed expression, or `UNCHANGED`, where `TLA-core` admits none.
-    Primed,
-    /// `ENABLED`.
-    Enabled,
-    /// A temporal operator or formula: `[]`, `<>`, `~>`, `-+->`, `\cdot`, `[A]_v`, `<<A>>_v`, `WF`, `SF`.
-    Temporal(String),
-    /// A definition that reaches itself.
-    Recursion(String),
-    /// `\A x : P` or `\E x : P` without a set.
-    UnboundedQuantifier,
-    /// `CHOOSE x : P` without a set.
-    UnboundedChoose,
-    /// An operator passed as an argument, or applied through a parameter.
-    OperatorParameter,
-    /// An operator `TLA-core` does not admit, by name.
-    UnsupportedOperator(String),
-    /// A set whose type `TLA-core` cannot give, as the definition or construct that writes it.
-    UnsupportedType(String),
-}
+use crate::Refusal;
 
 impl fmt::Display for Refusal {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -77,6 +39,10 @@ impl fmt::Display for Refusal {
             Self::UnboundedChoose => write!(f, "CHOOSE without a set"),
             Self::OperatorParameter => write!(f, "an operator passed as an argument"),
             Self::UnsupportedOperator(name) => write!(f, "the operator {name}"),
+            Self::ImpureOperator(name) => write!(
+                f,
+                "the standard operator {name}, which is not a pure, deterministic function"
+            ),
             Self::UnsupportedType(what) => write!(f, "no TLA-core type for {what}"),
         }
     }

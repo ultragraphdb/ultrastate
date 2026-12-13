@@ -1033,7 +1033,6 @@ version = "0.1.0"
 dependencies = [
  "tla-tools-checker",
  "tla-tools-eval",
- "tla-tools-parser",
  "tla-tools-resolve",
  "tla-tools-value",
 ]

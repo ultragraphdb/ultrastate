@@ -8,28 +8,32 @@ mod arm_report_tests;
 #[cfg(test)]
 mod cluster_types_tests;
 #[cfg(test)]
+mod int_domain_tests;
+#[cfg(test)]
 mod node_types_tests;
 #[cfg(test)]
-mod obligation_failure_tests;
+mod obligation_failure;
 #[cfg(test)]
 mod obligation_report_tests;
 #[cfg(test)]
 mod obligation_settings_tests;
 #[cfg(test)]
-mod obligation_subject_tests;
+mod obligation_subject;
 #[cfg(test)]
 mod obligations;
 #[cfg(test)]
 mod operator_report_tests;
 #[cfg(test)]
+mod refusal;
+#[cfg(test)]
 mod step_arm_tests;
 #[cfg(test)]
-mod subset_check_tests;
+mod subset_check;
 #[cfg(test)]
 mod tla_model_tests;
 #[cfg(test)]
 mod tla_module_tests;
 #[cfg(test)]
-mod tla_type_tests;
+mod tla_type;
 #[cfg(test)]
-mod violation_tests;
+mod violation;

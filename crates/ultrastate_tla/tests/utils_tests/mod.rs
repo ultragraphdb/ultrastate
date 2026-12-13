@@ -6,7 +6,7 @@
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
-use ultrastate_tla::TlaModel;
+use ultrastate_tla::{Location, Refusal, SubsetCheck, TlaModel, TlaModule};
 
 /// The folder of the single-decree Synod specification.
 pub fn synod_spec() -> PathBuf {
@@ -24,4 +24,29 @@ pub fn fixture(file: &str) -> PathBuf {
 pub fn synod_model() -> &'static TlaModel {
     static MODEL: OnceLock<TlaModel> = OnceLock::new();
     MODEL.get_or_init(|| TlaModel::load(&synod_spec().join("MCSynodCluster.cfg")).unwrap())
+}
+
+/// The refusals of the fixture node specification `name`, each with its location.
+pub fn node_refusals(name: &str) -> Vec<(Refusal, Option<Location>)> {
+    let module = TlaModule::read(&fixture(&format!("{name}.tla"))).unwrap();
+    let check = SubsetCheck::node(&module);
+    assert_eq!(check.is_accepted(), check.refusals().is_empty());
+    check
+        .refusals()
+        .iter()
+        .map(|error| (error.refusal().clone(), error.location().cloned()))
+        .collect()
+}
+
+/// The refusals of the fixture node specification `name`, each as its text and the line of the
+/// fixture module it stands at.
+pub fn refusal_lines(name: &str) -> Vec<(String, usize)> {
+    node_refusals(name)
+        .into_iter()
+        .map(|(refusal, location)| {
+            let location = location.unwrap();
+            assert_eq!(location.module(), name);
+            (refusal.to_string(), location.line())
+        })
+        .collect()
 }

@@ -5,6 +5,7 @@
 
 use std::path::Path;
 
+use tla_tools_resolve::{DefBody, DefId};
 use ultrastate_tla::{LoadError, ModelConstant, TlaModel};
 
 use crate::utils_tests::synod_model;
@@ -40,25 +41,44 @@ fn an_expression_of_another_definition_is_not_evaluated() {
     let model = synod_model();
     let module = model.module();
     let ballot = module.definition("Ballot").unwrap();
-    let tla_tools_resolve_body = &module.spec().def(module.definition("Priest").unwrap()).body;
-    let tla_tools_resolve::DefBody::Expr(body) = tla_tools_resolve_body else {
+    let priest = &module.spec().def(module.definition("Priest").unwrap()).body;
+    let DefBody::Expr(body) = priest else {
         panic!("body")
     };
-    assert!(
-        model
-            .eval_in(ballot, body)
-            .unwrap_err()
-            .contains("is not part of Ballot")
+    assert_eq!(
+        model.eval_in(ballot, body).unwrap_err(),
+        "the expression is not part of Ballot"
     );
 }
 
 #[test]
-fn a_missing_configuration_is_a_load_error() {
+fn an_expression_of_a_nested_definition_is_an_error() {
+    let model = synod_model();
+    let spec = model.module().spec();
+    let index = spec
+        .defs
+        .iter()
+        .position(|def| def.name.as_str() == "mb" && def.depth > 0)
+        .unwrap();
+    let mb = DefId(u32::try_from(index).unwrap());
+    let DefBody::Expr(body) = &spec.def(mb).body else {
+        panic!("mb")
+    };
+    assert_eq!(
+        model.eval_in(mb, body).unwrap_err(),
+        "mb is defined inside another definition"
+    );
+}
+
+#[test]
+fn another_configuration_is_refused_once_a_model_is_held() {
+    let _held = synod_model();
     let Err(error) = TlaModel::load(Path::new("/nonexistent/Missing.cfg")) else {
         panic!("loaded")
     };
-    assert!(matches!(
-        error,
-        LoadError::Load(_) | LoadError::SecondModel { .. }
-    ));
+    let LoadError::SecondModel { held, requested } = error else {
+        panic!("{error}")
+    };
+    assert!(held.ends_with("MCSynodCluster.cfg"));
+    assert_eq!(requested, "/nonexistent/Missing.cfg");
 }

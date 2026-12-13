@@ -42,7 +42,7 @@ or in `ultrastate_sweep` are checked.
   operators, recursion and unbounded quantifiers, naming construct and location; one fixture module per refusal
 - [x] 2.5 The cluster subset: `net` over the finite `Message` set, crash as an event, history variables; accept
   `SynodCluster.tla`
-- [ ] 2.6 Review of group 2
+- [x] 2.6 Review of group 2
 
 ## 3. `ultrastate_tla`: obligations
 

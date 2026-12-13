@@ -5,19 +5,7 @@
 
 use ultrastate_tla::{Location, Refusal, SubsetCheck, TlaModule};
 
-use crate::utils_tests::{fixture, synod_spec};
-
-/// The refusals of the fixture node specification `name`.
-fn refusals(name: &str) -> Vec<(Refusal, Option<Location>)> {
-    let module = TlaModule::read(&fixture(&format!("{name}.tla"))).unwrap();
-    let check = SubsetCheck::node(&module);
-    assert_eq!(check.is_accepted(), check.refusals().is_empty());
-    check
-        .refusals()
-        .iter()
-        .map(|error| (error.refusal().clone(), error.location().cloned()))
-        .collect()
-}
+use crate::utils_tests::{fixture, node_refusals as refusals, synod_spec};
 
 /// The single refusal of the fixture `name`, at `line` of the fixture module.
 fn refused_once(name: &str, refusal: &Refusal, line: usize) {
@@ -62,11 +50,6 @@ fn an_unbounded_domain_is_refused() {
         &Refusal::UnboundedDomain("Int".to_owned()),
         10,
     );
-}
-
-#[test]
-fn a_duplicate_tag_is_refused() {
-    refused_once("DuplicateTag", &Refusal::DuplicateTag("Inc".to_owned()), 6);
 }
 
 #[test]
@@ -139,30 +122,6 @@ fn a_cluster_module_is_not_a_node_specification() {
         .collect();
     assert!(missing.contains(&&Refusal::StateVariable("count".to_owned())));
     assert!(missing.contains(&&Refusal::MissingDefinition("Step".to_owned())));
-}
-
-#[test]
-fn every_refused_construct_of_the_walk_is_named() {
-    let found = refusals("WalkCases");
-    let kinds: Vec<String> = found
-        .iter()
-        .map(|(refusal, _)| refusal.to_string())
-        .collect();
-    let expected = [
-        "the state variable v in a node specification; its step is a pure operator",
-        "the field name ranges over STRING, which has no upper bound",
-        "the field log ranges over Seq, which has no upper bound",
-        "an operator passed as an argument",
-        "an operator passed as an argument",
-        "the operator G",
-        "the domain STRING has no upper bound",
-    ];
-    for refusal in expected {
-        assert!(
-            kinds.iter().any(|kind| kind == refusal),
-            "{refusal} in {kinds:?}"
-        );
-    }
 }
 
 #[test]

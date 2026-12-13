@@ -4,14 +4,19 @@
 // SPDX-License-Identifier: Apache-2.0
 
 mod typer_parts;
+mod typer_sentinels;
+mod typer_values;
 
 use std::collections::HashMap;
 
+use tla_tools_eval::{ConstBinding, Frames, Value};
 use tla_tools_resolve::{Builtin, DefBody, DefId, Expr, ExprKind};
 
+use crate::utils::standard;
 use crate::{
     EnumType, FunctionType, IntDomain, Location, Refusal, Sentinel, SubsetError, TlaModel, TlaType,
 };
+use typer_values::{Elements, renamed};
 
 /// Reads the `TLA-core` type of set expressions of a model, remembering each named definition's
 /// type and every named integer domain it meets.
@@ -19,6 +24,10 @@ pub(crate) struct Typer<'m> {
     model: &'m TlaModel,
     types: HashMap<DefId, TlaType>,
     domains: Vec<IntDomain>,
+    /// The frames of each nested definition met, as the call that reached it builds them.
+    frames: HashMap<DefId, Frames>,
+    /// The definitions being typed, the innermost last.
+    typing: Vec<DefId>,
 }
 
 impl<'m> Typer<'m> {
@@ -27,6 +36,8 @@ impl<'m> Typer<'m> {
             model,
             types: HashMap::new(),
             domains: Vec::new(),
+            frames: HashMap::new(),
+            typing: Vec::new(),
         }
     }
 
@@ -46,13 +57,61 @@ impl<'m> Typer<'m> {
         self.definition_type(def)
     }
 
-    /// The type of the definition `def`, a set without parameters.
+    /// The type of the definition `def`, a set without parameters, refused if typing it
+    /// reaches it again.
     fn definition_type(&mut self, def: DefId) -> Result<TlaType, SubsetError> {
         if let Some(ty) = self.types.get(&def) {
             return Ok(ty.clone());
         }
+        let name = self.model.module().definition_name(def).to_owned();
+        let ty = self.guarded(def, |typer| typer.typed_definition(def, &name))?;
+        if let TlaType::Int(domain) = &ty
+            && !self
+                .domains
+                .iter()
+                .any(|known| known.name() == domain.name())
+        {
+            self.domains.push(domain.clone());
+        }
+        let _previous = self.types.insert(def, ty.clone());
+        Ok(ty)
+    }
+
+    /// Runs `type_it` with `def` among the definitions being typed, refusing `def` if it already
+    /// is one.
+    fn guarded(
+        &mut self,
+        def: DefId,
+        type_it: impl FnOnce(&mut Self) -> Result<TlaType, SubsetError>,
+    ) -> Result<TlaType, SubsetError> {
+        if self.typing.contains(&def) {
+            let module = self.model.module();
+            let refusal = Refusal::Recursion(module.definition_name(def).to_owned());
+            return Err(SubsetError::new(
+                refusal,
+                Some(module.definition_location(def)),
+            ));
+        }
+        self.typing.push(def);
+        let ty = type_it(self);
+        let _typed = self.typing.pop();
+        ty
+    }
+
+    /// The type of the definition `def`, or of the definition or value the configuration
+    /// replaces it with, named `name`.
+    fn typed_definition(&mut self, def: DefId, name: &str) -> Result<TlaType, SubsetError> {
+        match self.model.override_of(def) {
+            Some(ConstBinding::Def(target)) => {
+                let target = *target;
+                return self.guarded(target, |typer| typer.typed_definition(target, name));
+            }
+            Some(ConstBinding::Value(_) | ConstBinding::Table(_)) => {
+                return self.value_type(def, name);
+            }
+            None => {}
+        }
         let module = self.model.module();
-        let name = module.definition_name(def).to_owned();
         let info = module.spec().def(def);
         let DefBody::Expr(body) = &info.body else {
             let refusal = Refusal::UnsupportedType(format!("the function definition {name}"));
@@ -68,17 +127,7 @@ impl<'m> Typer<'m> {
                 Some(module.definition_location(def)),
             ));
         }
-        let ty = self.set_type(def, body, Some(&name))?;
-        if let TlaType::Int(domain) = &ty
-            && !self
-                .domains
-                .iter()
-                .any(|known| known.name() == Some(name.as_str()))
-        {
-            self.domains.push(domain.clone());
-        }
-        let _previous = self.types.insert(def, ty.clone());
-        Ok(ty)
+        self.set_type(def, body, Some(name))
     }
 
     /// The type of the set `expr`, written in the body of `ctx`, named `name` if a definition
@@ -123,17 +172,18 @@ impl<'m> Typer<'m> {
             return Ok(TlaType::Tuple(items.collect::<Result<_, _>>()?));
         }
         if let ExprKind::SetEnum(items) = &expr.kind {
-            if let Some(strings) = string_items(items) {
+            if let Some(strings) = typer_values::string_items(items) {
                 return Ok(TlaType::Enum(EnumType::new(name, strings)));
             }
-            if let Some(booleans) = bool_items(items) {
+            if let Some(booleans) = typer_values::bool_items(items) {
                 return Ok(TlaType::Bool(booleans));
             }
         }
         self.int_type(ctx, expr, name, None)
     }
 
-    /// The type of the call `expr` of the definition `def` without arguments.
+    /// The type of the call `expr` of the definition `def` without arguments, named `name` if a
+    /// definition names it.
     fn call_type(
         &mut self,
         ctx: DefId,
@@ -143,47 +193,96 @@ impl<'m> Typer<'m> {
     ) -> Result<TlaType, SubsetError> {
         let module = self.model.module();
         if !module.is_standard(def) {
-            return self.definition_type(def);
+            let ty = self.called_type(ctx, expr, def)?;
+            return Ok(match name {
+                Some(name) => renamed(ty, name),
+                None => ty,
+            });
         }
-        let standard = module.definition_name(def);
-        if matches!(standard, "Nat" | "Int" | "Real") {
-            return Err(self.refuse(ctx, expr, Refusal::UnboundedDomain(standard.to_owned())));
+        if let Some(refusal) = standard::refusal(module.definition_name(def)) {
+            return Err(self.refuse(ctx, expr, refusal));
         }
         self.int_type(ctx, expr, name, None)
     }
 
-    /// The integers `expr` evaluates to, with the value of the definition `sentinel` as the
-    /// domain's sentinel.
+    /// The type of the definition `def`, which the call `expr`, written in the body of `ctx`,
+    /// applies without arguments.
+    pub(super) fn called_type(
+        &mut self,
+        ctx: DefId,
+        expr: &Expr,
+        def: DefId,
+    ) -> Result<TlaType, SubsetError> {
+        if self.model.module().spec().def(def).depth > 0 && !self.frames.contains_key(&def) {
+            let frames = self
+                .frames_of(ctx)
+                .and_then(|caller| self.model.call_frames(&caller, ctx, expr, def));
+            let frames = frames.map_err(|message| {
+                let what = self.model.module().definition_name(def);
+                let refusal = Refusal::UnsupportedType(format!("{what}: {message}"));
+                self.refuse(ctx, expr, refusal)
+            })?;
+            let _previous = self.frames.insert(def, frames);
+        }
+        self.definition_type(def)
+    }
+
+    /// The integers `expr` evaluates to, with the sentinel `sentinel`.
     fn int_type(
         &self,
         ctx: DefId,
         expr: &Expr,
         name: Option<&str>,
-        sentinel: Option<DefId>,
+        sentinel: Option<Sentinel>,
     ) -> Result<TlaType, SubsetError> {
         let what = name.unwrap_or("a set");
         let refusal = |message: String| Refusal::UnsupportedType(format!("{what}: {message}"));
         let value = self
-            .model
-            .eval_in(ctx, expr)
+            .eval(ctx, expr)
             .map_err(|m| self.refuse(ctx, expr, refusal(m)))?;
         let elements = value
             .elements()
             .map_err(|e| self.refuse(ctx, expr, refusal(e.0)))?;
-        let values: Option<Vec<i64>> = elements
-            .iter()
-            .map(|element| element.as_int().map(i64::from))
-            .collect();
-        let Some(values) = values else {
-            let message = "neither integers, strings, records nor booleans".to_owned();
-            return Err(self.refuse(ctx, expr, refusal(message)));
+        match Elements::of(&elements) {
+            Elements::Ints(values) => Ok(TlaType::Int(IntDomain::new(name, values, sentinel))),
+            other @ (Elements::Strings(_)
+            | Elements::Bools(_)
+            | Elements::Records
+            | Elements::Other) => Err(self.refuse(ctx, expr, refusal(other.refusal().to_owned()))),
+        }
+    }
+
+    /// The type of the value the configuration gives the definition `def`, named `name`.
+    fn value_type(&self, def: DefId, name: &str) -> Result<TlaType, SubsetError> {
+        let module = self.model.module();
+        let refuse = |message: String| {
+            let refusal = Refusal::UnsupportedType(format!("{name}: {message}"));
+            SubsetError::new(refusal, Some(module.definition_location(def)))
         };
-        let sentinel = sentinel.and_then(|def| {
-            let sentinel_value = self.model.eval_definition(def).ok()?.as_int()?;
-            let name_of = self.model.module().definition_name(def);
-            Some(Sentinel::new(name_of, i64::from(sentinel_value)))
-        });
-        Ok(TlaType::Int(IntDomain::new(name, values, sentinel)))
+        let value = self.model.eval_definition(def).map_err(refuse)?;
+        let elements = value.elements().map_err(|error| refuse(error.0))?;
+        match Elements::of(&elements) {
+            Elements::Ints(values) => Ok(TlaType::Int(IntDomain::new(Some(name), values, None))),
+            Elements::Strings(strings) => Ok(TlaType::Enum(EnumType::new(Some(name), strings))),
+            Elements::Bools(booleans) => Ok(TlaType::Bool(booleans)),
+            other @ (Elements::Records | Elements::Other) => {
+                Err(refuse(other.refusal().to_owned()))
+            }
+        }
+    }
+
+    /// The frames of `ctx`: those its call built for a nested definition, a frame of its own for
+    /// a module-level one.
+    fn frames_of(&self, ctx: DefId) -> Result<Frames, String> {
+        match self.frames.get(&ctx) {
+            Some(frames) => Ok(frames.clone()),
+            None => self.model.module_frames(ctx),
+        }
+    }
+
+    /// The value of `expr`, written in the body of `ctx`.
+    fn eval(&self, ctx: DefId, expr: &Expr) -> Result<Value, String> {
+        self.model.eval_with(&self.frames_of(ctx)?, ctx, expr)
     }
 
     /// The refusal `refusal` at `expr`, written in the body of `ctx`.
@@ -193,38 +292,6 @@ impl<'m> Typer<'m> {
 
     /// Where `expr`, written in the body of `ctx`, stands.
     fn at(&self, ctx: DefId, expr: &Expr) -> Location {
-        let module = self.model.module();
-        module.location(module.spec().def(ctx).module, expr.span.start)
+        self.model.module().expr_location(ctx, expr)
     }
-}
-
-/// The strings of `items` if each is a string literal.
-fn string_items(items: &[Expr]) -> Option<Vec<String>> {
-    items
-        .iter()
-        .map(|item| {
-            if let ExprKind::Str(text) = &item.kind {
-                Some(text.as_str().to_owned())
-            } else {
-                None
-            }
-        })
-        .collect()
-}
-
-/// The booleans of `items` if each is a boolean literal.
-fn bool_items(items: &[Expr]) -> Option<Vec<bool>> {
-    let mut booleans = items
-        .iter()
-        .map(|item| {
-            if let ExprKind::Bool(value) = &item.kind {
-                Some(*value)
-            } else {
-                None
-            }
-        })
-        .collect::<Option<Vec<bool>>>()?;
-    booleans.sort_unstable();
-    booleans.dedup();
-    Some(booleans)
 }

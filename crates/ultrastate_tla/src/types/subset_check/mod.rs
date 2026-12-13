@@ -3,11 +3,13 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+mod subset_check_mode;
 mod subset_check_tags;
 mod subset_check_walk;
 
 use crate::{Refusal, SubsetError, TlaModule};
-use subset_check_walk::{Mode, Walk};
+use subset_check_mode::Mode;
+use subset_check_walk::Walk;
 
 /// The constructs of a module outside `TLA-core`, each with where it stands.
 ///
@@ -15,7 +17,9 @@ use subset_check_walk::{Mode, Walk};
 /// variable; a cluster specification defines `Init`, `Next` and `TypeOK`. The check walks every
 /// definition those reach, outside `tla-rs`'s standard modules, and refuses unbounded domains,
 /// duplicate tags, `ENABLED`, temporal operators, recursion, unbounded quantifiers and `CHOOSE`,
-/// operator parameters, and in a node specification primed variables and `UNCHANGED`.
+/// operator parameters, the standard operators that are not pure functions, such as
+/// `RandomElement` and `JavaTime`, and in a node specification primed variables and
+/// `UNCHANGED`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SubsetCheck {
     refusals: Vec<SubsetError>,

@@ -5,21 +5,7 @@
 
 use std::fmt;
 
-/// Why a specification or model could not be loaded.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum LoadError {
-    /// `tla-rs` could not read, parse or resolve the module or its configuration: its message.
-    Load(String),
-    /// The configuration does not bind the constants as `tla-rs` requires: its message.
-    Bind(String),
-    /// The process already holds another model: `tla-rs` orders strings for the whole process.
-    SecondModel {
-        /// The model the process holds, as its root module and configuration.
-        held: String,
-        /// The model that was refused.
-        requested: String,
-    },
-}
+use crate::LoadError;
 
 impl fmt::Display for LoadError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -29,6 +15,10 @@ impl fmt::Display for LoadError {
             Self::SecondModel { held, requested } => write!(
                 f,
                 "the process holds the model {held}; {requested} needs a process of its own"
+            ),
+            Self::Changed(model) => write!(
+                f,
+                "the files of the model {model} changed after it loaded; the reload needs a process of its own"
             ),
         }
     }

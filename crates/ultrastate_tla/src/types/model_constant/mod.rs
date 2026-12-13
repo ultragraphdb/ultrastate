@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use std::fmt;
+mod model_constant_display;
 
 /// A constant of the model and the value its configuration gives it, as `tla-rs` prints it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -33,11 +33,5 @@ impl ModelConstant {
     #[must_use]
     pub fn value(&self) -> &str {
         &self.value
-    }
-}
-
-impl fmt::Display for ModelConstant {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} = {}", self.name, self.value)
     }
 }

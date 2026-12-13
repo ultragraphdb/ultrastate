@@ -14,7 +14,6 @@ publish = false
 [dependencies]
 tla-tools-checker.workspace = true
 tla-tools-eval.workspace = true
-tla-tools-parser.workspace = true
 tla-tools-resolve.workspace = true
 tla-tools-value.workspace = true
 
@@ -30,17 +29,19 @@ path = "tests/utils/process_guard_tests.rs"
 
 # A process of its own: it holds the model of the typing cases.
 [[test]]
-name = "typing_tests"
-path = "tests/types/typing_tests.rs"
+name = "typer_tests"
+path = "tests/utils/typer/mod.rs"
+
+# Each case in a process of its own, holding its own model.
+[[test]]
+name = "types_cases_tests"
+path = "tests/types/types_cases_tests/mod.rs"
 
 # Each case in a process of its own, holding its own model: the binary runs its tests as child
 # processes of itself.
 [[test]]
 name = "obligations_cases_tests"
 path = "tests/types/obligations/obligations_cases_tests/mod.rs"
-
-[dev-dependencies]
-tla-tools-resolve.workspace = true
 
 [lints]
 workspace = true

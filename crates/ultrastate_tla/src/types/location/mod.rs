@@ -3,9 +3,10 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use std::fmt;
+mod location_display;
 
-/// A place in a specification: the module, and the line and column, both counted from 1.
+/// A place in a specification: the module, and the line and column, both counted from 1; 0 for
+/// a place in a module the specification does not hold.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Location {
     module: String,
@@ -40,11 +41,5 @@ impl Location {
     #[must_use]
     pub fn column(&self) -> usize {
         self.column
-    }
-}
-
-impl fmt::Display for Location {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}.tla:{}:{}", self.module, self.line, self.column)
     }
 }
