@@ -1,0 +1,73 @@
+## ADDED Requirements
+
+### Requirement: A node is one value of a finite record type
+An implementation specification SHALL define a set `Node` of records that gives the node's type.
+Each field's domain SHALL be finite and built from:
+- declared integer ranges with both bounds;
+- enumerations of strings;
+- records;
+- functions over finite domains;
+- subsets of finite domains;
+- sequences with a declared capacity.
+
+A domain that needs "none" SHALL declare a sentinel beside it, such as `NoBallot == -1` with
+`OptBallot == Ballot \cup {NoBallot}`.
+
+#### Scenario: The Synod priest's type
+- **WHEN** the subset checker reads `examples/paxos/paxos_simple/spec/SynodPriest.tla`
+- **THEN** it accepts `Node` and reports each field with its domain and bounds
+
+#### Scenario: An unbounded field
+- **WHEN** a field of `Node` ranges over `Nat`
+- **THEN** the checker refuses the module and names the field and its domain
+
+### Requirement: Events are a finite set of tagged records
+An implementation specification SHALL define `Event` as a finite union of record sets, each
+tagged by a distinct string `tag`. A received message SHALL be an event of the same shape as the
+message.
+
+#### Scenario: Tags are distinct
+- **WHEN** two record sets in `Event` carry the same tag
+- **THEN** the checker refuses the module and names the tag
+
+### Requirement: The step is a pure, total, deterministic operator
+`Step(s, e)` SHALL return `[node |-> s2, out |-> m]`, with `s2` in `Node` and `m` a sequence of at
+most the outbox's capacity of messages. It SHALL have exactly one result for every event in every
+state. An event whose action is not enabled SHALL return the state unchanged with no messages.
+The step SHALL use only:
+- `IF`, `CASE` and `LET`;
+- record and function update;
+- `\A` and `\E` bounded by declared domains;
+- set operations on bounded sets;
+- `CHOOSE` over a declared domain, picking its least or greatest element.
+
+It SHALL NOT use unbounded quantifiers, recursion, `ENABLED`, temporal operators or primed
+variables.
+
+#### Scenario: A primed variable in the step
+- **WHEN** `Step` or an operator it calls contains a primed variable
+- **THEN** the checker refuses the module and names the construct and its location
+
+#### Scenario: Composition in a cluster
+- **WHEN** a cluster spec applies `Step` to `nodes[p]` with `EXCEPT`
+- **THEN** `tla-rs` checks the cluster without any change to the node spec
+
+### Requirement: A cluster spec in TLA-core
+A cluster specification SHALL be in `TLA-core`:
+- the network is a subset of the finite `Message` set, holding every message ever sent;
+- a delivery reads a message without removing it, which models loss, duplication and reordering;
+- a crash is an event of the node;
+- a history variable records what the protocol spec needs and a node does not keep;
+- a step that changes no node and sends no new message is left out.
+
+#### Scenario: The Synod cluster
+- **WHEN** the checker reads `SynodCluster.tla`
+- **THEN** it accepts the module, and `net` has a finite domain whose size it reports
+
+### Requirement: Size parameters are constants fixed per instance
+Every bound SHALL be a `CONSTANT` fixed by the model's configuration. The checker SHALL take the
+constants from the config `tla-rs` checks, so the generated code and the checked model share them.
+
+#### Scenario: Constants from the checked model
+- **WHEN** the generator runs on `MCSynodCluster.cfg`
+- **THEN** the generated constants are `N = 3`, `MaxBallot = 1`, `MaxDecree = 1`, as `tla-rs` checked them

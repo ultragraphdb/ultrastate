@@ -1,0 +1,116 @@
+## ADDED Requirements
+
+### Requirement: A generated crate is safe by construction
+A crate generated from a `TLA-core` spec SHALL:
+- be `#![no_std]` and allocate nothing;
+- carry `#![forbid(unsafe_code)]`;
+- deny `clippy::indexing_slicing`, `clippy::as_conversions` and `clippy::cast_possible_truncation`;
+- contain no `panic!`, `unwrap`, `expect`, `unreachable!` or `todo!`;
+- pass clippy under the workspace's lints with warnings denied;
+- build for a bare-metal target (`thumbv7em-none-eabihf`).
+
+The released object SHALL hold no path to a panic: no reference to `core::panicking`,
+`panic_bounds_check` or a `*_fail` helper. A deliberate fixture, an array indexed by a plain
+integer, SHALL be refused by that check.
+
+#### Scenario: The Synod priest's crate
+- **WHEN** `paxos_single` is generated and built
+- **THEN** it passes clippy with `-D warnings`, builds for `thumbv7em-none-eabihf`, and its release object references no panic helper
+
+#### Scenario: The panic check refuses its fixture
+- **WHEN** the panic check runs on the fixture that indexes an array by a plain integer
+- **THEN** it fails and names the panic helper the object references
+
+### Requirement: Types and arithmetic sized from the domains
+The generator SHALL size each type from the spec's domains:
+- **integers:** stored in the narrowest signed type that holds the model's integer domains, and
+  computed in a type wide enough for every intermediate by interval arithmetic over the domains;
+- **sets:** over a domain of at most 64 values, a bitset;
+- **functions:** over a domain, a fixed array;
+- **sequences:** an array with a length;
+- **a domain with a sentinel:** an `Option` or the sentinel constant.
+
+`%` SHALL print as `rem_euclid`.
+Reads and narrowings that the obligations prove in range SHALL go through helpers whose fallback
+only a generator bug can reach, with a `debug_assert!` on that fallback.
+
+#### Scenario: Synod sizes
+- **WHEN** the Synod priest is generated with 3 priests, ballots 0–1 and decrees 0–1
+- **THEN** `Int` is `i8`, sets of priests are `u8`, and `Node` takes at most 19 bytes
+
+#### Scenario: Printing matches the source semantics
+- **WHEN** the printer's tests evaluate each arithmetic and comparison construct over every value of its operand domains up to 16 bits, in the dev and release profiles
+- **THEN** each printed result equals `tla-rs`'s evaluation of the source construct
+
+### Requirement: Private state
+Generated structs SHALL have private fields, each read through a documented `#[must_use]` getter.
+Integer getters SHALL return the compute type. Values SHALL be created only by `init_node`, `step`
+and the generated constants.
+
+#### Scenario: No field assignment from outside
+- **WHEN** a crate outside the generated one assigns `node.prev_bal`
+- **THEN** it fails to compile
+
+### Requirement: Layout
+By default the generator SHALL write one `src/lib.rs`. With `--multiple_out_files` it SHALL write
+one module per type and per step arm. In that layout `src/lib.rs` re-exports the public items,
+and each file imports exactly what it uses. With `--folder_out_name=<name>` it SHALL write the
+crate to `<out>/<name>/` and name the package `<name>`; the name SHALL match `[a-z][a-z0-9_]*`.
+
+#### Scenario: One module per type
+- **WHEN** the generator runs with `--multiple_out_files --folder_out_name=paxos_single`
+- **THEN** `out/paxos_single/` holds a package named `paxos_single` with `src/types/`, `src/step/`, `src/constants.rs`, `src/operators.rs` and `src/utils.rs`, and the crate's public API equals the single-file layout's
+
+### Requirement: Deterministic output with provenance
+Each generated file SHALL open with the repository's license header and a header that states:
+- generated code, not to be edited;
+- the UTC time it was written;
+- the generator's version;
+- the `tla-rs` commit;
+- the source spec as a path from the repository's root, with its commit, marked when it has
+  uncommitted changes;
+- the model's constants;
+- the command that generated it, with paths from the repository's root;
+- the SHA-256 of the code below the header.
+
+The code below the header SHALL be the same bytes on every host for the same inputs. Value lists
+SHALL follow the order of the Rust type, not the evaluator's internal order. Each item SHALL name
+the spec definition and line it came from.
+
+#### Scenario: Regeneration without a change
+- **WHEN** the generator runs twice with the same inputs
+- **THEN** the second run reports every file unchanged and rewrites none, headers included
+
+#### Scenario: The same code whichever root module is loaded
+- **WHEN** the generator loads the priest through its own root module or through `MCSynodCluster.tla`
+- **THEN** the code below every header is identical
+
+### Requirement: Publishing guards the output folder
+The generator SHALL format its output in a staging folder and then publish it file by file:
+- a file whose recorded hash and content both equal the new hash stays as it is;
+- a file edited by hand is replaced;
+- a generated file the run no longer produces is removed;
+- a file under `src/` without the generated header stops the run before anything is written.
+
+#### Scenario: A hand edit
+- **WHEN** a generated constant is edited by hand and the generator runs again
+- **THEN** that file alone is rewritten
+
+#### Scenario: A file the generator did not write
+- **WHEN** `src/` holds a file without the generated header
+- **THEN** the generator stops before writing anything and names the file
+
+### Requirement: The generated crate is committed and held fresh
+Each generated crate SHALL be committed and SHALL be a workspace member, so the workspace's build,
+tests and lints cover it without the generator. `make check-generated` SHALL check every
+generated file against the hash in its header. When `ULTRASTATE_GENERATOR` names the generator
+binary, it SHALL also replay each crate's recorded command into a temporary folder and compare
+the files. Without the binary it SHALL report the regeneration as skipped.
+
+#### Scenario: A model change nobody regenerated for
+- **WHEN** `MaxDecree` is changed in `MCSynodCluster.cfg` and the crate is not regenerated
+- **THEN** `make check-generated` with the generator fails and names the files that differ
+
+#### Scenario: A hand edit in CI
+- **WHEN** a committed generated file is edited
+- **THEN** `make check-generated` fails without the generator, naming the file

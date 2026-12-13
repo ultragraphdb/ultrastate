@@ -1,0 +1,129 @@
+Each group ends with a review of its own diff, with the findings fixed before the next group
+starts. Every new gate gets a deliberate fixture it must refuse. Groups 1–4 can proceed in
+parallel; group 5 needs groups 2–4; group 7 needs groups 5 and 6. Tasks already done in the spike
+or in `ultrastate_sweep` are checked.
+
+## 0. Done before this change
+
+- [x] 0.1 The Synod priest, cluster and model in `examples/paxos/paxos_simple/spec/`, with Lamport's `Voting` refined
+  and the library modules vendored; `tla-rs` checks 3,085,868 states from the repository alone
+- [x] 0.2 `tla-rs` measured against TLC on 15 models; chosen as checker, front end and oracle (D2–D5)
+- [x] 0.3 Spike: obligations over the fields each arm reads, with operators abstracted by their results
+- [x] 0.4 Spike: `gen2` generates `paxos_single` (`no_std`, no `unsafe`, no implicit panic, private fields,
+  `--multiple_out_files`, `--folder_out_name`, hashed headers); the harness shows equal successor sets on all
+  reachable states and catches both bug controls
+- [x] 0.5 `make check-generated` (`scripts/check-generated.py`): hash check always, regeneration with
+  `ULTRASTATE_GENERATOR`
+- [x] 0.6 `ultrastate_sweep`: `eventually` checked on cycles (lassos with `Path::loop_start`), the three-state oracle
+  in the tests, distinct-state receipts
+- [x] 0.7 `ultrastate_sweep`: level-synchronous BFS, so depth and first counterexample are deterministic
+
+## 1. The pinned tool and the conformance gate
+
+- [ ] 1.1 Add `tla-rs` as a workspace git dependency pinned to `f1f6c668965d`, used only by `ultrastate_tla`
+- [ ] 1.2 A memory watchdog for `tla-rs` runs (`scripts/`), ending a run past its cap and reporting cap and peak;
+  tested with a model that exceeds a small cap
+- [ ] 1.3 Record TLC's results (verdict, distinct and generated counts, depth, counterexample length) for the 15
+  evaluated models and the Synod cluster in a committed table, with each model's source and commit
+- [ ] 1.4 The gate: rerun every recorded model against the pinned `tla-rs` under the watchdog and compare; a fixture
+  with a wrong recorded count must fail it
+- [ ] 1.5 Add a deadlock-checking model to the gate, recorded from TLC
+- [ ] 1.6 CI job for the gate within the library's three-minute budget; larger models on a schedule
+- [ ] 1.7 Review of group 1
+
+## 2. `ultrastate_tla`: loading and the `TLA-core` subset
+
+- [ ] 2.1 Create the crate (errors, types, traits per the repository's structure) with a loader over `tla-rs`
+  (`load`, `bind_model`) that takes a spec folder, its `lib/`, and a model config with its root module
+- [ ] 2.2 One process per model: a guard that refuses a second model load in a process, with a test
+- [ ] 2.3 Typing: `Node`, `Event`, `Message` and every domain read from the resolved tree, each with its bounds and its
+  sentinel; tested on `SynodPriest.tla`
+- [ ] 2.4 The subset checker: refuse unbounded domains, duplicate tags, primed variables, `ENABLED`, temporal
+  operators, recursion and unbounded quantifiers, naming construct and location; one fixture module per refusal
+- [ ] 2.5 The cluster subset: `net` over the finite `Message` set, crash as an event, history variables; accept
+  `SynodCluster.tla`
+- [ ] 2.6 Review of group 2
+
+## 3. `ultrastate_tla`: obligations
+
+- [ ] 3.1 The read set of each arm, following operator calls; the completeness check by random nodes with unread
+  fields changed
+- [ ] 3.2 The per-arm check over the read fields: evaluates, stays in `Node`, outbox within capacity and in `Message`
+- [ ] 3.3 Abstraction of `s`-only operator calls by their result sets, a rewrite of a cloned tree, the budget, and the
+  joint confirmation of an abstracted failure
+- [ ] 3.4 Tag coverage of the arms
+- [ ] 3.5 The spike's mutants as fixtures: the removed `lastTried` guard, `MaxVoteDec` without its no-ballot case,
+  `MaxVoteDec(s) + 1` as the decree; each must fail with arm, state and event named
+- [ ] 3.6 The Synod priest's obligations at 5 priests, ballots 0–3, decrees 0–2 within 60 s and a memory bound
+- [ ] 3.7 Review of group 3
+
+## 4. `ultrastate_codegen`: the printer
+
+- [ ] 4.1 Create the crate and the `gen` binary with the spike's flags (`--multiple_out_files`,
+  `--folder_out_name=<name>`) and the model config as input
+- [ ] 4.2 Types: records as structs with private fields and getters, tagged unions as enums with unit variants,
+  bitsets, fixed arrays, sequences with a length, sentinels; tests per construct
+- [ ] 4.3 Integer sizing: the storage type from the domains and intermediates by interval arithmetic; `rem_euclid`;
+  the `at`, `get_mut`, `narrow` and `witness` helpers with `debug_assert!` fallbacks
+- [ ] 4.4 Expressions and the step: `IF`, `CASE`, `LET`, `EXCEPT`, bounded quantifiers, set operations, `CHOOSE` as
+  least or greatest; per-function fresh names; hoisting of repeated calls
+- [ ] 4.5 The printer's checks against the source semantics: every arithmetic and comparison construct over every
+  value of its operand domains up to 16 bits, in the dev and release profiles, against `tla-rs`
+- [ ] 4.6 Layout: single file and one module per type and arm, with precise imports and re-exports; equal public APIs
+  in both layouts
+- [ ] 4.7 Provenance header (license, time, generator, `tla-rs` commit, source and commit, model, command, content
+  hash); value lists in the Rust type's order; each item names its definition and line
+- [ ] 4.8 Publishing through a staging folder: unchanged files untouched, hand edits replaced, stale files removed,
+  foreign files stop the run; tests for each
+- [ ] 4.9 The release-object panic check, with the fixture that indexes by a plain integer
+- [ ] 4.10 Regenerate `paxos_single` with `gen`: the code below every header equals the spike's output, and
+  `make check-generated` passes with `ULTRASTATE_GENERATOR` set to `gen`
+- [ ] 4.11 Review of group 4
+
+## 5. Conformance: the generated cluster held to its spec
+
+- [ ] 5.1 Generate the cluster from `SynodCluster.tla` (D9) into `out/paxos_single/` beside the priest
+- [ ] 5.2 Generate `out/paxos_single_check/` (D13): α per type, the `ultrastate_sweep` model of the cluster, and the
+  check binaries
+- [ ] 5.3 α: equality with `InitNode` and injectivity over every value of each type with a domain of at most 2¹⁶
+- [ ] 5.4 Step agreement through `ultrastate_tla`'s oracle on every distinct reachable pair and on the obligations'
+  states, failing on fewer pairs checked than applied
+- [ ] 5.5 Equal successor sets against the cluster spec's `Next`, compared by `tla-rs`'s equality, naming the state
+  and the side with the extra successor
+- [ ] 5.6 The bug control: generate the priest with `Buggy = TRUE` and hold it to the spec with `Buggy = FALSE`; both
+  checks must fail
+- [ ] 5.7 Scripted runs: one ballot end to end, and a second ballot keeping the decree
+- [ ] 5.8 The receipt, written by the checks: claims and how each is established, bounds, counts, disagreements, and
+  commits
+- [ ] 5.9 Review of group 5
+
+## 6. `ultrastate_sweep`: fairness
+
+- [ ] 6.1 A fairness declaration on `Model` (weakly and strongly fair actions), additive, with existing results
+  unchanged when none is declared
+- [ ] 6.2 Tarjan's strongly connected components over the states where `P` is false, replacing the back-edge test
+  under fairness, with enabledness counted over all successors
+- [ ] 6.3 Weak fairness; strong fairness by removal and decomposition
+- [ ] 6.4 The "no fair behaviour" outcome
+- [ ] 6.5 The three-state oracle extended with fairness assignments against a reference that enumerates fair lassos
+- [ ] 6.6 Review of group 6
+
+## 7. Single-decree Paxos end to end
+
+- [ ] 7.1 The paper's traceability table: each section in scope to its spec definitions and generated items, and each
+  claim to its section, in both directions
+- [ ] 7.2 CI job for the example: generation, `make check-generated` with `gen`, step agreement, successor sets, the
+  bug control and the scripted runs within ten minutes
+- [ ] 7.3 The scheduled run at larger bounds, with the bounds and results on the receipt
+- [ ] 7.4 Update `examples/paxos/paxos_simple/out/README.md`, the design note's status, and retire `spike/` once
+  group 4's regeneration matches
+- [ ] 7.5 `make format && make fix`, `make build`, `make test`
+- [ ] 7.6 Review of group 7
+
+## 8. Multi-Paxos, Viewstamped Replication, Raft
+
+- [ ] 8.1 Multi-Paxos (`examples/paxos/paxos_multi`): paper scope and departures, node and cluster specs, claims,
+  generation and conformance
+- [ ] 8.2 Viewstamped Replication (`examples/vsr`): the same, with its recovery nonce fresh by assumption
+- [ ] 8.3 Raft (`examples/raft`): the same, with Figure 3's properties
+- [ ] 8.4 Decide D11 (directives) and D14 (per-field widths) from what these examples needed
