@@ -1,0 +1,42 @@
+openspec/changes/add-tla-generation/tasks.md
+  s_7fe132aa4b94e0::t_ee6de554235b8e 1-129
+openspec/changes/add-tla-generation/specs/tla_conformance/spec.md
+  s_7fe132aa4b94e0::t_df9a5dcdbb8103 1-16,19-74
+  s_7fe132aa4b94e0::t_2dfff1a02c56e6 17-18
+openspec/changes/add-tla-generation/proposal.md
+  s_7fe132aa4b94e0::t_143f91507a3726 1-90
+openspec/changes/add-tla-generation/specs/tla_obligations/spec.md
+  s_7fe132aa4b94e0::t_88fb401061735a 1-3,6-38,42-64
+  s_7fe132aa4b94e0::t_2dfff1a02c56e6 4-5,39-41
+openspec/changes/add-tla-generation/specs/tla_toolchain/spec.md
+  s_7fe132aa4b94e0::t_3bdbd5467ddf84 1-54
+openspec/changes/add-tla-generation/specs/ultrastate_sweep/spec.md
+  s_7fe132aa4b94e0::t_12219786e8e502 1-55
+openspec/changes/add-tla-generation/specs/tla_core/spec.md
+  s_7fe132aa4b94e0::t_59ea0d96e257fe 1-73
+openspec/changes/add-tla-generation/design.md
+  s_7fe132aa4b94e0::t_34db289ab5143f 1-54,57-211
+  s_7fe132aa4b94e0::t_ca2dfd90542391 55-56
+openspec/notes/2026-12-11-design.md
+  s_7fe132aa4b94e0::t_dfc1570eb31336 3-5,745-749
+openspec/changes/add-tla-generation/specs/protocol_examples/spec.md
+  s_7fe132aa4b94e0::t_ffa0527bb969ad 1-51
+openspec/changes/add-tla-generation/specs/tla_generator/spec.md
+  s_7fe132aa4b94e0::t_ea3aa04105e37b 1-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d3cb774dc50674536a85293d4629a2a8d4eb3a7c",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
