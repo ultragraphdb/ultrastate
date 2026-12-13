@@ -175,17 +175,17 @@ the abstract specification's proof, the implementation held to it by
 refinement. Other mechanized proofs exist outside TLA+: Paxos in Ivy, Raft
 in Coq (Verdi).
 
-Each example keeps the folders `paper/` and `code/`. A `spec/` folder
+Each example keeps the folders `paper/` and `out/`. A `spec/` folder
 replaces `proof/`.
 
 Material:
-- **`examples/paxos_part_time_parliament/paper/README.md`:** the sections in scope, the claims,
+- **`examples/paxos/paxos_simple/paper/README.md`:** the sections in scope, the claims,
   the state kept across a crash, the deliberate bug, and the fifteen
   departures the Synod node needed (bounded ballots; `owner(b) = b mod n`;
   −∞ and BLANK as "none"; the history variable 𝓑 left to the cluster; every
   action an event with its choices as fields; and the rest).
 - **The Synod priest as an implementation-level model,** in commit
-  `427604d` at `../../../examples/paxos_multi`, a reference for the
+  `427604d` at `examples/paxos/proof/Paxos/Synod.lean`, a reference for the
   implementation specification:
   - **Fields:** the ledger durable, the slip of paper plain, `status` as the
     chart's three states.

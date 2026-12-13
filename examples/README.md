@@ -6,14 +6,14 @@ Rust:
 | Folder   | Holds                                                                                                  | Written by |
 |----------|--------------------------------------------------------------------------------------------------------|------------|
 | `paper/` | The publication, the sections in scope, the safety claims, and every departure from the paper           | Hand       |
-| `code/`  | A Rust crate: the generated core, the traceability table, the receipt, and the back-to-back tests       | Generated  |
+| `out/`   | A Rust crate: the generated core, the traceability table, the receipt, and the back-to-back tests       | Generated  |
 
-| Example                                                    | Publication                                                                                                    |
-|------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
-| [`paxos_part_time_parliament`](paxos_part_time_parliament) | Leslie Lamport, *The Part-Time Parliament*, ACM TOCS 16(2), 1998: the single-decree Synod protocol (§2, A1–A2)  |
-| [`paxos_multi`](paxos_multi)                               | Leslie Lamport, *The Part-Time Parliament*, ACM TOCS 16(2), 1998: the multi-decree Parliament (§3)              |
-| [`raft`](raft)                                             | Diego Ongaro and John Ousterhout, *In Search of an Understandable Consensus Algorithm*, extended version, 2014 |
-| [`vsr`](vsr)                                               | Barbara Liskov and James Cowling, *Viewstamped Replication Revisited*, MIT CSAIL, 2012                         |
+| Example                                    | Publication                                                                                                    |
+|--------------------------------------------|----------------------------------------------------------------------------------------------------------------|
+| [`paxos/paxos_simple`](paxos/paxos_simple) | Leslie Lamport, *The Part-Time Parliament*, ACM TOCS 16(2), 1998: the single-decree Synod protocol (§2, A1–A2) |
+| [`paxos/paxos_multi`](paxos/paxos_multi)   | Leslie Lamport, *The Part-Time Parliament*, ACM TOCS 16(2), 1998: the multi-decree Parliament (§3)             |
+| [`raft`](raft)                             | Diego Ongaro and John Ousterhout, *In Search of an Understandable Consensus Algorithm*, extended version, 2014 |
+| [`vsr`](vsr)                               | Barbara Liskov and James Cowling, *Viewstamped Replication Revisited*, MIT CSAIL, 2012                         |
 
 ## The method
 
@@ -28,7 +28,7 @@ Rust:
 3. **Specify and check.** The specification, the folder that holds it, and
    how its claims are checked are designed in the change
    `openspec/changes/add-tla-generation/`.
-4. **Generate and check** (`code/`). The core is generated as safe Rust,
+4. **Generate and check** (`out/`). The core is generated as safe Rust,
    explored with `ultrastate_sweep` within declared bounds, and every
    explored step is checked against the specification. A deliberate bug of
    the paper's own kind must be caught.

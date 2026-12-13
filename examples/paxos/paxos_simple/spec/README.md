@@ -10,7 +10,7 @@
   ballots 0–1 and decrees 0–1. `Buggy = TRUE` lets a priest vote in a
   ballot below the one he promised; the check then finds the refinement of
   `Voting` violated.
-- [`lib/`](lib): the modules imported, with their sources.
+- [`lib`](lib): the modules imported, with their sources.
 
 Checked with `tla-rs` at commit `f1f6c66`:
 
@@ -21,5 +21,5 @@ tla-rs MCSynodCluster.tla -config MCSynodCluster.cfg --library lib -workers 8
 The model has 3,085,868 distinct states, reached at depth 59. The check
 holds `TypeOK`, `Consistent` and `OutcomeChosen`, and the refinement of
 `Voting`. It took 7 min 37 s and at most 1.23 GB on 8 workers (6 min 38 s and
-992 MB with `lib/` alone, 2026-12-13);
+992 MB with `lib` alone, 2026-12-13);
 `openspec/notes/2026-12-11-checker-evaluation-data.md` has the runs.

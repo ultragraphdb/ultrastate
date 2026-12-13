@@ -19,6 +19,12 @@ the program's state graph with TLC's.
 - [Compiling Distributed System Models with PGo, ASPLOS 2023](https://www.cs.ubc.ca/~bestchai/papers/asplos23-pgo.pdf)
 - [PGo repository](https://github.com/distcompiler/pgo)
 
+**tla-transmutation**, by Gabriela Moreira, generates Elixir code from a TLA+ specification parsed by
+Apalache, and generates white-box and black-box tests from it. Here too the code is correct if the
+generator is.
+
+- [tla-transmutation repository](https://github.com/bugarela/tla-transmutation)
+
 ## Traces of hand-written code checked against the specification
 
 **Trace validation** checks that traces recorded from an implementation are behaviours of the TLA+
@@ -28,6 +34,12 @@ behaviours, and covers only the traces the tests produce.
 
 - [Validating Traces of Distributed Programs Against TLA+ Specifications](https://arxiv.org/pdf/2404.16075)
 - [Smart Casual Verification of the Confidential Consortium Framework, NSDI 2025](https://arxiv.org/abs/2406.17455v2)
+
+**PObserve** checks a service's logs against specifications in AWS's P language. It parses each log
+line into an event and feeds the events to monitors that encode global invariants, in testing or in
+production. Like trace validation it checks one direction, on the behaviours the logs record.
+
+- [PObserve documentation](https://p-org.github.io/P/advanced/pobserve/pobserve)
 
 ## The specification's state space drives tests of hand-written code
 
@@ -45,6 +57,14 @@ compares states. It found three previously unknown bugs.
 
 - [Model Checking Guided Testing for Distributed Systems, EuroSys 2023](https://gaoyu-cn.github.io/paper/2023-eurosys-mocket.pdf)
 - [Review by Murat Demirbas](https://muratbuffalo.blogspot.com/2023/08/model-checking-guided-testing-for.html)
+
+**quint-connect** tests Rust code against a specification in Quint, a typed dialect of TLA+. Quint
+generates traces from the specification, and a driver written by hand replays each trace against the
+implementation and reports where the two diverge. The traces are samples of the specification's
+behaviours.
+
+- [quint-connect crate](https://docs.rs/quint-connect)
+- [Announcement](https://quint-lang.org/posts/quint_connect)
 
 Both papers conclude that model-based testing works only when the model stays close to the
 implementation. Generated code is as close as it can be.

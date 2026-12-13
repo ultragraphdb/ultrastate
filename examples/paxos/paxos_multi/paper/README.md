@@ -8,7 +8,7 @@
 | Section   | Content                                                                                       |
 |-----------|-----------------------------------------------------------------------------------------------|
 | §1.2      | Requirements: consistency of the ledgers                                                      |
-| §2.1–§2.4 | The single-decree Synod protocol each decree number runs, as in `../paxos_part_time_parliament` |
+| §2.1–§2.4 | The single-decree Synod protocol each decree number runs, as in `../../paxos_simple` |
 | §3.1–§3.2 | The multi-decree Parliament and its properties                                                |
 
 Out of scope: §3.3 (further developments: the law, choosing the president, learning decrees) and §4 (the relation to
@@ -19,7 +19,7 @@ computer science); liveness.
 | Where      | Claim                                                                 |
 |------------|-----------------------------------------------------------------------|
 | §1.2, §3.2 | no two ledgers hold different decrees under the same number           |
-| §2.1       | for each decree number, the claims of `../paxos_part_time_parliament` |
+| §2.1       | for each decree number, the claims of `../../paxos_simple` |
 
 ## Still to write
 

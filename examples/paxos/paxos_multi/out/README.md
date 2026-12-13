@@ -3,5 +3,5 @@
 The Rust crate `ultrastate_example_paxos_multi`. Everything in it except this
 file and its tests will be generated.
 
-Status: not yet written; the change `openspec/changes/add-tla-generation/`
+Status: not yet written; the change `../../../../openspec/changes/add-tla-generation`
 designs how it is generated and checked.
