@@ -267,6 +267,26 @@ one layout-miss restart.
 tlx `-interp` against the compiled tier: about 140,000 distinct states after 223 s against 20 s; once running,
 about 650 against 25,000 distinct states a second.
 
+## The generated Synod priest
+
+Generator and harness spikes against `tla-rs` `f1f6c66` and
+`ultrastate_sweep` at `9e81ba2`, release builds, 8 threads unless stated,
+under the memory watchdog. Model: N = 3, MaxBallot = 1, MaxDecree = 1.
+
+| Run | Distinct | Steps + initial | Events | Depth | Oracle | Time | Peak |
+|---|---|---|---|---|---|---|---|
+| Exploration alone | 3,085,868 | 15,662,382 | 337,715,382 | 58 | none | 1.96 s | 289 MB |
+| Step agreement | 3,085,868 | 15,662,382 | 337,715,382 | 59 | 86,256 pairs, 0 disagree | 11.8 s | 280 MB |
+| Successor sets, by value | 3,085,868 | 15,662,382 | 337,715,382 | 59 | 3,085,868 states, edges 15,662,381 each side, 0 disagree | 306 s | 277 MB |
+| Buggy priest, step agreement, 4 threads | 25,444,818 | 142,825,178 | 2,865,977,834 | 66 | disagreements, the bug's pairs | 230 s | 2.2 GB |
+| Buggy priest, successor sets, first 20,000 states | 20,000 | – | – | – | 29 states disagree; edges spec 104,540, Rust 104,569 | 2.4 s | 25 MB |
+
+The successor-set check first compared printed values and reported
+3,078,217 disagreements with equal edge totals: `tla-rs` prints a
+record's fields in symbol-interning order, so a record built by `Step`
+and one built by α print differently. Compared by `Value::equals`, none
+remained.
+
 ## Excluded tools, every parsed result
 
 ### tla-mc
