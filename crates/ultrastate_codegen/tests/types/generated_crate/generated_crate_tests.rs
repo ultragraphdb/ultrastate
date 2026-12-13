@@ -95,7 +95,9 @@ fn holds_the_items_in_dependency_order() {
     let helpers: Vec<&str> = g.helpers().iter().map(|(n, _)| n.as_str()).collect();
     assert_eq!(
         helpers,
-        ["narrow", "bit", "bit_in", "card", "digit", "witness", "at"]
+        [
+            "narrow", "bit", "bit_in", "card", "digit", "witness", "at", "at_mut"
+        ]
     );
     let last = g.functions().last().unwrap();
     assert_eq!(last.name(), "init_node");

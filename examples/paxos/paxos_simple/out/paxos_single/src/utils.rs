@@ -5,13 +5,13 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-13 12:23:24 UTC
+// Generated:  2026-12-13 14:59:27 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 8a6c631aae02, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 83cd7772bcc2, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Command:    gen --multiple_out_files --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 8e5f4e50a5e0042f47e1871c64e96d4296efdd147c0ee5f8860bea2f274914a3
+// Content:    sha256 805541d115f6d15935c432e5f2eb99ed9e89c982bcb3de04b04b54b067f290ba
 
 //! The helpers the generated code calls.
 
@@ -67,4 +67,12 @@ pub(crate) fn witness(found: Option<i32>) -> i32 {
 pub(crate) fn at<T: Copy, const L: usize>(a: &[T; L], i: i32) -> T {
     const { assert!(L > 0) };
     a[usize::try_from(i).unwrap_or(0).min(L - 1)]
+}
+
+/// `a[i]` to update, for `[a EXCEPT ![i] = x]` over `0..L`. The obligations prove `i` in the
+/// domain, so the fallback, `None`, which leaves `a` unchanged as TLA+ does, is never taken.
+pub(crate) fn at_mut<T, const L: usize>(a: &mut [T; L], i: i32) -> Option<&mut T> {
+    let found = usize::try_from(i).ok().filter(|&k| k < L);
+    debug_assert!(found.is_some(), "a key in the function's domain (T3)");
+    found.and_then(|k| a.get_mut(k))
 }

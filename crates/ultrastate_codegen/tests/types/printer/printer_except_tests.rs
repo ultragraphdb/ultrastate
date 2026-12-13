@@ -75,6 +75,31 @@ fn an_item_is_updated_through_item_mut() {
 }
 
 #[test]
+fn an_entry_of_a_function_inside_a_sequence_is_updated_through_at_mut() {
+    let code = function("step_fun");
+    assert!(
+        code.contains("if let Some(slot_2) = at_mut(&mut *slot, "),
+        "{code}"
+    );
+}
+
+#[test]
+fn at_mut_asserts_its_key_before_its_fallback() {
+    let (_, code) = generated()
+        .helpers()
+        .iter()
+        .find(|(n, _)| n == "at_mut")
+        .unwrap();
+    let assert = code
+        .find("debug_assert!(found.is_some(), \"a key in the function's domain (T3)\");")
+        .unwrap();
+    assert!(
+        assert < code.find("found.and_then(|k| a.get_mut(k))").unwrap(),
+        "{code}"
+    );
+}
+
+#[test]
 fn item_mut_asserts_its_index_before_its_fallback() {
     let code = type_code("IntSeq2");
     let at = code.find("pub(crate) fn item_mut(").unwrap();

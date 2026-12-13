@@ -7,7 +7,7 @@
 
 /// Each helper's name and code, for sets of `set_bits` bits. A helper may call one listed
 /// before it: `digit` calls `narrow`.
-pub(crate) fn helpers(set_bits: u32) -> [(&'static str, String); 8] {
+pub(crate) fn helpers(set_bits: u32) -> [(&'static str, String); 9] {
     [
         (
             "narrow",
@@ -67,6 +67,16 @@ pub(crate) fn helpers(set_bits: u32) -> [(&'static str, String); 8] {
              #[expect(clippy::indexing_slicing, reason = \"the index is clamped to 0..L, and L > 0 holds at compile time\")]\n\
              fn at<T: Copy, const L: usize>(a: &[T; L], i: i32) -> T {\n    \
              const { assert!(L > 0) };\n    a[usize::try_from(i).unwrap_or(0).min(L - 1)]\n}\n"
+                .into(),
+        ),
+        (
+            "at_mut",
+            "/// `a[i]` to update, for `[a EXCEPT ![i] = x]` over `0..L`. The obligations prove `i` in the\n\
+             /// domain, so the fallback, `None`, which leaves `a` unchanged as TLA+ does, is never taken.\n\
+             fn at_mut<T, const L: usize>(a: &mut [T; L], i: i32) -> Option<&mut T> {\n    \
+             let found = usize::try_from(i).ok().filter(|&k| k < L);\n    \
+             debug_assert!(found.is_some(), \"a key in the function's domain (T3)\");\n    \
+             found.and_then(|k| a.get_mut(k))\n}\n"
                 .into(),
         ),
     ]

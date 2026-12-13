@@ -113,10 +113,10 @@ fn forall_over_a_domain_is_all() {
 }
 
 #[test]
-fn except_with_at_and_a_function_path_writes_through_get_mut() {
+fn except_with_at_and_a_function_path_writes_through_at_mut() {
     let merge = function("step_merge");
     assert_has(&merge, "let old = r.seen; r.seen = old | e_q;");
-    assert_has(&merge, ".and_then(|i| r.marks.get_mut(i))");
+    assert_has(&merge, "at_mut(&mut r.marks, ");
 }
 
 #[test]

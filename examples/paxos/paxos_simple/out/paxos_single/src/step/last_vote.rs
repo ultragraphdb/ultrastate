@@ -5,27 +5,24 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-13 09:31:36 UTC
+// Generated:  2026-12-13 14:57:40 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 8ea796b6736b, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 83cd7772bcc2, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Command:    gen --multiple_out_files --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 391d46e754f78708a0ec9a686d5708cc18a01700378095d9c074bea79701a9e5
+// Content:    sha256 238a3264fe9e5d45eafd63c4b3136c5a0c22a73f903c1fa813e4e438807cebc8
 
 //! The arm of `step` for the event `LastVote`.
 
-use crate::{quiet, Int, Node, NodeOut, Status, VoteSlot};
+use crate::{at_mut, quiet, Int, Node, NodeOut, Status, VoteSlot};
 
 /// From the arm `e.tag = "LastVote"` of `Step` (SynodPriest.tla:121).
 pub(crate) fn step_last_vote(s: Node, e_b: Int, e_pst: Int, e_vbal: Int, e_vdec: Int) -> NodeOut {
     if (s.status == Status::Trying) && (e_b == s.last_tried) {
         quiet({
             let mut r = s;
-            if let Some(slot) = usize::try_from(e_pst)
-                .ok()
-                .and_then(|i| r.prev_votes.get_mut(i))
-            {
+            if let Some(slot) = at_mut(&mut r.prev_votes, i32::from(e_pst)) {
                 *slot = VoteSlot {
                     got: true,
                     bal: e_vbal,

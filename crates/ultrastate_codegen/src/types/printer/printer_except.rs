@@ -68,7 +68,12 @@ impl Printer<'_> {
                     let slot = self.fresh("slot");
                     let container =
                         self.path_ty(bt, update.path.get(..depth).unwrap_or_default())?;
-                    let entry = self.entry(&container, &lvalue, &bare(&k));
+                    let place = if deref {
+                        format!("*{lvalue}")
+                    } else {
+                        lvalue.clone()
+                    };
+                    let entry = self.entry(&container, (&lvalue, &place), &bare(&k));
                     guards.push(format!("if let Some({slot}) = {entry} {{ "));
                     lvalue = slot.clone();
                     slots.push(slot);
@@ -97,12 +102,13 @@ impl Printer<'_> {
     }
 
     /// The entry at the key `k` of `lvalue`, of type `container`, to update, as an `Option`: a
-    /// sequence's item through `item_mut`, an array's entry through `get_mut`.
-    fn entry(&mut self, container: &RustType, lvalue: &str, k: &str) -> String {
+    /// sequence's item through `item_mut`, an array's entry through `at_mut`. `place` is
+    /// `lvalue` dereferenced when `lvalue` is a slot an outer key took.
+    fn entry(&mut self, container: &RustType, (lvalue, place): (&str, &str), k: &str) -> String {
         if let RustType::Seq(name, _, _) = container {
             self.table.use_seq(name, "item_mut");
             return format!("{lvalue}.item_mut({k})");
         }
-        format!("usize::try_from({k}).ok().and_then(|i| {lvalue}.get_mut(i))")
+        format!("at_mut(&mut {place}, {k})")
     }
 }
