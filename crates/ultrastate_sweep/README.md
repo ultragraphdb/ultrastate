@@ -146,8 +146,8 @@ actors under static dispatch).
 
 - **Exhaustive by construction.** Stateright stopped once every property
   had a discovery, and expanded no state of a model without properties.
-  Here a discovery is recorded (the first, which with one thread under
-  breadth first is a shortest) and the run goes on. Tests that relied on
+  Here a discovery is recorded (the first, which breadth first is a
+  shortest) and the run goes on. Tests that relied on
   the early stop (a recovery test whose counter grows without end) got a
   boundary; counts that stateright reported for a stopped run (the
   single-copy register with two servers: 54) are now the whole space (62).
@@ -155,7 +155,11 @@ actors under static dispatch).
   `max_states` and `max_depth`. A depth is the number of steps from an
   initial state (stateright counted the initial state as depth 1 and did
   not check the states at the bound). A bound reached fails the outcome.
-- **One sweep engine** for breadth and depth first; symmetry works in both (stateright's BFS ignored it). The path to
+- **One sweep engine** for breadth and depth first; symmetry works in both (stateright's BFS ignored it).
+  Breadth first on several threads searches level by level: a level is offered once every
+  state of the one before is visited, so each state is generated from a parent one step
+  nearer the initial states. The depth reported, the depth bound and the first discovery's
+  path are then those of a shortest path, on any number of threads. The path to
   each state on the frontier is
   a chain shared with its parent, so depth-first runs hold `O(states)`
   indices rather than a copy of each path. Initial states are indexed

@@ -277,7 +277,8 @@ fn a_timeout_already_passed_starts_no_block() {
     }
 }
 
-/// A state 0 whose actions take `delay` to compute, and lead to 1.
+/// A state 0 that leads to 1, and a state 1 whose actions take `delay`
+/// to compute and lead nowhere.
 struct Slow {
     delay: Duration,
 }
@@ -291,9 +292,9 @@ impl Model for Slow {
     }
 
     fn actions(&self, state: &u8, actions: &mut Vec<u8>) {
-        if *state == 0 {
-            std::thread::sleep(self.delay);
-            actions.push(1);
+        match *state {
+            0 => actions.push(1),
+            _ => std::thread::sleep(self.delay),
         }
     }
 
@@ -304,8 +305,8 @@ impl Model for Slow {
 
 #[test]
 fn a_run_that_empties_its_frontier_after_the_timeout_is_complete() {
-    // The one block starts before the timeout and ends after it, with
-    // every state visited.
+    // The last state's visit starts before the timeout and ends after it;
+    // the frontier is then empty, every state visited.
     let checker = Slow {
         delay: Duration::from_millis(1_000),
     }

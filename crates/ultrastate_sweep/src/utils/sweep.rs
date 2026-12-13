@@ -91,9 +91,10 @@ where
         .timeout
         .map(|timeout| (shared.started + timeout, timeout));
     let mut pending = VecDeque::new();
+    let mut next = VecDeque::new();
     loop {
         if pending.is_empty() {
-            pending = shared.broker.pop();
+            pending = shared.broker.pop(std::mem::take(&mut next));
             if pending.is_empty() {
                 return;
             }
@@ -104,7 +105,7 @@ where
                 return;
             }
         }
-        visit_block(shared, visitor, &mut pending);
+        visit_block(shared, visitor, &mut pending, &mut next);
         if !shared.broker.is_open() {
             return;
         }
@@ -114,9 +115,13 @@ where
     }
 }
 
-/// Visits up to [`BLOCK`] states of `pending`.
-fn visit_block<M, V>(shared: &Shared<M>, visitor: Option<&V>, pending: &mut VecDeque<Job<M::State>>)
-where
+/// Visits up to [`BLOCK`] states of `pending`; see [`expand`] for `next`.
+fn visit_block<M, V>(
+    shared: &Shared<M>,
+    visitor: Option<&V>,
+    pending: &mut VecDeque<Job<M::State>>,
+    next: &mut VecDeque<Job<M::State>>,
+) where
     M: Model,
     M::State: Hash + Clone,
     M::Action: Clone,
@@ -132,7 +137,11 @@ where
             pending.push_back(job);
             break;
         }
-        visit(shared, visitor, &job, pending, &mut actions, &mut counts);
+        let mut frontier = Frontier {
+            pending: &mut *pending,
+            next: &mut *next,
+        };
+        visit(shared, visitor, &job, &mut frontier, &mut actions, &mut counts);
     }
     let _: usize = shared.events.fetch_add(counts.events, Ordering::Relaxed);
     let _: usize = shared.steps.fetch_add(counts.steps, Ordering::Relaxed);
@@ -144,7 +153,7 @@ fn visit<M, V>(
     shared: &Shared<M>,
     visitor: Option<&V>,
     job: &Job<M::State>,
-    pending: &mut VecDeque<Job<M::State>>,
+    frontier: &mut Frontier<'_, M::State>,
     actions: &mut Vec<M::Action>,
     counts: &mut BlockCounts,
 ) where
@@ -168,7 +177,7 @@ fn visit<M, V>(
     if at_depth_bound {
         note_cuts(shared, job, actions);
     } else {
-        expand(shared, job, pending, actions, counts);
+        expand(shared, job, frontier, actions, counts);
     }
 }
 
@@ -197,12 +206,22 @@ where
     }
 }
 
+/// A thread's frontier: the jobs it holds of the level being searched,
+/// and, breadth first, the jobs of the next level it generated.
+struct Frontier<'a, S> {
+    pending: &'a mut VecDeque<Job<S>>,
+    next: &'a mut VecDeque<Job<S>>,
+}
+
 /// Puts each next state of `job` within the boundary and not generated
-/// before on the frontier.
+/// before on the frontier: depth first on `pending`, breadth first on
+/// `next`, which the job broker offers once the current level is done.
+/// Jobs are taken from the back, so `next` grows at the front: a level is
+/// visited in the order it was generated.
 fn expand<M>(
     shared: &Shared<M>,
     job: &Job<M::State>,
-    pending: &mut VecDeque<Job<M::State>>,
+    frontier: &mut Frontier<'_, M::State>,
     actions: &mut Vec<M::Action>,
     counts: &mut BlockCounts,
 ) where
@@ -230,8 +249,8 @@ fn expand<M>(
             depth: job.depth + 1,
         };
         match shared.settings.order {
-            Order::Breadth => pending.push_front(next),
-            Order::Depth => pending.push_back(next),
+            Order::Breadth => frontier.next.push_front(next),
+            Order::Depth => frontier.pending.push_back(next),
         }
     }
 }

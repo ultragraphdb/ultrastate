@@ -34,6 +34,7 @@ impl<Job> JobBroker<Job> {
                 threads,
                 working: threads,
                 batches: vec![jobs],
+                next: Vec::new(),
                 stopped: None,
                 aborted: false,
             }),
@@ -45,11 +46,19 @@ impl<Job> JobBroker<Job> {
         self.market.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// A batch of jobs, waiting while other threads may still share some.
-    /// Empty once the market is closed; the last thread to run out of jobs
-    /// closes it.
-    pub(crate) fn pop(&self) -> VecDeque<Job> {
+    /// Takes `next`, jobs of the next level, and returns a batch of jobs,
+    /// waiting while other threads may still share some. Empty once the
+    /// market is closed.
+    ///
+    /// The last thread to run out of jobs offers the next level's batches,
+    /// or closes the market if there are none. A level is offered only once
+    /// every job of the one before is done, so a breadth-first search
+    /// generates each state from a parent one level above it.
+    pub(crate) fn pop(&self, next: VecDeque<Job>) -> VecDeque<Job> {
         let mut market = self.lock();
+        if !next.is_empty() {
+            market.next.push(next);
+        }
         loop {
             if !market.open {
                 return VecDeque::new();
@@ -59,6 +68,12 @@ impl<Job> JobBroker<Job> {
             }
             market.working = market.working.saturating_sub(1);
             if market.working == 0 {
+                if let Some(jobs) = market.next.pop() {
+                    market.batches = std::mem::take(&mut market.next);
+                    market.working = 1;
+                    self.has_jobs.notify_all();
+                    return jobs;
+                }
                 market.open = false;
                 self.has_jobs.notify_all();
                 return VecDeque::new();

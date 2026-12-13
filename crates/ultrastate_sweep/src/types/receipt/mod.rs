@@ -63,7 +63,10 @@ impl Receipt {
         self.steps
     }
 
-    /// The most steps from an initial state to a visited state.
+    /// The most steps from an initial state to a visited state along the
+    /// path the search took to it. Breadth first, that path is a shortest
+    /// one, so the depth is the greatest distance of a visited state from
+    /// the initial states. Depth first, it is the path the search followed.
     #[must_use]
     pub const fn depth(&self) -> usize {
         self.depth

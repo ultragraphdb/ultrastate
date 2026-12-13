@@ -20,8 +20,12 @@ pub(crate) struct Market<Job> {
     pub(crate) threads: usize,
     /// The threads not waiting for a batch.
     pub(crate) working: usize,
-    /// The batches on offer.
+    /// The batches on offer: in breadth-first order, the level being
+    /// searched.
     pub(crate) batches: Vec<VecDeque<Job>>,
+    /// In breadth-first order, the batches of the next level, offered once
+    /// every thread has run out of jobs of the current one.
+    pub(crate) next: Vec<VecDeque<Job>>,
     /// The bound at which a thread stopped the market, if one did.
     pub(crate) stopped: Option<Bound>,
     /// Whether a thread aborted the market.

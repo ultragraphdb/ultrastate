@@ -14,6 +14,8 @@ pub mod counted;
 #[cfg(test)]
 pub mod dgraph;
 #[cfg(test)]
+pub mod diagonal_grid;
+#[cfg(test)]
 pub mod fn_model;
 #[cfg(test)]
 pub mod graph_world;
