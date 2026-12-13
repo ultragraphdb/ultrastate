@@ -1,0 +1,20 @@
+openspec/notes/2026-12-11-design.md
+  s_7fe132aa4b94e0::t_b6a5ecb4263f4b 569-580
+  s_7fe132aa4b94e0::t_5233dacf4c350e 4-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9965ba3db9dee887f1d47d3c6322a522f55cb7bd",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
