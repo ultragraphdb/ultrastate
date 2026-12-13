@@ -1,0 +1,63 @@
+crates/ultrastate_sweep/tests/utils/liveness_tests.rs
+  s_7fe132aa4b94e0::t_addf3bb2164340 108-111,119-125,127-128,131,153-157,165-172,186-192,200-206,212,214
+openspec/changes/add-tla-generation/specs/ultrastate_sweep/spec.md
+  s_7fe132aa4b94e0::t_25bd787e6e370c 33-34,42-44,53-57,64-71,73
+crates/ultrastate_sweep/src/types/checker/checker_assert.rs
+  s_7fe132aa4b94e0::t_3a2eb254c48df5 11,137-138,147,150
+crates/ultrastate_sweep/tests/types/checker/checker_fairness_oracle_tests.rs
+  s_7fe132aa4b94e0::t_743801f387df54 131-132
+  s_7fe132aa4b94e0::t_8f522358d88c1a 16-18,82-84
+crates/ultrastate_sweep/src/errors/sweep_error/mod.rs
+  s_7fe132aa4b94e0::t_3a2eb254c48df5 31-35
+crates/ultrastate_sweep/src/types/checker/mod.rs
+  s_7fe132aa4b94e0::t_3a2eb254c48df5 96-98,108-109
+  s_7fe132aa4b94e0::t_d6993c53bf63d3 110
+crates/ultrastate_sweep/tests/utils_tests/livelock.rs
+  s_7fe132aa4b94e0::t_1f3eadd4b70523 26-29,62-71
+crates/ultrastate_sweep/src/traits/model.rs
+  s_7fe132aa4b94e0::t_f35c8c1bbff19b 108-109
+  s_7fe132aa4b94e0::t_2aaf7f6aca85eb 102-103
+  s_7fe132aa4b94e0::t_25bd787e6e370c 90-92,100-101,104-107
+crates/ultrastate_sweep/src/utils/fair/mod.rs
+  s_7fe132aa4b94e0::t_3a2eb254c48df5 13-19,41,56-58,103-105,118,121-122
+crates/ultrastate_sweep/tests/utils_tests/fair_lassos.rs
+  s_7fe132aa4b94e0::t_8f522358d88c1a 113
+  s_7fe132aa4b94e0::t_67abbfeafdea13 17-20,110-112,114-122,125-126,142-143
+crates/ultrastate_sweep/src/errors/sweep_error/sweep_error_display.rs
+  s_7fe132aa4b94e0::t_3a2eb254c48df5 21-24
+crates/ultrastate_sweep/src/utils/fair/verdict.rs
+  s_7fe132aa4b94e0::t_3a2eb254c48df5 12-23,33,36
+crates/ultrastate_sweep/tests/types/checker/checker_fairness_tests.rs
+  s_7fe132aa4b94e0::t_743801f387df54 252,254-258,347-348,350-351,358-403
+  s_7fe132aa4b94e0::t_58fc0861ae2fe1 307-346,349,352-357,404
+crates/ultrastate_sweep/tests/errors/sweep_error_tests.rs
+  s_7fe132aa4b94e0::t_743801f387df54 29-33
+crates/ultrastate_sweep/tests/utils/fair/fair_tests.rs
+  s_7fe132aa4b94e0::t_743801f387df54 142-153,309,315-319,366-367,369-372
+  s_7fe132aa4b94e0::t_addf3bb2164340 23-26,34-53,56,82-85,94,160,180,195,215,219,224,226
+  s_7fe132aa4b94e0::t_58fc0861ae2fe1 110-141,154-155
+crates/ultrastate_sweep/README.md
+  s_7fe132aa4b94e0::t_da66c82b102b57 246-249
+  s_7fe132aa4b94e0::t_2aaf7f6aca85eb 219-220
+  s_7fe132aa4b94e0::t_f35c8c1bbff19b 242-244
+  s_7fe132aa4b94e0::t_25bd787e6e370c 207-208,213-218,221-222,228-229
+  s_7fe132aa4b94e0::t_469c581317e0fc 245
+openspec/changes/add-tla-generation/tasks.md
+  s_7fe132aa4b94e0::t_b8e2c6344e5842 109
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4209ce78f7881c37e49ef21a78bfc524e5af460d",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
