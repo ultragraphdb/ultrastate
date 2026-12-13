@@ -1,6 +1,6 @@
 \* SPDX-License-Identifier: Apache-2.0
 ---- MODULE TypingCases ----
-EXTENDS Integers, Sequences, TLC
+EXTENDS Integers, Sequences, TLC, BoundedSeq
 CONSTANT Max
 VARIABLES x, y
 TypeOK == x \in 0..2
@@ -44,4 +44,15 @@ Pair == {}
 SubNat == [f : SUBSET Nat]
 Dups == [tag : {"A"}] \cup [tag : {"A"}, w : 0..1]
 Anything == Any
+Queue == BSeq(B, 2)
+Nested == [f : [0..1 -> BSeq(BOOLEAN, 1)], q : BSeq(Slot, Max)]
+Msgs == [tag : {"A"}, v : 0..1] \cup [tag : {"B"}]
+Outbox == BSeq(Msgs, 1)
+Empty == BSeq(B, 0)
+Units == BSeq({TRUE}, 5)
+Wide == BSeq(0..99, 40)
+Negative == BSeq(B, 0 - 1)
+LetCap == LET k == 1 IN BSeq(B, k)
+SeqNat == BSeq(Nat, 2)
+AllSeqs == Seq(B)
 ====

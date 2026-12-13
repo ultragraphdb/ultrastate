@@ -12,7 +12,7 @@ use crate::utils_tests::process::{fixture_model, in_own_process};
 /// The error `Obligations::new` gives for the fixture `name`.
 fn refusal(name: &str) -> ObligationError {
     let model = fixture_model(name);
-    match Obligations::new(&model, ObligationSettings::new(1)) {
+    match Obligations::new(&model, ObligationSettings::new()) {
         Err(error) => error,
         Ok(_) => panic!("{name} was accepted"),
     }

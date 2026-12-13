@@ -123,3 +123,10 @@ fn a_field_names_where_it_is_declared() {
         "SynodPriest"
     );
 }
+
+#[test]
+fn without_node_out_the_outbox_holds_one_message() {
+    let types = synod();
+    assert!(types.step_result().is_none());
+    assert_eq!(types.capacity(), 1);
+}

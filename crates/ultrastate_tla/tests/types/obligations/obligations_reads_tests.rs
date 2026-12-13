@@ -11,7 +11,7 @@ use ultrastate_tla::{ObligationError, ObligationSettings, Obligations};
 use crate::utils_tests::{reads, synod_model};
 
 fn synod() -> Obligations<'static> {
-    Obligations::new(synod_model(), ObligationSettings::new(1)).unwrap()
+    Obligations::new(synod_model(), ObligationSettings::new()).unwrap()
 }
 
 #[test]
@@ -68,7 +68,7 @@ fn the_read_check_names_an_unknown_arm_or_field() {
 
 #[test]
 fn the_check_samples_each_read_set_with_its_settings() {
-    let settings = ObligationSettings::new(1).with_samples(10, 1);
+    let settings = ObligationSettings::new().with_samples(10, 1);
     let obligations = Obligations::new(synod_model(), settings).unwrap();
     let report = obligations.check_arm("Voted").unwrap();
     assert_eq!(report.samples(), 10);

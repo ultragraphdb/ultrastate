@@ -48,4 +48,8 @@ pub enum Refusal {
     ImpureOperator(String),
     /// A set whose type `TLA-core` cannot give, as the definition or construct that writes it.
     UnsupportedType(String),
+    /// A definition `BSeq` other than the one of the library module `BoundedSeq`.
+    RedefinedBSeq,
+    /// A capacity of `BSeq(S, n)` that is not a constant non-negative integer, as written.
+    SeqCapacity(String),
 }

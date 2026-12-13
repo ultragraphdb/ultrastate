@@ -140,7 +140,9 @@ impl Printer<'_> {
 fn settled(ty: &RustType) -> bool {
     match ty {
         RustType::Bits(domain) => !domain.is_empty(),
-        RustType::Array(_, _, element) | RustType::Opt(element) => settled(element),
+        RustType::Array(_, _, element) | RustType::Opt(element) | RustType::Seq(_, _, element) => {
+            settled(element)
+        }
         RustType::Unknown => false,
         RustType::Int(_)
         | RustType::Bool

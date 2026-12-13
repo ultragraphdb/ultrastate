@@ -6,12 +6,6 @@
 use super::ObligationSettings;
 
 impl ObligationSettings {
-    /// The most messages one step may send.
-    #[must_use]
-    pub fn capacity(&self) -> usize {
-        self.capacity
-    }
-
     /// The evaluations of a joint check above which an arm's calls are abstracted.
     #[must_use]
     pub fn abstraction_limit(&self) -> u64 {

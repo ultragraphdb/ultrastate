@@ -42,9 +42,12 @@ impl Printer<'_> {
             ExprKind::Choose { .. } => self.choose(ctx, expr, env),
             ExprKind::SetEnum(items) => self.set_enum(ctx, expr, items, env, want),
             ExprKind::SetFilter { .. } => self.set_filter(ctx, expr, env),
-            ExprKind::Tuple(items) => self.tuple(ctx, expr, items, env),
+            ExprKind::Tuple(items) => self.tuple(ctx, expr, items, env, want),
             ExprKind::Record(fields) => self.record(ctx, fields, env),
-            ExprKind::Function { .. } => self.function(ctx, expr, env),
+            ExprKind::Function { .. } => match want.filter(|w| matches!(w, RustType::Seq(..))) {
+                Some(seq) => self.seq_function(ctx, expr, env, seq),
+                None => self.function(ctx, expr, env),
+            },
             ExprKind::FuncApp { .. } => self.func_app(ctx, expr, env),
             ExprKind::Dot { .. } => self.dot(ctx, expr, env),
             ExprKind::Except { .. } => self.except(ctx, expr, env),
@@ -143,14 +146,19 @@ impl Printer<'_> {
         Ok((code, tt.merge(&ot)?))
     }
 
-    /// A sequence of at most one element, as an `Option`.
+    /// A sequence: of the sequence struct `want`, or else of at most one element, as an
+    /// `Option`.
     fn tuple(
         &mut self,
         ctx: DefId,
         expr: &Expr,
         items: &[Expr],
         env: &mut Env,
+        want: Option<&RustType>,
     ) -> Result<Printed, GenError> {
+        if let Some(seq) = want.filter(|w| matches!(w, RustType::Seq(..))) {
+            return self.seq_literal(ctx, expr, items, env, seq);
+        }
         match items {
             [] => Ok((
                 "None".to_owned(),
@@ -160,7 +168,11 @@ impl Printer<'_> {
                 let (c, t) = self.ex(ctx, one, env, None)?;
                 Ok((format!("Some({})", t.store(&c)), RustType::Opt(Box::new(t))))
             }
-            [_, _, ..] => Err(self.refuse(ctx, expr, "a sequence of more than one element")),
+            [_, _, ..] => Err(self.refuse(
+                ctx,
+                expr,
+                "a sequence of more than one element where no BSeq(S, n) is expected",
+            )),
         }
     }
 

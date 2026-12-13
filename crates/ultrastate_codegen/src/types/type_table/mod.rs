@@ -6,6 +6,8 @@
 mod type_table_index;
 mod type_table_items;
 mod type_table_read;
+mod type_table_seq;
+mod type_table_seq_code;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -30,6 +32,8 @@ pub struct TypeTable {
     set_values: Option<IntRange>,
     field_values: HashMap<(String, String), Vec<i64>>,
     anonymous: usize,
+    /// The crate-private operations of each sequence struct the printed code calls.
+    seq_ops: BTreeMap<String, BTreeSet<&'static str>>,
 }
 
 impl TypeTable {
@@ -71,7 +75,7 @@ impl TypeTable {
             .map(TypeDef::kind)
         {
             Some(TypeKind::Struct(fields)) => Ok(fields),
-            Some(TypeKind::Enum(_) | TypeKind::Union(_)) | None => {
+            Some(TypeKind::Enum(_) | TypeKind::Union(_) | TypeKind::Seq(..)) | None => {
                 Err(GenError::Internal(format!("no struct {name}")))
             }
         }
@@ -89,7 +93,7 @@ impl TypeTable {
             .map(TypeDef::kind)
         {
             Some(TypeKind::Union(variants)) => Ok(variants),
-            Some(TypeKind::Enum(_) | TypeKind::Struct(_)) | None => {
+            Some(TypeKind::Enum(_) | TypeKind::Struct(_) | TypeKind::Seq(..)) | None => {
                 Err(GenError::Internal(format!("no union {name}")))
             }
         }

@@ -5,7 +5,7 @@
 
 mod tla_type_cardinality;
 
-use crate::{EnumType, FunctionType, IntDomain, RecordType, UnionType};
+use crate::{EnumType, FunctionType, IntDomain, RecordType, SeqType, UnionType};
 
 /// The type of a `TLA-core` value: a finite set the specification builds from its domains.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -26,4 +26,6 @@ pub enum TlaType {
     Record(RecordType),
     /// A union of tagged record sets.
     Union(UnionType),
+    /// The sequences of a capacity: `BSeq(Message, 3)`.
+    Seq(SeqType),
 }

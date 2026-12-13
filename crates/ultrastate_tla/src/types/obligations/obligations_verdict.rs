@@ -30,10 +30,10 @@ impl Obligations<'_> {
         if let Some(why) = self.admission.record_outside(&self.node, &node) {
             return Some(Violation::NodeOutside(why));
         }
-        if messages.len() > self.settings.capacity() {
+        if messages.len() > self.capacity {
             return Some(Violation::TooManyMessages {
                 sent: messages.len(),
-                capacity: self.settings.capacity(),
+                capacity: self.capacity,
             });
         }
         messages

@@ -18,7 +18,7 @@ fn s_placed_in_a_value_the_arm_reads_is_read_whole() {
         "s_placed_in_a_value_the_arm_reads_is_read_whole",
         || {
             let model = fixture_model("ReadCases");
-            let obligations = Obligations::new(&model, ObligationSettings::new(1)).unwrap();
+            let obligations = Obligations::new(&model, ObligationSettings::new()).unwrap();
             // In an update of a field, in a record read through, in a tuple.
             for tag in ["PlacedInUpdate", "Boxed", "Tupled"] {
                 assert_eq!(reads(&obligations, tag), ALL, "{tag}");

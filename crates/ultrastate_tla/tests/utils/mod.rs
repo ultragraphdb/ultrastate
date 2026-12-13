@@ -9,6 +9,8 @@
 #[cfg(test)]
 mod agreement_tests;
 #[cfg(test)]
+mod bounded_seq_tests;
+#[cfg(test)]
 mod rewrite_tests;
 #[cfg(test)]
 mod search_tests;

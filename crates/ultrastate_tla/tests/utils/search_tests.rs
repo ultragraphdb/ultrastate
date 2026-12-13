@@ -15,7 +15,7 @@ fn one_worker_visits_every_index() {
         let model = fixture_model("Enumeration");
         // Odd fails on x = 1 alone, the node at index 1.
         for threads in [1, 2, 3] {
-            let settings = ObligationSettings::new(1).with_threads(threads);
+            let settings = ObligationSettings::new().with_threads(threads);
             let obligations = Obligations::new(&model, settings).unwrap();
             let odd = failure(obligations.check_arm("Odd"));
             assert!(odd.state().starts_with("[x |-> 1,"), "{threads}: {odd}");

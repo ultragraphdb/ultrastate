@@ -28,7 +28,8 @@ use crate::{
 ///
 /// Each arm of `Step`'s `CASE`, for every type-admitted node `s`, reachable or not, and every
 /// event `e` of the arm's tag, must evaluate without error, keep the node in `Node`, and send at
-/// most the outbox's capacity of messages, each in `Message`. The check varies only the fields
+/// most the outbox's capacity of messages, each in `Message`: the `n` of
+/// `NodeOut == [node : Node, out : BSeq(Message, n)]`, or one without `NodeOut`. The check varies only the fields
 /// of `s` an arm reads, the others fixed, and confirms on random nodes that the fields left
 /// out do not change the arm's result. When an arm's joint check exceeds the abstraction
 /// limit, each call of a module-level operator with `s` alone is checked on its own, and the
@@ -39,6 +40,7 @@ pub struct Obligations<'m> {
     settings: ObligationSettings,
     node: RecordType,
     message: TlaType,
+    capacity: usize,
     admission: Admission,
     fields: Vec<(Symbol, ValueDomain)>,
     base: Vec<Value>,
@@ -94,6 +96,7 @@ impl<'m> Obligations<'m> {
             settings,
             node: types.node().clone(),
             message,
+            capacity: types.capacity(),
             admission,
             fields,
             base,
@@ -107,6 +110,12 @@ impl<'m> Obligations<'m> {
     #[must_use]
     pub fn arms(&self) -> &[StepArm] {
         &self.arms
+    }
+
+    /// The outbox's capacity: the most messages one step may send.
+    #[must_use]
+    pub fn capacity(&self) -> usize {
+        self.capacity
     }
 
     /// The settings the check runs with.

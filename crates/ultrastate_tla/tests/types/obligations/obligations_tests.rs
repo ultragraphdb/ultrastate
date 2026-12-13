@@ -16,7 +16,7 @@ use crate::utils_tests::{reads, synod_model};
 
 #[test]
 fn the_arms_follow_the_case_with_their_reads_and_operators() {
-    let obligations = Obligations::new(synod_model(), ObligationSettings::new(1)).unwrap();
+    let obligations = Obligations::new(synod_model(), ObligationSettings::new()).unwrap();
     let tags: Vec<&str> = obligations.arms().iter().map(|arm| arm.tag()).collect();
     assert_eq!(&tags[..3], ["TryNewBallot", "SendNextBallot", "NextBallot"]);
     assert_eq!(tags.last(), Some(&"Forget"));
@@ -39,7 +39,9 @@ fn the_arms_follow_the_case_with_their_reads_and_operators() {
     assert_eq!(polling.operators(), ["Senders", "MaxVoteDec"]);
     assert_eq!(polling.location().line(), 126);
     assert!(obligations.arms()[0].operators().is_empty());
-    assert_eq!(obligations.settings().capacity(), 1);
+    // No NodeOut: the outbox holds one message.
+    assert_eq!(obligations.capacity(), 1);
+    assert_eq!(obligations.settings().budget(), 200_000_000);
 }
 
 #[test]
@@ -50,7 +52,7 @@ fn a_sentinel_on_node_itself_is_refused() {
         || {
             let model = fixture_model("NodeSentinel");
             let Err(ObligationError::Types(error)) =
-                Obligations::new(&model, ObligationSettings::new(1))
+                Obligations::new(&model, ObligationSettings::new())
             else {
                 panic!("NodeSentinel was accepted")
             };
@@ -74,7 +76,7 @@ fn a_step_outside_tla_core_is_refused_before_its_reads_are_walked() {
         || {
             let model = fixture_model("RecursiveStep");
             let Err(ObligationError::Subset(error)) =
-                Obligations::new(&model, ObligationSettings::new(1))
+                Obligations::new(&model, ObligationSettings::new())
             else {
                 panic!("RecursiveStep was accepted")
             };
@@ -91,7 +93,7 @@ fn every_combination_of_two_read_fields_is_a_node() {
         "every_combination_of_two_read_fields_is_a_node",
         || {
             let model = fixture_model("Enumeration");
-            let obligations = Obligations::new(&model, ObligationSettings::new(1)).unwrap();
+            let obligations = Obligations::new(&model, ObligationSettings::new()).unwrap();
             let fields = failure(obligations.check_arm("Fields"));
             assert_eq!(
                 fields.subject(),

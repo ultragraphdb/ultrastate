@@ -117,6 +117,11 @@ impl TlaModule {
             .unwrap_or_else(|| self.location(module, expr.span.start))
     }
 
+    /// The text of `expr`, written in the body of `ctx`, as the module writes it.
+    pub(crate) fn written(&self, ctx: DefId, expr: &Expr) -> Option<&str> {
+        self.text(self.spec.def(ctx).module, expr.span.start, expr.span.end)
+    }
+
     /// Where the substitution stands that put the call `expr` where the module `module` writes
     /// another name, if an `INSTANCE` did.
     fn substitution_location(&self, ctx: DefId, module: ModuleId, expr: &Expr) -> Option<Location> {

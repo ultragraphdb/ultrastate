@@ -11,7 +11,7 @@ use tla_tools_resolve::{
 use tla_tools_value::Symbol;
 
 use super::subset_check_mode::Mode;
-use crate::utils::standard;
+use crate::utils::{bounded_seq, standard};
 use crate::{Location, Refusal, SubsetError, TlaModule};
 
 /// A walk over the definitions a module's roots reach, collecting refusals.
@@ -68,6 +68,15 @@ impl<'m> Walk<'m> {
         }
         if self.module.is_standard(def) || !self.done.insert(def) {
             return;
+        }
+        let module = self.module;
+        if module.definition_name(def) == bounded_seq::NAME
+            && !bounded_seq::is_canonical(module, def)
+        {
+            self.refuse(
+                Refusal::RedefinedBSeq,
+                Some(module.definition_location(def)),
+            );
         }
         self.stack.push(def);
         match &self.module.spec().def(def).body {
@@ -207,9 +216,15 @@ impl<'m> Walk<'m> {
     }
 
     /// The call `expr` of `def`: a standard definition `TLA-core` refuses is refused, another
-    /// definition walked.
+    /// definition walked, and the capacity of `BSeq(S, n)` refused unless it is a constant.
     fn call(&mut self, ctx: DefId, expr: &Expr, def: DefId, args: &[Expr]) {
         self.all(ctx, args);
+        if let (true, [_, capacity]) = (bounded_seq::is_call(self.module, expr), args)
+            && !bounded_seq::is_constant(self.module, capacity)
+        {
+            let written = self.module.written(ctx, capacity).unwrap_or("?").to_owned();
+            self.at(ctx, capacity, Refusal::SeqCapacity(written));
+        }
         if !self.module.is_standard(def) {
             self.definition(def);
             return;

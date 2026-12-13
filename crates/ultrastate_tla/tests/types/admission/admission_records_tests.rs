@@ -16,7 +16,7 @@ fn records_functions_and_sentinels_are_admitted_exactly() {
         "records_functions_and_sentinels_are_admitted_exactly",
         || {
             let model = fixture_model("Admission");
-            let obligations = Obligations::new(&model, ObligationSettings::new(1)).unwrap();
+            let obligations = Obligations::new(&model, ObligationSettings::new()).unwrap();
             let cases = [
                 // A function with fewer keys than its domain.
                 ("Few", "its field f is (0 :> 0)"),

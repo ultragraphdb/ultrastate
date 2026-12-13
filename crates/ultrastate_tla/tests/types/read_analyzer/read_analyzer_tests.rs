@@ -17,7 +17,7 @@ fn calls_are_followed_into_operators_and_function_definitions() {
         "calls_are_followed_into_operators_and_function_definitions",
         || {
             let model = fixture_model("ReadCases");
-            let obligations = Obligations::new(&model, ObligationSettings::new(1)).unwrap();
+            let obligations = Obligations::new(&model, ObligationSettings::new()).unwrap();
             // Keep(s) returns s: placed in the result, it is no read, and no operator to
             // abstract.
             assert!(reads(&obligations, "Through").is_empty());

@@ -21,7 +21,7 @@ fn a_missing_guard_fails_on_a_node_the_cluster_never_reaches() {
         "a_missing_guard_fails_on_a_node_the_cluster_never_reaches",
         || {
             let model = synod("no_guard", &[NO_GUARD], 3, 1, 1);
-            let obligations = Obligations::new(&model, ObligationSettings::new(1)).unwrap();
+            let obligations = Obligations::new(&model, ObligationSettings::new()).unwrap();
             let failure = failure(obligations.check());
             assert_eq!(
                 failure.subject(),

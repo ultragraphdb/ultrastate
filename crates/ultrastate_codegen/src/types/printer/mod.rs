@@ -15,6 +15,7 @@ mod printer_instance;
 mod printer_let;
 mod printer_quant;
 mod printer_record;
+mod printer_seq;
 
 use std::collections::{HashMap, HashSet};
 

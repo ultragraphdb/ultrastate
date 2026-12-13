@@ -61,7 +61,7 @@ or in `ultrastate_sweep` are checked.
 
 - [x] 4.1 Create the crate and the `gen` binary with the spike's flags (`--multiple_out_files`,
   `--folder_out_name=<name>`) and the model config as input
-- [ ] 4.2 Types: records as structs with private fields and getters, tagged unions as enums with unit variants,
+- [x] 4.2 Types: records as structs with private fields and getters, tagged unions as enums with unit variants,
   bitsets, fixed arrays, sequences with a length, sentinels; tests per construct
 - [x] 4.3 Integer sizing: the storage type from the domains and intermediates by interval arithmetic; `rem_euclid`;
   the `at`, `get_mut`, `narrow` and `witness` helpers with `debug_assert!` fallbacks

@@ -28,6 +28,8 @@ pub enum RustType {
     Union(String),
     /// A sequence of at most one element.
     Opt(Box<RustType>),
+    /// A sequence of `BSeq(S, n)`: the struct named, the capacity `n`, and the element type.
+    Seq(String, usize, Box<RustType>),
     /// A type no expression has fixed yet: the element of `<<>>`.
     Unknown,
 }
@@ -44,7 +46,9 @@ impl RustType {
     pub fn is_fixed(&self) -> bool {
         match self {
             Self::Unknown => false,
-            Self::Array(_, _, element) | Self::Opt(element) => element.is_fixed(),
+            Self::Array(_, _, element) | Self::Opt(element) | Self::Seq(_, _, element) => {
+                element.is_fixed()
+            }
             Self::Int(_)
             | Self::Bool
             | Self::Enum(_)

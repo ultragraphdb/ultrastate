@@ -95,7 +95,8 @@ pub(super) fn renamed(ty: TlaType, name: &str) -> TlaType {
         other @ (TlaType::Bool(_)
         | TlaType::Subset(_)
         | TlaType::Function(_)
-        | TlaType::Tuple(_)) => other,
+        | TlaType::Tuple(_)
+        | TlaType::Seq(_)) => other,
     }
 }
 

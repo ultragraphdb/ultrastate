@@ -153,6 +153,7 @@ impl Printer<'_> {
             | RustType::Bits(_)
             | RustType::Array(..)
             | RustType::Opt(_)
+            | RustType::Seq(..)
             | RustType::Unknown => Err(self.refuse(ctx, expr, "a field of other than a record")),
         }
     }
@@ -166,7 +167,7 @@ impl Printer<'_> {
             .ok_or_else(|| GenError::unsupported(format!("the missing field {name}"), None))
     }
 
-    /// `f[x]`: a function's value, read through `at`.
+    /// `f[x]`: a function's value, read through `at`, or a sequence's item.
     pub(crate) fn func_app(
         &mut self,
         ctx: DefId,
@@ -179,6 +180,9 @@ impl Printer<'_> {
             ));
         };
         let (f, ft) = self.ex(ctx, func, env, None)?;
+        if let RustType::Seq(name, _, element) = ft {
+            return self.seq_app(ctx, expr, (&f, &name, *element), args, env);
+        }
         let RustType::Array(_, _, element) = ft else {
             return Err(self.refuse(ctx, expr, "an application of other than a function"));
         };

@@ -102,6 +102,7 @@ fn key(value: &Value, variants: &[TypeVariant]) -> Result<Vec<i64>, GenError> {
                 | RustType::Struct(_)
                 | RustType::Union(_)
                 | RustType::Opt(_)
+                | RustType::Seq(..)
                 | RustType::Unknown => None,
             }
             .ok_or_else(|| {
@@ -154,8 +155,10 @@ fn lit(printer: &Printer<'_>, value: &Value, ty: &RustType) -> Result<String, Ge
             }
             Ok(variant(union, &tag, &parts.join(", ")))
         }
-        RustType::Array(..) | RustType::Struct(_) | RustType::Opt(_) | RustType::Unknown => {
-            Err(GenError::unsupported(format!("a literal of {ty:?}"), None))
-        }
+        RustType::Array(..)
+        | RustType::Struct(_)
+        | RustType::Opt(_)
+        | RustType::Seq(..)
+        | RustType::Unknown => Err(GenError::unsupported(format!("a literal of {ty:?}"), None)),
     }
 }

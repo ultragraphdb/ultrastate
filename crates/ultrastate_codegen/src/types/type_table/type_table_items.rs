@@ -8,7 +8,8 @@ use crate::utils::names::{cite, pascal, snake};
 use crate::{GenError, TypeDef, TypeField, TypeItem, TypeKind, TypeTable, TypeVariant};
 
 /// The derives of every generated type: values are `Copy`, compared and hashed by content.
-const DERIVE: &str = "#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]";
+pub(super) const DERIVE: &str =
+    "#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]";
 
 impl TypeTable {
     /// One item per type, in the order of [`TypeTable::defs`]: its definition, with its getters,
@@ -25,6 +26,7 @@ impl TypeTable {
                 TypeKind::Struct(fields) => struct_code(def, &doc, fields, field_vis)?,
                 TypeKind::Enum(values) => enum_code(def, &doc, values),
                 TypeKind::Union(variants) => union_code(def, &doc, variants)?,
+                TypeKind::Seq(element, capacity) => self.seq_code(def, &doc, element, *capacity)?,
             };
             items.push(TypeItem::new(def.name(), code));
         }
@@ -45,7 +47,7 @@ impl TypeTable {
             .iter()
             .filter_map(|def| match def.kind() {
                 TypeKind::Union(variants) => Some((def.name(), variants.as_slice())),
-                TypeKind::Struct(_) | TypeKind::Enum(_) => None,
+                TypeKind::Struct(_) | TypeKind::Enum(_) | TypeKind::Seq(..) => None,
             })
             .collect();
         let mut out = Vec::new();

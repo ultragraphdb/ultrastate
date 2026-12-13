@@ -5,6 +5,7 @@
 
 mod typer_parts;
 mod typer_sentinels;
+mod typer_seq;
 mod typer_values;
 
 use std::collections::HashMap;
@@ -12,7 +13,7 @@ use std::collections::HashMap;
 use tla_tools_eval::{ConstBinding, Frames, Value};
 use tla_tools_resolve::{Builtin, DefBody, DefId, Expr, ExprKind};
 
-use crate::utils::standard;
+use crate::utils::{bounded_seq, standard};
 use crate::{
     EnumType, FunctionType, IntDomain, Location, Refusal, Sentinel, SubsetError, TlaModel, TlaType,
 };
@@ -138,6 +139,12 @@ impl<'m> Typer<'m> {
         expr: &Expr,
         name: Option<&str>,
     ) -> Result<TlaType, SubsetError> {
+        if bounded_seq::is_call(self.model.module(), expr) {
+            return self.seq_type(ctx, expr);
+        }
+        if let Some(refusal) = self.standard_refusal(expr) {
+            return Err(self.refuse(ctx, expr, refusal));
+        }
         if let ExprKind::Call { def, args, .. } = &expr.kind
             && args.is_empty()
         {
@@ -199,10 +206,20 @@ impl<'m> Typer<'m> {
                 None => ty,
             });
         }
-        if let Some(refusal) = standard::refusal(module.definition_name(def)) {
-            return Err(self.refuse(ctx, expr, refusal));
-        }
         self.int_type(ctx, expr, name, None)
+    }
+
+    /// The refusal of `expr` if it applies a standard definition `TLA-core` refuses, as
+    /// `Seq(S)`.
+    fn standard_refusal(&self, expr: &Expr) -> Option<Refusal> {
+        let module = self.model.module();
+        let ExprKind::Call { def, .. } = &expr.kind else {
+            return None;
+        };
+        if !module.is_standard(*def) {
+            return None;
+        }
+        standard::refusal(module.definition_name(*def))
     }
 
     /// The type of the definition `def`, which the call `expr`, written in the body of `ctx`,

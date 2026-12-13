@@ -19,7 +19,7 @@ const NO_BALLOT_CASE: (&str, &str) = ("IF mb = NoBallot THEN NoDecree\n      ELS
 /// The obligations of the fixture `FrameReads`, every arm abstracted, with `budget`.
 fn frame_reads(budget: u64, body: impl FnOnce(&Obligations<'_>)) {
     let model = fixture_model("FrameReads");
-    let settings = ObligationSettings::new(1)
+    let settings = ObligationSettings::new()
         .with_abstraction_limit(0)
         .with_budget(budget);
     body(&Obligations::new(&model, settings).unwrap());
@@ -111,7 +111,7 @@ fn max_vote_dec_without_its_no_ballot_case_fails_in_start_polling() {
         "max_vote_dec_without_its_no_ballot_case_fails_in_start_polling",
         || {
             let model = synod("no_ballot_case", &[NO_BALLOT_CASE], 3, 1, 1);
-            let obligations = Obligations::new(&model, ObligationSettings::new(1)).unwrap();
+            let obligations = Obligations::new(&model, ObligationSettings::new()).unwrap();
             let joint = failure(obligations.check());
             assert_eq!(
                 joint.subject(),
@@ -122,7 +122,7 @@ fn max_vote_dec_without_its_no_ballot_case_fails_in_start_polling() {
             assert!(matches!(joint.violation(), Violation::Evaluation(_)));
             // Abstracted, MaxVoteDec fails on its own, over prevVotes alone; the joint check
             // confirms it as the arm's failure.
-            let settings = ObligationSettings::new(1).with_abstraction_limit(0);
+            let settings = ObligationSettings::new().with_abstraction_limit(0);
             let abstracted = Obligations::new(&model, settings).unwrap();
             assert_eq!(failure(abstracted.check_arm("StartPolling")), joint);
             // Past the budget of the joint check, the arm on MaxVoteDec's failing node, which

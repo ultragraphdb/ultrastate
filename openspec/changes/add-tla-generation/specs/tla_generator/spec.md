@@ -27,7 +27,9 @@ The generator SHALL size each type from the spec's domains:
   computed in a type wide enough for every intermediate by interval arithmetic over the domains;
 - **sets:** over a domain of at most 64 values, a bitset;
 - **functions:** over a domain, a fixed array;
-- **sequences:** an array with a length;
+- **sequences:** of capacity `n`, an array of `n` elements with a length, whose slots past the
+  length hold one fixed value, so equality, order and hash see the items alone; the outbox is
+  such a sequence when `NodeOut` declares it, and an `Option` otherwise;
 - **a domain with a sentinel:** an `Option` or the sentinel constant.
 
 `%` SHALL print as `rem_euclid`.

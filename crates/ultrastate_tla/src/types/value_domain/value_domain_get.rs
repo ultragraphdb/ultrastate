@@ -42,6 +42,7 @@ impl ValueDomain {
                     names.iter().copied().zip(digits(parts, index)?).collect(),
                 )),
             },
+            Kind::Seq { element, capacity } => seq_at(element, *capacity, index),
             Kind::Union(variants) => {
                 let mut rest = index;
                 for variant in variants {
@@ -54,6 +55,27 @@ impl ValueDomain {
             }
         }
     }
+}
+
+/// The sequence at `index` among those of length at most `capacity` over `element`: the lengths
+/// in ascending order, each length's sequences as the digits of the rest of the index, the first
+/// element varying fastest.
+fn seq_at(element: &ValueDomain, capacity: usize, index: u128) -> Option<Value> {
+    let mut rest = index;
+    let mut block = 1_u128;
+    for length in 0..=capacity {
+        if rest < block {
+            let mut items = Vec::with_capacity(length);
+            for _ in 0..length {
+                items.push(element.get(rest % element.size)?);
+                rest /= element.size;
+            }
+            return Some(Value::tuple(items));
+        }
+        rest -= block;
+        block = block.checked_mul(element.size)?;
+    }
+    None
 }
 
 /// The values of `parts` at the mixed-radix digits of `index`, the first part varying fastest.

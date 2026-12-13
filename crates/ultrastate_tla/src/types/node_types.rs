@@ -6,13 +6,16 @@
 use crate::utils::typer::Typer;
 use crate::{IntDomain, RecordType, Refusal, SubsetError, TlaModel, TlaType, UnionType};
 
-/// The types of a node specification: the record `Node`, the unions `Event` and `Message`, and
-/// every named integer domain they use, each with its bounds and its sentinel.
+/// The types of a node specification: the record `Node`, the unions `Event` and `Message`, the
+/// step's result type `NodeOut` if the specification defines it, and every named integer domain
+/// they use, each with its bounds and its sentinel.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NodeTypes {
     node: RecordType,
     event: UnionType,
     message: UnionType,
+    step_result: Option<RecordType>,
+    capacity: usize,
     domains: Vec<IntDomain>,
 }
 
@@ -21,7 +24,8 @@ impl NodeTypes {
     ///
     /// # Errors
     /// A [`SubsetError`] when a definition is missing, or `Node` is not a set of records, or
-    /// `Event` or `Message` not a union of tagged record sets, or a domain has no type.
+    /// `Event` or `Message` not a union of tagged record sets, or `NodeOut`, where defined, not
+    /// `[node : Node, out : BSeq(Message, n)]`, or a domain has no type.
     pub fn read(model: &TlaModel) -> Result<Self, SubsetError> {
         let mut typer = Typer::new(model);
         let TlaType::Record(node) = typer.named("Node")? else {
@@ -33,10 +37,16 @@ impl NodeTypes {
         let TlaType::Union(message) = typer.named("Message")? else {
             return Err(not_a("Message", "union of tagged record sets", model));
         };
+        let (step_result, capacity) = match model.module().definition(STEP_RESULT) {
+            Some(_) => step_result(&mut typer, &node, &message, model)?,
+            None => (None, 1),
+        };
         Ok(Self {
             node,
             event,
             message,
+            step_result,
+            capacity,
             domains: typer.into_domains(),
         })
     }
@@ -59,6 +69,20 @@ impl NodeTypes {
         &self.message
     }
 
+    /// The step's result type, `NodeOut == [node : Node, out : BSeq(Message, n)]`, if the
+    /// specification defines it.
+    #[must_use]
+    pub fn step_result(&self) -> Option<&RecordType> {
+        self.step_result.as_ref()
+    }
+
+    /// The outbox's capacity: the `n` of `NodeOut`'s `BSeq(Message, n)`, and one without
+    /// `NodeOut`.
+    #[must_use]
+    pub fn capacity(&self) -> usize {
+        self.capacity
+    }
+
     /// The named integer domains, in the order the types use them.
     #[must_use]
     pub fn domains(&self) -> &[IntDomain] {
@@ -71,6 +95,40 @@ impl NodeTypes {
         self.domains
             .iter()
             .find(|domain| domain.name() == Some(name))
+    }
+}
+
+/// The definition of the step's result type.
+const STEP_RESULT: &str = "NodeOut";
+
+/// The step's result type and the outbox's capacity, refused unless the type is
+/// `[node : Node, out : BSeq(Message, n)]` for the types `node` and `message`.
+fn step_result(
+    typer: &mut Typer<'_>,
+    node: &RecordType,
+    message: &UnionType,
+    model: &TlaModel,
+) -> Result<(Option<RecordType>, usize), SubsetError> {
+    let shape = "[node : Node, out : BSeq(Message, n)]";
+    let TlaType::Record(result) = typer.named(STEP_RESULT)? else {
+        return Err(not_a(STEP_RESULT, shape, model));
+    };
+    let node_field = result.field("node").map(crate::Field::ty);
+    let out_field = result.field("out").map(crate::Field::ty);
+    let capacity = match (node_field, out_field) {
+        (Some(TlaType::Record(n)), Some(TlaType::Seq(out)))
+            if n == node
+                && result.fields().len() == 2
+                && result.sentinel().is_none()
+                && matches!(out.element(), TlaType::Union(m) if m == message) =>
+        {
+            Some(out.capacity())
+        }
+        _ => None,
+    };
+    match capacity {
+        Some(capacity) => Ok((Some(result), capacity)),
+        None => Err(not_a(STEP_RESULT, shape, model)),
     }
 }
 

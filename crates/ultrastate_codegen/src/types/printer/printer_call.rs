@@ -27,6 +27,9 @@ impl Printer<'_> {
         };
         if !self.is_user(*def) {
             let name = self.model.module().definition_name(*def).to_owned();
+            if let Some(printed) = self.seq_op(ctx, expr, &name, args, env, want)? {
+                return Ok(printed);
+            }
             return self.std_op(ctx, expr, &name, args, env);
         }
         match scope {

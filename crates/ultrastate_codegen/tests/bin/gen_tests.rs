@@ -96,7 +96,7 @@ fn writes_and_publishes_a_crate() {
 }
 
 /// Each refusal fixture, the message `gen` must stop with.
-const REFUSALS: [(&str, &str); 17] = [
+const REFUSALS: [(&str, &str); 27] = [
     (
         "Overflow.cfg",
         "Overflow.tla:7:30: `i32::from(e_l) * i32::from(e_l)` may take values outside i32",
@@ -112,7 +112,7 @@ const REFUSALS: [(&str, &str); 17] = [
     ),
     (
         "Sequence.cfg",
-        "Sequence.tla:6:63: not translated: the standard operator Len, which is not in TLA-core here",
+        "Sequence.tla:6:63: not translated: Len of other than a sequence BSeq(S, n)",
     ),
     (
         "Unbounded.cfg",
@@ -124,7 +124,8 @@ const REFUSALS: [(&str, &str); 17] = [
     ),
     (
         "Tuple.cfg",
-        "Tuple.tla:6:63: not translated: a sequence of more than one element",
+        "Tuple.tla:6:63: not translated: a sequence of more than one element where no \
+         BSeq(S, n) is expected",
     ),
     (
         "Recursive.cfg",
@@ -168,6 +169,46 @@ const REFUSALS: [(&str, &str); 17] = [
         "HelperClash.cfg",
         "HelperClash.tla:5:1: not translated: the operator Bit, whose function bit a helper of \
          the crate already takes",
+    ),
+    (
+        "SeqPast.cfg",
+        "SeqPast.tla:5:59: not translated: a sequence of 2 elements, past the capacity 1 of IntSeq1",
+    ),
+    (
+        "SeqConcat.cfg",
+        "SeqConcat.tla:5:59: not translated: q \\o r of sequences of other types",
+    ),
+    (
+        "SeqApply.cfg",
+        "SeqApply.tla:5:61: not translated: a sequence applied to more than one argument",
+    ),
+    (
+        "SeqDomain.cfg",
+        "SeqDomain.tla:5:59: not translated: a sequence [i \\in S |-> e] over other than 1..n",
+    ),
+    (
+        "SeqFrom.cfg",
+        "SeqFrom.tla:5:59: not translated: a sequence [i \\in S |-> e] over other than 1..n",
+    ),
+    (
+        "SeqTwo.cfg",
+        "SeqTwo.tla:5:59: not translated: a function of more than one argument",
+    ),
+    (
+        "SeqLen.cfg",
+        "SeqLen.tla:5:61: not translated: Len of other than a sequence BSeq(S, n)",
+    ),
+    (
+        "SeqWide.cfg",
+        "SeqWide.tla:6:14: not translated: a sequence of capacity 70000, past 65535",
+    ),
+    (
+        "SeqNested.cfg",
+        "SeqNested.tla:6:14: not translated: a sequence of functions or sequences",
+    ),
+    (
+        "SeqClash.cfg",
+        "SeqClash.tla:6:28: not translated: the sequences BoolSeq2, a name another type takes",
     ),
 ];
 

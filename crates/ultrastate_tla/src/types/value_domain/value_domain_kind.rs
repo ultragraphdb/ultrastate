@@ -25,4 +25,9 @@ pub(super) enum Kind {
     Record(Vec<Symbol>, Vec<ValueDomain>, Option<Value>),
     /// Tagged records, variant by variant, each a record whose names include `tag`.
     Union(Vec<ValueDomain>),
+    /// Sequences of the element domain, shortest first, each length's as digits of the index.
+    Seq {
+        element: Box<ValueDomain>,
+        capacity: usize,
+    },
 }

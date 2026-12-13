@@ -20,7 +20,7 @@ fn a_domain_past_two_to_the_128_is_refused_before_it_is_listed() {
             let model = fixture_model("SubsetDomain");
             let started = Instant::now();
             let Err(ObligationError::Types(error)) =
-                Obligations::new(&model, ObligationSettings::new(1))
+                Obligations::new(&model, ObligationSettings::new())
             else {
                 panic!("SubsetDomain was accepted")
             };

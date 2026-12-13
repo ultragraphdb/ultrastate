@@ -44,6 +44,14 @@ impl fmt::Display for Refusal {
                 "the standard operator {name}, which is not a pure, deterministic function"
             ),
             Self::UnsupportedType(what) => write!(f, "no TLA-core type for {what}"),
+            Self::RedefinedBSeq => write!(
+                f,
+                "a BSeq other than BoundedSeq's BSeq(S, n) == UNION {{[1..k -> S] : k \\in 0..n}}"
+            ),
+            Self::SeqCapacity(capacity) => write!(
+                f,
+                "the capacity {capacity} of BSeq, which is not a constant non-negative integer"
+            ),
         }
     }
 }

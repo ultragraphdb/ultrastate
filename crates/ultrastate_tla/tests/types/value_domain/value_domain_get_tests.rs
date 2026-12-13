@@ -16,7 +16,7 @@ fn every_tuple_and_every_event_record_is_listed() {
         "every_tuple_and_every_event_record_is_listed",
         || {
             let model = fixture_model("Enumeration");
-            let obligations = Obligations::new(&model, ObligationSettings::new(1)).unwrap();
+            let obligations = Obligations::new(&model, ObligationSettings::new()).unwrap();
             let tuple = failure(obligations.check_arm("Tuple"));
             assert!(tuple.state().ends_with("t |-> <<0, 1>>]"), "{tuple}");
             let pair = failure(obligations.check_arm("Pair"));

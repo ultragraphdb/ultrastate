@@ -10,7 +10,7 @@ use tla_tools_eval::Value;
 use tla_tools_value::Symbol;
 
 use crate::types::admission::Admission;
-use crate::{Field, FunctionType, TlaType};
+use crate::{Field, FunctionType, SeqType, TlaType};
 use value_domain_kind::Kind;
 
 /// The most keys a function type, or elements a subset type, may list: the keys and elements
@@ -68,6 +68,7 @@ impl ValueDomain {
                 });
                 Self::record(ty, None, record.fields(), sentinel.transpose()?, admission)
             }
+            TlaType::Seq(seq) => Self::seq(ty, seq, admission),
             TlaType::Union(union) => {
                 let variants = union.variants().iter().map(|variant| {
                     Self::record(ty, Some(variant.tag()), variant.fields(), None, admission)
@@ -115,6 +116,19 @@ impl ValueDomain {
             kind: Kind::Function {
                 keys: keys.all(),
                 range: Box::new(range),
+            },
+        })
+    }
+
+    /// The sequences of `seq`, `ty` being their type: `|S|^0 + |S|^1 + ... + |S|^n` values.
+    fn seq(ty: &TlaType, seq: &SeqType, admission: &Admission) -> Result<Self, String> {
+        let element = Self::of(seq.element(), admission)?;
+        let size = ty.cardinality().ok_or_else(|| too_many(ty))?;
+        Ok(Self {
+            size,
+            kind: Kind::Seq {
+                element: Box::new(element),
+                capacity: seq.capacity(),
             },
         })
     }

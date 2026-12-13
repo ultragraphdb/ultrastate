@@ -16,8 +16,8 @@ use crate::{GenError, IntRange, RustType, TypeDef, TypeField, TypeKind, TypeTabl
 
 impl TypeTable {
     /// The types of `model`'s node: `Node`, then `Event` after the unions it joins, then
-    /// `Message`, then `LocalEvent` if the model defines it. Each type comes after the types its
-    /// fields use.
+    /// `Message`, then the step's result type `NodeOut` and `LocalEvent` if the model defines
+    /// them. Each type comes after the types its fields use.
     ///
     /// # Errors
     /// - [`GenError::Subset`] when `Node`, `Event` or `Message` has no `TLA-core` type;
@@ -35,6 +35,7 @@ impl TypeTable {
             set_values: None,
             field_values: HashMap::new(),
             anonymous: 0,
+            seq_ops: BTreeMap::new(),
         };
         let node = TlaType::Record(types.node().clone());
         let _node = table.classify(model, &node, &definition_at(model, "Node"))?;
@@ -51,6 +52,10 @@ impl TypeTable {
             table
                 .defs
                 .push(TypeDef::new("Event", TypeKind::Union(variants), at));
+        }
+        if let Some(result) = types.step_result() {
+            let result = TlaType::Record(result.clone());
+            let _result = table.classify(model, &result, &definition_at(model, "NodeOut"))?;
         }
         if model.module().definition("LocalEvent").is_some() {
             let local = model.type_of("LocalEvent")?;
@@ -83,6 +88,7 @@ impl TypeTable {
             TlaType::Record(record) => self.record_type(model, record),
             TlaType::Union(union) => self.union_type(model, union),
             TlaType::Tuple(_) => Err(GenError::unsupported("a Cartesian product", None)),
+            TlaType::Seq(seq) => self.seq_type(model, seq, at),
         }
     }
 

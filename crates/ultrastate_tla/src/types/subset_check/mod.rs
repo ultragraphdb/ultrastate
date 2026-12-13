@@ -18,8 +18,9 @@ use subset_check_walk::Walk;
 /// definition those reach, outside `tla-rs`'s standard modules, and refuses unbounded domains,
 /// duplicate tags, `ENABLED`, temporal operators, recursion, unbounded quantifiers and `CHOOSE`,
 /// operator parameters, the standard operators that are not pure functions, such as
-/// `RandomElement` and `JavaTime`, and in a node specification primed variables and
-/// `UNCHANGED`.
+/// `RandomElement` and `JavaTime`, a `BSeq` other than `BoundedSeq`'s or with a capacity that
+/// is not a constant, and in a node specification primed variables and `UNCHANGED`. A node
+/// specification's walk includes `NodeOut`, the type of the step's result, if it defines one.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SubsetCheck {
     refusals: Vec<SubsetError>,
@@ -35,7 +36,10 @@ impl SubsetCheck {
             let location = module.location(declaration.module, declaration.span.start);
             walk.refuse(refusal, Some(location));
         }
-        walk.roots(&["Node", "Event", "Step", "InitNode"], &["Message"]);
+        walk.roots(
+            &["Node", "Event", "Step", "InitNode"],
+            &["Message", "NodeOut"],
+        );
         let mut refusals = walk.into_refusals();
         refusals.extend(subset_check_tags::duplicate_tags(
             module,

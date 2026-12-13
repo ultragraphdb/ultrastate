@@ -16,7 +16,7 @@ fn only_module_level_operators_are_abstracted() {
         "only_module_level_operators_are_abstracted",
         || {
             let model = fixture_model("FrameReads");
-            let obligations = Obligations::new(&model, ObligationSettings::new(1)).unwrap();
+            let obligations = Obligations::new(&model, ObligationSettings::new()).unwrap();
             let operators: Vec<(&str, &[String])> = obligations
                 .arms()
                 .iter()

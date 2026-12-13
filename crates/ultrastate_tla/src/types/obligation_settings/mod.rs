@@ -3,15 +3,15 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+mod obligation_settings_default;
 mod obligation_settings_getters;
 
-/// The limits of an obligation check: the outbox's capacity, the product of read values above
-/// which an arm's operator calls are abstracted, the evaluations one check may run, the
+/// The limits of an obligation check: the product of read values above which an arm's operator
+/// calls are abstracted, the evaluations one check may run, the
 /// distinct results an abstracted operator may have, the random nodes that check each arm's
 /// read set and their seed, and the worker threads.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ObligationSettings {
-    capacity: usize,
     abstraction_limit: u64,
     budget: u64,
     result_limit: usize,
@@ -21,14 +21,13 @@ pub struct ObligationSettings {
 }
 
 impl ObligationSettings {
-    /// Settings for an outbox of `capacity` messages: abstraction above 1,000,000 evaluations,
-    /// a budget of 200,000,000 evaluations per check, at most 10,000 results per abstracted
-    /// operator, 20,000 random nodes per arm for its read set, and a worker per available core.
+    /// Abstraction above 1,000,000 evaluations, a budget of 200,000,000 evaluations per check,
+    /// at most 10,000 results per abstracted operator, 20,000 random nodes per arm for its read
+    /// set, and a worker per available core.
     #[must_use]
-    pub fn new(capacity: usize) -> Self {
+    pub fn new() -> Self {
         let threads = std::thread::available_parallelism().map_or(1, std::num::NonZeroUsize::get);
         Self {
-            capacity,
             abstraction_limit: 1_000_000,
             budget: 200_000_000,
             result_limit: 10_000,

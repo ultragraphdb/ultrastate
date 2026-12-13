@@ -10,6 +10,8 @@ mod typer_parts_tests;
 #[cfg(test)]
 mod typer_sentinels_tests;
 #[cfg(test)]
+mod typer_seq_tests;
+#[cfg(test)]
 mod typer_tests;
 #[cfg(test)]
 mod typer_values_tests;

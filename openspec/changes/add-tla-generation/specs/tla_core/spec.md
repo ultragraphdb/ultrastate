@@ -9,7 +9,8 @@ Each field's domain SHALL be finite and built from:
 - functions over finite domains;
 - subsets of finite domains;
 - sequences with a declared capacity, written `BSeq(S, n)`: the sequences over `S` of length at
-  most `n`, defined in the library module `BoundedSeq`.
+  most `n`, defined in the library module `BoundedSeq`. A spec SHALL copy the module unchanged
+  from `crates/ultrastate_tla/tla/BoundedSeq.tla` into its `lib/` folder; `n` SHALL be a constant.
 
 A domain that needs "none" SHALL declare a sentinel beside it, such as `NoBallot == -1` with
 `OptBallot == Ballot \cup {NoBallot}`.
@@ -22,6 +23,10 @@ A domain that needs "none" SHALL declare a sentinel beside it, such as `NoBallot
 - **WHEN** a field of `Node` ranges over `Nat`
 - **THEN** the checker refuses the module and names the field and its domain
 
+#### Scenario: A redefined BSeq
+- **WHEN** a spec defines `BSeq` other than as `BoundedSeq` does
+- **THEN** the checker refuses the module and names the definition
+
 ### Requirement: Events are a finite set of tagged records
 An implementation specification SHALL define `Event` as a finite union of record sets, each
 tagged by a distinct string `tag`. A received message SHALL be an event of the same shape as the
@@ -33,8 +38,8 @@ message.
 
 ### Requirement: The step is a pure, total, deterministic operator
 `Step(s, e)` SHALL return `[node |-> s2, out |-> m]`, with `s2` in `Node` and `m` a sequence of at
-most the outbox's capacity of messages. The capacity is `n` when the step's result type declares
-`out` as `BSeq(Message, n)`, and one otherwise. It SHALL have exactly one result for every event in every
+most the outbox's capacity of messages. The capacity is `n` when the step's result type
+`NodeOut == [node : Node, out : BSeq(Message, n)]` declares it, and one otherwise. It SHALL have exactly one result for every event in every
 state. An event whose action is not enabled SHALL return the state unchanged with no messages.
 The step SHALL use only:
 - `IF`, `CASE` and `LET`;

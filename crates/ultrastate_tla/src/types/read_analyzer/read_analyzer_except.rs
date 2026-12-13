@@ -60,7 +60,8 @@ impl ReadAnalyzer<'_> {
     /// Whether a value of the field `field` of `Node`, updated at `path` below it, is in the
     /// field's type whatever the parts the update keeps, as long as they are: each level the
     /// path enters is a function, a tuple or a record without a sentinel, whose membership
-    /// holds part by part.
+    /// holds part by part. A sequence's membership depends on its length, so a path into one
+    /// is never kept apart.
     fn kept_apart(&self, field: Symbol, path: &[ExceptKey]) -> bool {
         let Some(mut ty) = self.node.field(field.as_str()).map(crate::Field::ty) else {
             return false;
@@ -91,7 +92,8 @@ impl ReadAnalyzer<'_> {
                     | TlaType::Function(_)
                     | TlaType::Tuple(_)
                     | TlaType::Record(_)
-                    | TlaType::Union(_),
+                    | TlaType::Union(_)
+                    | TlaType::Seq(_),
                     _,
                 ) => return false,
             };

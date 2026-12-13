@@ -58,6 +58,14 @@ fn each_refusal_names_the_construct() {
             Refusal::UnsupportedType(text("X")),
             "no TLA-core type for X",
         ),
+        (
+            Refusal::RedefinedBSeq,
+            "a BSeq other than BoundedSeq's BSeq(S, n) == UNION {[1..k -> S] : k \\in 0..n}",
+        ),
+        (
+            Refusal::SeqCapacity(text("Len(q)")),
+            "the capacity Len(q) of BSeq, which is not a constant non-negative integer",
+        ),
     ];
     for (refusal, expected) in cases {
         assert_eq!(refusal.to_string(), expected);

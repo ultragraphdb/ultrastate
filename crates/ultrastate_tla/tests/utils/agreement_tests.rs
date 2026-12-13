@@ -16,7 +16,7 @@ fn parts_passed_through_agree_and_parts_computed_from_them_do_not() {
         "parts_passed_through_agree_and_parts_computed_from_them_do_not",
         || {
             let model = fixture_model("ReadCases");
-            let obligations = Obligations::new(&model, ObligationSettings::new(1)).unwrap();
+            let obligations = Obligations::new(&model, ObligationSettings::new()).unwrap();
             // The parts an update keeps pass through: tuples, records and functions agree part
             // by part.
             for tag in ["PartTuple", "PartRecord", "PartFunction", "Deep"] {

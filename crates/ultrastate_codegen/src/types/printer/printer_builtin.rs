@@ -99,8 +99,8 @@ impl Printer<'_> {
         Ok((code, at.merge(&bt)?))
     }
 
-    /// `a = b` (`eq`) or `a # b`. A string literal goes right, so the left side fixes the enum
-    /// it names a variant of.
+    /// `a = b` (`eq`) or `a # b`. A string or sequence literal goes right, so the left side fixes
+    /// the enum it names a variant of or the sequence struct it builds.
     fn equality(
         &mut self,
         ctx: DefId,
@@ -111,7 +111,7 @@ impl Printer<'_> {
     ) -> Result<Printed, GenError> {
         let sym = if eq { "==" } else { "!=" };
         let (first, second) = (self.arg(ctx, expr, args, 0)?, self.arg(ctx, expr, args, 1)?);
-        let (l, r) = if matches!(first.kind, ExprKind::Str(_)) {
+        let (l, r) = if matches!(first.kind, ExprKind::Str(_) | ExprKind::Tuple(_)) {
             (second, first)
         } else {
             (first, second)

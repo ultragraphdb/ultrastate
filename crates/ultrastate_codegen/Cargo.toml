@@ -50,5 +50,10 @@ path = "tests/types/printer/printer_quant_tests.rs"
 name = "printer_let_tests"
 path = "tests/types/printer/printer_let_tests.rs"
 
+# A process of its own: it holds the model of the sequences fixture.
+[[test]]
+name = "printer_seq_tests"
+path = "tests/types/printer/printer_seq_tests.rs"
+
 [lints]
 workspace = true

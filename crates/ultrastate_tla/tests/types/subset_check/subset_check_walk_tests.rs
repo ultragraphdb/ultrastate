@@ -87,3 +87,34 @@ fn impure_and_unbounded_standard_operators_are_refused_by_name() {
     ];
     assert_eq!(refusal_lines("Impure"), expected);
 }
+
+#[test]
+fn sequences_of_a_constant_capacity_are_in_tla_core() {
+    assert_eq!(node_refusals("SeqNode"), vec![]);
+}
+
+#[test]
+fn a_bseq_other_than_bounded_seqs_is_refused_where_it_is_defined() {
+    let found = node_refusals("SeqRedefined");
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].0, Refusal::RedefinedBSeq);
+    assert_eq!(found[0].1.as_ref().map(Location::line), Some(5));
+}
+
+#[test]
+fn a_capacity_that_is_not_a_constant_is_refused_as_written() {
+    let expected = lines(&[(
+        "the capacity Len(s.q) of BSeq, which is not a constant non-negative integer",
+        11,
+    )]);
+    assert_eq!(refusal_lines("SeqCapacity"), expected);
+}
+
+#[test]
+fn sequences_without_a_capacity_or_over_an_unbounded_set_are_refused() {
+    let expected = lines(&[
+        ("the field q ranges over Seq, which has no upper bound", 5),
+        (NAT, 5),
+    ]);
+    assert_eq!(refusal_lines("SeqUnbounded"), expected);
+}

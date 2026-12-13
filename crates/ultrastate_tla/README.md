@@ -18,7 +18,16 @@ Reads a TLA+ specification through bbcvc's `tla-rs` and checks that it stays in
 - `NodeTypes` and `ClusterTypes` give `Node`, `Event`, `Message` and the cluster
   variables finite types, each domain with its bounds and its sentinel.
 - `Obligations` checks that every arm of `Step` evaluates, keeps the node in
-  `Node` and sends at most the outbox's capacity of messages.
+  `Node` and sends at most the outbox's capacity of messages: `n` when
+  `NodeOut == [node : Node, out : BSeq(Message, n)]` declares it, and one
+  otherwise.
+
+## Sequences
+
+`tla/BoundedSeq.tla` defines `BSeq(S, n)`, the sequences over `S` of length at
+most `n`. A spec copies the file unchanged into its `lib/` folder, where
+`tla-rs` finds library modules, and extends `BoundedSeq`. The typer refuses a
+`BSeq` defined any other way and a capacity that is not a constant.
 
 ## Example
 

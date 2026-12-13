@@ -7,8 +7,7 @@ use ultrastate_tla::ObligationSettings;
 
 #[test]
 fn settings_have_defaults_for_every_limit() {
-    let settings = ObligationSettings::new(2);
-    assert_eq!(settings.capacity(), 2);
+    let settings = ObligationSettings::new();
     assert_eq!(settings.abstraction_limit(), 1_000_000);
     assert_eq!(settings.budget(), 200_000_000);
     assert_eq!(settings.result_limit(), 10_000);
@@ -18,7 +17,7 @@ fn settings_have_defaults_for_every_limit() {
 
 #[test]
 fn settings_change_one_limit_at_a_time() {
-    let settings = ObligationSettings::new(1)
+    let settings = ObligationSettings::new()
         .with_abstraction_limit(5)
         .with_budget(7)
         .with_result_limit(11)
@@ -35,6 +34,5 @@ fn settings_change_one_limit_at_a_time() {
         ),
         (5, 7, 11, 13, 17, 3)
     );
-    assert_eq!(settings.capacity(), 1);
     assert_eq!(settings.with_threads(0).threads(), 1);
 }

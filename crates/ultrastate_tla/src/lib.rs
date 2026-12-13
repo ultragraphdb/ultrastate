@@ -27,6 +27,6 @@ pub use errors::{LoadError, ObligationError, SubsetError};
 pub use types::{
     ArmReport, ClusterTypes, ClusterVariable, EnumType, Field, FunctionType, IntDomain, Location,
     ModelConstant, NodeTypes, ObligationFailure, ObligationReport, ObligationSettings,
-    ObligationSubject, Obligations, OperatorReport, RecordType, Refusal, Sentinel, StepArm,
-    SubsetCheck, TlaModel, TlaModule, TlaType, UnionType, Variant, Violation,
+    ObligationSubject, Obligations, OperatorReport, RecordType, Refusal, Sentinel, SeqType,
+    StepArm, SubsetCheck, TlaModel, TlaModule, TlaType, UnionType, Variant, Violation,
 };

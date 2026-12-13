@@ -24,7 +24,7 @@ pub fn abstraction(settings: ObligationSettings, body: impl FnOnce(&Obligations<
 
 #[test]
 fn every_arm_of_the_synod_priest_passes() {
-    let report = synod_obligations(ObligationSettings::new(1))
+    let report = synod_obligations(ObligationSettings::new())
         .check()
         .unwrap();
     assert_eq!(report.arms().len(), 14);
@@ -46,7 +46,7 @@ fn an_arm_whose_reads_do_not_decide_its_result_fails_the_check() {
         "an_arm_whose_reads_do_not_decide_its_result_fails_the_check",
         || {
             let model = fixture_model("Impure");
-            let obligations = Obligations::new(&model, ObligationSettings::new(1)).unwrap();
+            let obligations = Obligations::new(&model, ObligationSettings::new()).unwrap();
             // Every node and event passes the joint check; only the sampled check of the read
             // set sees y change between two evaluations.
             let Err(ObligationError::ReadsIncomplete { arm, .. }) = obligations.check() else {
@@ -59,7 +59,7 @@ fn an_arm_whose_reads_do_not_decide_its_result_fails_the_check() {
 
 #[test]
 fn start_polling_abstracted_checks_its_operators_on_their_own() {
-    let obligations = synod_obligations(ObligationSettings::new(1).with_abstraction_limit(0));
+    let obligations = synod_obligations(ObligationSettings::new().with_abstraction_limit(0));
     let report = obligations.check().unwrap();
     // StartPolling's operators abstracted: 8,571 evaluations.
     assert_eq!(report.evaluations(), 8_571);
@@ -91,10 +91,10 @@ fn an_arm_is_abstracted_only_above_the_limit() {
         "an_arm_is_abstracted_only_above_the_limit",
         || {
             // Same's joint check runs 4 evaluations.
-            abstraction(ObligationSettings::new(1).with_abstraction_limit(4), |o| {
+            abstraction(ObligationSettings::new().with_abstraction_limit(4), |o| {
                 assert!(!o.check_arm("Same").unwrap().is_abstracted());
             });
-            abstraction(ObligationSettings::new(1).with_abstraction_limit(3), |o| {
+            abstraction(ObligationSettings::new().with_abstraction_limit(3), |o| {
                 assert!(o.check_arm("Same").unwrap().is_abstracted());
             });
         },
@@ -109,7 +109,7 @@ fn an_arm_whose_tag_has_no_event_holds_at_once() {
         || {
             let model = fixture_model("EmptyEvent");
             let started = Instant::now();
-            let report = Obligations::new(&model, ObligationSettings::new(1))
+            let report = Obligations::new(&model, ObligationSettings::new())
                 .unwrap()
                 .check()
                 .unwrap();
@@ -128,13 +128,13 @@ fn an_arm_that_fits_no_check_names_its_products() {
         "an_arm_that_fits_no_check_names_its_products",
         || {
             // Jointly, without operators to abstract, past the budget.
-            abstraction(ObligationSettings::new(1).with_budget(2), |o| {
+            abstraction(ObligationSettings::new().with_budget(2), |o| {
                 let error = o.check_arm("Same").unwrap_err();
                 let expected = "the arm Same needs 4 evaluations jointly; the budget is 2";
                 assert_eq!(error.to_string(), expected);
             });
             // An operator's own check past the budget.
-            let settings = ObligationSettings::new(1).with_abstraction_limit(0);
+            let settings = ObligationSettings::new().with_abstraction_limit(0);
             abstraction(settings.with_budget(3), |o| {
                 let Err(ObligationError::OverBudget { abstracted, .. }) = o.check_arm("Same")
                 else {
@@ -159,7 +159,7 @@ fn an_operator_past_the_result_limit_is_not_abstracted() {
         "an_operator_past_the_result_limit_is_not_abstracted",
         || {
             // Parity and Other have 2 results each; Apart's joint check runs 32 evaluations.
-            let settings = ObligationSettings::new(1)
+            let settings = ObligationSettings::new()
                 .with_abstraction_limit(0)
                 .with_result_limit(1);
             abstraction(settings, |o| {
@@ -198,7 +198,7 @@ fn an_operator_with_many_results_does_not_hold_them_all() {
         || {
             // Id has 10^6 distinct results; the joint check runs 10^6 evaluations.
             let model = fixture_model("ManyResults");
-            let settings = ObligationSettings::new(1).with_abstraction_limit(1_000);
+            let settings = ObligationSettings::new().with_abstraction_limit(1_000);
             let obligations = Obligations::new(&model, settings).unwrap();
             let report = obligations.check_arm("Go").unwrap();
             assert!(!report.is_abstracted());
@@ -220,7 +220,7 @@ fn the_synod_priest_at_five_priests_finishes_within_a_minute() {
         || {
             let model = synod("five_priests", &[], 5, 3, 2);
             let started = Instant::now();
-            let obligations = Obligations::new(&model, ObligationSettings::new(1)).unwrap();
+            let obligations = Obligations::new(&model, ObligationSettings::new()).unwrap();
             let report = obligations.check().unwrap();
             let elapsed = started.elapsed();
             println!(

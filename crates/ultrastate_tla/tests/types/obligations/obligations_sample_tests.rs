@@ -12,7 +12,7 @@ use crate::utils_tests::{reads, synod_model};
 
 #[test]
 fn the_calls_and_the_rewritten_arm_agree_with_the_arm() {
-    let obligations = Obligations::new(synod_model(), ObligationSettings::new(1)).unwrap();
+    let obligations = Obligations::new(synod_model(), ObligationSettings::new()).unwrap();
     let fields = reads(&obligations, "StartPolling");
     obligations
         .check_reads("StartPolling", &fields, 20_000, 7)
@@ -26,7 +26,7 @@ fn a_call_that_fails_where_its_arm_does_not_call_it_passes_the_read_check() {
         "a_call_that_fails_where_its_arm_does_not_call_it_passes_the_read_check",
         || {
             let model = fixture_model("FrameReads");
-            let obligations = Obligations::new(&model, ObligationSettings::new(1)).unwrap();
+            let obligations = Obligations::new(&model, ObligationSettings::new()).unwrap();
             // Get fails on x = -1, which Guarded excludes before calling it.
             let fields = reads(&obligations, "Guarded");
             assert_eq!(fields, ["x", "f", "y"]);

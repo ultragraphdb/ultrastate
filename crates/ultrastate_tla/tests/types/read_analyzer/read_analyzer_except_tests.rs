@@ -20,7 +20,7 @@ fn a_field_updated_in_part_is_read_unless_its_type_admits_it_part_by_part() {
         "a_field_updated_in_part_is_read_unless_its_type_admits_it_part_by_part",
         || {
             let model = fixture_model("ReadCases");
-            let obligations = Obligations::new(&model, ObligationSettings::new(1)).unwrap();
+            let obligations = Obligations::new(&model, ObligationSettings::new()).unwrap();
             // A function, a record without a sentinel, a tuple, and a function of records.
             for tag in ["PartFunction", "PartRecord", "PartTuple", "Deep"] {
                 assert!(reads(&obligations, tag).is_empty(), "{tag}");

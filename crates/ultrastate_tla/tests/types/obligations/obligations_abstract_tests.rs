@@ -20,7 +20,7 @@ fn a_spurious_failure_of_the_abstraction_is_refuted_jointly() {
         module_path!(),
         "a_spurious_failure_of_the_abstraction_is_refuted_jointly",
         || {
-            abstraction(ObligationSettings::new(1).with_abstraction_limit(0), |o| {
+            abstraction(ObligationSettings::new().with_abstraction_limit(0), |o| {
                 let report = o.check_arm("Same").unwrap();
                 let results: Vec<(&str, usize)> = report
                     .operators()
@@ -36,7 +36,7 @@ fn a_spurious_failure_of_the_abstraction_is_refuted_jointly() {
                 // 4 + 4 evaluations of the operators, 16 abstracted, 4 joint.
                 assert_eq!((report.joint(), report.evaluations()), (4, 28));
             });
-            abstraction(ObligationSettings::new(1), |o| {
+            abstraction(ObligationSettings::new(), |o| {
                 let report = o.check_arm("Same").unwrap();
                 assert!(!report.is_abstracted() && report.spurious().is_none());
             });
@@ -50,7 +50,7 @@ fn an_abstracted_failure_is_reported_only_once_the_joint_check_reproduces_it() {
         module_path!(),
         "an_abstracted_failure_is_reported_only_once_the_joint_check_reproduces_it",
         || {
-            let settings = ObligationSettings::new(1).with_abstraction_limit(0);
+            let settings = ObligationSettings::new().with_abstraction_limit(0);
             abstraction(settings.with_budget(20), |o| {
                 let Err(ObligationError::OverBudget {
                     arm,
@@ -94,7 +94,7 @@ fn the_last_combination_of_results_is_checked() {
         module_path!(),
         "the_last_combination_of_results_is_checked",
         || {
-            let settings = ObligationSettings::new(1).with_abstraction_limit(0);
+            let settings = ObligationSettings::new().with_abstraction_limit(0);
             abstraction(settings.with_budget(8), |o| {
                 // 8 combinations of Low's 4 results and Other's 2; the joint check needs 16.
                 let Err(ObligationError::OverBudget { unconfirmed, .. }) = o.check_arm("Last")
@@ -125,7 +125,7 @@ fn a_decree_past_max_vote_dec_fails_and_the_abstraction_confirms_it() {
         "a_decree_past_max_vote_dec_fails_and_the_abstraction_confirms_it",
         || {
             let model = synod("decree_plus_one", &[DECREE_PLUS_ONE], 3, 1, 1);
-            let obligations = Obligations::new(&model, ObligationSettings::new(1)).unwrap();
+            let obligations = Obligations::new(&model, ObligationSettings::new()).unwrap();
             let joint = failure(obligations.check());
             assert_eq!(
                 joint.subject(),
@@ -139,7 +139,7 @@ fn a_decree_past_max_vote_dec_fails_and_the_abstraction_confirms_it() {
             assert_eq!(joint.location().line(), 126);
             // The abstracted arm fails with MaxVoteDec(s) = 1; the joint check reproduces it
             // and reports its own state, which is a node, not a choice of results.
-            let settings = ObligationSettings::new(1).with_abstraction_limit(0);
+            let settings = ObligationSettings::new().with_abstraction_limit(0);
             let abstracted = Obligations::new(&model, settings).unwrap();
             let confirmed = failure(abstracted.check_arm("StartPolling"));
             assert_eq!(confirmed, joint);

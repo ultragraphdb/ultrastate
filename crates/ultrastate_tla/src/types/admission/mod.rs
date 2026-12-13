@@ -77,6 +77,14 @@ impl Admission {
             }
             TlaType::Record(record) => self.record_outside(record, value).is_none(),
             TlaType::Union(union) => self.admits_union(union, value),
+            TlaType::Seq(seq) => {
+                if let Value::Tuple(items) = value {
+                    items.len() <= seq.capacity()
+                        && items.iter().all(|item| self.admits(seq.element(), item))
+                } else {
+                    false
+                }
+            }
         }
     }
 }
@@ -86,6 +94,7 @@ fn sentinel_names(ty: &TlaType, names: &mut Vec<String>) {
     match ty {
         TlaType::Bool(_) | TlaType::Int(_) | TlaType::Enum(_) => {}
         TlaType::Subset(element) => sentinel_names(element, names),
+        TlaType::Seq(seq) => sentinel_names(seq.element(), names),
         TlaType::Function(function) => {
             sentinel_names(function.domain(), names);
             sentinel_names(function.range(), names);
