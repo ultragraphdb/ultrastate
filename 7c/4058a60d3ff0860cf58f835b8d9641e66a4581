@@ -1,0 +1,66 @@
+openspec/changes/add-tla-generation/spike/harness/tla/Priest.cfg
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1-5
+openspec/changes/add-tla-generation/spike/harness/src/checks.rs
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1-141
+openspec/changes/add-tla-generation/spike/generator/tla/Priest.cfg
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1-5
+openspec/changes/add-tla-generation/spike/generator/tla/PriestRoot.tla
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1-6
+openspec/changes/add-tla-generation/spike/buggy_core/src/priest.rs
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1-2,4-5,7,9-13,15-16,18-19,21-22,24-28,30-264,354-477,501-860,863-873,875,877,879,883,885,887,892-941
+  s_7fe132aa4b94e0::t_cc577fb2128fb6 3,6,8,14,17,20,23,29,265-353,478-500,861-862,874,876,878,880-882,884,886,888-891
+openspec/changes/add-tla-generation/spike/harness/src/lib.rs
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1-14
+openspec/changes/add-tla-generation/spike/harness/src/priest_value.rs
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1-2,4-5,7,9-107
+  s_7fe132aa4b94e0::t_cc577fb2128fb6 3,6,8
+openspec/changes/add-tla-generation/spike/harness/tla/PriestOracle.tla
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1-7
+openspec/changes/add-tla-generation/spike/README.md
+  s_7fe132aa4b94e0::t_494ec036860e09 1-61
+openspec/notes/2026-12-11-design.md
+  s_7fe132aa4b94e0::t_00657347770454 326-327,484-487
+  s_7fe132aa4b94e0::t_fdba5717436587 477-483,488-511
+openspec/changes/add-tla-generation/spike/generator/tla/PriestBuggy.cfg
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1-5
+openspec/changes/add-tla-generation/spike/buggy_core/src/lib.rs
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1-11
+openspec/changes/add-tla-generation/spike/buggy_core/clippy.toml
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1
+openspec/changes/add-tla-generation/spike/harness/Cargo.toml
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1-26
+openspec/changes/add-tla-generation/spike/harness/examples/sizes.rs
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1-11
+openspec/changes/add-tla-generation/spike/buggy_core/Cargo.toml
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1-42
+openspec/changes/add-tla-generation/spike/generator/Cargo.toml
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1-25
+openspec/changes/add-tla-generation/spike/harness/src/cluster.rs
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1-134
+openspec/changes/add-tla-generation/spike/generator/src/bin/gen2.rs
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1-2096
+openspec/changes/add-tla-generation/spike/harness/src/bin/check.rs
+  s_7fe132aa4b94e0::t_00d8ff119db0c3 1-50
+openspec/changes/add-tla-generation/spike/buggy_core/Cargo.lock
+  s_7fe132aa4b94e0::t_6c48c518a39fc2 1-7
+openspec/changes/add-tla-generation/spike/generator/Cargo.lock
+  s_7fe132aa4b94e0::t_25b8ad1ff33a7d 1-697
+openspec/changes/add-tla-generation/spike/harness/Cargo.lock
+  s_7fe132aa4b94e0::t_1e806882162cfa 1-658
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7c4058a60d3ff0860cf58f835b8d9641e66a4581",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
