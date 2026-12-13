@@ -1,0 +1,275 @@
+crates/ultrastate_codegen/tests/fixtures/Bounds.tla
+  s_7fe132aa4b94e0::t_8649596e0d7d9e 1-2,5-28,30,32-43,45-49
+  s_7fe132aa4b94e0::t_34af33b332a8c8 29,44
+  s_7fe132aa4b94e0::t_88401c8d90c37f 3-4,31
+crates/ultrastate_codegen/tests/fixtures/nodes/OpenDomain.tla
+  s_7fe132aa4b94e0::t_6ba767ec7628a7 1-10
+crates/ultrastate_codegen/tests/fixtures/nodes/NoSend.tla
+  s_7fe132aa4b94e0::t_cb6a2b3759fe9c 1-7
+crates/ultrastate_codegen/src/types/type_table/type_table_items.rs
+  s_7fe132aa4b94e0::t_b4e2cc3f5bdab1 19,80-88
+  s_7fe132aa4b94e0::t_8587ed247e765d 79
+crates/ultrastate_codegen/src/utils/tidy.rs
+  s_7fe132aa4b94e0::t_319370668dbc23 36-37,42-43
+  s_7fe132aa4b94e0::t_2cabf49dc19c76 59-62
+crates/ultrastate_codegen/tests/types/crate_writer/mod.rs
+  s_7fe132aa4b94e0::t_b9197dff70f9f6 1-7
+crates/ultrastate_codegen/src/types/printer/printer_quant.rs
+  s_7fe132aa4b94e0::t_20dad6199982dd 1-98,104-129
+  s_7fe132aa4b94e0::t_0ad7139bafac44 99-103
+crates/ultrastate_tla/tests/types/obligation_settings/obligation_settings_tests.rs
+  s_7fe132aa4b94e0::t_d3e46f8ee8e0df 1-31
+crates/ultrastate_tla/src/types/rewritten_arm.rs
+  s_7fe132aa4b94e0::t_2b8196154c2a3e 9,12
+  s_7fe132aa4b94e0::t_0057be351ec43e 1-8,10-11,13
+crates/ultrastate_codegen/tests/types/mod.rs
+  s_7fe132aa4b94e0::t_7621254769bbc2 7,9,11,13,17,27,29
+crates/ultrastate_codegen/src/types/provenance/mod.rs
+  s_7fe132aa4b94e0::t_5ffc1499fcbb1f 1-38,43-77
+  s_7fe132aa4b94e0::t_0ad7139bafac44 39-42
+crates/ultrastate_codegen/src/utils/rustfmt.rs
+  s_7fe132aa4b94e0::t_2ed9ba1de5f154 12,15,19,25-26,28-31
+  s_7fe132aa4b94e0::t_32b732de2a212c 16-18,23
+  s_7fe132aa4b94e0::t_0ad7139bafac44 20-22
+crates/ultrastate_codegen/src/types/generator/generator_items.rs
+  s_7fe132aa4b94e0::t_fc3f301cbcea1f 148,178
+  s_7fe132aa4b94e0::t_0ad7139bafac44 30-35,96-105,111-120,147
+  s_7fe132aa4b94e0::t_deaa30304f9706 26
+  s_7fe132aa4b94e0::t_68d45337079ffe 23-25,27-28,37-38,52,83-85,87-91,93-95,108-110,121,123-131,134,138,140-146,149-155,176
+  s_7fe132aa4b94e0::t_6af98cbc452243 184-187
+crates/ultrastate_codegen/src/types/rust_type/mod.rs
+  s_7fe132aa4b94e0::t_8587ed247e765d 42-56
+crates/ultrastate_codegen/src/utils/hoist.rs
+  s_7fe132aa4b94e0::t_01c3a820f6f478 22-23,36-38,41-42,45,47,49-60
+  s_7fe132aa4b94e0::t_2cabf49dc19c76 62-65
+  s_7fe132aa4b94e0::t_516fe4b625c8da 61
+crates/ultrastate_codegen/tests/fixtures/nodes/HelperClash.tla
+  s_7fe132aa4b94e0::t_cb6a2b3759fe9c 1-10
+crates/ultrastate_codegen/src/types/gen_command/mod.rs
+  s_7fe132aa4b94e0::t_aa22e0581b82d5 65-67
+  s_7fe132aa4b94e0::t_d642850b9c1e6c 13-14,16-18,23,34-35,88-89,92,104
+  s_7fe132aa4b94e0::t_f0d1211ab21384 68-69
+crates/ultrastate_codegen/src/types/printer/printer_expr.rs
+  s_7fe132aa4b94e0::t_0ad7139bafac44 81
+  s_7fe132aa4b94e0::t_f51086abd57859 163-164,184,186-187
+crates/ultrastate_codegen/tests/fixtures/nodes/DomainClash.tla
+  s_7fe132aa4b94e0::t_cb6a2b3759fe9c 1-12
+crates/ultrastate_codegen/src/types/type_table/type_table_index.rs
+  s_7fe132aa4b94e0::t_b4e2cc3f5bdab1 87
+  s_7fe132aa4b94e0::t_89806d04572eaf 7,85
+  s_7fe132aa4b94e0::t_0ad7139bafac44 91-94
+crates/ultrastate_codegen/src/utils/closed.rs
+  s_7fe132aa4b94e0::t_ad0e682f45a5dd 1-56
+crates/ultrastate_codegen/tests/utils/tidy_tests.rs
+  s_7fe132aa4b94e0::t_2cabf49dc19c76 1-46,53-59
+  s_7fe132aa4b94e0::t_deafba3e0d313f 47-52
+crates/ultrastate_codegen/tests/fixtures/nodes/Recursive.tla
+  s_7fe132aa4b94e0::t_cb6a2b3759fe9c 1-9
+crates/ultrastate_codegen/tests/errors/gen_error/mod.rs
+  s_7fe132aa4b94e0::t_b9197dff70f9f6 1-7
+crates/ultrastate_codegen/tests/types/generator/generator_items_tests.rs
+  s_7fe132aa4b94e0::t_6af98cbc452243 1-26
+crates/ultrastate_codegen/tests/fixtures/nodes/StateVariable.tla
+  s_7fe132aa4b94e0::t_cb6a2b3759fe9c 1-10
+crates/ultrastate_codegen/tests/errors/mod.rs
+  s_7fe132aa4b94e0::t_7621254769bbc2 7
+crates/ultrastate_codegen/tests/types/crate_subject/mod.rs
+  s_7fe132aa4b94e0::t_b9197dff70f9f6 1-7
+openspec/changes/add-tla-generation/tasks.md
+  s_7fe132aa4b94e0::t_77b3dd46ea39dd 81
+crates/ultrastate_codegen/tests/fixtures/nodes/TidyRem.tla
+  s_7fe132aa4b94e0::t_cb6a2b3759fe9c 1-13
+crates/ultrastate_codegen/src/types/domain_source.rs
+  s_7fe132aa4b94e0::t_46743c46e6beb1 1-26
+crates/ultrastate_codegen/tests/fixtures/nodes/LetBound.tla
+  s_7fe132aa4b94e0::t_6ba767ec7628a7 1-10
+crates/ultrastate_codegen/src/bin/gen.rs
+  s_7fe132aa4b94e0::t_1e606f468cff41 9,12-13
+crates/ultrastate_codegen/src/utils/modules.rs
+  s_7fe132aa4b94e0::t_8d326a464753f6 1-33
+crates/ultrastate_codegen/src/types/generated_crate/mod.rs
+  s_7fe132aa4b94e0::t_8d326a464753f6 8-9,18,48,55,73-76
+  s_7fe132aa4b94e0::t_6f40c79b02629d 77-78
+crates/ultrastate_codegen/tests/fixtures/nodes/NegativeElement.tla
+  s_7fe132aa4b94e0::t_cb6a2b3759fe9c 1-10
+crates/ultrastate_codegen/tests/types/printer/printer_bound_tests.rs
+  s_7fe132aa4b94e0::t_0ad7139bafac44 50-245
+  s_7fe132aa4b94e0::t_9c4348ff070df9 6-17,19,21-24,27-29,32-34,37-45,48-49,246-252
+crates/ultrastate_codegen/src/errors/gen_error/gen_error_error.rs
+  s_7fe132aa4b94e0::t_5db1456f73921d 1-8
+crates/ultrastate_codegen/src/errors/gen_error/gen_error_from.rs
+  s_7fe132aa4b94e0::t_5db1456f73921d 1-20
+crates/ultrastate_codegen/src/types/printer/printer_case.rs
+  s_7fe132aa4b94e0::t_2f4332f74e535c 149,154-156,158,169
+  s_7fe132aa4b94e0::t_0ad7139bafac44 150-153
+crates/ultrastate_codegen/src/types/const_item.rs
+  s_7fe132aa4b94e0::t_0e742c555f2591 1-22
+crates/ultrastate_codegen/tests/types/printer/mod.rs
+  s_7fe132aa4b94e0::t_7621254769bbc2 6-8
+crates/ultrastate_codegen/Cargo.toml
+  s_7fe132aa4b94e0::t_7621254769bbc2 28-32,35-36
+  s_7fe132aa4b94e0::t_94d9ca56bb9151 38,40-41
+crates/ultrastate_codegen/src/types/gen_report/mod.rs
+  s_7fe132aa4b94e0::t_5db1456f73921d 1-59
+crates/ultrastate_codegen/src/types/crate_writer/mod.rs
+  s_7fe132aa4b94e0::t_5ffc1499fcbb1f 1-84,86-88
+  s_7fe132aa4b94e0::t_b9197dff70f9f6 85
+crates/ultrastate_codegen/tests/fixtures/nodes/HoistTail.tla
+  s_7fe132aa4b94e0::t_cb6a2b3759fe9c 1-12
+crates/ultrastate_codegen/tests/types/generator/generator_tests.rs
+  s_7fe132aa4b94e0::t_cd7855bfcbcead 30,33,37,41-56
+crates/ultrastate_codegen/tests/types/generated_file/mod.rs
+  s_7fe132aa4b94e0::t_b9197dff70f9f6 1-7
+crates/ultrastate_codegen/src/types/printer/printer_bound.rs
+  s_7fe132aa4b94e0::t_413a82749699fe 6,9,11,19-22,24-26,44,47-48,50-54,56,58-63,65-79,81-85,91-93,98,137-138,144-146,148-149,155,162-163,183-188,198-199,210-213,218
+  s_7fe132aa4b94e0::t_0ad7139bafac44 86-90,214-217
+crates/ultrastate_codegen/tests/bin/gen_tests.rs
+  s_7fe132aa4b94e0::t_0ad7139bafac44 33-36,38-42,45-49,119,129-131,209,211-212,229-232,234-241
+  s_7fe132aa4b94e0::t_8353fafe495957 99,156-165
+  s_7fe132aa4b94e0::t_ee6f136fda5387 8-10,28-29,37,43-44,50-51,106,132-143,145-155,166-171,181,184,197,201-204,206-207,214-221,226-228,233,242-300
+  s_7fe132aa4b94e0::t_34af33b332a8c8 144
+crates/ultrastate_codegen/src/types/publish_report/publish_report_display.rs
+  s_7fe132aa4b94e0::t_5db1456f73921d 1-21
+crates/ultrastate_codegen/tests/utils/hoist_tests.rs
+  s_7fe132aa4b94e0::t_2cabf49dc19c76 1-36,42-47,51-65
+  s_7fe132aa4b94e0::t_0ad7139bafac44 37-41
+  s_7fe132aa4b94e0::t_deafba3e0d313f 48-50
+crates/ultrastate_codegen/src/types/provenance/provenance_header.rs
+  s_7fe132aa4b94e0::t_5ffc1499fcbb1f 1-48
+crates/ultrastate_codegen/src/types/gen_command/gen_command_run.rs
+  s_7fe132aa4b94e0::t_d642850b9c1e6c 6,11,13,17,20-22,24-28,30-32,35-47,50-51,59-60,64-66
+  s_7fe132aa4b94e0::t_6e8c9b03609ba2 67-68
+crates/ultrastate_tla/tests/utils_tests/process.rs
+  s_7fe132aa4b94e0::t_285a1d732238af 1-19,22-110
+  s_7fe132aa4b94e0::t_ebc29b3ab33d66 20-21
+crates/ultrastate_codegen/tests/utils/names_tests.rs
+  s_7fe132aa4b94e0::t_0ad7139bafac44 40-43
+  s_7fe132aa4b94e0::t_2cabf49dc19c76 1-39,44
+crates/ultrastate_tla/src/types/abstract_outcome.rs
+  s_7fe132aa4b94e0::t_3c3fc01ac45736 1-20
+crates/ultrastate_codegen/src/utils/names.rs
+  s_7fe132aa4b94e0::t_2cabf49dc19c76 49-52
+crates/ultrastate_codegen/tests/types/gen_report/mod.rs
+  s_7fe132aa4b94e0::t_b9197dff70f9f6 1-7
+crates/ultrastate_codegen/tests/fixtures/nodes/Literal.tla
+  s_7fe132aa4b94e0::t_cb6a2b3759fe9c 1-9
+crates/ultrastate_tla/src/types/obligation_settings/mod.rs
+  s_7fe132aa4b94e0::t_b554285c0fc8a6 1-76,79
+crates/ultrastate_codegen/src/types/printer/printer_arith.rs
+  s_7fe132aa4b94e0::t_20dad6199982dd 10,51-56,86-90
+crates/ultrastate_codegen/src/types/printer/printer_instance.rs
+  s_7fe132aa4b94e0::t_0e742c555f2591 11-12,164-169,174-179
+  s_7fe132aa4b94e0::t_2f4332f74e535c 104,108,111,143
+crates/ultrastate_codegen/tests/fixtures/nodes/ArmEvent.tla
+  s_7fe132aa4b94e0::t_cb6a2b3759fe9c 1-13
+crates/ultrastate_tla/src/types/admission/mod.rs
+  s_7fe132aa4b94e0::t_45e3e2669a3349 1-8,10-114
+  s_7fe132aa4b94e0::t_b61b92062ad0bf 9
+examples/paxos/paxos_simple/out/paxos_single/src/types/set.rs
+  s_7fe132aa4b94e0::t_56faf857ee1983 8,11,14,18
+crates/ultrastate_codegen/src/types/printer/printer_builtin.rs
+  s_7fe132aa4b94e0::t_ce639ceadb625c 36-41,61-88,98-99
+  s_7fe132aa4b94e0::t_a6a32d9f44b167 89-97
+  s_7fe132aa4b94e0::t_471fd0e9a065e9 100-101
+examples/paxos/paxos_simple/out/paxos_single/src/types/message/message_index.rs
+  s_7fe132aa4b94e0::t_56faf857ee1983 8,11,14,29-35,42-59,61-65,68-79
+crates/ultrastate_tla/src/types/arm_plan.rs
+  s_7fe132aa4b94e0::t_0057be351ec43e 1-13
+examples/paxos/paxos_simple/out/paxos_single/src/constants.rs
+  s_7fe132aa4b94e0::t_56faf857ee1983 8,11,14,20,23,26,29,32,35,38
+crates/ultrastate_codegen/src/utils/helpers.rs
+  s_7fe132aa4b94e0::t_aed2b9df886775 33
+  s_7fe132aa4b94e0::t_974470fcbad07c 9,22,25-27,32,34
+  s_7fe132aa4b94e0::t_f6b189c3a4a445 23-24,31
+crates/ultrastate_tla/src/types/arm_report/mod.rs
+  s_7fe132aa4b94e0::t_78de024161156d 1-76
+crates/ultrastate_codegen/tests/utils/code_tests.rs
+  s_7fe132aa4b94e0::t_11169b690ed95a 49,52
+  s_7fe132aa4b94e0::t_39c0a512eade1f 22
+  s_7fe132aa4b94e0::t_0ad7139bafac44 53-61
+  s_7fe132aa4b94e0::t_2cabf49dc19c76 1-21,23-48,50-51,62-82
+crates/ultrastate_codegen/src/errors/gen_error/mod.rs
+  s_7fe132aa4b94e0::t_5db1456f73921d 6-9,45-46
+crates/ultrastate_codegen/tests/types/panic_check/panic_check_tests.rs
+  s_7fe132aa4b94e0::t_37ccd4ddb9aea0 84-88
+crates/ultrastate_codegen/tests/types/provenance/provenance_tests.rs
+  s_7fe132aa4b94e0::t_0ad7139bafac44 70-77,92-99,103-107,125-129,133-137,139-143
+  s_7fe132aa4b94e0::t_deafba3e0d313f 6-8,11,69,86-91,100-102,108-124,130-132,138,144-145
+crates/ultrastate_codegen/src/utils/mod.rs
+  s_7fe132aa4b94e0::t_ad0e682f45a5dd 6
+  s_7fe132aa4b94e0::t_8d326a464753f6 12
+crates/ultrastate_tla/src/types/value_domain/mod.rs
+  s_7fe132aa4b94e0::t_23ac2fcf3d65fc 1-135,139,144-145,147-148,154-155,160,165-166,173,177
+crates/ultrastate_codegen/src/types/generator/mod.rs
+  s_7fe132aa4b94e0::t_8d326a464753f6 9,11,29-30,33-34,47-56,83
+crates/ultrastate_codegen/tests/fixtures/nodes/WideSet.tla
+  s_7fe132aa4b94e0::t_34af33b332a8c8 9
+  s_7fe132aa4b94e0::t_cb6a2b3759fe9c 1-8,10
+crates/ultrastate_codegen/tests/types/gen_command/mod.rs
+  s_7fe132aa4b94e0::t_b9197dff70f9f6 1-7
+crates/ultrastate_codegen/src/types/type_table/mod.rs
+  s_7fe132aa4b94e0::t_1db1e55219a73a 10,14,19-20,25-28,30,98-107,115-157,161-162,165-166,168-177
+crates/ultrastate_codegen/tests/types/gen_command/gen_command_tests.rs
+  s_7fe132aa4b94e0::t_0ad7139bafac44 10,28,35-36,38-48,87,95,119,122,131,134,139-178
+crates/ultrastate_codegen/tests/types/generated_crate/generated_crate_tests.rs
+  s_7fe132aa4b94e0::t_cd7855bfcbcead 14
+examples/paxos/paxos_simple/out/paxos_single/src/utils.rs
+  s_7fe132aa4b94e0::t_56faf857ee1983 8,11,14,27-28,31-33,36,38-41
+crates/ultrastate_codegen/tests/types/publish_report/mod.rs
+  s_7fe132aa4b94e0::t_b9197dff70f9f6 1-7
+crates/ultrastate_codegen/tests/mod.rs
+  s_7fe132aa4b94e0::t_7621254769bbc2 7-9
+crates/ultrastate_codegen/src/utils/code.rs
+  s_7fe132aa4b94e0::t_39c0a512eade1f 23-24
+  s_7fe132aa4b94e0::t_2cabf49dc19c76 28-36,113-116
+crates/ultrastate_codegen/tests/types/provenance/mod.rs
+  s_7fe132aa4b94e0::t_b9197dff70f9f6 1-7
+crates/ultrastate_codegen/src/types/gen_report/gen_report_display.rs
+  s_7fe132aa4b94e0::t_5db1456f73921d 1-21
+crates/ultrastate_codegen/src/types/type_table/type_table_read.rs
+  s_7fe132aa4b94e0::t_def0cb08f64c7f 6,13,32-33,35,39-44,56-57,62,67,81-82,98-123,126-132,136,141-143,151,166-167,218,236-237,240-247
+  s_7fe132aa4b94e0::t_0ad7139bafac44 138-139
+  s_7fe132aa4b94e0::t_e09a37c5d1333f 238-239
+  s_7fe132aa4b94e0::t_d8981397067224 248-249
+crates/ultrastate_codegen/tests/types/crate_writer/crate_writer_tests.rs
+  s_7fe132aa4b94e0::t_0ad7139bafac44 10,127,134-174
+crates/ultrastate_codegen/src/types/mod.rs
+  s_7fe132aa4b94e0::t_0e742c555f2591 7
+  s_7fe132aa4b94e0::t_46743c46e6beb1 11
+crates/ultrastate_codegen/src/errors/gen_error/gen_error_display.rs
+  s_7fe132aa4b94e0::t_5db1456f73921d 1-54
+crates/ultrastate_codegen/src/types/crate_writer/crate_writer_publish.rs
+  s_7fe132aa4b94e0::t_5ffc1499fcbb1f 10,13,26,41
+crates/ultrastate_codegen/src/types/printer/mod.rs
+  s_7fe132aa4b94e0::t_0e742c555f2591 23,38,40-41,56-57,59,70-75,117-118,123
+  s_7fe132aa4b94e0::t_2f4332f74e535c 15,26,182-194
+  s_7fe132aa4b94e0::t_7b5ad09fcd33cc 195-196
+crates/ultrastate_tla/tests/types/arm_report/arm_report_tests.rs
+  s_7fe132aa4b94e0::t_d3e46f8ee8e0df 1-27
+crates/ultrastate_codegen/src/types/publish_report/mod.rs
+  s_7fe132aa4b94e0::t_5db1456f73921d 1-58
+crates/ultrastate_codegen/src/types/layout/mod.rs
+  s_7fe132aa4b94e0::t_87c71823470929 106,150-184
+crates/ultrastate_codegen/tests/errors/gen_error/gen_error_tests.rs
+  s_7fe132aa4b94e0::t_e97b6572b72099 62
+crates/ultrastate_codegen/tests/types/gen_report/gen_report_tests.rs
+  s_7fe132aa4b94e0::t_91e1a617d59c28 30-38
+crates/ultrastate_codegen/tests/types/printer/printer_expr_tests.rs
+  s_7fe132aa4b94e0::t_aaf5bc9cf012b7 95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "66109a02c22034c2f444a104a08b0de04a735908",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
