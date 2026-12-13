@@ -13,8 +13,7 @@
 (* free. An event whose action is not enabled changes nothing.             *)
 (*                                                                         *)
 (* -1 stands for the paper's -infinity (no ballot) and for BLANK (no       *)
-(* decree). examples/paxos/paper/README.md lists every departure from the  *)
-(* paper.                                                                  *)
+(* decree). ../paper/README.md lists every departure from the paper.       *)
 (***************************************************************************)
 EXTENDS Integers, FiniteSets
 

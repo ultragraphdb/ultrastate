@@ -8,11 +8,12 @@ Rust:
 | `paper/` | The publication, the sections in scope, the safety claims, and every departure from the paper           | Hand       |
 | `code/`  | A Rust crate: the generated core, the traceability table, the receipt, and the back-to-back tests       | Generated  |
 
-| Example          | Publication                                                                                                    |
-|------------------|----------------------------------------------------------------------------------------------------------------|
-| [`paxos`](paxos) | Leslie Lamport, *The Part-Time Parliament*, ACM TOCS 16(2), 1998                                               |
-| [`raft`](raft)   | Diego Ongaro and John Ousterhout, *In Search of an Understandable Consensus Algorithm*, extended version, 2014 |
-| [`vsr`](vsr)     | Barbara Liskov and James Cowling, *Viewstamped Replication Revisited*, MIT CSAIL, 2012                         |
+| Example                                                    | Publication                                                                                                    |
+|------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
+| [`paxos_part_time_parliament`](paxos_part_time_parliament) | Leslie Lamport, *The Part-Time Parliament*, ACM TOCS 16(2), 1998: the single-decree Synod protocol (§2, A1–A2)  |
+| [`paxos_multi`](paxos_multi)                               | Leslie Lamport, *The Part-Time Parliament*, ACM TOCS 16(2), 1998: the multi-decree Parliament (§3)              |
+| [`raft`](raft)                                             | Diego Ongaro and John Ousterhout, *In Search of an Understandable Consensus Algorithm*, extended version, 2014 |
+| [`vsr`](vsr)                                               | Barbara Liskov and James Cowling, *Viewstamped Replication Revisited*, MIT CSAIL, 2012                         |
 
 ## The method
 
@@ -32,6 +33,6 @@ Rust:
    explored step is checked against the specification. A deliberate bug of
    the paper's own kind must be caught.
 
-Paxos comes first, because its Synod protocol is the smallest of the
-three. Viewstamped Replication and Raft follow, on the same network and
+Single-decree Paxos comes first, because its Synod protocol is the smallest.
+Multi-Paxos, Viewstamped Replication and Raft follow, on the same network and
 cluster.
