@@ -1,0 +1,51 @@
+examples/paxos/spec/lib/Folds.tla
+  s_7fe132aa4b94e0::t_7b320d22626ccc 1-41
+examples/paxos/spec/MCSynodCluster.tla
+  s_7fe132aa4b94e0::t_e9e50c0074087d 1-12
+examples/paxos/spec/lib/FiniteSetTheorems.tla
+  s_7fe132aa4b94e0::t_7b320d22626ccc 1-382
+examples/paxos/spec/lib/Functions.tla
+  s_7fe132aa4b94e0::t_7b320d22626ccc 1-177
+examples/paxos/spec/SynodPriest.tla
+  s_7fe132aa4b94e0::t_8a2d4449b49063 1-168
+examples/paxos/spec/lib/NaturalsInduction.tla
+  s_7fe132aa4b94e0::t_7b320d22626ccc 1-180
+examples/paxos/spec/SynodCluster.tla
+  s_7fe132aa4b94e0::t_f63c524c5744b6 1-29,33-34,37-69
+  s_7fe132aa4b94e0::t_ed0f25bb6f1399 30-32,35-36
+examples/paxos/spec/lib/README.md
+  s_7fe132aa4b94e0::t_f8ee32f0d2eecd 1-13
+examples/paxos/spec/lib/TLAPS.tla
+  s_7fe132aa4b94e0::t_7b320d22626ccc 1-493
+examples/paxos/spec/README.md
+  s_7fe132aa4b94e0::t_f8ee32f0d2eecd 1-9,13-24
+  s_7fe132aa4b94e0::t_f376fa3ade77ae 10-12
+  s_7fe132aa4b94e0::t_bc954eb4112435 25
+examples/paxos/spec/lib/Voting.tla
+  s_7fe132aa4b94e0::t_7b320d22626ccc 1-197
+examples/paxos/spec/lib/WellFoundedInduction.tla
+  s_7fe132aa4b94e0::t_7b320d22626ccc 1-317
+examples/paxos/README.md
+  s_7fe132aa4b94e0::t_f8ee32f0d2eecd 7-9
+examples/paxos/spec/lib/Consensus.tla
+  s_7fe132aa4b94e0::t_7b320d22626ccc 1-69
+examples/paxos/spec/MCSynodCluster.cfg
+  s_7fe132aa4b94e0::t_e9e50c0074087d 1-2,4-10
+  s_7fe132aa4b94e0::t_7b320d22626ccc 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0c0c329933eabce28974c62aed1f0a8a9000ea1a",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
