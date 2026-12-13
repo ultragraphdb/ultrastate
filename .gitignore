@@ -21,3 +21,6 @@ rustc-ice-*.txt
 # RustRover
 .idea/
 
+
+# Python bytecode caches, from the script tests
+__pycache__/

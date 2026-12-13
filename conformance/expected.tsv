@@ -1,0 +1,34 @@
+# TLC's results for the models the conformance gate (scripts/conformance-gate.py) reruns with tla-rs.
+# Tab-separated; lines starting with # are comments. Paths are relative to the repository's root.
+#
+# verdict    pass, or what TLC reported violated: invariant, action property, temporal, deadlock
+# property   the violated property as TLC names it
+# distinct   distinct states found
+# generated  states generated
+# depth      the depth TLC reports: the breadth-first levels it reached, the initial states being level 1;
+#            after a pass, the states on the longest shortest path from an initial state
+# trace      the counterexample's states, a final "Stuttering" state included
+# tier       ci: every push; scheduled: the nightly run, too slow for the push budget
+# origin     where the model comes from, and its commit
+# reference  the checker and the date of the recorded run
+#
+# A dash marks a figure TLC did not report; the gate does not compare it. On a violation, the states
+# counted before the checker stopped depend on search order, so these were recorded at one worker.
+id	dir	spec	config	library	verdict	property	distinct	generated	depth	trace	tier	origin	reference
+MCPaxos	conformance/models/Paxos	MCPaxos.tla	MCPaxos.cfg	conformance/lib	pass	-	25	82	9	-	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
+MCVoting	conformance/models/Paxos	MCVoting.tla	MCVoting.cfg	conformance/lib	pass	-	77	451	11	-	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
+MCPaxosTiny	conformance/models/PaxosHowToWinATuringAward	MCPaxos.tla	MCPaxosTiny.cfg	conformance/lib	pass	-	3921	23563	17	-	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
+PaxosCommit	conformance/models/transaction_commit	PaxosCommit.tla	PaxosCommit.cfg	-	pass	-	1321761	16959159	28	-	scheduled	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
+MultiPaxos_small	conformance/models/MultiPaxos-SMR	MultiPaxos_MC.tla	MultiPaxos_MC_small.cfg	-	pass	-	343796	736012	28	-	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
+DieHard	conformance/models/DieHard	DieHard.tla	DieHard.cfg	-	invariant	NotSolved	14	73	7	7	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
+TCommit	conformance/models/transaction_commit	TCommit.tla	TCommit.cfg	-	pass	-	34	94	7	-	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
+TwoPhase	conformance/models/transaction_commit	TwoPhase.tla	TwoPhase.cfg	-	pass	-	288	1146	11	-	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
+EWD840	conformance/models/ewd840	EWD840.tla	EWD840.cfg	conformance/lib	pass	-	302	2001	9	-	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
+SyncTermDet	conformance/models/ewd840	SyncTerminationDetection.tla	SyncTerminationDetection.cfg	-	pass	-	129	3722	1	-	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
+DisruptorLive	conformance/models/Disruptor	MCDisruptor_MPMC.tla	MCDisruptor_MPMC_liveliness.cfg	-	pass	-	14365	44581	61	-	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
+ReadersWriters	conformance/models/ReadersWriters	MC.tla	MC.cfg	-	pass	-	21527	59674	13	-	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
+MCLamportMutex	conformance/models/lamport_mutex	MCLamportMutex.tla	MCLamportMutex.cfg	-	pass	-	724274	2729079	61	-	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
+RefinementBad	conformance/models/SpecificationRefinement	bad.tla	bad.cfg	-	action property	line 28, col 17 to line 28, col 29 of module abstract	12	13	5	5	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
+RTHourClock	conformance/models/SpecifyingSystems/RealTime	MCRealTimeHourClock.tla	MCRealTimeHourClock.cfg	-	temporal	-	216	696	-	4	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
+TCommitDeadlock	conformance/models/transaction_commit	TCommit.tla	TCommitDeadlock.cfg	-	deadlock	-	30	85	5	4	ci	tlaplus/Examples efba04f, config with deadlock checking on	TLC 2.19, 2026-12-13
+SynodCluster	examples/paxos/paxos_simple/spec	MCSynodCluster.tla	MCSynodCluster.cfg	examples/paxos/paxos_simple/spec/lib	pass	-	3085868	15662382	59	-	scheduled	ultrastate	TLC 2.19, 2026-12-13

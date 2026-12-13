@@ -12,6 +12,8 @@ help:
 	@echo '    make build   	Builds the code base incrementally (fast) for dev.'
 	@echo '    make check-generated	Checks the generated crates against their hashes; also regenerates'
 	@echo '                     	and compares them if ULTRASTATE_GENERATOR names the generator.'
+	@echo '    make conformance	Reruns the models of conformance/expected.tsv with tla-rs (TLA_RS names it)'
+	@echo '                     	and compares them with TLC'"'"'s recorded results.'
 	@echo '    make count   	Count LoC across the project.'
 	@echo '    make fix   		Fixes linting issues as reported by clippy.'
 	@echo '    make format   	Formats all code according to cargo fmt style.'
@@ -27,6 +29,10 @@ build:
 .PHONY: check-generated
 check-generated:
 	@scripts/check-generated.py
+
+.PHONY: conformance
+conformance:
+	@scripts/conformance-gate.py
 
 .PHONY: count
 count:

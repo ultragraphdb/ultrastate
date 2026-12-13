@@ -1,0 +1,4 @@
+# The gate's fixture: TCommit's row of expected.tsv with a distinct count one higher than TLC's 34.
+# The gate runs it before the models and requires that it fails, naming TCommit and `distinct`.
+id	dir	spec	config	library	verdict	property	distinct	generated	depth	trace	tier	origin	reference
+TCommit	conformance/models/transaction_commit	TCommit.tla	TCommit.cfg	-	pass	-	35	94	7	-	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
