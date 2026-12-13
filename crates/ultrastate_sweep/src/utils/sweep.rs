@@ -141,7 +141,14 @@ fn visit_block<M, V>(
             pending: &mut *pending,
             next: &mut *next,
         };
-        visit(shared, visitor, &job, &mut frontier, &mut actions, &mut counts);
+        visit(
+            shared,
+            visitor,
+            &job,
+            &mut frontier,
+            &mut actions,
+            &mut counts,
+        );
     }
     let _: usize = shared.events.fetch_add(counts.events, Ordering::Relaxed);
     let _: usize = shared.steps.fetch_add(counts.steps, Ordering::Relaxed);
