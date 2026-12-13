@@ -1,0 +1,21 @@
+openspec/notes/2026-12-11-checker-evaluation-data.md
+  s_7fe132aa4b94e0::t_2e10eddbab5018 270-289
+openspec/notes/2026-12-11-design.md
+  s_7fe132aa4b94e0::t_2e10eddbab5018 110-112,117-120,315-362,382-385,483-487,503-504,506-509,512-523,633-638,694-695
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c3492a56c50009d3efc62de3e91c41c6556e1bed",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
