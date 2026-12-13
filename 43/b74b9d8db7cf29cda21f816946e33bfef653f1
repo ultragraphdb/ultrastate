@@ -1,0 +1,21 @@
+TIGER_STYLE.md
+  s_7fe132aa4b94e0::t_c525fe2cf7c60b 1-511
+ULTRA_STYLE.md
+  s_7fe132aa4b94e0::t_72bb6fee84b156 1-445
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "43b74b9d8db7cf29cda21f816946e33bfef653f1",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "unknown"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
