@@ -55,7 +55,7 @@ or in `ultrastate_sweep` are checked.
 - [x] 3.5 The spike's mutants as fixtures: the removed `lastTried` guard, `MaxVoteDec` without its no-ballot case,
   `MaxVoteDec(s) + 1` as the decree; each must fail with arm, state and event named
 - [x] 3.6 The Synod priest's obligations at 5 priests, ballots 0–3, decrees 0–2 within 60 s and a memory bound
-- [ ] 3.7 Review of group 3
+- [x] 3.7 Review of group 3
 
 ## 4. `ultrastate_codegen`: the printer
 

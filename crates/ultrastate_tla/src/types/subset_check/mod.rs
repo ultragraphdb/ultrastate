@@ -44,6 +44,17 @@ impl SubsetCheck {
         Self { refusals }
     }
 
+    /// The check of `Step` in the node specification `module` and of what it reaches, without
+    /// requiring the other definitions of a node specification or refusing state variables:
+    /// the part the obligations evaluate. A module without `Step` passes.
+    pub(crate) fn step(module: &TlaModule) -> Self {
+        let mut walk = Walk::new(module, Mode::Node);
+        walk.roots(&[], &["Step"]);
+        Self {
+            refusals: walk.into_refusals(),
+        }
+    }
+
     /// The check of the cluster specification `module`.
     #[must_use]
     pub fn cluster(module: &TlaModule) -> Self {

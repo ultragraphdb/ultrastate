@@ -10,4 +10,6 @@ mod errors;
 #[cfg(test)]
 mod types;
 #[cfg(test)]
+mod utils;
+#[cfg(test)]
 mod utils_tests;

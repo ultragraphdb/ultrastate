@@ -3,39 +3,20 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-//! The obligations of the Synod priest at 3 priests, ballots 0–1 and decrees 0–1, in the model
-//! `MCSynodCluster.cfg` this process holds.
+//! Building the obligations: the arms of the Synod priest at 3 priests, ballots 0–1 and
+//! decrees 0–1, in the model `MCSynodCluster.cfg` this process holds, and the specifications
+//! refused before any check.
 
-use ultrastate_tla::{ObligationError, ObligationSettings, Obligations};
+use ultrastate_tla::{
+    Location, ObligationError, ObligationSettings, ObligationSubject, Obligations, Refusal,
+};
 
-use crate::utils_tests::synod_model;
-
-fn synod(settings: ObligationSettings) -> Obligations<'static> {
-    Obligations::new(synod_model(), settings).unwrap()
-}
-
-/// The fields the arm `tag` reads.
-fn reads<'o>(obligations: &'o Obligations<'_>, tag: &str) -> Vec<&'o str> {
-    let arm = obligations.arms().iter().find(|arm| arm.tag() == tag);
-    arm.unwrap().reads().iter().map(String::as_str).collect()
-}
-
-#[test]
-fn every_arm_of_the_synod_priest_passes() {
-    let report = synod(ObligationSettings::new(1)).check().unwrap();
-    assert_eq!(report.arms().len(), 14);
-    // The spike's count: 53,419 evaluations over the fields each arm reads.
-    assert_eq!(report.evaluations(), 53_419);
-    assert!(report.arms().iter().all(|arm| !arm.is_abstracted()));
-    let polling = report.arm("StartPolling").unwrap();
-    // status (3) times prevVotes (10^3) times the 16 events: 4 quorums times 2 decrees, twice.
-    assert_eq!((polling.joint(), polling.evaluations()), (48_000, 48_000));
-    assert!(report.arm("Nothing").is_none());
-}
+use crate::utils_tests::process::{failure, fixture_model, in_own_process};
+use crate::utils_tests::{reads, synod_model};
 
 #[test]
 fn the_arms_follow_the_case_with_their_reads_and_operators() {
-    let obligations = synod(ObligationSettings::new(1));
+    let obligations = Obligations::new(synod_model(), ObligationSettings::new(1)).unwrap();
     let tags: Vec<&str> = obligations.arms().iter().map(|arm| arm.tag()).collect();
     assert_eq!(&tags[..3], ["TryNewBallot", "SendNextBallot", "NextBallot"]);
     assert_eq!(tags.last(), Some(&"Forget"));
@@ -49,6 +30,8 @@ fn the_arms_follow_the_case_with_their_reads_and_operators() {
         reads(&obligations, "Voted"),
         ["lastTried", "status", "voters"]
     );
+    // `!.prevVotes[e.pst] = ...` replaces one entry of a function whole: prevVotes is no read.
+    assert_eq!(reads(&obligations, "LastVote"), ["lastTried", "status"]);
     // Blank(s) keeps s by EXCEPT: Forget reads nothing.
     assert!(reads(&obligations, "Forget").is_empty());
     assert_eq!(reads(&obligations, "StartPolling"), ["status", "prevVotes"]);
@@ -60,88 +43,61 @@ fn the_arms_follow_the_case_with_their_reads_and_operators() {
 }
 
 #[test]
-fn start_polling_abstracted_checks_its_operators_on_their_own() {
-    let obligations = synod(ObligationSettings::new(1).with_abstraction_limit(0));
-    let report = obligations.check().unwrap();
-    // The spike's count with StartPolling's operators abstracted.
-    assert_eq!(report.evaluations(), 8_571);
-    let polling = report.arm("StartPolling").unwrap();
-    let operators: Vec<(&str, &[String], u64, usize)> = polling
-        .operators()
-        .iter()
-        .map(|o| (o.operator(), o.fields(), o.evaluations(), o.results()))
-        .collect();
-    let prev_votes = ["prevVotes".to_owned()];
-    assert_eq!(
-        operators,
-        [
-            ("Senders", &prev_votes[..], 1_000, 8),
-            ("MaxVoteDec", &prev_votes[..], 1_000, 3)
-        ]
-    );
-    // status (3) times 8 times 3 results times 16 events, after 2,000 operator evaluations.
-    assert_eq!(polling.evaluations(), 2_000 + 3 * 8 * 3 * 16);
-    assert!(polling.spurious().is_none());
-    let abstracted = report.arms().iter().filter(|arm| arm.is_abstracted());
-    assert_eq!(abstracted.count(), 1);
-}
-
-#[test]
-fn reads_are_complete_on_twenty_thousand_random_nodes_per_arm() {
-    let obligations = synod(ObligationSettings::new(1));
-    for arm in obligations.arms() {
-        let fields: Vec<&str> = arm.reads().iter().map(String::as_str).collect();
-        obligations
-            .check_reads(arm.tag(), &fields, 20_000, 0x5eed)
-            .unwrap();
-    }
-}
-
-#[test]
-fn a_read_removed_by_hand_is_detected() {
-    let obligations = synod(ObligationSettings::new(1));
-    let removed = [
-        ("SendNextBallot", "lastTried"),
-        ("StartPolling", "prevVotes"),
-        ("Succeed", "voters"),
-    ];
-    for (tag, field) in removed {
-        let fields: Vec<&str> = reads(&obligations, tag)
-            .into_iter()
-            .filter(|read| *read != field)
-            .collect();
-        let error = obligations
-            .check_reads(tag, &fields, 20_000, 0x5eed)
-            .unwrap_err();
-        let ObligationError::ReadsIncomplete { arm, event, .. } = error else {
-            panic!("{tag} without {field}: {error}")
-        };
-        assert_eq!(arm, tag);
-        assert!(event.contains(&format!("\"{tag}\"")));
-    }
-}
-
-#[test]
-fn the_read_check_names_an_unknown_arm_or_field() {
-    let obligations = synod(ObligationSettings::new(1));
-    assert_eq!(
-        obligations.check_reads("Jump", &[], 1, 0),
-        Err(ObligationError::UnknownArm("Jump".to_owned()))
-    );
-    assert_eq!(
-        obligations.check_reads("Forget", &["height"], 1, 0),
-        Err(ObligationError::UnknownField("height".to_owned()))
-    );
-    assert_eq!(
-        obligations.check_arm("Jump").unwrap_err(),
-        ObligationError::UnknownArm("Jump".to_owned())
+fn a_sentinel_on_node_itself_is_refused() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "a_sentinel_on_node_itself_is_refused",
+        || {
+            let model = fixture_model("NodeSentinel");
+            let Err(ObligationError::Types(error)) =
+                Obligations::new(&model, ObligationSettings::new(1))
+            else {
+                panic!("NodeSentinel was accepted")
+            };
+            assert_eq!(
+                error.refusal(),
+                &Refusal::UnsupportedType(
+                    "Node declares the sentinel NoNode: a node is a record of Node's fields"
+                        .to_owned()
+                )
+            );
+            assert_eq!(error.location(), Some(&Location::new("NodeSentinel", 6, 1)));
+        },
     );
 }
 
 #[test]
-fn one_thread_finds_what_many_find() {
-    let one = synod(ObligationSettings::new(1).with_threads(0));
-    assert_eq!(one.settings().threads(), 1);
-    let report = one.check_arm("StartPolling").unwrap();
-    assert_eq!(report.evaluations(), 48_000);
+fn a_step_outside_tla_core_is_refused_before_its_reads_are_walked() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "a_step_outside_tla_core_is_refused_before_its_reads_are_walked",
+        || {
+            let model = fixture_model("RecursiveStep");
+            let Err(ObligationError::Subset(error)) =
+                Obligations::new(&model, ObligationSettings::new(1))
+            else {
+                panic!("RecursiveStep was accepted")
+            };
+            assert_eq!(error.refusal(), &Refusal::Recursion("Loop".to_owned()));
+            assert_eq!(error.location().unwrap().module(), "RecursiveStep");
+        },
+    );
+}
+
+#[test]
+fn every_combination_of_two_read_fields_is_a_node() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "every_combination_of_two_read_fields_is_a_node",
+        || {
+            let model = fixture_model("Enumeration");
+            let obligations = Obligations::new(&model, ObligationSettings::new(1)).unwrap();
+            let fields = failure(obligations.check_arm("Fields"));
+            assert_eq!(
+                fields.subject(),
+                &ObligationSubject::Arm("Fields".to_owned())
+            );
+            assert!(fields.state().starts_with("[x |-> 0, y |-> 1,"), "{fields}");
+        },
+    );
 }

@@ -3,55 +3,70 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use super::Obligations;
-use crate::utils::arm_evaluator::ArmEvaluator;
+use tla_tools_eval::Value;
+
+use super::{Obligations, internal};
+use crate::types::arm_evaluator::ArmEvaluator;
+use crate::types::arm_plan::ArmPlan;
 use crate::utils::search::search;
 use crate::{ObligationError, ObligationFailure};
 
 impl Obligations<'_> {
-    /// The evaluations of the joint check of arm `index`: every value of the fields it reads
-    /// times the events of its tag.
-    pub(super) fn joint_product(&self, index: usize) -> u128 {
-        self.plans.get(index).map_or(0, |plan| {
-            self.nodes(&plan.support).saturating_mul(plan.events.size())
-        })
+    /// The evaluations of the joint check of the arm `plan` describes: every value of the
+    /// fields it reads times the events of its tag.
+    pub(super) fn joint_product(&self, plan: &ArmPlan) -> u128 {
+        self.nodes(&plan.support).saturating_mul(plan.events.size())
     }
 
-    /// The joint check of arm `index`: the evaluations it ran, or its first failure, the
-    /// failure at the least node in the check's order.
+    /// The evaluator of arm `index` of `Step` as written.
+    pub(super) fn arm_evaluator(&self, index: usize) -> Result<ArmEvaluator, ObligationError> {
+        let (_, value) = self.arm_exprs(index)?;
+        ArmEvaluator::new(self.model.evaluator(), self.step, value, 0)
+            .ok_or_else(|| internal(format!("arm {} is not part of Step", index + 1)))
+    }
+
+    /// The joint check of arm `index`: the evaluations it ran.
     ///
     /// # Errors
-    /// The failure inside [`ObligationError::Failed`]; [`ObligationError::StepShape`] if the
-    /// arm is not part of `Step`.
+    /// The failure at the least node in the check's order inside [`ObligationError::Failed`];
+    /// [`ObligationError::Internal`] on an inconsistency of the check.
     pub(super) fn joint(&self, index: usize) -> Result<u64, ObligationError> {
-        let (Some(plan), Some((_, value))) = (self.plans.get(index), self.arm_exprs(index)) else {
-            return Err(missing_arm(index));
-        };
-        let evaluator = ArmEvaluator::new(self.model.evaluator(), self.step, value, 0)
-            .ok_or_else(|| missing_arm(index))?;
-        let nodes = u64::try_from(self.nodes(&plan.support)).unwrap_or(u64::MAX);
+        let (arm, plan) = self.arm(index)?;
+        let evaluator = self.arm_evaluator(index)?;
+        let nodes = u64::try_from(self.nodes(&plan.support))
+            .map_err(|_| internal(format!("the arm {} has too many nodes", arm.tag())))?;
         let found = search(
             nodes,
             self.settings.threads(),
             || (),
-            |(), at| {
-                let node = self.node(&plan.support, u128::from(at))?;
-                self.first_failure(plan, &evaluator, &node, &[], || node.to_string())
+            |(), at| match self.node(&plan.support, u128::from(at)) {
+                Ok(node) => {
+                    self.first_failure(arm, plan, &evaluator, &node, &[], || node.to_string())
+                }
+                Err(error) => Some(error),
             },
         );
         match found.failure {
-            Some((_, failure)) => Err(failed(failure)),
-            None => Ok(u64::try_from(self.joint_product(index)).unwrap_or(u64::MAX)),
+            Some((_, error)) => Err(error),
+            None => Ok(u64::try_from(self.joint_product(plan)).unwrap_or(u64::MAX)),
         }
     }
-}
 
-/// The error of arm `index` missing from `Step`'s tree.
-pub(super) fn missing_arm(index: usize) -> ObligationError {
-    ObligationError::StepShape(format!("arm {} is not part of Step", index + 1))
-}
-
-/// `failure` as an error.
-pub(super) fn failed(failure: ObligationFailure) -> ObligationError {
-    ObligationError::Failed(Box::new(failure))
+    /// The first failure of arm `index`, as written, on `node` over the events of its tag.
+    ///
+    /// # Errors
+    /// [`ObligationError::Internal`] on an inconsistency of the check.
+    pub(super) fn failure_at(
+        &self,
+        index: usize,
+        node: &Value,
+    ) -> Result<Option<ObligationFailure>, ObligationError> {
+        let (arm, plan) = self.arm(index)?;
+        let evaluator = self.arm_evaluator(index)?;
+        match self.first_failure(arm, plan, &evaluator, node, &[], || node.to_string()) {
+            None => Ok(None),
+            Some(ObligationError::Failed(failure)) => Ok(Some(*failure)),
+            Some(error) => Err(error),
+        }
+    }
 }

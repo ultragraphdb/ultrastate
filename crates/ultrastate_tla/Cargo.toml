@@ -37,11 +37,5 @@ path = "tests/utils/typer/mod.rs"
 name = "types_cases_tests"
 path = "tests/types/types_cases_tests/mod.rs"
 
-# Each case in a process of its own, holding its own model: the binary runs its tests as child
-# processes of itself.
-[[test]]
-name = "obligations_cases_tests"
-path = "tests/types/obligations/obligations_cases_tests/mod.rs"
-
 [lints]
 workspace = true

@@ -5,15 +5,17 @@
 
 use std::collections::HashSet;
 
-use tla_tools_resolve::{Builtin, DefBody, DefId, Expr, ExprKind, Local};
+use tla_tools_resolve::{Builtin, DefBody, DefId, Expr, ExprKind, Local, Spec};
 
 use super::types_error;
-use crate::utils::admission::Admission;
-use crate::utils::arm_plan::ArmPlan;
-use crate::utils::read_set::ReadSet;
+use crate::types::admission::Admission;
+use crate::types::arm_plan::ArmPlan;
+use crate::types::read_set::ReadSet;
+use crate::types::value_domain::ValueDomain;
 use crate::utils::rewrite::candidates;
-use crate::utils::value_domain::ValueDomain;
-use crate::{Field, NodeTypes, ObligationError, StepArm, TlaModel, TlaType, UnionType};
+use crate::{
+    Field, Location, NodeTypes, ObligationError, RecordType, StepArm, TlaModel, TlaType, UnionType,
+};
 
 /// `Step`, its arms and what the check of each varies.
 pub(super) fn read_arms(
@@ -21,11 +23,61 @@ pub(super) fn read_arms(
     types: &NodeTypes,
     admission: &Admission,
 ) -> Result<(DefId, Vec<StepArm>, Vec<ArmPlan>), ObligationError> {
+    let (step, arms) = step_arms(model)?;
     let module = model.module();
-    let shape = |what: &str| ObligationError::StepShape(what.to_owned());
-    let step = module
-        .definition("Step")
-        .ok_or_else(|| shape("there is no definition Step"))?;
+    let info = module.spec().def(step);
+    let at = |expr: &Expr| module.location(info.module, expr.span.start);
+    let mut tags = Vec::with_capacity(arms.len());
+    for (position, (guard, _)) in arms.iter().enumerate() {
+        let tag = arm_tag(guard).ok_or_else(|| ObligationError::ArmWithoutTag {
+            arm: position + 1,
+            location: at(guard),
+        })?;
+        tags.push((tag, at(guard)));
+    }
+    check_tags(&tags, types.event())?;
+    let node = types.node();
+    let mut step_arms = Vec::with_capacity(arms.len());
+    let mut plans = Vec::with_capacity(arms.len());
+    for ((guard, value), (tag, location)) in arms.iter().zip(tags) {
+        let spec = module.spec();
+        let reads =
+            ReadSet::of(spec, model, node, guard).union(ReadSet::of(spec, model, node, value));
+        let support = reads.support(node.fields().iter().map(Field::name));
+        let names = support
+            .iter()
+            .filter_map(|&field| node.fields().get(field))
+            .map(|field| field.name().to_owned())
+            .collect();
+        let operators = arm_calls(spec, model, node, guard, value)
+            .into_iter()
+            .map(|(def, _)| module.definition_name(def).to_owned())
+            .collect();
+        let variant = types.event().variant(&tag).cloned().into_iter().collect();
+        let events = TlaType::Union(UnionType::new(None, variant));
+        let events = ValueDomain::of(&events, admission).map_err(types_error)?;
+        step_arms.push(StepArm::new(&tag, location, names, operators));
+        plans.push(ArmPlan { support, events });
+    }
+    Ok((step, step_arms, plans))
+}
+
+/// The guards and values of the arms of a `CASE`.
+type CaseArms<'m> = &'m [(Expr, Expr)];
+
+/// `Step` and the arms of its `CASE`.
+fn step_arms(model: &TlaModel) -> Result<(DefId, CaseArms<'_>), ObligationError> {
+    let module = model.module();
+    let Some(step) = module.definition("Step") else {
+        return Err(ObligationError::StepShape {
+            what: "there is no definition Step".to_owned(),
+            location: None,
+        });
+    };
+    let shape = |what: &str| ObligationError::StepShape {
+        what: what.to_owned(),
+        location: Some(module.definition_location(step)),
+    };
     let info = module.spec().def(step);
     let DefBody::Expr(body) = &info.body else {
         return Err(shape("Step is a function definition"));
@@ -36,73 +88,48 @@ pub(super) fn read_arms(
     let ExprKind::Case { arms, other } = &body.kind else {
         return Err(shape("Step's body is not a CASE"));
     };
-    let at = |expr: &Expr| module.location(info.module, expr.span.start);
     if let Some(other) = other {
         return Err(ObligationError::ArmWithoutTag {
             arm: arms.len() + 1,
-            location: at(other),
+            location: module.location(info.module, other.span.start),
         });
     }
-    let mut tags = Vec::with_capacity(arms.len());
-    for (position, (guard, _)) in arms.iter().enumerate() {
-        let tag = arm_tag(guard).ok_or_else(|| ObligationError::ArmWithoutTag {
-            arm: position + 1,
-            location: at(guard),
-        })?;
-        tags.push(tag);
-    }
-    check_tags(&tags, types.event())?;
-    let mut step_arms = Vec::with_capacity(arms.len());
-    let mut plans = Vec::with_capacity(arms.len());
-    for (index, ((guard, value), tag)) in arms.iter().zip(&tags).enumerate() {
-        let spec = module.spec();
-        let reads = ReadSet::of(spec, guard).union(ReadSet::of(spec, value));
-        let support = reads.support(types.node().fields().iter().map(Field::name));
-        let names = support
-            .iter()
-            .filter_map(|&field| types.node().fields().get(field))
-            .map(|field| field.name().to_owned())
-            .collect();
-        let operators = operator_names(model, guard, value);
-        let variant = types.event().variant(tag).cloned().into_iter().collect();
-        let events = TlaType::Union(UnionType::new(None, variant));
-        let events = ValueDomain::of(&events, admission).map_err(types_error)?;
-        step_arms.push(StepArm::new(tag, at(guard), names, operators));
-        plans.push(ArmPlan {
-            index,
-            support,
-            events,
-        });
-    }
-    Ok((step, step_arms, plans))
+    Ok((step, arms))
 }
 
-/// The operators an arm with `guard` and `value` calls with `s` alone, each once.
-fn operator_names(model: &TlaModel, guard: &Expr, value: &Expr) -> Vec<String> {
-    let module = model.module();
-    let spec = module.spec();
-    let mut operators: Vec<String> = Vec::new();
-    for (def, _) in candidates(spec, guard)
+/// The calls of operators an arm with `guard` and `value` abstracts, one per operator, in the
+/// order first written.
+pub(super) fn arm_calls<'e>(
+    spec: &Spec,
+    model: &TlaModel,
+    node: &RecordType,
+    guard: &'e Expr,
+    value: &'e Expr,
+) -> Vec<(DefId, &'e Expr)> {
+    let mut calls: Vec<(DefId, &'e Expr)> = Vec::new();
+    let found = candidates(spec, model, node, guard)
         .into_iter()
-        .chain(candidates(spec, value))
-    {
-        let name = module.definition_name(def).to_owned();
-        if !operators.contains(&name) {
-            operators.push(name);
+        .chain(candidates(spec, model, node, value));
+    for (def, call) in found {
+        if !calls.iter().any(|(known, _)| *known == def) {
+            calls.push((def, call));
         }
     }
-    operators
+    calls
 }
 
-/// Refuses repeated tags, tags outside `Event`, and tags of `Event` no arm tests.
-fn check_tags(tags: &[String], event: &UnionType) -> Result<(), ObligationError> {
+/// Refuses repeated tags, tags outside `Event`, and tags of `Event` no arm tests; each arm's
+/// tag is listed with where its guard stands.
+fn check_tags(tags: &[(String, Location)], event: &UnionType) -> Result<(), ObligationError> {
     let mut seen = HashSet::new();
-    for tag in tags {
+    for (tag, location) in tags {
         if !seen.insert(tag.as_str()) {
-            return Err(ObligationError::TagRepeated(tag.clone()));
+            let (tag, location) = (tag.clone(), location.clone());
+            return Err(ObligationError::TagRepeated { tag, location });
         }
         if event.variant(tag).is_none() {
-            return Err(ObligationError::TagOutsideEvent(tag.clone()));
+            let (tag, location) = (tag.clone(), location.clone());
+            return Err(ObligationError::TagOutsideEvent { tag, location });
         }
     }
     match event
@@ -110,7 +137,10 @@ fn check_tags(tags: &[String], event: &UnionType) -> Result<(), ObligationError>
         .iter()
         .find(|variant| !seen.contains(variant.tag()))
     {
-        Some(missing) => Err(ObligationError::TagMissing(missing.tag().to_owned())),
+        Some(missing) => Err(ObligationError::TagMissing {
+            tag: missing.tag().to_owned(),
+            location: missing.location().clone(),
+        }),
         None => Ok(()),
     }
 }

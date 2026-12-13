@@ -4,33 +4,37 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use tla_tools_eval::Value;
-use tla_tools_resolve::DefId;
 use tla_tools_value::Symbol;
 
-use super::Obligations;
-use super::obligations_joint::missing_arm;
+use super::obligations_arms::arm_calls;
+use super::{Obligations, internal};
 use crate::ObligationError;
+use crate::types::arm_evaluator::ArmEvaluator;
+use crate::types::read_set::ReadSet;
+use crate::types::rewritten_arm::RewrittenArm;
+use crate::types::sampler::Sampler;
 use crate::utils::agreement::agrees;
-use crate::utils::arm_evaluator::ArmEvaluator;
-use crate::utils::rewrite::candidates;
-use crate::utils::rewritten_arm::RewrittenArm;
-use crate::utils::sampler::Sampler;
 use crate::utils::search::search;
 
 impl Obligations<'_> {
     /// Checks that the arm `tag` reads no field of `s` outside `fields`: on `samples` random whole
     /// nodes, seeded by `seed`, each with a random event of the tag, changing the other fields
     /// at random must not change the arm's result. The next node agrees when each field is
-    /// equal, passed through from its input, or, for a function, agrees key by key. An arm that
-    /// calls operators to abstract is also evaluated with the calls replaced by their values,
-    /// which must give the arm's own result.
+    /// equal, passed through from its input, or, for a function, agrees key by key.
+    ///
+    /// An arm that calls operators to abstract is also checked with the calls replaced by their
+    /// values, which must give the arm's own result, and each call is checked the same way over
+    /// the fields its own analysis finds: its value, or its failure, must not change. On a node
+    /// where a call fails, the rewritten arm, which needs the call's value, is not evaluated:
+    /// the operator's own check reports that failure. An arm whose tag has no event passes.
     ///
     /// # Errors
     /// - [`ObligationError::UnknownArm`] or [`ObligationError::UnknownField`] for a tag no arm
     ///   tests or a field `Node` lacks;
     /// - [`ObligationError::ReadsIncomplete`] with the two nodes and the event whose results
-    ///   differ;
-    /// - [`ObligationError::RewriteDiffers`] when the rewritten arm differs from the arm.
+    ///   differ, or [`ObligationError::OperatorReadsIncomplete`] for a call;
+    /// - [`ObligationError::RewriteDiffers`] when the rewritten arm differs from the arm;
+    /// - [`ObligationError::Internal`] on an inconsistency of the check.
     pub fn check_reads(
         &self,
         tag: &str,
@@ -47,121 +51,69 @@ impl Obligations<'_> {
                 .position(|(field, _)| field.as_str() == *name);
             kept.push(position.ok_or_else(|| ObligationError::UnknownField((*name).to_owned()))?);
         }
-        let (Some(plan), Some((guard, value))) = (self.plans.get(index), self.arm_exprs(index))
-        else {
-            return Err(missing_arm(index));
-        };
-        let arm = ArmEvaluator::new(self.model.evaluator(), self.step, value, 0)
-            .ok_or_else(|| missing_arm(index))?;
-        let spec = self.model.module().spec();
-        let mut defs: Vec<DefId> = Vec::new();
-        let mut calls = Vec::new();
-        for (def, call) in candidates(spec, guard)
-            .into_iter()
-            .chain(candidates(spec, value))
-        {
-            if !defs.contains(&def) {
-                defs.push(def);
-                calls.push(ArmEvaluator::new(
-                    self.model.evaluator(),
-                    self.step,
-                    call,
-                    0,
-                ));
-            }
+        self.reads_complete(index, &kept, samples, seed).map(|_| ())
+    }
+
+    /// [`Obligations::check_reads`] of arm `index` with the fields at the positions `kept`:
+    /// the samples it checked, none for a tag without events.
+    pub(super) fn reads_complete(
+        &self,
+        index: usize,
+        kept: &[usize],
+        samples: u64,
+        seed: u64,
+    ) -> Result<u64, ObligationError> {
+        let (arm, plan) = self.arm(index)?;
+        if plan.events.size() == 0 {
+            return Ok(0);
         }
-        let rewrite = if defs.is_empty() {
-            None
-        } else {
-            let evaluator = self
-                .rewritten(index, &defs)
-                .ok_or_else(|| missing_arm(index))?;
-            let (_, rewritten_arm) = self
-                .rewritten_arm(&evaluator, index, defs.len())
-                .ok_or_else(|| missing_arm(index))?;
-            let calls = calls.into_iter().collect::<Option<Vec<_>>>();
-            Some(RewrittenArm {
-                arm: rewritten_arm,
-                calls: calls.ok_or_else(|| missing_arm(index))?,
-            })
-        };
+        let evaluator = self.arm_evaluator(index)?;
+        let rewrite = self.rewrite(index)?;
         let found = search(
             samples,
             self.settings.threads(),
             || (),
             |(), at| {
-                self.sample(
-                    tag,
-                    plan,
-                    &arm,
-                    rewrite.as_ref(),
-                    &kept,
-                    Sampler::new(seed, at),
-                )
+                let sampler = Sampler::new(seed, at);
+                let sampled =
+                    self.sample(arm.tag(), plan, &evaluator, rewrite.as_ref(), kept, sampler);
+                sampled.err()
             },
         );
-        found.failure.map_or(Ok(()), |(_, error)| Err(error))
+        found.failure.map_or(Ok(samples), |(_, error)| Err(error))
     }
 
-    /// One sample of [`Obligations::check_reads`]: the error it finds, if any.
-    fn sample(
-        &self,
-        tag: &str,
-        plan: &crate::utils::arm_plan::ArmPlan,
-        arm: &ArmEvaluator,
-        rewrite: Option<&RewrittenArm>,
-        kept: &[usize],
-        mut sampler: Sampler,
-    ) -> Option<ObligationError> {
-        let mut full = Vec::with_capacity(self.fields.len());
-        let mut other = Vec::with_capacity(self.fields.len());
-        for (position, (_, domain)) in self.fields.iter().enumerate() {
-            let value = domain.get(sampler.below(domain.size()))?;
-            let changed = if kept.contains(&position) {
-                value.clone()
-            } else {
-                domain.get(sampler.below(domain.size()))?
-            };
-            full.push(value);
-            other.push(changed);
+    /// Arm `index` with its calls to abstract replaced, each call with the fields it reads;
+    /// `None` when it calls none.
+    fn rewrite(&self, index: usize) -> Result<Option<RewrittenArm>, ObligationError> {
+        let (guard, value) = self.arm_exprs(index)?;
+        let spec = self.model.module().spec();
+        let calls = arm_calls(spec, self.model, &self.node, guard, value);
+        if calls.is_empty() {
+            return Ok(None);
         }
-        let event = plan.events.get(sampler.below(plan.events.size()))?;
-        let (node, changed) = (self.record(full.clone()), self.record(other.clone()));
-        let result = arm.eval(&arm.bind(&node, &[]), Some(&event));
-        let changed_result = arm.eval(&arm.bind(&changed, &[]), Some(&event));
-        if !self.results_agree(&result, &changed_result, &full, &other) {
-            return Some(ObligationError::ReadsIncomplete {
-                arm: tag.to_owned(),
-                state: node.to_string(),
-                changed: changed.to_string(),
-                event: event.to_string(),
-            });
+        let mut evaluators = Vec::with_capacity(calls.len());
+        for (def, call) in &calls {
+            let evaluator = ArmEvaluator::new(self.model.evaluator(), self.step, call, 0)
+                .ok_or_else(|| internal(format!("arm {} is not part of Step", index + 1)))?;
+            let reads = ReadSet::of(spec, self.model, &self.node, call);
+            let support = reads.support(self.fields.iter().map(|(name, _)| name.as_str()));
+            let operator = self.model.module().definition_name(*def).to_owned();
+            evaluators.push((evaluator, support, operator));
         }
-        let rewrite = rewrite?;
-        let values: Option<Vec<Value>> = rewrite
-            .calls
-            .iter()
-            .map(|call| call.eval(&call.bind(&node, &[]), None).ok())
-            .collect();
-        let rewritten = rewrite
-            .arm
-            .eval(&rewrite.arm.bind(&node, &values?), Some(&event));
-        let same = match (&result, &rewritten) {
-            (Ok(a), Ok(b)) => a.equals(b).unwrap_or(false),
-            (Err(_), Err(_)) => true,
-            (Ok(_), Err(_)) | (Err(_), Ok(_)) => false,
-        };
-        (!same).then(|| ObligationError::RewriteDiffers {
-            arm: tag.to_owned(),
-            state: node.to_string(),
-            event: event.to_string(),
-        })
+        let defs: Vec<_> = calls.iter().map(|(def, _)| *def).collect();
+        let evaluator = self.rewritten(index, &defs)?;
+        let (_, arm) = self.rewritten_arm(&evaluator, index, defs.len())?;
+        Ok(Some(RewrittenArm {
+            arm,
+            calls: evaluators,
+        }))
     }
 
     /// Whether the step's results `a` and `b`, from nodes with the fields `in_a` and `in_b`,
     /// agree: both fail, or they send the same messages and their next nodes agree field by
     /// field.
-    fn results_agree(
+    pub(super) fn results_agree(
         &self,
         a: &Result<Value, String>,
         b: &Result<Value, String>,

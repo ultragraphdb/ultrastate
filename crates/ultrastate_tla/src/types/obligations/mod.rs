@@ -7,19 +7,21 @@ mod obligations_abstract;
 mod obligations_arms;
 mod obligations_check;
 mod obligations_joint;
+mod obligations_operator;
 mod obligations_reads;
+mod obligations_sample;
 mod obligations_verdict;
 
 use tla_tools_eval::Value;
 use tla_tools_resolve::{DefBody, DefId, Expr, ExprKind};
 use tla_tools_value::Symbol;
 
-use crate::utils::admission::Admission;
-use crate::utils::arm_plan::ArmPlan;
-use crate::utils::value_domain::ValueDomain;
+use crate::types::admission::Admission;
+use crate::types::arm_plan::ArmPlan;
+use crate::types::value_domain::ValueDomain;
 use crate::{
-    NodeTypes, ObligationError, ObligationSettings, RecordType, Refusal, StepArm, SubsetError,
-    TlaModel, TlaType,
+    NodeTypes, ObligationError, ObligationSettings, RecordType, Refusal, StepArm, SubsetCheck,
+    SubsetError, TlaModel, TlaType,
 };
 
 /// The obligations of a node specification's `Step`, checked before generation.
@@ -27,10 +29,11 @@ use crate::{
 /// Each arm of `Step`'s `CASE`, for every type-admitted node `s`, reachable or not, and every
 /// event `e` of the arm's tag, must evaluate without error, keep the node in `Node`, and send at
 /// most the outbox's capacity of messages, each in `Message`. The check varies only the fields
-/// of `s` an arm reads, the others fixed. When an arm's joint check exceeds the abstraction
-/// limit, each call of an operator with `s` alone is checked on its own, and the arm is checked
-/// with those calls replaced by values from their result sets; a failure there is confirmed by
-/// the joint check before it is reported.
+/// of `s` an arm reads, the others fixed, and confirms on random nodes that the fields left
+/// out do not change the arm's result. When an arm's joint check exceeds the abstraction
+/// limit, each call of a module-level operator with `s` alone is checked on its own, and the
+/// arm is checked with those calls replaced by values from their result sets; a failure there,
+/// or an operator's own, is confirmed before it is reported.
 pub struct Obligations<'m> {
     model: &'m TlaModel,
     settings: ObligationSettings,
@@ -49,13 +52,28 @@ impl<'m> Obligations<'m> {
     ///
     /// # Errors
     /// - [`ObligationError::Types`] when the types of `Node`, `Event` or `Message` cannot be
-    ///   read or enumerated;
+    ///   read or enumerated, or `Node` declares a sentinel;
+    /// - [`ObligationError::Subset`] with the first construct of `Step`, or of an operator it
+    ///   reaches, outside `TLA-core`;
     /// - [`ObligationError::StepShape`] when `Step(s, e)` is missing or not a `CASE`;
     /// - [`ObligationError::ArmWithoutTag`], [`ObligationError::TagRepeated`],
     ///   [`ObligationError::TagOutsideEvent`] or [`ObligationError::TagMissing`] when the arms'
     ///   tags are not distinct literals covering `Event`.
     pub fn new(model: &'m TlaModel, settings: ObligationSettings) -> Result<Self, ObligationError> {
         let types = NodeTypes::read(model).map_err(ObligationError::Types)?;
+        if let Some(sentinel) = types.node().sentinel() {
+            let location = model
+                .module()
+                .definition("Node")
+                .map(|def| model.module().definition_location(def));
+            let refusal = Refusal::UnsupportedType(format!(
+                "Node declares the sentinel {sentinel}: a node is a record of Node's fields"
+            ));
+            return Err(ObligationError::Types(SubsetError::new(refusal, location)));
+        }
+        if let Some(refusal) = SubsetCheck::step(model.module()).refusals().first() {
+            return Err(ObligationError::Subset(refusal.clone()));
+        }
         let node = TlaType::Record(types.node().clone());
         let event = TlaType::Union(types.event().clone());
         let message = TlaType::Union(types.message().clone());
@@ -97,15 +115,26 @@ impl<'m> Obligations<'m> {
         &self.settings
     }
 
+    /// The arm at `index` and what its check varies.
+    fn arm(&self, index: usize) -> Result<(&StepArm, &ArmPlan), ObligationError> {
+        match (self.arms.get(index), self.plans.get(index)) {
+            (Some(arm), Some(plan)) => Ok((arm, plan)),
+            (None, _) | (_, None) => Err(internal(format!("no arm {}", index + 1))),
+        }
+    }
+
     /// The guard and the value of arm `index` of `Step`'s `CASE`.
-    fn arm_exprs(&self, index: usize) -> Option<(&'m Expr, &'m Expr)> {
+    fn arm_exprs(&self, index: usize) -> Result<(&'m Expr, &'m Expr), ObligationError> {
+        let missing = || internal(format!("arm {} is not part of Step", index + 1));
         let DefBody::Expr(body) = &self.model.module().spec().def(self.step).body else {
-            return None;
+            return Err(missing());
         };
         let ExprKind::Case { arms, .. } = &body.kind else {
-            return None;
+            return Err(missing());
         };
-        arms.get(index).map(|(guard, value)| (guard, value))
+        arms.get(index)
+            .map(|(guard, value)| (guard, value))
+            .ok_or_else(missing)
     }
 
     /// The position of the arm `tag`.
@@ -129,15 +158,21 @@ impl<'m> Obligations<'m> {
 
     /// The node with the fields at the positions `support` set to the mixed-radix digits of
     /// `index`, the first varying fastest, and every other field at its first value.
-    fn node(&self, support: &[usize], index: u128) -> Option<Value> {
+    fn node(&self, support: &[usize], index: u128) -> Result<Value, ObligationError> {
         let mut values = self.base.clone();
         let mut rest = index;
         for &field in support {
-            let (_, domain) = self.fields.get(field)?;
-            *values.get_mut(field)? = domain.get(rest % domain.size())?;
-            rest /= domain.size();
+            let value = self.fields.get(field).and_then(|(_, domain)| {
+                let value = domain.get(rest % domain.size())?;
+                rest /= domain.size();
+                Some(value)
+            });
+            match (value, values.get_mut(field)) {
+                (Some(value), Some(slot)) => *slot = value,
+                (None, _) | (_, None) => return Err(internal(format!("no node {index}"))),
+            }
         }
-        Some(self.record(values))
+        Ok(self.record(values))
     }
 
     /// The node whose fields have `values`, in `Node`'s order.
@@ -164,4 +199,9 @@ impl<'m> Obligations<'m> {
 /// The type error `message` describes.
 fn types_error(message: String) -> ObligationError {
     ObligationError::Types(SubsetError::new(Refusal::UnsupportedType(message), None))
+}
+
+/// The internal inconsistency `what`.
+fn internal(what: String) -> ObligationError {
+    ObligationError::Internal(what)
 }

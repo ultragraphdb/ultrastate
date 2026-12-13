@@ -3,10 +3,12 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+pub mod process;
+
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
-use ultrastate_tla::{Location, Refusal, SubsetCheck, TlaModel, TlaModule};
+use ultrastate_tla::{Location, Obligations, Refusal, SubsetCheck, TlaModel, TlaModule};
 
 /// The folder of the single-decree Synod specification.
 pub fn synod_spec() -> PathBuf {
@@ -49,4 +51,10 @@ pub fn refusal_lines(name: &str) -> Vec<(String, usize)> {
             (refusal.to_string(), location.line())
         })
         .collect()
+}
+
+/// The fields the arm `tag` of `obligations` reads.
+pub fn reads<'o>(obligations: &'o Obligations<'_>, tag: &str) -> Vec<&'o str> {
+    let arm = obligations.arms().iter().find(|arm| arm.tag() == tag);
+    arm.unwrap().reads().iter().map(String::as_str).collect()
 }

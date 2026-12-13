@@ -6,7 +6,7 @@ Node == [x : 0..3, w : 0..3, flag : BOOLEAN, pair : (0..1) \X {"a", "b"},
          set : SUBSET (0..1), f : [0..1 -> 0..1]]
 Message == [tag : {"Note"}, v : 0..3]
 Event == [tag : {"Same", "Apart", "Burst", "Stray", "Bare", "Shrink", "Scalar", "Widen",
-                 "Pair", "Flag", "Set", "Word"}] \cup Message
+                 "Pair", "Flag", "Set", "Word", "Last"}] \cup Message
 Quiet(s) == [node |-> s, out |-> <<>>]
 \* Two operators that read the same field: abstracted, they vary apart.
 Low(s) == s.x
@@ -31,6 +31,9 @@ Step(s, e) ==
     [] e.tag = "Flag" -> Quiet([s EXCEPT !.flag = 1])
     [] e.tag = "Set" -> Quiet([s EXCEPT !.set = {5}])
     [] e.tag = "Word" -> Quiet([s EXCEPT !.pair = <<0, "c">>])
+    \* Fails on the last combination of results only: Low(s) = 3 and Other(s) = 1.
+    [] e.tag = "Last" ->
+         IF Low(s) = 3 /\ Other(s) = 1 THEN Quiet([s EXCEPT !.x = 9]) ELSE Quiet(s)
     [] e.tag = "Note" ->
          [node |-> [s EXCEPT !.f[e.v % 2] = 1 - @, !.set = @ \cup {0}],
           out |-> <<[tag |-> "Note", v |-> e.v]>>]

@@ -31,6 +31,18 @@ mod union_type;
 mod variant;
 mod violation;
 
+pub(crate) mod abstract_outcome;
+pub(crate) mod admission;
+pub(crate) mod arm_evaluator;
+pub(crate) mod arm_plan;
+pub(crate) mod found;
+pub(crate) mod read_analyzer;
+pub(crate) mod read_set;
+pub(crate) mod read_source;
+pub(crate) mod rewritten_arm;
+pub(crate) mod sampler;
+pub(crate) mod value_domain;
+
 pub use arm_report::ArmReport;
 pub use cluster_types::ClusterTypes;
 pub use cluster_variable::ClusterVariable;

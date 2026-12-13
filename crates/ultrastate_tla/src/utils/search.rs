@@ -6,13 +6,7 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, PoisonError};
 
-/// What a search over the indexes `0..count` found.
-pub(crate) struct Found<F, S> {
-    /// The failure at the smallest failing index, with that index.
-    pub failure: Option<(u64, F)>,
-    /// Each worker's accumulator.
-    pub states: Vec<S>,
-}
+use crate::types::found::Found;
 
 /// Runs `check` on `threads` workers over the indexes `0..count`, each worker with its own
 /// accumulator made by `init`, and finds the failure at the smallest index: a worker stops at

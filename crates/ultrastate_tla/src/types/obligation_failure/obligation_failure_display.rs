@@ -11,8 +11,8 @@ impl fmt::Display for ObligationFailure {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
-            "{}: {}\n  s = {}",
-            self.subject, self.violation, self.state
+            "{}: {}: {}\n  s = {}",
+            self.location, self.subject, self.violation, self.state
         )?;
         match &self.event {
             Some(event) => write!(f, "\n  e = {event}"),
