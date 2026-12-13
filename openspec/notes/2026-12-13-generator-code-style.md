@@ -4,8 +4,8 @@ How the Rust that the generator prints from a `TLA-core` specification looks, an
 come from the code generators of avionics (SCADE KCG, Vélus, Simulink Embedded Coder), from
 NASA's Power of Ten, from the Safety-Critical Rust Coding Guidelines, and from this repository's
 `ULTRA_STYLE.md`, `TIGER_STYLE.md` and `AGENTS.md`. The second generator spike (`gen2`) follows
-them; its output for the Synod priest is the crate `ultrastate_example_paxos_simple` in
-`examples/paxos/paxos_simple/out`, and the measurements below are of that crate.
+them; its output for the Synod priest is the crate `paxos_single` in
+`examples/paxos/paxos_simple/out/paxos_single`, and the measurements below are of that crate.
 
 ## What qualified generators do
 
@@ -71,10 +71,22 @@ that output small, total and easy to read, so the check is cheap and a reviewer 
    outside `Message`, and `from_index` is its inverse. They replace a 204-entry table.
 9. **Every file says what made it.** Each file begins with the repository's license header and a
    generated-code header: the time, the generator, the parser's commit, the source as a path from
-   the repository's root with its commit, and the model's constants. Before it writes `src/`, the
-   generator checks that every file there carries that header, so it never deletes a file it did
-   not write.
-10. **One file, or one module per type.** By default the crate is one `lib.rs`. With
+   the repository's root with its commit, the model's constants, and the SHA-256 of everything
+   below the header (`Content:`). The generator formats its output in a staging folder and
+   publishes it file by file:
+   - a file on disk whose recorded hash and content both equal the new hash stays as it is,
+     header and time included, so a regeneration that changes no code changes no file;
+   - a file edited by hand no longer matches its recorded hash and is replaced;
+   - a generated file the run no longer produces is removed;
+   - a file under `src/` without the generated-code header stops the run before anything is
+     written, so the generator never replaces or deletes a file it did not write.
+
+   The crate is committed: the checks hold for this code, and a change to the specification or
+   the generator shows as a diff of the Rust.
+10. **One crate per name, one file or one module per type.** `--folder_out_name=<name>` writes
+    the crate to `out/<name>/` and names it `<name>`: Cargo requires unique package names in a
+    workspace, so each generated crate takes its own (`paxos_single` for the Synod priest). By
+    default the crate is one `lib.rs`. With
     `--multiple_out_files` it takes the layout of `AGENTS.md`:
     - `src/types/` holds one module per type. A type with getters or trait impls gets a folder,
       with its `From` impls in `<type>_from.rs` and `Message`'s index in `message_index.rs`;
@@ -125,6 +137,10 @@ successor check each side has 15,662,381 edges.
   `step` stays total on it, but only T3's domain covers its result.
 - **The crate's extra lints** (`indexing_slicing`, `as_conversions`) are crate attributes. Ultra
   Style keeps one lint table for the workspace; they move there once the other crates comply.
+- **A check that the committed crate is current**: `make check-generated` would regenerate into a
+  temporary folder and compare hashes, catching a specification or generator change nobody
+  regenerated for. A check of the recorded hashes alone, which needs no generator, would catch
+  hand edits.
 - **The generator itself** is a spike: one 1,800-line file in the scratchpad. It becomes a crate
   under the openspec change `add-tla-generation`.
 

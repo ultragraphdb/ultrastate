@@ -1,0 +1,31 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+//
+// GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
+//
+// Generated:  2026-12-13 07:36:08 UTC
+// Generator:  generate-spike 0.0.0 (gen2)
+// Parser:     tla-rs f1f6c668965d
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate c18e425b4c5a, committed)
+// Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
+// Content:    sha256 a2b3ae03ac8a731ca7542e25287ceb11768fb03a76fe2d11350988df8afd50ad
+
+//! The arm of `step` for the event `Voted`.
+
+use crate::{bit, quiet, Int, Node, NodeOut, Status};
+
+/// From the arm `e.tag = "Voted"` of `Step` (SynodPriest.tla:150).
+pub(crate) fn step_voted(s: Node, e_b: Int, e_pst: Int) -> NodeOut {
+    if (s.status == Status::Polling) && (e_b == s.last_tried) {
+        quiet({
+            let mut r = s;
+            let old = r.voters;
+            r.voters = old | bit(i32::from(e_pst));
+            r
+        })
+    } else {
+        quiet(s)
+    }
+}

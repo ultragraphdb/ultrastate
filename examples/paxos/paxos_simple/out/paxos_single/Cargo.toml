@@ -1,0 +1,20 @@
+# GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
+#
+# Generated:  2026-12-13 07:36:06 UTC
+# Generator:  generate-spike 0.0.0 (gen2)
+# Parser:     tla-rs f1f6c668965d
+# Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate c18e425b4c5a, committed)
+# Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
+# Content:    sha256 ff7f6d8a5f8afae20a612e67d6af7099ba66493278ef20b2ee13ab2bb5588dc1
+
+[package]
+name = "paxos_single"
+description = "The Synod priest of The Part-Time Parliament, generated from SynodPriest.tla: no_std, no heap, no unsafe"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license = "Apache-2.0"
+publish = false
+
+[lints]
+workspace = true

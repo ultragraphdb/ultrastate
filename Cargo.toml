@@ -5,6 +5,7 @@ members = [
     "crates/ultrastate_statechart",
     "crates/ultrastate_bench",
     "crates/ultrastate_sweep",
+    "examples/paxos/paxos_simple/out/paxos_single",
 ]
 
 [workspace.package]

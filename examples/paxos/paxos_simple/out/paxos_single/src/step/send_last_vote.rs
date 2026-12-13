@@ -1,0 +1,35 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+//
+// GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
+//
+// Generated:  2026-12-13 07:36:08 UTC
+// Generator:  generate-spike 0.0.0 (gen2)
+// Parser:     tla-rs f1f6c668965d
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate c18e425b4c5a, committed)
+// Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
+// Content:    sha256 69d8bc2c11a33a49d94b0f2159fe70f274b738e87c90ceed17df422d37b60ebc
+
+//! The arm of `step` for the event `SendLastVote`.
+
+use crate::{narrow, owner, quiet, send, Message, Node, NodeOut};
+
+/// From the arm `e.tag = "SendLastVote"` of `Step` (SynodPriest.tla:115).
+pub(crate) fn step_send_last_vote(s: Node) -> NodeOut {
+    if s.next_bal > s.prev_bal {
+        send(
+            s,
+            Message::LastVote {
+                to: narrow(owner(i32::from(s.next_bal))),
+                b: s.next_bal,
+                pst: s.me,
+                vbal: s.prev_bal,
+                vdec: s.prev_dec,
+            },
+        )
+    } else {
+        quiet(s)
+    }
+}

@@ -6,9 +6,9 @@ From the publication to generated Rust:
    and every departure from the paper.
 2. [`spec`](spec): the TLA+ specification of a priest and of the cluster,
    and the model checked.
-3. [`out`](out): the Rust crate `ultrastate_example_paxos_simple`, which will hold
-   the generated core, its traceability table, its receipt and its
-   back-to-back tests.
+3. [`out`](out): the Rust crate [`paxos_single`](out/paxos_single), the priest
+   generated from the specification. Its traceability table, its receipt and
+   its back-to-back tests are still to come.
 
 The multi-decree Parliament, Multi-Paxos, is the example
 [`../paxos_multi`](../paxos_multi).
