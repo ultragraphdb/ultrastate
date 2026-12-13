@@ -145,7 +145,11 @@ impl Printer<'_> {
                     .map(|v| v.fields())
                     .ok_or_else(|| GenError::Internal(format!("no variant {tag} of {union}")))?;
                 let ty = self.field_type(fields, field)?;
-                Ok((ty.load(&format!("{r}_{}", snake(field))), ty))
+                let local = env
+                    .fields
+                    .get(&(r.clone(), field.to_owned()))
+                    .ok_or_else(|| GenError::Internal(format!("no local for {r}.{field}")))?;
+                Ok((ty.load(local), ty))
             }
             RustType::Int(_)
             | RustType::Bool
@@ -183,7 +187,7 @@ impl Printer<'_> {
         if let RustType::Seq(name, _, element) = ft {
             return self.seq_app(ctx, expr, (&f, &name, *element), args, env);
         }
-        let RustType::Array(_, _, element) = ft else {
+        let RustType::Array(_, element) = ft else {
             return Err(self.refuse(ctx, expr, "an application of other than a function"));
         };
         let [arg] = args.as_slice() else {
@@ -208,7 +212,10 @@ impl Printer<'_> {
                 (ExceptKey::Field(f), RustType::Struct(name)) => {
                     self.field_type(self.table.struct_fields(name)?, f.as_str())?
                 }
-                (ExceptKey::Apply(_), RustType::Array(_, _, element)) => (**element).clone(),
+                (
+                    ExceptKey::Apply(_),
+                    RustType::Array(_, element) | RustType::Seq(_, _, element),
+                ) => (**element).clone(),
                 (ExceptKey::Field(_) | ExceptKey::Apply(_), other) => {
                     return Err(GenError::unsupported(
                         format!("an EXCEPT path into {other:?}"),

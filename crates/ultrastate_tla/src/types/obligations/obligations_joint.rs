@@ -18,10 +18,10 @@ impl Obligations<'_> {
         self.nodes(&plan.support).saturating_mul(plan.events.size())
     }
 
-    /// The evaluator of arm `index` of `Step` as written.
+    /// The evaluator of arm `index` of `Step` as written, its `EXCEPT`s guarded.
     pub(super) fn arm_evaluator(&self, index: usize) -> Result<ArmEvaluator, ObligationError> {
-        let (_, value) = self.arm_exprs(index)?;
-        ArmEvaluator::new(self.model.evaluator(), self.step, value, 0)
+        let value = self.checked_arm(index)?;
+        ArmEvaluator::new(&self.checked, self.step, value, 0)
             .ok_or_else(|| internal(format!("arm {} is not part of Step", index + 1)))
     }
 

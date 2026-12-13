@@ -67,7 +67,7 @@ fn a_definition_used_once_is_inlined() {
 #[test]
 fn a_definition_used_twice_where_both_are_evaluated_is_bound_once() {
     let code = function("step_twice");
-    assert!(code.contains(&format!("{{ let a = {A}; quiet(")), "{code}");
+    assert!(code.contains(&format!("    let a = {A}; quiet(")), "{code}");
     assert_eq!(code.matches(A).count(), 1, "{code}");
     assert!(code.contains("r.v = narrow((a * a) - a)"), "{code}");
 }
@@ -83,7 +83,7 @@ fn a_definition_used_in_the_branches_of_an_if_alone_is_inlined() {
 fn a_definition_used_in_the_guard_and_a_branch_is_bound_once() {
     let code = function("step_guard");
     assert!(
-        code.contains(&format!("{{ let a = {A}; if a > 3 {{")),
+        code.contains(&format!("    let a = {A}; if a > 3 {{")),
         "{code}"
     );
     assert_eq!(code.matches(A).count(), 1, "{code}");
@@ -100,7 +100,7 @@ fn a_definition_used_under_a_quantifier_alone_is_inlined() {
 fn a_let_in_an_in_body_is_bound_after_the_outer_let_it_reads() {
     let code = function("step_nested");
     assert!(
-        code.contains(&format!("{{ let a = {A}; let b = a * 2; quiet(")),
+        code.contains(&format!("    let a = {A}; let b = a * 2; quiet(")),
         "{code}"
     );
     assert!(code.contains("narrow(b + (b - a))"), "{code}");
@@ -109,7 +109,7 @@ fn a_let_in_an_in_body_is_bound_after_the_outer_let_it_reads() {
 #[test]
 fn of_two_definitions_one_is_bound_and_the_other_inlined() {
     let code = function("step_pair");
-    assert!(code.contains(&format!("{{ let a = {A}; quiet(")), "{code}");
+    assert!(code.contains(&format!("    let a = {A}; quiet(")), "{code}");
     assert!(!code.contains("let c"), "{code}");
     assert!(code.contains("narrow(a + ((a + 1) - a))"), "{code}");
 }
@@ -146,7 +146,7 @@ fn a_local_takes_no_name_of_a_called_function_or_a_keyword() {
     let code = function("step_hide");
     assert!(
         code.contains(&format!(
-            "{{ let quiet_value = {A}; let type_value = i32::from(s.n) * 2; quiet("
+            "    let quiet_value = {A}; let type_value = i32::from(s.n) * 2; quiet("
         )),
         "{code}"
     );
@@ -172,7 +172,7 @@ fn printed(name: &str) -> String {
 fn the_in_body_is_found_past_comments_and_parentheses() {
     let code = printed("Shapes");
     assert!(
-        code.contains("{ let u = k + 1; (u + (u * 2)) * (u + u) }"),
+        code.contains("    let u = k + 1; (u + (u * 2)) * (u + u)\n"),
         "{code}"
     );
 }
@@ -181,7 +181,7 @@ fn the_in_body_is_found_past_comments_and_parentheses() {
 fn a_definition_only_a_later_one_reads_keeps_its_let() {
     let code = printed("Chain");
     assert!(
-        code.contains("{ let a1 = k + 1; let b1 = a1 * 2; b1 + b1 }"),
+        code.contains("    let a1 = k + 1; let b1 = a1 * 2; b1 + b1\n"),
         "{code}"
     );
 }

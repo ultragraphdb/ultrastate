@@ -27,7 +27,7 @@ use crate::types::const_value::ConstValue;
 use crate::types::let_groups::LetGroups;
 use crate::types::top_case::TopCase;
 use crate::utils::helpers::helpers;
-use crate::utils::names::upper;
+use crate::utils::names::{is_keyword, upper};
 use crate::{FnItem, GenError, RustType, TypeTable};
 
 /// Printed Rust and its type.
@@ -44,6 +44,8 @@ pub struct Printer<'m> {
     sentinels: Vec<ConstItem>,
     /// The local names the function being printed has taken.
     used: HashSet<String>,
+    /// The functions the definition being printed calls: no local takes one of their names.
+    hidden: HashSet<String>,
     /// Each printed operator: its Rust name, result type and parameter types.
     instances: HashMap<DefId, (String, RustType, Vec<RustType>)>,
     top: Option<TopCase>,
@@ -88,6 +90,7 @@ impl<'m> Printer<'m> {
             fns: Vec::new(),
             sentinels: Vec::new(),
             used: HashSet::new(),
+            hidden: HashSet::new(),
             instances: HashMap::new(),
             top: None,
             lets: LetGroups::new(spec),
@@ -151,16 +154,30 @@ impl<'m> Printer<'m> {
             .ok_or_else(|| GenError::unsupported(format!("the missing definition {name}"), None))
     }
 
-    /// `stem`, or `stem_2`, `stem_3`, ... if the function already uses it: no local shadows another.
+    /// A local named after `stem`: `stem`, with `_value` appended while it is a Rust keyword or
+    /// the name of a helper or of a function the definition calls, which the local would hide;
+    /// then with `_2`, `_3`, ... while the function already uses it. No local shadows another.
     fn fresh(&mut self, stem: &str) -> String {
-        let mut name = stem.to_owned();
+        let mut stem = stem.to_owned();
+        while self.hides(&stem) {
+            stem.push_str("_value");
+        }
+        let mut name = stem.clone();
         let mut k = 1;
-        while self.used.contains(&name) {
+        while self.used.contains(&name) || self.hides(&name) {
             k += 1;
             name = format!("{stem}_{k}");
         }
         let _new = self.used.insert(name.clone());
         name
+    }
+
+    /// Whether a local named `name` is refused: a Rust keyword, or the name of a helper or of a
+    /// function the definition being printed calls.
+    fn hides(&self, name: &str) -> bool {
+        is_keyword(name)
+            || self.hidden.contains(name)
+            || helpers(0).iter().any(|(helper, _)| *helper == name)
     }
 
     /// Frees `name` once its scope has ended: a sibling scope may take it again.

@@ -3,16 +3,13 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use std::collections::HashSet;
-
-use tla_tools_resolve::{DefBody, DefId, Expr, ExprKind, Scope};
+use tla_tools_resolve::{DefBody, DefId, Expr};
 
 use super::{Printed, Printer};
 use crate::types::env::Env;
 use crate::utils::code::{bare, is_simple, is_untyped, uses};
-use crate::utils::helpers::helpers;
-use crate::utils::let_uses::{let_uses, visit_calls};
-use crate::utils::names::{is_keyword, snake};
+use crate::utils::let_uses::let_uses;
+use crate::utils::names::snake;
 use crate::{GenError, RustType};
 
 /// A `LET` definition bound before its `IN` body: the definition, the local and its value.
@@ -94,44 +91,25 @@ impl Printer<'_> {
         if count < 2 || !sure {
             return None;
         }
-        let saved = (self.used.clone(), env.cur, env.variant.clone());
+        let saved = (
+            self.used.clone(),
+            env.cur,
+            env.variant.clone(),
+            env.fields.clone(),
+        );
         let _back = env.push(Some(saved.1));
         let printed = self.ex(def, body, env, None);
         env.cur = saved.1;
         // A body that needs the type its use expects, as a string literal does, is printed at
         // each use.
         let Ok((value, ty)) = printed else {
-            (self.used, _, env.variant) = saved;
+            (self.used, _, env.variant, env.fields) = saved;
             return None;
         };
         if is_simple(&value) || is_untyped(&value) || !settled(&ty) {
             return None;
         }
-        let stem = self.let_stem(expr, &snake(info.name.as_str()));
-        Some((self.fresh(&stem), value, ty))
-    }
-
-    /// `stem`, or `stem_value` when `stem` is a Rust keyword, a helper's name or the name of a
-    /// function `expr` calls, which a local of that name would hide.
-    fn let_stem(&self, expr: &Expr, stem: &str) -> String {
-        let spec = self.spec();
-        let mut called = HashSet::new();
-        visit_calls(spec, expr, &mut |call, _| {
-            if let ExprKind::Call {
-                def,
-                scope: Scope::Global,
-                ..
-            } = &call.kind
-            {
-                let _new = called.insert(snake(spec.def(*def).name.as_str()));
-            }
-        });
-        let helper = helpers(0).iter().any(|(name, _)| *name == stem);
-        if is_keyword(stem) || helper || called.contains(stem) {
-            format!("{stem}_value")
-        } else {
-            stem.to_owned()
-        }
+        Some((self.fresh(&snake(info.name.as_str())), value, ty))
     }
 }
 
@@ -140,7 +118,7 @@ impl Printer<'_> {
 fn settled(ty: &RustType) -> bool {
     match ty {
         RustType::Bits(domain) => !domain.is_empty(),
-        RustType::Array(_, _, element) | RustType::Opt(element) | RustType::Seq(_, _, element) => {
+        RustType::Array(_, element) | RustType::Opt(element) | RustType::Seq(_, _, element) => {
             settled(element)
         }
         RustType::Unknown => false,

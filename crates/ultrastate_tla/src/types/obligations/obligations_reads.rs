@@ -94,8 +94,9 @@ impl Obligations<'_> {
         }
         let mut evaluators = Vec::with_capacity(calls.len());
         for (def, call) in &calls {
-            let evaluator = ArmEvaluator::new(self.model.evaluator(), self.step, call, 0)
-                .ok_or_else(|| internal(format!("arm {} is not part of Step", index + 1)))?;
+            let evaluator =
+                ArmEvaluator::new(&self.checked, self.step, self.checked_part(call)?, 0)
+                    .ok_or_else(|| internal(format!("arm {} is not part of Step", index + 1)))?;
             let reads = ReadSet::of(spec, self.model, &self.node, call);
             let support = reads.support(self.fields.iter().map(|(name, _)| name.as_str()));
             let operator = self.model.module().definition_name(*def).to_owned();
@@ -103,7 +104,7 @@ impl Obligations<'_> {
         }
         let defs: Vec<_> = calls.iter().map(|(def, _)| *def).collect();
         let evaluator = self.rewritten(index, &defs)?;
-        let (_, arm) = self.rewritten_arm(&evaluator, index, defs.len())?;
+        let (_, arm) = self.rewritten_arm(&evaluator, index, &defs)?;
         Ok(Some(RewrittenArm {
             arm,
             calls: evaluators,

@@ -12,13 +12,17 @@ mod obligations_reads;
 mod obligations_sample;
 mod obligations_verdict;
 
-use tla_tools_eval::Value;
+use std::sync::Arc;
+
+use tla_tools_eval::{Evaluator, Value};
 use tla_tools_resolve::{DefBody, DefId, Expr, ExprKind};
 use tla_tools_value::Symbol;
 
 use crate::types::admission::Admission;
 use crate::types::arm_plan::ArmPlan;
 use crate::types::value_domain::ValueDomain;
+use crate::utils::except_guard::guarded;
+use crate::utils::tree::children;
 use crate::{
     NodeTypes, ObligationError, ObligationSettings, RecordType, Refusal, StepArm, SubsetCheck,
     SubsetError, TlaModel, TlaType,
@@ -34,9 +38,12 @@ use crate::{
 /// out do not change the arm's result. When an arm's joint check exceeds the abstraction
 /// limit, each call of a module-level operator with `s` alone is checked on its own, and the
 /// arm is checked with those calls replaced by values from their result sets; a failure there,
-/// or an operator's own, is confirmed before it is reported.
+/// or an operator's own, is confirmed before it is reported. The checks evaluate a copy of the
+/// specification in which an `EXCEPT` at a key outside the domain of the function or sequence
+/// it updates fails, where `tla-rs` leaves the value unchanged.
 pub struct Obligations<'m> {
     model: &'m TlaModel,
+    checked: Evaluator,
     settings: ObligationSettings,
     node: RecordType,
     message: TlaType,
@@ -93,6 +100,7 @@ impl<'m> Obligations<'m> {
         let (step, arms, plans) = obligations_arms::read_arms(model, &types, &admission)?;
         Ok(Self {
             model,
+            checked: model.evaluator_over(Arc::new(guarded(model.module().spec()))),
             settings,
             node: types.node().clone(),
             message,
@@ -144,6 +152,34 @@ impl<'m> Obligations<'m> {
         arms.get(index)
             .map(|(guard, value)| (guard, value))
             .ok_or_else(missing)
+    }
+
+    /// The value of arm `index` in the specification the checks evaluate.
+    fn checked_arm(&self, index: usize) -> Result<&Expr, ObligationError> {
+        let missing = || internal(format!("arm {} is not part of Step", index + 1));
+        let DefBody::Expr(body) = &self.checked.spec().def(self.step).body else {
+            return Err(missing());
+        };
+        let ExprKind::Case { arms, .. } = &body.kind else {
+            return Err(missing());
+        };
+        arms.get(index).map(|(_, value)| value).ok_or_else(missing)
+    }
+
+    /// The first part of `Step`'s body in the specification the checks evaluate equal to
+    /// `expr`, a part of the body as written, outside every `EXCEPT` or within one.
+    fn checked_part(&self, expr: &Expr) -> Result<&Expr, ObligationError> {
+        let DefBody::Expr(body) = &self.checked.spec().def(self.step).body else {
+            return Err(internal("Step has no body".to_owned()));
+        };
+        let mut pending = vec![body];
+        while let Some(part) = pending.pop() {
+            if part == expr {
+                return Ok(part);
+            }
+            pending.extend(children(part).into_iter().rev());
+        }
+        Err(internal("a call is not part of Step".to_owned()))
     }
 
     /// The position of the arm `tag`.

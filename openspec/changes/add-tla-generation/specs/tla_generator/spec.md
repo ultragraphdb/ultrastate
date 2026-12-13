@@ -29,14 +29,22 @@ The generator SHALL size each type from the spec's domains:
 - **functions:** over a domain, a fixed array;
 - **sequences:** of capacity `n`, an array of `n` elements with a length, whose slots past the
   length hold one fixed value, so equality, order and hash see the items alone; the outbox is
-  such a sequence when `NodeOut` declares it, and an `Option` otherwise;
+  such a sequence when `NodeOut` declares it, and an `Option` otherwise. An element may be a
+  function or a sequence. A sequence's items hold at most 65,535 scalar values (integers,
+  Booleans, sets and enumeration values, counted through records, arrays and nested
+  sequences), so its length fits a `u16`; the generator refuses a larger one and names the
+  count;
 - **a domain with a sentinel:** an `Option` or the sentinel constant.
 
 `%` SHALL print as `rem_euclid`.
-Reads and narrowings that the obligations prove in range SHALL go through helpers whose fallback
-only a generator bug can reach, with a `debug_assert!` on that fallback.
+Reads, item updates and narrowings that the obligations prove in range SHALL go through helpers
+whose fallback only a generator bug can reach, with a `debug_assert!` on that fallback.
 A `LET` definition without parameters that its `IN` body uses twice or more SHALL be computed once
 before the body when one use is evaluated whenever the body is, and printed at each use otherwise.
+
+#### Scenario: A sequence past the size limit
+- **WHEN** a node declares `BSeq(BSeq(0..1, 300), 300)`
+- **THEN** the generator refuses it, naming the capacity and the 90,300 scalar values
 
 #### Scenario: Synod sizes
 - **WHEN** the Synod priest is generated with 3 priests, ballots 0–1 and decrees 0–1

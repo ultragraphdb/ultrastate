@@ -34,10 +34,26 @@ pub(crate) fn is_untyped(code: &str) -> bool {
             .all(|ch| ch.is_ascii_digit() || matches!(ch, ' ' | '(' | ')' | '+' | '-' | '*'))
 }
 
-/// Whether `code` uses the variable `name`: as a whole identifier, not as a field after `.`.
+/// Whether `code` uses the variable or item `name`: as a whole identifier, not as a field after
+/// `.`, a path segment after `::`, as in `Message::Set`, or a field label before a single `:`,
+/// as in `Node { at: 1 }`.
 pub(crate) fn uses(code: &str, name: &str) -> bool {
+    !use_ends(code, name).is_empty()
+}
+
+/// Whether `code` calls the function `name`: a use of `name` followed by `(`. A local of that
+/// name, as the `r` of `let r = i - 7`, is no call.
+pub(crate) fn calls(code: &str, name: &str) -> bool {
+    use_ends(code, name)
+        .into_iter()
+        .any(|end| code.get(end..).is_some_and(|rest| rest.starts_with('(')))
+}
+
+/// The byte offset past each use of `name` in `code`, as [`uses`] counts them.
+fn use_ends(code: &str, name: &str) -> Vec<usize> {
+    let mut ends = Vec::new();
     if name.is_empty() {
-        return false;
+        return ends;
     }
     let bytes = code.as_bytes();
     let ident = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
@@ -48,21 +64,36 @@ pub(crate) fn uses(code: &str, name: &str) -> bool {
         let before = start
             .checked_sub(1)
             .and_then(|i| bytes.get(i))
-            .is_none_or(|b| !ident(*b) && *b != b'.');
-        let after = bytes.get(end).is_none_or(|b| !ident(*b));
+            .is_none_or(|b| !ident(*b) && *b != b'.' && *b != b':');
+        let label = bytes.get(end) == Some(&b':') && bytes.get(end + 1) != Some(&b':');
+        let after = bytes.get(end).is_none_or(|b| !ident(*b)) && !label;
         if before && after {
-            return true;
+            ends.push(end);
         }
         from = end;
     }
-    false
+    ends
 }
 
 /// `code` without parentheses that enclose all of it.
 pub(crate) fn bare(code: &str) -> String {
+    strip(code, '(', ')')
+}
+
+/// `code` without braces that enclose all of it: the statements and value of a block that is
+/// a function's whole body.
+pub(crate) fn unblock(code: &str) -> String {
+    strip(code, '{', '}')
+}
+
+/// `code` without pairs of `open` and `close` that enclose all of it.
+fn strip(code: &str, open: char, close: char) -> String {
     let mut s = code.trim();
-    while let Some(inner) = s.strip_prefix('(').and_then(|rest| rest.strip_suffix(')')) {
-        if !encloses_all(s) {
+    while let Some(inner) = s
+        .strip_prefix(open)
+        .and_then(|rest| rest.strip_suffix(close))
+    {
+        if !encloses_all(s, open, close) {
             break;
         }
         s = inner.trim();
@@ -70,14 +101,14 @@ pub(crate) fn bare(code: &str) -> String {
     s.to_owned()
 }
 
-/// Whether the parenthesis that opens `s` closes at its last character.
-fn encloses_all(s: &str) -> bool {
+/// Whether the `open` that opens `s` closes at its last character.
+fn encloses_all(s: &str, open: char, close: char) -> bool {
     let mut depth = 0_i32;
     let last = s.len().saturating_sub(1);
     for (i, c) in s.char_indices() {
-        if c == '(' {
+        if c == open {
             depth += 1;
-        } else if c == ')' {
+        } else if c == close {
             depth -= 1;
             if depth == 0 && i != last {
                 return false;

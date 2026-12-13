@@ -3,17 +3,21 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use tla_tools_resolve::{DefBody, DefId, ExprKind};
+use std::collections::HashSet;
+
+use tla_tools_resolve::{DefBody, DefId, Expr, ExprKind, Scope};
 use tla_tools_value::Value;
 use ultrastate_tla::Location;
 
+use super::printer_case::tag_of;
 use super::{Printed, Printer};
 use crate::types::const_item::ConstItem;
 use crate::types::const_value::ConstValue;
 use crate::types::env::Env;
 use crate::types::top_case::TopCase;
-use crate::utils::code::{bare, uses};
+use crate::utils::code::{bare, unblock, uses};
 use crate::utils::hoist::hoist;
+use crate::utils::let_uses::visit_calls;
 use crate::utils::names::{cite, snake, upper};
 use crate::utils::tidy::tidy;
 use crate::{FnGroup, FnItem, GenError, IntRange, RustType};
@@ -96,11 +100,6 @@ impl Printer<'_> {
         let info = spec.def(def);
         let def_name = info.name.as_str();
         let name = snake(def_name);
-        let names: Vec<String> = spec
-            .param_names
-            .get(&def)
-            .map(|names| names.iter().map(|n| snake(n.as_str())).collect())
-            .unwrap_or_default();
         let at = self.model.module().definition_location(def);
         let DefBody::Expr(body) = &info.body else {
             return Err(GenError::unsupported(
@@ -109,11 +108,14 @@ impl Printer<'_> {
             ));
         };
         self.claim_fn(&name, &format!("the operator {def_name}"), Some(at.clone()))?;
+        let saved_used = std::mem::replace(&mut self.used, arm_names(&name, body));
+        let called = self.calls_in(body);
+        let saved_hidden = std::mem::replace(&mut self.hidden, called);
+        let names = self.param_locals(def);
         let mut env = Env::new(info.module);
         for (slot, (n, t)) in names.iter().zip(tys).enumerate() {
             env.bind(slot, n.clone(), t.clone());
         }
-        let saved_used = std::mem::replace(&mut self.used, names.iter().cloned().collect());
         let saved_top = self.top.take();
         if matches!(body.kind, ExprKind::Case { .. }) {
             self.top = Some(TopCase {
@@ -125,9 +127,10 @@ impl Printer<'_> {
         let printed = self.ex(def, body, &mut env, None);
         self.top = saved_top;
         self.used = saved_used;
+        self.hidden = saved_hidden;
         let (code, ty) = printed?;
         let fn_names: Vec<String> = self.fns.iter().map(|f| f.name().to_owned()).collect();
-        let code = bare(&tidy(&hoist(&code, &names, &fn_names))?);
+        let code = unblock(&bare(&tidy(&hoist(&code, &names, &fn_names))?));
         let mut params = Vec::new();
         for (n, t) in names.iter().zip(tys) {
             let n = if uses(&code, n) {
@@ -155,6 +158,35 @@ impl Printer<'_> {
         Ok((name, ty))
     }
 
+    /// A fresh local for each parameter of `def`, named after it.
+    fn param_locals(&mut self, def: DefId) -> Vec<String> {
+        let params = self.spec().param_names.get(&def);
+        params
+            .into_iter()
+            .flatten()
+            .map(|n| self.fresh(&snake(n.as_str())))
+            .collect()
+    }
+
+    /// The Rust names of the module-level definitions `body` calls, in `LET` bodies too: the
+    /// functions a local of the definition must not hide.
+    fn calls_in(&self, body: &Expr) -> HashSet<String> {
+        let spec = self.spec();
+        let mut called = HashSet::new();
+        visit_calls(spec, body, &mut |call, _| {
+            if let ExprKind::Call {
+                def,
+                scope: Scope::Global,
+                ..
+            } = &call.kind
+                && self.is_user(*def)
+            {
+                let _new = called.insert(snake(spec.def(*def).name.as_str()));
+            }
+        });
+        called
+    }
+
     /// A definition without parameters whose value is an integer, as a constant: `NO_BALLOT`.
     pub(crate) fn sentinel(&mut self, def: DefId) -> Option<Printed> {
         let spec = self.spec();
@@ -179,4 +211,16 @@ impl Printer<'_> {
         });
         Some((name, RustType::Int(IntRange::point(i64::from(value)))))
     }
+}
+
+/// The functions the arms of `body` become when it is a `CASE` on a tag, the body of the
+/// function `name`: no parameter or local of `name` takes one of their names.
+fn arm_names(name: &str, body: &Expr) -> HashSet<String> {
+    let ExprKind::Case { arms, .. } = &body.kind else {
+        return HashSet::new();
+    };
+    arms.iter()
+        .filter_map(|(cond, _)| tag_of(cond))
+        .map(|(_, tag)| format!("{name}_{}", snake(&tag)))
+        .collect()
 }

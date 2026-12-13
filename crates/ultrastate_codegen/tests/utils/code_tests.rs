@@ -5,7 +5,9 @@
 
 //! The unit tests of `src/utils/code.rs`, compiled into the library: the helpers are internal.
 
-use crate::utils::code::{atomic, bare, is_simple, is_untyped, paren, uses, variant};
+use crate::utils::code::{
+    atomic, bare, calls, is_simple, is_untyped, paren, unblock, uses, variant,
+};
 
 #[test]
 fn prints_a_variant_with_and_without_fields() {
@@ -34,6 +36,16 @@ fn uses_a_whole_identifier_but_no_field() {
     assert!(!uses("s.e", "e"));
     assert!(!uses("le", "e"));
     assert!(!uses("anything", ""));
+}
+
+#[test]
+fn uses_no_path_segment_and_no_field_label() {
+    assert!(!uses("Message::Set", "Set"));
+    assert!(!uses("i32::from(x)", "from"));
+    assert!(!uses("Node { at: 1 }", "at"));
+    assert!(uses("Node { at: at }", "at"));
+    assert!(uses("Set::MAX", "Set"));
+    assert!(uses("x: Set", "Set"));
 }
 
 #[test]
@@ -81,4 +93,21 @@ fn literals_alone_are_untyped() {
     for code in ["N", "i32::from(x)", "x + 1", "()", ""] {
         assert!(!is_untyped(code), "{code}");
     }
+}
+
+#[test]
+fn unblocks_a_block_that_encloses_all_of_the_code() {
+    assert_eq!(unblock("{ let a = 1; a }"), "let a = 1; a");
+    assert_eq!(unblock(" { { a } } "), "a");
+    assert_eq!(unblock("{ a } == { b }"), "{ a } == { b }");
+    assert_eq!(unblock("let a = 1; { a }"), "let a = 1; { a }");
+    assert_eq!(unblock("Node { a: 1 }"), "Node { a: 1 }");
+}
+
+#[test]
+fn calls_a_function_but_not_a_local_of_its_name() {
+    assert!(calls("let x = r(1);", "r"));
+    assert!(!calls("let r = i - 7; digit(r, 1)", "r"));
+    assert!(!calls("x.r(1)", "r"));
+    assert!(!calls("Self::r(1)", "r"));
 }

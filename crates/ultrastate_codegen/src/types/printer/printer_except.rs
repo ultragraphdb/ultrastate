@@ -13,7 +13,8 @@ use crate::{GenError, RustType};
 
 impl Printer<'_> {
     /// `[b EXCEPT !.f = v, ![k] = w]` as a mutable copy of `b` with each update applied. A key
-    /// outside a function's domain leaves the function as it is, as in TLA+.
+    /// outside a function's domain leaves the function as it is, as in TLA+; a sequence's item is
+    /// updated through `item_mut`, whose fallback leaves the sequence as it is.
     pub(crate) fn except(
         &mut self,
         ctx: DefId,
@@ -50,7 +51,7 @@ impl Printer<'_> {
         let mut deref = false;
         let mut guards = Vec::new();
         let mut slots = Vec::new();
-        for key in &update.path {
+        for (depth, key) in update.path.iter().enumerate() {
             match key {
                 ExceptKey::Field(f) => {
                     lvalue = format!("{lvalue}.{}", snake(f.as_str()));
@@ -65,10 +66,10 @@ impl Printer<'_> {
                     };
                     let (k, _) = self.ex(ctx, key_expr, env, None)?;
                     let slot = self.fresh("slot");
-                    guards.push(format!(
-                        "if let Some({slot}) = usize::try_from({}).ok().and_then(|i| {lvalue}.get_mut(i)) {{ ",
-                        bare(&k)
-                    ));
+                    let container =
+                        self.path_ty(bt, update.path.get(..depth).unwrap_or_default())?;
+                    let entry = self.entry(&container, &lvalue, &bare(&k));
+                    guards.push(format!("if let Some({slot}) = {entry} {{ "));
                     lvalue = slot.clone();
                     slots.push(slot);
                     deref = true;
@@ -93,5 +94,15 @@ impl Printer<'_> {
             guards.join(""),
             ty.store(&v)
         ))
+    }
+
+    /// The entry at the key `k` of `lvalue`, of type `container`, to update, as an `Option`: a
+    /// sequence's item through `item_mut`, an array's entry through `get_mut`.
+    fn entry(&mut self, container: &RustType, lvalue: &str, k: &str) -> String {
+        if let RustType::Seq(name, _, _) = container {
+            self.table.use_seq(name, "item_mut");
+            return format!("{lvalue}.item_mut({k})");
+        }
+        format!("usize::try_from({k}).ok().and_then(|i| {lvalue}.get_mut(i))")
     }
 }

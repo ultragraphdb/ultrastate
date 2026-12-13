@@ -18,7 +18,7 @@ impl RustType {
                 Ok(name.clone())
             }
             Self::Bits(_) => Ok("Set".to_owned()),
-            Self::Array(_, len, element) => Ok(format!("[{}; {len}]", element.storage_type()?)),
+            Self::Array(len, element) => Ok(format!("[{}; {len}]", element.storage_type()?)),
             Self::Opt(element) => Ok(format!("Option<{}>", element.storage_type()?)),
             Self::Unknown => Err(GenError::Internal(
                 "a type no expression fixed is printed".to_owned(),

@@ -96,7 +96,7 @@ fn writes_and_publishes_a_crate() {
 }
 
 /// Each refusal fixture, the message `gen` must stop with.
-const REFUSALS: [(&str, &str); 27] = [
+const REFUSALS: [(&str, &str); 29] = [
     (
         "Overflow.cfg",
         "Overflow.tla:7:30: `i32::from(e_l) * i32::from(e_l)` may take values outside i32",
@@ -200,15 +200,28 @@ const REFUSALS: [(&str, &str); 27] = [
     ),
     (
         "SeqWide.cfg",
-        "SeqWide.tla:6:14: not translated: a sequence of capacity 70000, past 65535",
+        "SeqWide.tla:6:14: not translated: a sequence of capacity 70000 holding 70000 scalar \
+         values, past the 65535 a sequence struct holds",
     ),
     (
-        "SeqNested.cfg",
-        "SeqNested.tla:6:14: not translated: a sequence of functions or sequences",
+        "SeqRecords.cfg",
+        "SeqRecords.tla:8:14: not translated: a sequence of capacity 11000 holding 66000 scalar \
+         values, past the 65535 a sequence struct holds",
+    ),
+    (
+        "SeqHuge.cfg",
+        "SeqHuge.tla:6:14: not translated: a sequence of capacity 300 holding 90300 scalar \
+         values, past the 65535 a sequence struct holds",
     ),
     (
         "SeqClash.cfg",
-        "SeqClash.tla:6:28: not translated: the sequences BoolSeq2, a name another type takes",
+        "SeqClash.tla:6:28: not translated: the definition BoolSeq2 (SeqClash.tla:5) and the \
+         sequences at SeqClash.tla:6, which both print as the type BoolSeq2",
+    ),
+    (
+        "SeqClashLater.cfg",
+        "SeqClashLater.tla:5:1: not translated: the definition BoolSeq2 (SeqClashLater.tla:5) and \
+         the sequences at SeqClashLater.tla:6, which both print as the type BoolSeq2",
     ),
 ];
 

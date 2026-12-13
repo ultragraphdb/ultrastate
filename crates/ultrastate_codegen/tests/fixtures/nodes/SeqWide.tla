@@ -1,6 +1,6 @@
 \* SPDX-License-Identifier: Apache-2.0
 ---- MODULE SeqWide ----
-(* A sequence past the capacity a u16 counts. *)
+(* A sequence of more scalar values than a sequence struct holds. *)
 EXTENDS Integers, Sequences, BoundedSeq
 
 Node == [q : BSeq(BOOLEAN, 70000)]

@@ -42,7 +42,7 @@ impl Obligations<'_> {
         if nodes > u128::from(self.settings.budget()) {
             return Ok(Err(AbstractOutcome::OverBudget(nodes)));
         }
-        let evaluator = ArmEvaluator::new(self.model.evaluator(), self.step, call, 0)
+        let evaluator = ArmEvaluator::new(&self.checked, self.step, self.checked_part(call)?, 0)
             .ok_or_else(|| internal(format!("arm {} is not part of Step", index + 1)))?;
         let operator = module.definition_name(def);
         let (arm, _) = self.arm(index)?;

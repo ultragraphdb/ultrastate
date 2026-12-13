@@ -41,7 +41,7 @@ impl Obligations<'_> {
             }
         }
         let evaluator = self.rewritten(index, &defs)?;
-        let (rest, rewritten) = self.rewritten_arm(&evaluator, index, defs.len())?;
+        let (rest, rewritten) = self.rewritten_arm(&evaluator, index, &defs)?;
         let rest_nodes = self.nodes(&rest);
         let combinations = results.iter().fold(1_u128, |size, values| {
             size.saturating_mul(values.len() as u128)
@@ -88,15 +88,16 @@ impl Obligations<'_> {
         ))
     }
 
-    /// An evaluator over a copy of the specification in which arm `index` reads each call of
-    /// `defs` with `s` alone from a slot of `Step`'s frame, the slots following its own.
+    /// An evaluator over a copy of the specification the checks evaluate in which arm `index`
+    /// reads each call of `defs` with `s` alone from a slot of `Step`'s frame, the slots
+    /// following its own.
     pub(super) fn rewritten(
         &self,
         index: usize,
         defs: &[DefId],
     ) -> Result<Evaluator, ObligationError> {
         let missing = || internal(format!("arm {} is not part of Step", index + 1));
-        let mut spec = self.model.module().spec().clone();
+        let mut spec = self.checked.spec().clone();
         let step = spec.defs.get_mut(self.step.index()).ok_or_else(missing)?;
         let first = step.frame_size;
         step.frame_size += defs.len();
@@ -113,29 +114,42 @@ impl Obligations<'_> {
         Ok(self.model.evaluator_over(Arc::new(spec)))
     }
 
-    /// The fields the rewritten arm `index` still reads, and its evaluator with `abstracted`
-    /// slots after `Step`'s own.
+    /// The fields arm `index` still reads with its calls of `defs` replaced, read from the arm as
+    /// written, and its evaluator over `evaluator` with a slot per call after `Step`'s own.
     pub(super) fn rewritten_arm(
         &self,
         evaluator: &Evaluator,
         index: usize,
-        abstracted: usize,
+        defs: &[DefId],
     ) -> Result<(Vec<usize>, ArmEvaluator), ObligationError> {
         let missing = || internal(format!("arm {} is not part of Step", index + 1));
-        let spec = evaluator.spec();
-        let info = spec.def(self.step);
+        let spec = self.model.module().spec();
+        let slots: Vec<(DefId, usize)> = defs
+            .iter()
+            .copied()
+            .zip(spec.def(self.step).frame_size..)
+            .collect();
+        let (guard, value) = self.arm_exprs(index)?;
+        let (mut written_guard, mut written_value) = (guard.clone(), value.clone());
+        replace_calls(&mut written_guard, &slots);
+        replace_calls(&mut written_value, &slots);
+        let reads = ReadSet::of(spec, self.model, &self.node, &written_guard).union(ReadSet::of(
+            spec,
+            self.model,
+            &self.node,
+            &written_value,
+        ));
+        let rest = reads.support(self.fields.iter().map(|(name, _)| name.as_str()));
+        let info = evaluator.spec().def(self.step);
         let DefBody::Expr(body) = &info.body else {
             return Err(missing());
         };
         let ExprKind::Case { arms, .. } = &body.kind else {
             return Err(missing());
         };
-        let (guard, value) = arms.get(index).ok_or_else(missing)?;
-        let reads = ReadSet::of(spec, self.model, &self.node, guard)
-            .union(ReadSet::of(spec, self.model, &self.node, value));
-        let rest = reads.support(self.fields.iter().map(|(name, _)| name.as_str()));
-        let first = info.frame_size - abstracted;
-        let arm = ArmEvaluator::new(evaluator, self.step, value, first).ok_or_else(missing)?;
+        let (_, checked) = arms.get(index).ok_or_else(missing)?;
+        let first = info.frame_size - defs.len();
+        let arm = ArmEvaluator::new(evaluator, self.step, checked, first).ok_or_else(missing)?;
         Ok((rest, arm))
     }
 }

@@ -49,12 +49,28 @@ impl ModFile {
         })
     }
 
-    /// The code without its comment lines: what the module uses.
+    /// The code without its comment lines and without the names its enums declare, as the
+    /// `Set` of a variant line `    Set { l: Int },`: what the module uses.
     pub(crate) fn code_without_comments(&self) -> String {
         self.code
             .lines()
             .filter(|l| !l.trim_start().starts_with("//"))
+            .map(without_variant_name)
             .collect::<Vec<_>>()
             .join("\n")
     }
+}
+
+/// `line` without the name it declares when it opens a variant of an enum: four spaces, a name
+/// in upper camel case, and `,` or ` {` to the end of the line.
+fn without_variant_name(line: &str) -> &str {
+    let Some(rest) = line.strip_prefix("    ") else {
+        return line;
+    };
+    let name_len = rest
+        .find(|c: char| !c.is_ascii_alphanumeric())
+        .unwrap_or(rest.len());
+    let (name, tail) = rest.split_at(name_len);
+    let declares = name.starts_with(|c: char| c.is_ascii_uppercase()) && matches!(tail, "," | " {");
+    if declares { tail } else { line }
 }

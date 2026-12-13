@@ -5,6 +5,7 @@
 
 pub(crate) mod agreement;
 pub(crate) mod bounded_seq;
+pub(crate) mod except_guard;
 pub(crate) mod intersection;
 pub(crate) mod process_guard;
 pub(crate) mod rewrite;

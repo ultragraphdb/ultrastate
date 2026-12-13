@@ -224,7 +224,7 @@ impl Printer<'_> {
             "{it}.filter(|&{name}| {}).fold(0, |acc, x| acc | bit(x))",
             bare(&p)
         );
-        Ok((code, RustType::Bits(dom)))
+        Ok((code, RustType::Bits(self.table.canonical(&dom))))
     }
 
     /// `[x \in S |-> e]` as `S.map(...)`, an array over the domain `S`, which is `0..len`.
@@ -256,6 +256,6 @@ impl Printer<'_> {
             "_".to_owned()
         };
         let code = format!("{dom}.map(|{param}| {})", t.store(&b));
-        Ok((code, RustType::Array(dom, values.len(), Box::new(t))))
+        Ok((code, RustType::Array(values.len(), Box::new(t))))
     }
 }

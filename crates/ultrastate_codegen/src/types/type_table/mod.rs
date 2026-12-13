@@ -8,6 +8,7 @@ mod type_table_items;
 mod type_table_read;
 mod type_table_seq;
 mod type_table_seq_code;
+mod type_table_seq_size;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -34,6 +35,8 @@ pub struct TypeTable {
     anonymous: usize,
     /// The crate-private operations of each sequence struct the printed code calls.
     seq_ops: BTreeMap<String, BTreeSet<&'static str>>,
+    /// Each domain constant to the first one registered with equal values.
+    same_values: BTreeMap<String, String>,
 }
 
 impl TypeTable {
@@ -161,9 +164,25 @@ impl TypeTable {
             ));
         }
         self.note(&values);
+        let first = self
+            .same_values
+            .values()
+            .find(|first| self.domains.get(*first) == Some(&values))
+            .cloned()
+            .unwrap_or_else(|| name.to_owned());
+        let _first = self.same_values.insert(name.to_owned(), first);
         let _new = self.domains.insert(name.to_owned(), values);
         let _source = self.sources.insert(name.to_owned(), source);
         Ok(())
+    }
+
+    /// Of the domain constants with the values of `name`, the first registered: the domain a
+    /// bitset type names, so subsets of equal domains share one type.
+    pub(crate) fn canonical(&self, name: &str) -> String {
+        self.same_values
+            .get(name)
+            .cloned()
+            .unwrap_or_else(|| name.to_owned())
     }
 
     /// A fresh name for a domain no definition names: `DOM`, `DOM_2`, ..., skipping every name

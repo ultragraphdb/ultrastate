@@ -52,11 +52,7 @@ fn maps_each_field_to_a_rust_type() {
     assert_eq!(field("quorum"), RustType::Bits("PRIEST".to_owned()));
     assert_eq!(
         field("prevVotes"),
-        RustType::Array(
-            "PRIEST".to_owned(),
-            3,
-            Box::new(RustType::Struct("VoteSlot".to_owned()))
-        )
+        RustType::Array(3, Box::new(RustType::Struct("VoteSlot".to_owned())))
     );
     assert_eq!(node.len(), 11);
     assert_eq!(node[0].location().line(), 38);

@@ -3,8 +3,9 @@
 ### Requirement: Each arm of the step is checked over every type-admitted state
 Each arm of `Step`'s `CASE` SHALL, before generation, for every type-admitted state `s`,
 reachable or not, and every event `e` of the arm's tag:
-- evaluate without error: no `CHOOSE` without a witness, and no function applied outside its
-  domain;
+- evaluate without error: no `CHOOSE` without a witness, no function applied outside its
+  domain, and no `EXCEPT` at a key outside the domain of the function or sequence it updates,
+  which TLA+ leaves unchanged;
 - keep the node in `Node`, which covers every narrowing;
 - send at most the outbox's capacity of messages, each in `Message`.
 
@@ -18,6 +19,10 @@ the arm or operator, the state and the event.
 #### Scenario: A missing guard on an unreachable state
 - **WHEN** the guard `s.lastTried # NoBallot` is removed from SendNextBallot
 - **THEN** the check fails on a type-admitted node the cluster never reaches, naming the arm, the node and the event
+
+#### Scenario: An EXCEPT past a sequence's length
+- **WHEN** an arm returns `[s EXCEPT !.q[e.i] = 1]` without a guard that keeps `e.i` in `1..Len(s.q)`
+- **THEN** the check fails on a node and event with `e.i` outside, naming the arm
 
 ### Requirement: An arm is checked over the fields it reads
 The check SHALL collect the fields of `s` each arm reads, following operator calls into their

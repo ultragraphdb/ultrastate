@@ -361,12 +361,18 @@ fn sequences_of_every_element_type_compile_in_both_layouts() {
                 "const FILL: Level = Level::Lo;",
                 "const FILL: Rec = Rec {\n        f: [false; 2],\n        t: IntSeq1::EMPTY,\n        n: 0,\n    };",
                 "const FILL: Message = Message::Put { l: 0 };",
+                "const FILL: [Int; 2] = [0; 2];",
+                "const FILL: IntSeq2 = IntSeq2::EMPTY;",
+                "pub struct IntArray2Seq2 {",
+                "pub struct IntSeq2Seq2 {",
             ] {
                 assert!(text.contains(fill), "{fill}\n{text}");
             }
             // Only the filler of Rec names IntSeq1, whose EMPTY it prints.
             assert!(text.contains("pub(crate) const EMPTY: Self"), "{text}");
             assert_eq!(text.matches("IntSeq1::").count(), 1, "{text}");
+            // The filler of IntSeq2Seq2 names IntSeq2's EMPTY, which nothing else builds.
+            assert_eq!(text.matches("IntSeq2::EMPTY").count(), 2, "{text}");
         }
     }
 }

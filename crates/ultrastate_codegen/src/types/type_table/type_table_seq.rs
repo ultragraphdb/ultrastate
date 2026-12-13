@@ -7,19 +7,19 @@ use std::collections::BTreeSet;
 
 use ultrastate_tla::{Location, SeqType, TlaModel};
 
+use super::type_table_read::definition_at;
+use super::type_table_seq_size::{MAX_SCALARS, stem, wide};
 use crate::utils::code::variant;
-use crate::utils::names::{pascal, snake};
+use crate::utils::names::{cite, pascal, snake};
 use crate::{GenError, RustType, TypeDef, TypeKind, TypeTable, TypeVariant};
-
-/// The greatest capacity a sequence struct holds: its length is a `u16` at most.
-const MAX_CAPACITY: usize = 65_535;
 
 /// The crate-private operations of a sequence struct, each printed only where the printer used
 /// it, with the operations each calls.
-const OPERATIONS: [(&str, &[&str]); 6] = [
+const OPERATIONS: [(&str, &[&str]); 7] = [
     ("EMPTY", &[]),
     ("push", &[]),
     ("item", &[]),
+    ("item_mut", &[]),
     ("concat", &["push"]),
     ("tail", &["EMPTY", "push"]),
     ("from_fn", &["EMPTY", "push"]),
@@ -27,11 +27,11 @@ const OPERATIONS: [(&str, &[&str]); 6] = [
 
 impl TypeTable {
     /// The struct of the sequences of `seq`, written at `at`, defined after its element type:
-    /// named after the element type and the capacity, as `MessageSeq3`.
+    /// named after the element type and the capacity, as `MessageSeq3` or `IntSeq2Seq3`.
     ///
     /// # Errors
-    /// [`GenError::Unsupported`] for a capacity past `u16::MAX`, an element type without a
-    /// name (a function, an `Option` or a sequence), or a name another type takes.
+    /// [`GenError::Unsupported`] for items of more than [`MAX_SCALARS`] scalar values, an
+    /// element that is an `Option`, or a name another type takes.
     pub(super) fn seq_type(
         &mut self,
         model: &TlaModel,
@@ -39,38 +39,53 @@ impl TypeTable {
         at: &Location,
     ) -> Result<RustType, GenError> {
         let capacity = seq.capacity();
-        if capacity > MAX_CAPACITY {
+        let element = self.classify(model, seq.element(), at)?;
+        let stem = stem(&element).ok_or_else(|| {
+            GenError::unsupported(
+                "a sequence of other than values of the node",
+                Some(at.clone()),
+            )
+        })?;
+        let scalars = self.scalars(&element).max(1).saturating_mul(wide(capacity));
+        if scalars > MAX_SCALARS {
             return Err(GenError::unsupported(
-                format!("a sequence of capacity {capacity}, past {MAX_CAPACITY}"),
+                format!(
+                    "a sequence of capacity {capacity} holding {scalars} scalar values, past the \
+                     {MAX_SCALARS} a sequence struct holds"
+                ),
                 Some(at.clone()),
             ));
         }
-        let element = self.classify(model, seq.element(), at)?;
-        let stem = match &element {
-            RustType::Int(_) => "Int".to_owned(),
-            RustType::Bool => "Bool".to_owned(),
-            RustType::Bits(_) => "Set".to_owned(),
-            RustType::Enum(name) | RustType::Struct(name) | RustType::Union(name) => name.clone(),
-            RustType::Array(..) | RustType::Opt(_) | RustType::Seq(..) | RustType::Unknown => {
-                return Err(GenError::unsupported(
-                    "a sequence of functions or sequences",
-                    Some(at.clone()),
-                ));
-            }
-        };
         let name = format!("{stem}Seq{capacity}");
         let kind = TypeKind::Seq(element.clone(), capacity);
+        // Sequences whose elements differ only in their integer values or set domains share
+        // the struct: its name already fixes the elements' Rust type and the capacity.
         match self.defs.iter().find(|def| def.name() == name) {
-            Some(def) if *def.kind() != kind => {
-                return Err(GenError::unsupported(
-                    format!("the sequences {name}, a name another type takes"),
-                    Some(at.clone()),
-                ));
+            Some(def) if !matches!(def.kind(), TypeKind::Seq(..)) => {
+                return Err(clash(&name, &definition_at(model, &name), at, at));
             }
             Some(_) => {}
             None => self.defs.push(TypeDef::new(&name, kind, at.clone())),
         }
         Ok(RustType::Seq(name, capacity, Box::new(element)))
+    }
+
+    /// Refuses the type of the definition `name` when a sequence struct takes the name.
+    ///
+    /// # Errors
+    /// [`GenError::Unsupported`] at the definition, naming it and the sequences.
+    pub(super) fn check_unlike_seq(&self, model: &TlaModel, name: &str) -> Result<(), GenError> {
+        let seq = self
+            .defs
+            .iter()
+            .find(|def| def.name() == name && matches!(def.kind(), TypeKind::Seq(..)));
+        match seq {
+            Some(seq) => {
+                let def_at = definition_at(model, name);
+                Err(clash(name, &def_at, seq.location(), &def_at))
+            }
+            None => Ok(()),
+        }
     }
 
     /// Notes that the printed code calls the operation `op` of the sequence struct `name`.
@@ -120,7 +135,7 @@ impl TypeTable {
             RustType::Seq(name, _, _) => {
                 let _new = found.insert(name.clone());
             }
-            RustType::Array(_, _, element) => self.seqs_in(element, found),
+            RustType::Array(_, element) => self.seqs_in(element, found),
             RustType::Struct(name) => {
                 for field in self.struct_fields(name).unwrap_or_default() {
                     self.seqs_in(field.ty(), found);
@@ -152,7 +167,7 @@ impl TypeTable {
             RustType::Bool => Ok("false".to_owned()),
             RustType::Opt(_) => Ok("None".to_owned()),
             RustType::Seq(name, _, _) => Ok(format!("{name}::EMPTY")),
-            RustType::Array(_, len, element) => Ok(format!("[{}; {len}]", self.filler(element)?)),
+            RustType::Array(len, element) => Ok(format!("[{}; {len}]", self.filler(element)?)),
             RustType::Enum(name) => match self.kind_of(name)? {
                 TypeKind::Enum(values) => values
                     .first()
@@ -202,4 +217,17 @@ impl TypeTable {
             .map(TypeDef::kind)
             .ok_or_else(|| GenError::Internal(format!("no type {name}")))
     }
+}
+
+/// The refusal, at `at`, of the definition `name` at `def_at` and the sequences written at
+/// `seq_at`, which both print as the type `name`.
+fn clash(name: &str, def_at: &Location, seq_at: &Location, at: &Location) -> GenError {
+    GenError::unsupported(
+        format!(
+            "the definition {name} ({}) and the sequences at {}, which both print as the type {name}",
+            cite(def_at),
+            cite(seq_at)
+        ),
+        Some(at.clone()),
+    )
 }

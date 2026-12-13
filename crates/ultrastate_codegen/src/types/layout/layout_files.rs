@@ -3,12 +3,12 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::PathBuf;
 
 use super::Layout;
 use crate::types::mod_file::ModFile;
-use crate::utils::code::uses;
+use crate::utils::code::{calls, uses};
 
 /// A re-export a module makes: the child module, the name, and its visibility.
 type Export = (String, String, &'static str);
@@ -18,7 +18,8 @@ impl Layout<'_> {
     /// declarations, re-exports, the crate items it uses, and its code.
     pub(crate) fn files(&self) -> Vec<(PathBuf, String)> {
         let mods = self.modules();
-        let exports = exports(&mods);
+        let fns = self.function_names();
+        let exports = exports(&mods, &fns);
         let mut out = Vec::new();
         for m in &mods {
             let mut text = if m.path.is_empty() {
@@ -51,7 +52,7 @@ impl Layout<'_> {
                 .iter()
                 .filter(|d| d.path != m.path)
                 .flat_map(|d| d.names.iter().map(|(n, _)| n.clone()))
-                .filter(|n| uses(&code, n) && !mine.iter().any(|(_, x, _)| x == n))
+                .filter(|n| refers(&code, n, &fns) && !mine.iter().any(|(_, x, _)| x == n))
                 .collect();
             imports.sort();
             imports.dedup();
@@ -64,17 +65,36 @@ impl Layout<'_> {
         }
         out
     }
+
+    /// The names of the crate's functions and helpers.
+    fn function_names(&self) -> HashSet<String> {
+        let g = self.generated;
+        let functions = g.functions().iter().map(|f| f.name().to_owned());
+        functions
+            .chain(g.helpers().iter().map(|(n, _)| n.clone()))
+            .collect()
+    }
 }
 
-/// The re-exports each module makes: a name climbs to the crate root if the crate exports it or
+/// Whether `code` refers to the item `name`: calls it if `fns` holds it, a function, and uses
+/// it otherwise.
+fn refers(code: &str, name: &str, fns: &HashSet<String>) -> bool {
+    if fns.contains(name) {
+        calls(code, name)
+    } else {
+        uses(code, name)
+    }
+}
+
+/// The re-exports each module makes, `fns` naming the functions: a name climbs to the crate root if the crate exports it or
 /// a module other than its parent uses it, else it stops at its parent.
-fn exports(mods: &[ModFile]) -> HashMap<Vec<String>, Vec<Export>> {
+fn exports(mods: &[ModFile], fns: &HashSet<String>) -> HashMap<Vec<String>, Vec<Export>> {
     let mut users: HashMap<String, Vec<Vec<String>>> = HashMap::new();
     for m in mods {
         let code = m.code_without_comments();
         for d in mods {
             for (name, _) in &d.names {
-                if d.path != m.path && uses(&code, name) {
+                if d.path != m.path && refers(&code, name, fns) {
                     users.entry(name.clone()).or_default().push(m.path.clone());
                 }
             }

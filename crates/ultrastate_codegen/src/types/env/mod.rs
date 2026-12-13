@@ -12,7 +12,8 @@ use crate::{GenError, RustType};
 
 /// The locals in scope where the printer stands: a chain of frames as the resolved tree counts
 /// them, the module whose text the expressions come from, the locals a `match` has bound to
-/// one variant of their union, and the `LET` definitions bound to a local.
+/// one variant of their union with the locals bound to their fields, and the `LET` definitions
+/// bound to a local.
 pub(crate) struct Env {
     /// The frames, the first the definition's own.
     pub frames: Vec<Frame>,
@@ -22,6 +23,9 @@ pub(crate) struct Env {
     pub module: ModuleId,
     /// A local matched as one variant of its union: its name to the union and tag.
     pub variant: HashMap<String, (String, String)>,
+    /// A field of a local matched as one variant: the local and field to the local the `match`
+    /// binds the field to.
+    pub fields: HashMap<(String, String), String>,
     /// A `LET` definition computed once: the frame it was defined in, the local and its type.
     pub lets: HashMap<DefId, (usize, String, RustType)>,
 }
@@ -37,6 +41,7 @@ impl Env {
             cur: 0,
             module,
             variant: HashMap::new(),
+            fields: HashMap::new(),
             lets: HashMap::new(),
         }
     }

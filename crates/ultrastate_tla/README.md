@@ -20,7 +20,8 @@ Reads a TLA+ specification through bbcvc's `tla-rs` and checks that it stays in
 - `Obligations` checks that every arm of `Step` evaluates, keeps the node in
   `Node` and sends at most the outbox's capacity of messages: `n` when
   `NodeOut == [node : Node, out : BSeq(Message, n)]` declares it, and one
-  otherwise.
+  otherwise. An `EXCEPT` at a key outside the domain of the function or
+  sequence it updates fails the check, where TLA+ leaves the value unchanged.
 
 ## Sequences
 

@@ -36,6 +36,7 @@ impl TypeTable {
             field_values: HashMap::new(),
             anonymous: 0,
             seq_ops: BTreeMap::new(),
+            same_values: BTreeMap::new(),
         };
         let node = TlaType::Record(types.node().clone());
         let _node = table.classify(model, &node, &definition_at(model, "Node"))?;
@@ -76,6 +77,7 @@ impl TypeTable {
             TlaType::Int(domain) => self.int_type(domain),
             TlaType::Enum(strings) => {
                 let name = named(strings.name(), "a set of strings")?;
+                self.check_unlike_seq(model, name)?;
                 if !self.is_defined(name) {
                     let kind = TypeKind::Enum(strings.values().to_vec());
                     self.defs
@@ -146,7 +148,8 @@ impl TypeTable {
             ));
         };
         self.note_set(IntRange::new(lo, hi), at)?;
-        Ok(RustType::Bits(self.domain_constant(model, domain, at)?))
+        let dom = self.domain_constant(model, domain, at)?;
+        Ok(RustType::Bits(self.canonical(&dom)))
     }
 
     /// An array for the functions of `function`, whose domain is `0..n`.
@@ -169,14 +172,15 @@ impl TypeTable {
                 None,
             ));
         }
-        let dom = self.domain_constant(model, domain, at)?;
+        let _dom = self.domain_constant(model, domain, at)?;
         let range = self.classify(model, function.range(), at)?;
-        Ok(RustType::Array(dom, domain.values().len(), Box::new(range)))
+        Ok(RustType::Array(domain.values().len(), Box::new(range)))
     }
 
     /// The struct of `record`, defined after its fields' types.
     fn record_type(&mut self, model: &TlaModel, record: &RecordType) -> Result<RustType, GenError> {
         let name = named(record.name(), "a set of records")?;
+        self.check_unlike_seq(model, name)?;
         if !self.is_defined(name) {
             let fields = self.fields(model, record.fields())?;
             let at = definition_at(model, name);
@@ -189,6 +193,7 @@ impl TypeTable {
     /// The enum of `union`, defined after the unions its definition joins and its fields' types.
     fn union_type(&mut self, model: &TlaModel, union: &UnionType) -> Result<RustType, GenError> {
         let name = named(union.name(), "a union of tagged records")?;
+        self.check_unlike_seq(model, name)?;
         if self.is_defined(name) {
             return Ok(RustType::Union(name.to_owned()));
         }
@@ -254,7 +259,7 @@ fn reserved_names(model: &TlaModel) -> BTreeSet<String> {
 }
 
 /// Where the definition `name` stands.
-fn definition_at(model: &TlaModel, name: &str) -> Location {
+pub(super) fn definition_at(model: &TlaModel, name: &str) -> Location {
     let module = model.module();
     module.definition(name).map_or_else(
         || Location::new("?", 0, 0),

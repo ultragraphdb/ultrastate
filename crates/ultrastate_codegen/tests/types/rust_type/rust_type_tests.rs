@@ -38,6 +38,21 @@ fn merge_gives_an_empty_set_the_other_domain() {
 }
 
 #[test]
+fn merge_joins_the_elements_of_arrays_of_one_length_and_of_one_sequence_struct() {
+    let array = |lo, hi| RustType::Array(2, Box::new(int(lo, hi)));
+    assert_eq!(array(0, 1).merge(&array(0, 3)).unwrap(), array(0, 3));
+    let longer = RustType::Array(3, Box::new(int(0, 1)));
+    assert!(array(0, 1).merge(&longer).is_err());
+    let seq = |name: &str, n, hi| RustType::Seq(name.to_owned(), n, Box::new(int(0, hi)));
+    assert_eq!(
+        seq("IntSeq2", 2, 1).merge(&seq("IntSeq2", 2, 3)).unwrap(),
+        seq("IntSeq2", 2, 3)
+    );
+    assert!(seq("IntSeq2", 2, 1).merge(&seq("IntSeq3", 2, 1)).is_err());
+    assert!(seq("IntSeq2", 2, 1).merge(&seq("IntSeq2", 3, 1)).is_err());
+}
+
+#[test]
 fn merge_refuses_different_types() {
     let error = RustType::Bool.merge(&int(0, 1)).unwrap_err();
     assert!(matches!(error, GenError::Unsupported { .. }), "{error}");
@@ -67,10 +82,7 @@ fn prints_each_type() {
         (RustType::Struct("Node".to_owned()), "Node"),
         (RustType::Union("Event".to_owned()), "Event"),
         (RustType::Bits("PRIEST".to_owned()), "Set"),
-        (
-            RustType::Array("PRIEST".to_owned(), 3, Box::new(int(0, 1))),
-            "[Int; 3]",
-        ),
+        (RustType::Array(3, Box::new(int(0, 1))), "[Int; 3]"),
         (
             RustType::Opt(Box::new(RustType::Union("Message".to_owned()))),
             "Option<Message>",

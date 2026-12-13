@@ -55,5 +55,15 @@ path = "tests/types/printer/printer_let_tests.rs"
 name = "printer_seq_tests"
 path = "tests/types/printer/printer_seq_tests.rs"
 
+# A process of its own: it holds the model of the EXCEPT fixture.
+[[test]]
+name = "printer_except_tests"
+path = "tests/types/printer/printer_except_tests.rs"
+
+# A process of its own: it holds the model of the names fixture.
+[[test]]
+name = "printer_names_tests"
+path = "tests/types/printer/printer_names_tests.rs"
+
 [lints]
 workspace = true

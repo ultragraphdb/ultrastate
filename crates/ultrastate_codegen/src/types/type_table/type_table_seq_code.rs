@@ -44,7 +44,7 @@ impl TypeTable {
             ));
         }
         ops.extend(getters(element, &compute));
-        for (op, code) in operations(element, &compute, capacity) {
+        for (op, code) in operations(element, (&storage, &compute), capacity) {
             if used.contains(op) {
                 ops.push(code);
             }
@@ -82,13 +82,30 @@ fn getters(element: &RustType, compute: &str) -> [String; 4] {
     ]
 }
 
-/// The crate-private operations of a sequence of `element`, computed as `compute`, at most
+/// The crate-private operations of a sequence of `element`, stored as `storage` and computed as
+/// `compute`, at most
 /// `capacity` of them, by name. The obligations prove every fallback unreachable; each carries a
 /// `debug_assert!`.
-fn operations(element: &RustType, compute: &str, capacity: usize) -> [(&'static str, String); 5] {
+fn operations(
+    element: &RustType,
+    (storage, compute): (&str, &str),
+    capacity: usize,
+) -> [(&'static str, String); 6] {
     let fill = element.load("Self::FILL");
     let store = element.store("x");
     [
+        (
+            "item_mut",
+            format!(
+                "    /// `q[i]` to update, for `[q EXCEPT ![i] = x]`. The obligations prove `i` in `1..=Len(q)`, so\n    \
+                 /// the fallback, `None`, which leaves `q` unchanged as TLA+ does, is never taken.\n    \
+                 pub(crate) fn item_mut(&mut self, i: i32) -> Option<&mut {storage}> {{\n        \
+                 let len = usize::from(self.len);\n        \
+                 let found = usize::try_from(i).ok().and_then(|i| i.checked_sub(1)).filter(|&i| i < len);\n        \
+                 debug_assert!(found.is_some(), \"an index in 1..=Len(q) (T3)\");\n        \
+                 found.and_then(|i| self.items.get_mut(i))\n    }}"
+            ),
+        ),
         (
             "item",
             format!(

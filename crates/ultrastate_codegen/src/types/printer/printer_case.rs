@@ -3,15 +3,13 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use std::collections::HashSet;
-
 use tla_tools_resolve::{Builtin, DefId, Expr, ExprKind, Local};
 
 use super::{Printed, Printer};
 use crate::types::arm_scope::ArmScope;
 use crate::types::env::Env;
 use crate::types::top_case::TopCase;
-use crate::utils::code::{bare, uses, variant};
+use crate::utils::code::{bare, unblock, uses, variant};
 use crate::utils::hoist::hoist;
 use crate::utils::names::{cite, snake};
 use crate::utils::tidy::tidy;
@@ -84,7 +82,9 @@ impl Printer<'_> {
         Ok((code, ty))
     }
 
-    /// The `match` arm for one tag, and the type of its body.
+    /// The `match` arm for one tag, and the type of its body. Each field of the variant is
+    /// bound to a fresh local, `{scrutinee}_{field}`, that no other local of the function or the
+    /// arm's function shadows.
     fn case_arm(
         &mut self,
         ctx: DefId,
@@ -93,38 +93,48 @@ impl Printer<'_> {
         top: Option<&TopCase>,
         ty: &RustType,
     ) -> Result<(String, RustType), GenError> {
-        let (scrutinee, fields) = (scope.scrutinee, scope.fields);
+        let scrutinee = scope.scrutinee;
         let _previous = env.variant.insert(
             scrutinee.to_owned(),
             (scope.union.to_owned(), scope.tag.to_owned()),
         );
-        let bound = |f: &TypeField| format!("{scrutinee}_{}", snake(f.name()));
         let saved_used = top.map(|t| {
-            let names: HashSet<String> = t
-                .params
-                .iter()
-                .map(|(n, _)| n.clone())
-                .chain(fields.iter().map(bound))
-                .collect();
-            std::mem::replace(&mut self.used, names)
+            let params = t.params.iter().map(|(n, _)| n.clone()).collect();
+            std::mem::replace(&mut self.used, params)
         });
+        let mut bound = Vec::new();
+        for field in scope.fields {
+            let local = self.fresh(&format!("{scrutinee}_{}", snake(field.name())));
+            let key = (scrutinee.to_owned(), field.name().to_owned());
+            let _shadowed = env.fields.insert(key, local.clone());
+            bound.push((field, local));
+        }
         let want = if *ty == RustType::Unknown {
             None
         } else {
             Some(ty)
         };
         let printed = self.ex(ctx, scope.body, env, want);
+        for (field, local) in &bound {
+            let _was = env
+                .fields
+                .remove(&(scrutinee.to_owned(), field.name().to_owned()));
+            self.release(local);
+        }
         if let Some(saved) = saved_used {
             self.used = saved;
         }
         let _matched = env.variant.remove(scrutinee);
         let (b, bt) = printed?;
-        let used: Vec<&TypeField> = fields.iter().filter(|f| uses(&b, &bound(f))).collect();
+        let used: Vec<(&TypeField, String)> = bound
+            .into_iter()
+            .filter(|(_, local)| uses(&b, local))
+            .collect();
         let mut binds: Vec<String> = used
             .iter()
-            .map(|f| format!("{}: {}", snake(f.name()), bound(f)))
+            .map(|(f, local)| format!("{}: {local}", snake(f.name())))
             .collect();
-        if used.len() < fields.len() {
+        if used.len() < scope.fields.len() {
             binds.push("..".to_owned());
         }
         let pattern = variant(scope.union, scope.tag, &binds.join(", "));
@@ -142,7 +152,7 @@ impl Printer<'_> {
         t: &TopCase,
         scope: &ArmScope<'_>,
         (b, bt): (&str, &RustType),
-        used: &[&TypeField],
+        used: &[(&TypeField, String)],
         env: &Env,
     ) -> Result<String, GenError> {
         let helper = format!("{}_{}", t.name, snake(scope.tag));
@@ -158,17 +168,14 @@ impl Printer<'_> {
         for (n, ty) in t.params.iter().filter(|(n, _)| uses(b, n)) {
             params.push((n.clone(), ty.compute_type()?));
         }
-        for f in used {
-            params.push((
-                format!("{}_{}", scope.scrutinee, snake(f.name())),
-                f.ty().storage_type()?,
-            ));
+        for (f, local) in used {
+            params.push((local.clone(), f.ty().storage_type()?));
         }
         let sig: Vec<String> = params.iter().map(|(n, ty)| format!("{n}: {ty}")).collect();
         let args: Vec<String> = params.iter().map(|(n, _)| n.clone()).collect();
         let at = cite(&at);
         let fn_names: Vec<String> = self.fns.iter().map(|f| f.name().to_owned()).collect();
-        let body = bare(&tidy(&hoist(b, &args, &fn_names))?);
+        let body = unblock(&bare(&tidy(&hoist(b, &args, &fn_names))?));
         let code = format!(
             "/// From the arm `{}.tag = \"{}\"` of `{}` ({at}).\nfn {helper}({}) -> {} {{\n    {body}\n}}\n",
             scope.scrutinee,
@@ -184,7 +191,7 @@ impl Printer<'_> {
 }
 
 /// The local and tag of a `CASE` condition `x.tag = "A"`.
-fn tag_of(cond: &Expr) -> Option<(Local, String)> {
+pub(super) fn tag_of(cond: &Expr) -> Option<(Local, String)> {
     let ExprKind::Builtin {
         op: Builtin::Eq,
         args,

@@ -18,10 +18,12 @@ pub enum RustType {
     /// The enum of a set of strings, by name.
     Enum(String),
     /// A subset of the domain constant named, as a bitset `Set`; the name is empty for a set
-    /// literal whose domain the context has not fixed.
+    /// literal whose domain the context has not fixed. Of several domains with equal values,
+    /// the type names the first registered, so their subsets share one type.
     Bits(String),
-    /// A function over the domain constant named, of that many values, as an array.
-    Array(String, usize, Box<RustType>),
+    /// A function over `0..n`, as an array of `n` elements: every function over a domain of `n`
+    /// values has this type, whichever definition or set the domain comes from.
+    Array(usize, Box<RustType>),
     /// A struct, by name.
     Struct(String),
     /// The enum of a union of tagged records, by name.
@@ -46,7 +48,7 @@ impl RustType {
     pub fn is_fixed(&self) -> bool {
         match self {
             Self::Unknown => false,
-            Self::Array(_, _, element) | Self::Opt(element) | Self::Seq(_, _, element) => {
+            Self::Array(_, element) | Self::Opt(element) | Self::Seq(_, _, element) => {
                 element.is_fixed()
             }
             Self::Int(_)

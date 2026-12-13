@@ -5,13 +5,13 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-13 13:17:36 UTC
+// Generated:  2026-12-13 14:39:29 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate e03bf40ee7d6, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate b936e12f1c3d, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Command:    gen --multiple_out_files --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 ab2523a1f603eddf19d3b58108592fbf7b6ff27f39cb600e44ce588e3b0841a3
+// Content:    sha256 d9ebb2e99681310b90224dd52e242b2fa270218388e0ce2c652c60d676e903d6
 
 //! The operators of SynodPriest.tla that `step` and `init_node` call.
 
@@ -36,15 +36,13 @@ pub(crate) fn no_vote() -> VoteSlot {
 
 /// From `Blank` (SynodPriest.tla:100).
 pub(crate) fn blank(s: Node) -> Node {
-    {
-        let mut r = s;
-        r.status = Status::Idle;
-        r.prev_votes = PRIEST.map(|_| no_vote());
-        r.quorum = 0;
-        r.voters = 0;
-        r.decree = narrow(NO_DECREE);
-        r
-    }
+    let mut r = s;
+    r.status = Status::Idle;
+    r.prev_votes = PRIEST.map(|_| no_vote());
+    r.quorum = 0;
+    r.voters = 0;
+    r.decree = narrow(NO_DECREE);
+    r
 }
 
 /// From `Quiet` (SynodPriest.tla:96).
@@ -99,23 +97,22 @@ pub(crate) fn max_vote_bal(s: Node) -> i32 {
 
 /// From `MaxVoteDec` (SynodPriest.tla:89).
 pub(crate) fn max_vote_dec(s: Node) -> i32 {
-    {
-        let mb = max_vote_bal(s);
-        if mb == NO_BALLOT {
-            NO_DECREE
-        } else {
-            i32::from(
-                at(
-                    &s.prev_votes,
-                    witness(
-                        PRIEST.iter().copied().find(|&p| {
-                            has_bal(s, p) && (i32::from(at(&s.prev_votes, p).bal) == mb)
-                        }),
-                    ),
-                )
-                .dec,
+    let mb = max_vote_bal(s);
+    if mb == NO_BALLOT {
+        NO_DECREE
+    } else {
+        i32::from(
+            at(
+                &s.prev_votes,
+                witness(
+                    PRIEST
+                        .iter()
+                        .copied()
+                        .find(|&p| has_bal(s, p) && (i32::from(at(&s.prev_votes, p).bal) == mb)),
+                ),
             )
-        }
+            .dec,
+        )
     }
 }
 
