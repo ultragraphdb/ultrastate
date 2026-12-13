@@ -21,11 +21,17 @@ Before the models, two self-tests must fail as required, or the gate fails:
   must refuse it, naming the model and the count;
 - PaxosCommit runs under a 64 MB cap, and the watchdog must end it, naming the cap and the peak.
 
+The table itself must be well formed: every row records a verdict and both counts, and names a
+tier, `ci` or `scheduled`; the fixture holds at least one row. The tla-rs commit CI installs
+(TLA_RS_REV in .github/workflows/conformance.yml) must equal the workspace's pin in Cargo.toml.
+`tla-rs --version` names no commit, so a local run gates whatever binary TLA_RS names.
+
 `--tier ci` selects the models for every push; the default `all` adds the scheduled ones.
 `--only` selects models by id, whatever their tier. Each run's output is kept in
 target/conformance/<id>.log, the self-tests' in self-test-<id>.log.
 
-Exits 1 if a self-test passes, or if any model differs from its record or ends past its cap.
+Exits 1 if a self-test passes, the table is malformed, the pins disagree, or any model differs
+from its record or ends past its cap.
 """
 import argparse
 import csv
@@ -42,10 +48,14 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import watchdog  # noqa: E402
 
 TABLE = ROOT / "conformance" / "expected.tsv"
+CARGO = ROOT / "Cargo.toml"
+WORKFLOW = ROOT / ".github" / "workflows" / "conformance.yml"
 FIXTURE = ROOT / "conformance" / "fixtures" / "wrong-count.tsv"
 LOGS = ROOT / "target" / "conformance"
 FIELDS = ("verdict", "property", "distinct", "generated", "depth", "trace")
 NOT_RECORDED = "-"
+ALWAYS_RECORDED = ("verdict", "distinct", "generated")
+TIERS = ("ci", "scheduled")
 SELF_TEST_MODEL, SELF_TEST_CAP_MB = "PaxosCommit", 64
 
 PASS_LINE = "Model checking completed. No error has been found."
@@ -66,6 +76,33 @@ def load(path):
     with open(path, newline="") as f:
         lines = [line for line in f if not line.startswith("#")]
     return list(csv.DictReader(lines, delimiter="\t"))
+
+
+def validate(rows, path):
+    """One sentence per malformed row of a results table: a verdict or count left as a dash, or
+    an unknown tier. A table without rows is malformed too."""
+    name = path.relative_to(ROOT)
+    if not rows:
+        return [f"{name}: no rows"]
+    out = []
+    for row in rows:
+        out += [f"{name}: {row['id']}: {field} is not recorded" for field in ALWAYS_RECORDED
+                if row[field] in (NOT_RECORDED, "", None)]
+        if row["tier"] not in TIERS:
+            out.append(f"{name}: {row['id']}: tier {row['tier']} is none of {', '.join(TIERS)}")
+    return out
+
+
+def pins(cargo_text, workflow_text):
+    """One sentence if the tla-rs commit CI installs differs from the workspace's pin, or if
+    either is missing."""
+    cargo = set(re.findall(r'^tla-tools-[\w-]+ = \{ git = "[^"]+", rev = "([0-9a-f]+)" \}',
+                           cargo_text, re.MULTILINE))
+    workflow = set(re.findall(r"^\s*TLA_RS_REV: ([0-9a-f]+)\s*$", workflow_text, re.MULTILINE))
+    if len(cargo) != 1 or workflow != cargo:
+        return [f"tla-rs pins disagree: Cargo.toml {sorted(cargo) or 'none'}, "
+                f"{WORKFLOW.name} TLA_RS_REV {sorted(workflow) or 'none'}"]
+    return []
 
 
 def parse(output):
@@ -141,8 +178,9 @@ def describe(found):
 
 def self_tests(tla_rs, table, workers):
     """Run both refusals; return the failures of the gate itself, empty if both refused."""
-    failures = []
-    for row in load(FIXTURE):
+    fixture = load(FIXTURE)
+    failures = validate(fixture, FIXTURE)
+    for row in fixture:
         refused, _, _ = check(tla_rs, row, 4000, workers, 600, f"self-test-{row['id']}")
         wrong = [line for line in refused
                  if line.startswith(f"{row['id']}: distinct ")]
@@ -177,11 +215,15 @@ def main():
     if not tla_rs:
         sys.exit(f"conformance gate: TLA_RS={named} is no executable" if named else
                  "conformance gate: set TLA_RS to the tla-rs binary, or put tla-rs on PATH")
-    version = subprocess.run([tla_rs, "--version"], capture_output=True, text=True).stdout.strip()
+    LOGS.mkdir(parents=True, exist_ok=True)
+    with open(LOGS / "version.log", "w") as out:
+        watchdog.run([tla_rs, "--version"], 100, 60, stdout=out, stderr=subprocess.STDOUT)
+    version = (LOGS / "version.log").read_text(errors="replace").strip()
     print(f"conformance gate: {tla_rs} ({version}), cap {args.cap_mb:,} MB, tier {args.tier}")
 
     table = load(TABLE)
-    failures = self_tests(tla_rs, table, args.workers)
+    failures = validate(table, TABLE) + pins(CARGO.read_text(), WORKFLOW.read_text())
+    failures += self_tests(tla_rs, table, args.workers)
     rows = [row for row in table
             if (row["id"] in args.only if args.only else args.tier == "all" or row["tier"] == "ci")]
     if args.only and len(rows) != len(args.only):

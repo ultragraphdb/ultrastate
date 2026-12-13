@@ -29,7 +29,7 @@ or in `ultrastate_sweep` are checked.
   with a wrong recorded count must fail it
 - [x] 1.5 Add a deadlock-checking model to the gate, recorded from TLC
 - [x] 1.6 CI job for the gate within the library's three-minute budget; larger models on a schedule
-- [ ] 1.7 Review of group 1
+- [x] 1.7 Review of group 1
 
 ## 2. `ultrastate_tla`: loading and the `TLA-core` subset
 

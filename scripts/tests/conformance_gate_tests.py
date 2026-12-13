@@ -125,10 +125,40 @@ class DifferencesTests(unittest.TestCase):
 
     def test_the_fixture_differs_from_its_model_only_in_distinct(self):
         fixture = gate.load(gate.FIXTURE)
+        self.assertGreater(len(fixture), 0)
         table = {r["id"]: r for r in gate.load(gate.TABLE)}
         for wrong in fixture:
             right = table[wrong["id"]]
             self.assertEqual([f for f in right if right[f] != wrong[f]], ["distinct"])
+
+
+    def test_the_table_and_the_fixture_are_well_formed(self):
+        self.assertEqual(gate.validate(gate.load(gate.TABLE), gate.TABLE), [])
+        self.assertEqual(gate.validate(gate.load(gate.FIXTURE), gate.FIXTURE), [])
+
+    def test_a_table_without_rows_is_malformed(self):
+        self.assertEqual(gate.validate([], gate.FIXTURE),
+                         ["conformance/fixtures/wrong-count.tsv: no rows"])
+
+    def test_a_dashed_verdict_or_count_and_an_unknown_tier_are_named(self):
+        bad = dict(row(verdict="-", distinct="-"), tier="CI")
+        self.assertEqual(gate.validate([bad], gate.TABLE), [
+            "conformance/expected.tsv: M: verdict is not recorded",
+            "conformance/expected.tsv: M: distinct is not recorded",
+            "conformance/expected.tsv: M: tier CI is none of ci, scheduled",
+        ])
+
+    def test_the_committed_pins_agree(self):
+        self.assertEqual(gate.pins(gate.CARGO.read_text(), gate.WORKFLOW.read_text()), [])
+
+    def test_differing_or_missing_pins_are_named(self):
+        cargo = 'tla-tools-eval = { git = "https://x", rev = "aaa111" }\n'
+        self.assertEqual(gate.pins(cargo, "  TLA_RS_REV: bbb222\n"),
+                         ["tla-rs pins disagree: Cargo.toml ['aaa111'], "
+                          "conformance.yml TLA_RS_REV ['bbb222']"])
+        self.assertEqual(gate.pins("", "  TLA_RS_REV: bbb222\n"),
+                         ["tla-rs pins disagree: Cargo.toml none, "
+                          "conformance.yml TLA_RS_REV ['bbb222']"])
 
 
 if __name__ == "__main__":

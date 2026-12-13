@@ -60,7 +60,7 @@ class Outcome:
     def sentence(self):
         if self.reason == "memory":
             return (f"ended past the memory cap of {self.cap_mb:,} MB "
-                    f"(peak {self.peak_mb:,.0f} MB, {self.wall_s:.1f} s)")
+                    f"(peak {self.peak_mb:,.1f} MB, {self.wall_s:.1f} s)")
         if self.reason == "time":
             return (f"ended past the wall time after {self.wall_s:.1f} s "
                     f"(memory cap {self.cap_mb:,} MB, peak {self.peak_mb:,.0f} MB)")

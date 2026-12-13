@@ -31,4 +31,4 @@ MCLamportMutex	conformance/models/lamport_mutex	MCLamportMutex.tla	MCLamportMute
 RefinementBad	conformance/models/SpecificationRefinement	bad.tla	bad.cfg	-	action property	line 28, col 17 to line 28, col 29 of module abstract	12	13	5	5	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
 RTHourClock	conformance/models/SpecifyingSystems/RealTime	MCRealTimeHourClock.tla	MCRealTimeHourClock.cfg	-	temporal	-	216	696	-	4	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
 TCommitDeadlock	conformance/models/transaction_commit	TCommit.tla	TCommitDeadlock.cfg	-	deadlock	-	30	85	5	4	ci	tlaplus/Examples efba04f, config with deadlock checking on	TLC 2.19, 2026-12-13
-SynodCluster	examples/paxos/paxos_simple/spec	MCSynodCluster.tla	MCSynodCluster.cfg	examples/paxos/paxos_simple/spec/lib	pass	-	3085868	15662382	59	-	scheduled	ultrastate	TLC 2.19, 2026-12-13
+SynodCluster	examples/paxos/paxos_simple/spec	MCSynodCluster.tla	MCSynodCluster.cfg	examples/paxos/paxos_simple/spec/lib	pass	-	3085868	15662382	59	-	scheduled	ultrastate 607914a	TLC 2.19, 2026-12-13

@@ -35,7 +35,7 @@ class WatchdogTests(unittest.TestCase):
         self.assertGreater(outcome.peak_mb, 100)
         self.assertLess(outcome.peak_mb, 1000)
         self.assertIn("memory cap of 100 MB", outcome.sentence())
-        self.assertIn(f"peak {outcome.peak_mb:,.0f} MB", outcome.sentence())
+        self.assertIn(f"peak {outcome.peak_mb:,.1f} MB", outcome.sentence())
 
     def test_ends_a_run_past_the_wall_time(self):
         outcome = watchdog.run([sys.executable, "-c", "import time; time.sleep(30)"],
