@@ -1,5 +1,9 @@
 # TigerStyle
 
+> Source: [`docs/TIGER_STYLE.md`](https://github.com/tigerbeetle/tigerbeetle/blob/ba8d4b347cbb29057fd52243d2909b7a830f9336/docs/TIGER_STYLE.md)
+> from [TigerBeetle](https://github.com/tigerbeetle/tigerbeetle) at commit `ba8d4b347cbb`, copied
+> unchanged. Licensed under the Apache License, Version 2.0.
+
 ## The Essence Of Style
 
 > “There are three things extremely hard: steel, a diamond, and to know one's self.” — Benjamin
