@@ -15,6 +15,12 @@ defines the following commands:
 * `make fix`: Fixes linting issues as reported by `clippy`.
 * `make format`: Formats all code according to the `cargo fmt` style.
 
+### Code Conventions
+
+- Memory is allocated during construction. Nothing allocates on the data path after setup.
+- Files stay under roughly 400 lines; split by responsibility before that
+- Every source file carries the Apache 2.0 header (`scripts/license-headers.py`)
+
 ## Development Conventions
 
 Building and testing a specific crate is preferred over building the entire project.
@@ -82,7 +88,6 @@ Never ever fix any test to make a broken or incorrect API pass a bogus test. Nev
 If you encounter a severe bug that requires refactoring beyond the first level implementation, and you suspect a large blast radius of breaking changes, ask the user how to proceed.
 
 If you can derive a cleaner or better architecture, please do so and refactor downstream tests. This is okay. However, do not compromise any architecture for test compatibility, because remember, test exists to decide if the API is correct or not. If the API changes, so do the tests to veify that the new architectue is correct.
-
 
 ## Code structure
 
