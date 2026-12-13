@@ -35,6 +35,7 @@ impl<Job> JobBroker<Job> {
                 working: threads,
                 batches: vec![jobs],
                 stopped: None,
+                aborted: false,
             }),
             has_jobs: Condvar::new(),
         }
@@ -95,25 +96,35 @@ impl<Job> JobBroker<Job> {
         self.lock().open
     }
 
-    /// Closes the market at `bound`, if it is still open.
+    /// Closes the market at `bound`, unless it was stopped at a bound or
+    /// aborted before. A market closed because the frontier emptied is
+    /// stopped at `bound` too: the work after the search, the `eventually`
+    /// properties' cycle check, reached it.
     pub(crate) fn stop(&self, bound: Bound) {
         let mut market = self.lock();
-        if market.open {
+        if market.stopped.is_none() && !market.aborted {
             market.stopped = Some(bound);
-            market.open = false;
         }
+        market.open = false;
         self.has_jobs.notify_all();
     }
 
     /// Closes the market without naming a bound: a thread panicked, or the
     /// checker was dropped.
     pub(crate) fn abort(&self) {
-        self.lock().open = false;
+        let mut market = self.lock();
+        market.open = false;
+        market.aborted = true;
         self.has_jobs.notify_all();
     }
 
     /// The bound at which the market was stopped, if any.
     pub(crate) fn stopped(&self) -> Option<Bound> {
         self.lock().stopped
+    }
+
+    /// Whether the market was aborted.
+    pub(crate) fn aborted(&self) -> bool {
+        self.lock().aborted
     }
 }

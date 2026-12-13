@@ -92,9 +92,10 @@ where
 
     /// That `actions`, taken from an initial state, are a discovery of the
     /// property named `name`, and that the run found a discovery of it. A
-    /// counterexample to an `eventually` property ends in a terminal state,
-    /// as the run takes it: no action leads to a next state within the
-    /// boundary.
+    /// counterexample to an `eventually` property passes no state where it
+    /// holds and either ends in a terminal state, one where no action leads
+    /// to a next state within the boundary, or returns to a state of the
+    /// path, equal to its last.
     ///
     /// # Errors
     ///
@@ -124,15 +125,19 @@ where
                         .next_steps(path.last_state())
                         .iter()
                         .all(|(_, next)| !model.within_boundary(next));
+                    let loops = path
+                        .steps()
+                        .iter()
+                        .any(|(state, _)| state == path.last_state());
                     let states = path.into_states();
                     let satisfied = states.iter().any(|state| property.holds(model, state));
                     if satisfied {
                         reasons.push("incorrect counterexample satisfies eventually property");
                     }
-                    if !terminal {
-                        reasons.push("incorrect counterexample is nonterminal");
+                    if !terminal && !loops {
+                        reasons.push("incorrect counterexample is nonterminal and does not loop");
                     }
-                    !satisfied && terminal
+                    !satisfied && (terminal || loops)
                 }
             };
             if valid {

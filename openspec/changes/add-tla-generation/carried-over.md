@@ -21,9 +21,14 @@ Open in `ultrastate_sweep`:
 - **With a depth bound, the states a run visits depend on the search
   order.** A state first reached at the bound by a long path hides
   successors a shorter path would reach. `max_depth` documents this.
-- **`eventually` is checked on finite paths that end in a terminal state.**
-  Cycles are not checked, and there is no fairness, so liveness and livelock
-  under fair scheduling are not checked.
+- **`eventually` has no fairness.** Paths to a terminal state and cycles
+  are checked (after Stateright PRs #88 and #89), so every loop counts,
+  including one where an action stays enabled and is never taken; livelock
+  under fair scheduling is not checked. The draft's T6 plans fairness:
+  components by Tarjan's algorithm with the decomposition for strong
+  fairness (PRs #90 and #94), and a report when no fair behaviour exists.
+  The oracle over every graph on three states (28,672 cases) is in the
+  tests.
 - **Deadlock is not a built-in property:** "no step enabled while work is
   pending" is checked only where a model states it.
 

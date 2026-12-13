@@ -32,6 +32,8 @@ pub mod ping_pong;
 #[cfg(test)]
 pub mod program_world;
 #[cfg(test)]
+pub mod tiny_graph;
+#[cfg(test)]
 pub mod toy_world;
 #[cfg(test)]
 pub mod tree;

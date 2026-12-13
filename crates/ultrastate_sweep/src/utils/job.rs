@@ -8,14 +8,11 @@
 
 //! A state on the frontier, with what its visit needs.
 
-use crate::utils::eventually_bits::EventuallyBits;
 use crate::utils::trail::Trail;
 
-/// A state to visit, the action indices of the path to it, the `eventually`
-/// properties no state of that path satisfied, and its depth.
+/// A state to visit, the action indices of the path to it, and its depth.
 pub(crate) struct Job<S> {
     pub(crate) state: S,
     pub(crate) path: Trail,
-    pub(crate) ebits: EventuallyBits,
     pub(crate) depth: usize,
 }

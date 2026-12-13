@@ -11,10 +11,14 @@
 use crate::Path;
 use std::fmt::{self, Debug, Display};
 
+/// The actions, one to a line; those of a loop after a line `Loop:`.
 impl<State, Action: Debug> Display for Path<State, Action> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(f, "Path[{}]:", self.len())?;
-        for (_, action) in self.steps() {
+        for (index, (_, action)) in self.steps().iter().enumerate() {
+            if self.loop_start() == Some(index) {
+                writeln!(f, "Loop:")?;
+            }
             writeln!(f, "- {action:?}")?;
         }
         Ok(())

@@ -45,9 +45,7 @@ impl Receipt {
     }
 
     /// The distinct states visited (with symmetry, the distinct
-    /// representatives). Where the model has `eventually` properties, a
-    /// state is counted once for each set of them that a path reaching it
-    /// leaves unsatisfied, the state included.
+    /// representatives).
     #[must_use]
     pub const fn states(&self) -> usize {
         self.states

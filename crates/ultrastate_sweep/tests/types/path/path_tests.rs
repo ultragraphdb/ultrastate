@@ -30,3 +30,20 @@ fn holds_its_states_and_actions() {
 fn displays_its_actions() {
     assert_eq!(path().to_string(), "Path[2]:\n- 'a'\n- 'b'\n");
 }
+
+#[test]
+fn names_the_state_its_loop_returns_to() {
+    assert_eq!(path().loop_start(), None);
+    let lasso = Path::new(vec![(0, 'a'), (1, 'b'), (2, 'c')], 1).with_loop_start(1);
+    assert_eq!(lasso.loop_start(), Some(1));
+    assert_eq!(lasso.clone().into_states(), vec![0, 1, 2, 1]);
+    assert_ne!(lasso, Path::new(vec![(0, 'a'), (1, 'b'), (2, 'c')], 1));
+}
+
+#[test]
+fn displays_the_actions_of_its_loop_after_a_line_loop() {
+    let lasso = Path::new(vec![(0, 'a'), (1, 'b'), (2, 'c')], 1).with_loop_start(1);
+    assert_eq!(lasso.to_string(), "Path[3]:\n- 'a'\nLoop:\n- 'b'\n- 'c'\n");
+    let from_start = Path::new(vec![(0, 'a')], 0).with_loop_start(0);
+    assert_eq!(from_start.to_string(), "Path[1]:\nLoop:\n- 'a'\n");
+}

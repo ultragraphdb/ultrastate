@@ -24,4 +24,6 @@ pub(crate) struct Market<Job> {
     pub(crate) batches: Vec<VecDeque<Job>>,
     /// The bound at which a thread stopped the market, if one did.
     pub(crate) stopped: Option<Bound>,
+    /// Whether a thread aborted the market.
+    pub(crate) aborted: bool,
 }

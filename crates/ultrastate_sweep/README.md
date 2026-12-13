@@ -24,7 +24,7 @@ println!("{receipt}"); // states=…, events=…, steps=…, depth=…, sec=…
   bound reached: `Bound::States` (`max_states`), `Bound::Depth`
   (`max_depth`: a next state of a state at that depth was never visited),
   or `Bound::Time` (`timeout`: no block of states starts after it, and
-  states were left). A path that does not replay, or replays to a state of
+  states were left, or the `eventually` check was cut short). A path that does not replay, or replays to a state of
   another fingerprint (a nondeterministic model), is `SweepError::Replay`.
 - A panic in the model is `SweepError::Panicked` only where panics unwind.
   Under `panic = "abort"`, which the workspace's release profile sets, it
@@ -32,8 +32,6 @@ println!("{receipt}"); // states=…, events=…, steps=…, depth=…, sec=…
 - A `Receipt` counts the distinct states visited, the events (actions
   offered by the states expanded), the steps (events whose next state
   exists and lies within the boundary), the greatest depth, and the time.
-  Where the model has `eventually` properties, a state is counted once for
-  each set of them that a path reaching it leaves unsatisfied.
 - States are merged on a 64-bit fingerprint (of the representative, under
   symmetry) and never compared whole: of two states with one fingerprint,
   the one generated second is dropped, and never visited. Nothing detects such a collision;
@@ -176,13 +174,22 @@ actors under static dispatch).
   reliable link lost its wrapped actor's new state on a timer; it keeps it,
   and passes random choices on instead of `todo!()`.
 
-An `eventually` property's counterexample is a finite path from an
-initial state to a terminal state, one whose actions lead to no next state
-within the boundary, on which the property never holds; a state at the
-depth bound is terminal by the same rule. The set of states seen is keyed by
-the state's fingerprint and the `eventually` properties the path to it
-leaves unsatisfied, so paths that meet in a state are checked apart, and
-every such finite path is checked. A path that never ends is not: a cycle
-on which the property never holds, or an endless chain of new states, is
-no counterexample here. This limitation is kept from stateright, which
-also missed the finite paths through a state another path reached first.
+An `eventually` property's counterexample is a path from an initial state,
+on which the property never holds, that ends in a terminal state (one
+whose actions lead to no next state within the boundary) or returns to a
+state of the path and so loops forever. Stateright 0.31 missed both the
+loops and the finite paths through a state another path reached first.
+The check follows stateright PRs #88 and #89: once the search has ended,
+one more thread searches depth first through the states the search
+generated where the property does not hold; a cycle among them shows as
+an action back to a state on the current path.
+
+- A loop's path ends with the action back into it, and `Path::loop_start`
+  names the state it returns to; with symmetry, a state equivalent to it.
+- Only generated states are searched, so under a bound the check covers
+  what the search reached; a state at the depth bound whose next states
+  were cut is not terminal.
+- There is no fairness: a loop in which an action stays enabled and is
+  never taken is a counterexample.
+- A `Receipt` counts distinct states; the check visits no state the search
+  did not.

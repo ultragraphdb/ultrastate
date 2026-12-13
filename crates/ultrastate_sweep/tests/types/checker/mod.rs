@@ -10,6 +10,8 @@ mod checker_assert_tests;
 #[cfg(test)]
 mod checker_drop_tests;
 #[cfg(test)]
+mod checker_eventually_oracle_tests;
+#[cfg(test)]
 mod checker_eventually_tests;
 #[cfg(test)]
 mod checker_report_tests;

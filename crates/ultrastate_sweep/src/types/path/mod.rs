@@ -13,17 +13,41 @@ mod path_replay;
 
 /// A path of states and the actions between them:
 /// `state --action--> state ... --action--> state`.
+///
+/// A path that ends in a loop names the state its last action returns to
+/// ([`Path::loop_start`]): the actions from that state on repeat forever.
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct Path<State, Action> {
     steps: Vec<(State, Action)>,
     last: State,
+    loop_start: Option<usize>,
 }
 
 impl<State, Action> Path<State, Action> {
     /// The path that takes `steps`, each a state and the action taken in
     /// it, and ends in `last`.
     pub fn new(steps: Vec<(State, Action)>, last: State) -> Self {
-        Self { steps, last }
+        Self {
+            steps,
+            last,
+            loop_start: None,
+        }
+    }
+
+    /// This path, its last action returning to the state at `index` of
+    /// [`Path::into_states`]. With symmetry the last state is equivalent to
+    /// that state, not necessarily equal.
+    pub fn with_loop_start(self, index: usize) -> Self {
+        Self {
+            loop_start: Some(index),
+            ..self
+        }
+    }
+
+    /// The index, in [`Path::into_states`], of the state the last action
+    /// returns to, if the path ends in a loop.
+    pub fn loop_start(&self) -> Option<usize> {
+        self.loop_start
     }
 
     /// The last state.

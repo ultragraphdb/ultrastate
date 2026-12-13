@@ -18,8 +18,9 @@ pub type Condition<M> = fn(&M, &<M as Model>::State) -> bool;
 /// A named predicate, such as "an epoch *sometimes* has no leader" (for
 /// which the checker finds an example), "an epoch *always* has at most one
 /// leader" (for which it finds a counterexample), or "a proposal is
-/// *eventually* accepted" (for which it finds a path from an initial state
-/// to a terminal state on which the proposal is never accepted).
+/// *eventually* accepted" (for which it finds a path from an initial state,
+/// ending in a terminal state or a loop, on which the proposal is never
+/// accepted).
 pub struct Property<M: Model> {
     expectation: Expectation,
     name: &'static str,
@@ -43,15 +44,14 @@ impl<M: Model> Property<M> {
         Self::new(Expectation::Always, name, condition)
     }
 
-    /// A liveness property: every path reaches a state where `condition`
-    /// holds. The checker looks for a path to a terminal state, one whose
-    /// actions lead to no next state within the boundary, on which it never
-    /// holds.
+    /// A liveness property: every behavior reaches a state where
+    /// `condition` holds. The checker looks for a path on which it never
+    /// holds that ends in a terminal state, one whose actions lead to no
+    /// next state within the boundary, or returns to a state of the path
+    /// and so loops forever ([`Path::loop_start`](crate::Path::loop_start)).
     ///
-    /// Only finite paths are checked: paths that meet in a state are told
-    /// apart by whether they satisfied `condition`, but a path that returns
-    /// to a state it passed is not taken as terminal, so a cycle on which
-    /// `condition` never holds goes unreported.
+    /// Every behavior counts, with no fairness: a loop where an action
+    /// stays enabled and is never taken is a counterexample.
     pub fn eventually(name: &'static str, condition: Condition<M>) -> Self {
         Self::new(Expectation::Eventually, name, condition)
     }
