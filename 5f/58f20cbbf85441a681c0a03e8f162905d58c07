@@ -1,0 +1,258 @@
+examples/paxos/paxos_simple/out/paxos_single_check/src/types/check_report/check_report_display.rs
+  s_7fe132aa4b94e0::t_9151aacd666d3f 8,11,15,20,22-24,29-30,43-45,53-87
+examples/paxos/paxos_simple/out/paxos_single_check/src/values/message.rs
+  s_7fe132aa4b94e0::t_9151aacd666d3f 1-107
+crates/ultrastate_codegen/src/types/check_crate/check_crate_files.rs
+  s_7fe132aa4b94e0::t_87304348fb7ab6 14,43-54,105-120,122-123,136,142-147,168-169,182-185,192-195,203-204
+crates/ultrastate_codegen/src/types/generator/generator_items.rs
+  s_7fe132aa4b94e0::t_a7ff09aad08010 102
+crates/ultrastate_codegen/tests/types/gen_report/gen_report_tests.rs
+  s_7fe132aa4b94e0::t_14a588f6b8264c 53,56
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_fixtures_tests.rs
+  s_7fe132aa4b94e0::t_568a6a78ad2694 7-10,22-24,26-34,49-51,61-65,67-73,220-224,230-232,234-239,265-268,270-272,277-278,289,293-295,298-300,302-305,309-314,317-323
+  s_7fe132aa4b94e0::t_74845ead144b39 35-36,47,80,315-316,324
+  s_7fe132aa4b94e0::t_7b1355043d94cb 66
+  s_7fe132aa4b94e0::t_a01163cad53faf 325,334-346
+  s_7fe132aa4b94e0::t_e03ab4ae193b6d 37,55-60,240-242,244,246,248-264,273-276,290-292,306-308
+  s_7fe132aa4b94e0::t_48c6a0098fb845 38-40
+  s_7fe132aa4b94e0::t_48c6c7fbccce09 74-79,269,280-283,301
+  s_7fe132aa4b94e0::t_9e6168c8b42929 296-297
+  s_7fe132aa4b94e0::t_6da4e817321072 13-14,21
+  s_7fe132aa4b94e0::t_d5cb06e5e18605 243,247,284-288
+  s_7fe132aa4b94e0::t_c0ee980c69916d 326-333
+  s_7fe132aa4b94e0::t_9e85c1d32419fa 225-229,233,245
+  s_7fe132aa4b94e0::t_22ce19460c18dd 279
+crates/ultrastate_codegen/src/types/crate_writer/mod.rs
+  s_7fe132aa4b94e0::t_2fb06e48ca7787 13-15,21-22,47,65-66,77-79
+crates/ultrastate_codegen/templates/check/run.rs.in
+  s_7fe132aa4b94e0::t_688a2959ecc02b 2-4,9,37-41
+  s_7fe132aa4b94e0::t_679948b659810d 42
+crates/ultrastate_codegen/tests/types/type_table/mod.rs
+  s_7fe132aa4b94e0::t_fb5100d5d764b5 7
+  s_7fe132aa4b94e0::t_bc67e0e9ce747d 6
+examples/paxos/paxos_simple/out/README.md
+  s_7fe132aa4b94e0::t_c4b4dc07e7bf4b 35-38
+  s_7fe132aa4b94e0::t_6e4561aaa01904 28-34,42
+  s_7fe132aa4b94e0::t_af82e7f45ab5c3 13-14
+  s_7fe132aa4b94e0::t_96c8c8a1c409ba 43
+examples/paxos/paxos_simple/out/paxos_single_check/src/utils/run.rs
+  s_7fe132aa4b94e0::t_9151aacd666d3f 8,11,15,18-20,25,58-62
+  s_7fe132aa4b94e0::t_fe27498ce4e619 63
+crates/ultrastate_tla/src/types/oracle/oracle_step.rs
+  s_7fe132aa4b94e0::t_0d35be1a5b75ed 61-74
+  s_7fe132aa4b94e0::t_b63e90e330f94e 37,40-45
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_tests.rs
+  s_7fe132aa4b94e0::t_d5cb06e5e18605 247-251,253-254,264-267
+  s_7fe132aa4b94e0::t_1d434c83017261 224,226-228
+  s_7fe132aa4b94e0::t_5f348137fd1b8c 24
+  s_7fe132aa4b94e0::t_d9b4eda73c4e68 184-223,231,234-241,244-245,268-274,314-336
+  s_7fe132aa4b94e0::t_14a588f6b8264c 225,229-230,232-233,242-243,246,252,255-263,275-313
+examples/paxos/paxos_simple/out/paxos_single_check/tests/utils/mod.rs
+  s_7fe132aa4b94e0::t_9151aacd666d3f 1-18
+crates/ultrastate_codegen/src/types/type_table/type_table_read.rs
+  s_7fe132aa4b94e0::t_a2f457637133a0 42,190-193
+examples/paxos/paxos_simple/out/paxos_single_check/src/types/check_mode/mod.rs
+  s_7fe132aa4b94e0::t_9151aacd666d3f 8,11,15,28-30,34,41,53
+scripts/check-generated.py
+  s_7fe132aa4b94e0::t_7fa9d5449935fe 14-15,82,84-85
+crates/ultrastate_codegen/src/types/type_table/type_table_bitset.rs
+  s_7fe132aa4b94e0::t_3f3a13de5be064 51-64,105-107
+  s_7fe132aa4b94e0::t_913e90308e0c6c 67-68
+  s_7fe132aa4b94e0::t_8e1aeaa58ff7a0 8
+crates/ultrastate_codegen/templates/check/tests_mod.rs.in
+  s_7fe132aa4b94e0::t_87304348fb7ab6 1-4
+crates/ultrastate_codegen/templates/check/tests_utils_mod.rs.in
+  s_7fe132aa4b94e0::t_87304348fb7ab6 1-2
+examples/paxos/paxos_simple/out/paxos_single_check/src/values/vote_slot.rs
+  s_7fe132aa4b94e0::t_38881a4d5276d9 8,15,29-31
+  s_7fe132aa4b94e0::t_26a432aebad3f6 1-7,9-14,16-28,32-42
+crates/ultrastate_codegen/src/types/type_table/type_table_seq.rs
+  s_7fe132aa4b94e0::t_0249bb51eac2d7 97-98,107,109
+crates/ultrastate_codegen/templates/check/check_report_display.rs.in
+  s_7fe132aa4b94e0::t_09a909e7ad5d4c 4,6-8,13-14,27-29,37-71
+crates/ultrastate_codegen/src/types/type_table/type_table_items.rs
+  s_7fe132aa4b94e0::t_a851ecb9874061 90-91,108-109
+  s_7fe132aa4b94e0::t_db9f1f2b69bbfb 27,74-89,92-107,112-118
+examples/paxos/paxos_simple/out/paxos_single_check/tests/utils/run_tests.rs
+  s_7fe132aa4b94e0::t_9151aacd666d3f 1-34
+examples/paxos/paxos_simple/out/paxos_single_check/src/types/check_report/mod.rs
+  s_7fe132aa4b94e0::t_9151aacd666d3f 8,11,15,21-22,25,29-30,36-37,41,63-64,68,73-90,130,132-133,136,138-139,161-166,168
+crates/ultrastate_codegen/src/types/check_crate/check_crate_values_root.rs
+  s_7fe132aa4b94e0::t_d5cb06e5e18605 166-169
+  s_7fe132aa4b94e0::t_b99c0f99678f48 100,136-144,162,172,176
+  s_7fe132aa4b94e0::t_b8b5a4f9d23b48 1-7,9-18,20-35,37-41,43-47,49-87,92-99,101-135,145-155,161,163-165,170-171,173-175,177-179,181-185,192-237,240-256
+  s_7fe132aa4b94e0::t_06e22c7236d8f0 19,48,88-91,156-158
+  s_7fe132aa4b94e0::t_e02cddf3f33ba6 8,36,42
+  s_7fe132aa4b94e0::t_94e68323a70aea 186-191,238-239
+  s_7fe132aa4b94e0::t_390adbc7933f9c 159-160,180
+crates/ultrastate_codegen/templates/check/alpha_check.rs.in
+  s_7fe132aa4b94e0::t_09a909e7ad5d4c 125-128
+  s_7fe132aa4b94e0::t_4a0dd2c2a6b968 1-124,129-204
+examples/paxos/paxos_simple/out/paxos_single_check/src/lib.rs
+  s_7fe132aa4b94e0::t_9151aacd666d3f 8,11,15,18-20,28,33-34
+examples/paxos/paxos_simple/out/paxos_single_check/src/values/ballot_decree_set.rs
+  s_7fe132aa4b94e0::t_38881a4d5276d9 8,15,30-31
+  s_7fe132aa4b94e0::t_26a432aebad3f6 1-7,9-14,16-29,32-41
+crates/ultrastate_codegen/templates/check/alpha_count_display.rs.in
+  s_7fe132aa4b94e0::t_4a0dd2c2a6b968 1-19
+crates/ultrastate_codegen/templates/check/check_mode.rs.in
+  s_7fe132aa4b94e0::t_688a2959ecc02b 12-14,18,25,37
+examples/paxos/paxos_simple/out/paxos_single_check/tests/mod.rs
+  s_7fe132aa4b94e0::t_9151aacd666d3f 1-20
+crates/ultrastate_codegen/src/types/check_crate/mod.rs
+  s_7fe132aa4b94e0::t_b7bb85cd54e943 10,12-17,23-25,32,36-37,41-46,59-62,68
+  s_7fe132aa4b94e0::t_06e22c7236d8f0 7,11
+  s_7fe132aa4b94e0::t_6071fffe60854e 56-58
+examples/paxos/paxos_simple/out/paxos_single_check/src/values/status.rs
+  s_7fe132aa4b94e0::t_9151aacd666d3f 1-32
+crates/ultrastate_codegen/src/types/check_crate/check_crate_values.rs
+  s_7fe132aa4b94e0::t_b99c0f99678f48 27,89,93-96,103-104
+  s_7fe132aa4b94e0::t_aaf0048d0e31c2 32-46,48-74
+  s_7fe132aa4b94e0::t_c3dafbb2a84bcd 230-236
+  s_7fe132aa4b94e0::t_e02cddf3f33ba6 249-262,265
+  s_7fe132aa4b94e0::t_dfc8ad450871ba 1-11,13-15,17,19-22,24-25,30-31,47,75-82,111-115,120-121,123,127-144,146-150,152-170,175-185,187-206,213-222,241-245,269,277-297
+  s_7fe132aa4b94e0::t_4b863e0bafdf62 117-118
+  s_7fe132aa4b94e0::t_b1dc10485f834b 16,18,26,83,87-88,90-92,105-110,116,119,122,124-126,145,151,186,208-212,223-225,246-248,263-264,266-268
+  s_7fe132aa4b94e0::t_390adbc7933f9c 12,23,28-29,97-102
+  s_7fe132aa4b94e0::t_a2f93a79e7482a 226-227
+  s_7fe132aa4b94e0::t_82e313d08d3bfd 207,237-240
+  s_7fe132aa4b94e0::t_fde8a54541cebe 84-86,228-229
+  s_7fe132aa4b94e0::t_78ff1063791ad8 171-174,270-276
+crates/ultrastate_codegen/tests/utils_tests/alpha_counts.rs
+  s_7fe132aa4b94e0::t_6da4e817321072 1-83
+examples/paxos/paxos_simple/out/paxos_single_check/src/values/local_event.rs
+  s_7fe132aa4b94e0::t_9151aacd666d3f 1-7,9-14,16-21,23-100
+  s_7fe132aa4b94e0::t_e02cddf3f33ba6 8,15,22
+crates/ultrastate_codegen/templates/check/main.rs.in
+  s_7fe132aa4b94e0::t_688a2959ecc02b 2,5-6
+crates/ultrastate_codegen/src/types/type_table/mod.rs
+  s_7fe132aa4b94e0::t_a2f457637133a0 10,19,22,49-51
+crates/ultrastate_codegen/src/types/type_table/type_table_seq_code.rs
+  s_7fe132aa4b94e0::t_0249bb51eac2d7 7,12-13,34-38,44,59-82
+  s_7fe132aa4b94e0::t_5a4b0712987f8c 83
+crates/ultrastate_codegen/src/types/check_crate/check_crate_sizes.rs
+  s_7fe132aa4b94e0::t_b99c0f99678f48 84-87
+  s_7fe132aa4b94e0::t_8e722e8c571204 100
+  s_7fe132aa4b94e0::t_4b863e0bafdf62 6-7,9-10,20,25,82-83,96-99,104-105,110
+  s_7fe132aa4b94e0::t_390adbc7933f9c 19,21,23-24,88-95,120
+  s_7fe132aa4b94e0::t_56bc95f9ba7a24 1-5,8,11-18,22,26-27,29-32,38-39,42-81,101-103,106-109,111-119,121-128
+  s_7fe132aa4b94e0::t_f57c816d2f1f7b 28,40-41
+  s_7fe132aa4b94e0::t_d5cb06e5e18605 33-37
+crates/ultrastate_codegen/src/types/check_crate/check_crate_combine.rs
+  s_7fe132aa4b94e0::t_fde8a54541cebe 47-48
+  s_7fe132aa4b94e0::t_390adbc7933f9c 21,63-85
+  s_7fe132aa4b94e0::t_06e22c7236d8f0 1-20,22-46,49-62,86-126
+openspec/changes/add-tla-generation/tasks.md
+  s_7fe132aa4b94e0::t_20a464875050d2 89
+crates/ultrastate_codegen/templates/check/check_args.rs.in
+  s_7fe132aa4b94e0::t_688a2959ecc02b 20
+crates/ultrastate_tla/tests/types/oracle/oracle_step_tests.rs
+  s_7fe132aa4b94e0::t_8c076daa33434e 229-243
+examples/paxos/paxos_simple/out/paxos_single_check/src/values/combine.rs
+  s_7fe132aa4b94e0::t_9151aacd666d3f 1-7,9-14,16-28,75-82
+  s_7fe132aa4b94e0::t_26a432aebad3f6 8,15,29-74
+openspec/changes/add-tla-generation/design.md
+  s_7fe132aa4b94e0::t_70f32a58606bb2 113-115
+examples/paxos/paxos_simple/out/paxos_single/src/types/vote_slot/mod.rs
+  s_7fe132aa4b94e0::t_ee24d772bec0af 11,19,35-48
+  s_7fe132aa4b94e0::t_8e1aeaa58ff7a0 8,15,33-34
+crates/ultrastate_codegen/templates/check/alpha_count.rs.in
+  s_7fe132aa4b94e0::t_4a0dd2c2a6b968 1-65
+examples/paxos/paxos_simple/out/paxos_single_check/src/types/alpha_count/alpha_count_display.rs
+  s_7fe132aa4b94e0::t_9151aacd666d3f 1-35
+examples/paxos/paxos_simple/out/paxos_single_check/src/types/check_args/mod.rs
+  s_7fe132aa4b94e0::t_9151aacd666d3f 8,11,15,37
+openspec/changes/add-tla-generation/specs/tla_conformance/spec.md
+  s_7fe132aa4b94e0::t_70f32a58606bb2 16-21
+crates/ultrastate_codegen/templates/check/run_tests.rs.in
+  s_7fe132aa4b94e0::t_87304348fb7ab6 1-18
+crates/ultrastate_codegen/templates/check/check_report.rs.in
+  s_7fe132aa4b94e0::t_09a909e7ad5d4c 5-6,9,13-14,20-21,25,47-48,52,57-74,114,116-117,120,122-123,145-150,152
+crates/ultrastate_codegen/tests/types/type_table/type_table_new_tests.rs
+  s_7fe132aa4b94e0::t_fb5100d5d764b5 1-109
+crates/ultrastate_codegen/src/types/gen_command/gen_command_run.rs
+  s_7fe132aa4b94e0::t_b7bb85cd54e943 79,90-92,100,105
+crates/ultrastate_codegen/tests/fixtures/clusters/MixedNode.tla
+  s_7fe132aa4b94e0::t_8e722e8c571204 15,22-23
+  s_7fe132aa4b94e0::t_0c047335a51cab 17-19,33
+  s_7fe132aa4b94e0::t_f9fb6c1bbc1a80 1-14,16,20-21,24-32,34
+openspec/changes/add-tla-generation/specs/tla_generator/spec.md
+  s_7fe132aa4b94e0::t_c4b4dc07e7bf4b 82-84,86,95-99
+  s_7fe132aa4b94e0::t_6c3fd2e27a8a1c 85,87-89
+  s_7fe132aa4b94e0::t_70f32a58606bb2 114,180-181,188
+  s_7fe132aa4b94e0::t_95bdbb4f8559d0 100
+crates/ultrastate_codegen/tests/utils_tests/mod.rs
+  s_7fe132aa4b94e0::t_6da4e817321072 28-29
+examples/paxos/paxos_simple/out/paxos_single_check/src/types/mod.rs
+  s_7fe132aa4b94e0::t_9151aacd666d3f 8,11,15,19-20,29-30
+examples/paxos/paxos_simple/out/paxos_single_check/src/values/event.rs
+  s_7fe132aa4b94e0::t_e02cddf3f33ba6 8,15,22
+  s_7fe132aa4b94e0::t_9151aacd666d3f 1-7,9-14,16-21,23-174
+examples/paxos/paxos_simple/out/paxos_single/src/cluster/message_set.rs
+  s_7fe132aa4b94e0::t_ee24d772bec0af 8,11,15,33-44
+  s_7fe132aa4b94e0::t_c278115dbdb94a 45
+examples/paxos/paxos_simple/out/paxos_single/src/cluster/ballot_decree_set.rs
+  s_7fe132aa4b94e0::t_ee24d772bec0af 8,11,15,31-42
+  s_7fe132aa4b94e0::t_616947a4e4a41b 43
+examples/paxos/paxos_simple/out/paxos_single_check/src/types/alpha_count/mod.rs
+  s_7fe132aa4b94e0::t_9151aacd666d3f 1-81
+examples/paxos/paxos_simple/out/paxos_single_check/src/types/alpha_check/mod.rs
+  s_7fe132aa4b94e0::t_b101495b049306 8,15
+  s_7fe132aa4b94e0::t_9151aacd666d3f 1-7,9-14,16-227
+crates/ultrastate_codegen/src/types/type_table/type_table_new.rs
+  s_7fe132aa4b94e0::t_1fe3b736a04e6d 10,97,114-115
+  s_7fe132aa4b94e0::t_0249bb51eac2d7 124
+  s_7fe132aa4b94e0::t_db9f1f2b69bbfb 33-34,104-106
+  s_7fe132aa4b94e0::t_1113a134531aa8 1-9,11-32,35-96,98-103,107-113,116-123,125-150,157-210,212-250
+  s_7fe132aa4b94e0::t_41590222290717 151-156,211
+examples/paxos/paxos_simple/out/paxos_single_check/Cargo.toml
+  s_7fe132aa4b94e0::t_9151aacd666d3f 3,6,10,21-25
+crates/ultrastate_codegen/src/types/generated_crate/mod.rs
+  s_7fe132aa4b94e0::t_a7ff09aad08010 8,30,49-51,77-79,132-138
+  s_7fe132aa4b94e0::t_a6d5fe52e90524 11,28-29,121-131
+  s_7fe132aa4b94e0::t_c5955568f4e58c 139
+crates/ultrastate_codegen/src/types/check_crate/check_crate_structs.rs
+  s_7fe132aa4b94e0::t_289928bdbcc2d9 33-40
+  s_7fe132aa4b94e0::t_38881a4d5276d9 12,100-104,106-107,145-147,149
+  s_7fe132aa4b94e0::t_b99c0f99678f48 6,20-22,28,46-47,51
+  s_7fe132aa4b94e0::t_a919d196b58c91 1-5,7-8,10-11,13-19,23-27,29-32,41-45,48-50,52-58,77-99,105,122-144,148,150-186
+  s_7fe132aa4b94e0::t_390adbc7933f9c 9,59-76,108-121
+examples/paxos/paxos_simple/out/paxos_single_check/src/main.rs
+  s_7fe132aa4b94e0::t_9151aacd666d3f 8,11,15,18,21-22
+examples/paxos/paxos_simple/out/paxos_single_check/src/values/mod.rs
+  s_7fe132aa4b94e0::t_26a432aebad3f6 20,26,43,47,50-55,59-64
+  s_7fe132aa4b94e0::t_e02cddf3f33ba6 8,15,31
+  s_7fe132aa4b94e0::t_9151aacd666d3f 1-7,9-14,16-19,21-25,27-30,32-42,44-46,48-49,56-58,65-77
+examples/paxos/paxos_simple/out/paxos_single/src/types/node_out/mod.rs
+  s_7fe132aa4b94e0::t_8e1aeaa58ff7a0 8,15,31-32
+  s_7fe132aa4b94e0::t_ee24d772bec0af 1-7,9-14,16-30,33-49
+crates/ultrastate_codegen/src/types/crate_writer/crate_writer_publish.rs
+  s_7fe132aa4b94e0::t_7fa9d5449935fe 9
+  s_7fe132aa4b94e0::t_2fb06e48ca7787 18-19,40,85-91,93
+examples/paxos/paxos_simple/out/paxos_single/src/types/node/mod.rs
+  s_7fe132aa4b94e0::t_ee24d772bec0af 8,11,15,19,49-91
+crates/ultrastate_codegen/tests/types/crate_writer/crate_writer_tests.rs
+  s_7fe132aa4b94e0::t_2b87b300358758 176-181,183-192,194-200
+  s_7fe132aa4b94e0::t_d5cb06e5e18605 182
+  s_7fe132aa4b94e0::t_1d434c83017261 193
+crates/ultrastate_codegen/tests/fixtures/clusters/MixedCluster.cfg
+  s_7fe132aa4b94e0::t_6f9696e1a6694c 1-3
+crates/ultrastate_codegen/tests/fixtures/clusters/MixedCluster.tla
+  s_7fe132aa4b94e0::t_a477d30ee478c9 1-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5f58f20cbbf85441a681c0a03e8f162905d58c07",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
