@@ -1,0 +1,55 @@
+examples/vsr/spec/MCVsrCluster.cfg
+  s_7fe132aa4b94e0::t_c1d6705df4eb71 4,7
+  s_7fe132aa4b94e0::t_fb0272b1852ec4 1-3,5-6,8-11
+examples/vsr/spec/MCVsrClusterLog.tla
+  s_7fe132aa4b94e0::t_c1d6705df4eb71 1-10
+examples/vsr/spec/MCVsrClusterLog.cfg
+  s_7fe132aa4b94e0::t_c1d6705df4eb71 1-11
+examples/vsr/paper/README.md
+  s_7fe132aa4b94e0::t_66bec2e07a0945 53,82
+  s_7fe132aa4b94e0::t_223593b45fecb1 11,14-15,17-20,24-31,35-44,48-52,54,63-81,83-84
+examples/vsr/spec/MCVsrClusterBuggy.cfg
+  s_7fe132aa4b94e0::t_fb0272b1852ec4 1-3,5-6,8-11
+  s_7fe132aa4b94e0::t_c1d6705df4eb71 4,7
+examples/vsr/README.md
+  s_7fe132aa4b94e0::t_53d93db6395a34 7-9
+examples/vsr/spec/VsrReplica.tla
+  s_7fe132aa4b94e0::t_83d2625a4d1f70 1-10,16-27,30-42,44-79,81-83,85-102,105-133,135,137,140,144,148,150,152-157,159-179,181-187,191-195,203-205,207,209,229,234,236-240,248-258,275-276
+  s_7fe132aa4b94e0::t_66bec2e07a0945 29
+  s_7fe132aa4b94e0::t_c1876ff12a6b62 11-15
+  s_7fe132aa4b94e0::t_060618966238d1 80,84,138-139,196-200,202
+  s_7fe132aa4b94e0::t_04a77ce9d4bf3c 28,241
+  s_7fe132aa4b94e0::t_7f35045aecd2ae 43,190,206,230
+  s_7fe132aa4b94e0::t_14fa1ed731aa6c 188-189
+  s_7fe132aa4b94e0::t_1f136a60b7b1a2 103-104,134,136,141-143,145-147,149,151,158,180,208,210-228,231-233,235,245-247,259-274
+  s_7fe132aa4b94e0::t_221d0993cee192 201
+  s_7fe132aa4b94e0::t_6d4cf9717183ca 242-244
+examples/vsr/spec/MCVsrClusterBuggy.tla
+  s_7fe132aa4b94e0::t_fb0272b1852ec4 1-10
+examples/vsr/spec/lib/BoundedSeq.tla
+  s_7fe132aa4b94e0::t_2615522587af36 1-14
+examples/vsr/spec/MCVsrCluster.tla
+  s_7fe132aa4b94e0::t_c1d6705df4eb71 6-8
+  s_7fe132aa4b94e0::t_fb0272b1852ec4 1-5,9-11
+examples/vsr/spec/VsrCluster.tla
+  s_7fe132aa4b94e0::t_2051d65e79fe81 1-32,34,36,38-48,50-87
+  s_7fe132aa4b94e0::t_cd22085a034de1 33,35,37,49
+examples/vsr/spec/README.md
+  s_7fe132aa4b94e0::t_4263f55104de19 1-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0ea2909016ff3ef334ac4b076619a88b7e04b343",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
