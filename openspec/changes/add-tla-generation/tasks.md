@@ -91,7 +91,7 @@ or in `ultrastate_sweep` are checked.
   states, failing on fewer pairs checked than applied
 - [x] 5.5 Equal successor sets against the cluster spec's `Next`, compared by `tla-rs`'s equality, naming the state
   and the side with the extra successor
-- [ ] 5.6 The bug control: generate the priest with `Buggy = TRUE` and hold it to the spec with `Buggy = FALSE`; both
+- [x] 5.6 The bug control: generate the priest with `Buggy = TRUE` and hold it to the spec with `Buggy = FALSE`; both
   checks must fail
 - [ ] 5.7 Scripted runs: one ballot end to end, and a second ballot keeping the decree
 - [ ] 5.8 The receipt, written by the checks: claims and how each is established, bounds, counts, disagreements, and

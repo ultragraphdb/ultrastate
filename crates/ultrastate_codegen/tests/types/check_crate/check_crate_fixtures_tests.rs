@@ -7,12 +7,13 @@
 //! against `tla-rs`: α against `InitNode`, over every value of each small type and through its
 //! inverse, step agreement on every distinct pair the exploration applies and on every pair the
 //! obligations admit, and equal successor sets on every state, each failing on a bug planted in
-//! the generated code. A process of its own: it builds a
+//! the generated code; and the Synod example's bug control. A process of its own: it builds each
 //! workspace outside the repository's, once.
 #![cfg(test)]
 
 #[path = "../../utils_tests/alpha_counts.rs"]
 mod alpha_counts;
+mod check_crate_bug_control;
 mod check_crate_fixtures_edges;
 mod check_crate_fixtures_pairs;
 #[path = "../../utils_tests/check_workspace.rs"]

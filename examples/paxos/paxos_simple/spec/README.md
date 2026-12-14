@@ -10,6 +10,10 @@
   ballots 0–1 and decrees 0–1. `Buggy = TRUE` lets a priest vote in a
   ballot below the one he promised; the check then finds the refinement of
   `Voting` violated.
+- `MCSynodClusterBuggy.tla` and `.cfg`: the same model with `Buggy = TRUE`.
+  `make check-synod-bug` generates the priest from it and holds him to
+  `MCSynodCluster.cfg`; step agreement and the successor sets must both
+  fail.
 - [`lib`](lib): the modules imported, with their sources.
 
 Checked with `tla-rs` at commit `f1f6c66`:

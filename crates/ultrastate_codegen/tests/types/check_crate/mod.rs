@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // `check_crate_fixtures_tests.rs` is a test target of its own, with its modules
-// `check_crate_fixtures_edges.rs` and `check_crate_fixtures_pairs.rs`.
+// `check_crate_fixtures_edges.rs`, `check_crate_fixtures_pairs.rs` and `check_crate_bug_control.rs`.
 
 #[cfg(test)]
 mod check_crate_decode_tests;

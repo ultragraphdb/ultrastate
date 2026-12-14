@@ -93,12 +93,17 @@ step once for each disjunct of its guard that holds.
 
 ### Requirement: Deliberate bugs must be caught
 Each example SHALL generate a control: a deliberate bug of its paper's kind, built into the
-generated code and not into the spec. Both step agreement and the successor-set check SHALL fail
-on it.
+generated code and not into the spec. The control SHALL generate the core and its check crate
+from a model configuration that enables the bug into a scratch folder, never committed, and run
+the check binary with the model configuration of the committed crate. Both step agreement and the
+successor-set check SHALL fail on it; held to its own model, both SHALL pass. One command SHALL
+run the control and fail unless both checks fail.
 
 #### Scenario: The Synod bug
 - **WHEN** the priest is generated with `Buggy = TRUE` and held to the spec with `Buggy = FALSE`
-- **THEN** step agreement reports a priest that promised ballot 1 voting in ballot 0, and the successor sets differ within the first 20,000 states
+- **THEN** step agreement reports a priest that promised ballot 1 voting in ballot 0, and the
+  successor sets differ within the first 20,000 states, the generated cluster having the
+  successor in which he voted
 
 ### Requirement: Scripted runs
 A paper's own scenarios SHALL be replayed as ordinary tests, each a list of events applied from
