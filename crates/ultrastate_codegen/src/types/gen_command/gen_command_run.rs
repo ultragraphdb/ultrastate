@@ -18,9 +18,9 @@ use crate::{
 };
 
 impl GenCommand {
-    /// Generates: loads the model, prints the crate, checks the model's obligations unless the
-    /// run skips them, and writes the crate to `<out>/<name>`, and with `--check_crate` the
-    /// check crate to `<out>/<name>_check`, both with the same headers. The generated code's
+    /// Generates: loads the model, prints the crate, checks the model's obligations within the
+    /// run's budget unless the run skips them, and writes the crate to `<out>/<name>` and, with
+    /// `--check_crate`, the check crate to `<out>/<name>_check`, both with the same headers. The generated code's
     /// fallbacks are unreachable only where the obligations hold.
     ///
     /// # Errors
@@ -56,7 +56,8 @@ impl GenCommand {
         }
         let checked = !self.skips_obligations();
         if checked {
-            let _report = Obligations::new(&model, ObligationSettings::new())?.check()?;
+            let settings = ObligationSettings::new().with_budget(self.obligation_budget());
+            let _report = Obligations::new(&model, settings)?.check()?;
         }
         let mut inputs = vec![canonical(self.config())?];
         for file in module_files(&model) {
@@ -70,7 +71,8 @@ impl GenCommand {
             &model_line(&model),
             &self.command_line(&top),
         )
-        .with_obligations(checked);
+        .with_obligations(checked)
+        .with_budget(self.obligation_budget());
         let storage = (
             generated.int_type().to_owned(),
             generated.set_type().to_owned(),
@@ -102,7 +104,8 @@ impl GenCommand {
     ) -> Result<Vec<GeneratedFile>, GenError> {
         let dir = canonical(self.out())?.join(writer.dir().file_name().unwrap_or_default());
         let config = relative(&dir, &canonical(self.config())?);
-        Ok(CheckCrate::new(generated, model, self.crate_name(), &config)?.files())
+        let check = CheckCrate::new(generated, model, self.crate_name(), &config)?;
+        Ok(check.with_budget(self.obligation_budget()).files())
     }
 }
 

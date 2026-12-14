@@ -39,7 +39,9 @@ message.
 ### Requirement: The step is a pure, total, deterministic operator
 `Step(s, e)` SHALL return `[node |-> s2, out |-> m]`, with `s2` in `Node` and `m` a sequence of at
 most the outbox's capacity of messages. The capacity is `n` when the step's result type
-`NodeOut == [node : Node, out : BSeq(Message, n)]` declares it, and one otherwise. It SHALL have exactly one result for every event in every
+`NodeOut == [node : Node, out : BSeq(Message, n)]` declares it, and one otherwise. A model's
+configuration may replace `NodeOut` for `tla-rs`; the types and the capacity come from `NodeOut`
+as the specification writes it, and every other replacement is followed. It SHALL have exactly one result for every event in every
 state. An event whose action is not enabled SHALL return the state unchanged with no messages.
 The step SHALL use only:
 - `IF`, `CASE` and `LET`;

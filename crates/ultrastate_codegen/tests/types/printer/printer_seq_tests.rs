@@ -81,7 +81,7 @@ fn a_sequence_is_a_length_and_an_array_behind_getters() {
         "pub fn is_empty(&self) -> bool",
         "pub fn get(&self, i: usize) -> Option<i32>",
         "pub fn iter(&self) -> impl Iterator<Item = i32> + '_",
-        "pub(crate) fn item(&self, i: i32) -> i32",
+        "pub(crate) fn item(self, i: i32) -> i32",
         "pub(crate) fn push(self, x: i32) -> Self",
         "*slot = narrow(x);",
         "pub(crate) fn tail(self) -> Self",

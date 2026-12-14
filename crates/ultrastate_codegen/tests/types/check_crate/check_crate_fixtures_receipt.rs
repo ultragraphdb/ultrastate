@@ -83,6 +83,40 @@ fn a_passing_fixture_writes_its_receipt_and_verify_accepts_it_at_other_threads()
     assert_eq!(std::fs::read_to_string(&file).unwrap(), text);
 }
 
+/// rich's configuration replaces `NodeOut`: its receipt says that `tla-rs` checked the
+/// replacement, and gives the obligations' budget.
+#[test]
+fn a_receipt_names_the_obligations_budget_and_a_replaced_node_out() {
+    let file = receipt_file("receipt_rich");
+    let output = receipt("rich", &file, &["--threads=2"]);
+    let (out, err) = printed(&output);
+    assert_eq!(output.status.code(), Some(0), "{out}\n{err}");
+    let text = std::fs::read_to_string(&file).unwrap();
+    for part in [
+        "*Checked by `ultrastate_tla`'s obligations* with their default settings and a budget of \
+         200,000,000 evaluations a check, arm by arm:\n",
+        "- `NodeOut` as the specification writes it, for `tla-rs`: the configuration replaces \
+         it, and `tla-rs` checked the replacement. The outbox's capacity comes from the \
+         specification's `NodeOut`, and the obligations check every step's outbox against it.\n",
+        "- Obligations: `checked, budget 200000000`: ",
+    ] {
+        assert!(text.contains(part), "{part} in\n{text}");
+    }
+    let mixed = receipt_file("receipt_mixed_node_out");
+    let mixed_output = receipt("mixed", &mixed, &["--threads=2"]);
+    assert_eq!(
+        mixed_output.status.code(),
+        Some(0),
+        "{:?}",
+        printed(&mixed_output)
+    );
+    let mixed_text = std::fs::read_to_string(&mixed).unwrap();
+    assert!(
+        !mixed_text.contains("`NodeOut` as the specification writes it"),
+        "{mixed_text}"
+    );
+}
+
 #[test]
 fn verify_refuses_a_receipt_that_differs_above_the_run_and_ignores_the_run() {
     let file = receipt_file("receipt_verify");

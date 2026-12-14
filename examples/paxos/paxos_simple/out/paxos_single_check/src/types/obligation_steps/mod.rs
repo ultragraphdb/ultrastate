@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 09:49:42 UTC
+// Generated:  2026-12-14 11:22:52 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
-// Obligations: checked
+// Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 aaf6dc9437a4118910f56669ac88cfc2b25c9974d0e7d8e0190ac65b9426ee06
+// Content:    sha256 645e478114038cf688c4596dcd61b1fe226c633878d4afa9dc41fb26294f2e09
 
 //! The type `ObligationSteps`.
 
@@ -28,10 +28,11 @@ use ultrastate_tla::{
 use crate::{Alpha, CheckError, Decode};
 
 /// Step agreement on the pairs the obligations admit: each pair of node and event on which
-/// `ultrastate_tla`'s obligations, with their default settings, evaluate an arm of `Step`
-/// (`Obligations::visit_pairs`). Each pair is decoded into the core's `Node` and `Event`, α of
-/// the decoded values must give the pair back, and the generated `step` and `tla-rs`'s `Step`
-/// must agree through α on the next state and the outbox. The check stops at the first failure.
+/// `ultrastate_tla`'s obligations, with the settings of [`ObligationSteps::settings`], evaluate
+/// an arm of `Step` (`Obligations::visit_pairs`). Each pair is decoded into the core's `Node`
+/// and `Event`, α of the decoded values must give the pair back, and the generated `step` and
+/// `tla-rs`'s `Step` must agree through α on the next state and the outbox. The check stops at
+/// the first failure.
 /// No pair is kept.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ObligationSteps {
@@ -42,14 +43,22 @@ pub struct ObligationSteps {
 }
 
 impl ObligationSteps {
+    /// The obligations' settings, on `threads` threads: the defaults, with the budget of
+    /// evaluations a check `gen` checked the core with.
+    #[must_use]
+    pub fn settings(threads: usize) -> ObligationSettings {
+        ObligationSettings::new()
+            .with_budget(200_000_000)
+            .with_threads(threads)
+    }
+
     /// Runs the check through `oracle`, on `threads` threads.
     ///
     /// # Errors
     /// [`CheckError::Obligations`] when the obligations of the oracle's model cannot be read,
     /// or an arm fits none of their checks.
     pub fn run(oracle: &Oracle, threads: usize) -> Result<Self, CheckError> {
-        let settings = ObligationSettings::new().with_threads(threads);
-        let obligations = Obligations::new(oracle.model(), settings)?;
+        let obligations = Obligations::new(oracle.model(), Self::settings(threads))?;
         let (checked, agreeing) = (AtomicU64::new(0), AtomicU64::new(0));
         let visit = obligations.visit_pairs(|pair| match compare(oracle, pair, &checked) {
             Ok(None) => {

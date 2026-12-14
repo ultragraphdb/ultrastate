@@ -39,6 +39,7 @@ mod type_item;
 mod type_kind;
 mod type_table;
 mod type_variant;
+pub(crate) mod variant_digits;
 pub(crate) mod variant_index;
 
 pub use check_crate::CheckCrate;

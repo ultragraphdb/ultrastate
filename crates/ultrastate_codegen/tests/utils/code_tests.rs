@@ -163,4 +163,6 @@ fn maps_with_a_function_but_passes_no_local_of_its_name() {
     assert!(!calls_or_maps("digit(r, 1)", "r"));
     assert!(!calls_or_maps("f(r)", "r"));
     assert!(!calls_or_maps("x.map(r_2)", "r"));
+    assert!(!calls_or_maps("pub fn acked(&self) -> [Int; 3] {", "acked"));
+    assert!(calls_or_maps("fn f() { acked(me, a) }", "acked"));
 }

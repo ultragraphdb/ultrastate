@@ -5,10 +5,12 @@
 
 use ultrastate_tla::{Location, TlaModel, TlaType};
 
+use super::type_table_index::MOST_INDEXED;
 use crate::utils::names::pascal;
 use crate::{GenError, IntRange, RustType, SetElement, TypeDef, TypeKind, TypeTable};
 
-/// The most elements a bitset struct holds: its words take at most 8 KiB.
+/// The most elements a bitset struct of tuples holds: its words take at most 8 KiB. One of a
+/// union's values holds up to [`MOST_INDEXED`], as its index numbers them.
 const MAX_ELEMENTS: usize = 1 << 16;
 
 impl TypeTable {
@@ -19,7 +21,7 @@ impl TypeTable {
     ///
     /// # Errors
     /// [`GenError::Unsupported`] for other elements, a range with gaps, or more than
-    /// [`MAX_ELEMENTS`] elements.
+    /// [`MAX_ELEMENTS`] tuples or [`MOST_INDEXED`] values of a union.
     pub(super) fn subset_type(
         &mut self,
         model: &TlaModel,
@@ -49,11 +51,15 @@ impl TypeTable {
                 ));
             }
         };
+        let most = match set {
+            SetElement::Union(_) => usize::try_from(MOST_INDEXED).unwrap_or(MAX_ELEMENTS),
+            SetElement::Tuple(_) => MAX_ELEMENTS,
+        };
         let count = element
             .cardinality()
             .and_then(|n| usize::try_from(n).ok())
-            .filter(|n| *n <= MAX_ELEMENTS)
-            .ok_or_else(|| refuse(format!("SUBSET of more than {MAX_ELEMENTS} values")))?;
+            .filter(|n| *n <= most)
+            .ok_or_else(|| refuse(format!("SUBSET of more than {most} values")))?;
         if let Some(def) = self
             .defs
             .iter()

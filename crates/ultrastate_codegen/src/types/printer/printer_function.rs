@@ -55,7 +55,7 @@ impl Printer<'_> {
             let (code, ty, names, taken) = self.print_body(def, body, tys, seq, name, &refused)?;
             let clashes = self.clashes(&code, start, &arm_names(name, body), &taken);
             if clashes.is_empty() {
-                let suffix = seq.and_then(RustType::seq_name);
+                let suffix = seq.and_then(RustType::built_name);
                 let doc = format!(
                     "/// From `{def_name}` ({}){}.\n",
                     cite(&at),

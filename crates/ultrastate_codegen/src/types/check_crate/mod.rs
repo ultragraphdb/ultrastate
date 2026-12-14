@@ -16,7 +16,7 @@ mod check_crate_values_root;
 
 use std::collections::BTreeMap;
 
-use ultrastate_tla::{TlaModel, TlaType};
+use ultrastate_tla::{ObligationSettings, TlaModel, TlaType};
 
 use crate::utils::names::snake;
 use crate::{GenError, GeneratedCluster, GeneratedCrate};
@@ -33,6 +33,7 @@ pub struct CheckCrate<'g> {
     core: String,
     config: String,
     tla_types: BTreeMap<String, TlaType>,
+    budget: u64,
 }
 
 impl<'g> CheckCrate<'g> {
@@ -57,10 +58,13 @@ impl<'g> CheckCrate<'g> {
             )
         })?;
         // The TLA+ type of each type a definition of the model names: what enumerating its
-        // values and checking α against its set rest on.
+        // values and checking α against its set rest on. A definition the configuration
+        // replaces, as `NodeOut <- MCNodeOut`, names another set for `tla-rs`: its type's
+        // values are counted from the Rust type, and α is not checked against the set.
         let tla_types = generated
             .type_defs()
             .iter()
+            .filter(|def| !model.overrides(def.name()))
             .filter_map(|def| Some((def.name().to_owned(), model.type_of(def.name()).ok()?)))
             .collect();
         Ok(Self {
@@ -69,7 +73,15 @@ impl<'g> CheckCrate<'g> {
             core: core.to_owned(),
             config: config.to_owned(),
             tla_types,
+            budget: ObligationSettings::new().budget(),
         })
+    }
+
+    /// This check crate, whose obligations' checks run with at most `budget` evaluations a
+    /// check, as `gen` checked the core; the obligations' default otherwise.
+    #[must_use]
+    pub fn with_budget(self, budget: u64) -> Self {
+        Self { budget, ..self }
     }
 
     /// The check crate's name and folder: the core's name with `_check`.

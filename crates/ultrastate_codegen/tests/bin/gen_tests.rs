@@ -111,7 +111,7 @@ fn writes_and_publishes_a_crate() {
 }
 
 /// Each refusal fixture, the message `gen` must stop with.
-const REFUSALS: [(&str, &str); 39] = [
+const REFUSALS: [(&str, &str); 40] = [
     (
         "Overflow.cfg",
         "Overflow.tla:7:30: `i32::from(e_l) * i32::from(e_l)` may take values outside i32",
@@ -201,6 +201,11 @@ const REFUSALS: [(&str, &str); 39] = [
         "NegativeElement.cfg",
         "NegativeElement.tla:9:15: not translated: a set that may hold values in -1..=-1, \
          outside the 0..64 a bitset holds",
+    ),
+    (
+        "SetMapBool.cfg",
+        "SetMapBool.tla:8:6: not translated: a set map of other than integers, where no set of \
+         them is expected",
     ),
     (
         "DomainClash.cfg",

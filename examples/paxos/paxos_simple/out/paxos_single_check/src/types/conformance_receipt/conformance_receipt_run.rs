@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 09:49:42 UTC
+// Generated:  2026-12-14 11:22:07 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
-// Obligations: checked
+// Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 0d4e3ab90aa8edd587e09d06dee6d4ec1be41016438273963c3f6fe5ce6e0b5a
+// Content:    sha256 2acb1b69e94c2cacd27bdd96d8aa1954ed382e94f8e11c59d15a729a01e0017c
 
 //! The run of a `ConformanceReceipt`: every check, in full.
 
@@ -20,11 +20,14 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use ultrastate_sweep::Model;
-use ultrastate_tla::{ModelCheck, ObligationSettings, Obligations, TlaModel};
+use ultrastate_tla::{ModelCheck, ObligationReport, Obligations, TlaModel};
 
 use super::ConformanceReceipt;
 use crate::utils::sources::{commit, content_values, header_values, reference_files, sha256};
-use crate::{run, CheckArgs, CheckError, CheckMode, CheckReport, ControlRun, SynodClusterModel};
+use crate::{
+    run, CheckArgs, CheckError, CheckMode, CheckReport, ControlRun, ObligationSteps,
+    SynodClusterModel,
+};
 
 /// The header lines of the generated files a receipt names, with the files that carry each
 /// value.
@@ -47,16 +50,7 @@ impl ConformanceReceipt {
         let model = TlaModel::load(args.config())?;
         let mut times = Vec::new();
         let alpha = checked(args, CheckMode::Alpha, &mut shown, &mut times)?;
-        let obligations_started = Instant::now();
-        let settings = ObligationSettings::new().with_threads(args.threads());
-        let obligations = Obligations::new(&model, settings)?
-            .check()
-            .map_err(|error| error.to_string());
-        times.push(("obligations", obligations_started.elapsed()));
-        shown(&match &obligations {
-            Ok(report) => format!("obligations: {} arms hold\n", report.arms().len()),
-            Err(error) => format!("obligations: {error}\n"),
-        });
+        let (obligations, budget) = obligations(&model, args, &mut shown, &mut times)?;
         let obligation_steps = checked(args, CheckMode::ObligationSteps, &mut shown, &mut times)?;
         let control = args.control().map(|binary| {
             let control_started = Instant::now();
@@ -103,6 +97,8 @@ impl ConformanceReceipt {
             commit: commit(&crates[1], &[crates[0].clone(), crates[1].clone()]),
             model_check,
             obligations,
+            budget,
+            replaced: model.overrides("NodeOut"),
             alpha,
             obligation_steps,
             steps,
@@ -114,6 +110,28 @@ impl ConformanceReceipt {
             times,
         })
     }
+}
+
+/// The obligations' verdicts on `model`, with the settings of `ObligationSteps::settings` on
+/// the threads of `args`, shown to `shown`, their time kept in `times`; and their budget.
+fn obligations(
+    model: &TlaModel,
+    args: &CheckArgs,
+    shown: &mut impl FnMut(&str),
+    times: &mut Vec<(&'static str, Duration)>,
+) -> Result<(Result<ObligationReport, String>, u64), CheckError> {
+    let started = Instant::now();
+    let settings = ObligationSteps::settings(args.threads());
+    let budget = settings.budget();
+    let obligations = Obligations::new(model, settings)?
+        .check()
+        .map_err(|error| error.to_string());
+    times.push(("obligations", started.elapsed()));
+    shown(&match &obligations {
+        Ok(report) => format!("obligations: {} arms hold\n", report.arms().len()),
+        Err(error) => format!("obligations: {error}\n"),
+    });
+    Ok((obligations, budget))
 }
 
 /// The report of the check `mode` of `args`, shown to `shown`, its time kept in `times`.

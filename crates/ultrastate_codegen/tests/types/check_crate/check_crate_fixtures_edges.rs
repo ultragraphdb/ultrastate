@@ -12,12 +12,13 @@ use super::{agrees, report, workspace};
 
 /// Each state's successors are `tla-rs`'s as sets. The steps of distinct actions may lead to
 /// the same successor; `tla-rs` generates a step once for each disjunct of the change guard that
-/// holds, 120 of tiny's 2,340 steps twice and none of wide's.
+/// holds, 120 of tiny's 2,340 steps twice, none of wide's and 107 of rich's 1,330.
 #[test]
 fn every_fixture_state_has_the_successors_of_tla_rs() {
     for (name, states, counts) in [
         ("tiny", 612, [2340, 2148, 2460, 2148]),
         ("wide", 1835, [6633, 5052, 6633, 5052]),
+        ("rich", 438, [1330, 1330, 1437, 1330]),
     ] {
         let (printed, code) = report(name, &["edges", "--threads=3"]);
         agrees(name, &printed, code);

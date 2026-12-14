@@ -59,7 +59,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Toolchain
         run: |
-          rustup toolchain install "${RUST_VERSION}" --profile minimal
+          rustup toolchain install "${RUST_VERSION}" --profile minimal --component rustfmt
           rustup default "${RUST_VERSION}"
       - name: Test
         # The units, the properties and the coverage run; the dispatch
@@ -100,7 +100,7 @@ jobs:
           fetch-depth: 0
       - name: Toolchain
         run: |
-          rustup toolchain install "${RUST_VERSION}" --profile minimal
+          rustup toolchain install "${RUST_VERSION}" --profile minimal --component rustfmt
           rustup default "${RUST_VERSION}"
       - name: cargo-mutants and cargo-nextest
         # Tools installed here, at pinned versions; no crate depends on them.

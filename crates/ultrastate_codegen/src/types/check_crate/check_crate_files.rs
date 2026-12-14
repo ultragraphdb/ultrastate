@@ -206,13 +206,15 @@ impl CheckCrate<'_> {
     }
 
     /// `text` with the names of this crate, its core and the cluster in place of `__CHECK__`,
-    /// `__CORE__`, `__MODEL__`, `__CLUSTER__` and `__NODES__`.
+    /// `__CORE__`, `__MODEL__`, `__CLUSTER__` and `__NODES__`, and the obligations' budget, as
+    /// `200_000_000`, in place of `__BUDGET__`.
     fn substitute(&self, text: &str) -> String {
         text.replace("__CHECK__", &self.name())
             .replace("__CORE__", &self.core)
             .replace("__MODEL__", &self.model_name())
             .replace("__CLUSTER__", self.cluster.name())
             .replace("__NODES__", self.cluster.nodes())
+            .replace("__BUDGET__", &grouped(self.budget))
     }
 
     /// The manifest, below its header.
@@ -282,4 +284,17 @@ impl CheckCrate<'_> {
             .collect();
         format!("//! The types of the checks, one module each.\n\n{mods}\n{uses}")
     }
+}
+
+/// `n` with its digits in groups of three, as a Rust literal: `200_000_000`.
+fn grouped(n: u64) -> String {
+    let digits = n.to_string();
+    let mut out = String::new();
+    for (i, digit) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push('_');
+        }
+        out.push(digit);
+    }
+    out
 }

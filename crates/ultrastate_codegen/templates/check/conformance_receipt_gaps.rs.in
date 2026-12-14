@@ -11,6 +11,15 @@ impl ConformanceReceipt {
     pub(super) fn not_claimed(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(f, "## Not claimed\n")?;
         let mut gaps = vec!["Anything outside the bounds: the model's constants at other values.".to_owned()];
+        if self.replaced {
+            gaps.push(
+                "`NodeOut` as the specification writes it, for `tla-rs`: the configuration \
+                 replaces it, and `tla-rs` checked the replacement. The outbox's capacity comes \
+                 from the specification's `NodeOut`, and the obligations check every step's \
+                 outbox against it."
+                    .to_owned(),
+            );
+        }
         gaps.extend(self.model_gaps());
         gaps.extend(self.pair_gaps());
         let distinct = thousands(self.model_check.distinct().unwrap_or(0));

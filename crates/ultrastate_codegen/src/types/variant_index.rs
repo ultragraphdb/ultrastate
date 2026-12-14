@@ -11,4 +11,9 @@ pub(crate) struct VariantIndex {
     pub from_arm: String,
     /// The number of the variant's values.
     pub count: i64,
+    /// The methods `index` and `from_index` call for the variant, when a field is numbered by
+    /// its dense index.
+    pub methods: Vec<String>,
+    /// Whether decoding the variant may give `None`, which no position below `COUNT` does.
+    pub partial: bool,
 }

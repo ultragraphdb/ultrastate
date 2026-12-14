@@ -30,6 +30,11 @@ pub struct ConformanceReceipt {
     commit: String,
     model_check: ModelCheck,
     obligations: Result<ObligationReport, String>,
+    /// The obligations' budget of evaluations a check.
+    budget: u64,
+    /// Whether the configuration replaces `NodeOut`, which `tla-rs` then checks in place of
+    /// the specification's.
+    replaced: bool,
     alpha: CheckReport,
     obligation_steps: CheckReport,
     steps: CheckReport,

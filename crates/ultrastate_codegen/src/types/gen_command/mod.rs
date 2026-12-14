@@ -7,11 +7,14 @@ mod gen_command_run;
 
 use std::path::{Path, PathBuf};
 
+use ultrastate_tla::ObligationSettings;
+
 use crate::GenError;
 
 /// How `gen` is called.
 pub(crate) const USAGE: &str = "usage: gen [--multiple_out_files] [--skip_obligations] \
-[--check_crate] --folder_out_name=<name> <spec folder> <model config> <out folder>";
+[--obligation_budget=<n>] [--check_crate] --folder_out_name=<name> <spec folder> <model config> \
+<out folder>";
 
 /// A run of `gen`, as its command line gives it: the flags, the folder that holds the module
 /// defining `Step`, the model's configuration, and the existing folder that receives the crate
@@ -21,6 +24,7 @@ pub struct GenCommand {
     flags: Vec<String>,
     multiple: bool,
     skip_obligations: bool,
+    budget: u64,
     check_crate: bool,
     crate_name: String,
     spec_dir: PathBuf,
@@ -30,17 +34,19 @@ pub struct GenCommand {
 
 impl GenCommand {
     /// The run `args` describe: flags (`--multiple_out_files`, `--skip_obligations`,
-    /// `--check_crate`, `--folder_out_name=<name>`) in any position, then the spec folder, the
-    /// model config and the out path.
+    /// `--obligation_budget=<n>`, `--check_crate`, `--folder_out_name=<name>`) in any position,
+    /// then the spec folder, the model config and the out path.
     ///
     /// # Errors
-    /// [`GenError::Usage`] for an unknown flag, a missing `--folder_out_name`, a crate name
-    /// outside `[a-z][a-z0-9_]*`, or other than three paths.
+    /// [`GenError::Usage`] for an unknown flag, a budget other than a positive integer, a
+    /// missing `--folder_out_name`, a crate name outside `[a-z][a-z0-9_]*`, or other than three
+    /// paths.
     pub fn parse(args: &[String]) -> Result<Self, GenError> {
         let (flags, paths): (Vec<String>, Vec<String>) =
             args.iter().cloned().partition(|a| a.starts_with("--"));
         let mut multiple = false;
         let mut skip_obligations = false;
+        let mut budget = ObligationSettings::new().budget();
         let mut check_crate = false;
         let mut crate_name = None;
         for flag in &flags {
@@ -48,6 +54,10 @@ impl GenCommand {
                 multiple = true;
             } else if flag == "--skip_obligations" {
                 skip_obligations = true;
+            } else if let Some(n) = flag.strip_prefix("--obligation_budget=") {
+                budget = n.parse().ok().filter(|n| *n > 0).ok_or_else(|| {
+                    GenError::Usage(format!("{flag}: a budget of evaluations above 0"))
+                })?;
             } else if flag == "--check_crate" {
                 check_crate = true;
             } else if let Some(name) = flag.strip_prefix("--folder_out_name=") {
@@ -80,6 +90,7 @@ impl GenCommand {
             flags,
             multiple,
             skip_obligations,
+            budget,
             check_crate,
             crate_name,
             spec_dir: PathBuf::from(spec_dir),
@@ -98,6 +109,13 @@ impl GenCommand {
     #[must_use]
     pub fn skips_obligations(&self) -> bool {
         self.skip_obligations
+    }
+
+    /// The obligations' budget of evaluations a check: `--obligation_budget`, or the
+    /// obligations' default.
+    #[must_use]
+    pub fn obligation_budget(&self) -> u64 {
+        self.budget
     }
 
     /// Whether the run writes the check crate `<out>/<name>_check` beside the crate.

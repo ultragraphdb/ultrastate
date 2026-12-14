@@ -25,9 +25,20 @@ integer, SHALL be refused by that check.
 The generator SHALL size each type from the spec's domains:
 - **integers:** stored in the narrowest signed type that holds the model's integer domains, and
   computed in a type wide enough for every intermediate by interval arithmetic over the domains;
-- **sets:** over a domain of at most 64 values, a bitset; a set of messages, of another union of
-  tagged records, or of tuples of integer ranges, a bitset struct over that finite domain of at
-  most 65,536 values, numbered by the union's index or in mixed radix;
+- **sets:** over a domain of at most 64 values, a bitset; a set of messages or of another union
+  of tagged records, a bitset struct over that finite domain of at most 2^20 values, numbered by
+  the union's index; a set of tuples of integer ranges, a bitset struct over at most 65,536
+  values, numbered in mixed radix. `{e : x \in S}` with one bound is a fold over `S` that
+  inserts `e` for each `x`, into the bitset struct the context expects or into a bitset of
+  integers;
+- **the union's index:** a union's variants follow each other in declaration order, and a
+  variant is a mixed-radix number over its fields, the last the lowest digit, each field by a
+  dense index of its type computed from the typer's exact cardinalities: an integer by its
+  offset among its domain's values, a Boolean as 0 or 1, a set over `k` values as its `k`-bit
+  mask, `[D -> T]` as `|D|` digits of base `|T|`, `BSeq(S, n)` by its length's offset and then
+  base `|S|`, a record by its fields, a sentinel record as the last value. The generator refuses
+  a union of more than 2^20 values, naming the count. `index` and `from_index` allocate
+  nothing and do not panic; a fallback only a generator bug reaches carries a `debug_assert!`;
 - **functions:** over a domain, a fixed array;
 - **sequences:** of capacity `n`, an array of `n` elements with a length, whose slots past the
   length hold one fixed value, so equality, order and hash see the items alone; the outbox is
@@ -46,7 +57,9 @@ Reads, item updates and narrowings that the obligations prove in range SHALL go 
 whose fallback only a generator bug can reach, with a `debug_assert!` on that fallback.
 An operator SHALL be printed as one function per distinct combination of argument types
 (integer ranges, set domains, sequence types) and expected result type among its calls; an
-instance whose code equals an earlier one's calls that function. Function names SHALL depend on
+instance whose code equals an earlier one's calls that function. An integer parameter takes the
+hull of its argument's range and the model's integers, or, when the body is not translated over
+that hull, its argument's range alone. Function names SHALL depend on
 the source alone, and no local SHALL take the name of a function it would hide.
 A `LET` definition without parameters that its `IN` body uses twice or more SHALL be computed once
 before the body when one use is evaluated whenever the body is, unless one other definition
@@ -68,6 +81,26 @@ or holds with other fields, and two unions neither of which holds the other's va
 #### Scenario: A sequence past the size limit
 - **WHEN** a node declares `BSeq(BSeq(0..1, 300), 300)`
 - **THEN** the generator refuses it, naming the capacity and the 90,300 scalar values
+
+#### Scenario: Messages of other than integers
+- **WHEN** the messages carry a Boolean, a set, a function, a set of strings, a record with a
+  sentinel and sequences
+- **THEN** `from_index` gives a value at every position below `COUNT`, and `index` gives each
+  value's position back
+
+#### Scenario: A union past the index's limit
+- **WHEN** `Message` has more than 2^20 values
+- **THEN** the generator refuses it, naming the count
+
+#### Scenario: A set map into a history
+- **WHEN** a cluster adds `{<<p, k, new.log[k]>> : k \in a..b}` to a history of tuples
+- **THEN** the set map is a fold over `a..b` that inserts each tuple into the history's bitset
+  struct
+
+#### Scenario: An integer parameter put in a set
+- **WHEN** an operator returns `{i}` for a parameter `i` called with node identities, in a model
+  whose integers reach -1
+- **THEN** the operator is printed for the identities, and its set is a bitset
 
 #### Scenario: Synod sizes
 - **WHEN** the Synod priest is generated with 3 priests, ballots 0–1 and decrees 0–1
@@ -134,7 +167,7 @@ Each generated file SHALL open with the repository's license header and a header
   file the generator read: the spec's modules and the model's configuration; `none` when no
   commit holds them, and marked when one has uncommitted changes;
 - the model's constants;
-- whether the obligations were checked;
+- whether the obligations were checked, and their budget of evaluations a check;
 - the command that generated it, with paths from the repository's root;
 - the SHA-256 of the code below the header.
 
@@ -184,6 +217,12 @@ node id, and a history variable it cannot size, naming each and its location.
 ### Requirement: The obligations are checked before publishing
 The generator SHALL check the model's obligations before it writes anything and SHALL refuse to
 write when one fails, naming it. `--skip_obligations` SHALL skip the check.
+`--obligation_budget=<n>` SHALL set the obligations' budget of evaluations a check, 2*10^8 by
+default; the headers record it, and the check crate's obligations run with it.
+
+#### Scenario: An arm past the budget
+- **WHEN** an arm needs more evaluations than `--obligation_budget` allows
+- **THEN** the generator writes nothing and names the arm, its evaluations and the budget
 
 #### Scenario: A step that leaves the node's type
 - **WHEN** an arm of `Step` sets a node field past its declared range

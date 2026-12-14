@@ -89,6 +89,11 @@ path = "tests/types/generator/generator_cluster_oracle_tests.rs"
 name = "generator_cluster_wide_tests"
 path = "tests/types/generator/generator_cluster_wide_tests.rs"
 
+# A process of its own: it compiles the crate of the rich cluster fixture with a driver.
+[[test]]
+name = "type_table_index_tests"
+path = "tests/types/type_table/type_table_index_tests.rs"
+
 # A process of its own: it builds the check crates of the cluster fixtures in a workspace of
 # their own and runs them against tla-rs.
 [[test]]

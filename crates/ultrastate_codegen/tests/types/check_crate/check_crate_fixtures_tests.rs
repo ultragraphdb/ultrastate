@@ -30,8 +30,9 @@ use check_workspace::{
     build, check, generate, line, number, scratch, succeeded, target, write_workspace,
 };
 
-/// The workspace of `tiny`, `wide`, `mixed`, `tinybug`, `tinyinit`, `tinyalpha`, `tinydecode`,
-/// `wideskip` and `widedecode`, generated and built once. `mixed` holds the shapes of values the others do not.
+/// The workspace of `tiny`, `wide`, `mixed`, `rich`, `tinybug`, `tinyinit`, `tinyalpha`,
+/// `tinydecode`, `wideskip` and `widedecode`, generated and built once. `mixed` holds the shapes
+/// of values the others do not; `rich` sends messages whose fields are not integers.
 /// `tinybug` is `tiny` with two bugs in its generated core: from the count 0, `Bump` also flips
 /// `acked`, and `Node::try_new` admits a `v` of 2. `tinyinit` is `tiny` with a bug in its generated
 /// core: `TinyCluster::init` starts each node with the other's id. `tinyalpha` is `tiny` with three bugs in its
@@ -47,6 +48,7 @@ fn workspace() -> &'static Path {
         generate(&dir, "TinyCluster.cfg", "tiny", &[]);
         generate(&dir, "WideCluster.cfg", "wide", &["--multiple_out_files"]);
         generate(&dir, "MixedCluster.cfg", "mixed", &[]);
+        generate(&dir, "RichCluster.cfg", "rich", &["--multiple_out_files"]);
         plant_tiny(&dir);
         plant_wide(&dir);
         write_workspace(
@@ -55,6 +57,7 @@ fn workspace() -> &'static Path {
                 "tiny",
                 "wide",
                 "mixed",
+                "rich",
                 "tinybug",
                 "tinyinit",
                 "tinyalpha",
@@ -94,7 +97,11 @@ fn agrees(name: &str, printed: &str, code: Option<i32>) {
 
 #[test]
 fn the_fixture_clusters_explore_to_the_counts_of_tla_rs() {
-    for (name, states, steps) in [("tiny", 612, 2340), ("wide", 1835, 6633)] {
+    for (name, states, steps) in [
+        ("tiny", 612, 2340),
+        ("wide", 1835, 6633),
+        ("rich", 438, 1330),
+    ] {
         let (printed, code) = report(name, &["plain", "--threads=2"]);
         agrees(name, &printed, code);
         assert_eq!(number(&printed, "states"), states);
@@ -104,7 +111,7 @@ fn the_fixture_clusters_explore_to_the_counts_of_tla_rs() {
 
 #[test]
 fn every_pair_the_fixture_explorations_apply_agrees_with_step() {
-    for name in ["tiny", "wide"] {
+    for name in ["tiny", "wide", "rich"] {
         let (printed, code) = report(name, &["steps", "--threads=3"]);
         agrees(name, &printed, code);
         let applied = number(&printed, "pairs applied");
@@ -173,7 +180,7 @@ fn counts(printed: &str, name: &str) -> String {
 
 #[test]
 fn alpha_of_the_fixtures_is_init_node_and_injective_over_every_small_type() {
-    for name in ["tiny", "wide", "mixed"] {
+    for name in ["tiny", "wide", "mixed", "rich"] {
         let (printed, code) = report(name, &["alpha"]);
         assert_eq!(code, Some(0), "{printed}");
         assert_eq!(line(&printed, "verdict"), "pass");
@@ -269,6 +276,7 @@ fn the_generated_tests_of_the_fixture_check_crates_pass() {
     let output = std::process::Command::new(env!("CARGO"))
         .args(["test", "--offline"])
         .args(["-p", "tiny_check", "-p", "wide_check", "-p", "mixed_check"])
+        .args(["-p", "rich_check"])
         .args(["--", "--include-ignored"])
         .current_dir(dir)
         .env("CARGO_TARGET_DIR", target())
@@ -285,11 +293,11 @@ fn the_generated_tests_of_the_fixture_check_crates_pass() {
         "every_reachable_state_has_the_successors_of_tla_rs",
     ] {
         let passed = format!("test utils::run_tests::{test} ... ok");
-        assert_eq!(printed.matches(&passed).count(), 3, "{printed}");
+        assert_eq!(printed.matches(&passed).count(), 4, "{printed}");
     }
     assert_eq!(
         printed.matches("6 passed; 0 failed").count(),
-        3,
+        4,
         "{printed}"
     );
 }

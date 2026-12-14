@@ -51,7 +51,7 @@ jobs:
           steps.cache.outputs.cache-hit != 'true' || github.event_name == 'schedule' ||
           github.event_name == 'workflow_dispatch'
         run: |
-          rustup toolchain install "${RUST_VERSION}" --profile minimal
+          rustup toolchain install "${RUST_VERSION}" --profile minimal --component rustfmt
           rustup default "${RUST_VERSION}"
       - name: tla-rs at the pinned commit
         if: steps.cache.outputs.cache-hit != 'true'

@@ -4,11 +4,13 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use ultrastate_sweep::Model;
-use ultrastate_tla::{ModelCheck, ObligationSettings, Obligations, TlaModel};
+use ultrastate_tla::{ModelCheck, ObligationReport, Obligations, TlaModel};
 
 use super::ConformanceReceipt;
 use crate::utils::sources::{commit, content_values, header_values, reference_files, sha256};
-use crate::{run, CheckArgs, CheckError, CheckMode, CheckReport, ControlRun, __MODEL__};
+use crate::{
+    run, CheckArgs, CheckError, CheckMode, CheckReport, ControlRun, ObligationSteps, __MODEL__,
+};
 
 /// The header lines of the generated files a receipt names, with the files that carry each
 /// value.
@@ -31,16 +33,7 @@ impl ConformanceReceipt {
         let model = TlaModel::load(args.config())?;
         let mut times = Vec::new();
         let alpha = checked(args, CheckMode::Alpha, &mut shown, &mut times)?;
-        let obligations_started = Instant::now();
-        let settings = ObligationSettings::new().with_threads(args.threads());
-        let obligations = Obligations::new(&model, settings)?
-            .check()
-            .map_err(|error| error.to_string());
-        times.push(("obligations", obligations_started.elapsed()));
-        shown(&match &obligations {
-            Ok(report) => format!("obligations: {} arms hold\n", report.arms().len()),
-            Err(error) => format!("obligations: {error}\n"),
-        });
+        let (obligations, budget) = obligations(&model, args, &mut shown, &mut times)?;
         let obligation_steps = checked(args, CheckMode::ObligationSteps, &mut shown, &mut times)?;
         let control = args.control().map(|binary| {
             let control_started = Instant::now();
@@ -83,6 +76,8 @@ impl ConformanceReceipt {
             commit: commit(&crates[1], &[crates[0].clone(), crates[1].clone()]),
             model_check,
             obligations,
+            budget,
+            replaced: model.overrides("NodeOut"),
             alpha,
             obligation_steps,
             steps,
@@ -94,6 +89,28 @@ impl ConformanceReceipt {
             times,
         })
     }
+}
+
+/// The obligations' verdicts on `model`, with the settings of `ObligationSteps::settings` on
+/// the threads of `args`, shown to `shown`, their time kept in `times`; and their budget.
+fn obligations(
+    model: &TlaModel,
+    args: &CheckArgs,
+    shown: &mut impl FnMut(&str),
+    times: &mut Vec<(&'static str, Duration)>,
+) -> Result<(Result<ObligationReport, String>, u64), CheckError> {
+    let started = Instant::now();
+    let settings = ObligationSteps::settings(args.threads());
+    let budget = settings.budget();
+    let obligations = Obligations::new(model, settings)?
+        .check()
+        .map_err(|error| error.to_string());
+    times.push(("obligations", started.elapsed()));
+    shown(&match &obligations {
+        Ok(report) => format!("obligations: {} arms hold\n", report.arms().len()),
+        Err(error) => format!("obligations: {error}\n"),
+    });
+    Ok((obligations, budget))
 }
 
 /// The report of the check `mode` of `args`, shown to `shown`, its time kept in `times`.

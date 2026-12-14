@@ -7,6 +7,8 @@ mod provenance_header;
 
 use std::path::{Path, PathBuf};
 
+use ultrastate_tla::ObligationSettings;
+
 use crate::utils::git::git;
 use crate::utils::utc::utc_now;
 
@@ -19,6 +21,7 @@ pub struct Provenance {
     committed: bool,
     model: String,
     checked: bool,
+    budget: u64,
     command: String,
 }
 
@@ -67,7 +70,7 @@ impl Provenance {
 
     /// The provenance with each part given: the time, the source path and its commit, whether
     /// the source is committed, the model constants and the command; the obligations are not
-    /// checked.
+    /// checked, and their budget is the default.
     #[must_use]
     pub fn new(
         generated: &str,
@@ -84,6 +87,7 @@ impl Provenance {
             committed,
             model: model.to_owned(),
             checked: false,
+            budget: ObligationSettings::new().budget(),
             command: command.to_owned(),
         }
     }
@@ -93,5 +97,11 @@ impl Provenance {
     #[must_use]
     pub fn with_obligations(self, checked: bool) -> Self {
         Self { checked, ..self }
+    }
+
+    /// This provenance, with the obligations' budget of `budget` evaluations a check.
+    #[must_use]
+    pub fn with_budget(self, budget: u64) -> Self {
+        Self { budget, ..self }
     }
 }

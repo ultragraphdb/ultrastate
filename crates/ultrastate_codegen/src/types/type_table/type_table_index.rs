@@ -3,33 +3,67 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+use ultrastate_tla::TlaType;
+
+use super::type_table_dense_code::{count_of, is_contiguous};
+use crate::types::variant_digits::VariantDigits;
 use crate::types::variant_index::VariantIndex;
-use crate::utils::code::{bare, variant};
+use crate::utils::code::{bare, paren, variant};
 use crate::utils::names::snake;
-use crate::{GenError, TypeTable, TypeVariant};
+use crate::{GenError, RustType, TypeField, TypeTable, TypeVariant};
+
+/// The most values a union `net` or another bitset struct numbers: at 2^20, a bitset takes
+/// 128 KiB.
+pub(super) const MOST_INDEXED: i64 = 1 << 20;
 
 impl TypeTable {
     /// The inherent `impl` of the union `of`: `COUNT`, `index` and its inverse `from_index`, by
-    /// mixed-radix arithmetic over the domains of the fields, so no table of values is needed.
+    /// mixed-radix arithmetic over the dense indexes of the fields, so no table of values is
+    /// needed. Its variants follow each other in declaration order. `index` numbers a variant
+    /// whose fields are integers of domains without gaps in its arm, and any other through a
+    /// method of its own, which keeps `index` short; `from_index` likewise.
     ///
     /// # Errors
-    /// - [`GenError::Unsupported`] when a field is not an integer of a contiguous domain;
-    /// - [`GenError::Range`] when the union has more values than `i32` counts.
+    /// - [`GenError::Unsupported`] when the union has more than 2^20 values, or a field holds a
+    ///   union or a set of other than integers;
+    /// - [`GenError::Range`] when a variant has more values than `i64` counts.
     pub fn index_impl(&self, of: &str) -> Result<String, GenError> {
         let mut offset: i64 = 0;
-        let (mut to_index, mut from_index) = (Vec::new(), Vec::new());
-        for v in self.union_variants(of)? {
-            let arms = self.variant_index(of, v, offset)?;
+        let (mut to_index, mut from_index, mut methods) = (Vec::new(), Vec::new(), Vec::new());
+        let mut partial = false;
+        let variants = self.union_variants(of)?;
+        for v in variants {
+            let arms = self.variant_index(of, (v, variants), offset)?;
             to_index.push(arms.to_arm);
             from_index.push(arms.from_arm);
-            offset = offset
-                .checked_add(arms.count)
-                .filter(|count| i32::try_from(*count).is_ok())
-                .ok_or_else(|| GenError::Range {
-                    what: format!("{of} has more values than i32 counts"),
-                    location: None,
-                })?;
+            methods.extend(arms.methods);
+            partial |= arms.partial;
+            offset = offset.saturating_add(arms.count);
         }
+        if offset > MOST_INDEXED {
+            return Err(GenError::unsupported(
+                format!(
+                    "{of}, a type of {offset} values: an index numbers at most 2^20 ({MOST_INDEXED}), \
+                     as a set of them takes a bit per value"
+                ),
+                self.defs
+                    .iter()
+                    .find(|def| def.name() == of)
+                    .map(|def| def.location().clone()),
+            ));
+        }
+        let arms = from_index.join("\n");
+        // A sequence's `try_from_items` gives `None` at no position below `COUNT`: checked once.
+        let decode = if partial {
+            format!(
+                "let found = Self::at_index(i);\n        debug_assert!(found.is_some() || i >= \
+                 Self::COUNT, \"a value at every position below COUNT\");\n        found\n    }}\n\n    \
+                 /// The value of `{of}` at position `i`; `None` from `{of}::COUNT` on.\n    \
+                 fn at_index(i: usize) -> Option<Self> {{\n        match i {{\n{arms}\n            _ => None,\n        }}"
+            )
+        } else {
+            format!("match i {{\n{arms}\n            _ => None,\n        }}")
+        };
         Ok(format!(
             "impl {of} {{\n    /// The number of values of `{of}`.\n    pub const COUNT: usize = {offset};\n\n    \
              /// The position of `self` among all values of `{of}`, in `0..{of}::COUNT`: a mixed-radix\n    \
@@ -37,53 +71,41 @@ impl TypeTable {
              #[must_use]\n    pub fn index(self) -> Option<usize> {{\n        let i = match self {{\n{}\n        }};\n        \
              i.and_then(|i| usize::try_from(i).ok())\n    }}\n\n    \
              /// The value of `{of}` at position `i`, the inverse of `index`. `None` from `{of}::COUNT` on.\n    \
-             #[must_use]\n    pub fn from_index(i: usize) -> Option<Self> {{\n        match i {{\n{}\n            _ => None,\n        }}\n    }}\n}}\n",
+             #[must_use]\n    pub fn from_index(i: usize) -> Option<Self> {{\n        {decode}\n    }}\n{}}}\n",
             to_index.join("\n"),
-            from_index.join("\n")
+            methods.concat(),
         ))
     }
 
-    /// The arms of the variant `v` of the union `of`, whose values start at position `offset`.
-    /// The last field is the lowest digit.
+    /// The arms of the variant `v` of the union `of`, of the variants `all`, whose values start
+    /// at position `offset`. An integer field of a domain without gaps is checked up front and
+    /// numbered by its offset; a variant with any other field is numbered and decoded by
+    /// methods of its own, which keep `index` and `from_index` short.
     fn variant_index(
         &self,
         of: &str,
-        v: &TypeVariant,
+        (v, all): (&TypeVariant, &[TypeVariant]),
         offset: i64,
     ) -> Result<VariantIndex, GenError> {
-        let (mut terms, mut binds, mut digits, mut checks) =
-            (Vec::new(), Vec::new(), Vec::new(), Vec::new());
-        let mut radix: i64 = 1;
-        for field in v.fields().iter().rev() {
-            let (lo, hi) = self.contiguous(v.tag(), field.name())?;
-            let len = hi - lo + 1;
-            let x = snake(field.name());
-            let pos = match lo {
-                0 => format!("i32::from({x})"),
-                l if l < 0 => format!("(i32::from({x}) + {})", -l),
-                l => format!("(i32::from({x}) - {l})"),
-            };
-            terms.push(if radix == 1 {
-                pos
-            } else {
-                format!("{pos} * {radix}")
-            });
-            let r = if offset == 0 { "i" } else { "r" };
-            digits.push(format!("{x}: digit({r}, {radix}, {len}, {lo})"));
-            checks.push(format!("({lo}..={hi}).contains(&{x})"));
-            binds.push(x);
-            radix = radix.checked_mul(len).ok_or_else(|| GenError::Range {
-                what: format!("the variant {} has more values than i64 counts", v.tag()),
-                location: None,
-            })?;
+        let mut dense = false;
+        for field in v.fields() {
+            let contiguous = matches!(
+                (field.ty(), self.field_type(of, v.tag(), field)?),
+                (RustType::Int(_), TlaType::Int(domain)) if is_contiguous(domain)
+            );
+            dense |= !contiguous;
         }
+        let at = if offset == 0 && !dense { "i" } else { "r" };
+        let VariantDigits {
+            mut terms,
+            binds,
+            digits,
+            checks,
+            radix,
+        } = self.variant_digits(of, v, at)?;
         if offset != 0 {
-            terms.push(offset.to_string());
+            terms.insert(0, offset.to_string());
         }
-        terms.reverse();
-        binds.reverse();
-        digits.reverse();
-        checks.reverse();
         let sum = if terms.is_empty() {
             "0".to_owned()
         } else {
@@ -104,38 +126,136 @@ impl TypeTable {
         } else {
             format!("{offset}..={}", offset + radix - 1)
         };
-        let arm = if digits.is_empty() || offset == 0 {
-            value
+        let partial = value.contains('?');
+        let bound = variant(of, v.tag(), &binds.join(", "));
+        let (to_arm, from_arm, methods) = if dense {
+            dense_arms(of, (v, all), (&bound, &index, &value), (offset, &range))
         } else {
-            format!("{{ let r = i - {offset}; {value} }}")
+            let arm = if digits.is_empty() || offset == 0 {
+                value
+            } else {
+                format!("{{ let r = i - {offset}; {value} }}")
+            };
+            (
+                format!("            {bound} => {index},"),
+                format!("            {range} => {arm},"),
+                Vec::new(),
+            )
         };
         Ok(VariantIndex {
-            to_arm: format!(
-                "            {} => {index},",
-                variant(of, v.tag(), &binds.join(", "))
-            ),
-            from_arm: format!("            {range} => {arm},"),
+            to_arm,
+            from_arm,
             count: radix,
+            methods,
+            partial,
         })
     }
 
-    /// The least and greatest value of the integer field `field` of the variant `tag`, whose
-    /// values have no gap.
-    fn contiguous(&self, tag: &str, field: &str) -> Result<(i64, i64), GenError> {
-        let values = self.field_values(tag, field).unwrap_or_default();
-        let (Some(lo), Some(hi)) = (values.iter().min(), values.iter().max()) else {
-            return Err(GenError::unsupported(
-                format!("an index over {tag}.{field}, which is not an integer"),
-                None,
-            ));
+    /// The fields of the variant `v` of the union `of` in its index, decoded from the position
+    /// named `r`. The last field is the lowest digit.
+    fn variant_digits(
+        &self,
+        of: &str,
+        v: &TypeVariant,
+        r: &str,
+    ) -> Result<VariantDigits, GenError> {
+        let mut out = VariantDigits {
+            radix: 1,
+            ..VariantDigits::default()
         };
-        let len = i64::try_from(values.len()).unwrap_or(i64::MAX);
-        if len != hi - lo + 1 {
-            return Err(GenError::unsupported(
-                format!("an index over {tag}.{field}, whose domain has gaps"),
-                None,
-            ));
+        for field in v.fields().iter().rev() {
+            let tla = self.field_type(of, v.tag(), field)?;
+            let (len, radix) = (count_of(tla)?, out.radix);
+            let x = snake(field.name());
+            let (term, digit) = match (field.ty(), tla) {
+                (RustType::Int(_), TlaType::Int(domain)) if is_contiguous(domain) => {
+                    let (lo, hi) = (domain.lower().unwrap_or(0), domain.upper().unwrap_or(0));
+                    out.checks.push(format!("({lo}..={hi}).contains(&{x})"));
+                    let pos = match lo {
+                        0 => format!("i32::from({x})"),
+                        l if l < 0 => format!("(i32::from({x}) + {})", -l),
+                        l => format!("(i32::from({x}) - {l})"),
+                    };
+                    (pos, format!("digit({r}, {radix}, {len}, {lo})"))
+                }
+                _ => {
+                    let code = self.dense_index((field.ty(), tla), &field.ty().load(&x), 0)?;
+                    let value = self.dense_value((field.ty(), tla), (r, radix, len), 0)?;
+                    (paren(&code), value)
+                }
+            };
+            out.terms.push(if radix == 1 {
+                term
+            } else {
+                format!("{term} * {radix}")
+            });
+            out.digits.push(format!("{x}: {digit}"));
+            out.binds.push(x);
+            out.radix = radix.checked_mul(len).ok_or_else(|| GenError::Range {
+                what: format!("the variant {} has more values than i64 counts", v.tag()),
+                location: None,
+            })?;
         }
-        Ok((*lo, *hi))
+        out.terms.reverse();
+        out.binds.reverse();
+        out.digits.reverse();
+        out.checks.reverse();
+        Ok(out)
     }
+
+    /// The TLA+ type of the field `field` of the variant `tag` of the union `of`.
+    fn field_type(&self, of: &str, tag: &str, field: &TypeField) -> Result<&TlaType, GenError> {
+        self.unions
+            .get(of)
+            .and_then(|union| union.variant(tag))
+            .and_then(|variant| variant.fields().iter().find(|f| f.name() == field.name()))
+            .map(ultrastate_tla::Field::ty)
+            .ok_or_else(|| {
+                GenError::Internal(format!("no TLA+ type of {of}.{tag}.{}", field.name()))
+            })
+    }
+}
+
+/// The arms and methods of the variant `v` of the union `of`, of the variants `all`, numbered by
+/// `index` and decoded by `value` in methods of its own; its values start at `offset` and fill
+/// `range`. `bound` binds its fields.
+fn dense_arms(
+    of: &str,
+    (v, all): (&TypeVariant, &[TypeVariant]),
+    (bound, index, value): (&str, &str, &str),
+    (offset, range): (i64, &str),
+) -> (String, String, Vec<String>) {
+    let name = format!("index_{}", snake(v.tag()));
+    let others: Vec<String> = (all.iter())
+        .filter(|w| w.tag() != v.tag())
+        .map(|w| variant(of, w.tag(), if w.fields().is_empty() { "" } else { ".." }))
+        .collect();
+    let other_arm = if others.is_empty() {
+        String::new()
+    } else {
+        format!("            {} => None,\n", others.join(" | "))
+    };
+    let tag = v.tag();
+    let method = format!(
+        "\n    /// The position of `self` among all values of `{of}` when its tag is `{tag}`; `None` \
+         for a\n    /// value outside `{of}` or of another tag.\n    fn {name}(self) -> \
+         Option<i32> {{\n        match self {{\n            {bound} => {index},\n{other_arm}        \
+         }}\n    }}\n"
+    );
+    let at = format!("at_{}", snake(tag));
+    let at_method = format!(
+        "\n    /// The value of `{of}` tagged `{tag}` at position `r` among those values.\n    fn \
+         {at}(r: usize) -> Option<Self> {{\n        {value}\n    }}\n"
+    );
+    let r = if offset == 0 {
+        "i".to_owned()
+    } else {
+        format!("i - {offset}")
+    };
+    let pattern = variant(of, tag, "..");
+    (
+        format!("            {pattern} => self.{name}(),"),
+        format!("            {range} => Self::{at}({r}),"),
+        vec![method, at_method],
+    )
 }

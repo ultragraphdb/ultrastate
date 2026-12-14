@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 09:49:42 UTC
+// Generated:  2026-12-14 11:22:07 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
-// Obligations: checked
+// Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 3a8cac81fa8ec4bee9955e4edd249b40743e361bb7fefb85a5ab1c97641215c4
+// Content:    sha256 c66addd7995e571118cef5f1c807270caecb3a1ebb4716bb3d5778c4b9530e80
 
 //! What a receipt does not claim: the gaps the checks leave, and what they assume.
 
@@ -28,6 +28,15 @@ impl ConformanceReceipt {
         writeln!(f, "## Not claimed\n")?;
         let mut gaps =
             vec!["Anything outside the bounds: the model's constants at other values.".to_owned()];
+        if self.replaced {
+            gaps.push(
+                "`NodeOut` as the specification writes it, for `tla-rs`: the configuration \
+                 replaces it, and `tla-rs` checked the replacement. The outbox's capacity comes \
+                 from the specification's `NodeOut`, and the obligations check every step's \
+                 outbox against it."
+                    .to_owned(),
+            );
+        }
         gaps.extend(self.model_gaps());
         gaps.extend(self.pair_gaps());
         let distinct = thousands(self.model_check.distinct().unwrap_or(0));

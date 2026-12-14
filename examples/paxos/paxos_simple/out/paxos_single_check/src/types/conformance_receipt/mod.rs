@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 09:49:42 UTC
+// Generated:  2026-12-14 11:22:07 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
-// Obligations: checked
+// Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 6c0c8c4301ab4a00587d1ca164407263c3de43af121cd206cc12e4cb67c6285c
+// Content:    sha256 601c5f661bf3efdb7afdb7b6e9c2ccfe718c969e6167ff5be04f735b701dda39
 
 //! The type `ConformanceReceipt`.
 
@@ -46,6 +46,11 @@ pub struct ConformanceReceipt {
     commit: String,
     model_check: ModelCheck,
     obligations: Result<ObligationReport, String>,
+    /// The obligations' budget of evaluations a check.
+    budget: u64,
+    /// Whether the configuration replaces `NodeOut`, which `tla-rs` then checks in place of
+    /// the specification's.
+    replaced: bool,
     alpha: CheckReport,
     obligation_steps: CheckReport,
     steps: CheckReport,

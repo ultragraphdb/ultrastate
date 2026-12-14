@@ -142,3 +142,26 @@ fn a_declared_outbox_and_a_sequence_field_are_checked() {
         },
     );
 }
+
+#[test]
+fn the_outbox_is_checked_against_node_out_as_the_specification_writes_it() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "the_outbox_is_checked_against_node_out_as_the_specification_writes_it",
+        || {
+            // The configuration replaces NodeOut by an outbox of four messages; Outbox's
+            // NodeOut holds three.
+            let model = fixture_model("OutboxReplaced");
+            assert!(model.overrides("NodeOut"));
+            let o = Obligations::new(&model, ObligationSettings::new()).unwrap();
+            assert_eq!(o.capacity(), 3);
+            assert_eq!(o.check_arm("Broadcast").unwrap().joint(), 2);
+            let flood = failure(o.check_arm("Flood"));
+            let four = Violation::TooManyMessages {
+                sent: 4,
+                capacity: 3,
+            };
+            assert_eq!(flood.violation(), &four);
+        },
+    );
+}

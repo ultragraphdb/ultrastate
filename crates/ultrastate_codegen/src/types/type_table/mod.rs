@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 mod type_table_bitset;
+mod type_table_dense;
+mod type_table_dense_code;
 mod type_table_index;
 mod type_table_items;
 mod type_table_narrow;

@@ -7,10 +7,17 @@ reachable or not, and every event `e` of the arm's tag:
   domain, and no `EXCEPT` at a key outside the domain of the function or sequence it updates,
   which TLA+ leaves unchanged;
 - keep the node in `Node`, which covers every narrowing;
-- send at most the outbox's capacity of messages, each in `Message`.
+- send at most the outbox's capacity of messages, each in `Message`. The capacity is that of
+  `NodeOut` as the specification writes it, also where the model's configuration replaces
+  `NodeOut`.
 
 Nothing SHALL be generated until every obligation holds. A failure SHALL stop generation and name
 the arm or operator, the state and the event.
+
+#### Scenario: A replaced NodeOut
+- **WHEN** the configuration replaces `NodeOut`, an outbox of three messages, by one of four, and
+  an arm sends four
+- **THEN** the check fails, naming four messages sent and the capacity of three
 
 #### Scenario: All obligations of the Synod priest hold
 - **WHEN** the obligations run on `SynodPriest.tla` with 3 priests, ballots 0–1 and decrees 0–1
@@ -50,7 +57,8 @@ fields of `s` is then checked on its own:
 The arm SHALL then be checked with those calls replaced by variables over their result sets. A
 failure in an abstracted arm SHALL be confirmed by the joint check within the budget before it is
 reported. An arm that fits neither check within the budget SHALL stop generation and name the arm
-and the product that exceeded the budget.
+and the product that exceeded the budget. The budget is 2*10^8 evaluations a check by default;
+`gen --obligation_budget=<n>` sets it, and the headers and the receipt record it.
 
 #### Scenario: StartPolling at larger bounds
 - **WHEN** the obligations run with 5 priests, ballots 0–3 and decrees 0–2

@@ -136,6 +136,15 @@ impl TlaModel {
         &self.properties
     }
 
+    /// Whether the configuration replaces the definition `name` (`name <- other` or
+    /// `name = value`).
+    #[must_use]
+    pub fn overrides(&self, name: &str) -> bool {
+        self.module
+            .definition(name)
+            .is_some_and(|def| self.override_of(def).is_some())
+    }
+
     /// The configuration, as `tla-rs` parsed it.
     pub(crate) fn config(&self) -> &ModelConfig {
         &self.config

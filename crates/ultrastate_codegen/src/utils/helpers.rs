@@ -6,8 +6,19 @@
 //! The helpers a generated crate may call. The generator prints each only where it is used.
 
 /// Each helper's name and code, for sets of `set_bits` bits. A helper may call one listed
-/// before it: `digit` calls `narrow`.
-pub(crate) fn helpers(set_bits: u32) -> [(&'static str, String); 9] {
+/// before it: `digit` and `int_at` call `narrow`, `set_index` and `set_at` call `bit`.
+pub(crate) fn helpers(set_bits: u32) -> [(&'static str, String); 13] {
+    let [narrow, bit, bit_in, bits, card, digit] = scalar_helpers(set_bits);
+    let [int_at, int_index, set_at, set_index] = index_helpers();
+    let [witness, at, at_mut] = access_helpers();
+    [
+        narrow, bit, bit_in, bits, card, digit, int_at, int_index, set_at, set_index, witness, at,
+        at_mut,
+    ]
+}
+
+/// The helpers of integers and sets, for sets of `set_bits` bits.
+fn scalar_helpers(set_bits: u32) -> [(&'static str, String); 6] {
     [
         (
             "narrow",
@@ -53,6 +64,59 @@ pub(crate) fn helpers(set_bits: u32) -> [(&'static str, String); 9] {
              narrow(lo + i32::try_from(r / radix % len).unwrap_or(0))\n}\n"
                 .into(),
         ),
+    ]
+}
+
+/// The helpers of the dense index of an integer field over a domain with gaps and of a set
+/// field.
+fn index_helpers() -> [(&'static str, String); 4] {
+    [
+        (
+            "int_at",
+            "/// The value of a field over `values`, ascending, at mixed-radix position `r`: value number\n\
+             /// `r / radix % values.len()`. The generator passes a nonzero radix and the field's values, so\n\
+             /// the fallback is never taken.\n\
+             fn int_at(r: usize, radix: usize, values: &[i32]) -> Int {\n    \
+             let found = r.checked_div(radix).and_then(|q| q.checked_rem(values.len())).and_then(|k| values.get(k));\n    \
+             debug_assert!(found.is_some(), \"a nonzero radix and values\");\n    \
+             narrow(found.copied().unwrap_or(0))\n}\n"
+                .into(),
+        ),
+        (
+            "int_index",
+            "/// The position of `x` among `values`, ascending; `None` for a value outside them.\n\
+             fn int_index(x: i32, values: &[i32]) -> Option<i32> {\n    \
+             values.iter().position(|&v| v == x).and_then(|p| i32::try_from(p).ok())\n}\n"
+                .into(),
+        ),
+        (
+            "set_at",
+            "/// The set over the elements `values`, ascending, at mixed-radix position `r`: bit `j` of\n\
+             /// `r / radix` holds `values[j]`. The generator passes a nonzero radix.\n\
+             fn set_at(r: usize, radix: usize, values: &[i32]) -> Set {\n    \
+             debug_assert!(radix > 0, \"a nonzero radix\");\n    \
+             let d = r.checked_div(radix).unwrap_or(0);\n    \
+             (0_u32..)\n        .zip(values)\n        .filter(|&(j, _)| d.checked_shr(j).is_some_and(|b| b & 1 == 1))\n        \
+             .fold(0, |s, (_, &x)| s | bit(x))\n}\n"
+                .into(),
+        ),
+        (
+            "set_index",
+            "/// The position of the set `s` over the elements `values`, ascending: bit `j` holds\n\
+             /// `values[j]`. `None` when `s` holds another element.\n\
+             fn set_index(s: Set, values: &[i32]) -> Option<i32> {\n    \
+             let mut rest = s;\n    let mut index = 0_i32;\n    \
+             for (j, &x) in (0_u32..).zip(values) {\n        if bit_in(x, s) {\n            \
+             index |= 1_i32.checked_shl(j)?;\n            rest &= !bit(x);\n        }\n    }\n    \
+             (rest == 0).then_some(index)\n}\n"
+                .into(),
+        ),
+    ]
+}
+
+/// The helpers of `CHOOSE` and of functions.
+fn access_helpers() -> [(&'static str, String); 3] {
+    [
         (
             "witness",
             "/// The value a CHOOSE found. T3 proves that every CHOOSE has a witness, so the fallback is\n\

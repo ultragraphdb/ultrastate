@@ -58,6 +58,19 @@ impl<'m> Typer<'m> {
         self.definition_type(def)
     }
 
+    /// The type of the definition `name`, a set without parameters, as its body in the
+    /// specification writes it: a configuration that replaces `name` is not followed, one that
+    /// replaces a definition the body reaches is. The type is not remembered.
+    pub(crate) fn written(&mut self, name: &str) -> Result<TlaType, SubsetError> {
+        let Some(def) = self.model.module().definition(name) else {
+            return Err(SubsetError::new(
+                Refusal::MissingDefinition(name.to_owned()),
+                None,
+            ));
+        };
+        self.guarded(def, |typer| typer.body_type(def, name))
+    }
+
     /// The type of the definition `def`, a set without parameters, refused if typing it
     /// reaches it again.
     fn definition_type(&mut self, def: DefId) -> Result<TlaType, SubsetError> {
@@ -112,6 +125,11 @@ impl<'m> Typer<'m> {
             }
             None => {}
         }
+        self.body_type(def, name)
+    }
+
+    /// The type of the body of the definition `def`, named `name`, a set without parameters.
+    fn body_type(&mut self, def: DefId, name: &str) -> Result<TlaType, SubsetError> {
         let module = self.model.module();
         let info = module.spec().def(def);
         let DefBody::Expr(body) = &info.body else {

@@ -5,6 +5,7 @@
 
 use ultrastate_tla::{NodeTypes, TlaType};
 
+use crate::utils_tests::process::{fixture_model, in_own_process};
 use crate::utils_tests::synod_model;
 
 fn synod() -> NodeTypes {
@@ -129,4 +130,36 @@ fn without_node_out_the_outbox_holds_one_message() {
     let types = synod();
     assert!(types.step_result().is_none());
     assert_eq!(types.capacity(), 1);
+}
+
+/// The capacity of the outbox of `ty`, a `[node : Node, out : BSeq(Message, n)]`.
+fn outbox_capacity(ty: &TlaType) -> Option<usize> {
+    let TlaType::Record(record) = ty else {
+        return None;
+    };
+    match record.field("out").map(ultrastate_tla::Field::ty) {
+        Some(TlaType::Seq(out)) => Some(out.capacity()),
+        _ => None,
+    }
+}
+
+#[test]
+fn node_out_is_typed_as_the_specification_writes_it_whatever_replaces_it() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "node_out_is_typed_as_the_specification_writes_it_whatever_replaces_it",
+        || {
+            // The configuration replaces NodeOut, an outbox of three messages, by one of four.
+            let model = fixture_model("OutboxReplaced");
+            let types = NodeTypes::read(&model).unwrap();
+            assert_eq!(types.capacity(), 3);
+            let written = TlaType::Record(types.step_result().unwrap().clone());
+            assert_eq!(outbox_capacity(&written), Some(3));
+            // The configuration's NodeOut is what `tla-rs` checks, and what `type_of` reads.
+            assert_eq!(outbox_capacity(&model.type_of("NodeOut").unwrap()), Some(4));
+            assert!(model.overrides("NodeOut"));
+            assert!(!model.overrides("Node"));
+            assert!(!model.overrides("NoSuchDefinition"));
+        },
+    );
 }

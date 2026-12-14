@@ -44,7 +44,7 @@ impl Printer<'_> {
 
     /// `item` printed as an element of the bitset struct `name`: a value of its union, or a
     /// tuple written out whose items are integers.
-    fn set_item(
+    pub(super) fn set_item(
         &mut self,
         ctx: DefId,
         item: &Expr,

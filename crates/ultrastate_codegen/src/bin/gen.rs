@@ -6,13 +6,16 @@
 //! `gen`: a `TLA-core` node specification's model to a `no_std` Rust crate.
 //!
 //! ```text
-//! gen [--multiple_out_files] [--skip_obligations] --folder_out_name=<name>
-//!     <spec folder> <model config> <out folder>
+//! gen [--multiple_out_files] [--skip_obligations] [--obligation_budget=<n>] [--check_crate]
+//!     --folder_out_name=<name> <spec folder> <model config> <out folder>
 //! ```
 //!
 //! It checks the model's obligations, then writes the crate `<out folder>/<name>`: one
 //! `src/lib.rs`, or with `--multiple_out_files` one file per item group. With
 //! `--skip_obligations` it writes the crate unchecked, and the header says so.
+//! `--obligation_budget` sets the obligations' budget of evaluations a check, 200000000 by
+//! default, which the header records. With `--check_crate` it also writes the check crate
+//! `<out folder>/<name>_check`.
 
 use std::process::ExitCode;
 

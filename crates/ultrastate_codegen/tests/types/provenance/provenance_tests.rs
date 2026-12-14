@@ -29,7 +29,7 @@ const HEADER: &str =
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/Spec.tla (ultrastate 0123456789ab, committed)
 // Model:      N = 3, Buggy = FALSE
-// Obligations: not checked
+// Obligations: not checked, budget 200000000
 // Command:    gen spec spec/MC.cfg out
 
 ";
@@ -45,6 +45,15 @@ fn header_tells_obligations_checked() {
     assert_eq!(
         header,
         HEADER.replace("Obligations: not checked", "Obligations: checked")
+    );
+}
+
+#[test]
+fn header_tells_the_obligations_budget() {
+    let header = provenance(true).with_budget(688_747_536).header();
+    assert_eq!(
+        header,
+        HEADER.replace("budget 200000000", "budget 688747536")
     );
 }
 

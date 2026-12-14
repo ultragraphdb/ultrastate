@@ -28,7 +28,7 @@ impl Provenance {
              // Parser:     tla-rs {TLA_RS_COMMIT}\n\
              // Source:     {} (ultrastate {}, {state})\n\
              // Model:      {}\n\
-             // Obligations: {obligations}\n\
+             // Obligations: {obligations}, budget {}\n\
              // Command:    {}\n\n",
             self.generated,
             env!("CARGO_PKG_NAME"),
@@ -36,6 +36,7 @@ impl Provenance {
             self.source,
             self.commit,
             self.model,
+            self.budget,
             self.command,
         )
     }

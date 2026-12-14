@@ -20,6 +20,7 @@ mod printer_quant;
 mod printer_record;
 mod printer_scoped;
 mod printer_seq;
+mod printer_set_map;
 mod printer_subset;
 mod printer_union;
 
@@ -39,8 +40,8 @@ use crate::{FnItem, GenError, RustType, TypeTable};
 /// Printed Rust and its type.
 pub(crate) type Printed = (String, RustType);
 
-/// An instance of a module-level definition: the definition, and the sequence struct its call
-/// expects, if any.
+/// An instance of a module-level definition: the definition, and the sequence struct or bitset
+/// struct its call expects, if any.
 type InstanceKey = (DefId, Option<String>);
 
 /// A printed instance: its Rust name, result type and parameter types.

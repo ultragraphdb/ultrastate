@@ -37,6 +37,31 @@ fn defaults_to_one_module_and_checked_obligations() {
     assert!(!command.is_multiple());
     assert!(!command.skips_obligations());
     assert!(!command.writes_check_crate());
+    assert_eq!(command.obligation_budget(), 200_000_000);
+}
+
+#[test]
+fn reads_the_obligations_budget() {
+    let flags = ["--obligation_budget=688747536", "--folder_out_name=p"];
+    let command = parse(&[&flags[..], &["spec", "a.cfg", "out"]].concat()).unwrap();
+    assert_eq!(command.obligation_budget(), 688_747_536);
+    assert_eq!(
+        command.command_line(Path::new("/")),
+        "gen --obligation_budget=688747536 --folder_out_name=p spec a.cfg out"
+    );
+}
+
+#[test]
+fn refuses_a_budget_other_than_a_positive_integer() {
+    for budget in ["0", "-1", "2e8", "", "18446744073709551616"] {
+        let flag = format!("--obligation_budget={budget}");
+        let error = parse(&[&flag, "--folder_out_name=p", "spec", "a.cfg", "out"]).unwrap_err();
+        assert_eq!(
+            error,
+            GenError::Usage(format!("{flag}: a budget of evaluations above 0")),
+            "{budget}"
+        );
+    }
 }
 
 #[test]

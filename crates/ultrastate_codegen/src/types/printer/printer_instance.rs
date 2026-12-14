@@ -21,16 +21,16 @@ impl Printer<'_> {
     }
 
     /// [`Printer::instance`] for a call where the context expects `want`. Where it
-    /// expects a sequence struct, the function printed without an expected type serves when its
-    /// result is that struct; otherwise the body is printed for the struct, as a function of its
-    /// own, so that its sequence literals build the struct.
+    /// expects a sequence struct or a bitset struct, the function printed without an expected
+    /// type serves when its result is that struct; otherwise the body is printed for the struct,
+    /// as a function of its own, so that its sequence literals and set maps build the struct.
     pub(crate) fn instance_at(
         &mut self,
         def: DefId,
         tys: &[RustType],
         want: Option<&RustType>,
     ) -> Result<Printed, GenError> {
-        let Some((seq, name)) = want.and_then(|w| Some((w, w.seq_name()?.to_owned()))) else {
+        let Some((seq, name)) = want.and_then(|w| Some((w, w.built_name()?.to_owned()))) else {
             return self.keyed(def, None, tys);
         };
         if self.found(&(def, Some(name)), tys).is_none() {
@@ -49,11 +49,13 @@ impl Printer<'_> {
         self.keyed(def, Some(seq), tys)
     }
 
-    /// The function for `def` with arguments of `tys`, printed for the sequence struct `seq`
-    /// when one is given: the first instance whose parameters take `tys`, or else a new one.
+    /// The function for `def` with arguments of `tys`, printed for the sequence struct or bitset
+    /// struct `seq` when one is given: the first instance whose parameters take `tys`, or else a
+    /// new one.
     /// A new instance's integer parameter is printed for the hull of its argument's values and
-    /// the model's integers, or, when an intermediate leaves `i32` over that hull, for its
-    /// argument's values alone. A new instance whose code is that of an earlier one, its name
+    /// the model's integers, or, when the body is not translated over that hull, for its
+    /// argument's values alone: an intermediate may leave `i32`, or a set may hold a value
+    /// outside a bitset's. A new instance whose code is that of an earlier one, its name
     /// aside, shares the earlier one's function, with the result type of its own parameters:
     /// equal code computes equal results, and the new instance's ranges were checked for it.
     fn keyed(
@@ -62,7 +64,7 @@ impl Printer<'_> {
         seq: Option<&RustType>,
         tys: &[RustType],
     ) -> Result<Printed, GenError> {
-        let key = (def, seq.and_then(RustType::seq_name).map(str::to_owned));
+        let key = (def, seq.and_then(RustType::built_name).map(str::to_owned));
         if let Some(found) = self.found(&key, tys) {
             return Ok(found);
         }
@@ -70,7 +72,7 @@ impl Printer<'_> {
         let widened: Vec<RustType> = tys.iter().map(|t| self.widened(t)).collect();
         let saved = self.checkpoint();
         let first = self.print_instance(def, &widened, seq, &name);
-        let (params, ty) = if matches!(first, Err(GenError::Range { .. })) && widened != tys {
+        let (params, ty) = if first.is_err() && widened != tys {
             // The failed attempt may have printed callees for the wider range: drop them.
             self.rollback(saved);
             (tys.to_vec(), self.print_instance(def, tys, seq, &name)?)

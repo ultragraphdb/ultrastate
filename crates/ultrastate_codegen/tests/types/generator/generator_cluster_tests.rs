@@ -218,7 +218,7 @@ type Refused = (
 );
 
 /// Each refused cluster.
-const REFUSED: [Refused; 10] = [
+const REFUSED: [Refused; 11] = [
     (
         "nodes_type",
         &[(
@@ -290,6 +290,16 @@ const REFUSED: [Refused; 10] = [
         "TinyCluster.tla:9:14: not translated: SUBSET of more than 65536 values",
     ),
     (
+        "message_size",
+        &[(
+            "TinyNode.tla",
+            "from : Id, v : Val]",
+            "from : Id, v : 0..300000]",
+        )],
+        "TinyNode.tla:9:1: not translated: Message, a type of 1200006 values: an index numbers at \
+         most 2^20 (1048576)",
+    ),
+    (
         "removing_delivery",
         &[(
             "TinyCluster.tla",
@@ -314,7 +324,7 @@ const REFUSED: [Refused; 10] = [
             "THEN [hist EXCEPT ![p] = @ \\cup {<<p, r.node.v>>}]",
             "THEN [hist EXCEPT ![p] = {<<x, y>> : x \\in Id, y \\in Val}]",
         )],
-        "TinyCluster.tla:19:43: not translated: a set map",
+        "TinyCluster.tla:19:43: not translated: a set map of more than one bound",
     ),
 ];
 

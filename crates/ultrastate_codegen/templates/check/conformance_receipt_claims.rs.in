@@ -192,7 +192,9 @@ impl ConformanceReceipt {
             "- **Obligations.** Every arm of `Step` evaluates, keeps the node in `Node`, and \
              sends at most the outbox's capacity of messages, each in `Message`, on every \
              type-admitted node and every event of its tag. *Checked by `ultrastate_tla`'s \
-             obligations* with their default settings, arm by arm:"
+             obligations* with their default settings and a budget of {} evaluations a check, \
+             arm by arm:",
+            thousands(self.budget)
         )?;
         for arm in self.obligations.as_ref().map(|r| r.arms()).unwrap_or_default() {
             let how = if arm.is_abstracted() {

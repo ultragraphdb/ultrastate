@@ -64,6 +64,7 @@ impl Printer<'_> {
             ExprKind::Choose { .. } => self.choose(ctx, expr, env),
             ExprKind::SetEnum(items) => self.set_enum(ctx, expr, items, env, want),
             ExprKind::SetFilter { .. } => self.set_filter(ctx, expr, env),
+            ExprKind::SetMap { .. } => self.set_map(ctx, expr, env, want),
             ExprKind::Tuple(items) => self.tuple(ctx, expr, items, env, want),
             ExprKind::Record(fields) => self.record(ctx, fields, env),
             ExprKind::Function { .. } => match want.filter(|w| matches!(w, RustType::Seq(..))) {
@@ -77,7 +78,6 @@ impl Printer<'_> {
             | ExprKind::CallConst { .. }
             | ExprKind::OpArg(_)
             | ExprKind::UnboundedQuant { .. }
-            | ExprKind::SetMap { .. }
             | ExprKind::RecordSet(_)
             | ExprKind::FuncSet { .. }
             | ExprKind::Product(_)
@@ -280,7 +280,6 @@ fn refused(kind: &ExprKind) -> &'static str {
         ExprKind::CallConst { .. } => "a constant operator applied",
         ExprKind::OpArg(_) => "an operator passed as an argument",
         ExprKind::UnboundedQuant { .. } => "an unbounded quantifier",
-        ExprKind::SetMap { .. } => "a set map {e : x \\in S}",
         ExprKind::RecordSet(_) => "a set of records as a value",
         ExprKind::FuncSet { .. } => "a set of functions as a value",
         ExprKind::Product(_) => "a Cartesian product",
@@ -301,6 +300,7 @@ fn refused(kind: &ExprKind) -> &'static str {
         | ExprKind::Choose { .. }
         | ExprKind::SetEnum(_)
         | ExprKind::SetFilter { .. }
+        | ExprKind::SetMap { .. }
         | ExprKind::Tuple(_)
         | ExprKind::Record(_)
         | ExprKind::Function { .. }

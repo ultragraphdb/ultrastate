@@ -43,7 +43,16 @@ impl TypeTable {
         }
         ops.push(self.seq_constructor(element, &compute, capacity));
         ops.extend(getters(element, &compute));
-        for (op, code) in operations(element, (&storage, &compute), capacity) {
+        // `item` takes the sequence by value up to 256 bytes, the most
+        // `clippy::large_types_passed_by_value` admits, and by reference past it, where
+        // `clippy::trivially_copy_pass_by_ref` does not object.
+        let whole = RustType::Seq(name.to_owned(), capacity, Box::new(element.clone()));
+        let receiver = if self.byte_bounds(&whole).1 <= 256 {
+            "self"
+        } else {
+            "&self"
+        };
+        for (op, code) in operations(element, (&storage, &compute), (capacity, receiver)) {
             if used.contains(op) {
                 ops.push(code);
             }
@@ -107,13 +116,12 @@ fn getters(element: &RustType, compute: &str) -> [String; 4] {
 }
 
 /// The crate-private operations of a sequence of `element`, stored as `storage` and computed as
-/// `compute`, at most
-/// `capacity` of them, by name. The obligations prove every fallback unreachable; each carries a
-/// `debug_assert!`.
+/// `compute`, at most `capacity` of them, by name; `item` takes the sequence as `receiver`. The
+/// obligations prove every fallback unreachable; each carries a `debug_assert!`.
 fn operations(
     element: &RustType,
     (storage, compute): (&str, &str),
-    capacity: usize,
+    (capacity, receiver): (usize, &str),
 ) -> [(&'static str, String); 6] {
     let fill = element.load("Self::FILL");
     let store = element.store("x");
@@ -134,7 +142,7 @@ fn operations(
             "item",
             format!(
                 "    /// `q[i]`. The obligations prove `i` in `1..=Len(q)`, so the fallback is never taken.\n    \
-                 pub(crate) fn item(&self, i: i32) -> {compute} {{\n        \
+                 pub(crate) fn item({receiver}, i: i32) -> {compute} {{\n        \
                  let found = usize::try_from(i).ok().and_then(|i| i.checked_sub(1)).and_then(|i| self.get(i));\n        \
                  debug_assert!(found.is_some(), \"an index in 1..=Len(q) (T3)\");\n        found.unwrap_or({fill})\n    }}"
             ),

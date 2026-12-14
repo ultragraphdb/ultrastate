@@ -83,4 +83,22 @@ impl RustType {
             None
         }
     }
+
+    /// The name of a sequence struct or a bitset struct: a type whose value an expression
+    /// builds differently where the context expects it.
+    #[must_use]
+    pub fn built_name(&self) -> Option<&str> {
+        match self {
+            Self::Seq(name, _, _) | Self::Subset(name) => Some(name),
+            Self::Int(_)
+            | Self::Bool
+            | Self::Enum(_)
+            | Self::Bits(_)
+            | Self::Array(..)
+            | Self::Struct(_)
+            | Self::Union(_)
+            | Self::Opt(_)
+            | Self::Unknown => None,
+        }
+    }
 }

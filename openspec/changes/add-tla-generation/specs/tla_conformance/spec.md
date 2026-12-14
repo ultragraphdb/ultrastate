@@ -152,7 +152,9 @@ Beside each generated crate, in `out/<core>.receipt.md`, a receipt SHALL record:
 - the distinct states, steps, pairs checked and edges compared;
 - the disagreements, which must be none;
 - what it does not claim: what lies outside the bounds, the gaps the checks state, and what the
-  claims assume;
+  claims assume, including that `tla-rs` checked the configuration's `NodeOut` where the
+  configuration replaces it;
+- the obligations' budget of evaluations a check;
 - the commits of the generator, `tla-rs` and the spec: the generated files' header values, the
   SHA-256 of their `Content:` lines, `tla-rs`'s pinned commit and the SHA-256 of the
   configuration and of each module; and, in the run, the repository's commit, marked when the
