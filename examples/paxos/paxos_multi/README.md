@@ -4,7 +4,9 @@ From the publication to generated Rust:
 
 1. [`paper`](paper): the publication, the sections in scope, the claims,
    and every departure from the paper.
-2. [`out`](out): the Rust crate `ultrastate_example_paxos_multi`, which
+2. [`spec`](spec): the TLA+ specification of a legislator and of the
+   cluster, and the models checked.
+3. [`out`](out): the Rust crate `ultrastate_example_paxos_multi`, which
    will hold the generated core, its traceability table, its receipt and its
    back-to-back tests.
 
