@@ -1,11 +1,11 @@
-//! The run of α on the generated types of `__CORE__`, against `tla-rs`. A process of its own:
-//! the oracle's model is the one model the process holds.
+//! The runs of α and of step agreement on the obligations' pairs of `__CORE__`, against
+//! `tla-rs`. A process of its own: the oracle's model is the one model the process holds.
 
 use __CHECK__::{run, CheckArgs, CheckMode};
 
 /// α of each node's initial state is `InitNode`'s, and α maps the values of each type of at most
 /// 2^16 values the crate builds to distinct values, each in the type's TLA+ set where the
-/// specification names one.
+/// specification names one, which decoding gives back.
 #[test]
 fn alpha_agrees_with_init_node_and_is_injective() {
     let args = CheckArgs::parse(&["alpha".to_owned()]).unwrap();
@@ -14,5 +14,18 @@ fn alpha_agrees_with_init_node_and_is_injective() {
     let check = report.alpha().unwrap();
     assert!(check.init_nodes_compared() > 0, "{report}");
     assert!(!check.counts().is_empty(), "{report}");
+    assert!(report.passes(), "{report}");
+}
+
+/// `step` and `Step` agree on every pair of node and event the obligations admit, each checked.
+#[test]
+fn step_agrees_with_step_on_every_pair_the_obligations_admit() {
+    let args = CheckArgs::parse(&["obligation_steps".to_owned()]).unwrap();
+    let report = run(&args).unwrap();
+    assert_eq!(report.mode(), CheckMode::ObligationSteps);
+    let steps = report.obligations().unwrap();
+    assert!(steps.admitted() > 0, "{report}");
+    assert_eq!(steps.checked(), steps.admitted(), "{report}");
+    assert_eq!(steps.agreeing(), steps.admitted(), "{report}");
     assert!(report.passes(), "{report}");
 }

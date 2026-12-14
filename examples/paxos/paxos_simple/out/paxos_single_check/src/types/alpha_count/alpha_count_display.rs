@@ -5,16 +5,17 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 04:36:43 UTC
+// Generated:  2026-12-14 06:26:00 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 75e5f378a9d402a3d1fc0b69d8a8744340791a3a740ba0011a5f1243109e83ed
+// Content:    sha256 445d03332705364f4b53d2b659dd6e95a0b1ced9786165a7764792dcd6769646
 
-//! An `AlphaCount` as `<type>: values <n>, expected <n>, distinct <n>, in type <n or ->`.
+//! An `AlphaCount` as `<type>: values <n>, expected <n>, distinct <n>, in type <n or ->,
+//! decoded <n>`.
 
 use std::fmt;
 
@@ -28,8 +29,9 @@ impl fmt::Display for AlphaCount {
             self.name, self.values, self.expected, self.distinct
         )?;
         match self.in_type {
-            Some(n) => write!(f, "{n}"),
-            None => write!(f, "-"),
+            Some(n) => write!(f, "{n}")?,
+            None => write!(f, "-")?,
         }
+        write!(f, ", decoded {}", self.decoded)
     }
 }

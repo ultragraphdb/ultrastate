@@ -3,8 +3,9 @@
 mod alpha_count_display;
 
 /// The counts of α over every value of one type: the values enumerated, the values of its TLA+
-/// set by the generator's typing, the distinct α values, and the α values in the set the
-/// specification names, where it names one.
+/// set by the generator's typing, the distinct α values, the α values in the set the
+/// specification names, where it names one, and the values that decoding their α value gives
+/// back.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AlphaCount {
     name: String,
@@ -12,16 +13,18 @@ pub struct AlphaCount {
     expected: usize,
     distinct: usize,
     in_type: Option<usize>,
+    decoded: usize,
 }
 
 impl AlphaCount {
     /// The counts of the type `name`: `values` enumerated of the `expected`, `distinct` α
-    /// values, and `in_type` of them in the specification's set.
+    /// values, `decoded` values that decoding gives back, and `in_type` of them in the
+    /// specification's set.
     #[must_use]
     pub fn new(
         name: &str,
         (values, expected): (usize, usize),
-        distinct: usize,
+        (distinct, decoded): (usize, usize),
         in_type: Option<usize>,
     ) -> Self {
         Self {
@@ -30,6 +33,7 @@ impl AlphaCount {
             expected,
             distinct,
             in_type,
+            decoded,
         }
     }
 
@@ -61,5 +65,11 @@ impl AlphaCount {
     #[must_use]
     pub fn in_type(&self) -> Option<usize> {
         self.in_type
+    }
+
+    /// The values that decoding their α value gives back.
+    #[must_use]
+    pub fn decoded(&self) -> usize {
+        self.decoded
     }
 }

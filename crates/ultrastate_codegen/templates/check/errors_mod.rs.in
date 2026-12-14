@@ -1,5 +1,7 @@
 //! The errors of the checks.
 
 mod check_error;
+mod decode_error;
 
 pub use check_error::CheckError;
+pub use decode_error::DecodeError;

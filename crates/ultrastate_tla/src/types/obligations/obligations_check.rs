@@ -38,7 +38,7 @@ impl Obligations<'_> {
     /// The obligations of arm `index`: vacuous when its tag has no event; jointly when the
     /// joint check is within the abstraction limit or the arm calls no operator to abstract;
     /// abstracted otherwise. Then the sampled check of its read set.
-    fn check_at(&self, index: usize) -> Result<ArmReport, ObligationError> {
+    pub(super) fn check_at(&self, index: usize) -> Result<ArmReport, ObligationError> {
         let (arm, plan) = self.arm(index)?;
         if plan.events.size() == 0 {
             return Ok(ArmReport::new(arm.tag(), 0, 0, Vec::new(), None));

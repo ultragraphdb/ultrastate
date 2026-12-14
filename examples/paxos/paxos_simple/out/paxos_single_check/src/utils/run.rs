@@ -5,17 +5,18 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 04:36:43 UTC
+// Generated:  2026-12-14 06:26:00 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 b688d3f9336ed333e53ef781373ffe61e3d6111b75544a8790a1df1dce4af80e
+// Content:    sha256 4253f3f7a92ccaaeab4c5be5d7ec6226630f0d07b38aaa665c8b8dfb70fa3bbf
 
 //! A run of the checks: the exploration of the cluster, with the check its mode names
-//! observing every state expanded, or α checked on its own.
+//! observing every state expanded, or, without an exploration, step agreement on the pairs the
+//! obligations admit or α on its own.
 
 use std::time::Instant;
 
@@ -24,7 +25,8 @@ use ultrastate_tla::{Oracle, TlaModel};
 
 use crate::values::alpha_check;
 use crate::{
-    CheckArgs, CheckError, CheckMode, CheckReport, StepAgreement, SuccessorSets, SynodClusterModel,
+    CheckArgs, CheckError, CheckMode, CheckReport, ObligationSteps, StepAgreement, SuccessorSets,
+    SynodClusterModel,
 };
 
 /// Runs the checks `args` describe and reports what they found. The oracle's model, loaded
@@ -32,8 +34,8 @@ use crate::{
 ///
 /// # Errors
 /// [`CheckError::Load`] when the model does not load, [`CheckError::Oracle`] when the oracle
-/// cannot be built on it, and [`CheckError::Variables`] when its variables are not the
-/// cluster's.
+/// cannot be built on it, [`CheckError::Variables`] when its variables are not the cluster's,
+/// and [`CheckError::Obligations`] when the obligations' pairs cannot be visited.
 pub fn run(args: &CheckArgs) -> Result<CheckReport, CheckError> {
     match args.mode() {
         CheckMode::Plain => Ok(CheckReport::new(
@@ -54,6 +56,12 @@ pub fn run(args: &CheckArgs) -> Result<CheckReport, CheckError> {
             Ok(CheckReport::new(args, &checker)
                 .with_edges(edges.counts())
                 .with_failure(edges.failure()))
+        }
+        CheckMode::ObligationSteps => {
+            let oracle = oracle(args)?;
+            let started = Instant::now();
+            let steps = ObligationSteps::run(&oracle, args.threads())?;
+            Ok(CheckReport::of_obligations(args, steps, started.elapsed()))
         }
         CheckMode::Alpha => {
             let oracle = oracle(args)?;

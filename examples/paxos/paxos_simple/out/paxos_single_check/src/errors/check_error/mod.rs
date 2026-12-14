@@ -5,20 +5,20 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 06:26:00 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 b64c4880608ceb7a62c84571d8fd696c93a65d51003052a5845a4904329b7f9a
+// Content:    sha256 8b4df10e75d637d11016cbeb1aa83c7a9a1a8c21e34f308b47050dc7d478bf54
 
 //! The type `CheckError`.
 
 mod check_error_display;
 
-use ultrastate_tla::{LoadError, OracleError};
+use ultrastate_tla::{LoadError, ObligationError, OracleError};
 
 /// Why a check cannot run. A check that runs and finds a disagreement reports it in its
 /// [`CheckReport`](crate::CheckReport) instead.
@@ -30,6 +30,8 @@ pub enum CheckError {
     Load(LoadError),
     /// The oracle cannot be built on the model.
     Oracle(OracleError),
+    /// The obligations of the model cannot be read, or an arm fits none of their checks.
+    Obligations(ObligationError),
     /// The model's variables are not those of the generated cluster.
     Variables {
         /// The generated cluster's variables.
@@ -42,6 +44,12 @@ pub enum CheckError {
 impl From<LoadError> for CheckError {
     fn from(error: LoadError) -> Self {
         Self::Load(error)
+    }
+}
+
+impl From<ObligationError> for CheckError {
+    fn from(error: ObligationError) -> Self {
+        Self::Obligations(error)
     }
 }
 

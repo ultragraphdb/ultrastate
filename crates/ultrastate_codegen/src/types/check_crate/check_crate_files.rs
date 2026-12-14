@@ -11,7 +11,7 @@ use crate::utils::wrap::inner_doc;
 
 /// The files of a check crate that do not depend on the specification but through the names
 /// they substitute, by path below `src/`. The texts are in `templates/check/`.
-const TEMPLATES: [(&str, &str); 22] = [
+const TEMPLATES: [(&str, &str); 26] = [
     (
         "main.rs",
         include_str!("../../../templates/check/main.rs.in"),
@@ -29,6 +29,10 @@ const TEMPLATES: [(&str, &str); 22] = [
         include_str!("../../../templates/check/traits_alpha_state.rs.in"),
     ),
     (
+        "traits/decode.rs",
+        include_str!("../../../templates/check/traits_decode.rs.in"),
+    ),
+    (
         "errors/mod.rs",
         include_str!("../../../templates/check/errors_mod.rs.in"),
     ),
@@ -39,6 +43,14 @@ const TEMPLATES: [(&str, &str); 22] = [
     (
         "errors/check_error/check_error_display.rs",
         include_str!("../../../templates/check/check_error_display.rs.in"),
+    ),
+    (
+        "errors/decode_error/mod.rs",
+        include_str!("../../../templates/check/decode_error.rs.in"),
+    ),
+    (
+        "errors/decode_error/decode_error_display.rs",
+        include_str!("../../../templates/check/decode_error_display.rs.in"),
     ),
     (
         "types/alpha_check/mod.rs",
@@ -71,6 +83,10 @@ const TEMPLATES: [(&str, &str); 22] = [
     (
         "types/edge_counts/mod.rs",
         include_str!("../../../templates/check/edge_counts.rs.in"),
+    ),
+    (
+        "types/obligation_steps/mod.rs",
+        include_str!("../../../templates/check/obligation_steps.rs.in"),
     ),
     (
         "types/step_agreement/mod.rs",
@@ -133,7 +149,12 @@ impl CheckCrate<'_> {
             &format!("types/{}/mod.rs", self.model_module()),
             self.model_file(),
         );
-        for (path, body) in self.alpha_files().into_iter().chain(self.values_files()) {
+        let generated = self
+            .alpha_files()
+            .into_iter()
+            .chain(self.decode_files())
+            .chain(self.values_files());
+        for (path, body) in generated {
             add(&path, body);
         }
         for (path, text) in TEMPLATES {
@@ -179,20 +200,22 @@ impl CheckCrate<'_> {
     fn lib_file(&self) -> String {
         let doc = inner_doc(&format!(
             "The conformance checks of `{core}`, generated from `{source}.tla`: α of each type \
-             of the core to its `tla-rs` value, the cluster as an `ultrastate_sweep` model, α \
-             checked against `InitNode` and over every value of each small type, step agreement \
-             with `Step` and equal successor sets against `Next` through `ultrastate_tla`'s \
-             oracle, and the binary `{name}` that runs them. The core stays \
+             of the core to its `tla-rs` value and its inverse, the cluster as an \
+             `ultrastate_sweep` model, α checked against `InitNode` and over every value of each \
+             small type, step agreement with `Step` on the pairs the exploration applies and on \
+             those the obligations admit, and equal successor sets against `Next`, through \
+             `ultrastate_tla`'s oracle, and the binary `{name}` that runs them. The core stays \
              free of `tla-rs` and of `std`.",
             core = self.core,
             source = self.cluster.source_module(),
             name = self.name(),
         ));
         format!(
-            "{doc}\nmod alpha;\nmod errors;\nmod traits;\nmod types;\nmod utils;\nmod values;\n\n\
-             pub use errors::CheckError;\npub use traits::{{Alpha, AlphaState}};\npub use \
-             types::{{AlphaCheck, AlphaCount, CheckArgs, CheckMode, CheckReport, EdgeCounts, \
-             StepAgreement, SuccessorSets, {model}}};\npub use utils::receipt::write_receipt;\npub use utils::run::run;\n",
+            "{doc}\nmod alpha;\nmod decode;\nmod errors;\nmod traits;\nmod types;\nmod utils;\n\
+             mod values;\n\npub use errors::{{CheckError, DecodeError}};\npub use \
+             traits::{{Alpha, AlphaState, Decode}};\npub use types::{{AlphaCheck, AlphaCount, \
+             CheckArgs, CheckMode, CheckReport, EdgeCounts, ObligationSteps, StepAgreement, \
+             SuccessorSets, {model}}};\npub use utils::receipt::write_receipt;\npub use utils::run::run;\n",
             model = self.model_name()
         )
     }
@@ -206,6 +229,7 @@ impl CheckCrate<'_> {
             ("check_mode", "CheckMode".to_owned()),
             ("check_report", "CheckReport".to_owned()),
             ("edge_counts", "EdgeCounts".to_owned()),
+            ("obligation_steps", "ObligationSteps".to_owned()),
             ("step_agreement", "StepAgreement".to_owned()),
             ("successor_sets", "SuccessorSets".to_owned()),
         ];

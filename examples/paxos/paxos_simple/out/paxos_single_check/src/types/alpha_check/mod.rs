@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 04:37:33 UTC
+// Generated:  2026-12-14 06:26:00 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 453ce75dad3f5a21eaa37b79bd8c9a03d1b607d7b6d0ccb341cc931bc70bbb1a
+// Content:    sha256 32a6ac6ed2ad4150b35966612b53f782cf4fe02f87239de0044c7b1f32b0e004
 
 //! The type `AlphaCheck`.
 
@@ -22,12 +22,12 @@ use std::ops::Range;
 
 use ultrastate_tla::{Oracle, OracleError, Value, ValueKey};
 
-use crate::{Alpha, AlphaCount};
+use crate::{Alpha, AlphaCount, Decode};
 
 /// α checked on its own, without an exploration: α of `init_node(p)` against `tla-rs`'s
 /// `InitNode(p)` for each node id `p`, and over every value of a type, that α maps no two values
-/// to one, that the values number as many as the type's TLA+ set, and that each lies in the set
-/// where the specification names it. It keeps each type's counts, the types it does not
+/// to one, that the values number as many as the type's TLA+ set, that each lies in the set
+/// where the specification names it, and that decoding α of each value gives the value back. It keeps each type's counts, the types it does not
 /// enumerate with the reason, and every failure.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct AlphaCheck {
@@ -57,9 +57,9 @@ impl AlphaCheck {
 
     /// Checks α over `values`, every value of the type `name`, whose TLA+ set has `expected`
     /// values and is the definition `set` where the specification names one: the values number
-    /// `expected`, α maps no two of them to one value, and with `set`, each α value lies in the
-    /// set and the set holds no other.
-    pub fn values<T: Alpha + Debug>(
+    /// `expected`, α maps no two of them to one value, decoding each α value gives its value,
+    /// and with `set`, each α value lies in the set and the set holds no other.
+    pub fn values<T: Alpha + Decode + PartialEq + Debug>(
         &mut self,
         oracle: &Oracle,
         (name, set): (&str, Option<&str>),
@@ -82,10 +82,11 @@ impl AlphaCheck {
         }
         let distinct = self.distinct(name, values, &keys);
         let in_type = set.map(|set| self.in_type(oracle, (name, set), values, &keys));
+        let decoded = self.decoded(name, values, &keys);
         self.counts.push(AlphaCount::new(
             name,
             (values.len(), expected),
-            distinct,
+            (distinct, decoded),
             in_type,
         ));
     }
@@ -145,6 +146,33 @@ impl AlphaCheck {
             ));
         }
         distinct
+    }
+
+    /// The number of `values` that decoding their α values, `keys`, gives back; a failure names
+    /// the first that it does not.
+    fn decoded<T: Decode + PartialEq + Debug>(
+        &mut self,
+        name: &str,
+        values: &[T],
+        keys: &[ValueKey],
+    ) -> usize {
+        let mut decoded = 0;
+        let mut first = None;
+        for (value, key) in values.iter().zip(keys) {
+            match T::decode(key.value()) {
+                Ok(back) if back == *value => decoded += 1,
+                found => {
+                    first = first.or(Some((value, key, found)));
+                }
+            }
+        }
+        if let Some((value, key, found)) = first {
+            self.failures.push(format!(
+                "decoding α of the {name} {value:?} gives {found:?}\nα: {}",
+                key.value()
+            ));
+        }
+        decoded
     }
 
     /// The number of `keys`, the keys of α of `values`, in the set the definition `set` names; a

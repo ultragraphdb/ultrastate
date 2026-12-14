@@ -25,24 +25,28 @@ workspace's lint table and denies indexing and `as` conversions besides. Without
 `--multiple_out_files` the generator writes the same items into one `src/lib.rs`.
 
 `paxos_single_check` is `std` and holds what the core must not depend on: α, each type as its
-`tla-rs` value; every value of each type of at most 2¹⁶ values it can build, under `src/values/`;
-the cluster as an `ultrastate_sweep` model; and the binary `paxos_single_check` with four modes.
-`plain` explores the cluster. `steps` checks every distinct (node, event) pair the exploration
-applies against the specification's `Step`. `edges` checks that every state has the
-specification's successors under `Next`. `alpha` explores nothing: it compares α of each
+`tla-rs` value, and its inverse under `src/decode/`; every value of each type of at most 2¹⁶
+values it can build, under `src/values/`; the cluster as an `ultrastate_sweep` model; and the
+binary `paxos_single_check` with five modes. `plain` explores the cluster. `steps` checks every
+distinct (node, event) pair the exploration applies against the specification's `Step`. `edges`
+checks that every state has the specification's successors under `Next`. `obligation_steps`
+explores nothing: it checks `step` against `Step` on every pair on which the obligations evaluate
+an arm, most of which the cluster never reaches, each decoded into the core's types and required
+to give the pair back under α. `alpha` explores nothing either: it compares α of each
 `init_node(p)` with `InitNode(p)`, and checks over every value it builds of each small type that α
-maps no two to one value, that the values number as many as the type's TLA+ set, and that each
-lies in the set where the specification names it. It builds a struct through the core's checked
-constructors, `try_new` and `try_from_elements`, from candidates that include values outside the
-type, so the count also catches a constructor that admits one. It lists the types it skips,
-those of more than 2¹⁶ values. Each run prints its counts and a verdict:
+maps no two to one value, that the values number as many as the type's TLA+ set, that each lies
+in the set where the specification names it, and that decoding α of each gives it back. It builds
+a struct through the core's checked constructors, `try_new` and `try_from_elements`, from
+candidates that include values outside the type, so the count also catches a constructor that
+admits one. It lists the types it skips, those of more than 2¹⁶ values. Each run prints its
+counts and a verdict:
 
     cargo run --release -p paxos_single_check -- edges --threads=8 [--max_states=<n>]
 
-`cargo test -p paxos_single_check` runs `alpha`.
+`cargo test -p paxos_single_check` runs `alpha` and `obligation_steps`.
 
 Status: `gen`, the generator binary of
 [`crates/ultrastate_codegen`](../../../../crates/ultrastate_codegen), writes both crates, and
 `make check-generated` confirms that the committed crates are its output. The full runs, the
-scripted runs and the receipt are tasks 5.3–5.9 of
+scripted runs and the receipt are tasks 5.5–5.9 of
 [`add-tla-generation`](../../../../openspec/changes/add-tla-generation/tasks.md).

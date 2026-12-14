@@ -6,6 +6,10 @@
 #[cfg(test)]
 mod admission;
 #[cfg(test)]
+mod admitted_pair;
+#[cfg(test)]
+mod arm_pairs;
+#[cfg(test)]
 mod arm_report;
 #[cfg(test)]
 mod cluster_shape;
@@ -29,6 +33,8 @@ mod obligations;
 mod operator_report;
 #[cfg(test)]
 mod oracle;
+#[cfg(test)]
+mod pair_visit;
 #[cfg(test)]
 mod read_analyzer;
 #[cfg(test)]

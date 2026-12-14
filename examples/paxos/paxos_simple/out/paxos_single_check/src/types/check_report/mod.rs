@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 04:36:43 UTC
+// Generated:  2026-12-14 06:26:00 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 ab61382c82cbb5ad67becf430c24043f5ae27826cb6f9a267e37ffb03a98b344
+// Content:    sha256 19120da182de70fff775ee62e0e534a92005e4e5d748c89f93d84bcf6ade309f
 
 //! The type `CheckReport`.
 
@@ -22,12 +22,12 @@ use std::time::Duration;
 
 use ultrastate_sweep::{Checker, Receipt, SweepError};
 
-use crate::{AlphaCheck, CheckArgs, CheckMode, EdgeCounts, SynodClusterModel};
+use crate::{AlphaCheck, CheckArgs, CheckMode, EdgeCounts, ObligationSteps, SynodClusterModel};
 
 /// What a run found: its settings, the exploration's counts and how it ended, the invariants it
 /// found violated, the counts of the check it ran, and its failures. A run passes when it has
-/// neither a violated invariant nor a failure. A run of α explores nothing: it has α's counts
-/// and its time instead.
+/// neither a violated invariant nor a failure. A run of α or of the obligations' pairs explores
+/// nothing: it has the check's counts and its time instead.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CheckReport {
     mode: CheckMode,
@@ -39,6 +39,7 @@ pub struct CheckReport {
     pairs: Option<(usize, usize)>,
     edges: Option<EdgeCounts>,
     alpha: Option<(AlphaCheck, Duration)>,
+    obligations: Option<(ObligationSteps, Duration)>,
     failures: Vec<String>,
 }
 
@@ -66,6 +67,7 @@ impl CheckReport {
             pairs: None,
             edges: None,
             alpha: None,
+            obligations: None,
             failures,
         }
     }
@@ -85,6 +87,35 @@ impl CheckReport {
             edges: None,
             failures: check.failures().to_vec(),
             alpha: Some((check, elapsed)),
+            obligations: None,
+        }
+    }
+
+    /// The report of the run of step agreement on the obligations' pairs `args` describe:
+    /// `steps`, which took `elapsed`, with its failure. It fails, too, unless it checked every
+    /// pair admitted.
+    #[must_use]
+    pub fn of_obligations(args: &CheckArgs, steps: ObligationSteps, elapsed: Duration) -> Self {
+        let mut failures: Vec<String> = steps.failure().map(str::to_owned).into_iter().collect();
+        if steps.checked() != steps.admitted() {
+            failures.push(format!(
+                "{} pairs checked of the {} the obligations admit",
+                steps.checked(),
+                steps.admitted()
+            ));
+        }
+        Self {
+            mode: args.mode(),
+            threads: args.threads(),
+            max_states: args.max_states(),
+            receipt: None,
+            ended: None,
+            violated: Vec::new(),
+            pairs: None,
+            edges: None,
+            alpha: None,
+            obligations: Some((steps, elapsed)),
+            failures,
         }
     }
 
@@ -127,13 +158,14 @@ impl CheckReport {
         self.mode
     }
 
-    /// The exploration's counts; `None` for a run of α.
+    /// The exploration's counts; `None` for a run without an exploration.
     #[must_use]
     pub fn receipt(&self) -> Option<&Receipt> {
         self.receipt.as_ref()
     }
 
-    /// How the exploration ended: `complete`, or at the bound it names; `None` for a run of α.
+    /// How the exploration ended: `complete`, or at the bound it names; `None` for a run
+    /// without an exploration.
     #[must_use]
     pub fn ended(&self) -> Option<&str> {
         self.ended.as_deref()
@@ -162,6 +194,12 @@ impl CheckReport {
     #[must_use]
     pub fn alpha(&self) -> Option<&AlphaCheck> {
         self.alpha.as_ref().map(|(check, _)| check)
+    }
+
+    /// The check of a run of step agreement on the obligations' pairs.
+    #[must_use]
+    pub fn obligations(&self) -> Option<&ObligationSteps> {
+        self.obligations.as_ref().map(|(steps, _)| steps)
     }
 
     /// The failures: the first disagreement, a count of pairs that falls short, an exploration

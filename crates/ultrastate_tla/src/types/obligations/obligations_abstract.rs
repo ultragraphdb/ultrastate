@@ -123,6 +123,29 @@ impl Obligations<'_> {
         defs: &[DefId],
     ) -> Result<(Vec<usize>, ArmEvaluator), ObligationError> {
         let missing = || internal(format!("arm {} is not part of Step", index + 1));
+        let rest = self.rest_reads(index, defs)?;
+        let info = evaluator.spec().def(self.step);
+        let DefBody::Expr(body) = &info.body else {
+            return Err(missing());
+        };
+        let ExprKind::Case { arms, .. } = &body.kind else {
+            return Err(missing());
+        };
+        let (_, checked) = arms.get(index).ok_or_else(missing)?;
+        let first = info.frame_size - defs.len();
+        let arm = ArmEvaluator::new(evaluator, self.step, checked, first).ok_or_else(missing)?;
+        Ok((rest, arm))
+    }
+}
+
+impl Obligations<'_> {
+    /// The positions of the fields arm `index` still reads with its calls of `defs` replaced,
+    /// read from the arm as written.
+    pub(super) fn rest_reads(
+        &self,
+        index: usize,
+        defs: &[DefId],
+    ) -> Result<Vec<usize>, ObligationError> {
         let spec = self.model.module().spec();
         let slots: Vec<(DefId, usize)> = defs
             .iter()
@@ -139,18 +162,7 @@ impl Obligations<'_> {
             &self.node,
             &written_value,
         ));
-        let rest = reads.support(self.fields.iter().map(|(name, _)| name.as_str()));
-        let info = evaluator.spec().def(self.step);
-        let DefBody::Expr(body) = &info.body else {
-            return Err(missing());
-        };
-        let ExprKind::Case { arms, .. } = &body.kind else {
-            return Err(missing());
-        };
-        let (_, checked) = arms.get(index).ok_or_else(missing)?;
-        let first = info.frame_size - defs.len();
-        let arm = ArmEvaluator::new(evaluator, self.step, checked, first).ok_or_else(missing)?;
-        Ok((rest, arm))
+        Ok(reads.support(self.fields.iter().map(|(name, _)| name.as_str())))
     }
 }
 

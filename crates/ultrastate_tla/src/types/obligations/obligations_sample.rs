@@ -23,19 +23,7 @@ impl Obligations<'_> {
         kept: &[usize],
         mut sampler: Sampler,
     ) -> Result<(), ObligationError> {
-        let mut full = Vec::with_capacity(self.fields.len());
-        let mut other = Vec::with_capacity(self.fields.len());
-        for (position, (_, domain)) in self.fields.iter().enumerate() {
-            let value = draw(domain.get(sampler.below(domain.size())))?;
-            let changed = if kept.contains(&position) {
-                value.clone()
-            } else {
-                draw(domain.get(sampler.below(domain.size())))?
-            };
-            full.push(value);
-            other.push(changed);
-        }
-        let event = draw(plan.events.get(sampler.below(plan.events.size())))?;
+        let (full, other, event) = self.draw_sample(plan, kept, &mut sampler)?;
         let (node, changed) = (self.record(full.clone()), self.record(other.clone()));
         let result = arm.eval(&arm.bind(&node, &[]), Some(&event));
         let changed_result = arm.eval(&arm.bind(&changed, &[]), Some(&event));
@@ -51,6 +39,30 @@ impl Obligations<'_> {
             Some(rewrite) => self.rewrite_agrees(tag, rewrite, &full, &event, &result, sampler),
             None => Ok(()),
         }
+    }
+
+    /// The fields of a random whole node, of its copy with the fields outside `kept` drawn
+    /// again, and a random event of `plan`, drawn from `sampler` in that order.
+    pub(super) fn draw_sample(
+        &self,
+        plan: &ArmPlan,
+        kept: &[usize],
+        sampler: &mut Sampler,
+    ) -> Result<(Vec<Value>, Vec<Value>, Value), ObligationError> {
+        let mut full = Vec::with_capacity(self.fields.len());
+        let mut other = Vec::with_capacity(self.fields.len());
+        for (position, (_, domain)) in self.fields.iter().enumerate() {
+            let value = draw(domain.get(sampler.below(domain.size())))?;
+            let changed = if kept.contains(&position) {
+                value.clone()
+            } else {
+                draw(domain.get(sampler.below(domain.size())))?
+            };
+            full.push(value);
+            other.push(changed);
+        }
+        let event = draw(plan.events.get(sampler.below(plan.events.size())))?;
+        Ok((full, other, event))
     }
 
     /// Whether the calls of `rewrite` keep their values on the node of fields `full` with the

@@ -2,7 +2,7 @@
 
 mod check_error_display;
 
-use ultrastate_tla::{LoadError, OracleError};
+use ultrastate_tla::{LoadError, ObligationError, OracleError};
 
 /// Why a check cannot run. A check that runs and finds a disagreement reports it in its
 /// [`CheckReport`](crate::CheckReport) instead.
@@ -14,6 +14,8 @@ pub enum CheckError {
     Load(LoadError),
     /// The oracle cannot be built on the model.
     Oracle(OracleError),
+    /// The obligations of the model cannot be read, or an arm fits none of their checks.
+    Obligations(ObligationError),
     /// The model's variables are not those of the generated cluster.
     Variables {
         /// The generated cluster's variables.
@@ -26,6 +28,12 @@ pub enum CheckError {
 impl From<LoadError> for CheckError {
     fn from(error: LoadError) -> Self {
         Self::Load(error)
+    }
+}
+
+impl From<ObligationError> for CheckError {
+    fn from(error: ObligationError) -> Self {
+        Self::Obligations(error)
     }
 }
 

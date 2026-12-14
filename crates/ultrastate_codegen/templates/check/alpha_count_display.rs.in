@@ -1,4 +1,5 @@
-//! An `AlphaCount` as `<type>: values <n>, expected <n>, distinct <n>, in type <n or ->`.
+//! An `AlphaCount` as `<type>: values <n>, expected <n>, distinct <n>, in type <n or ->,
+//! decoded <n>`.
 
 use std::fmt;
 
@@ -12,8 +13,9 @@ impl fmt::Display for AlphaCount {
             self.name, self.values, self.expected, self.distinct
         )?;
         match self.in_type {
-            Some(n) => write!(f, "{n}"),
-            None => write!(f, "-"),
+            Some(n) => write!(f, "{n}")?,
+            None => write!(f, "-")?,
         }
+        write!(f, ", decoded {}", self.decoded)
     }
 }

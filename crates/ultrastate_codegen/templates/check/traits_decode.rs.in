@@ -1,0 +1,19 @@
+//! The trait `Decode`.
+
+use ultrastate_tla::Value;
+
+use crate::DecodeError;
+
+/// The inverse of α: the value of the generated core whose α is a `tla-rs` value. A struct is
+/// built through its checked constructor, so a field outside its set is refused as the core
+/// refuses it; a union's fields are those of its Rust variant, whose integers the stored type
+/// bounds.
+pub trait Decode: Sized {
+    /// The value whose α is `value`.
+    ///
+    /// # Errors
+    /// [`DecodeError`] when `value` has another shape, a tag or string the type lacks, an
+    /// integer outside its stored type, or field values, items or elements the type's
+    /// constructor refuses.
+    fn decode(value: &Value) -> Result<Self, DecodeError>;
+}

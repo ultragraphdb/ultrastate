@@ -4,14 +4,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! The check crates generated from the cluster fixtures, built with cargo and run to the end
-//! against `tla-rs`: α against `InitNode` and over every value of each small type, step
-//! agreement on every distinct pair the exploration applies and equal successor sets on every
-//! state, each failing on a bug planted in the generated code. A process of its own: it builds a
+//! against `tla-rs`: α against `InitNode`, over every value of each small type and through its
+//! inverse, step agreement on every distinct pair the exploration applies and on every pair the
+//! obligations admit, and equal successor sets on every state, each failing on a bug planted in
+//! the generated code. A process of its own: it builds a
 //! workspace outside the repository's, once.
 #![cfg(test)]
 
 #[path = "../../utils_tests/alpha_counts.rs"]
 mod alpha_counts;
+mod check_crate_fixtures_pairs;
 #[path = "../../utils_tests/check_workspace.rs"]
 mod check_workspace;
 
@@ -32,12 +34,13 @@ fn plant(dir: &Path, path: &str, from: &str, to: &str) {
     std::fs::write(&file, bug).unwrap();
 }
 
-/// The workspace of `tiny`, `wide`, `mixed`, `tinybug` and `tinyalpha`, generated and built
-/// once. `mixed` holds the shapes of values the others do not.
+/// The workspace of `tiny`, `wide`, `mixed`, `tinybug`, `tinyalpha` and `tinydecode`, generated
+/// and built once. `mixed` holds the shapes of values the others do not.
 /// `tinybug` is `tiny` with two bugs in its generated core: from the count 0, `Bump` also flips
 /// `acked`, and `Node::try_new` admits a `v` of 2. `tinyalpha` is `tiny` with three bugs in its
 /// α: a message's `from` is always 0, a node's `me` is always 0, and the local event `Crash` is
-/// tagged `Crush`.
+/// tagged `Crush`. `tinydecode` is `tiny` with a bug in its inverse of α: an event `Push` takes
+/// its `from` from its `to`.
 fn workspace() -> &'static Path {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
     DIR.get_or_init(|| {
@@ -77,7 +80,24 @@ fn workspace() -> &'static Path {
             "(\"tag\", Value::str(\"Crash\"))",
             "(\"tag\", Value::str(\"Crush\"))",
         );
-        write_workspace(&dir, &["tiny", "wide", "mixed", "tinybug", "tinyalpha"]);
+        generate(&dir, "TinyCluster.cfg", "tinydecode", &[]);
+        plant(
+            &dir,
+            "tinydecode_check/src/decode/event.rs",
+            "[\"tag\", \"to\", \"from\", \"v\"]",
+            "[\"tag\", \"to\", \"to\", \"v\"]",
+        );
+        write_workspace(
+            &dir,
+            &[
+                "tiny",
+                "wide",
+                "mixed",
+                "tinybug",
+                "tinyalpha",
+                "tinydecode",
+            ],
+        );
         build(&dir);
         dir
     })
@@ -233,7 +253,8 @@ fn alpha_of_the_fixtures_is_init_node_and_injective_over_every_small_type() {
         let (nodes, types, skipped) = alpha_counts(name);
         assert_eq!(number(&printed, "init nodes"), nodes);
         for (ty, n, in_type) in types {
-            let expected = format!("values {n}, expected {n}, distinct {n}, in type {in_type}");
+            let expected =
+                format!("values {n}, expected {n}, distinct {n}, in type {in_type}, decoded {n}");
             assert_eq!(counts(&printed, ty), expected, "{printed}");
         }
         assert!(!printed.contains("states:"), "{printed}");
@@ -255,7 +276,7 @@ fn a_constructor_that_admits_a_value_outside_its_type_fails_alpha_naming_the_cou
     assert_eq!(line(&printed, "verdict"), "fail");
     assert_eq!(
         counts(&printed, "Node"),
-        "values 12, expected 8, distinct 12, in type 8"
+        "values 12, expected 8, distinct 12, in type 8, decoded 12"
     );
     for part in [
         "failure: Node: 12 values enumerated, of the 8 of its type",
@@ -272,19 +293,19 @@ fn alpha_non_injective_unlike_init_node_or_outside_its_set_fails_naming_the_valu
     assert_eq!(line(&printed, "verdict"), "fail");
     assert_eq!(
         counts(&printed, "Node"),
-        "values 8, expected 8, distinct 4, in type 8"
+        "values 8, expected 8, distinct 4, in type 8, decoded 4"
     );
     assert_eq!(
         counts(&printed, "Message"),
-        "values 10, expected 10, distinct 6, in type 10"
+        "values 10, expected 10, distinct 6, in type 10, decoded 6"
     );
     assert_eq!(
         counts(&printed, "LocalEvent"),
-        "values 4, expected 4, distinct 4, in type 3"
+        "values 4, expected 4, distinct 4, in type 3, decoded 3"
     );
     assert_eq!(
         counts(&printed, "Event"),
-        "values 14, expected 14, distinct 14, in type 14"
+        "values 14, expected 14, distinct 14, in type 14, decoded 14"
     );
     for part in [
         "failure: α maps two values of Node to one",
@@ -299,13 +320,18 @@ fn alpha_non_injective_unlike_init_node_or_outside_its_set_fails_naming_the_valu
         "generated: [",
         "tla-rs: [",
         "failure: α of the LocalEvent Crash is [tag |-> \"Crush\"], which is not in LocalEvent",
+        "failure: decoding α of the Node Node { me: 1, v: 0, acked: false } gives Ok(Node { me: \
+         0, v: 0, acked: false })",
+        "failure: decoding α of the LocalEvent Crash gives Err(DecodeError { ty: \"LocalEvent\", \
+         value: \"[tag |-> \\\"Crush\\\"]\", why: \"a tag the type lacks\" })",
     ] {
         assert!(printed.contains(part), "{part} in\n{printed}");
     }
     assert!(!printed.contains("init_node(0)"), "{printed}");
     // The bugs in `from` and `me` also merge values of the types that hold a message or a node:
-    // `NodeOut`, `MessageSet`, `Option<Message>` and `[Node; 2]`.
-    assert_eq!(printed.matches("failure:").count(), 8, "{printed}");
+    // `NodeOut`, `MessageSet`, `Option<Message>` and `[Node; 2]`. Decoding α of a value fails to
+    // give it back once for each type whose α is wrong: those six and `LocalEvent`.
+    assert_eq!(printed.matches("failure:").count(), 15, "{printed}");
 }
 
 #[test]
@@ -320,8 +346,13 @@ fn the_generated_tests_of_the_fixture_check_crates_pass() {
         .unwrap();
     succeeded(&output, "cargo test");
     let printed = String::from_utf8_lossy(&output.stdout);
-    let passed = "test utils::run_tests::alpha_agrees_with_init_node_and_is_injective ... ok";
-    assert_eq!(printed.matches(passed).count(), 3, "{printed}");
+    for test in [
+        "alpha_agrees_with_init_node_and_is_injective",
+        "step_agrees_with_step_on_every_pair_the_obligations_admit",
+    ] {
+        let passed = format!("test utils::run_tests::{test} ... ok");
+        assert_eq!(printed.matches(&passed).count(), 3, "{printed}");
+    }
 }
 
 #[test]

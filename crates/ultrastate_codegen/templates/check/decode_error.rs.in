@@ -1,0 +1,44 @@
+//! The type `DecodeError`.
+
+mod decode_error_display;
+
+use ultrastate_tla::Value;
+
+/// A `tla-rs` value that is α of no value of a generated type: the type, the value, and what
+/// is wrong with it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DecodeError {
+    ty: String,
+    value: String,
+    why: String,
+}
+
+impl DecodeError {
+    /// `value` refused as a value of `ty`, for the reason `why`.
+    #[must_use]
+    pub fn new(ty: &str, value: &Value, why: &str) -> Self {
+        Self {
+            ty: ty.to_owned(),
+            value: value.to_string(),
+            why: why.to_owned(),
+        }
+    }
+
+    /// The type, as Rust names it.
+    #[must_use]
+    pub fn ty(&self) -> &str {
+        &self.ty
+    }
+
+    /// The value, as `tla-rs` prints it.
+    #[must_use]
+    pub fn value(&self) -> &str {
+        &self.value
+    }
+
+    /// What is wrong with the value.
+    #[must_use]
+    pub fn why(&self) -> &str {
+        &self.why
+    }
+}

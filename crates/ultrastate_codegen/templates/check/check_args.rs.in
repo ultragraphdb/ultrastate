@@ -17,7 +17,7 @@ pub struct CheckArgs {
 
 impl CheckArgs {
     /// How the checks are called.
-    pub const USAGE: &'static str = "usage: __CHECK__ <plain|steps|edges|alpha> [--threads=<n>] \
+    pub const USAGE: &'static str = "usage: __CHECK__ <plain|steps|edges|obligation_steps|alpha> [--threads=<n>] \
 [--max_states=<n>] [--config=<model config>] [--receipt=<file>]";
 
     /// The run `args` describe: the mode, then the flags in any order. Without `--threads` the
@@ -61,7 +61,7 @@ impl CheckArgs {
         self.mode
     }
 
-    /// The threads the exploration runs on.
+    /// The threads the exploration or the check of the obligations' pairs runs on.
     #[must_use]
     pub fn threads(&self) -> usize {
         self.threads

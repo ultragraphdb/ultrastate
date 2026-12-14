@@ -1,0 +1,13 @@
+//! The message of a `DecodeError`.
+
+use std::fmt;
+
+use crate::DecodeError;
+
+impl fmt::Display for DecodeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} is not a value of {}: {}", self.value, self.ty, self.why)
+    }
+}
+
+impl std::error::Error for DecodeError {}

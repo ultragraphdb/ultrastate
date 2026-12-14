@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 04:36:43 UTC
+// Generated:  2026-12-14 06:26:00 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 e5372531e140bfa71aa1ed18b53a709dc27a0eabc55faf9cae3525ed6cef5752
+// Content:    sha256 7c0a0f2c2e965c7098a8e787bf4926a303445b4d10bbf6adc1a0ecd66f76adab
 
 //! The lines of a `CheckReport`: one `name: value` per line, in a fixed order.
 
@@ -21,7 +21,7 @@ use std::time::Duration;
 
 use ultrastate_sweep::Receipt;
 
-use crate::{AlphaCheck, CheckReport};
+use crate::{AlphaCheck, CheckReport, ObligationSteps};
 
 impl fmt::Display for CheckReport {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -42,6 +42,10 @@ impl fmt::Display for CheckReport {
         }
         if let Some((check, elapsed)) = &self.alpha {
             alpha(f, check, *elapsed)?;
+        }
+        if let Some((steps, elapsed)) = &self.obligations {
+            writeln!(f, "threads: {}", self.threads)?;
+            obligations(f, steps, *elapsed)?;
         }
         for failure in &self.failures {
             writeln!(f, "failure: {}", failure.replace('\n', "\n  "))?;
@@ -82,6 +86,51 @@ fn alpha(f: &mut fmt::Formatter<'_>, check: &AlphaCheck, elapsed: Duration) -> f
     }
     for (name, reason) in check.skipped() {
         writeln!(f, "skipped {name}: {reason}")?;
+    }
+    writeln!(f, "seconds: {:.3}", elapsed.as_secs_f64())
+}
+
+/// The lines of `steps`, a run of step agreement on the obligations' pairs that took `elapsed`:
+/// the pairs admitted, of each kind, checked and agreeing, an `arm` line per arm, and the time.
+fn obligations(
+    f: &mut fmt::Formatter<'_>,
+    steps: &ObligationSteps,
+    elapsed: Duration,
+) -> fmt::Result {
+    let arms = steps.arms();
+    writeln!(f, "pairs admitted: {}", steps.admitted())?;
+    writeln!(
+        f,
+        "pairs exact: {}",
+        arms.iter().map(|a| a.exact()).sum::<u64>()
+    )?;
+    writeln!(
+        f,
+        "pairs represented: {}",
+        arms.iter().map(|a| a.represented()).sum::<u64>()
+    )?;
+    writeln!(
+        f,
+        "pairs abstracted: {}",
+        arms.iter().map(|a| a.abstracted()).sum::<u128>()
+    )?;
+    writeln!(
+        f,
+        "pairs sampled: {}",
+        arms.iter().map(|a| a.sampled()).sum::<u64>()
+    )?;
+    writeln!(f, "pairs checked: {}", steps.checked())?;
+    writeln!(f, "pairs agreeing: {}", steps.agreeing())?;
+    for a in arms {
+        writeln!(
+            f,
+            "arm {}: exact {}, represented {}, abstracted {}, sampled {}",
+            a.tag(),
+            a.exact(),
+            a.represented(),
+            a.abstracted(),
+            a.sampled()
+        )?;
     }
     writeln!(f, "seconds: {:.3}", elapsed.as_secs_f64())
 }

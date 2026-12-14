@@ -5,22 +5,23 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 04:36:43 UTC
+// Generated:  2026-12-14 06:26:00 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 9e1dbeeb418e1e07a1f9f3f36a4c61cd6db7da961c0c872a7c13430c703fcb32
+// Content:    sha256 11b9b555572f26f378a1bcbf552eb4722ea1f03ecb1da1fc3eb7d443459458a0
 
 //! The type `AlphaCount`.
 
 mod alpha_count_display;
 
 /// The counts of α over every value of one type: the values enumerated, the values of its TLA+
-/// set by the generator's typing, the distinct α values, and the α values in the set the
-/// specification names, where it names one.
+/// set by the generator's typing, the distinct α values, the α values in the set the
+/// specification names, where it names one, and the values that decoding their α value gives
+/// back.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AlphaCount {
     name: String,
@@ -28,16 +29,18 @@ pub struct AlphaCount {
     expected: usize,
     distinct: usize,
     in_type: Option<usize>,
+    decoded: usize,
 }
 
 impl AlphaCount {
     /// The counts of the type `name`: `values` enumerated of the `expected`, `distinct` α
-    /// values, and `in_type` of them in the specification's set.
+    /// values, `decoded` values that decoding gives back, and `in_type` of them in the
+    /// specification's set.
     #[must_use]
     pub fn new(
         name: &str,
         (values, expected): (usize, usize),
-        distinct: usize,
+        (distinct, decoded): (usize, usize),
         in_type: Option<usize>,
     ) -> Self {
         Self {
@@ -46,6 +49,7 @@ impl AlphaCount {
             expected,
             distinct,
             in_type,
+            decoded,
         }
     }
 
@@ -77,5 +81,11 @@ impl AlphaCount {
     #[must_use]
     pub fn in_type(&self) -> Option<usize> {
         self.in_type
+    }
+
+    /// The values that decoding their α value gives back.
+    #[must_use]
+    pub fn decoded(&self) -> usize {
+        self.decoded
     }
 }

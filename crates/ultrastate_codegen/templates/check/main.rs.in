@@ -1,8 +1,9 @@
 //! `__CHECK__`: explores the generated cluster of `__CORE__` and, by mode, holds it to its
-//! specification through `tla-rs`; the mode `alpha` checks α without exploring.
+//! specification through `tla-rs`; the mode `obligation_steps` holds `step` to `Step` on the pairs
+//! the obligations admit, and `alpha` checks α, both without exploring.
 //!
 //! ```text
-//! __CHECK__ plain|steps|edges|alpha [--threads=<n>] [--max_states=<n>]
+//! __CHECK__ plain|steps|edges|obligation_steps|alpha [--threads=<n>] [--max_states=<n>]
 //!     [--config=<model config>] [--receipt=<file>]
 //! ```
 //!

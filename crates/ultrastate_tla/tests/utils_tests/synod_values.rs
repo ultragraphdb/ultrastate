@@ -116,6 +116,19 @@ pub fn send(node: &Priest, message: Value) -> Value {
     ])
 }
 
+/// The field `name` of the record `value`.
+pub fn field(value: &Value, name: &str) -> Value {
+    let Value::Func(record) = value else {
+        panic!("{value} is not a record")
+    };
+    let at = record
+        .keys
+        .iter()
+        .position(|key| matches!(key, Value::Str(key) if key.as_str() == name))
+        .unwrap_or_else(|| panic!("{value} has no field {name}"));
+    record.values[at].clone()
+}
+
 /// Whether `a` and `b` are equal by `tla-rs`'s equality.
 pub fn same(a: &Value, b: &Value) -> bool {
     a.equals(b).unwrap()

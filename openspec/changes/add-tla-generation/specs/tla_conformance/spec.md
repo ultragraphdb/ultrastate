@@ -3,7 +3,10 @@
 ### Requirement: An injective abstraction to TLA+ values
 For each generated type, the generator SHALL also generate α, which maps a Rust value to its
 `tla-rs` value. α SHALL be injective: each Rust field maps to one TLA+ field, and distinct Rust
-values of a type map to distinct TLA+ values.
+values of a type map to distinct TLA+ values. The generator SHALL also generate α's inverse,
+which builds a struct through its checked constructor and refuses a value that is α of no value
+of the type. Decoding α of each value of a type with a domain of at most 2¹⁶ values SHALL give
+the value back.
 
 #### Scenario: α on the initial state
 - **WHEN** α is applied to `init_node(p)` for every priest `p`
@@ -19,21 +22,54 @@ values of a type map to distinct TLA+ values.
 - **THEN** the check of α fails, naming the type and both values, the value and the set, or `p`
   and both values
 
+#### Scenario: A broken inverse
+- **WHEN** decoding α of a value gives another value or refuses it
+- **THEN** the check of α fails, naming the type, the value, and what decoding gave
+
 ### Requirement: Step agreement
 The generated `step` and `tla-rs`'s evaluation of `Step` SHALL agree, for each distinct
 reachable pair of node and event that the cluster exploration applies, through α on the next state and
-the outbox. The same SHALL hold for the states the obligations produce. The oracle SHALL share no
-code with the generator beyond `tla-rs`'s parser. A run SHALL fail on the first disagreement and
-name the state, the event and both results. A run SHALL also fail unless it checked as many
-distinct pairs as the exploration applied.
+the outbox. The same SHALL hold on each pair of node and event on which the obligations evaluate an
+arm of `Step`, with their default settings:
+- each pair of an arm's joint check: the fields the arm reads at every value, the other fields at
+  the first value of their domain, times every event of its tag;
+- for an arm whose calls the obligations abstract, which evaluates no node: for each tuple of the
+  calls' values that some node gives, the least such node in the joint check's order, with the
+  other fields the arm reads at every value, times every event. A tuple of values from the result
+  sets that no node gives has no pair. Where the fields the calls read and the arm's other fields
+  are disjoint, each class of the abstracted check that some node realizes has exactly one pair;
+- each random whole node of the check of an arm's read set, and its copy with the fields the arm
+  does not read drawn again, with the event drawn for them.
+
+Each such pair SHALL be decoded into the generated types by α's inverse, and α of the decoded
+values SHALL give the pair back. The oracle SHALL share no code with the generator beyond
+`tla-rs`'s parser. A run SHALL fail on the first disagreement and name the state, the event and
+both results, and on the first pair that does not decode or that α does not give back. A run
+SHALL also fail unless it checked as many distinct pairs as the exploration applied, or as many
+pairs as the obligations admit.
 
 #### Scenario: The Synod priest agrees
 - **WHEN** step agreement runs on the Synod cluster with 3 priests, ballots 0–1 and decrees 0–1
 - **THEN** all 86,256 distinct pairs agree
 
+#### Scenario: The Synod priest agrees on the obligations' pairs
+- **WHEN** step agreement runs on the pairs the obligations admit at 3 priests, ballots 0–1 and
+  decrees 0–1
+- **THEN** all 613,419 pairs agree: 53,419 of the joint checks and 560,000 of the read-set checks
+
+#### Scenario: An abstracted arm
+- **WHEN** the obligations admit pairs at 5 priests, ballots 0–3 and decrees 0–2, where they
+  abstract StartPolling's calls of `Senders` and `MaxVoteDec`
+- **THEN** 36,000 representative pairs stand for the 36,864 pairs of StartPolling's abstracted
+  check, and the obligations admit 735,133 pairs in all
+
 #### Scenario: A run that checked fewer pairs than it applied
 - **WHEN** the oracle is skipped for some pairs
 - **THEN** the run fails and reports the counts
+
+#### Scenario: A pair that the inverse of α does not give back
+- **WHEN** decoding a pair the obligations admit gives a value whose α differs from the pair
+- **THEN** the run fails, naming the arm, the value, the decoded value and its α
 
 ### Requirement: Equal successor sets
 For each reachable state of the generated cluster, the generated successors through α SHALL equal,

@@ -87,7 +87,7 @@ or in `ultrastate_sweep` are checked.
 - [x] 5.2 Generate `out/paxos_single_check/` (D13): α per type, the `ultrastate_sweep` model of the cluster, and the
   check binaries
 - [x] 5.3 α: equality with `InitNode` and injectivity over every value of each type with a domain of at most 2¹⁶
-- [ ] 5.4 Step agreement through `ultrastate_tla`'s oracle on every distinct reachable pair and on the obligations'
+- [x] 5.4 Step agreement through `ultrastate_tla`'s oracle on every distinct reachable pair and on the obligations'
   states, failing on fewer pairs checked than applied
 - [ ] 5.5 Equal successor sets against the cluster spec's `Next`, compared by `tla-rs`'s equality, naming the state
   and the side with the extra successor

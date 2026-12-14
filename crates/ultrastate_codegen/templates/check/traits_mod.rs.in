@@ -1,7 +1,9 @@
-//! The traits of the checks: α of a value and of a cluster state.
+//! The traits of the checks: α of a value and of a cluster state, and its inverse.
 
 mod alpha;
 mod alpha_state;
+mod decode;
 
 pub use alpha::Alpha;
 pub use alpha_state::AlphaState;
+pub use decode::Decode;

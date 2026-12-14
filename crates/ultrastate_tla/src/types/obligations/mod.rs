@@ -8,7 +8,9 @@ mod obligations_arms;
 mod obligations_check;
 mod obligations_joint;
 mod obligations_operator;
+mod obligations_pairs;
 mod obligations_reads;
+mod obligations_represent;
 mod obligations_sample;
 mod obligations_verdict;
 
@@ -204,17 +206,26 @@ impl<'m> Obligations<'m> {
     /// The node with the fields at the positions `support` set to the mixed-radix digits of
     /// `index`, the first varying fastest, and every other field at its first value.
     fn node(&self, support: &[usize], index: u128) -> Result<Value, ObligationError> {
+        self.node_of(&[(support, index)])
+    }
+
+    /// The node with, for each `(support, index)` of `parts`, the fields at the positions
+    /// `support` set to the mixed-radix digits of `index`, the first varying fastest, and every
+    /// other field at its first value.
+    fn node_of(&self, parts: &[(&[usize], u128)]) -> Result<Value, ObligationError> {
         let mut values = self.base.clone();
-        let mut rest = index;
-        for &field in support {
-            let value = self.fields.get(field).and_then(|(_, domain)| {
-                let value = domain.get(rest % domain.size())?;
-                rest /= domain.size();
-                Some(value)
-            });
-            match (value, values.get_mut(field)) {
-                (Some(value), Some(slot)) => *slot = value,
-                (None, _) | (_, None) => return Err(internal(format!("no node {index}"))),
+        for &(support, index) in parts {
+            let mut rest = index;
+            for &field in support {
+                let value = self.fields.get(field).and_then(|(_, domain)| {
+                    let value = domain.get(rest % domain.size())?;
+                    rest /= domain.size();
+                    Some(value)
+                });
+                match (value, values.get_mut(field)) {
+                    (Some(value), Some(slot)) => *slot = value,
+                    (None, _) | (_, None) => return Err(internal(format!("no node {index}"))),
+                }
             }
         }
         Ok(self.record(values))

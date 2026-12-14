@@ -50,10 +50,10 @@ fn reports_the_check_crate_and_its_publishing() {
         .run()
         .unwrap();
     let check = report.check().unwrap();
-    assert_eq!(check.written().len(), 48);
+    assert_eq!(check.written().len(), 62);
     assert!(
         report.to_string().ends_with(&format!(
-            "\npublished {}: 48 written, 0 unchanged, 0 removed",
+            "\npublished {}: 62 written, 0 unchanged, 0 removed",
             dir.join("priest_check").display()
         )),
         "{report}"

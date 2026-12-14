@@ -18,7 +18,11 @@ mod obligations_joint_tests;
 #[cfg(test)]
 mod obligations_operator_tests;
 #[cfg(test)]
+mod obligations_pairs_tests;
+#[cfg(test)]
 mod obligations_reads_tests;
+#[cfg(test)]
+mod obligations_represent_tests;
 #[cfg(test)]
 mod obligations_sample_tests;
 #[cfg(test)]

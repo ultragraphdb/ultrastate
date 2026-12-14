@@ -3,6 +3,8 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+mod admitted_pair;
+mod arm_pairs;
 mod arm_report;
 mod cluster_shape;
 mod cluster_types;
@@ -21,6 +23,8 @@ mod obligation_subject;
 mod obligations;
 mod operator_report;
 mod oracle;
+mod pair_kind;
+mod pair_visit;
 mod record_type;
 mod refusal;
 mod sentinel;
@@ -45,10 +49,13 @@ pub(crate) mod found;
 pub(crate) mod read_analyzer;
 pub(crate) mod read_set;
 pub(crate) mod read_source;
+pub(crate) mod representatives;
 pub(crate) mod rewritten_arm;
 pub(crate) mod sampler;
 pub(crate) mod value_domain;
 
+pub use admitted_pair::AdmittedPair;
+pub use arm_pairs::ArmPairs;
 pub use arm_report::ArmReport;
 pub use cluster_shape::ClusterShape;
 pub use cluster_types::ClusterTypes;
@@ -67,6 +74,8 @@ pub use obligation_subject::ObligationSubject;
 pub use obligations::Obligations;
 pub use operator_report::OperatorReport;
 pub use oracle::Oracle;
+pub use pair_kind::PairKind;
+pub use pair_visit::PairVisit;
 pub use record_type::RecordType;
 pub use refusal::Refusal;
 pub use sentinel::Sentinel;

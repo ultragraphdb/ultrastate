@@ -5,6 +5,8 @@
 
 mod check_crate_alpha;
 mod check_crate_combine;
+mod check_crate_decode;
+mod check_crate_decode_root;
 mod check_crate_files;
 mod check_crate_model;
 mod check_crate_sizes;
@@ -19,10 +21,11 @@ use ultrastate_tla::{TlaModel, TlaType};
 use crate::utils::names::snake;
 use crate::{GenError, GeneratedCluster, GeneratedCrate};
 
-/// The `std` crate generated beside a core that holds a cluster: α of each of the core's types,
-/// every value of each type it can enumerate, the cluster as an `ultrastate_sweep` model, the
-/// check of α on its own, step agreement with `Step`, equal successor sets against `Next`, and
-/// the binary that runs them, all through `ultrastate_tla`'s oracle.
+/// The `std` crate generated beside a core that holds a cluster: α of each of the core's types
+/// and its inverse, every value of each type it can enumerate, the cluster as an
+/// `ultrastate_sweep` model, the check of α on its own, step agreement with `Step` on the pairs
+/// the exploration applies and on those the obligations admit, equal successor sets against
+/// `Next`, and the binary that runs them, all through `ultrastate_tla`'s oracle.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CheckCrate<'g> {
     generated: &'g GeneratedCrate,

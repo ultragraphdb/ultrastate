@@ -1,5 +1,6 @@
 //! A run of the checks: the exploration of the cluster, with the check its mode names
-//! observing every state expanded, or α checked on its own.
+//! observing every state expanded, or, without an exploration, step agreement on the pairs the
+//! obligations admit or α on its own.
 
 use std::time::Instant;
 
@@ -7,15 +8,18 @@ use ultrastate_sweep::{Checker, CheckerBuilder, ExpansionObserver, Model, NoObse
 use ultrastate_tla::{Oracle, TlaModel};
 
 use crate::values::alpha_check;
-use crate::{CheckArgs, CheckError, CheckMode, CheckReport, StepAgreement, SuccessorSets, __MODEL__};
+use crate::{
+    CheckArgs, CheckError, CheckMode, CheckReport, ObligationSteps, StepAgreement, SuccessorSets,
+    __MODEL__,
+};
 
 /// Runs the checks `args` describe and reports what they found. The oracle's model, loaded
 /// from `args.config()`, is the one model the process holds.
 ///
 /// # Errors
 /// [`CheckError::Load`] when the model does not load, [`CheckError::Oracle`] when the oracle
-/// cannot be built on it, and [`CheckError::Variables`] when its variables are not the
-/// cluster's.
+/// cannot be built on it, [`CheckError::Variables`] when its variables are not the cluster's,
+/// and [`CheckError::Obligations`] when the obligations' pairs cannot be visited.
 pub fn run(args: &CheckArgs) -> Result<CheckReport, CheckError> {
     match args.mode() {
         CheckMode::Plain => Ok(CheckReport::new(args, &explore(args, NoObserver::default()))),
@@ -33,6 +37,12 @@ pub fn run(args: &CheckArgs) -> Result<CheckReport, CheckError> {
             Ok(CheckReport::new(args, &checker)
                 .with_edges(edges.counts())
                 .with_failure(edges.failure()))
+        }
+        CheckMode::ObligationSteps => {
+            let oracle = oracle(args)?;
+            let started = Instant::now();
+            let steps = ObligationSteps::run(&oracle, args.threads())?;
+            Ok(CheckReport::of_obligations(args, steps, started.elapsed()))
         }
         CheckMode::Alpha => {
             let oracle = oracle(args)?;
