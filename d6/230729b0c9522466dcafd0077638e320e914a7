@@ -1,0 +1,31 @@
+examples/paxos/paxos_simple/scripted/src/types/scripted_run/mod.rs
+  s_7fe132aa4b94e0::t_829b3aaae799d6 80-83,88,98
+  s_7fe132aa4b94e0::t_8bcf07cf47f439 92-95
+examples/paxos/paxos_simple/scripted/src/types/scripted_run/scripted_run_check.rs
+  s_7fe132aa4b94e0::t_d18ba95d5424ce 62-65
+examples/paxos/paxos_simple/scripted/tests/types/scripted_run/scripted_run_check_tests.rs
+  s_7fe132aa4b94e0::t_c2c5f9460b63a7 11-13,17,31,37-55,63-65,68,70-85,92,116,122-123
+  s_7fe132aa4b94e0::t_58a6ebc071f9b6 106-110,138-143
+  s_7fe132aa4b94e0::t_367bf8e7d5d423 56-62,66-67
+  s_7fe132aa4b94e0::t_94dd75938f6cec 1-10,14-16,18-30,32-36,69,86-91,93-105,111-115,117-121,124-137,144
+examples/paxos/paxos_simple/scripted/tests/mod.rs
+  s_7fe132aa4b94e0::t_3eab44ae178b9a 6-8
+examples/paxos/paxos_simple/scripted/tests/types/scripted_run/mod.rs
+  s_7fe132aa4b94e0::t_e386baae7348e6 6-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d6230729b0c9522466dcafd0077638e320e914a7",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
