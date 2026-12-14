@@ -1,0 +1,80 @@
+crates/ultrastate_codegen/src/types/printer/printer_builtin.rs
+  s_7fe132aa4b94e0::t_9e9e83d93ceac1 103-105,121-136,139-150
+  s_7fe132aa4b94e0::t_32fb02e9928caf 151
+openspec/changes/add-tla-generation/specs/tla_generator/spec.md
+  s_7fe132aa4b94e0::t_f58ebd15473316 36-39
+crates/ultrastate_codegen/src/types/printer/printer_let.rs
+  s_7fe132aa4b94e0::t_8bc85cd2cd22f1 95,101,103,105-115
+crates/ultrastate_codegen/tests/types/rust_type/rust_type_tests.rs
+  s_7fe132aa4b94e0::t_68e9d52f8a5227 103-110
+crates/ultrastate_codegen/src/types/printer/printer_call.rs
+  s_7fe132aa4b94e0::t_5d989c86205175 16-17
+  s_7fe132aa4b94e0::t_474d118d5736fb 47
+  s_7fe132aa4b94e0::t_a224d50694c8da 84-87
+crates/ultrastate_tla/src/utils/frame_reads.rs
+  s_7fe132aa4b94e0::t_fc040a1258dcc2 17-27
+  s_7fe132aa4b94e0::t_6aa5b8ad8294de 1-16,28-30
+crates/ultrastate_codegen/src/types/rust_type/mod.rs
+  s_7fe132aa4b94e0::t_474d118d5736fb 72-81
+crates/ultrastate_codegen/tests/fixtures/nodes/LetFunction.tla
+  s_7fe132aa4b94e0::t_a224d50694c8da 1-7
+crates/ultrastate_codegen/src/types/printer/mod.rs
+  s_7fe132aa4b94e0::t_b6273e25353319 36-46,60-61,128-144
+  s_7fe132aa4b94e0::t_58e60a95189c5b 145
+crates/ultrastate_tla/src/types/tla_model.rs
+  s_7fe132aa4b94e0::t_e49c492a892621 14,122-124,127-129,131-138
+crates/ultrastate_tla/src/utils/mod.rs
+  s_7fe132aa4b94e0::t_e49c492a892621 9
+crates/ultrastate_codegen/src/types/printer/printer_instance.rs
+  s_7fe132aa4b94e0::t_11ace657f40733 182
+  s_7fe132aa4b94e0::t_474d118d5736fb 46
+  s_7fe132aa4b94e0::t_8a464421d969a2 32,35-38,44,47-49,60-78,98-99,103-104,110,122-129,133-137,162,180
+  s_7fe132aa4b94e0::t_a4802e5f4c5f1f 50-59
+crates/ultrastate_codegen/src/types/printer/printer_expr.rs
+  s_7fe132aa4b94e0::t_5d989c86205175 174-177
+crates/ultrastate_codegen/tests/fixtures/nodes/SeqUntyped.tla
+  s_7fe132aa4b94e0::t_a224d50694c8da 1-7
+crates/ultrastate_tla/tests/types/tla_model_tests.rs
+  s_7fe132aa4b94e0::t_ebad22dada5c69 74,77,81,89
+  s_7fe132aa4b94e0::t_03ae4669f2e1c3 86-87,91-95,100,110-116
+  s_7fe132aa4b94e0::t_58e54bf6fe5352 96-99
+  s_7fe132aa4b94e0::t_f0c4543bfc4f0d 133-138
+  s_7fe132aa4b94e0::t_1a7d2f5275e436 8,11,56,70-73,75-76,78-80,82-85,88,90,101-109,117-132,139-142
+crates/ultrastate_codegen/tests/fixtures/SeqExcept.tla
+  s_7fe132aa4b94e0::t_280da4716a7e4f 62-63,65
+  s_7fe132aa4b94e0::t_ff65ad5772b9ce 21,54,64
+  s_7fe132aa4b94e0::t_f0c1dfa81dd160 26
+  s_7fe132aa4b94e0::t_26772f08c823a3 5-7,20,22-25,27,30-31,33-34,41-42,49,57-59,61
+  s_7fe132aa4b94e0::t_f963683f8fb279 55,66-67
+crates/ultrastate_codegen/tests/bin/gen_tests.rs
+  s_7fe132aa4b94e0::t_1b43b7f368443c 99
+  s_7fe132aa4b94e0::t_3c9f914c11c1d8 127,130-138
+crates/ultrastate_tla/tests/fixtures/obligations/LetSets.tla
+  s_7fe132aa4b94e0::t_6a8af5b366b4f4 5
+  s_7fe132aa4b94e0::t_20ab7355e8b2a5 1-4,6-22
+crates/ultrastate_codegen/tests/types/printer/printer_except_tests.rs
+  s_7fe132aa4b94e0::t_cb8517897d3d58 209-212
+  s_7fe132aa4b94e0::t_f0c4543bfc4f0d 7-10,121-130,132-151,153-162,166-172,178,180-188,190-208,213-220,222-229
+  s_7fe132aa4b94e0::t_dee5ec7e309a85 152,221
+  s_7fe132aa4b94e0::t_9b5a89cc443c0a 163-165,173-177,179
+  s_7fe132aa4b94e0::t_3ff10edb4b5b8f 189
+  s_7fe132aa4b94e0::t_f42743cdfef253 230,232-249
+  s_7fe132aa4b94e0::t_a9505bb91a3cac 131
+  s_7fe132aa4b94e0::t_5e22e54b97ad86 231
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6f7b78d9a0342e4f68b42031a085389adbe46c85",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
