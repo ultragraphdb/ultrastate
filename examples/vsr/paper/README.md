@@ -8,29 +8,50 @@ Computer Science and Artificial Intelligence Laboratory, 2012.
 | Section   | Content                                                                                                                        |
 |-----------|--------------------------------------------------------------------------------------------------------------------------------|
 | §2.1–§2.2 | Assumptions (nodes fail only by crashing; messages may be lost, delayed, reordered or duplicated) and replica groups of 2f + 1 |
+| §4        | The replica's state (Figure 2) and the primary chosen round-robin                                                              |
 | §4.1      | Normal operation                                                                                                               |
 | §4.2      | View changes                                                                                                                   |
-| §4.3      | Recovery                                                                                                                       |
+| §4.3      | Recovery, with the nonce fresh by assumption                                                                                   |
+| §8.1–§8.2 | Correctness of view changes and of recovery                                                                                    |
 
-Out of scope: §4.4 (non-deterministic operations), §4.5 (client recovery), §5 (efficient recovery and state transfer),
-§6 (optimizations), §7 (reconfiguration), §8.3; liveness.
+Out of scope: clients, the client-table and the up-calls to the service (§2.3, §4.1 steps 1, 2 and the replies), §4.4
+(non-deterministic operations), §4.5 (client recovery), §5 (efficient recovery, state transfer, efficient view
+changes), §6 (optimizations), §7 (reconfiguration), §8.3; liveness. None of them is cheap: each adds messages or
+state the claims do not need.
 
 ## Claims to prove
 
-| Where | Claim                                                                                              |
-|-------|----------------------------------------------------------------------------------------------------|
-| §8.1  | every committed operation survives into every later view, at the same position in the serial order |
-| §8.2  | a replica that recovers rejoins only with a state that keeps §8.1's claim                          |
+| Where | Claim                                                                                                           | Invariant in `spec/VsrCluster.tla` |
+|-------|-----------------------------------------------------------------------------------------------------------------|------------------------------------|
+| §8.1  | every committed operation survives into every later view, at the same position in the serial order             | `CommittedSurvives`                |
+| §8.1  | no replica commits at a position another operation than the one first committed there, a crash notwithstanding | `CommittedKept`                    |
+| §8.1  | two replicas' committed entries agree at every position: the committed log is one prefix                        | `CommittedAgree`                   |
+| §8.2  | a replica that recovers rejoins only with a state that keeps §8.1's claims                                      | the three above, over every replica whose status is normal, recovered ones included |
+
+The model adds `TypeOK` and `CommitInLog`, a commit-number that never passes the op-number.
 
 ## State kept across a crash
 
-Nothing. The protocol uses no disk (§1), and a recovering replica restores its state from the others (§4.3).
+The replica's number and its nonce counter. The protocol uses no disk (§1), and a recovering replica restores its
+state from the others (§4.3). The counter stands for the clock the paper reads a nonce from (§4.3): the clock
+survives a crash and only advances.
+
+## The nonce, fresh by assumption
+
+§4.3 needs each `Recovery` message to carry a nonce that no earlier recovery of that replica used, and leaves its
+source open: a clock that always advances, or a counter on disk. The model assumes such a source. A crash takes the
+next nonce from `1..MaxNonce` and never reuses one; past `MaxNonce` the crash is an outcome of its own, which changes
+nothing. A recovering replica accepts only the `RecoveryResponse` messages that carry its current nonce.
 
 ## The deliberate bug
 
-A recovering replica takes part in a view change or a commit before its recovery completes. The proof must fail, and the
-back-to-back run of the
-generated code must fail at the first step that shows the bug.
+A recovering replica takes part in a view change before its recovery completes (`Buggy = TRUE`): it times out, joins
+a later view on `StartViewChange` or `DoViewChange`, and accepts `StartView`. §4.3 forbids this. The check must fail,
+and the back-to-back run of the generated code must fail at the first step that shows the bug.
+
+The model check fails it: replica 0, the primary of view 0, commits an operation with replica 2's `PrepareOk`, and
+crashes. Replica 1 times out into view 1; replica 0, still recovering and with an empty log, joins it and sends
+`DoViewChange`. Replica 1 starts view 1 from the two empty logs, and `CommittedSurvives` fails.
 
 ## Departures from the paper
 
@@ -39,3 +60,25 @@ with its reason. A departure not listed here is a defect of the model.
 
 | Paper | Model | Reason |
 |-------|-------|--------|
+| View-numbers are unbounded (§4) | `View` is `0..MaxView`. A `Timeout` at `MaxView` is an outcome of its own, which changes nothing | A domain is bounded |
+| A log of any length | `Log` is `BSeq(Op, MaxLog)`. A client request to a primary whose log is full is an outcome of its own, which changes nothing | A domain is bounded |
+| An operation is any request a client sends | `Op` is `0..MaxOp`; the request carries only its operation | A domain is bounded; two operations let two primaries assign different ones to a position |
+| Replicas numbered from 1 by IP address; the configuration, a sorted array of IP addresses (§4, Figure 2) | `Replica` is `0..N - 1`; no configuration. The primary of view `v` is `v % N` | Round-robin from the first replica, as the paper chooses it; the addresses serve only to number the replicas |
+| The op-number, a field of the state (Figure 2) | `Len(log)`. `DoViewChange`, `StartView` and `RecoveryResponse` omit `n`; `Prepare` and `PrepareOk` keep it | The log holds op-number entries, so the two cannot differ |
+| Clients, `Request`, `Reply`, the client-table, the up-call that executes an operation (§4.1 steps 1, 2, 5, 7) | A client request is the local event `ClientRequest{op}` at the primary. Executing an operation is advancing the commit-number | Out of scope; the claims concern which operation commits at which position |
+| The status `view-change` | `"viewChange"` | The generator names a Rust variant after the string, and a hyphen is not part of a Rust name |
+| A message to "all other replicas" | One step sends `N - 1` messages, to `me + 1`, `me + 2`, … modulo `N` | The node does not deliver; the cluster's network will |
+| A replica sends `DoViewChange` once `f` `StartViewChange` messages arrived (§4.2 step 2) | A step of its own, the local event `SendDoViewChange`, enabled from then on; repeating it sends the same message | The outbox holds `N - 1` messages: `tla-rs` computes `NodeOut` when it starts, and `BSeq(Message, N)` holds about 1,500³ sequences at the checked bounds. Repeating stands for re-sending a lost message, which §4.2 leaves out |
+| The new primary receives `f + 1` `DoViewChange` messages "(including itself)" | The `f + 1` must include its own, which reaches it through the network | The parenthesis read as a condition |
+| The new primary selects among the `f + 1` messages the log with the largest `v'`, among those the largest `n` | It folds each message into the best log so far, the greatest `v'` and the greatest commit-number, and keeps the earlier log on a tie | A tie of `v'` and `n` holds the same log in a correct run: both are prefixes of the log of `v'`'s primary |
+| The recovering replica waits for `f + 1` responses, then takes the state of the latest view's primary | It folds each response into the latest view so far and that view's primary's log and commit-number, and completes once it holds `f + 1` responses and the primary's | The same selection, made one response at a time |
+| The primary waits for `f` `PrepareOk` messages for an operation (§4.1 step 5) | It keeps the greatest op-number each backup acknowledged, and commits up to the greatest op-number `f` backups acknowledged | A `PrepareOk` for `n` reports that operation `n` "and all earlier ones" prepared |
+| The primary sends `Commit` when no new request arrives in time (§4.1 step 6) | The local event `SendCommit`, enabled when the commit-number equals the op-number | The paper's own condition; the timer is the event |
+| A backup that learns of a commit waits until it has the request in its log (§4.1 step 7) | It advances its commit-number to the smaller of `k` and its op-number; the message stays in the network for later | A delivery keeps the message, so waiting is a later delivery |
+| A message from a later view, or a `Prepare` past the next op-number, triggers state transfer (§4.1, §5.2) | Ignored; the message stays in the network | §5.2 is out of scope; the `StartView` of that view stays deliverable |
+| A replica notices the need for a view change by its timer (§4.2 step 1) | The local event `Timeout`, enabled for a backup whose status is normal and for any replica whose status is view-change | Backups monitor the primary, and a view change that does not succeed is followed by another |
+| On `StartView`, a replica advances its commit-number to `k` (§4.2 step 5) | To the greater of its own and `k` | The commit-number only advances: an executed operation stays executed |
+| A replica crashes, then comes back up and sends `Recovery` (§4.3) | One local event, `Crash`, resets every field but the number and the nonce, sets the status recovering, and sends `Recovery` to the others | A replica that crashes and never comes back takes no further step, as a slow one does |
+| Any `f` replicas may fail | Only replicas `0` to `Faulty - 1` crash; the checked model sets `Faulty = 1`, the primary of view 0 | The state space: with every replica able to crash once, the check passed 3 million distinct states without finishing |
+| A non-primary's `RecoveryResponse` carries nil for `l`, `n` and `k` | `l = <<>>` and `k = NoCommit` | A sentinel stands for nil |
+| The paper keeps no record of past commits | The cluster's history variable `committed`: each position's operation and the view of the replica that first committed it | A replica loses its commits in a crash; §8.1's claim needs them |
