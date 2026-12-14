@@ -314,7 +314,7 @@ fn enumerates_a_bitset_struct_through_try_from_elements_with_an_element_outside(
 }
 
 #[test]
-fn runs_alpha_as_a_mode_and_as_a_test_of_the_crate() {
+fn runs_alpha_as_a_mode_and_the_checks_as_tests_of_the_crate() {
     let mode = file("src/types/check_mode/mod.rs");
     assert!(mode.contains("\"alpha\" => Some(Self::Alpha),"));
     let run = file("src/utils/run.rs");
@@ -327,8 +327,16 @@ fn runs_alpha_as_a_mode_and_as_a_test_of_the_crate() {
         assert!(manifest.contains(part), "{part} in\n{manifest}");
     }
     let test = file("tests/utils/run_tests.rs");
-    assert!(test.contains("use paxos_single_check::{run, CheckArgs, CheckMode};"));
-    assert!(test.contains("CheckArgs::parse(&[\"alpha\".to_owned()])"));
+    for part in [
+        "use paxos_single_check::{run, CheckArgs, CheckMode, CheckReport};",
+        "const BOUND: usize = 1000;",
+        "let report = run_checks(&[\"alpha\"]);",
+        "successors_agree(&run_checks(&[\"edges\", &format!(\"--max_states={BOUND}\")]));",
+        "#[cfg_attr(\n    debug_assertions,\n    ignore = \"explores every reachable state: run \
+         with --release\"\n)]\nfn every_reachable_state_has_the_successors_of_tla_rs() {",
+    ] {
+        assert!(test.contains(part), "{part} in\n{test}");
+    }
     assert!(file("tests/mod.rs").contains("mod utils;"));
     assert!(file("tests/utils/mod.rs").contains("mod run_tests;"));
     let lib = file("src/lib.rs");

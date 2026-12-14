@@ -5,7 +5,8 @@
 
 # The conformance gate (conformance/README.md): the pinned tla-rs against TLC's recorded results.
 # A push or pull request runs the `ci` tier within three minutes; the nightly run and a manual
-# run add the `scheduled` models (PaxosCommit, the Synod cluster).
+# run add the `scheduled` models (PaxosCommit, the Synod cluster) and `make check-synod`: the
+# generated Synod cluster against tla-rs on every reachable state.
 
 name: Conformance
 
@@ -34,7 +35,7 @@ jobs:
   gate:
     name: Conformance gate
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - name: Cached tla-rs
@@ -44,7 +45,9 @@ jobs:
           path: ~/.cargo/bin/tla-rs
           key: tla-rs-${{ runner.os }}-${{ env.TLA_RS_REV }}-${{ env.RUST_VERSION }}
       - name: Toolchain
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: >-
+          steps.cache.outputs.cache-hit != 'true' || github.event_name == 'schedule' ||
+          github.event_name == 'workflow_dispatch'
         run: |
           rustup toolchain install "${RUST_VERSION}" --profile minimal
           rustup default "${RUST_VERSION}"
@@ -62,3 +65,7 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         timeout-minutes: 75
         run: TLA_RS="${HOME}/.cargo/bin/tla-rs" scripts/conformance-gate.py --tier all
+      - name: Synod check crate, steps and edges
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        timeout-minutes: 60
+        run: make check-synod

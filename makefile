@@ -12,6 +12,9 @@ help:
 	@echo '    make build   	Builds the code base incrementally (fast) for dev.'
 	@echo '    make check-generated	Checks the generated crates against their hashes; also regenerates'
 	@echo '                     	and compares them if ULTRASTATE_GENERATOR names the generator.'
+	@echo '    make check-synod	Builds the Synod check crate in release and runs step agreement and equal'
+	@echo '                     	successor sets on every reachable state of the cluster (minutes);'
+	@echo '                     	THREADS=<n> sets the threads, every core without it.'
 	@echo '    make conformance	Reruns the models of conformance/expected.tsv with tla-rs (TLA_RS names it)'
 	@echo '                     	and compares them with TLC'"'"'s recorded results.'
 	@echo '    make count   	Count LoC across the project.'
@@ -29,6 +32,15 @@ build:
 .PHONY: check-generated
 check-generated:
 	@scripts/check-generated.py
+
+.PHONY: check-synod
+check-synod:
+	@cargo build --release -p paxos_single_check
+	@for mode in steps edges; do \
+		scripts/watchdog.py --cap-mb 2000 --seconds 1800 -- \
+			cargo run --release -q -p paxos_single_check -- "$$mode" \
+			$(if $(THREADS),--threads=$(THREADS)) || exit 1; \
+	done
 
 .PHONY: conformance
 conformance:

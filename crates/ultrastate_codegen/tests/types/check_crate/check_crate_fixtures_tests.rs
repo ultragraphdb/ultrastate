@@ -13,6 +13,7 @@
 
 #[path = "../../utils_tests/alpha_counts.rs"]
 mod alpha_counts;
+mod check_crate_fixtures_edges;
 mod check_crate_fixtures_pairs;
 #[path = "../../utils_tests/check_workspace.rs"]
 mod check_workspace;
@@ -34,10 +35,11 @@ fn plant(dir: &Path, path: &str, from: &str, to: &str) {
     std::fs::write(&file, bug).unwrap();
 }
 
-/// The workspace of `tiny`, `wide`, `mixed`, `tinybug`, `tinyalpha` and `tinydecode`, generated
-/// and built once. `mixed` holds the shapes of values the others do not.
+/// The workspace of `tiny`, `wide`, `mixed`, `tinybug`, `tinyinit`, `tinyalpha` and
+/// `tinydecode`, generated and built once. `mixed` holds the shapes of values the others do not.
 /// `tinybug` is `tiny` with two bugs in its generated core: from the count 0, `Bump` also flips
-/// `acked`, and `Node::try_new` admits a `v` of 2. `tinyalpha` is `tiny` with three bugs in its
+/// `acked`, and `Node::try_new` admits a `v` of 2. `tinyinit` is `tiny` with a bug in its generated
+/// core: `TinyCluster::init` starts each node with the other's id. `tinyalpha` is `tiny` with three bugs in its
 /// α: a message's `from` is always 0, a node's `me` is always 0, and the local event `Crash` is
 /// tagged `Crush`. `tinydecode` is `tiny` with a bug in its inverse of α: an event `Push` takes
 /// its `from` from its `to`.
@@ -60,6 +62,13 @@ fn workspace() -> &'static Path {
             "tinybug/src/lib.rs",
             "(0..=1).contains(&v)",
             "(0..=2).contains(&v)",
+        );
+        generate(&dir, "TinyCluster.cfg", "tinyinit", &[]);
+        plant(
+            &dir,
+            "tinyinit/src/lib.rs",
+            "nodes: ID.map(init_node),",
+            "nodes: ID.map(|p| init_node(1 - p)),",
         );
         generate(&dir, "TinyCluster.cfg", "tinyalpha", &[]);
         plant(
@@ -94,6 +103,7 @@ fn workspace() -> &'static Path {
                 "wide",
                 "mixed",
                 "tinybug",
+                "tinyinit",
                 "tinyalpha",
                 "tinydecode",
             ],
@@ -148,29 +158,6 @@ fn every_pair_the_fixture_explorations_apply_agrees_with_step() {
     }
 }
 
-/// Each state's successors are `tla-rs`'s as sets. The steps of distinct actions may lead to
-/// the same successor; `tla-rs` generates a step once for each disjunct of the change guard that
-/// holds, 120 of tiny's 2,340 steps twice and none of wide's.
-#[test]
-fn every_fixture_state_has_the_successors_of_tla_rs() {
-    for (name, states, counts) in [
-        ("tiny", 612, [2340, 2148, 2460, 2148]),
-        ("wide", 1835, [6633, 5052, 6633, 5052]),
-    ] {
-        let (printed, code) = report(name, &["edges", "--threads=3"]);
-        agrees(name, &printed, code);
-        assert_eq!(number(&printed, "states compared"), states);
-        let keys = [
-            "edges generated",
-            "edges generated distinct",
-            "edges tla-rs",
-            "edges tla-rs distinct",
-        ];
-        assert_eq!(keys.map(|k| number(&printed, k)), counts, "{printed}");
-        assert_eq!(number(&printed, "steps"), counts[0]);
-    }
-}
-
 #[test]
 fn a_bug_in_the_generated_step_fails_step_agreement_naming_both_results() {
     let (printed, code) = report("tinybug", &["steps", "--threads=1"]);
@@ -179,17 +166,6 @@ fn a_bug_in_the_generated_step_fails_step_agreement_naming_both_results() {
     let failure = line(&printed, "failure");
     assert_eq!(failure, "step and Step disagree");
     for part in ["node: Node {", "event: Bump", "generated: [", "tla-rs: ["] {
-        assert!(printed.contains(part), "{part} in\n{printed}");
-    }
-}
-
-#[test]
-fn a_bug_in_the_generated_step_fails_the_successor_sets_naming_each_side() {
-    let (printed, code) = report("tinybug", &["edges", "--threads=1"]);
-    assert_eq!(code, Some(1), "{printed}");
-    assert_eq!(line(&printed, "verdict"), "fail");
-    assert!(line(&printed, "failure").starts_with("the successors of TinyCluster {"));
-    for part in ["only the generated cluster has <<", "only tla-rs has <<"] {
         assert!(printed.contains(part), "{part} in\n{printed}");
     }
 }
@@ -334,12 +310,15 @@ fn alpha_non_injective_unlike_init_node_or_outside_its_set_fails_naming_the_valu
     assert_eq!(printed.matches("failure:").count(), 15, "{printed}");
 }
 
+/// The generated tests of the fixture check crates pass, the release-only ones on the complete
+/// exploration included: the fixtures' explorations are small.
 #[test]
 fn the_generated_tests_of_the_fixture_check_crates_pass() {
     let dir = workspace();
     let output = std::process::Command::new(env!("CARGO"))
         .args(["test", "--offline"])
         .args(["-p", "tiny_check", "-p", "wide_check", "-p", "mixed_check"])
+        .args(["--", "--include-ignored"])
         .current_dir(dir)
         .env("CARGO_TARGET_DIR", target())
         .output()
@@ -349,10 +328,19 @@ fn the_generated_tests_of_the_fixture_check_crates_pass() {
     for test in [
         "alpha_agrees_with_init_node_and_is_injective",
         "step_agrees_with_step_on_every_pair_the_obligations_admit",
+        "step_agrees_with_step_on_every_pair_a_bounded_exploration_applies",
+        "every_state_of_a_bounded_exploration_has_the_successors_of_tla_rs",
+        "step_agrees_with_step_on_every_pair_the_complete_exploration_applies",
+        "every_reachable_state_has_the_successors_of_tla_rs",
     ] {
         let passed = format!("test utils::run_tests::{test} ... ok");
         assert_eq!(printed.matches(&passed).count(), 3, "{printed}");
     }
+    assert_eq!(
+        printed.matches("6 passed; 0 failed").count(),
+        3,
+        "{printed}"
+    );
 }
 
 #[test]

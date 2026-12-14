@@ -5,27 +5,40 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 06:32:14 UTC
+// Generated:  2026-12-14 06:53:22 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate c39d0a039351, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 ff1735ac1a098ce694654a57c85c9dcd64157366d52c12b0426ea7816af294f9
+// Content:    sha256 b6392bd29cc3c50780936ec895489fa846d2c40ed3714752e782af7a01c2d9cb
 
-//! The runs of α and of step agreement on the obligations' pairs of `paxos_single`, against
-//! `tla-rs`. A process of its own: the oracle's model is the one model the process holds.
+//! The runs of the checks of `paxos_single` against `tla-rs`: α, step agreement on the obligations'
+//! pairs, and step agreement and equal successor sets on an exploration bounded at `BOUND`
+//! states and, built with `--release`, on the complete exploration. A process of its own: the
+//! oracle's model is the one model the process holds.
+//!
+//! A check passes when it has no failure; an invariant the exploration finds violated is not the
+//! check's failure.
 
-use paxos_single_check::{run, CheckArgs, CheckMode};
+use paxos_single_check::{run, CheckArgs, CheckMode, CheckReport};
+
+/// The states a bounded exploration visits.
+const BOUND: usize = 1000;
+
+/// The report of the run `args` describe, which must succeed.
+fn run_checks(args: &[&str]) -> CheckReport {
+    let args: Vec<String> = args.iter().map(|&a| a.to_owned()).collect();
+    run(&CheckArgs::parse(&args).unwrap()).unwrap()
+}
 
 /// α of each node's initial state is `InitNode`'s, and α maps the values of each type of at most
 /// 2^16 values the crate builds to distinct values, each in the type's TLA+ set where the
 /// specification names one, which decoding gives back.
 #[test]
 fn alpha_agrees_with_init_node_and_is_injective() {
-    let args = CheckArgs::parse(&["alpha".to_owned()]).unwrap();
-    let report = run(&args).unwrap();
+    let report = run_checks(&["alpha"]);
     assert_eq!(report.mode(), CheckMode::Alpha);
     let check = report.alpha().unwrap();
     assert!(check.init_nodes_compared() > 0, "{report}");
@@ -36,12 +49,70 @@ fn alpha_agrees_with_init_node_and_is_injective() {
 /// `step` and `Step` agree on every pair of node and event the obligations admit, each checked.
 #[test]
 fn step_agrees_with_step_on_every_pair_the_obligations_admit() {
-    let args = CheckArgs::parse(&["obligation_steps".to_owned()]).unwrap();
-    let report = run(&args).unwrap();
+    let report = run_checks(&["obligation_steps"]);
     assert_eq!(report.mode(), CheckMode::ObligationSteps);
     let steps = report.obligations().unwrap();
     assert!(steps.admitted() > 0, "{report}");
     assert_eq!(steps.checked(), steps.admitted(), "{report}");
     assert_eq!(steps.agreeing(), steps.admitted(), "{report}");
     assert!(report.passes(), "{report}");
+}
+
+/// `step` and `Step` agree on every distinct pair of node and event the exploration of `report`
+/// applied, each checked.
+fn steps_agree(report: &CheckReport) {
+    assert_eq!(report.mode(), CheckMode::Steps);
+    let (applied, checked) = report.pairs().unwrap();
+    assert!(applied > 0, "{report}");
+    assert_eq!(checked, applied, "{report}");
+    assert!(report.failures().is_empty(), "{report}");
+}
+
+/// The successors of every state the exploration of `report` visited are `tla-rs`'s under
+/// `Next`, as sets: each state compared, the same distinct successors on each side, and no
+/// failure.
+fn successors_agree(report: &CheckReport) {
+    assert_eq!(report.mode(), CheckMode::Edges);
+    let edges = report.edges().unwrap();
+    let states = report.receipt().unwrap().states();
+    assert!(edges.states() > 0, "{report}");
+    assert_eq!(edges.states(), states, "{report}");
+    assert_eq!(
+        edges.generated_distinct(),
+        edges.spec_distinct(),
+        "{report}"
+    );
+    assert!(report.failures().is_empty(), "{report}");
+}
+
+#[test]
+fn step_agrees_with_step_on_every_pair_a_bounded_exploration_applies() {
+    steps_agree(&run_checks(&["steps", &format!("--max_states={BOUND}")]));
+}
+
+#[test]
+fn every_state_of_a_bounded_exploration_has_the_successors_of_tla_rs() {
+    successors_agree(&run_checks(&["edges", &format!("--max_states={BOUND}")]));
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "explores every reachable state: run with --release"
+)]
+fn step_agrees_with_step_on_every_pair_the_complete_exploration_applies() {
+    let report = run_checks(&["steps"]);
+    assert_eq!(report.ended(), Some("complete"), "{report}");
+    steps_agree(&report);
+}
+
+#[test]
+#[cfg_attr(
+    debug_assertions,
+    ignore = "explores every reachable state: run with --release"
+)]
+fn every_reachable_state_has_the_successors_of_tla_rs() {
+    let report = run_checks(&["edges"]);
+    assert_eq!(report.ended(), Some("complete"), "{report}");
+    successors_agree(&report);
 }
