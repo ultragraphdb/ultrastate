@@ -1,0 +1,45 @@
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_fixtures_tests.rs
+  s_7fe132aa4b94e0::t_1a22ac5124845a 10,16
+openspec/changes/add-tla-generation/specs/tla_conformance/spec.md
+  s_7fe132aa4b94e0::t_62f64e2b9a6353 96-100,104-106
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_bug_control.rs
+  s_7fe132aa4b94e0::t_2b761c2246191e 49-52,72-75,79-82,110-117
+  s_7fe132aa4b94e0::t_f6a465600a8353 1-48,53-71,76-78,83-105,118-140
+  s_7fe132aa4b94e0::t_abadcfa11a2517 106-109
+makefile
+  s_7fe132aa4b94e0::t_bbfb5b6dbce967 18-20,48-49
+  s_7fe132aa4b94e0::t_e179fb53853d74 50-52
+  s_7fe132aa4b94e0::t_792f392eb15a40 53
+.github/workflows/conformance.yml
+  s_7fe132aa4b94e0::t_28f416c00d8b1d 39
+  s_7fe132aa4b94e0::t_57885636599d42 8-10,73-76
+examples/paxos/paxos_simple/spec/MCSynodClusterBuggy.cfg
+  s_7fe132aa4b94e0::t_75aa0d74e063b3 1-10
+crates/ultrastate_codegen/tests/utils_tests/check_workspace.rs
+  s_7fe132aa4b94e0::t_cbd855457f1a1c 45-50,55-56,93-102,105,113,115-125
+  s_7fe132aa4b94e0::t_f28f8a1bead18e 6-9
+openspec/changes/add-tla-generation/tasks.md
+  s_7fe132aa4b94e0::t_e179fb53853d74 94
+examples/paxos/paxos_simple/spec/README.md
+  s_7fe132aa4b94e0::t_62f64e2b9a6353 13-16
+crates/ultrastate_codegen/tests/types/check_crate/mod.rs
+  s_7fe132aa4b94e0::t_1a22ac5124845a 7
+examples/paxos/paxos_simple/spec/MCSynodClusterBuggy.tla
+  s_7fe132aa4b94e0::t_7cb810a51dfcbf 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f00517138efeb19ef629445fbd1ce88b6f4a1d7a",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
