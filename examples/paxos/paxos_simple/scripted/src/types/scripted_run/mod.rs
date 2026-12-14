@@ -77,25 +77,25 @@ impl ScriptedRun {
         self.apply(addressee(message), Event::from(message))
     }
 
-    /// Node `node` takes `event`, checked against the specification.
+    /// Node `node` takes `event`, checked against the specification: the action's node,
+    /// `nodes[node]`, is checked against `Step` first, then `next` takes the step, and its next
+    /// state is checked against `Next`. A step the code leaves unchanged and `Step` does not
+    /// therefore fails as a disagreement.
     ///
     /// # Errors
     /// - [`ScriptError::NotAnAction`] when no action of the state is `node` taking `event`;
-    /// - [`ScriptError::Unchanged`] when `next` has no next state for it;
     /// - [`ScriptError::StepDisagrees`] when `step` and `Step` disagree on it;
+    /// - [`ScriptError::Unchanged`] when both agree, and `next` has no next state for it;
     /// - [`ScriptError::NotASuccessor`] when the next state is none of `Next`'s successors;
     /// - [`ScriptError::Oracle`] when the oracle cannot evaluate `Step` or `Next`.
     fn apply(&mut self, node: i32, event: Event) -> Result<(), ScriptError> {
-        let found = self.state.nodes().iter().find(|n| n.me() == node);
-        let (current, action) = found
-            .and_then(|n| {
-                (self.state.actions())
-                    .find(|a| a.node() == node && a.event() == event)
-                    .map(|a| (*n, a))
-            })
+        let nodes = self.state.nodes();
+        let (current, action) = (self.state.actions())
+            .find(|a| a.node() == node && a.event() == event)
+            .and_then(|a| Some((*nodes.get(usize::try_from(a.node()).ok()?)?, a)))
             .ok_or(ScriptError::NotAnAction { node, event })?;
-        let next = (self.state.next(action)).ok_or(ScriptError::Unchanged { node, event })?;
         self.check_step(current, event)?;
+        let next = (self.state.next(action)).ok_or(ScriptError::Unchanged { node, event })?;
         self.check_successor(node, event, &next)?;
         self.state = next;
         self.steps += 1;

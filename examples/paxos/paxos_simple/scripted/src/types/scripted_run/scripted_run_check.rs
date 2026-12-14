@@ -59,3 +59,7 @@ fn show(state: &[Value]) -> String {
     let values: Vec<String> = state.iter().map(ToString::to_string).collect();
     format!("<<{}>>", values.join(", "))
 }
+
+#[cfg(test)]
+#[path = "../../../tests/types/scripted_run/scripted_run_check_tests.rs"]
+mod scripted_run_check_tests;
