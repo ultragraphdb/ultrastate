@@ -5,9 +5,10 @@
 
 use std::path::Path;
 
-use tla_tools_resolve::{DefBody, DefId};
+use tla_tools_resolve::{DefBody, DefId, Expr, ExprKind};
 use ultrastate_tla::{LoadError, ModelConstant, TlaModel};
 
+use crate::utils_tests::process::{fixture_model, in_own_process};
 use crate::utils_tests::synod_model;
 
 #[test]
@@ -52,7 +53,7 @@ fn an_expression_of_another_definition_is_not_evaluated() {
 }
 
 #[test]
-fn an_expression_of_a_nested_definition_is_an_error() {
+fn an_expression_of_a_nested_definition_that_reads_its_parent_is_an_error() {
     let model = synod_model();
     let spec = model.module().spec();
     let index = spec
@@ -66,7 +67,79 @@ fn an_expression_of_a_nested_definition_is_an_error() {
     };
     assert_eq!(
         model.eval_in(mb, body).unwrap_err(),
-        "mb is defined inside another definition"
+        "mb is defined inside another definition, whose locals the expression reads"
+    );
+}
+
+/// The `LET` definition `name` of the fixture `LetSets`, not of a standard module.
+fn let_def(model: &TlaModel, name: &str) -> DefId {
+    let spec = model.module().spec();
+    let root = spec.def(model.module().definition("Step").unwrap()).module;
+    let index = spec
+        .defs
+        .iter()
+        .position(|def| def.name.as_str() == name && def.depth > 0 && def.module == root)
+        .unwrap();
+    DefId(u32::try_from(index).unwrap())
+}
+
+/// The body of the definition `def`.
+fn body_of(model: &TlaModel, def: DefId) -> &Expr {
+    let DefBody::Expr(body) = &model.module().spec().def(def).body else {
+        panic!("{def:?}")
+    };
+    body
+}
+
+/// The set `body` reads: the bound set of a function, or `body` itself.
+fn set_in(body: &Expr) -> &Expr {
+    if let ExprKind::Function { bounds, .. } = &body.kind {
+        &bounds[0].set
+    } else {
+        body
+    }
+}
+
+#[test]
+fn an_expression_of_a_nested_definition_that_reads_no_frame_around_it_evaluates() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "an_expression_of_a_nested_definition_that_reads_no_frame_around_it_evaluates",
+        || {
+            let model = fixture_model("LetSets");
+            let f = let_def(&model, "F");
+            let set = set_in(body_of(&model, f));
+            assert_eq!(model.eval_in(f, set).unwrap().to_string(), "0..1");
+            // A set filter binds its variable in the frame of Low, zero frames up.
+            let low = let_def(&model, "Low");
+            let filter = body_of(&model, low);
+            assert_eq!(model.eval_in(low, filter).unwrap().to_string(), "{0}");
+        },
+    );
+}
+
+#[test]
+fn an_expression_of_a_nested_definition_that_reads_a_frame_around_it_is_an_error() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "an_expression_of_a_nested_definition_that_reads_a_frame_around_it_is_an_error",
+        || {
+            let model = fixture_model("LetSets");
+            // G reads e, H the LET definition F, K a LAMBDA, T an operator parameter of Twice
+            // applied, P one passed on.
+            for name in ["G", "H", "K", "T", "P"] {
+                let def = let_def(&model, name);
+                assert_eq!(
+                    model
+                        .eval_in(def, set_in(body_of(&model, def)))
+                        .unwrap_err(),
+                    format!(
+                        "{name} is defined inside another definition, whose locals the expression reads"
+                    ),
+                    "{name}"
+                );
+            }
+        },
     );
 }
 

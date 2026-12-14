@@ -11,6 +11,7 @@ use tla_tools_eval::{ConstBinding, Evaluator, Frames, SpecExpr, Value, bind_mode
 use tla_tools_resolve::{DefId, Expr, Spec};
 
 use crate::types::tla_module::library_of;
+use crate::utils::frame_reads::reads_outside;
 use crate::utils::process_guard;
 use crate::utils::typer::Typer;
 use crate::{LoadError, ModelConstant, SubsetError, TlaModule, TlaType};
@@ -118,14 +119,23 @@ impl TlaModel {
             .map_err(|error| error.message)
     }
 
-    /// The value of `expr`, written in the body of the module-level definition `def`. The
-    /// parameters of `def` are not bound, so `expr` must not read them.
+    /// The value of `expr`, written in the body of the definition `def`, in a frame of `def`
+    /// with no parameter bound, so `expr` must not read them. `def` may be defined inside another
+    /// definition, as a `LET` definition is, when `expr` reads no frame around its own.
     ///
     /// # Errors
-    /// A message when `def` is defined inside another definition, as a `LET` definition is, or
-    /// `expr` is not part of `def`; `tla-rs`'s message when the evaluation fails.
+    /// A message when `def` is defined inside another definition and `expr` reads a parameter,
+    /// bound variable or `LET` definition from around it, or when `expr` is not part of `def`;
+    /// `tla-rs`'s message when the evaluation fails.
     pub fn eval_in(&self, def: DefId, expr: &Expr) -> Result<Value, String> {
-        self.eval_with(&self.module_frames(def)?, def, expr)
+        let info = self.module.spec().def(def);
+        if info.depth > 0 && reads_outside(expr) {
+            return Err(format!(
+                "{} is defined inside another definition, whose locals the expression reads",
+                info.name
+            ));
+        }
+        self.eval_with(&self.evaluator.module_frames(def), def, expr)
     }
 
     /// The definition, or the value, the configuration replaces the definition `def` with.

@@ -100,3 +100,11 @@ fn prints_each_type() {
         Err(GenError::Internal(_))
     ));
 }
+
+#[test]
+fn only_a_sequence_has_a_struct_name() {
+    let seq = RustType::Seq("IntSeq2".to_owned(), 2, Box::new(int(0, 1)));
+    assert_eq!(seq.seq_name(), Some("IntSeq2"));
+    assert_eq!(RustType::Struct("Holder".to_owned()).seq_name(), None);
+    assert_eq!(RustType::Opt(Box::new(int(0, 1))).seq_name(), None);
+}

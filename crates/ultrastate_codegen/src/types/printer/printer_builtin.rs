@@ -100,7 +100,9 @@ impl Printer<'_> {
     }
 
     /// `a = b` (`eq`) or `a # b`. A string or sequence literal goes right, so the left side fixes
-    /// the enum it names a variant of or the sequence struct it builds.
+    /// the enum it names a variant of or the sequence struct it builds. When the left side
+    /// cannot be printed without the type the right side fixes, as a call of an operator whose
+    /// result is a sequence literal, the sides are swapped.
     fn equality(
         &mut self,
         ctx: DefId,
@@ -116,8 +118,35 @@ impl Printer<'_> {
         } else {
             (first, second)
         };
-        let (a, at) = self.ex(ctx, l, env, None)?;
-        let (b, _) = self.ex(ctx, r, env, Some(&at))?;
+        let saved = (
+            self.checkpoint(),
+            self.used.clone(),
+            env.cur,
+            env.variant.clone(),
+            env.fields.clone(),
+        );
+        let (a, b) = match self.sides(ctx, l, r, env) {
+            Ok(sides) => sides,
+            Err(error) => {
+                let checkpoint;
+                (checkpoint, self.used, env.cur, env.variant, env.fields) = saved;
+                self.rollback(checkpoint);
+                self.sides(ctx, r, l, env).map_err(|_| error)?
+            }
+        };
         Ok((format!("{} {sym} {}", paren(&a), paren(&b)), RustType::Bool))
+    }
+
+    /// `fixing` printed, and `fixed` printed for the type of `fixing`.
+    fn sides(
+        &mut self,
+        ctx: DefId,
+        fixing: &Expr,
+        fixed: &Expr,
+        env: &mut Env,
+    ) -> Result<(String, String), GenError> {
+        let (a, at) = self.ex(ctx, fixing, env, None)?;
+        let (b, _) = self.ex(ctx, fixed, env, Some(&at))?;
+        Ok((a, b))
     }
 }

@@ -171,7 +171,10 @@ impl Printer<'_> {
             [_, _, ..] => Err(self.refuse(
                 ctx,
                 expr,
-                "a sequence of more than one element where no BSeq(S, n) is expected",
+                &format!(
+                    "a sequence of more than one element in {}, where no BSeq(S, n) is expected",
+                    self.spec().def(ctx).name
+                ),
             )),
         }
     }

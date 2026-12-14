@@ -29,21 +29,53 @@ impl Printer<'_> {
     /// Ensures the function for the module-level definition `def` with arguments of `tys`, and
     /// returns its Rust name and result type.
     pub(crate) fn instance(&mut self, def: DefId, tys: &[RustType]) -> Result<Printed, GenError> {
-        self.instance_at(def, tys, None)
+        self.instance_at(def, tys, None, None)
     }
 
-    /// [`Printer::instance`] for a call at `call`. An integer parameter is printed for the hull
-    /// of its first argument's values and the model's integers, or, when an intermediate leaves
-    /// `i32` over that hull, for the first argument's values alone. A later argument outside the
-    /// range printed for is refused, since the operator's intermediates were checked for it
-    /// alone.
+    /// [`Printer::instance`] for a call at `call` where the context expects `want`. Where it
+    /// expects a sequence struct, the function printed without an expected type serves when its
+    /// result is that struct; otherwise the body is printed for the struct, as a function of its
+    /// own, so that its sequence literals build the struct.
     pub(crate) fn instance_at(
         &mut self,
         def: DefId,
         tys: &[RustType],
         call: Option<Location>,
+        want: Option<&RustType>,
     ) -> Result<Printed, GenError> {
-        if let Some((name, ty, params)) = self.instances.get(&def) {
+        let Some((seq, name)) = want.and_then(|w| Some((w, w.seq_name()?.to_owned()))) else {
+            return self.keyed(def, None, tys, call);
+        };
+        if !self.instances.contains_key(&(def, Some(name))) {
+            match self.instances.get(&(def, None)) {
+                Some((_, ty, _)) if ty == seq => return self.keyed(def, None, tys, call),
+                Some(_) => {}
+                None => {
+                    let saved = self.checkpoint();
+                    match self.keyed(def, None, tys, call.clone()) {
+                        Ok(plain) if plain.1 == *seq => return Ok(plain),
+                        _ => self.rollback(saved),
+                    }
+                }
+            }
+        }
+        self.keyed(def, Some(seq), tys, call)
+    }
+
+    /// The function for `def` with arguments of `tys`, printed for the sequence struct `seq`
+    /// when one is given. An integer parameter is printed for the hull of its first argument's
+    /// values and the model's integers, or, when an intermediate leaves `i32` over that hull, for
+    /// the first argument's values alone. A later argument outside the range printed for is
+    /// refused, since the operator's intermediates were checked for it alone.
+    fn keyed(
+        &mut self,
+        def: DefId,
+        seq: Option<&RustType>,
+        tys: &[RustType],
+        call: Option<Location>,
+    ) -> Result<Printed, GenError> {
+        let key = (def, seq.and_then(RustType::seq_name).map(str::to_owned));
+        if let Some((name, ty, params)) = self.instances.get(&key) {
             for (arg, param) in tys.iter().zip(params) {
                 if let (Some(a), Some(p)) = (arg.range(), param.range())
                     && !p.contains(&a)
@@ -63,26 +95,19 @@ impl Printer<'_> {
             return Ok((name.clone(), ty.clone()));
         }
         let widened: Vec<RustType> = tys.iter().map(|t| self.widened(t)).collect();
-        let saved = (
-            self.table.clone(),
-            self.fns.len(),
-            self.sentinels.len(),
-            self.instances.clone(),
-        );
-        let first = self.print_instance(def, &widened);
+        let saved = self.checkpoint();
+        let first = self.print_instance(def, &widened, seq);
         let (params, (name, ty)) = if matches!(first, Err(GenError::Range { .. })) && widened != tys
         {
             // The failed attempt may have printed callees for the wider range: drop them.
-            (self.table, self.instances) = (saved.0, saved.3);
-            self.fns.truncate(saved.1);
-            self.sentinels.truncate(saved.2);
-            (tys.to_vec(), self.print_instance(def, tys)?)
+            self.rollback(saved);
+            (tys.to_vec(), self.print_instance(def, tys, seq)?)
         } else {
             (widened, first?)
         };
         let _previous = self
             .instances
-            .insert(def, (name.clone(), ty.clone(), params));
+            .insert(key, (name.clone(), ty.clone(), params));
         Ok((name, ty))
     }
 
@@ -94,12 +119,22 @@ impl Printer<'_> {
         }
     }
 
-    /// Prints the function of `def` with parameters of `tys`.
-    fn print_instance(&mut self, def: DefId, tys: &[RustType]) -> Result<Printed, GenError> {
+    /// Prints the function of `def` with parameters of `tys`, its body printed for the sequence
+    /// struct `seq` when one is given: named after `def`, with the struct's name appended.
+    fn print_instance(
+        &mut self,
+        def: DefId,
+        tys: &[RustType],
+        seq: Option<&RustType>,
+    ) -> Result<Printed, GenError> {
         let spec = self.spec();
         let info = spec.def(def);
         let def_name = info.name.as_str();
-        let name = snake(def_name);
+        let suffix = seq.and_then(RustType::seq_name);
+        let name = match suffix {
+            Some(strukt) => format!("{}_{}", snake(def_name), snake(strukt)),
+            None => snake(def_name),
+        };
         let at = self.model.module().definition_location(def);
         let DefBody::Expr(body) = &info.body else {
             return Err(GenError::unsupported(
@@ -124,7 +159,7 @@ impl Printer<'_> {
                 params: names.iter().cloned().zip(tys.iter().cloned()).collect(),
             });
         }
-        let printed = self.ex(def, body, &mut env, None);
+        let printed = self.ex(def, body, &mut env, seq);
         self.top = saved_top;
         self.used = saved_used;
         self.hidden = saved_hidden;
@@ -142,8 +177,9 @@ impl Printer<'_> {
         }
         let public = PUBLIC.contains(&def_name);
         let code = format!(
-            "/// From `{def_name}` ({}).\n{}{}fn {name}({}) -> {} {{\n    {code}\n}}\n",
+            "/// From `{def_name}` ({}){}.\n{}{}fn {name}({}) -> {} {{\n    {code}\n}}\n",
             cite(&at),
+            suffix.map(|s| format!(", as `{s}`")).unwrap_or_default(),
             if public { "#[must_use]\n" } else { "" },
             if public { "pub " } else { "" },
             params.join(", "),

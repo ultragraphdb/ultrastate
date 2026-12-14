@@ -96,7 +96,7 @@ fn writes_and_publishes_a_crate() {
 }
 
 /// Each refusal fixture, the message `gen` must stop with.
-const REFUSALS: [(&str, &str); 29] = [
+const REFUSALS: [(&str, &str); 31] = [
     (
         "Overflow.cfg",
         "Overflow.tla:7:30: `i32::from(e_l) * i32::from(e_l)` may take values outside i32",
@@ -124,8 +124,17 @@ const REFUSALS: [(&str, &str); 29] = [
     ),
     (
         "Tuple.cfg",
-        "Tuple.tla:6:63: not translated: a sequence of more than one element where no \
+        "Tuple.tla:6:63: not translated: a sequence of more than one element in Step, where no \
          BSeq(S, n) is expected",
+    ),
+    (
+        "SeqUntyped.cfg",
+        "SeqUntyped.tla:5:11: not translated: a sequence of more than one element in Two, where \
+         no BSeq(S, n) is expected",
+    ),
+    (
+        "LetFunction.cfg",
+        "LetFunction.tla:6:7: not translated: the LET function definition f",
     ),
     (
         "Recursive.cfg",

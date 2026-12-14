@@ -4,9 +4,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! The EXCEPT fixture: `[q EXCEPT ![i] = x]` on a sequence, on a sequence inside a sequence or
-//! a record, and on a function inside a sequence; sequences of sequences and of functions.
-//! `Step` is checked against `tla-rs` for every node and event of the bounds, in a debug build.
-//! The process holds its model.
+//! a record, and on a function inside a sequence; sequences of sequences and of functions;
+//! operators whose sequence literals the sequence their call expects types, and functions built
+//! in `LET` definitions. `Step` is checked against `tla-rs` for every node and event of the
+//! bounds, in a debug build. The process holds its model.
 #![cfg(test)]
 
 use std::path::{Path, PathBuf};
@@ -115,6 +116,135 @@ fn item_mut_asserts_its_index_before_its_fallback() {
 fn sequences_of_sequences_and_of_functions_fill_with_their_element() {
     assert!(type_code("IntSeq1Seq2").contains("const FILL: IntSeq1 = IntSeq1::EMPTY;"));
     assert!(type_code("IntArray2Seq1").contains("const FILL: [Int; 2] = [0; 2];"));
+}
+
+/// Whether the crate has a function `name`.
+fn has_function(name: &str) -> bool {
+    generated().functions().iter().any(|f| f.name() == name)
+}
+
+#[test]
+fn an_operator_is_printed_for_the_sequence_its_call_expects() {
+    let pair = function("pair_int_seq2");
+    assert!(
+        pair.contains(
+            "/// From `Pair` (SeqExcept.tla:22), as `IntSeq2`.\nfn pair_int_seq2(a: i32, b: i32) \
+             -> IntSeq2 {\n    IntSeq2::EMPTY.push(a).push(b)\n}"
+        ),
+        "{pair}"
+    );
+    // Q's branches take the struct Q is printed for, and so does the Pair it calls.
+    let q = function("q_int_seq2");
+    assert!(q.contains("IntSeq2::EMPTY.push(n - 1)"), "{q}");
+    assert!(q.contains("pair_int_seq2((n - 3).rem_euclid(2), "), "{q}");
+    // A literal's items take its element type: W calls One for IntSeq1.
+    let w = function("w_int_seq1_seq2");
+    assert!(
+        w.contains("IntSeq1Seq2::EMPTY.push(one_int_seq1(n - 1))"),
+        "{w}"
+    );
+    let load = function("step_load");
+    assert!(
+        load.contains("r.q = q_int_seq2(i32::from(e_n).rem_euclid(7));"),
+        "{load}"
+    );
+    assert!(
+        load.contains("q: one_int_seq1(i32::from(e_n).div_euclid(455)) }"),
+        "{load}"
+    );
+}
+
+#[test]
+fn each_sequence_an_operator_is_expected_as_has_a_function_of_its_own() {
+    assert!(function("one_int_seq1").contains("fn one_int_seq1(n: i32) -> IntSeq1 {"));
+    assert!(function("one_int_seq2").contains("fn one_int_seq2(n: i32) -> IntSeq2 {"));
+    let read = function("step_read");
+    assert!(
+        read.contains(
+            "one_int_seq2(s.w.item(1).item(1) + 1).concat(single_int_seq2(s.w.len() - 1))"
+        ),
+        "{read}"
+    );
+    let push = function("step_push");
+    assert!(
+        push.contains("old.push(one_int_seq1(i32::from(e_v) + 1))"),
+        "{push}"
+    );
+    // Rec compares Single with <<>>, where no sequence struct is expected: Single is printed for
+    // that too, before Read expects IntSeq2.
+    assert!(function("single").contains("fn single(x: i32) -> Option<Int> {"));
+    assert!(function("single_int_seq2").contains("fn single_int_seq2(x: i32) -> IntSeq2 {"));
+    assert!(function("step_rec").contains("(single(i32::from(e_i)) != None)"));
+    // No call prints these operators without an expected sequence.
+    for plain in ["one", "pair", "q", "w"] {
+        assert!(!has_function(plain), "{plain}");
+    }
+}
+
+#[test]
+fn an_operator_whose_result_is_the_expected_sequence_keeps_one_function() {
+    assert!(function("rest").contains("fn rest(q: IntSeq1) -> IntSeq1 {\n    q.tail()\n}"));
+    assert!(!has_function("rest_int_seq1"));
+    assert!(function("step_inner").contains("rest(old)"));
+    assert!(function("step_read").contains("rest(s.r.q)"));
+}
+
+#[test]
+fn an_operator_compared_with_a_sequence_takes_its_struct() {
+    let both = function("step_both");
+    assert!(
+        both.contains("(s.q != pair_int_seq2(s.q.item(2), s.q.item(1)))"),
+        "{both}"
+    );
+}
+
+#[test]
+fn a_function_built_in_a_let_definition_is_printed_where_it_is_used() {
+    // G, used twice and once whenever the IN body is evaluated, is bound once.
+    let push = function("step_push");
+    assert!(
+        push.contains(".map(|x| narrow((x + i32::from(e_v)).rem_euclid(2)));"),
+        "{push}"
+    );
+    assert!(
+        push.contains("fn step_push(s: Node, e_i: Int, e_v: Int) -> NodeOut {\n    let g = DOM_"),
+        "{push}"
+    );
+    assert!(
+        push.contains("i32::from(at(&g, i32::from(e_i).rem_euclid(2))) == 1"),
+        "{push}"
+    );
+    assert!(push.contains("IntArray2Seq1::EMPTY.push(g)"), "{push}");
+    // F, with a parameter, is inlined with its argument bound.
+    let load = function("step_load");
+    assert!(
+        load.contains("IntArray2Seq1::EMPTY.push({ let k = m - 1; DOM_"),
+        "{load}"
+    );
+    // Ix, a sequence, takes the struct of the field it is assigned to.
+    let read = function("step_read");
+    assert!(
+        read.contains("IntSeq2::from_fn(s.w.len(), |k| s.w.item(k).len())"),
+        "{read}"
+    );
+}
+
+#[test]
+fn a_sequence_built_in_a_let_definition_takes_the_struct_it_is_compared_with() {
+    let read = function("step_read");
+    assert!(
+        read.contains("(s.q != IntSeq2::from_fn(2, |k| (k + i32::from(e_i)).rem_euclid(2)))"),
+        "{read}"
+    );
+    // Printing Pr as a function over 1..2 fails, and the domain constant it registered is
+    // dropped: the domains are the node's and those of F and G.
+    let domains: Vec<&str> = generated()
+        .constants()
+        .iter()
+        .map(|(name, _)| name.as_str())
+        .filter(|name| name.starts_with("DOM"))
+        .collect();
+    assert_eq!(domains, ["DOM", "DOM_2", "DOM_3"]);
 }
 
 /// `tla-rs`'s value of `Expected`: per node and event, the outcome as `tla-rs` prints it.

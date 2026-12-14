@@ -69,4 +69,14 @@ impl RustType {
             None
         }
     }
+
+    /// The name of a sequence struct.
+    #[must_use]
+    pub fn seq_name(&self) -> Option<&str> {
+        if let Self::Seq(name, _, _) = self {
+            Some(name)
+        } else {
+            None
+        }
+    }
 }

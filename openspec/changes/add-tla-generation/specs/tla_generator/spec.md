@@ -33,7 +33,10 @@ The generator SHALL size each type from the spec's domains:
   function or a sequence. A sequence's items hold at most 65,535 scalar values (integers,
   Booleans, sets and enumeration values, counted through records, arrays and nested
   sequences), so its length fits a `u16`; the generator refuses a larger one and names the
-  count;
+  count. A sequence literal of two or more elements takes the sequence type its context
+  expects; an operator that returns one is printed as one function per sequence type its calls
+  expect, and the generator refuses such a literal where no context expects a type, naming the
+  definition it stands in;
 - **a domain with a sentinel:** an `Option` or the sentinel constant.
 
 `%` SHALL print as `rem_euclid`.

@@ -33,6 +33,17 @@ use crate::{FnItem, GenError, RustType, TypeTable};
 /// Printed Rust and its type.
 pub(crate) type Printed = (String, RustType);
 
+/// An instance of a module-level definition: the definition, and the sequence struct its call
+/// expects, if any.
+type InstanceKey = (DefId, Option<String>);
+
+/// A printed instance: its Rust name, result type and parameter types.
+type Instance = (String, RustType, Vec<RustType>);
+
+/// What an attempt that fails rolls back to: the types, the number of functions and of
+/// sentinels, and the instances.
+type Checkpoint = (TypeTable, usize, usize, HashMap<InstanceKey, Instance>);
+
 /// The printer: Rust for the definitions of a model, each operator a function, with the types
 /// it meets added to its [`TypeTable`].
 pub struct Printer<'m> {
@@ -46,8 +57,8 @@ pub struct Printer<'m> {
     used: HashSet<String>,
     /// The functions the definition being printed calls: no local takes one of their names.
     hidden: HashSet<String>,
-    /// Each printed operator: its Rust name, result type and parameter types.
-    instances: HashMap<DefId, (String, RustType, Vec<RustType>)>,
+    /// Each printed instance of an operator.
+    instances: HashMap<InstanceKey, Instance>,
     top: Option<TopCase>,
     /// The definitions of each `LET`, by where its `IN` body starts.
     lets: LetGroups,
@@ -112,6 +123,24 @@ impl<'m> Printer<'m> {
     ) -> Result<(String, RustType), GenError> {
         let def = self.def_id(name)?;
         self.instance(def, params)
+    }
+
+    /// The state an attempt that fails rolls back to.
+    fn checkpoint(&self) -> Checkpoint {
+        (
+            self.table.clone(),
+            self.fns.len(),
+            self.sentinels.len(),
+            self.instances.clone(),
+        )
+    }
+
+    /// Drops what was printed since `saved`.
+    fn rollback(&mut self, saved: Checkpoint) {
+        let (table, fns, sentinels, instances) = saved;
+        (self.table, self.instances) = (table, instances);
+        self.fns.truncate(fns);
+        self.sentinels.truncate(sentinels);
     }
 
     /// The functions printed, each after the functions it calls.

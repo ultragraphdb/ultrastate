@@ -92,24 +92,28 @@ impl Printer<'_> {
             return None;
         }
         let saved = (
+            self.checkpoint(),
             self.used.clone(),
             env.cur,
             env.variant.clone(),
             env.fields.clone(),
         );
-        let _back = env.push(Some(saved.1));
+        let _back = env.push(Some(saved.2));
         let printed = self.ex(def, body, env, None);
-        env.cur = saved.1;
+        env.cur = saved.2;
         // A body that needs the type its use expects, as a string literal does, is printed at
-        // each use.
-        let Ok((value, ty)) = printed else {
-            (self.used, _, env.variant, env.fields) = saved;
-            return None;
-        };
-        if is_simple(&value) || is_untyped(&value) || !settled(&ty) {
-            return None;
+        // each use, and what printing it here added is dropped.
+        match printed {
+            Ok((value, ty)) if !is_simple(&value) && !is_untyped(&value) && settled(&ty) => {
+                Some((self.fresh(&snake(info.name.as_str())), value, ty))
+            }
+            _ => {
+                let checkpoint;
+                (checkpoint, self.used, _, env.variant, env.fields) = saved;
+                self.rollback(checkpoint);
+                None
+            }
         }
-        Some((self.fresh(&snake(info.name.as_str())), value, ty))
     }
 }
 
