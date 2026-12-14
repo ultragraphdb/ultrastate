@@ -1,0 +1,36 @@
+//! The type `CheckError`.
+
+mod check_error_display;
+
+use ultrastate_tla::{LoadError, OracleError};
+
+/// Why a check cannot run. A check that runs and finds a disagreement reports it in its
+/// [`CheckReport`](crate::CheckReport) instead.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CheckError {
+    /// The command line is not one the checks take: what is wrong.
+    Usage(String),
+    /// The model does not load.
+    Load(LoadError),
+    /// The oracle cannot be built on the model.
+    Oracle(OracleError),
+    /// The model's variables are not those of the generated cluster.
+    Variables {
+        /// The generated cluster's variables.
+        expected: Vec<String>,
+        /// The model's variables.
+        found: Vec<String>,
+    },
+}
+
+impl From<LoadError> for CheckError {
+    fn from(error: LoadError) -> Self {
+        Self::Load(error)
+    }
+}
+
+impl From<OracleError> for CheckError {
+    fn from(error: OracleError) -> Self {
+        Self::Oracle(error)
+    }
+}

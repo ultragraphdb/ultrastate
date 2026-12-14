@@ -16,6 +16,10 @@ impl fmt::Display for GenReport {
             self.int_type,
             self.set_type
         )?;
-        write!(f, "\n{}", self.publish)
+        write!(f, "\n{}", self.publish)?;
+        if let Some(check) = &self.check {
+            write!(f, "\n{check}")?;
+        }
+        Ok(())
     }
 }

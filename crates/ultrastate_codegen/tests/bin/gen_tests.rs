@@ -46,6 +46,27 @@ fn refuses_an_out_path_that_is_not_a_folder() {
 }
 
 #[test]
+fn a_check_crate_needs_a_cluster() {
+    let dir = scratch("gen_check_needs_cluster");
+    let spec = fixture("");
+    let config = fixture("Constructs.cfg");
+    let output = run_gen(&[
+        "--check_crate",
+        "--folder_out_name=c",
+        spec.to_str().unwrap(),
+        config.to_str().unwrap(),
+        dir.to_str().unwrap(),
+    ]);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(
+        stderr(&output).contains("a check crate of Constructs.tla, which is not a cluster"),
+        "{}",
+        stderr(&output)
+    );
+    assert!(!dir.join("c").exists() && !dir.join("c_check").exists());
+}
+
+#[test]
 fn a_crate_needs_its_name() {
     let dir = scratch("gen_crate_needs_name");
     let spec = fixture("");

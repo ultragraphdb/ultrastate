@@ -8,6 +8,7 @@ members = [
     "crates/ultrastate_tla",
     "crates/ultrastate_codegen",
     "examples/paxos/paxos_simple/out/paxos_single",
+    "examples/paxos/paxos_simple/out/paxos_single_check",
 ]
 
 [workspace.package]
@@ -19,6 +20,7 @@ license = "Apache-2.0"
 [workspace.dependencies]
 # Internal Dependencies.
 ultrastate_statechart = { path = "crates/ultrastate_statechart" }
+ultrastate_sweep = { path = "crates/ultrastate_sweep" }
 ultrastate_tla = { path = "crates/ultrastate_tla" }
 
 # bbcvc's tla-rs, pinned by commit: the TLA+ checker, front end and oracle (add-tla-generation,

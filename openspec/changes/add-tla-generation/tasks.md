@@ -84,7 +84,7 @@ or in `ultrastate_sweep` are checked.
 ## 5. Conformance: the generated cluster held to its spec
 
 - [x] 5.1 Generate the cluster from `SynodCluster.tla` (D9) into `out/paxos_single/` beside the priest
-- [ ] 5.2 Generate `out/paxos_single_check/` (D13): α per type, the `ultrastate_sweep` model of the cluster, and the
+- [x] 5.2 Generate `out/paxos_single_check/` (D13): α per type, the `ultrastate_sweep` model of the cluster, and the
   check binaries
 - [ ] 5.3 α: equality with `InitNode` and injectivity over every value of each type with a domain of at most 2¹⁶
 - [ ] 5.4 Step agreement through `ultrastate_tla`'s oracle on every distinct reachable pair and on the obligations'

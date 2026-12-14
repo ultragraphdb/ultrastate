@@ -1,0 +1,29 @@
+# GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
+#
+# Generated:  2026-12-14 03:53:48 UTC
+# Generator:  ultrastate_codegen 0.1.0 (gen)
+# Parser:     tla-rs f1f6c668965d
+# Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+# Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
+# Obligations: checked
+# Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
+# Content:    sha256 620285aeb318e3d24eb55e9c4c3e9310d8ecd122923a3602d793a2ceae5943ec
+
+[package]
+name = "paxos_single_check"
+description = "The conformance checks of paxos_single, generated from SynodCluster.tla: alpha, the cluster as an ultrastate_sweep model, step agreement and successor sets against tla-rs"
+edition.workspace = true
+# tla-rs needs 1.90.
+rust-version = "1.90"
+version.workspace = true
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+paxos_single = { path = "../paxos_single" }
+dashmap = "6.1"
+ultrastate_sweep.workspace = true
+ultrastate_tla.workspace = true
+
+[lints]
+workspace = true

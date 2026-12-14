@@ -1,0 +1,112 @@
+//! The type `StepAgreement`.
+
+mod step_agreement_observer;
+
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
+
+use __CORE__::{step, Event, Node};
+use dashmap::DashSet;
+use ultrastate_tla::{Oracle, OracleError, ValueKey};
+
+use crate::Alpha;
+
+/// Step agreement: for each distinct pair of node and event it is given, the generated `step`
+/// and `tla-rs`'s `Step` agree through α, on the node's next state and its outbox. As the
+/// observer of an exploration it is given every pair the exploration applies.
+///
+/// It counts the distinct pairs given and those checked, and keeps the first disagreement,
+/// naming the node, the event and both results; after it, no pair is checked. Clones share
+/// the pairs and counts: one observes the exploration, another reads them after.
+#[derive(Clone)]
+pub struct StepAgreement {
+    shared: Arc<Pairs>,
+}
+
+/// The oracle, the pairs given, the pairs checked, and the first disagreement.
+struct Pairs {
+    oracle: Oracle,
+    given: DashSet<(Node, Event)>,
+    checked: AtomicUsize,
+    failure: Mutex<Option<String>>,
+}
+
+impl StepAgreement {
+    /// Step agreement through `oracle`, with no pair given.
+    #[must_use]
+    pub fn new(oracle: Oracle) -> Self {
+        Self {
+            shared: Arc::new(Pairs {
+                oracle,
+                given: DashSet::new(),
+                checked: AtomicUsize::new(0),
+                failure: Mutex::new(None),
+            }),
+        }
+    }
+
+    /// Checks `node` taking `event`, unless the pair was given before or a disagreement was
+    /// found.
+    pub fn check(&self, node: Node, event: Event) {
+        if !self.shared.given.insert((node, event)) || self.failure().is_some() {
+            return;
+        }
+        match self.compare(node, event) {
+            Ok(None) => {}
+            Ok(Some(disagreement)) => self.fail(disagreement),
+            Err(error) => self.fail(format!(
+                "the oracle failed on the node {node:?} taking {event:?}: {error}"
+            )),
+        }
+    }
+
+    /// The distinct pairs given.
+    #[must_use]
+    pub fn applied(&self) -> usize {
+        self.shared.given.len()
+    }
+
+    /// The distinct pairs checked.
+    #[must_use]
+    pub fn checked(&self) -> usize {
+        self.shared.checked.load(Ordering::Relaxed)
+    }
+
+    /// The first disagreement, if any.
+    #[must_use]
+    pub fn failure(&self) -> Option<String> {
+        self.shared
+            .failure
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    /// `None` when `step` and `Step` agree on `node` taking `event`; else the disagreement.
+    fn compare(&self, node: Node, event: Event) -> Result<Option<String>, OracleError> {
+        let oracle = &self.shared.oracle;
+        let (node_value, event_value) = (node.alpha(oracle)?, event.alpha(oracle)?);
+        let spec = oracle.step(&node_value, &event_value)?;
+        let generated = step(node, event).alpha(oracle)?;
+        let _: usize = self.shared.checked.fetch_add(1, Ordering::Relaxed);
+        if ValueKey::new(generated.clone())? == ValueKey::new(spec.clone())? {
+            return Ok(None);
+        }
+        Ok(Some(format!(
+            "step and Step disagree\nnode: {node:?}\n  as {node_value}\nevent: {event:?}\n  as \
+             {event_value}\ngenerated: {generated}\ntla-rs: {spec}"
+        )))
+    }
+
+    /// Keeps `disagreement` unless one is kept.
+    fn fail(&self, disagreement: String) {
+        let mut kept = self
+            .shared
+            .failure
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if kept.is_none() {
+            *kept = Some(disagreement);
+        }
+    }
+}

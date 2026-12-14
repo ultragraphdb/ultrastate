@@ -9,20 +9,25 @@ use tla_tools_resolve::RootName;
 use ultrastate_tla::{ModelConstant, ObligationSettings, Obligations, TlaModel};
 
 use super::USAGE;
+use crate::utils::files::relative;
 use crate::utils::git::git;
 use crate::utils::modules::module_files;
-use crate::{CrateWriter, GenCommand, GenError, GenReport, Generator, Provenance};
+use crate::{
+    CheckCrate, CrateWriter, GenCommand, GenError, GenReport, GeneratedCrate, GeneratedFile,
+    Generator, Provenance,
+};
 
 impl GenCommand {
     /// Generates: loads the model, prints the crate, checks the model's obligations unless the
-    /// run skips them, and writes the crate to `<out>/<name>`. The generated code's fallbacks
-    /// are unreachable only where the obligations hold.
+    /// run skips them, and writes the crate to `<out>/<name>`, and with `--check_crate` the
+    /// check crate to `<out>/<name>_check`, both with the same headers. The generated code's
+    /// fallbacks are unreachable only where the obligations hold.
     ///
     /// # Errors
     /// Any [`GenError`]: an out path that is not a folder, a spec folder that does not hold the
     /// module defining `Step`, a model that does not load, a construct the printer refuses, an
-    /// obligation that fails ([`GenError::Obligations`]), a foreign file in the crate, or a
-    /// failed write.
+    /// obligation that fails ([`GenError::Obligations`]), a check crate of a model without a
+    /// cluster, a foreign file in either crate, or a failed write.
     pub fn run(&self) -> Result<GenReport, GenError> {
         if !self.out().is_dir() {
             return Err(GenError::Usage(format!(
@@ -32,6 +37,12 @@ impl GenCommand {
         }
         let writer = CrateWriter::new(&self.out().join(self.crate_name()));
         writer.check_sources()?;
+        let check_writer = self
+            .writes_check_crate()
+            .then(|| CrateWriter::new(&self.out().join(format!("{}_check", self.crate_name()))));
+        if let Some(check_writer) = &check_writer {
+            check_writer.check_sources()?;
+        }
         let spec_dir = canonical(self.spec_dir())?;
         let model = TlaModel::load(self.config())?;
         let generated = Generator::new(&model, self.is_multiple()).generate()?;
@@ -64,8 +75,32 @@ impl GenCommand {
             generated.int_type().to_owned(),
             generated.set_type().to_owned(),
         );
+        let check = match check_writer {
+            Some(to) => Some((self.check_files(&generated, &to)?, to)),
+            None => None,
+        };
         let report = writer.write(&generated.crate_files(self.crate_name()), &provenance)?;
-        Ok(GenReport::new(writer.dir(), storage, report))
+        let mut gen_report = GenReport::new(writer.dir(), storage, report);
+        if let Some((files, to)) = check {
+            gen_report = gen_report.with_check(to.write(&files, &provenance)?);
+        }
+        Ok(gen_report)
+    }
+
+    /// The files of the check crate of `generated`, which `writer` writes; its oracle loads the
+    /// run's configuration, named as a path from the check crate's folder.
+    ///
+    /// # Errors
+    /// [`GenError::Unsupported`] when `generated` holds no cluster; [`GenError::Io`] when the
+    /// out folder or the configuration cannot be resolved.
+    fn check_files(
+        &self,
+        generated: &GeneratedCrate,
+        writer: &CrateWriter,
+    ) -> Result<Vec<GeneratedFile>, GenError> {
+        let dir = canonical(self.out())?.join(writer.dir().file_name().unwrap_or_default());
+        let config = relative(&dir, &canonical(self.config())?);
+        Ok(CheckCrate::new(generated, self.crate_name(), &config)?.files())
     }
 }
 

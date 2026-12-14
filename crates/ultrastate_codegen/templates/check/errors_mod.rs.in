@@ -1,0 +1,5 @@
+//! The errors of the checks.
+
+mod check_error;
+
+pub use check_error::CheckError;

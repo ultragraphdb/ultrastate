@@ -1,0 +1,184 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+
+use std::path::Path;
+
+use super::CheckCrate;
+use crate::GeneratedFile;
+use crate::utils::wrap::inner_doc;
+
+/// The files of a check crate that do not depend on the specification but through the names
+/// they substitute, by path below `src/`. The texts are in `templates/check/`.
+const TEMPLATES: [(&str, &str); 19] = [
+    (
+        "main.rs",
+        include_str!("../../../templates/check/main.rs.in"),
+    ),
+    (
+        "traits/mod.rs",
+        include_str!("../../../templates/check/traits_mod.rs.in"),
+    ),
+    (
+        "traits/alpha.rs",
+        include_str!("../../../templates/check/traits_alpha.rs.in"),
+    ),
+    (
+        "traits/alpha_state.rs",
+        include_str!("../../../templates/check/traits_alpha_state.rs.in"),
+    ),
+    (
+        "errors/mod.rs",
+        include_str!("../../../templates/check/errors_mod.rs.in"),
+    ),
+    (
+        "errors/check_error/mod.rs",
+        include_str!("../../../templates/check/check_error.rs.in"),
+    ),
+    (
+        "errors/check_error/check_error_display.rs",
+        include_str!("../../../templates/check/check_error_display.rs.in"),
+    ),
+    (
+        "types/check_args/mod.rs",
+        include_str!("../../../templates/check/check_args.rs.in"),
+    ),
+    (
+        "types/check_mode/mod.rs",
+        include_str!("../../../templates/check/check_mode.rs.in"),
+    ),
+    (
+        "types/check_report/mod.rs",
+        include_str!("../../../templates/check/check_report.rs.in"),
+    ),
+    (
+        "types/check_report/check_report_display.rs",
+        include_str!("../../../templates/check/check_report_display.rs.in"),
+    ),
+    (
+        "types/edge_counts/mod.rs",
+        include_str!("../../../templates/check/edge_counts.rs.in"),
+    ),
+    (
+        "types/step_agreement/mod.rs",
+        include_str!("../../../templates/check/step_agreement.rs.in"),
+    ),
+    (
+        "types/step_agreement/step_agreement_observer.rs",
+        include_str!("../../../templates/check/step_agreement_observer.rs.in"),
+    ),
+    (
+        "types/successor_sets/mod.rs",
+        include_str!("../../../templates/check/successor_sets.rs.in"),
+    ),
+    (
+        "types/successor_sets/successor_sets_observer.rs",
+        include_str!("../../../templates/check/successor_sets_observer.rs.in"),
+    ),
+    (
+        "utils/mod.rs",
+        include_str!("../../../templates/check/utils_mod.rs.in"),
+    ),
+    (
+        "utils/run.rs",
+        include_str!("../../../templates/check/run.rs.in"),
+    ),
+    (
+        "utils/receipt.rs",
+        include_str!("../../../templates/check/receipt.rs.in"),
+    ),
+];
+
+impl CheckCrate<'_> {
+    /// The crate: its manifest and every file below `src/`. Each body lacks the provenance
+    /// header.
+    #[must_use]
+    pub fn files(&self) -> Vec<GeneratedFile> {
+        let mut files = vec![GeneratedFile::new("Cargo.toml", self.manifest())];
+        let mut add = |path: &str, body: String| {
+            files.push(GeneratedFile::new(Path::new("src").join(path), body));
+        };
+        add("lib.rs", self.lib_file());
+        add("types/mod.rs", self.types_file());
+        add(
+            &format!("types/{}/mod.rs", self.model_module()),
+            self.model_file(),
+        );
+        for (path, body) in self.alpha_files() {
+            add(&path, body);
+        }
+        for (path, text) in TEMPLATES {
+            add(path, self.substitute(text));
+        }
+        files
+    }
+
+    /// `text` with the names of this crate, its core and the cluster in place of `__CHECK__`,
+    /// `__CORE__`, `__MODEL__`, `__CLUSTER__` and `__NODES__`.
+    fn substitute(&self, text: &str) -> String {
+        text.replace("__CHECK__", &self.name())
+            .replace("__CORE__", &self.core)
+            .replace("__MODEL__", &self.model_name())
+            .replace("__CLUSTER__", self.cluster.name())
+            .replace("__NODES__", self.cluster.nodes())
+    }
+
+    /// The manifest, below its header.
+    fn manifest(&self) -> String {
+        format!(
+            "[package]\nname = \"{name}\"\ndescription = \"The conformance checks of {core}, \
+             generated from {source}.tla: alpha, the cluster as an ultrastate_sweep model, step \
+             agreement and successor sets against tla-rs\"\nedition.workspace = true\n# tla-rs \
+             needs 1.90.\nrust-version = \"1.90\"\nversion.workspace = true\nlicense = \
+             \"Apache-2.0\"\npublish = false\n\n[dependencies]\n{core} = {{ path = \
+             \"../{core}\" }}\ndashmap = \"6.1\"\nultrastate_sweep.workspace = true\n\
+             ultrastate_tla.workspace = true\n\n[lints]\nworkspace = true\n",
+            name = self.name(),
+            core = self.core,
+            source = self.cluster.source_module(),
+        )
+    }
+
+    /// `src/lib.rs`: the crate's documentation, its modules and its exports.
+    fn lib_file(&self) -> String {
+        let doc = inner_doc(&format!(
+            "The conformance checks of `{core}`, generated from `{source}.tla`: α of each type \
+             of the core to its `tla-rs` value, the cluster as an `ultrastate_sweep` model, step \
+             agreement with `Step` and equal successor sets against `Next` through \
+             `ultrastate_tla`'s oracle, and the binary `{name}` that runs them. The core stays \
+             free of `tla-rs` and of `std`.",
+            core = self.core,
+            source = self.cluster.source_module(),
+            name = self.name(),
+        ));
+        format!(
+            "{doc}\nmod alpha;\nmod errors;\nmod traits;\nmod types;\nmod utils;\n\npub use \
+             errors::CheckError;\npub use traits::{{Alpha, AlphaState}};\npub use types::{{\
+             CheckArgs, CheckMode, CheckReport, EdgeCounts, StepAgreement, SuccessorSets, \
+             {model}}};\npub use utils::receipt::write_receipt;\npub use utils::run::run;\n",
+            model = self.model_name()
+        )
+    }
+
+    /// `src/types/mod.rs`: a module per type.
+    fn types_file(&self) -> String {
+        let mut modules = vec![
+            ("check_args", "CheckArgs".to_owned()),
+            ("check_mode", "CheckMode".to_owned()),
+            ("check_report", "CheckReport".to_owned()),
+            ("edge_counts", "EdgeCounts".to_owned()),
+            ("step_agreement", "StepAgreement".to_owned()),
+            ("successor_sets", "SuccessorSets".to_owned()),
+        ];
+        let model_module = self.model_module();
+        modules.push((&model_module, self.model_name()));
+        modules.sort();
+        let mods: String = modules.iter().map(|(m, _)| format!("mod {m};\n")).collect();
+        let uses: String = modules
+            .iter()
+            .map(|(m, t)| format!("pub use {m}::{t};\n"))
+            .collect();
+        format!("//! The types of the checks, one module each.\n\n{mods}\n{uses}")
+    }
+}

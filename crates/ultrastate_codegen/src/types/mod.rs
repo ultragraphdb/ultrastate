@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 pub(crate) mod arm_scope;
+mod check_crate;
 pub(crate) mod const_item;
 pub(crate) mod const_value;
 mod crate_subject;
@@ -40,6 +41,7 @@ mod type_table;
 mod type_variant;
 pub(crate) mod variant_index;
 
+pub use check_crate::CheckCrate;
 pub use crate_subject::CrateSubject;
 pub use crate_writer::CrateWriter;
 pub use fn_group::FnGroup;

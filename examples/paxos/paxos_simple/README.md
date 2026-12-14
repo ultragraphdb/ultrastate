@@ -7,8 +7,9 @@ From the publication to generated Rust:
 2. [`spec`](spec): the TLA+ specification of a priest and of the cluster,
    and the model checked.
 3. [`out`](out): the Rust crate [`paxos_single`](out/paxos_single), the priest
-   generated from the specification. Its traceability table, its receipt and
-   its back-to-back tests are still to come.
+   and the cluster generated from the specification, and the crate of their
+   checks against it, [`paxos_single_check`](out/paxos_single_check). Its
+   traceability table and its receipt are still to come.
 
 The multi-decree Parliament, Multi-Paxos, is the example
 [`../paxos_multi`](../paxos_multi).

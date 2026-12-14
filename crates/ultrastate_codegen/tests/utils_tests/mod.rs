@@ -24,8 +24,9 @@ pub fn synod_config() -> PathBuf {
     synod_spec().join("MCSynodCluster.cfg")
 }
 
-// `cluster_driver.rs` belongs to the test targets that hold a cluster fixture's model, which
-// include it by path.
+// `cluster_driver.rs` belongs to the test targets that hold a cluster fixture's model, and
+// `check_workspace.rs` to the test target that builds the fixtures' check crates; each includes
+// its file by path.
 
 /// The committed crate `paxos_single`.
 pub fn committed_crate() -> PathBuf {

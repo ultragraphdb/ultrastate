@@ -11,16 +11,17 @@
 use crate::utils::settings::{Order, Settings};
 use crate::utils::shared::Shared;
 use crate::utils::sweep;
-use crate::{Checker, CheckerBuilder, CheckerVisitor, Model};
+use crate::{Checker, CheckerBuilder, CheckerVisitor, ExpansionObserver, Model};
 use std::hash::Hash;
 use std::sync::Arc;
 
-impl<M, V> CheckerBuilder<M, V>
+impl<M, V, O> CheckerBuilder<M, V, O>
 where
     M: Model + Send + Sync + 'static,
     M::State: Hash + Clone + Send + Sync + 'static,
     M::Action: Clone + Send + Sync + 'static,
     V: CheckerVisitor<M> + Send + Sync + 'static,
+    O: ExpansionObserver<M> + Send + Sync + 'static,
 {
     /// Starts a breadth-first run on background threads. With one thread,
     /// the path to each discovery is a shortest one.
@@ -46,7 +47,7 @@ where
             threads: self.threads,
         };
         let shared = Arc::new(Shared::new(self.model, settings));
-        let handles = sweep::spawn(&shared, self.visitor);
+        let handles = sweep::spawn(&shared, self.visitor, self.observer);
         Checker::new(shared, handles)
     }
 }

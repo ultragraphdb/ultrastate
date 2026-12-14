@@ -1,0 +1,101 @@
+//! The type `CheckArgs`.
+
+use std::path::{Path, PathBuf};
+
+use crate::{CheckError, CheckMode, __MODEL__};
+
+/// A run of the checks, as its command line gives it: the mode, the threads, the bound on the
+/// states visited, the model configuration, and the file the receipt goes to.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CheckArgs {
+    mode: CheckMode,
+    threads: usize,
+    max_states: Option<usize>,
+    config: PathBuf,
+    receipt: Option<PathBuf>,
+}
+
+impl CheckArgs {
+    /// How the checks are called.
+    pub const USAGE: &'static str = "usage: __CHECK__ <plain|steps|edges> [--threads=<n>] \
+[--max_states=<n>] [--config=<model config>] [--receipt=<file>]";
+
+    /// The run `args` describe: the mode, then the flags in any order. Without `--threads` the
+    /// run takes every core; without `--config`, the configuration the crate was generated
+    /// from.
+    ///
+    /// # Errors
+    /// [`CheckError::Usage`] for a missing or unknown mode, an unknown argument, or a count
+    /// that is not a positive number.
+    pub fn parse(args: &[String]) -> Result<Self, CheckError> {
+        let mut words = args.iter();
+        let name = words.next().ok_or_else(|| usage("no mode given"))?;
+        let mode =
+            CheckMode::named(name).ok_or_else(|| usage(&format!("an unknown mode {name}")))?;
+        let mut parsed = Self {
+            mode,
+            threads: std::thread::available_parallelism().map_or(1, std::num::NonZeroUsize::get),
+            max_states: None,
+            config: Path::new(env!("CARGO_MANIFEST_DIR")).join(__MODEL__::CONFIG),
+            receipt: None,
+        };
+        for word in words {
+            if let Some(digits) = word.strip_prefix("--threads=") {
+                parsed.threads = count(word, digits)?;
+            } else if let Some(digits) = word.strip_prefix("--max_states=") {
+                parsed.max_states = Some(count(word, digits)?);
+            } else if let Some(path) = word.strip_prefix("--config=") {
+                parsed.config = PathBuf::from(path);
+            } else if let Some(path) = word.strip_prefix("--receipt=") {
+                parsed.receipt = Some(PathBuf::from(path));
+            } else {
+                return Err(usage(&format!("an unknown argument {word}")));
+            }
+        }
+        Ok(parsed)
+    }
+
+    /// What the run checks.
+    #[must_use]
+    pub fn mode(&self) -> CheckMode {
+        self.mode
+    }
+
+    /// The threads the exploration runs on.
+    #[must_use]
+    pub fn threads(&self) -> usize {
+        self.threads
+    }
+
+    /// The most states the exploration visits, if bounded.
+    #[must_use]
+    pub fn max_states(&self) -> Option<usize> {
+        self.max_states
+    }
+
+    /// The model configuration the oracle loads.
+    #[must_use]
+    pub fn config(&self) -> &Path {
+        &self.config
+    }
+
+    /// The file the receipt is written to, if any.
+    #[must_use]
+    pub fn receipt(&self) -> Option<&Path> {
+        self.receipt.as_deref()
+    }
+}
+
+/// The usage error `message`.
+fn usage(message: &str) -> CheckError {
+    CheckError::Usage(message.to_owned())
+}
+
+/// The positive count `digits` of the argument `word`.
+fn count(word: &str, digits: &str) -> Result<usize, CheckError> {
+    digits
+        .parse()
+        .ok()
+        .filter(|n| *n > 0)
+        .ok_or_else(|| usage(&format!("{word}: a positive number")))
+}

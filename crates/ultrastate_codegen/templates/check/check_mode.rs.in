@@ -1,0 +1,35 @@
+//! The type `CheckMode`.
+
+/// What a run checks while it explores the cluster.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum CheckMode {
+    /// The exploration alone, with the invariants the core translates.
+    Plain,
+    /// Step agreement: each distinct pair of node and event applied, against `Step`.
+    Steps,
+    /// Successor sets: each expanded state's successors, against `Next`.
+    Edges,
+}
+
+impl CheckMode {
+    /// The mode named `name`: `plain`, `steps` or `edges`.
+    #[must_use]
+    pub fn named(name: &str) -> Option<Self> {
+        match name {
+            "plain" => Some(Self::Plain),
+            "steps" => Some(Self::Steps),
+            "edges" => Some(Self::Edges),
+            _ => None,
+        }
+    }
+
+    /// The mode's name.
+    #[must_use]
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Plain => "plain",
+            Self::Steps => "steps",
+            Self::Edges => "edges",
+        }
+    }
+}

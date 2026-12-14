@@ -34,7 +34,8 @@ For each reachable state of the generated cluster, the generated successors thro
 as a set of values, `tla-rs`'s successors of α of the state under the cluster spec's `Next`.
 Values SHALL be compared by `tla-rs`'s equality, not as printed text. A disagreement SHALL fail
 the run and name the state and the side with the extra successor. The initial states SHALL
-correspond under α.
+correspond under α. The run SHALL report each side's successor count with and without repeats:
+`tla-rs` generates a step once for each disjunct of its guard that holds.
 
 #### Scenario: The Synod cluster
 - **WHEN** the successor sets are compared on the Synod cluster

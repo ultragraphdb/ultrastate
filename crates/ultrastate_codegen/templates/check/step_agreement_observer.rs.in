@@ -1,0 +1,21 @@
+//! Step agreement as the observer of an exploration.
+
+use __CORE__::{Action, __CLUSTER__};
+use ultrastate_sweep::ExpansionObserver;
+
+use crate::{StepAgreement, __MODEL__};
+
+impl ExpansionObserver<__MODEL__> for StepAgreement {
+    /// Checks each action's node, in `state`, taking its event.
+    fn expanded(&self, _: &__MODEL__, state: &__CLUSTER__, actions: &[Action]) {
+        for action in actions {
+            let node = usize::try_from(action.node())
+                .ok()
+                .and_then(|i| state.__NODES__().get(i));
+            match node {
+                Some(node) => self.check(*node, action.event()),
+                None => self.fail(format!("an action of the node {}, not in the cluster", action.node())),
+            }
+        }
+    }
+}

@@ -24,3 +24,6 @@ rustc-ice-*.txt
 
 # Python bytecode caches, from the script tests
 __pycache__/
+
+# Replay folders that make check-generated leaves beside an out folder when interrupted.
+.check-generated-*/

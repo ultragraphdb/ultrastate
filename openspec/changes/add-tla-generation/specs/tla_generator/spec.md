@@ -97,6 +97,10 @@ crate to `<out>/<name>/` and name the package `<name>`; the name SHALL match `[a
 - **WHEN** the generator runs with `--multiple_out_files --folder_out_name=paxos_single`
 - **THEN** `out/paxos_single/` holds a package named `paxos_single` with `src/types/`, `src/step/`, `src/constants.rs`, `src/operators.rs` and `src/utils.rs`, and the crate's public API equals the single-file layout's
 
+#### Scenario: The check crate beside the core
+- **WHEN** the generator runs with `--check_crate` on a cluster
+- **THEN** it also writes the `std` package `<name>_check` to `<out>/<name>_check/`, with the same headers: α of each type, the cluster as an `ultrastate_sweep` model and the binary `<name>_check`, whose modes `plain`, `steps` and `edges` explore, check step agreement and compare successor sets; on a root module that is not a cluster it writes nothing and says so
+
 ### Requirement: Deterministic output with provenance
 Each generated file SHALL open with the repository's license header and a header that states:
 - generated code, not to be edited;
@@ -175,8 +179,9 @@ The generator SHALL format its output in a staging folder and then publish it fi
 Each generated crate SHALL be committed and SHALL be a workspace member, so the workspace's build,
 tests and lints cover it without the generator. `make check-generated` SHALL check every
 generated file against the hash in its header. When `ULTRASTATE_GENERATOR` names the generator
-binary, it SHALL also replay each crate's recorded command into a temporary folder and compare
-the files. Without the binary it SHALL report the regeneration as skipped.
+binary, it SHALL also replay each recorded command once into a temporary folder and compare the
+files of each crate it writes; a crate it writes that is not committed fails the check. Without
+the binary it SHALL report the regeneration as skipped.
 
 #### Scenario: A model change nobody regenerated for
 - **WHEN** `MaxDecree` is changed in `MCSynodCluster.cfg` and the crate is not regenerated

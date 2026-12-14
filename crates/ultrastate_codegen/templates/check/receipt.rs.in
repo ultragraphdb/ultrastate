@@ -1,0 +1,15 @@
+//! The receipt of a run.
+
+use std::io::Write;
+use std::path::Path;
+
+use crate::CheckReport;
+
+/// Writes the receipt of `report` to `path`: the report's lines.
+///
+/// # Errors
+/// The error of creating or writing the file.
+pub fn write_receipt(report: &CheckReport, path: &Path) -> std::io::Result<()> {
+    let mut file = std::fs::File::create(path)?;
+    writeln!(file, "{report}")
+}

@@ -100,6 +100,7 @@ pub(super) fn items(
         helpers: printer.helpers(&all_code, set_bits),
         storage: (int_type.to_owned(), set_type.to_owned()),
         cluster: None,
+        defs: printer.table().defs().to_vec(),
     })
 }
 

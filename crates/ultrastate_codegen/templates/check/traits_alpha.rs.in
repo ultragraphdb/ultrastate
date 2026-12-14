@@ -1,0 +1,14 @@
+//! The trait `Alpha`.
+
+use ultrastate_tla::{Oracle, OracleError, Value};
+
+/// α: a value of the generated core as its `tla-rs` value. Records, sets and functions are
+/// built through the oracle, after its model has loaded and set `tla-rs`'s order of strings.
+/// Each Rust field maps to one TLA+ field, and distinct values of a type map to distinct values.
+pub trait Alpha {
+    /// α of `self`.
+    ///
+    /// # Errors
+    /// [`OracleError::Value`] when `tla-rs` refuses a set or function α builds.
+    fn alpha(&self, oracle: &Oracle) -> Result<Value, OracleError>;
+}

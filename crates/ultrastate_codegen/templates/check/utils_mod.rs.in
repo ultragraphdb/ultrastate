@@ -1,0 +1,4 @@
+//! A run of the checks, and its receipt.
+
+pub(crate) mod receipt;
+pub(crate) mod run;

@@ -81,6 +81,22 @@ pub(crate) fn recorded_hash(header: &[&str]) -> Option<String> {
     })
 }
 
+/// The path to `to` from the folder `from`, both absolute and without links, with `/` between
+/// its parts: `..` for each part of `from` below the parts they share, then the rest of `to`.
+pub(crate) fn relative(from: &Path, to: &Path) -> String {
+    let (from, to): (Vec<_>, Vec<_>) = (from.components().collect(), to.components().collect());
+    let shared = from.iter().zip(&to).take_while(|(a, b)| a == b).count();
+    let up = from.len().saturating_sub(shared);
+    let down = to
+        .iter()
+        .skip(shared)
+        .map(|c| c.as_os_str().to_string_lossy().into_owned());
+    std::iter::repeat_n("..".to_owned(), up)
+        .chain(down)
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
 /// Reads `path` as text.
 pub(crate) fn read(path: &Path) -> Result<String, GenError> {
     std::fs::read_to_string(path).map_err(|error| GenError::io(path, &error))

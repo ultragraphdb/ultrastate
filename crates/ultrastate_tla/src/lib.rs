@@ -23,8 +23,8 @@
 //!
 //! [`Oracle`] evaluates a cluster specification on [`Value`]s, for the checks that hold a
 //! generated core to it: `Step` and `InitNode` applied to values, the initial states and the
-//! successors of a state under `Next`. [`ValueKey`] makes a value a hash key under `tla-rs`'s
-//! equality.
+//! successors of a state under `Next`, and a [`StateSetComparison`] of a generated cluster's
+//! states with those. [`ValueKey`] makes a value a hash key under `tla-rs`'s equality.
 
 mod errors;
 mod types;
@@ -37,6 +37,6 @@ pub use types::{
     ArmReport, ClusterShape, ClusterTypes, ClusterVariable, EnumType, Field, FunctionType,
     IntDomain, Location, ModelConstant, NodeTypes, ObligationFailure, ObligationReport,
     ObligationSettings, ObligationSubject, Obligations, OperatorReport, Oracle, RecordType,
-    Refusal, Sentinel, SeqType, StepArm, SubsetCheck, TlaModel, TlaModule, TlaType, UnionType,
-    ValueKey, Variant, Violation,
+    Refusal, Sentinel, SeqType, StateSetComparison, StepArm, SubsetCheck, TlaModel, TlaModule,
+    TlaType, UnionType, ValueKey, Variant, Violation,
 };

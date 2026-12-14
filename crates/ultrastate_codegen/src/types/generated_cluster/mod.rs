@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use crate::TypeItem;
+use crate::{RustType, TypeItem};
 
 /// The items of a generated cluster: its state struct with `init` and the getters, the action
 /// type and the bitset structs, and the `impl` blocks of its actions, its step `next` and its
@@ -18,6 +18,8 @@ pub struct GeneratedCluster {
     impls: Vec<(String, String)>,
     claims: Vec<String>,
     left: Vec<String>,
+    variables: Vec<(String, RustType, String)>,
+    nodes: String,
 }
 
 /// The parts [`GeneratedCluster::new`] takes, by name.
@@ -38,6 +40,10 @@ pub(crate) struct ClusterParts {
     pub claims: Vec<String>,
     /// The claims left to the checks.
     pub left: Vec<String>,
+    /// The state variables in declaration order: field name, type and `TLA+` name.
+    pub variables: Vec<(String, RustType, String)>,
+    /// The field name of the nodes.
+    pub nodes: String,
 }
 
 impl GeneratedCluster {
@@ -51,6 +57,8 @@ impl GeneratedCluster {
             impls: parts.impls,
             claims: parts.claims,
             left: parts.left,
+            variables: parts.variables,
+            nodes: parts.nodes,
         }
     }
 
@@ -102,5 +110,18 @@ impl GeneratedCluster {
     #[must_use]
     pub fn left(&self) -> &[String] {
         &self.left
+    }
+
+    /// The state variables in the order the specification declares them: each one's field
+    /// name, which is also its getter's, its type, and its `TLA+` name.
+    #[must_use]
+    pub fn variables(&self) -> &[(String, RustType, String)] {
+        &self.variables
+    }
+
+    /// The field name of the nodes, a function from the node identities to `Node`.
+    #[must_use]
+    pub fn nodes(&self) -> &str {
+        &self.nodes
     }
 }

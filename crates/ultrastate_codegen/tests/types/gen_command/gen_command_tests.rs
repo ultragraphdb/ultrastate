@@ -36,6 +36,24 @@ fn defaults_to_one_module_and_checked_obligations() {
     let command = parse(&["--folder_out_name=p", "spec", "a.cfg", "out"]).unwrap();
     assert!(!command.is_multiple());
     assert!(!command.skips_obligations());
+    assert!(!command.writes_check_crate());
+}
+
+#[test]
+fn reads_the_flag_that_writes_the_check_crate() {
+    let command = parse(&[
+        "--check_crate",
+        "spec",
+        "a.cfg",
+        "--folder_out_name=p",
+        "out",
+    ]);
+    let command = command.unwrap();
+    assert!(command.writes_check_crate());
+    assert_eq!(
+        command.command_line(Path::new("/")),
+        "gen --check_crate --folder_out_name=p spec a.cfg out"
+    );
 }
 
 #[test]

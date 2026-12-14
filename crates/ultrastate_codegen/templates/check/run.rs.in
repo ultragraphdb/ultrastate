@@ -1,0 +1,61 @@
+//! A run of the checks: the exploration of the cluster, with the check its mode names
+//! observing every state expanded.
+
+use ultrastate_sweep::{Checker, CheckerBuilder, ExpansionObserver, Model, NoObserver};
+use ultrastate_tla::{Oracle, TlaModel};
+
+use crate::{CheckArgs, CheckError, CheckMode, CheckReport, StepAgreement, SuccessorSets, __MODEL__};
+
+/// Runs the checks `args` describe and reports what they found. The oracle's model, loaded
+/// from `args.config()`, is the one model the process holds.
+///
+/// # Errors
+/// [`CheckError::Load`] when the model does not load, [`CheckError::Oracle`] when the oracle
+/// cannot be built on it, and [`CheckError::Variables`] when its variables are not the
+/// cluster's.
+pub fn run(args: &CheckArgs) -> Result<CheckReport, CheckError> {
+    match args.mode() {
+        CheckMode::Plain => Ok(CheckReport::new(args, &explore(args, NoObserver::default()))),
+        CheckMode::Steps => {
+            let steps = StepAgreement::new(oracle(args)?);
+            let checker = explore(args, steps.clone());
+            Ok(CheckReport::new(args, &checker)
+                .with_failure(steps.failure())
+                .with_pairs(steps.applied(), steps.checked()))
+        }
+        CheckMode::Edges => {
+            let edges = SuccessorSets::new(oracle(args)?);
+            edges.check_init(&__MODEL__::default().init_states());
+            let checker = explore(args, edges.clone());
+            Ok(CheckReport::new(args, &checker)
+                .with_edges(edges.counts())
+                .with_failure(edges.failure()))
+        }
+    }
+}
+
+/// The oracle of the model `args.config()` names, whose variables are the cluster's.
+fn oracle(args: &CheckArgs) -> Result<Oracle, CheckError> {
+    let oracle = Oracle::new(&TlaModel::load(args.config())?)?;
+    if oracle.variables() != __MODEL__::VARIABLES {
+        return Err(CheckError::Variables {
+            expected: __MODEL__::VARIABLES.map(str::to_owned).to_vec(),
+            found: oracle.variables().to_vec(),
+        });
+    }
+    Ok(oracle)
+}
+
+/// The joined breadth-first exploration of the cluster on `args.threads()` threads, within
+/// `args.max_states()`, shown to `observer`.
+fn explore<O>(args: &CheckArgs, observer: O) -> Checker<__MODEL__>
+where
+    O: ExpansionObserver<__MODEL__> + Send + Sync + 'static,
+{
+    let builder = CheckerBuilder::new(__MODEL__::default()).threads(args.threads());
+    let builder = match args.max_states() {
+        Some(max) => builder.max_states(max),
+        None => builder,
+    };
+    builder.observer(observer).spawn_bfs().join()
+}

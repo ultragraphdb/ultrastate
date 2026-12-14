@@ -1,0 +1,23 @@
+//! The message of a `CheckError`.
+
+use std::fmt;
+
+use crate::CheckError;
+
+impl fmt::Display for CheckError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Usage(message) => write!(f, "{message}\n{}", crate::CheckArgs::USAGE),
+            Self::Load(error) => write!(f, "the model does not load: {error}"),
+            Self::Oracle(error) => write!(f, "the oracle cannot be built: {error}"),
+            Self::Variables { expected, found } => write!(
+                f,
+                "the model's variables are {}, the generated cluster's {}",
+                found.join(", "),
+                expected.join(", ")
+            ),
+        }
+    }
+}
+
+impl std::error::Error for CheckError {}

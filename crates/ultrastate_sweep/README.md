@@ -167,6 +167,12 @@ actors under static dispatch).
   initial state lies outside the boundary.
 - **Static dispatch.** A visitor is a type parameter of `CheckerBuilder`,
   not a boxed trait object.
+- **An observer of expansions.** `CheckerBuilder::observer` takes an
+  `ExpansionObserver`, called once for each state expanded with the actions
+  it offers, before they are applied. A visitor is given a path, which the
+  checker replays from an initial state; an observer is given the state.
+  The conformance checks of a generated cluster hold each expanded state
+  and its actions to a specification through it.
 - **Layout and names.** One type per module, private fields with
   constructors and getters (`Envelope::new`, `state.actor_states()`, …),
   everything exported from the crate root. The ordered reliable link's

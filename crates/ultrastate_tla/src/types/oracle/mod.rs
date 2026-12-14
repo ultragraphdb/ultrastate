@@ -3,6 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+mod oracle_compare;
 mod oracle_next;
 mod oracle_step;
 mod oracle_values;

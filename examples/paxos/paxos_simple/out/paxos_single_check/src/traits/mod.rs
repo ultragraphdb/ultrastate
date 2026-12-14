@@ -1,0 +1,23 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+//
+// GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
+//
+// Generated:  2026-12-14 03:53:48 UTC
+// Generator:  ultrastate_codegen 0.1.0 (gen)
+// Parser:     tla-rs f1f6c668965d
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
+// Obligations: checked
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
+// Content:    sha256 be2dc758f31d393808bdd90d252af69351c3c463cd29e401c5240d313f89090f
+
+//! The traits of the checks: α of a value and of a cluster state.
+
+mod alpha;
+mod alpha_state;
+
+pub use alpha::Alpha;
+pub use alpha_state::AlphaState;

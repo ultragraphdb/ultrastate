@@ -1,0 +1,13 @@
+//! Successor sets as the observer of an exploration.
+
+use __CORE__::{Action, __CLUSTER__};
+use ultrastate_sweep::ExpansionObserver;
+
+use crate::{SuccessorSets, __MODEL__};
+
+impl ExpansionObserver<__MODEL__> for SuccessorSets {
+    /// Compares the successors of `state` by `actions`.
+    fn expanded(&self, _: &__MODEL__, state: &__CLUSTER__, actions: &[Action]) {
+        self.check(state, actions);
+    }
+}

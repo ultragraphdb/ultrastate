@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #[cfg(test)]
+mod check_crate;
+#[cfg(test)]
 mod crate_subject;
 #[cfg(test)]
 mod crate_writer;

@@ -87,3 +87,13 @@ every way a fair class could continue. A run ended by a bound SHALL report the b
 #### Scenario: A fair exit outside the boundary
 - **WHEN** a state loops on itself and its only weakly fair exit leads outside the boundary
 - **THEN** the run reports that no fair behaviour exists
+
+### Requirement: An observer of expansions
+A checker SHALL accept an observer that it shows each state it expands, once, with the actions
+the model offers there, before it applies them. A state at the depth bound is not expanded and
+not shown. The observer SHALL be statically dispatched, keep no global state and see no paths,
+so that a run with an observer explores and keeps what a run without one does.
+
+#### Scenario: Each state shown once
+- **WHEN** a model of 25 states is explored with an observer on one thread and on three
+- **THEN** the observer is shown each of the 25 states once, with the actions the model offers there, and as many actions in all as the run has events

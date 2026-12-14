@@ -44,8 +44,8 @@ mod utils;
 
 pub use errors::{ExploreError, SweepError};
 pub use traits::{
-    Actor, CheckerVisitor, ConsistencyTester, Digest, KeptInArena, Model, Reporter, Representative,
-    Rewrite, Scenario, SequentialSpec,
+    Actor, CheckerVisitor, ConsistencyTester, Digest, ExpansionObserver, KeptInArena, Model,
+    Reporter, Representative, Rewrite, Scenario, SequentialSpec,
 };
 #[cfg(all(unix, target_pointer_width = "64"))]
 pub use types::Arena;
@@ -54,8 +54,8 @@ pub use types::{
     Bound, Bounds, Checker, CheckerBuilder, Chooser, Command, Condition, Decision, DenseNatMap,
     DenseNatMapIntoIter, Digester, DiscoveryClassification, Envelope, Expectation, ExploreReport,
     Fairness, Fault, HashableHashMap, HashableHashSet, Id, Kind, LinearizabilityTester,
-    LossyNetwork, Network, NetworkDeliverableIter, NetworkIter, NoVisitor, OrlActor, OrlMsg,
-    OrlState, OrlStorage, OrlTimer, Out, Path, PathRecorder, Prng, Property, RandomChoices,
+    LossyNetwork, Network, NetworkDeliverableIter, NetworkIter, NoObserver, NoVisitor, OrlActor,
+    OrlMsg, OrlState, OrlStorage, OrlTimer, Out, Path, PathRecorder, Prng, Property, RandomChoices,
     Receipt, RecordMsg, Register, RegisterActor, RegisterActorState, RegisterMsg, RegisterOp,
     RegisterRet, Replayed, ReportDiscovery, RewritePlan, Script, Seen, Sequencer,
     SequentialConsistencyTester, StateRecorder, Stepped, Strength, Timers, VecOp, VecRet,

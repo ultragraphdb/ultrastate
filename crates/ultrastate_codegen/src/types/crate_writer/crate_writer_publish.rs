@@ -14,7 +14,8 @@ use crate::{CrateWriter, GenError, GeneratedFile, Provenance, PublishReport};
 
 impl CrateWriter {
     /// Writes `files` with their headers to a fresh staging folder in the crate's folder and
-    /// formats them; returns the staging folder.
+    /// formats them from the crate roots, `src/lib.rs` and `src/main.rs`; returns the staging
+    /// folder.
     ///
     /// # Errors
     /// [`GenError::Io`] or [`GenError::Rustfmt`].
@@ -35,10 +36,12 @@ impl CrateWriter {
             };
             write(&staging.join(file.path()), &(header + file.body()))?;
         }
-        let lib = staging.join("src/lib.rs");
-        if lib.exists() {
-            // rustfmt follows the `mod` declarations from lib.rs into every module file.
-            rustfmt(&lib, &staging.join("rustfmt.toml"))?;
+        for root in ["src/lib.rs", "src/main.rs"] {
+            let root = staging.join(root);
+            if root.exists() {
+                // rustfmt follows the `mod` declarations of a root into every module file.
+                rustfmt(&root, &staging.join("rustfmt.toml"))?;
+            }
         }
         Ok(staging)
     }

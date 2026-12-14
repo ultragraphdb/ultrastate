@@ -1,0 +1,15 @@
+//! The trait `AlphaState`.
+
+use std::sync::Arc;
+
+use ultrastate_tla::{Oracle, OracleError, Value};
+
+/// α of a cluster state: α of each variable, in the order the specification declares them, as
+/// the oracle takes a state.
+pub trait AlphaState {
+    /// α of `self`, one value per variable.
+    ///
+    /// # Errors
+    /// [`OracleError::Value`] when `tla-rs` refuses a set or function α builds.
+    fn alpha_state(&self, oracle: &Oracle) -> Result<Arc<[Value]>, OracleError>;
+}

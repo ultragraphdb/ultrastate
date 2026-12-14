@@ -7,7 +7,7 @@ mod generated_crate_files;
 
 use std::path::{Path, PathBuf};
 
-use crate::{CrateSubject, FnItem, GeneratedCluster, TypeItem};
+use crate::{CrateSubject, FnItem, GeneratedCluster, TypeDef, TypeItem};
 
 /// The items of a generated crate, before they are laid out in files: constants, type aliases,
 /// types, functions and helpers, each named, with the subject its documentation names.
@@ -25,6 +25,7 @@ pub struct GeneratedCrate {
     int_type: String,
     set_type: String,
     cluster: Option<GeneratedCluster>,
+    defs: Vec<TypeDef>,
 }
 
 /// The parts [`GeneratedCrate::new`] takes, by name.
@@ -43,6 +44,8 @@ pub(crate) struct CrateItems {
     pub storage: (String, String),
     /// The cluster, when the root specification is one.
     pub cluster: Option<GeneratedCluster>,
+    /// The definitions of the types, the cluster's included.
+    pub defs: Vec<TypeDef>,
 }
 
 impl GeneratedCrate {
@@ -65,6 +68,7 @@ impl GeneratedCrate {
             int_type: items.storage.0,
             set_type: items.storage.1,
             cluster: items.cluster,
+            defs: items.defs,
         }
     }
 
@@ -138,5 +142,11 @@ impl GeneratedCrate {
     #[must_use]
     pub fn cluster(&self) -> Option<&GeneratedCluster> {
         self.cluster.as_ref()
+    }
+
+    /// The definitions of the types, the cluster's included, each after the types it uses.
+    #[must_use]
+    pub fn type_defs(&self) -> &[TypeDef] {
+        &self.defs
     }
 }

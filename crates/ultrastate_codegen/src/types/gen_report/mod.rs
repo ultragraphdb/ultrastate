@@ -9,14 +9,15 @@ use std::path::{Path, PathBuf};
 
 use crate::PublishReport;
 
-/// What a run of `gen` wrote: the crate's folder, the storage types of `Int` and `Set`, and what
-/// publishing changed.
+/// What a run of `gen` wrote: the crate's folder, the storage types of `Int` and `Set`, what
+/// publishing changed, and what publishing the check crate changed, if the run wrote one.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GenReport {
     path: PathBuf,
     int_type: String,
     set_type: String,
     publish: PublishReport,
+    check: Option<PublishReport>,
 }
 
 impl GenReport {
@@ -30,6 +31,16 @@ impl GenReport {
             int_type,
             set_type,
             publish,
+            check: None,
+        }
+    }
+
+    /// This report, with `check`, what publishing the check crate changed.
+    #[must_use]
+    pub(crate) fn with_check(self, check: PublishReport) -> Self {
+        Self {
+            check: Some(check),
+            ..self
         }
     }
 
@@ -55,5 +66,11 @@ impl GenReport {
     #[must_use]
     pub fn publish(&self) -> &PublishReport {
         &self.publish
+    }
+
+    /// What publishing the check crate changed, if the run wrote one.
+    #[must_use]
+    pub fn check(&self) -> Option<&PublishReport> {
+        self.check.as_ref()
     }
 }

@@ -13,10 +13,12 @@ Cargo.toml carries the generated-code header.
 The hash check needs nothing but Python. A file whose code no longer matches the SHA-256 on its
 `Content:` line was edited by hand, and a file under src/ without the header was not generated.
 
-The regeneration replays each crate's `Command:` line (from its Cargo.toml) from the
-repository's root, writing into a temporary folder, and compares the two crates file by file:
-a difference means the specification, the model or the generator changed and nobody
-regenerated. Without ULTRASTATE_GENERATOR it is skipped, and the script says so.
+The regeneration replays each `Command:` line (from the crates' Cargo.toml) once from the
+repository's root, writing into a temporary folder beside the out folder, and compares each
+crate the command wrote file by file with the committed one: a difference means the
+specification, the model or the generator changed and nobody regenerated. One command may write several crates, such as a core
+and its check crate (`--check_crate`); a crate it writes that is not committed is a problem too.
+Without ULTRASTATE_GENERATOR it is skipped, and the script says so.
 
 Exits 1 if any check fails.
 """
@@ -104,33 +106,49 @@ def hashes(crate):
             for rel in crate_files(crate)}
 
 
-def check_regenerated(crate, generator):
-    """Problems found by regenerating the crate with its recorded command into a temporary folder."""
+def command_of(crate):
+    """The crate's recorded command, or None."""
     header, _ = split_header((crate / "Cargo.toml").read_text(encoding="utf-8"))
-    command = field(header, "Command")
-    if not command:
-        return ["Cargo.toml: no Command: line to regenerate from"]
+    return field(header, "Command")
+
+
+def compare(committed, fresh):
+    """Problems found by comparing the committed crate with its fresh generation."""
+    if not fresh.is_dir():
+        return [f"the generator wrote no crate {committed.name}"]
+    old, new = hashes(committed), hashes(fresh)
+    problems = []
+    for rel in sorted(set(old) | set(new)):
+        if rel not in new:
+            problems.append(f"{rel}: committed, but no longer generated")
+        elif rel not in old:
+            problems.append(f"{rel}: generated, but not committed")
+        elif old[rel] != new[rel]:
+            problems.append(f"{rel}: differs from a fresh generation")
+    return problems
+
+
+def check_regenerated(command, crates, generator):
+    """Problems found by running `command`, recorded by each of `crates`, into a temporary folder:
+    by crate, and for a crate the command writes that none of `crates` is, by its name."""
     args = command.split()
     # gen is ultrastate_codegen's binary; gen2, the spike's, wrote the crates before it.
     if args[0] not in ("gen", "gen2"):
-        return [f"Cargo.toml: a command for {args[0]}, not gen"]
-    with tempfile.TemporaryDirectory() as tmp:
-        # The last argument is the out folder; the crate lands in <out>/<name>.
+        return {crate: [f"Cargo.toml: a command for {args[0]}, not gen"] for crate in crates}
+    # The last argument is the out folder; each crate lands in <out>/<name>. The temporary folder
+    # sits beside it, so that the paths a check crate records from its folder to the model's
+    # configuration come out the same.
+    beside = (ROOT / args[-1]).resolve().parent
+    with tempfile.TemporaryDirectory(dir=beside, prefix=".check-generated-") as tmp:
         run = subprocess.run([generator, *args[1:-1], tmp], cwd=ROOT, capture_output=True, text=True)
         if run.returncode != 0:
-            return [f"the generator failed:\n{run.stderr.strip()}"]
-        fresh = pathlib.Path(tmp) / crate.name
-        if not fresh.is_dir():
-            return [f"the generator wrote no crate {crate.name}"]
-        committed, regenerated = hashes(crate), hashes(fresh)
-    problems = []
-    for rel in sorted(set(committed) | set(regenerated)):
-        if rel not in regenerated:
-            problems.append(f"{rel}: committed, but no longer generated")
-        elif rel not in committed:
-            problems.append(f"{rel}: generated, but not committed")
-        elif committed[rel] != regenerated[rel]:
-            problems.append(f"{rel}: differs from a fresh generation")
+            return {crate: [f"the generator failed:\n{run.stderr.strip()}"] for crate in crates}
+        problems = {crate: compare(crate, pathlib.Path(tmp) / crate.name) for crate in crates}
+        out = crates[0].parent
+        names = {crate.name for crate in crates}
+        for fresh in sorted(pathlib.Path(tmp).iterdir()):
+            if fresh.name not in names:
+                problems[out / fresh.name] = ["generated, but not committed"]
     return problems
 
 
@@ -140,16 +158,25 @@ def main():
         print("no generated crates under examples/")
         return 0
     generator = os.environ.get("ULTRASTATE_GENERATOR")
+    problems = {crate: check_hashes(crate) for crate in crates}
+    if generator:
+        by_command = {}
+        for crate in crates:
+            command = command_of(crate)
+            if command:
+                by_command.setdefault(command, []).append(crate)
+            else:
+                problems[crate].append("Cargo.toml: no Command: line to regenerate from")
+        for command, group in by_command.items():
+            for crate, found in check_regenerated(command, group, generator).items():
+                problems.setdefault(crate, []).extend(found)
     failed = False
-    for crate in crates:
+    for crate, found in problems.items():
         name = crate.relative_to(ROOT)
-        problems = check_hashes(crate)
-        if generator:
-            problems += check_regenerated(crate, generator)
-        for problem in problems:
-            print(f"{name}/{problem}")
-        failed |= bool(problems)
-        if not problems:
+        for problem in found:
+            print(f"{name}/{problem}" if crate.is_dir() else f"{name}: {problem}")
+        failed |= bool(found)
+        if not found:
             checked = "hashes and regeneration" if generator else "hashes"
             print(f"{name}: {len(crate_files(crate))} files, {checked} match")
     if not generator:

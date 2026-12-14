@@ -8,6 +8,8 @@
 #[cfg(test)]
 mod actor;
 #[cfg(test)]
+mod expansion_observer_tests;
+#[cfg(test)]
 mod model_tests;
 #[cfg(test)]
 mod sequential_spec_tests;

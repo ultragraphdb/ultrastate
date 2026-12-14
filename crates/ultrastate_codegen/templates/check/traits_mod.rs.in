@@ -1,0 +1,7 @@
+//! The traits of the checks: α of a value and of a cluster state.
+
+mod alpha;
+mod alpha_state;
+
+pub use alpha::Alpha;
+pub use alpha_state::AlphaState;

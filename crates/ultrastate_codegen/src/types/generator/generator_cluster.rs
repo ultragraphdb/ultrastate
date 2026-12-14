@@ -83,6 +83,8 @@ impl Generator<'_> {
             impls.push(("claims".to_owned(), code.claims.clone()));
         }
         Ok(Some(GeneratedCluster::new(ClusterParts {
+            nodes: code.field_name(shape.nodes().index()),
+            variables: fields,
             state: state_code(&code, model, &shape),
             events: code.events.1.clone().map(|c| (code.events.0.clone(), c)),
             name,

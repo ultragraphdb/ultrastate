@@ -1,0 +1,39 @@
+//! `__CHECK__`: explores the generated cluster of `__CORE__` and, by mode, holds it to its
+//! specification through `tla-rs`.
+//!
+//! ```text
+//! __CHECK__ plain|steps|edges [--threads=<n>] [--max_states=<n>] [--config=<model config>]
+//!     [--receipt=<file>]
+//! ```
+//!
+//! It prints the report's lines and, with `--receipt`, writes them to the file. It exits with 0
+//! when the run passes, 1 when it fails, and 2 when it cannot run.
+
+use std::process::ExitCode;
+
+use __CHECK__::{run, write_receipt, CheckArgs};
+
+fn main() -> ExitCode {
+    let words: Vec<String> = std::env::args().skip(1).collect();
+    let report = CheckArgs::parse(&words).and_then(|args| Ok((run(&args)?, args)));
+    match report {
+        Ok((report, args)) => {
+            println!("{report}");
+            if let Some(path) = args.receipt() {
+                if let Err(error) = write_receipt(&report, path) {
+                    eprintln!("__CHECK__: the receipt {}: {error}", path.display());
+                    return ExitCode::from(2);
+                }
+            }
+            if report.passes() {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::FAILURE
+            }
+        }
+        Err(error) => {
+            eprintln!("__CHECK__: {error}");
+            ExitCode::from(2)
+        }
+    }
+}
