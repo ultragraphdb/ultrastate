@@ -1,0 +1,22 @@
+[package]
+name = "paxos_single_scripted"
+description = "The Part-Time Parliament's Synod scenarios replayed on the generated cluster of paxos_single, each step checked against tla-rs"
+edition.workspace = true
+# tla-rs needs 1.90.
+rust-version = "1.90"
+version.workspace = true
+license = "Apache-2.0"
+publish = false
+autotests = false
+
+[[test]]
+name = "paxos_single_scripted_tests"
+path = "tests/mod.rs"
+
+[dependencies]
+paxos_single = { path = "../out/paxos_single" }
+paxos_single_check = { path = "../out/paxos_single_check" }
+ultrastate_tla.workspace = true
+
+[lints]
+workspace = true

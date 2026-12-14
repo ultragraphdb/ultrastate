@@ -93,7 +93,7 @@ or in `ultrastate_sweep` are checked.
   and the side with the extra successor
 - [x] 5.6 The bug control: generate the priest with `Buggy = TRUE` and hold it to the spec with `Buggy = FALSE`; both
   checks must fail
-- [ ] 5.7 Scripted runs: one ballot end to end, and a second ballot keeping the decree
+- [x] 5.7 Scripted runs: one ballot end to end, and a second ballot keeping the decree
 - [ ] 5.8 The receipt, written by the checks: claims and how each is established, bounds, counts, disagreements, and
   commits
 - [ ] 5.9 Review of group 5

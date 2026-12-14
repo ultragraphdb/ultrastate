@@ -9,6 +9,7 @@ members = [
     "crates/ultrastate_codegen",
     "examples/paxos/paxos_simple/out/paxos_single",
     "examples/paxos/paxos_simple/out/paxos_single_check",
+    "examples/paxos/paxos_simple/scripted",
 ]
 
 [workspace.package]

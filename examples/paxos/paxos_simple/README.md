@@ -10,6 +10,10 @@ From the publication to generated Rust:
    and the cluster generated from the specification, and the crate of their
    checks against it, [`paxos_single_check`](out/paxos_single_check). Its
    traceability table and its receipt are still to come.
+4. [`scripted`](scripted): the paper's scenarios replayed on the generated
+   cluster, written by hand: one ballot end to end, and a second ballot that
+   must keep the decree of a vote it learns. Each step is also checked
+   against the specification through `tla-rs`.
 
 The multi-decree Parliament, Multi-Paxos, is the example
 [`../paxos_multi`](../paxos_multi).

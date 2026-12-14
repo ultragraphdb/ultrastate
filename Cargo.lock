@@ -583,6 +583,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "paxos_single_scripted"
+version = "0.1.0"
+dependencies = [
+ "paxos_single",
+ "paxos_single_check",
+ "ultrastate_tla",
+]
+
+[[package]]
 name = "proc-macro2"
 version = "1.0.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"

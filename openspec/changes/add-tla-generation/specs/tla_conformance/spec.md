@@ -107,11 +107,25 @@ run the control and fail unless both checks fail.
 
 ### Requirement: Scripted runs
 A paper's own scenarios SHALL be replayed as ordinary tests, each a list of events applied from
-the initial state, with the expected states and messages.
+the initial state, with the expected states and messages. The scripts come from the paper, not
+the spec, so they are written by hand in a crate beside the generated ones, which the generator
+does not write. Each event SHALL be applied as the generated cluster's action that names it,
+through its `next`, and each step SHALL also be checked through α against `tla-rs`: the node's
+step against `Step`, and the next state against the successors under `Next`. A step that is no
+action, that changes nothing, or that the spec does not take SHALL fail the script.
 
 #### Scenario: One Synod ballot
 - **WHEN** the scripted run for one ballot end to end is replayed
 - **THEN** each step's state and messages are those the paper prescribes
+
+#### Scenario: A second ballot keeping the decree
+- **WHEN** a priest has voted for decree d in a ballot that did not succeed, and a higher ballot
+  learns that vote through LastVote while Start Polling offers another decree
+- **THEN** the higher ballot's decree is d, as B3 requires, and it succeeds with d
+
+#### Scenario: A script that asserts what the code does
+- **WHEN** the generated step departs from `Step` and the script's expectation follows the code
+- **THEN** the script fails at that step, naming the node, the event and both results
 
 ### Requirement: A receipt for every core
 Beside each generated crate, a receipt SHALL record:

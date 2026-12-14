@@ -45,8 +45,12 @@ counts and a verdict:
 
 `cargo test -p paxos_single_check` runs `alpha` and `obligation_steps`.
 
+The scripted runs of the paper's scenarios are not generated: they live in
+[`../scripted`](../scripted), the crate `paxos_single_scripted`, which drives `paxos_single`'s
+cluster through `actions` and `next` and checks each step through `paxos_single_check`'s α.
+
 Status: `gen`, the generator binary of
 [`crates/ultrastate_codegen`](../../../../crates/ultrastate_codegen), writes both crates, and
-`make check-generated` confirms that the committed crates are its output. The full runs, the
-scripted runs and the receipt are tasks 5.5–5.9 of
+`make check-generated` confirms that the committed crates are its output. The receipt and the
+review are tasks 5.8–5.9 of
 [`add-tla-generation`](../../../../openspec/changes/add-tla-generation/tasks.md).
