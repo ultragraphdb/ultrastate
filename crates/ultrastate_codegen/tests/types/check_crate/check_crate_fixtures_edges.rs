@@ -125,3 +125,40 @@ fn edges_against_broken_tiny(dir: &str, from: &str, to: &str) -> String {
     assert_eq!(line(&printed, "verdict"), "fail");
     printed
 }
+
+/// An observer that skips states or actions fails its run, naming the counts, though every
+/// state and pair it compares agrees.
+#[test]
+fn a_check_shown_fewer_states_or_actions_than_the_exploration_offers_fails() {
+    let (printed, code) = report("wideskip", &["steps", "--threads=2"]);
+    assert_eq!(code, Some(1), "{printed}");
+    let observed = number(&printed, "actions observed");
+    assert!(observed < number(&printed, "events"), "{printed}");
+    let failure = format!(
+        "{observed} actions shown to step agreement of the {} the exploration offered",
+        number(&printed, "events")
+    );
+    assert_eq!(line(&printed, "failure"), failure);
+    let (edges, edges_code) = report("wideskip", &["edges", "--threads=2"]);
+    assert_eq!(edges_code, Some(1), "{edges}");
+    let compared = number(&edges, "states compared");
+    assert!(compared < 1835, "{edges}");
+    let skipped = format!("{compared} states compared of the 1835 the exploration visited");
+    assert_eq!(line(&edges, "failure"), skipped);
+}
+
+/// The successor sets decode every state they compare back from its α: widedecode's inverse
+/// of α decodes a node's level -1 as 0, which the initial state holds.
+#[test]
+fn a_state_that_alphas_inverse_does_not_give_back_fails_the_successor_sets() {
+    let (printed, code) = report("widedecode", &["edges", "--threads=1"]);
+    assert_eq!(code, Some(1), "{printed}");
+    let failure = line(&printed, "failure");
+    assert!(
+        failure
+            .starts_with("decoding α of the state WideCluster { nodes: [Node { me: 0, lvl: -1 }"),
+        "{printed}"
+    );
+    assert!(printed.contains("\n  gives another state\n"), "{printed}");
+    assert_eq!(number(&printed, "states compared"), 0, "{printed}");
+}

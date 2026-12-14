@@ -578,6 +578,7 @@ version = "0.1.0"
 dependencies = [
  "dashmap",
  "paxos_single",
+ "sha2",
  "ultrastate_sweep",
  "ultrastate_tla",
 ]
@@ -1053,6 +1054,7 @@ version = "0.1.0"
 dependencies = [
  "tla-tools-checker",
  "tla-tools-eval",
+ "tla-tools-parser",
  "tla-tools-resolve",
  "tla-tools-value",
 ]

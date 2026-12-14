@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 06:26:00 UTC
+// Generated:  2026-12-14 07:59:12 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 98f72e72df93, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 7c0a0f2c2e965c7098a8e787bf4926a303445b4d10bbf6adc1a0ecd66f76adab
+// Content:    sha256 17b5ec94159913b4b3198cbb11c18ffab8c8c8f57267a2c56a450e27f3519166
 
 //! The lines of a `CheckReport`: one `name: value` per line, in a fixed order.
 
@@ -26,12 +26,18 @@ use crate::{AlphaCheck, CheckReport, ObligationSteps};
 impl fmt::Display for CheckReport {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(f, "mode: {}", self.mode.name())?;
+        if let Some(model) = &self.model {
+            writeln!(f, "model: {model}")?;
+        }
         if let Some(r) = &self.receipt {
             self.explored(f, r)?;
         }
         if let Some((applied, checked)) = self.pairs {
             writeln!(f, "pairs applied: {applied}")?;
             writeln!(f, "pairs checked: {checked}")?;
+        }
+        if let Some(actions) = self.observed {
+            writeln!(f, "actions observed: {actions}")?;
         }
         if let Some(e) = self.edges {
             writeln!(f, "states compared: {}", e.states())?;

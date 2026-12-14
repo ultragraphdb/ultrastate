@@ -27,6 +27,9 @@
 //! generated core to it: `Step` and `InitNode` applied to values, the initial states and the
 //! successors of a state under `Next`, and a [`StateSetComparison`] of a generated cluster's
 //! states with those. [`ValueKey`] makes a value a hash key under `tla-rs`'s equality.
+//!
+//! [`ModelCheck`] is `tla-rs`'s model check of a model, as TLC checks it: the invariants on
+//! every reachable state and the properties the configuration names.
 
 mod errors;
 mod types;
@@ -37,8 +40,9 @@ pub use errors::{LoadError, ObligationError, OracleError, SubsetError};
 pub use tla_tools_value::Value;
 pub use types::{
     AdmittedPair, ArmPairs, ArmReport, ClusterShape, ClusterTypes, ClusterVariable, EnumType,
-    Field, FunctionType, IntDomain, Location, ModelConstant, NodeTypes, ObligationFailure,
-    ObligationReport, ObligationSettings, ObligationSubject, Obligations, OperatorReport, Oracle,
-    PairKind, PairVisit, RecordType, Refusal, Sentinel, SeqType, StateSetComparison, StepArm,
-    SubsetCheck, TlaModel, TlaModule, TlaType, UnionType, ValueKey, Variant, Violation,
+    Field, FunctionType, IntDomain, Location, ModelCheck, ModelConstant, NodeTypes,
+    ObligationFailure, ObligationReport, ObligationSettings, ObligationSubject, Obligations,
+    OperatorReport, Oracle, PairKind, PairVisit, RecordType, Refusal, Sentinel, SeqType,
+    StateSetComparison, StepArm, SubsetCheck, TlaModel, TlaModule, TlaType, UnionType, ValueKey,
+    Variant, Violation,
 };

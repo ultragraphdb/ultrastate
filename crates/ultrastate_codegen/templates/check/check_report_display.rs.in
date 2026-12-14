@@ -10,12 +10,18 @@ use crate::{AlphaCheck, CheckReport, ObligationSteps};
 impl fmt::Display for CheckReport {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(f, "mode: {}", self.mode.name())?;
+        if let Some(model) = &self.model {
+            writeln!(f, "model: {model}")?;
+        }
         if let Some(r) = &self.receipt {
             self.explored(f, r)?;
         }
         if let Some((applied, checked)) = self.pairs {
             writeln!(f, "pairs applied: {applied}")?;
             writeln!(f, "pairs checked: {checked}")?;
+        }
+        if let Some(actions) = self.observed {
+            writeln!(f, "actions observed: {actions}")?;
         }
         if let Some(e) = self.edges {
             writeln!(f, "states compared: {}", e.states())?;

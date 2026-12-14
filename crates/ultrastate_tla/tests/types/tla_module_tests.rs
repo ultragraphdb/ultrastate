@@ -59,3 +59,18 @@ fn a_module_reads_with_explicit_library_folders() {
     let module = TlaModule::read_with(&synod_spec().join("SynodPriest.tla"), &[]).unwrap();
     assert!(module.definition("Node").is_some());
 }
+
+#[test]
+fn the_sources_are_the_modules_read_besides_the_standard_ones_with_their_text() {
+    let module = TlaModule::read(&synod_spec().join("SynodCluster.tla")).unwrap();
+    let sources = module.sources();
+    let names: Vec<&str> = sources.iter().map(|(name, _)| *name).collect();
+    for name in ["SynodCluster", "SynodPriest", "Voting"] {
+        assert!(names.contains(&name), "{name} in {names:?}");
+    }
+    for standard in ["Integers", "Naturals", "FiniteSets", "Sequences"] {
+        assert!(!names.contains(&standard), "{standard} in {names:?}");
+    }
+    let priest = std::fs::read_to_string(synod_spec().join("SynodPriest.tla")).unwrap();
+    assert!(sources.contains(&("SynodPriest", priest.as_str())));
+}

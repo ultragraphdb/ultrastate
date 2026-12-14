@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 06:26:00 UTC
+// Generated:  2026-12-14 07:59:12 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 98f72e72df93, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 d1a158b1dfc17ceddbb12b3fc499abe06694c4142836d92162549a192d0d42ef
+// Content:    sha256 d946d8cb6de19c9353deac2bc10cf3b3573d99171bcf14fd782ca9cc552ea959
 
 //! The type `CheckArgs`.
 
@@ -21,7 +21,8 @@ use std::path::{Path, PathBuf};
 use crate::{CheckError, CheckMode, SynodClusterModel};
 
 /// A run of the checks, as its command line gives it: the mode, the threads, the bound on the
-/// states visited, the model configuration, and the file the receipt goes to.
+/// states visited, and the model configuration; for a receipt, the file it goes to, the
+/// control's check binary, and whether the receipt is compared rather than written.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CheckArgs {
     mode: CheckMode,
@@ -29,21 +30,26 @@ pub struct CheckArgs {
     max_states: Option<usize>,
     config: PathBuf,
     receipt: Option<PathBuf>,
+    control: Option<PathBuf>,
+    verify: bool,
 }
 
 impl CheckArgs {
     /// How the checks are called.
     pub const USAGE: &'static str =
-        "usage: paxos_single_check <plain|steps|edges|obligation_steps|alpha> [--threads=<n>] \
-[--max_states=<n>] [--config=<model config>] [--receipt=<file>]";
+        "usage: paxos_single_check <plain|steps|edges|obligation_steps|alpha> \
+[--threads=<n>] [--max_states=<n>] [--config=<model config>]\n       paxos_single_check receipt \
+[--threads=<n>] [--config=<model config>] [--receipt=<file>] [--control=<check binary>] [--verify]";
 
     /// The run `args` describe: the mode, then the flags in any order. Without `--threads` the
     /// run takes every core; without `--config`, the configuration the crate was generated
-    /// from.
+    /// from. A receipt goes to `<core>.receipt.md` beside the crate's folder without
+    /// `--receipt`.
     ///
     /// # Errors
-    /// [`CheckError::Usage`] for a missing or unknown mode, an unknown argument, or a count
-    /// that is not a positive number.
+    /// [`CheckError::Usage`] for a missing or unknown mode, an unknown argument, a count that
+    /// is not a positive number, `--max_states` with `receipt`, or `--receipt`, `--control` or
+    /// `--verify` with another mode.
     pub fn parse(args: &[String]) -> Result<Self, CheckError> {
         let mut words = args.iter();
         let name = words.next().ok_or_else(|| usage("no mode given"))?;
@@ -55,21 +61,62 @@ impl CheckArgs {
             max_states: None,
             config: Path::new(env!("CARGO_MANIFEST_DIR")).join(SynodClusterModel::CONFIG),
             receipt: None,
+            control: None,
+            verify: false,
         };
         for word in words {
-            if let Some(digits) = word.strip_prefix("--threads=") {
-                parsed.threads = count(word, digits)?;
-            } else if let Some(digits) = word.strip_prefix("--max_states=") {
-                parsed.max_states = Some(count(word, digits)?);
-            } else if let Some(path) = word.strip_prefix("--config=") {
-                parsed.config = PathBuf::from(path);
-            } else if let Some(path) = word.strip_prefix("--receipt=") {
-                parsed.receipt = Some(PathBuf::from(path));
-            } else {
-                return Err(usage(&format!("an unknown argument {word}")));
-            }
+            parsed.flag(word)?;
+        }
+        let receipt = mode == CheckMode::Receipt;
+        if receipt && parsed.max_states.is_some() {
+            return Err(usage(
+                "a receipt explores every reachable state: no --max_states",
+            ));
+        }
+        if !receipt && (parsed.receipt.is_some() || parsed.control.is_some() || parsed.verify) {
+            return Err(usage(
+                "--receipt, --control and --verify go with the mode receipt",
+            ));
+        }
+        if receipt && parsed.receipt.is_none() {
+            let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../paxos_single.receipt.md");
+            parsed.receipt = Some(file);
         }
         Ok(parsed)
+    }
+
+    /// Reads the flag `word` into the run.
+    fn flag(&mut self, word: &str) -> Result<(), CheckError> {
+        if let Some(digits) = word.strip_prefix("--threads=") {
+            self.threads = count(word, digits)?;
+        } else if let Some(digits) = word.strip_prefix("--max_states=") {
+            self.max_states = Some(count(word, digits)?);
+        } else if let Some(path) = word.strip_prefix("--config=") {
+            self.config = PathBuf::from(path);
+        } else if let Some(path) = word.strip_prefix("--receipt=") {
+            self.receipt = Some(PathBuf::from(path));
+        } else if let Some(path) = word.strip_prefix("--control=") {
+            self.control = Some(PathBuf::from(path));
+        } else if word == "--verify" {
+            self.verify = true;
+        } else {
+            return Err(usage(&format!("an unknown argument {word}")));
+        }
+        Ok(())
+    }
+
+    /// The run of `mode` with these threads and this model, on every reachable state, without
+    /// a receipt: one of the checks a receipt runs.
+    #[must_use]
+    pub fn with_mode(&self, mode: CheckMode) -> Self {
+        Self {
+            mode,
+            max_states: None,
+            receipt: None,
+            control: None,
+            verify: false,
+            ..self.clone()
+        }
     }
 
     /// What the run checks.
@@ -96,10 +143,22 @@ impl CheckArgs {
         &self.config
     }
 
-    /// The file the receipt is written to, if any.
+    /// The file of the receipt; `None` for another mode.
     #[must_use]
     pub fn receipt(&self) -> Option<&Path> {
         self.receipt.as_deref()
+    }
+
+    /// The check binary of the receipt's control, if any.
+    #[must_use]
+    pub fn control(&self) -> Option<&Path> {
+        self.control.as_deref()
+    }
+
+    /// Whether the receipt is compared with the file rather than written to it.
+    #[must_use]
+    pub fn verify(&self) -> bool {
+        self.verify
     }
 }
 

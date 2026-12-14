@@ -16,6 +16,7 @@ mod alpha_counts;
 mod check_crate_bug_control;
 mod check_crate_fixtures_edges;
 mod check_crate_fixtures_pairs;
+mod check_crate_fixtures_receipt;
 #[path = "../../utils_tests/check_workspace.rs"]
 mod check_workspace;
 
@@ -36,14 +37,16 @@ fn plant(dir: &Path, path: &str, from: &str, to: &str) {
     std::fs::write(&file, bug).unwrap();
 }
 
-/// The workspace of `tiny`, `wide`, `mixed`, `tinybug`, `tinyinit`, `tinyalpha` and
-/// `tinydecode`, generated and built once. `mixed` holds the shapes of values the others do not.
+/// The workspace of `tiny`, `wide`, `mixed`, `tinybug`, `tinyinit`, `tinyalpha`, `tinydecode`,
+/// `wideskip` and `widedecode`, generated and built once. `mixed` holds the shapes of values the others do not.
 /// `tinybug` is `tiny` with two bugs in its generated core: from the count 0, `Bump` also flips
 /// `acked`, and `Node::try_new` admits a `v` of 2. `tinyinit` is `tiny` with a bug in its generated
 /// core: `TinyCluster::init` starts each node with the other's id. `tinyalpha` is `tiny` with three bugs in its
 /// α: a message's `from` is always 0, a node's `me` is always 0, and the local event `Crash` is
 /// tagged `Crush`. `tinydecode` is `tiny` with a bug in its inverse of α: an event `Push` takes
-/// its `from` from its `to`.
+/// its `from` from its `to`. `wideskip` is `wide` with two bugs in its observers: step agreement
+/// skips each state's first action, and the successor sets skip each state with an odd number of
+/// actions. `widedecode` is `wide` with a bug in its inverse of α: a node's level -1 decodes as 0.
 fn workspace() -> &'static Path {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
     DIR.get_or_init(|| {
@@ -97,6 +100,7 @@ fn workspace() -> &'static Path {
             "[\"tag\", \"to\", \"from\", \"v\"]",
             "[\"tag\", \"to\", \"to\", \"v\"]",
         );
+        plant_wide(&dir);
         write_workspace(
             &dir,
             &[
@@ -107,11 +111,37 @@ fn workspace() -> &'static Path {
                 "tinyinit",
                 "tinyalpha",
                 "tinydecode",
+                "wideskip",
+                "widedecode",
             ],
         );
         build(&dir);
         dir
     })
+}
+
+/// Generates `wideskip` and `widedecode` into `dir`, each with its bugs.
+fn plant_wide(dir: &Path) {
+    generate(dir, "WideCluster.cfg", "wideskip", &[]);
+    plant(
+        dir,
+        "wideskip_check/src/types/step_agreement/step_agreement_observer.rs",
+        "for action in actions {",
+        "for action in actions.iter().skip(1) {",
+    );
+    plant(
+        dir,
+        "wideskip_check/src/types/successor_sets/successor_sets_observer.rs",
+        "self.check(state, actions);",
+        "if actions.len() % 2 == 0 {\n            self.check(state, actions);\n        }",
+    );
+    generate(dir, "WideCluster.cfg", "widedecode", &[]);
+    plant(
+        dir,
+        "widedecode_check/src/decode/node.rs",
+        "i32::decode(&x1)?)",
+        "i32::decode(&x1)?.max(0))",
+    );
 }
 
 /// The report the check binary of `name` printed for `args`, and its exit code.
@@ -197,12 +227,8 @@ fn a_wrong_command_line_is_refused() {
 }
 
 #[test]
-fn another_model_is_refused_and_the_receipt_is_written() {
-    let receipt = scratch("check_receipt").join("receipt.txt");
-    let to = format!("--receipt={}", receipt.display());
-    let (printed, code) = report("wide", &["plain", "--threads=1", &to]);
-    assert_eq!(code, Some(0));
-    assert_eq!(std::fs::read_to_string(&receipt).unwrap(), printed);
+fn another_model_is_refused() {
+    let _dir = workspace();
     let config = check_workspace::repo()
         .join("crates/ultrastate_codegen/tests/fixtures/clusters/WideCluster.cfg");
     let model = format!("--config={}", config.display());

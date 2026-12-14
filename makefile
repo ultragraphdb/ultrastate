@@ -18,6 +18,10 @@ help:
 	@echo '    make check-synod-bug	Generates the Synod priest with Buggy = TRUE into a scratch folder and'
 	@echo '                     	holds it to the spec with Buggy = FALSE; fails unless step agreement'
 	@echo '                     	and equal successor sets both fail within 20,000 states.'
+	@echo '    make receipt-synod	Runs the bug control, then every check of the Synod receipt (tla-rs on the'
+	@echo '                     	cluster spec, alpha, the obligations, step agreement, equal successor sets)'
+	@echo '                     	and writes out/paxos_single.receipt.md if all pass; THREADS=<n> as above.'
+	@echo '    make verify-receipt-synod	The same runs; fails unless the committed receipt agrees above "Run".'
 	@echo '    make conformance	Reruns the models of conformance/expected.tsv with tla-rs (TLA_RS names it)'
 	@echo '                     	and compares them with TLC'"'"'s recorded results.'
 	@echo '    make count   	Count LoC across the project.'
@@ -50,6 +54,20 @@ check-synod-bug:
 	@out=$$(cargo test --release -p ultrastate_codegen --test check_crate_fixtures_tests \
 		check_crate_bug_control 2>&1); status=$$?; echo "$$out"; \
 	[ $$status -eq 0 ] && echo "$$out" | grep -q '^test result: ok\. 3 passed'
+
+# The check binary of the bug control, which `check-synod-bug` builds.
+SYNOD_CONTROL = $${CARGO_TARGET_DIR:-target}/tmp/check_crates_target/release/paxos_bug_check
+
+.PHONY: receipt-synod
+receipt-synod: check-synod-bug
+	@cargo build --release -p paxos_single_check
+	@scripts/watchdog.py --cap-mb 8000 --seconds 3600 -- \
+		cargo run --release -q -p paxos_single_check -- receipt --control="$(SYNOD_CONTROL)" \
+		$(if $(THREADS),--threads=$(THREADS)) $(if $(VERIFY),--verify)
+
+.PHONY: verify-receipt-synod
+verify-receipt-synod:
+	@$(MAKE) --no-print-directory receipt-synod VERIFY=1
 
 .PHONY: conformance
 conformance:

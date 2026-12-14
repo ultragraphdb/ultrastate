@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use tla_tools_resolve::{DefBody, DefId, Expr, ExprKind};
 use ultrastate_tla::{LoadError, ModelConstant, TlaModel};
@@ -164,4 +164,22 @@ fn another_configuration_is_refused_once_a_model_is_held() {
     };
     assert!(held.ends_with("MCSynodCluster.cfg"));
     assert_eq!(requested, "/nonexistent/Missing.cfg");
+}
+
+#[test]
+fn the_tla_rs_commit_is_the_workspace_pin() {
+    let manifest =
+        std::fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../Cargo.toml"))
+            .unwrap();
+    let pins: Vec<&str> = manifest
+        .lines()
+        .filter(|line| line.starts_with("tla-tools-"))
+        .filter_map(|line| line.split("rev = \"").nth(1))
+        .map(|rest| rest.trim_end_matches("\" }"))
+        .collect();
+    assert_eq!(pins.len(), 5, "{pins:?}");
+    assert!(
+        pins.iter().all(|pin| *pin == TlaModel::TLA_RS_REV),
+        "{pins:?}"
+    );
 }

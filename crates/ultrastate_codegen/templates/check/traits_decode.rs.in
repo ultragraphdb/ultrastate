@@ -16,4 +16,15 @@ pub trait Decode: Sized {
     /// integer outside its stored type, or field values, items or elements the type's
     /// constructor refuses.
     fn decode(value: &Value) -> Result<Self, DecodeError>;
+
+    /// Whether decoding `value` gives `self`.
+    ///
+    /// # Errors
+    /// The [`DecodeError`] of decoding `value`.
+    fn decoded_from(&self, value: &Value) -> Result<bool, DecodeError>
+    where
+        Self: PartialEq,
+    {
+        Ok(Self::decode(value)? == *self)
+    }
 }

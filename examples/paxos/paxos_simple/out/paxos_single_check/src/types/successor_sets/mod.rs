@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 07:59:12 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 98f72e72df93, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 73ade880faa60e124fbe8a15c0fad13182eab140f3610abf49ecfdadc066e809
+// Content:    sha256 59571971b49de498d011c2590fb05c1837fa80d087bdd8338b3d8afdb3a5f1d5
 
 //! The type `SuccessorSets`.
 
@@ -27,9 +27,10 @@ use ultrastate_tla::{Oracle, OracleError, StateSetComparison, Value};
 
 use crate::{AlphaState, EdgeCounts};
 
-/// Equal successor sets: for each state it is given with its actions, the successors `next`
-/// computes, through α, equal as a set of values `tla-rs`'s successors under `Next` of α of
-/// the state. As the observer of an exploration it is given every state expanded.
+/// Equal successor sets: for each state it is given with its actions, α's inverse gives the
+/// state back from α of it, and the successors `next` computes, through α, equal as a set of
+/// values `tla-rs`'s successors under `Next` of α of the state. As the observer of an
+/// exploration it is given every state expanded.
 ///
 /// It counts the states and the successors on each side, and keeps the first disagreement,
 /// naming the state and the side with the extra successor; after it, no state is compared.
@@ -120,6 +121,18 @@ impl SuccessorSets {
             .map(|s| s.alpha_state(oracle))
             .collect::<Result<Vec<_>, _>>()?;
         let alpha = state.alpha_state(oracle)?;
+        match state.state_decoded_from(&alpha) {
+            Ok(true) => {}
+            Ok(false) => {
+                let what = format!("decoding α of the state {state:?}\n  as {}", show(&alpha));
+                self.fail(format!("{what}\ngives another state"));
+                return Ok(());
+            }
+            Err(error) => {
+                self.fail(format!("α of the state {state:?} does not decode: {error}"));
+                return Ok(());
+            }
+        }
         let c = oracle.compare_successors(&alpha, &generated)?;
         let found = [
             1,

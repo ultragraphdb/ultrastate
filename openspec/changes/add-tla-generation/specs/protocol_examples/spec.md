@@ -6,7 +6,8 @@ Each protocol SHALL be an example under `examples/`, followed from the publicati
   crash, the deliberate bug, and every departure from the paper with its reason;
 - `spec/` holds the protocol spec or a reference to the published one, the node spec, the
   cluster spec, the model, and the library modules;
-- `out/<name>/` holds the generated crates and the receipt.
+- `out/` holds the generated crates, `out/<name>/` and its check crate, and their receipt,
+  `out/<name>.receipt.md`.
 
 A departure not listed SHALL be a defect of the model.
 

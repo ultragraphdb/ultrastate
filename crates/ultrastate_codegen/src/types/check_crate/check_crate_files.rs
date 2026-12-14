@@ -11,7 +11,7 @@ use crate::utils::wrap::inner_doc;
 
 /// The files of a check crate that do not depend on the specification but through the names
 /// they substitute, by path below `src/`. The texts are in `templates/check/`.
-const TEMPLATES: [(&str, &str); 26] = [
+const TEMPLATES: [(&str, &str); 33] = [
     (
         "main.rs",
         include_str!("../../../templates/check/main.rs.in"),
@@ -81,6 +81,30 @@ const TEMPLATES: [(&str, &str); 26] = [
         include_str!("../../../templates/check/check_report_display.rs.in"),
     ),
     (
+        "types/conformance_receipt/mod.rs",
+        include_str!("../../../templates/check/conformance_receipt.rs.in"),
+    ),
+    (
+        "types/conformance_receipt/conformance_receipt_claims.rs",
+        include_str!("../../../templates/check/conformance_receipt_claims.rs.in"),
+    ),
+    (
+        "types/conformance_receipt/conformance_receipt_display.rs",
+        include_str!("../../../templates/check/conformance_receipt_display.rs.in"),
+    ),
+    (
+        "types/conformance_receipt/conformance_receipt_gaps.rs",
+        include_str!("../../../templates/check/conformance_receipt_gaps.rs.in"),
+    ),
+    (
+        "types/conformance_receipt/conformance_receipt_run.rs",
+        include_str!("../../../templates/check/conformance_receipt_run.rs.in"),
+    ),
+    (
+        "types/control_run/mod.rs",
+        include_str!("../../../templates/check/control_run.rs.in"),
+    ),
+    (
         "types/edge_counts/mod.rs",
         include_str!("../../../templates/check/edge_counts.rs.in"),
     ),
@@ -115,6 +139,10 @@ const TEMPLATES: [(&str, &str); 26] = [
     (
         "utils/receipt.rs",
         include_str!("../../../templates/check/receipt.rs.in"),
+    ),
+    (
+        "utils/sources.rs",
+        include_str!("../../../templates/check/sources.rs.in"),
     ),
 ];
 
@@ -188,7 +216,7 @@ impl CheckCrate<'_> {
              needs 1.90.\nrust-version = \"1.90\"\nversion.workspace = true\nlicense = \
              \"Apache-2.0\"\npublish = false\nautotests = false\n\n[[test]]\nname = \
              \"{name}_tests\"\npath = \"tests/mod.rs\"\n\n[dependencies]\n{core} = {{ path = \
-             \"../{core}\" }}\ndashmap = \"6.1\"\nultrastate_sweep.workspace = true\n\
+             \"../{core}\" }}\ndashmap = \"6.1\"\nsha2 = \"0.11\"\nultrastate_sweep.workspace = true\n\
              ultrastate_tla.workspace = true\n\n[lints]\nworkspace = true\n",
             name = self.name(),
             core = self.core,
@@ -204,8 +232,8 @@ impl CheckCrate<'_> {
              `ultrastate_sweep` model, α checked against `InitNode` and over every value of each \
              small type, step agreement with `Step` on the pairs the exploration applies and on \
              those the obligations admit, and equal successor sets against `Next`, through \
-             `ultrastate_tla`'s oracle, and the binary `{name}` that runs them. The core stays \
-             free of `tla-rs` and of `std`.",
+             `ultrastate_tla`'s oracle, the receipt that runs them all, and the binary `{name}` \
+             that runs them. The core stays free of `tla-rs` and of `std`.",
             core = self.core,
             source = self.cluster.source_module(),
             name = self.name(),
@@ -214,8 +242,9 @@ impl CheckCrate<'_> {
             "{doc}\nmod alpha;\nmod decode;\nmod errors;\nmod traits;\nmod types;\nmod utils;\n\
              mod values;\n\npub use errors::{{CheckError, DecodeError}};\npub use \
              traits::{{Alpha, AlphaState, Decode}};\npub use types::{{AlphaCheck, AlphaCount, \
-             CheckArgs, CheckMode, CheckReport, EdgeCounts, ObligationSteps, StepAgreement, \
-             SuccessorSets, {model}}};\npub use utils::receipt::write_receipt;\npub use utils::run::run;\n",
+             CheckArgs, CheckMode, CheckReport, ConformanceReceipt, ControlRun, EdgeCounts, \
+             ObligationSteps, StepAgreement, SuccessorSets, {model}}};\npub use \
+             utils::receipt::{{verify_receipt, write_receipt}};\npub use utils::run::run;\n",
             model = self.model_name()
         )
     }
@@ -228,6 +257,8 @@ impl CheckCrate<'_> {
             ("check_args", "CheckArgs".to_owned()),
             ("check_mode", "CheckMode".to_owned()),
             ("check_report", "CheckReport".to_owned()),
+            ("conformance_receipt", "ConformanceReceipt".to_owned()),
+            ("control_run", "ControlRun".to_owned()),
             ("edge_counts", "EdgeCounts".to_owned()),
             ("obligation_steps", "ObligationSteps".to_owned()),
             ("step_agreement", "StepAgreement".to_owned()),

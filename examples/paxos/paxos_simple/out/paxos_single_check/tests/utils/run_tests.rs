@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 06:53:22 UTC
+// Generated:  2026-12-14 08:03:27 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate c39d0a039351, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 0dde7d4c33e2, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 b6392bd29cc3c50780936ec895489fa846d2c40ed3714752e782af7a01c2d9cb
+// Content:    sha256 dc495744030807b7188a570e50c1bb9fb2fe2e6f70159d989a0507c3c864d680
 
 //! The runs of the checks of `paxos_single` against `tla-rs`: α, step agreement on the obligations'
 //! pairs, and step agreement and equal successor sets on an exploration bounded at `BOUND`
@@ -59,12 +59,14 @@ fn step_agrees_with_step_on_every_pair_the_obligations_admit() {
 }
 
 /// `step` and `Step` agree on every distinct pair of node and event the exploration of `report`
-/// applied, each checked.
+/// applied, each checked, and step agreement was shown every action the exploration offered.
 fn steps_agree(report: &CheckReport) {
     assert_eq!(report.mode(), CheckMode::Steps);
     let (applied, checked) = report.pairs().unwrap();
     assert!(applied > 0, "{report}");
     assert_eq!(checked, applied, "{report}");
+    let offered = report.receipt().unwrap().events();
+    assert_eq!(report.observed(), Some(offered), "{report}");
     assert!(report.failures().is_empty(), "{report}");
 }
 

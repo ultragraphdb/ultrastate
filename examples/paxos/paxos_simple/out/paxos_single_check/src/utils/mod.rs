@@ -5,16 +5,17 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 07:59:12 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 98f72e72df93, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 39f2615de8d15a2578d5ffa1fa8d3a38d673890c6e1fefefeb4e1d38850c7446
+// Content:    sha256 6889b38191e8db17c9deb546f78e660432cb0442bff079c2a9224403ea457ebe
 
-//! A run of the checks, and its receipt.
+//! A run of one check, a receipt's file, and what a receipt reads besides the checks.
 
 pub(crate) mod receipt;
 pub(crate) mod run;
+pub(crate) mod sources;

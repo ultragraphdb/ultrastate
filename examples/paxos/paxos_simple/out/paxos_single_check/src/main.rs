@@ -5,55 +5,98 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 06:26:00 UTC
+// Generated:  2026-12-14 07:59:12 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 98f72e72df93, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 fffda7112cc3b313c458a156820fda1dbc3825143fdbb9a79a4df5a3963f0485
+// Content:    sha256 113586258a976a28e6e579603af35dd878069582974760824a3856b9bdfc1be2
 
 //! `paxos_single_check`: explores the generated cluster of `paxos_single` and, by mode, holds it to its
 //! specification through `tla-rs`; the mode `obligation_steps` holds `step` to `Step` on the pairs
-//! the obligations admit, and `alpha` checks α, both without exploring.
+//! the obligations admit, and `alpha` checks α, both without exploring. The mode `receipt` runs
+//! every check and writes the receipt of `paxos_single`, or with `--verify` compares it with the file.
 //!
 //! ```text
 //! paxos_single_check plain|steps|edges|obligation_steps|alpha [--threads=<n>] [--max_states=<n>]
-//!     [--config=<model config>] [--receipt=<file>]
+//!     [--config=<model config>]
+//! paxos_single_check receipt [--threads=<n>] [--config=<model config>] [--receipt=<file>]
+//!     [--control=<check binary>] [--verify]
 //! ```
 //!
-//! It prints the report's lines and, with `--receipt`, writes them to the file. It exits with 0
-//! when the run passes, 1 when it fails, and 2 when it cannot run.
+//! It prints each report's lines. It exits with 0 when the run passes, 1 when it fails, and 2
+//! when it cannot run. A receipt is written only when every check passes; `--verify` fails when
+//! the receipt differs from the file above its section "Run".
 
 use std::process::ExitCode;
 
-use paxos_single_check::{run, write_receipt, CheckArgs};
+use paxos_single_check::{
+    run, verify_receipt, write_receipt, CheckArgs, CheckError, CheckMode, ConformanceReceipt,
+};
 
 fn main() -> ExitCode {
     let words: Vec<String> = std::env::args().skip(1).collect();
-    let report = CheckArgs::parse(&words).and_then(|args| Ok((run(&args)?, args)));
-    match report {
-        Ok((report, args)) => {
-            println!("{report}");
-            if let Some(path) = args.receipt() {
-                if let Err(error) = write_receipt(&report, path) {
-                    eprintln!(
-                        "paxos_single_check: the receipt {}: {error}",
-                        path.display()
-                    );
-                    return ExitCode::from(2);
-                }
-            }
-            if report.passes() {
+    let outcome = CheckArgs::parse(&words).and_then(|args| match args.mode() {
+        CheckMode::Receipt => receipt(&args),
+        CheckMode::Plain
+        | CheckMode::Steps
+        | CheckMode::Edges
+        | CheckMode::ObligationSteps
+        | CheckMode::Alpha => check(&args),
+    });
+    outcome.unwrap_or_else(|error| {
+        eprintln!("paxos_single_check: {error}");
+        ExitCode::from(2)
+    })
+}
+
+/// Runs the one check `args` describe and prints its report.
+fn check(args: &CheckArgs) -> Result<ExitCode, CheckError> {
+    let report = run(args)?;
+    println!("{report}");
+    Ok(if report.passes() {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    })
+}
+
+/// Runs every check of the receipt `args` describe, then writes the receipt, or compares it with
+/// its file, when every check passes.
+fn receipt(args: &CheckArgs) -> Result<ExitCode, CheckError> {
+    let receipt = ConformanceReceipt::run(args, |report| println!("{report}"))?;
+    let file = receipt.file().display().to_string();
+    let failures = receipt.failures();
+    if !failures.is_empty() {
+        for failure in failures {
+            eprintln!("failure: {}", failure.replace('\n', "\n  "));
+        }
+        eprintln!("paxos_single_check: no receipt written: a check failed");
+        return Ok(ExitCode::FAILURE);
+    }
+    if args.verify() {
+        return Ok(match verify_receipt(&receipt) {
+            Ok(differences) if differences.is_empty() => {
+                println!("receipt: {file} agrees");
                 ExitCode::SUCCESS
-            } else {
+            }
+            Ok(differences) => {
+                eprintln!("{}", differences.join("\n"));
+                eprintln!("paxos_single_check: the receipt {file} differs from this run");
                 ExitCode::FAILURE
             }
-        }
-        Err(error) => {
-            eprintln!("paxos_single_check: {error}");
-            ExitCode::from(2)
-        }
+            Err(error) => {
+                eprintln!("paxos_single_check: the receipt {file}: {error}");
+                ExitCode::FAILURE
+            }
+        });
     }
+    if let Err(error) = write_receipt(&receipt) {
+        eprintln!("paxos_single_check: the receipt {file}: {error}");
+        return Ok(ExitCode::from(2));
+    }
+    println!("receipt: written to {file}");
+    Ok(ExitCode::SUCCESS)
 }

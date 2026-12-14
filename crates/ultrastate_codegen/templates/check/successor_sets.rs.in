@@ -11,9 +11,10 @@ use ultrastate_tla::{Oracle, OracleError, StateSetComparison, Value};
 
 use crate::{AlphaState, EdgeCounts};
 
-/// Equal successor sets: for each state it is given with its actions, the successors `next`
-/// computes, through α, equal as a set of values `tla-rs`'s successors under `Next` of α of
-/// the state. As the observer of an exploration it is given every state expanded.
+/// Equal successor sets: for each state it is given with its actions, α's inverse gives the
+/// state back from α of it, and the successors `next` computes, through α, equal as a set of
+/// values `tla-rs`'s successors under `Next` of α of the state. As the observer of an
+/// exploration it is given every state expanded.
 ///
 /// It counts the states and the successors on each side, and keeps the first disagreement,
 /// naming the state and the side with the extra successor; after it, no state is compared.
@@ -101,6 +102,18 @@ impl SuccessorSets {
             .map(|s| s.alpha_state(oracle))
             .collect::<Result<Vec<_>, _>>()?;
         let alpha = state.alpha_state(oracle)?;
+        match state.state_decoded_from(&alpha) {
+            Ok(true) => {}
+            Ok(false) => {
+                let what = format!("decoding α of the state {state:?}\n  as {}", show(&alpha));
+                self.fail(format!("{what}\ngives another state"));
+                return Ok(());
+            }
+            Err(error) => {
+                self.fail(format!("α of the state {state:?} does not decode: {error}"));
+                return Ok(());
+            }
+        }
         let c = oracle.compare_successors(&alpha, &generated)?;
         let found = [1, next.len(), c.generated_distinct(), c.spec(), c.spec_distinct()];
         for (count, n) in self.shared.counts.iter().zip(found) {

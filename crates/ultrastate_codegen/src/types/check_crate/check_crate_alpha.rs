@@ -121,14 +121,15 @@ impl CheckCrate<'_> {
         )
     }
 
-    /// The file of α of the cluster's state: α of each variable, in declaration order.
+    /// The file of α of the cluster's state: α of each variable, in declaration order, and the
+    /// check that α's inverse gives each variable back.
     fn state_alpha(&self) -> String {
         let name = self.cluster.name();
         let vars = self.cluster.variables();
         let tla: Vec<String> = vars.iter().map(|(_, _, t)| format!("`{t}`")).collect();
         let doc = inner_doc(&format!(
             "α of `{name}`, the state of `{}.tla`: α of {}, in the order the specification \
-             declares them.",
+             declares them, and whether α's inverse gives each back.",
             self.cluster.source_module(),
             tla.join(", ")
         ));
@@ -136,12 +137,21 @@ impl CheckCrate<'_> {
             .iter()
             .map(|(field, _, _)| format!("            self.{field}().alpha(oracle)?,\n"))
             .collect();
+        let slots: Vec<String> = (0..vars.len()).map(|i| format!("v{i}")).collect();
+        let decoded: Vec<String> = (vars.iter().zip(&slots))
+            .map(|((field, _, _), slot)| format!("self.{field}().decoded_from({slot})?"))
+            .collect();
         format!(
             "{doc}\nuse std::sync::Arc;\n\nuse {core}::{name};\nuse ultrastate_tla::{{Oracle, \
-             OracleError, Value}};\n\nuse crate::{{Alpha, AlphaState}};\n\nimpl AlphaState for \
-             {name} {{\n    fn alpha_state(&self, oracle: &Oracle) -> Result<Arc<[Value]>, \
-             OracleError> {{\n        Ok(Arc::from(vec![\n{values}        ]))\n    }}\n}}\n",
-            core = self.core
+             OracleError, Value}};\n\nuse crate::{{Alpha, AlphaState, Decode, DecodeError}};\n\n\
+             impl AlphaState for {name} {{\n    fn alpha_state(&self, oracle: &Oracle) -> \
+             Result<Arc<[Value]>, OracleError> {{\n        Ok(Arc::from(vec![\n{values}        \
+             ]))\n    }}\n\n    fn state_decoded_from(&self, state: &[Value]) -> Result<bool, \
+             DecodeError> {{\n        let [{slots}] = state else {{\n            return \
+             Ok(false);\n        }};\n        Ok({decoded})\n    }}\n}}\n",
+            core = self.core,
+            slots = slots.join(", "),
+            decoded = decoded.join(" && ")
         )
     }
 }

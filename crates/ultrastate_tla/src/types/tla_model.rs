@@ -3,11 +3,13 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
 
 use tla_tools_checker::load::{self, Library};
 use tla_tools_eval::{ConstBinding, Evaluator, Frames, SpecExpr, Value, bind_model};
+use tla_tools_parser::ModelConfig;
 use tla_tools_resolve::{DefId, Expr, Spec};
 
 use crate::types::tla_module::library_of;
@@ -29,9 +31,14 @@ pub struct TlaModel {
     overrides: Vec<(DefId, ConstBinding)>,
     invariants: Vec<String>,
     properties: Vec<String>,
+    config: Arc<ModelConfig>,
+    variable_order: Option<Vec<String>>,
 }
 
 impl TlaModel {
+    /// The commit of `tla-rs` this crate is built against: its parser, evaluator and checker.
+    pub const TLA_RS_REV: &'static str = "f1f6c668965d044d0e055e080f4ce932b3903b46";
+
     /// The model the configuration `config` sets: its root module is the `.tla` file of the same
     /// stem beside it, as with TLC, and modules resolve from the configuration's folder and that
     /// folder's `lib/`.
@@ -79,6 +86,8 @@ impl TlaModel {
             overrides: bound.overrides,
             invariants,
             properties,
+            config: Arc::new(loaded.config),
+            variable_order: loaded.variable_order,
         })
     }
 
@@ -125,6 +134,26 @@ impl TlaModel {
     #[must_use]
     pub fn properties(&self) -> &[String] {
         &self.properties
+    }
+
+    /// The configuration, as `tla-rs` parsed it.
+    pub(crate) fn config(&self) -> &ModelConfig {
+        &self.config
+    }
+
+    /// TLC's order of the variables, which `tla-rs` reads from the specification.
+    pub(crate) fn variable_order(&self) -> Option<&[String]> {
+        self.variable_order.as_deref()
+    }
+
+    /// The definitions the configuration replaces with other definitions.
+    pub(crate) fn definition_overrides(&self) -> HashMap<DefId, DefId> {
+        (self.overrides.iter())
+            .filter_map(|(def, binding)| match binding {
+                ConstBinding::Def(target) => Some((*def, *target)),
+                ConstBinding::Value(_) | ConstBinding::Table(_) => None,
+            })
+            .collect()
     }
 
     /// The `TLA-core` type of the set the definition `name` names.

@@ -4,6 +4,8 @@ use std::sync::Arc;
 
 use ultrastate_tla::{Oracle, OracleError, Value};
 
+use crate::DecodeError;
+
 /// α of a cluster state: α of each variable, in the order the specification declares them, as
 /// the oracle takes a state.
 pub trait AlphaState {
@@ -12,4 +14,11 @@ pub trait AlphaState {
     /// # Errors
     /// [`OracleError::Value`] when `tla-rs` refuses a set or function α builds.
     fn alpha_state(&self, oracle: &Oracle) -> Result<Arc<[Value]>, OracleError>;
+
+    /// Whether `state` holds one value per variable and decoding each gives the variable of
+    /// `self`: with `state` α of `self`, α's inverse gives `self` back.
+    ///
+    /// # Errors
+    /// The [`DecodeError`] of a value that does not decode.
+    fn state_decoded_from(&self, state: &[Value]) -> Result<bool, DecodeError>;
 }

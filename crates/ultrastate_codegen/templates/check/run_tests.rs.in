@@ -43,12 +43,14 @@ fn step_agrees_with_step_on_every_pair_the_obligations_admit() {
 }
 
 /// `step` and `Step` agree on every distinct pair of node and event the exploration of `report`
-/// applied, each checked.
+/// applied, each checked, and step agreement was shown every action the exploration offered.
 fn steps_agree(report: &CheckReport) {
     assert_eq!(report.mode(), CheckMode::Steps);
     let (applied, checked) = report.pairs().unwrap();
     assert!(applied > 0, "{report}");
     assert_eq!(checked, applied, "{report}");
+    let offered = report.receipt().unwrap().events();
+    assert_eq!(report.observed(), Some(offered), "{report}");
     assert!(report.failures().is_empty(), "{report}");
 }
 

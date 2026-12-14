@@ -5,21 +5,21 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 06:26:00 UTC
+// Generated:  2026-12-14 07:59:12 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 98f72e72df93, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 50665fa300c982915ac563911e40b721e2b85b2e9c84667f0a2d5b2c45fd15c0
+// Content:    sha256 e458cf299f4ac74914bd5202838d0167a8086b830c460cd914b5527e2a9d3252
 
 //! The conformance checks of `paxos_single`, generated from `SynodCluster.tla`: α of each type of
 //! the core to its `tla-rs` value and its inverse, the cluster as an `ultrastate_sweep` model, α
 //! checked against `InitNode` and over every value of each small type, step agreement with `Step`
 //! on the pairs the exploration applies and on those the obligations admit, and equal successor
-//! sets against `Next`, through `ultrastate_tla`'s oracle, and the binary `paxos_single_check` that
-//! runs them. The core stays free of `tla-rs` and of `std`.
+//! sets against `Next`, through `ultrastate_tla`'s oracle, the receipt that runs them all, and the
+//! binary `paxos_single_check` that runs them. The core stays free of `tla-rs` and of `std`.
 
 mod alpha;
 mod decode;
@@ -32,8 +32,8 @@ mod values;
 pub use errors::{CheckError, DecodeError};
 pub use traits::{Alpha, AlphaState, Decode};
 pub use types::{
-    AlphaCheck, AlphaCount, CheckArgs, CheckMode, CheckReport, EdgeCounts, ObligationSteps,
-    StepAgreement, SuccessorSets, SynodClusterModel,
+    AlphaCheck, AlphaCount, CheckArgs, CheckMode, CheckReport, ConformanceReceipt, ControlRun,
+    EdgeCounts, ObligationSteps, StepAgreement, SuccessorSets, SynodClusterModel,
 };
-pub use utils::receipt::write_receipt;
+pub use utils::receipt::{verify_receipt, write_receipt};
 pub use utils::run::run;

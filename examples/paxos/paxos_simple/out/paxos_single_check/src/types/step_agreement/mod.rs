@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 07:59:12 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 98f72e72df93, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 855785b9b3105ee83474d932e7fc1a4dc17db1487801f18829bce28b25360e4d
+// Content:    sha256 3c4741c92b0996a47ed2f3dc1d687f1324af6738d0a5b04e3842b16c2e539a28
 
 //! The type `StepAgreement`.
 
@@ -31,9 +31,10 @@ use crate::Alpha;
 /// and `tla-rs`'s `Step` agree through α, on the node's next state and its outbox. As the
 /// observer of an exploration it is given every pair the exploration applies.
 ///
-/// It counts the distinct pairs given and those checked, and keeps the first disagreement,
-/// naming the node, the event and both results; after it, no pair is checked. Clones share
-/// the pairs and counts: one observes the exploration, another reads them after.
+/// It counts the pairs given, repeats included, the distinct pairs given and those checked, and
+/// keeps the first disagreement, naming the node, the event and both results; after it, no
+/// pair is checked. Clones share the pairs and counts: one observes the exploration, another
+/// reads them after.
 #[derive(Clone)]
 pub struct StepAgreement {
     shared: Arc<Pairs>,
@@ -43,6 +44,7 @@ pub struct StepAgreement {
 struct Pairs {
     oracle: Oracle,
     given: DashSet<(Node, Event)>,
+    shown: AtomicUsize,
     checked: AtomicUsize,
     failure: Mutex<Option<String>>,
 }
@@ -55,6 +57,7 @@ impl StepAgreement {
             shared: Arc::new(Pairs {
                 oracle,
                 given: DashSet::new(),
+                shown: AtomicUsize::new(0),
                 checked: AtomicUsize::new(0),
                 failure: Mutex::new(None),
             }),
@@ -64,6 +67,7 @@ impl StepAgreement {
     /// Checks `node` taking `event`, unless the pair was given before or a disagreement was
     /// found.
     pub fn check(&self, node: Node, event: Event) {
+        let _: usize = self.shared.shown.fetch_add(1, Ordering::Relaxed);
         if !self.shared.given.insert((node, event)) || self.failure().is_some() {
             return;
         }
@@ -74,6 +78,13 @@ impl StepAgreement {
                 "the oracle failed on the node {node:?} taking {event:?}: {error}"
             )),
         }
+    }
+
+    /// The pairs given, repeats included: as the observer of an exploration, the actions its
+    /// expanded states offer.
+    #[must_use]
+    pub fn shown(&self) -> usize {
+        self.shared.shown.load(Ordering::Relaxed)
     }
 
     /// The distinct pairs given.

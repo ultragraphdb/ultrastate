@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 06:26:00 UTC
+// Generated:  2026-12-14 07:59:12 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 98f72e72df93, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 19120da182de70fff775ee62e0e534a92005e4e5d748c89f93d84bcf6ade309f
+// Content:    sha256 bfd4c7afa794d01c33b61e0450db318fda8d0e747e4fcf17045ccdd163cbc24c
 
 //! The type `CheckReport`.
 
@@ -21,11 +21,13 @@ mod check_report_display;
 use std::time::Duration;
 
 use ultrastate_sweep::{Checker, Receipt, SweepError};
+use ultrastate_tla::ModelConstant;
 
 use crate::{AlphaCheck, CheckArgs, CheckMode, EdgeCounts, ObligationSteps, SynodClusterModel};
 
-/// What a run found: its settings, the exploration's counts and how it ended, the invariants it
-/// found violated, the counts of the check it ran, and its failures. A run passes when it has
+/// What a run found: its settings, the model it held the cluster to, the exploration's counts
+/// and how it ended, the invariants it found violated, the counts of the check it ran, and its
+/// failures. A run passes when it has
 /// neither a violated invariant nor a failure. A run of α or of the obligations' pairs explores
 /// nothing: it has the check's counts and its time instead.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -33,10 +35,12 @@ pub struct CheckReport {
     mode: CheckMode,
     threads: usize,
     max_states: Option<usize>,
+    model: Option<String>,
     receipt: Option<Receipt>,
     ended: Option<String>,
     violated: Vec<&'static str>,
     pairs: Option<(usize, usize)>,
+    observed: Option<usize>,
     edges: Option<EdgeCounts>,
     alpha: Option<(AlphaCheck, Duration)>,
     obligations: Option<(ObligationSteps, Duration)>,
@@ -61,10 +65,12 @@ impl CheckReport {
             mode: args.mode(),
             threads: args.threads(),
             max_states: args.max_states(),
+            model: None,
             receipt: Some(checker.receipt()),
             ended: Some(ended),
             violated: checker.discoveries().into_keys().collect(),
             pairs: None,
+            observed: None,
             edges: None,
             alpha: None,
             obligations: None,
@@ -80,10 +86,12 @@ impl CheckReport {
             mode: args.mode(),
             threads: args.threads(),
             max_states: args.max_states(),
+            model: None,
             receipt: None,
             ended: None,
             violated: Vec::new(),
             pairs: None,
+            observed: None,
             edges: None,
             failures: check.failures().to_vec(),
             alpha: Some((check, elapsed)),
@@ -108,10 +116,12 @@ impl CheckReport {
             mode: args.mode(),
             threads: args.threads(),
             max_states: args.max_states(),
+            model: None,
             receipt: None,
             ended: None,
             violated: Vec::new(),
             pairs: None,
+            observed: None,
             edges: None,
             alpha: None,
             obligations: Some((steps, elapsed)),
@@ -132,10 +142,40 @@ impl CheckReport {
         self
     }
 
-    /// The report with the counts of a successor-set run.
+    /// The report with the constants of the model the oracle loaded, as `N = 3, ...`.
+    #[must_use]
+    pub fn with_model(mut self, constants: &[ModelConstant]) -> Self {
+        let shown: Vec<String> = constants.iter().map(ToString::to_string).collect();
+        self.model = Some(shown.join(", "));
+        self
+    }
+
+    /// The report with the counts of a successor-set run. Unless it has failed already, it
+    /// fails when the run compared fewer or more states than the exploration visited.
     #[must_use]
     pub fn with_edges(mut self, counts: EdgeCounts) -> Self {
+        let visited = self.receipt.as_ref().map_or(0, Receipt::states);
+        if self.failures.is_empty() && counts.states() != visited {
+            self.failures.push(format!(
+                "{} states compared of the {visited} the exploration visited",
+                counts.states()
+            ));
+        }
         self.edges = Some(counts);
+        self
+    }
+
+    /// The report with the actions step agreement was shown. It fails unless they are the
+    /// actions the exploration's expanded states offered.
+    #[must_use]
+    pub fn with_observed(mut self, actions: usize) -> Self {
+        let offered = self.receipt.as_ref().map_or(0, Receipt::events);
+        if actions != offered {
+            self.failures.push(format!(
+                "{actions} actions shown to step agreement of the {offered} the exploration offered"
+            ));
+        }
+        self.observed = Some(actions);
         self
     }
 
@@ -156,6 +196,21 @@ impl CheckReport {
     #[must_use]
     pub fn mode(&self) -> CheckMode {
         self.mode
+    }
+
+    /// The constants of the model the run held the cluster to; `None` for a run without the
+    /// oracle.
+    #[must_use]
+    pub fn model(&self) -> Option<&str> {
+        self.model.as_deref()
+    }
+
+    /// How long the exploration, α or the obligations' pairs took.
+    #[must_use]
+    pub fn elapsed(&self) -> Option<Duration> {
+        (self.receipt.as_ref().map(Receipt::elapsed))
+            .or(self.alpha.as_ref().map(|(_, elapsed)| *elapsed))
+            .or(self.obligations.as_ref().map(|(_, elapsed)| *elapsed))
     }
 
     /// The exploration's counts; `None` for a run without an exploration.
@@ -182,6 +237,12 @@ impl CheckReport {
     #[must_use]
     pub fn pairs(&self) -> Option<(usize, usize)> {
         self.pairs
+    }
+
+    /// The actions step agreement was shown, after step agreement.
+    #[must_use]
+    pub fn observed(&self) -> Option<usize> {
+        self.observed
     }
 
     /// The counts of a successor-set run.

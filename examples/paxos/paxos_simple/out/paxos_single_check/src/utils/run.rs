@@ -5,18 +5,18 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 06:26:00 UTC
+// Generated:  2026-12-14 07:59:12 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 98f72e72df93, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 4253f3f7a92ccaaeab4c5be5d7ec6226630f0d07b38aaa665c8b8dfb70fa3bbf
+// Content:    sha256 923961dcea860e9bbf1f7a22816e4255c8f2e6a4f0dc2cfe063b1a2c77f7395a
 
-//! A run of the checks: the exploration of the cluster, with the check its mode names
-//! observing every state expanded, or, without an exploration, step agreement on the pairs the
-//! obligations admit or α on its own.
+//! A run of one check: the exploration of the cluster, with the check its mode names observing
+//! every state expanded, or, without an exploration, step agreement on the pairs the obligations
+//! admit or α on its own.
 
 use std::time::Instant;
 
@@ -29,13 +29,15 @@ use crate::{
     SynodClusterModel,
 };
 
-/// Runs the checks `args` describe and reports what they found. The oracle's model, loaded
-/// from `args.config()`, is the one model the process holds.
+/// Runs the check `args` describe and reports what it found. The oracle's model, loaded from
+/// `args.config()`, is the one model the process holds.
 ///
 /// # Errors
 /// [`CheckError::Load`] when the model does not load, [`CheckError::Oracle`] when the oracle
 /// cannot be built on it, [`CheckError::Variables`] when its variables are not the cluster's,
-/// and [`CheckError::Obligations`] when the obligations' pairs cannot be visited.
+/// [`CheckError::Obligations`] when the obligations' pairs cannot be visited, and
+/// [`CheckError::Usage`] for the mode `receipt`, which
+/// [`ConformanceReceipt::run`](crate::ConformanceReceipt::run) runs.
 pub fn run(args: &CheckArgs) -> Result<CheckReport, CheckError> {
     match args.mode() {
         CheckMode::Plain => Ok(CheckReport::new(
@@ -43,32 +45,44 @@ pub fn run(args: &CheckArgs) -> Result<CheckReport, CheckError> {
             &explore(args, NoObserver::default()),
         )),
         CheckMode::Steps => {
-            let steps = StepAgreement::new(oracle(args)?);
+            let oracle = oracle(args)?;
+            let constants = oracle.model().constants().to_vec();
+            let steps = StepAgreement::new(oracle);
             let checker = explore(args, steps.clone());
             Ok(CheckReport::new(args, &checker)
+                .with_model(&constants)
                 .with_failure(steps.failure())
-                .with_pairs(steps.applied(), steps.checked()))
+                .with_pairs(steps.applied(), steps.checked())
+                .with_observed(steps.shown()))
         }
         CheckMode::Edges => {
-            let edges = SuccessorSets::new(oracle(args)?);
+            let oracle = oracle(args)?;
+            let constants = oracle.model().constants().to_vec();
+            let edges = SuccessorSets::new(oracle);
             edges.check_init(&SynodClusterModel::default().init_states());
             let checker = explore(args, edges.clone());
             Ok(CheckReport::new(args, &checker)
-                .with_edges(edges.counts())
-                .with_failure(edges.failure()))
+                .with_model(&constants)
+                .with_failure(edges.failure())
+                .with_edges(edges.counts()))
         }
         CheckMode::ObligationSteps => {
             let oracle = oracle(args)?;
             let started = Instant::now();
             let steps = ObligationSteps::run(&oracle, args.threads())?;
-            Ok(CheckReport::of_obligations(args, steps, started.elapsed()))
+            Ok(CheckReport::of_obligations(args, steps, started.elapsed())
+                .with_model(oracle.model().constants()))
         }
         CheckMode::Alpha => {
             let oracle = oracle(args)?;
             let started = Instant::now();
             let check = alpha_check(&oracle);
-            Ok(CheckReport::of_alpha(args, check, started.elapsed()))
+            Ok(CheckReport::of_alpha(args, check, started.elapsed())
+                .with_model(oracle.model().constants()))
         }
+        CheckMode::Receipt => Err(CheckError::Usage(
+            "the mode receipt runs every check: ConformanceReceipt::run".to_owned(),
+        )),
     }
 }
 

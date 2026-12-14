@@ -5,24 +5,24 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 07:59:12 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 98f72e72df93, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 bc7da45f0b214d78f435f374a0ef044ff6875aafcc723633eb891709a944af5e
+// Content:    sha256 8812fde5e97c97dfb9efa33aa97052936688d1e9442c39ebb3f1a54daa666aef
 
 //! α of `SynodCluster`, the state of `SynodCluster.tla`: α of `nodes`, `net`, `votes`, in the
-//! order the specification declares them.
+//! order the specification declares them, and whether α's inverse gives each back.
 
 use std::sync::Arc;
 
 use paxos_single::SynodCluster;
 use ultrastate_tla::{Oracle, OracleError, Value};
 
-use crate::{Alpha, AlphaState};
+use crate::{Alpha, AlphaState, Decode, DecodeError};
 
 impl AlphaState for SynodCluster {
     fn alpha_state(&self, oracle: &Oracle) -> Result<Arc<[Value]>, OracleError> {
@@ -31,5 +31,14 @@ impl AlphaState for SynodCluster {
             self.net().alpha(oracle)?,
             self.votes().alpha(oracle)?,
         ]))
+    }
+
+    fn state_decoded_from(&self, state: &[Value]) -> Result<bool, DecodeError> {
+        let [v0, v1, v2] = state else {
+            return Ok(false);
+        };
+        Ok(self.nodes().decoded_from(v0)?
+            && self.net().decoded_from(v1)?
+            && self.votes().decoded_from(v2)?)
     }
 }

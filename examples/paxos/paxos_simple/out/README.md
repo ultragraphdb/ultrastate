@@ -27,7 +27,7 @@ workspace's lint table and denies indexing and `as` conversions besides. Without
 `paxos_single_check` is `std` and holds what the core must not depend on: α, each type as its
 `tla-rs` value, and its inverse under `src/decode/`; every value of each type of at most 2¹⁶
 values it can build, under `src/values/`; the cluster as an `ultrastate_sweep` model; and the
-binary `paxos_single_check` with five modes. `plain` explores the cluster. `steps` checks every
+binary `paxos_single_check` with six modes. `plain` explores the cluster. `steps` checks every
 distinct (node, event) pair the exploration applies against the specification's `Step`. `edges`
 checks that every state has the specification's successors under `Next`. `obligation_steps`
 explores nothing: it checks `step` against `Step` on every pair on which the obligations evaluate
@@ -45,12 +45,26 @@ counts and a verdict:
 
 `cargo test -p paxos_single_check` runs `alpha` and `obligation_steps`.
 
+`steps` fails unless step agreement was shown every action the exploration offered, and `edges`
+unless it compared every state the exploration visited and decoding α of each gave it back.
+
+The mode `receipt` runs every check that establishes a claim and writes
+[`paxos_single.receipt.md`](paxos_single.receipt.md) from their results: `tla-rs`'s model check of
+the cluster spec with its invariants and `VotingSpec`, `alpha`, the obligations,
+`obligation_steps`, `steps` and `edges` on every reachable state, and the bug control. The receipt
+names each claim with the check behind it and its bounds, the counts, the disagreements (none),
+what it does not claim, and the commits; a run with a failing check writes nothing and exits 1.
+`--verify` runs the same checks and fails unless the committed receipt agrees above its section
+"Run", which holds the threads and times:
+
+    make receipt-synod          # runs the bug control first; about N minutes
+    make verify-receipt-synod   # the nightly conformance run
+
 The scripted runs of the paper's scenarios are not generated: they live in
 [`../scripted`](../scripted), the crate `paxos_single_scripted`, which drives `paxos_single`'s
 cluster through `actions` and `next` and checks each step through `paxos_single_check`'s α.
 
 Status: `gen`, the generator binary of
 [`crates/ultrastate_codegen`](../../../../crates/ultrastate_codegen), writes both crates, and
-`make check-generated` confirms that the committed crates are its output. The receipt and the
-review are tasks 5.8–5.9 of
-[`add-tla-generation`](../../../../openspec/changes/add-tla-generation/tasks.md).
+`make check-generated` confirms that the committed crates are its output. The review is task 5.9
+of [`add-tla-generation`](../../../../openspec/changes/add-tla-generation/tasks.md).

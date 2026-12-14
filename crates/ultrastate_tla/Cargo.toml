@@ -14,6 +14,7 @@ publish = false
 [dependencies]
 tla-tools-checker.workspace = true
 tla-tools-eval.workspace = true
+tla-tools-parser.workspace = true
 tla-tools-resolve.workspace = true
 tla-tools-value.workspace = true
 

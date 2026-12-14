@@ -29,6 +29,7 @@ ultrastate_tla = { path = "crates/ultrastate_tla" }
 # values; the commit changes only through the conformance gate.
 tla-tools-checker = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
 tla-tools-eval = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
+tla-tools-parser = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
 tla-tools-resolve = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
 tla-tools-value = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
 

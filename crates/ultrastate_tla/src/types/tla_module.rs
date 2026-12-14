@@ -64,6 +64,16 @@ impl TlaModule {
         &self.root
     }
 
+    /// The name and text of each module the specification holds that is not one of `tla-rs`'s
+    /// standard modules, in the order `tla-rs` holds them.
+    #[must_use]
+    pub fn sources(&self) -> Vec<(&str, &str)> {
+        (self.spec.modules.iter())
+            .filter(|info| !info.is_standard)
+            .map(|info| (info.name.as_str(), &*info.source))
+            .collect()
+    }
+
     /// The definition `name` visible at the root module's top level.
     #[must_use]
     pub fn definition(&self, name: &str) -> Option<DefId> {

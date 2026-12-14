@@ -1,6 +1,6 @@
 //! The type `CheckMode`.
 
-/// What a run checks while it explores the cluster.
+/// What a run checks: one check, or, for a receipt, all of them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum CheckMode {
     /// The exploration alone, with the invariants the core translates.
@@ -14,10 +14,13 @@ pub enum CheckMode {
     /// α on its own, without an exploration: equality with `InitNode`, and injectivity over
     /// every value of each type of at most 2^16 values.
     Alpha,
+    /// Every check that establishes a claim of the receipt, each run in full.
+    Receipt,
 }
 
 impl CheckMode {
-    /// The mode named `name`: `plain`, `steps`, `edges`, `obligation_steps` or `alpha`.
+    /// The mode named `name`: `plain`, `steps`, `edges`, `obligation_steps`, `alpha` or
+    /// `receipt`.
     #[must_use]
     pub fn named(name: &str) -> Option<Self> {
         match name {
@@ -26,6 +29,7 @@ impl CheckMode {
             "edges" => Some(Self::Edges),
             "obligation_steps" => Some(Self::ObligationSteps),
             "alpha" => Some(Self::Alpha),
+            "receipt" => Some(Self::Receipt),
             _ => None,
         }
     }
@@ -39,6 +43,7 @@ impl CheckMode {
             Self::Edges => "edges",
             Self::ObligationSteps => "obligation_steps",
             Self::Alpha => "alpha",
+            Self::Receipt => "receipt",
         }
     }
 }

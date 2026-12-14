@@ -1,0 +1,3 @@
+---- MODULE ClimbFair ----
+EXTENDS Climb
+====

@@ -1,4 +1,5 @@
-//! A run of the checks, and its receipt.
+//! A run of one check, a receipt's file, and what a receipt reads besides the checks.
 
 pub(crate) mod receipt;
 pub(crate) mod run;
+pub(crate) mod sources;
