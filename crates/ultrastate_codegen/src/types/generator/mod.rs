@@ -3,6 +3,9 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+mod generator_cluster;
+mod generator_cluster_code;
+mod generator_cluster_items;
 mod generator_items;
 mod generator_values;
 
@@ -13,7 +16,9 @@ use crate::{CrateSubject, GenError, GeneratedCrate, Printer, RustType, TypeTable
 
 /// The generator: the crate of a `TLA-core` node specification's model. It prints `Step(s, e)`
 /// as `step` and `InitNode(p)` as `init_node`, with every operator they call, the node's types,
-/// the model's constants, the local events and the index of `Message`.
+/// the model's constants, the local events and the index of `Message`. When the model's root
+/// specification is a `TLA-core` cluster, the crate holds the cluster too: its state, `init`,
+/// its actions, `next`, and the invariants the printer translates.
 pub struct Generator<'m> {
     model: &'m TlaModel,
     multiple: bool,
@@ -27,10 +32,13 @@ impl<'m> Generator<'m> {
     }
 
     /// The crate's items. The module that defines `Step` must pass the subset check of a node
-    /// specification first.
+    /// specification first, and a root specification that declares variables that of a
+    /// cluster.
     ///
     /// # Errors
     /// - [`GenError::Load`] when the module that defines `Step` cannot be read on its own;
+    /// - [`GenError::Subset`] when a root specification that declares variables is not a
+    ///   `TLA-core` cluster;
     /// - [`GenError::Subset`] for the first construct the subset check refuses in that module;
     /// - [`GenError::Subset`] or [`GenError::Unsupported`] when a type or construct has no Rust
     ///   form here, or `InitNode` is not a `Node`;
@@ -56,7 +64,7 @@ impl<'m> Generator<'m> {
         }
         let mut printer = Printer::new(model, TypeTable::read(model)?)?;
         let node = RustType::Struct("Node".to_owned());
-        let _step = printer
+        let (step_fn, _) = printer
             .print_definition("Step", &[node.clone(), RustType::Union("Event".to_owned())])?;
         let storage = RustType::Int(printer.table().int_range());
         let (_, init) = printer.print_definition("InitNode", &[storage])?;
@@ -77,7 +85,15 @@ impl<'m> Generator<'m> {
                 "the index does not count every Message".to_owned(),
             ));
         }
-        let items = generator_items::items(&printer, local_events, &index, self.multiple)?;
+        let first_type = printer.table().defs().len();
+        let cluster = self.cluster(&mut printer, &step_fn, first_type)?;
+        let mut items = generator_items::items(
+            &printer,
+            (local_events, &index),
+            self.multiple,
+            (first_type, cluster.as_ref()),
+        )?;
+        items.cluster = cluster;
         Ok(GeneratedCrate::new(
             CrateSubject::of(&source),
             (&source, &source_file),

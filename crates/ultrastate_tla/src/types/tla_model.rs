@@ -27,6 +27,8 @@ pub struct TlaModel {
     constants: Vec<ModelConstant>,
     bindings: Vec<ConstBinding>,
     overrides: Vec<(DefId, ConstBinding)>,
+    invariants: Vec<String>,
+    properties: Vec<String>,
 }
 
 impl TlaModel {
@@ -59,6 +61,12 @@ impl TlaModel {
             .map_err(|error| LoadError::Load(error.message().to_owned()))?;
         let bound = bind_model(&loaded.spec, &loaded.config)
             .map_err(|error| LoadError::Bind(error.message))?;
+        let invariants: Vec<String> = (loaded.config.invariants.iter())
+            .map(|name| name.as_str().to_owned())
+            .collect();
+        let properties: Vec<String> = (loaded.config.properties.iter())
+            .map(|name| name.as_str().to_owned())
+            .collect();
         let module = TlaModule::from_spec(loaded.spec, &root);
         let constants = constants(&module, &bound.constants);
         let evaluator = Evaluator::new(module.shared_spec(), bound.constants.clone())
@@ -69,6 +77,8 @@ impl TlaModel {
             constants,
             bindings: bound.constants,
             overrides: bound.overrides,
+            invariants,
+            properties,
         })
     }
 
@@ -102,6 +112,19 @@ impl TlaModel {
         self.constants
             .iter()
             .find(|constant| constant.name() == name)
+    }
+
+    /// The definitions the configuration checks as invariants (`INVARIANT`), in its order.
+    #[must_use]
+    pub fn invariants(&self) -> &[String] {
+        &self.invariants
+    }
+
+    /// The definitions the configuration checks as temporal properties (`PROPERTY`), in its
+    /// order.
+    #[must_use]
+    pub fn properties(&self) -> &[String] {
+        &self.properties
     }
 
     /// The `TLA-core` type of the set the definition `name` names.

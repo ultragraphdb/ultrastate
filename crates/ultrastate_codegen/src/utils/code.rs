@@ -54,6 +54,18 @@ pub(crate) fn calls(code: &str, name: &str) -> bool {
         .any(|end| code.get(end..).is_some_and(|rest| rest.starts_with('(')))
 }
 
+/// Whether `code` calls the function `name` or maps with it, as `.map(name)`.
+pub(crate) fn calls_or_maps(code: &str, name: &str) -> bool {
+    use_ends(code, name).into_iter().any(|end| {
+        let called = code.get(end..).is_some_and(|rest| rest.starts_with('('));
+        let mapped = code.get(end..).is_some_and(|rest| rest.starts_with(')'))
+            && code
+                .get(..end - name.len())
+                .is_some_and(|before| before.ends_with(".map("));
+        called || mapped
+    })
+}
+
 /// `code` with each use of `name`, as [`uses`] counts them, replaced by `to`.
 pub(crate) fn rename(code: &str, name: &str, to: &str) -> String {
     let mut out = String::new();

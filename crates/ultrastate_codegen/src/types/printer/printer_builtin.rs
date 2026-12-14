@@ -8,7 +8,7 @@ use tla_tools_resolve::{Builtin, DefId, Expr, ExprKind};
 use super::{Printed, Printer};
 use crate::types::env::Env;
 use crate::utils::code::{bare, paren};
-use crate::{GenError, RustType};
+use crate::{GenError, RustType, SetElement};
 
 impl Printer<'_> {
     /// An operator TLA+ defines itself: equality, the boolean connectives, membership, and the
@@ -58,7 +58,7 @@ impl Printer<'_> {
         }
     }
 
-    /// Membership, inclusion and the set operations, on bitsets.
+    /// Membership, inclusion and the set operations, on bitsets and bitset structs.
     fn set_op(
         &mut self,
         ctx: DefId,
@@ -67,10 +67,34 @@ impl Printer<'_> {
         args: &[Expr],
         env: &mut Env,
     ) -> Result<Printed, GenError> {
-        let (a, at) = self.ex(ctx, self.arg(ctx, expr, args, 0)?, env, None)?;
+        let member = op == Builtin::In || op == Builtin::NotIn;
+        let (first, second) = (self.arg(ctx, expr, args, 0)?, self.arg(ctx, expr, args, 1)?);
+        if member && matches!(&first.kind, ExprKind::Tuple(items) if items.len() > 1) {
+            let (s, st) = self.ex(ctx, second, env, None)?;
+            let RustType::Subset(name) = st else {
+                return Err(self.refuse(ctx, expr, "membership of a tuple in other than a set"));
+            };
+            return self.subset_member(ctx, (first, &s), op == Builtin::In, env, &name);
+        }
+        let (a, at) = self.ex(ctx, first, env, None)?;
+        if let (RustType::Subset(name), false) = (&at, member) {
+            return self.subset_op(ctx, (expr, op), (&a, second), env, name);
+        }
         let want = matches!(at, RustType::Bits(_)).then_some(&at);
-        let (b, bt) = self.ex(ctx, self.arg(ctx, expr, args, 1)?, env, want)?;
-        if op == Builtin::In || op == Builtin::NotIn {
+        let (b, bt) = self.ex(ctx, second, env, want)?;
+        if let (RustType::Subset(name), true) = (&bt, member) {
+            if self.table.set_element(name)? != &SetElement::Union(at.compute_type()?) {
+                return Err(self.refuse(ctx, expr, &format!("membership of {at:?} in {name}")));
+            }
+            let test = format!("{}.contains({})", paren(&b), bare(&a));
+            let code = if op == Builtin::In {
+                test
+            } else {
+                format!("!{test}")
+            };
+            return Ok((code, RustType::Bool));
+        }
+        if member {
             if !matches!(bt, RustType::Bits(_)) {
                 return Err(self.refuse(ctx, expr, "membership in other than a bitset"));
             }

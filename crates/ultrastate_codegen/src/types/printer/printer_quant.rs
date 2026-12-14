@@ -3,14 +3,14 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use tla_tools_resolve::{Bound, DefId, Expr, ExprKind};
+use tla_tools_resolve::{Bound, DefId, Expr, ExprKind, Pattern};
 
 use super::{Printed, Printer};
 use crate::types::const_value::ConstValue;
 use crate::types::env::Env;
 use crate::utils::code::{bare, uses};
 use crate::utils::tidy::regex;
-use crate::{GenError, RustType};
+use crate::{GenError, RustType, SetElement};
 
 impl Printer<'_> {
     /// `\A` or `\E` over bounded sets, as `all` or `any`.
@@ -50,21 +50,53 @@ impl Printer<'_> {
         let Some((bound, inner_bounds)) = bounds.split_first() else {
             return self.ex(ctx, body, env, None);
         };
-        let (it, range, _) = self.iter_of(ctx, &bound.set, env)?;
-        let name = self.bound_name(ctx, env, &bound.set)?;
-        let slot = self.one_slot(ctx, expr, &bound.pattern)?;
-        env.bind(slot, name.clone(), RustType::Int(range));
-        let (inner, _) = self.nested(ctx, expr, inner_bounds, body, env, method)?;
-        self.release(&name);
-        let param = if uses(&inner, &name) {
-            name
-        } else {
-            "_".to_owned()
+        let (it, element) = match self.elements_of(ctx, &bound.set, env)? {
+            Some(found) => found,
+            None => {
+                let (it, range, _) = self.iter_of(ctx, &bound.set, env)?;
+                (it, RustType::Int(range))
+            }
         };
-        Ok((
-            format!("{it}.{method}(|{param}| {})", bare(&inner)),
-            RustType::Bool,
-        ))
+        let count = match &bound.pattern {
+            Pattern::Names(slots) => slots.len(),
+            Pattern::Tuple(_) => 1,
+        };
+        let names = self.bound_names(ctx, env, &bound.set, count)?;
+        let slots = self.slots(ctx, expr, &bound.pattern)?;
+        for (slot, name) in slots.iter().zip(&names) {
+            env.bind(*slot, name.clone(), element.clone());
+        }
+        let (mut code, _) = self.nested(ctx, expr, inner_bounds, body, env, method)?;
+        for name in names.iter().rev() {
+            self.release(name);
+            let param = if uses(&code, name) { name } else { "_" };
+            code = format!("{it}.{method}(|{param}| {})", bare(&code));
+        }
+        Ok((code, RustType::Bool))
+    }
+
+    /// An iterator over a state variable `set` whose value is a set of a union's values, and the
+    /// union's type; `None` for any other set.
+    fn elements_of(
+        &mut self,
+        ctx: DefId,
+        set: &Expr,
+        env: &mut Env,
+    ) -> Result<Option<(String, RustType)>, GenError> {
+        if !matches!(set.kind, ExprKind::Var(_)) {
+            return Ok(None);
+        }
+        let (code, ty) = self.ex(ctx, set, env, None)?;
+        let RustType::Subset(name) = ty else {
+            return Ok(None);
+        };
+        match self.table.set_element(&name)? {
+            SetElement::Union(union) => Ok(Some((
+                format!("{code}.iter()"),
+                RustType::Union(union.clone()),
+            ))),
+            SetElement::Tuple(_) => Err(self.refuse(ctx, set, "a bound over a set of tuples")),
+        }
     }
 
     /// `CHOOSE x \in S : P(x)` as the first `x` in ascending order that satisfies `P`, or the

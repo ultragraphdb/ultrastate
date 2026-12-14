@@ -20,7 +20,7 @@ impl<'c> Layout<'c> {
     }
 
     /// The modules: `lib.rs`, `constants`, `types` with a module per type, `step` with a
-    /// module per arm, `operators` and `utils`.
+    /// module per arm, `operators`, `utils`, and `cluster` when the crate holds a cluster.
     pub(crate) fn modules(&self) -> Vec<ModFile> {
         let g = self.generated;
         let concat = |items: &[(String, String)]| {
@@ -62,7 +62,59 @@ impl<'c> Layout<'c> {
         }
         self.type_modules(&mut mods);
         self.function_modules(&mut mods);
+        self.cluster_modules(&mut mods);
         mods
+    }
+
+    /// The module `cluster`: the state struct, a module per type of the cluster, and one per
+    /// `impl` block of the state struct.
+    fn cluster_modules(&self, mods: &mut Vec<ModFile>) {
+        let Some(cluster) = self.generated.cluster() else {
+            return;
+        };
+        let name = cluster.name();
+        let doc = format!(
+            "The cluster of `{}.tla`: its state `{name}`, its actions and its step `next`.",
+            cluster.source_module()
+        );
+        let mut state = vec![(name.to_owned(), true)];
+        let mut state_code = cluster.state().to_owned();
+        if let Some((events, events_code)) = cluster.events() {
+            state.push((events.clone(), true));
+            state_code = format!("{state_code}\n{events_code}");
+        }
+        mods.push(ModFile::new(&["cluster"], true, &doc, state, state_code));
+        for t in cluster.types() {
+            let type_doc = format!("The type `{}`.", t.name());
+            let names = vec![(t.name().to_owned(), true)];
+            let module = snake(t.name());
+            let type_code = t
+                .impls()
+                .iter()
+                .fold(t.def().to_owned(), |all, (_, more)| all + "\n" + more);
+            mods.push(ModFile::new(
+                &["cluster", &module],
+                false,
+                &type_doc,
+                names,
+                type_code,
+            ));
+        }
+        for (suffix, code) in cluster.impls() {
+            let impl_doc = match suffix.as_str() {
+                "actions" => format!("The actions of `{name}`."),
+                "next" => format!("The step of `{name}`."),
+                _ => format!("The claims of `{name}`."),
+            };
+            let module = format!("{}_{suffix}", snake(name));
+            mods.push(ModFile::new(
+                &["cluster", &module],
+                false,
+                &impl_doc,
+                Vec::new(),
+                code.clone(),
+            ));
+        }
     }
 
     /// A module per type, with a child per trait implementation.

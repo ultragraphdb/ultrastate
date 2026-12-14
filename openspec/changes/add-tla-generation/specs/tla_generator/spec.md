@@ -25,7 +25,9 @@ integer, SHALL be refused by that check.
 The generator SHALL size each type from the spec's domains:
 - **integers:** stored in the narrowest signed type that holds the model's integer domains, and
   computed in a type wide enough for every intermediate by interval arithmetic over the domains;
-- **sets:** over a domain of at most 64 values, a bitset;
+- **sets:** over a domain of at most 64 values, a bitset; a set of messages, of another union of
+  tagged records, or of tuples of integer ranges, a bitset struct over that finite domain of at
+  most 65,536 values, numbered by the union's index or in mixed radix;
 - **functions:** over a domain, a fixed array;
 - **sequences:** of capacity `n`, an array of `n` elements with a length, whose slots past the
   length hold one fixed value, so equality, order and hash see the items alone; the outbox is
@@ -86,7 +88,8 @@ and the generated constants.
 
 ### Requirement: Layout
 By default the generator SHALL write one `src/lib.rs`. With `--multiple_out_files` it SHALL write
-one module per type and per step arm. In that layout `src/lib.rs` re-exports the public items,
+one module per type and per step arm, and the cluster, when the root module is one, to
+`src/cluster/`: its state, one module per type and one per `impl` block. In that layout `src/lib.rs` re-exports the public items,
 and each file imports exactly what it uses. With `--folder_out_name=<name>` it SHALL write the
 crate to `<out>/<name>/` and name the package `<name>`; the name SHALL match `[a-z][a-z0-9_]*`.
 
@@ -115,9 +118,35 @@ the spec definition and line it came from.
 - **WHEN** the generator runs twice with the same inputs
 - **THEN** the second run reports every file unchanged and rewrites none, headers included
 
-#### Scenario: The same code whichever root module is loaded
+#### Scenario: The same priest whichever root module is loaded
 - **WHEN** the generator loads the priest through its own root module or through `MCSynodCluster.tla`
-- **THEN** the code below every header is identical
+- **THEN** the priest's code below every header is identical, and only the cluster's root adds `src/cluster/` and its entries in `src/lib.rs`
+
+### Requirement: The cluster is generated
+When the root module is a cluster in `TLA-core`, the generator SHALL add to the crate, without
+allocation or panic:
+- a state struct named after the module, `Copy`, `Eq` and `Hash`, holding the nodes as an array
+  over the node ids, the network as a bitset struct over `Message`, and each history variable typed
+  from `TypeOK`;
+- `init`, the single initial state; the generator refuses an `Init` that admits several;
+- an `Action` of a node id and an `Event`, and `actions`, an iterator over each node with each
+  local event, then each message in the network delivered to its addressee;
+- `next(action)`, `None` exactly where the guard is false, else the state the action's
+  assignments give;
+- a predicate for each `INVARIANT` of the configuration the printer translates.
+
+The crate docs SHALL name the claims left to the checks: the invariants it does not translate and
+the `PROPERTY` entries. The generator SHALL refuse nodes that are not a function from the node
+ids to `Node`, a network that is not a set of `Message`, a message whose addressee field is not a
+node id, and a history variable it cannot size, naming each and its location.
+
+#### Scenario: The Synod cluster
+- **WHEN** the generator runs on `MCSynodCluster.cfg`
+- **THEN** `paxos_single` holds `SynodCluster` with the predicate `consistent`, its docs leave `TypeOK`, `OutcomeChosen` and `VotingSpec` to the checks, and a breadth-first search from `init` reaches 3,085,868 distinct states over 15,662,381 successful `next` calls
+
+#### Scenario: A small cluster against tla-rs
+- **WHEN** a fixture cluster is generated, compiled with debug assertions and explored from `init`
+- **THEN** each state's successors equal those `tla-rs` computes, by value and by count
 
 ### Requirement: The obligations are checked before publishing
 The generator SHALL check the model's obligations before it writes anything and SHALL refuse to

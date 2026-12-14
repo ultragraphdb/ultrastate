@@ -8,6 +8,7 @@ pub(crate) mod bounded_seq;
 pub(crate) mod except_guard;
 pub(crate) mod frame_reads;
 pub(crate) mod intersection;
+pub(crate) mod patterns;
 pub(crate) mod process_guard;
 pub(crate) mod rewrite;
 pub(crate) mod search;

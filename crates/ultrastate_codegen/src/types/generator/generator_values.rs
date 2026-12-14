@@ -103,6 +103,7 @@ fn key(value: &Value, variants: &[TypeVariant]) -> Result<Vec<i64>, GenError> {
                 | RustType::Union(_)
                 | RustType::Opt(_)
                 | RustType::Seq(..)
+                | RustType::Subset(_)
                 | RustType::Unknown => None,
             }
             .ok_or_else(|| {
@@ -159,6 +160,7 @@ fn lit(printer: &Printer<'_>, value: &Value, ty: &RustType) -> Result<String, Ge
         | RustType::Struct(_)
         | RustType::Opt(_)
         | RustType::Seq(..)
+        | RustType::Subset(_)
         | RustType::Unknown => Err(GenError::unsupported(format!("a literal of {ty:?}"), None)),
     }
 }

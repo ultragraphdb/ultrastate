@@ -32,6 +32,9 @@ pub enum RustType {
     Opt(Box<RustType>),
     /// A sequence of `BSeq(S, n)`: the struct named, the capacity `n`, and the element type.
     Seq(String, usize, Box<RustType>),
+    /// A subset of a finite set of tuples or of a union's values, as the bitset struct named,
+    /// whose bit `i` holds the element numbered `i`.
+    Subset(String),
     /// A type no expression has fixed yet: the element of `<<>>`.
     Unknown,
 }
@@ -56,7 +59,8 @@ impl RustType {
             | Self::Enum(_)
             | Self::Bits(_)
             | Self::Struct(_)
-            | Self::Union(_) => true,
+            | Self::Union(_)
+            | Self::Subset(_) => true,
         }
     }
 

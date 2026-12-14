@@ -113,6 +113,21 @@ impl Printer<'_> {
         env: &Env,
         set: &Expr,
     ) -> Result<String, GenError> {
+        let mut names = self.bound_names(ctx, env, set, 1)?;
+        names
+            .pop()
+            .ok_or_else(|| GenError::Internal("a bound without a name".to_owned()))
+    }
+
+    /// A fresh local named after each of the `count` variables the bound `x, y \in set`
+    /// introduces, in order.
+    pub(crate) fn bound_names(
+        &mut self,
+        ctx: DefId,
+        env: &Env,
+        set: &Expr,
+        count: usize,
+    ) -> Result<Vec<String>, GenError> {
         let source = self
             .spec()
             .modules
@@ -121,17 +136,29 @@ impl Printer<'_> {
             .unwrap_or_default();
         let start = usize::try_from(set.span.start).unwrap_or(usize::MAX);
         let before = source.get(..start).unwrap_or_default().trim_end();
-        let Some(before) = before.strip_suffix("\\in") else {
+        let Some(mut before) = before.strip_suffix("\\in") else {
             return Err(self.refuse(ctx, set, "a bound other than x \\in S"));
         };
-        let name: String = before
-            .trim_end()
-            .chars()
-            .rev()
-            .take_while(|c| c.is_alphanumeric() || *c == '_')
-            .collect();
-        let stem = snake(&name.chars().rev().collect::<String>());
-        Ok(self.fresh(&stem))
+        let mut stems = Vec::new();
+        for k in 0..count {
+            if k > 0 {
+                let Some(rest) = before.trim_end().strip_suffix(',') else {
+                    return Err(self.refuse(ctx, set, "a bound other than x, y \\in S"));
+                };
+                before = rest;
+            }
+            before = before.trim_end();
+            let len = before
+                .chars()
+                .rev()
+                .take_while(|c| c.is_alphanumeric() || *c == '_')
+                .map(char::len_utf8)
+                .sum::<usize>();
+            let split = before.len().saturating_sub(len);
+            stems.push(snake(before.get(split..).unwrap_or_default()));
+            before = before.get(..split).unwrap_or_default();
+        }
+        Ok(stems.iter().rev().map(|stem| self.fresh(stem)).collect())
     }
 
     /// An iterator over the integer set `set`: a definition without parameters by its domain
@@ -177,6 +204,20 @@ impl Printer<'_> {
             .range()
             .ok_or_else(|| self.refuse(ctx, set, "a range a..b of other than integers"))?;
         Ok((code, range))
+    }
+
+    /// The slots of the names `x, y` a bound introduces.
+    pub(crate) fn slots(
+        &self,
+        ctx: DefId,
+        expr: &Expr,
+        pattern: &Pattern,
+    ) -> Result<Vec<usize>, GenError> {
+        match pattern {
+            Pattern::Names(slots) if !slots.is_empty() => Ok(slots.clone()),
+            Pattern::Names(_) => Err(self.refuse(ctx, expr, "a bound of other than one name")),
+            Pattern::Tuple(_) => Err(self.refuse(ctx, expr, "a bound of a tuple <<x, y>>")),
+        }
     }
 
     /// The local slot a bound introduces: one name, not a tuple.
@@ -233,6 +274,7 @@ impl Printer<'_> {
         ctx: DefId,
         expr: &Expr,
         env: &mut Env,
+        want: Option<&RustType>,
     ) -> Result<Printed, GenError> {
         let ExprKind::Function { bounds, body } = &expr.kind else {
             return Err(GenError::Internal("a function expected".to_owned()));
@@ -248,14 +290,33 @@ impl Printer<'_> {
         }
         let name = self.bound_name(ctx, env, &bound.set)?;
         env.bind(slot, name.clone(), RustType::Int(self.domain_range(&dom)));
-        let (b, t) = self.ex(ctx, body, env, None)?;
-        self.release(&name);
-        let param = if uses(&b, &name) {
-            name
+        let entry = if let Some(RustType::Array(_, entry)) = want {
+            Some(&**entry)
         } else {
-            "_".to_owned()
+            None
         };
-        let code = format!("{dom}.map(|{param}| {})", t.store(&b));
+        let (b, t) = self.ex(ctx, body, env, entry)?;
+        self.release(&name);
+        let stored = t.store(&b);
+        let call = stored
+            .strip_suffix(&format!("({name})"))
+            .filter(|f| is_path(f));
+        let code = if let Some(f) = call {
+            format!("{dom}.map({f})")
+        } else if uses(&b, &name) {
+            format!("{dom}.map(|{name}| {stored})")
+        } else {
+            format!("{dom}.map(|_| {stored})")
+        };
         Ok((code, RustType::Array(values.len(), Box::new(t))))
     }
+}
+
+/// Whether `code` is a path such as `init_node` or `Node::new`, which `map` takes in place of a
+/// closure that calls it.
+fn is_path(code: &str) -> bool {
+    !code.is_empty()
+        && code
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == ':')
 }

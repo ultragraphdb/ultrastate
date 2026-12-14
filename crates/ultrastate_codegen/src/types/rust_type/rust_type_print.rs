@@ -14,9 +14,11 @@ impl RustType {
         match self {
             Self::Int(_) => Ok("i32".to_owned()),
             Self::Bool => Ok("bool".to_owned()),
-            Self::Enum(name) | Self::Struct(name) | Self::Union(name) | Self::Seq(name, _, _) => {
-                Ok(name.clone())
-            }
+            Self::Enum(name)
+            | Self::Struct(name)
+            | Self::Union(name)
+            | Self::Seq(name, _, _)
+            | Self::Subset(name) => Ok(name.clone()),
             Self::Bits(_) => Ok("Set".to_owned()),
             Self::Array(len, element) => Ok(format!("[{}; {len}]", element.storage_type()?)),
             Self::Opt(element) => Ok(format!("Option<{}>", element.storage_type()?)),

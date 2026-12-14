@@ -66,23 +66,7 @@ impl Printer<'_> {
                 let (a, ar) = self.int_operand(ctx, expr, args, 0, env)?;
                 self.checked(ctx, expr, format!("-{}", paren(&a)), ar.neg())
             }
-            "Cardinality" => {
-                let (s, ty) = self.ex(ctx, self.arg(ctx, expr, args, 0)?, env, None)?;
-                let RustType::Bits(domain) = &ty else {
-                    return Err(self.refuse(ctx, expr, "Cardinality of other than a bitset"));
-                };
-                let bits = self
-                    .table
-                    .domains()
-                    .get(domain)
-                    .map_or(MAX_SET_BITS, |values| {
-                        i64::try_from(values.len()).unwrap_or(MAX_SET_BITS)
-                    });
-                Ok((
-                    format!("card({})", bare(&s)),
-                    RustType::Int(IntRange::new(0, bits)),
-                ))
-            }
+            "Cardinality" => self.cardinality(ctx, expr, args, env),
             ".." => Err(self.refuse(
                 ctx,
                 expr,
@@ -94,6 +78,38 @@ impl Printer<'_> {
                 &format!("the standard operator {other}, which is not in TLA-core here"),
             )),
         }
+    }
+
+    /// `Cardinality` of a set: of a `Set` through `card`, of a bitset struct through `len`.
+    fn cardinality(
+        &mut self,
+        ctx: DefId,
+        expr: &Expr,
+        args: &[Expr],
+        env: &mut Env,
+    ) -> Result<Printed, GenError> {
+        let (s, ty) = self.ex(ctx, self.arg(ctx, expr, args, 0)?, env, None)?;
+        if let RustType::Subset(set) = &ty {
+            let count = i64::try_from(self.table.set_count(set)?).unwrap_or(i64::MAX);
+            return Ok((
+                format!("i32::try_from({}.len()).unwrap_or(i32::MAX)", paren(&s)),
+                RustType::Int(IntRange::new(0, count)),
+            ));
+        }
+        let RustType::Bits(domain) = &ty else {
+            return Err(self.refuse(ctx, expr, "Cardinality of other than a bitset"));
+        };
+        let bits = self
+            .table
+            .domains()
+            .get(domain)
+            .map_or(MAX_SET_BITS, |values| {
+                i64::try_from(values.len()).unwrap_or(MAX_SET_BITS)
+            });
+        Ok((
+            format!("card({})", bare(&s)),
+            RustType::Int(IntRange::new(0, bits)),
+        ))
     }
 
     /// The `index`th of `args` as an integer, with its values.

@@ -156,6 +156,7 @@ impl TypeTable {
             | RustType::Bits(_)
             | RustType::Enum(_)
             | RustType::Opt(_)
+            | RustType::Subset(_)
             | RustType::Unknown => {}
         }
     }
@@ -170,16 +171,17 @@ impl TypeTable {
             RustType::Int(_) | RustType::Bits(_) => Ok("0".to_owned()),
             RustType::Bool => Ok("false".to_owned()),
             RustType::Opt(_) => Ok("None".to_owned()),
-            RustType::Seq(name, _, _) => Ok(format!("{name}::EMPTY")),
+            RustType::Seq(name, _, _) | RustType::Subset(name) => Ok(format!("{name}::EMPTY")),
             RustType::Array(len, element) => Ok(format!("[{}; {len}]", self.filler(element)?)),
             RustType::Enum(name) => match self.kind_of(name)? {
                 TypeKind::Enum(values) => values
                     .first()
                     .map(|v| format!("{name}::{}", pascal(v)))
                     .ok_or_else(|| GenError::Internal(format!("the enum {name} is empty"))),
-                TypeKind::Struct(_) | TypeKind::Union(_) | TypeKind::Seq(..) => {
-                    Err(GenError::Internal(format!("{name} is not an enum")))
-                }
+                TypeKind::Struct(_)
+                | TypeKind::Union(_)
+                | TypeKind::Seq(..)
+                | TypeKind::BitSet(..) => Err(GenError::Internal(format!("{name} is not an enum"))),
             },
             RustType::Struct(name) => {
                 let mut parts = Vec::new();

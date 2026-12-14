@@ -52,4 +52,7 @@ pub enum Refusal {
     RedefinedBSeq,
     /// A capacity of `BSeq(S, n)` that is not a constant non-negative integer, as written.
     SeqCapacity(String),
+    /// A cluster specification whose `Init`, `Next` or action differs from the shape `TLA-core`
+    /// requires: the construct that differs.
+    ClusterShape(String),
 }

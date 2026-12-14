@@ -18,7 +18,9 @@ mod printer_let;
 mod printer_let_closure;
 mod printer_quant;
 mod printer_record;
+mod printer_scoped;
 mod printer_seq;
+mod printer_subset;
 mod printer_union;
 
 use std::collections::{HashMap, HashSet};
@@ -175,6 +177,11 @@ impl<'m> Printer<'m> {
     #[must_use]
     pub fn table(&self) -> &TypeTable {
         &self.table
+    }
+
+    /// The types, to add to.
+    pub(crate) fn table_mut(&mut self) -> &mut TypeTable {
+        &mut self.table
     }
 
     /// The model's constants of the root module, in declaration order.

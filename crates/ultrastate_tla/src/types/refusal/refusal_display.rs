@@ -52,6 +52,7 @@ impl fmt::Display for Refusal {
                 f,
                 "the capacity {capacity} of BSeq, which is not a constant non-negative integer"
             ),
+            Self::ClusterShape(what) => write!(f, "not a TLA-core cluster: {what}"),
         }
     }
 }

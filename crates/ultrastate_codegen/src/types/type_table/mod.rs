@@ -3,6 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+mod type_table_bitset;
 mod type_table_index;
 mod type_table_items;
 mod type_table_narrow;
@@ -10,6 +11,7 @@ mod type_table_read;
 mod type_table_seq;
 mod type_table_seq_code;
 mod type_table_seq_size;
+mod type_table_subset;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -40,6 +42,8 @@ pub struct TypeTable {
     same_values: BTreeMap<String, String>,
     /// The pairs of unions, the narrower first, whose narrowing the printed code calls.
     narrowings: BTreeSet<(String, String)>,
+    /// The crate-private operations of each bitset struct the printed code calls.
+    set_ops: BTreeMap<String, BTreeSet<&'static str>>,
 }
 
 impl TypeTable {
@@ -81,9 +85,10 @@ impl TypeTable {
             .map(TypeDef::kind)
         {
             Some(TypeKind::Struct(fields)) => Ok(fields),
-            Some(TypeKind::Enum(_) | TypeKind::Union(_) | TypeKind::Seq(..)) | None => {
-                Err(GenError::Internal(format!("no struct {name}")))
-            }
+            Some(
+                TypeKind::Enum(_) | TypeKind::Union(_) | TypeKind::Seq(..) | TypeKind::BitSet(..),
+            )
+            | None => Err(GenError::Internal(format!("no struct {name}"))),
         }
     }
 
@@ -99,9 +104,10 @@ impl TypeTable {
             .map(TypeDef::kind)
         {
             Some(TypeKind::Union(variants)) => Ok(variants),
-            Some(TypeKind::Enum(_) | TypeKind::Struct(_) | TypeKind::Seq(..)) | None => {
-                Err(GenError::Internal(format!("no union {name}")))
-            }
+            Some(
+                TypeKind::Enum(_) | TypeKind::Struct(_) | TypeKind::Seq(..) | TypeKind::BitSet(..),
+            )
+            | None => Err(GenError::Internal(format!("no union {name}"))),
         }
     }
 

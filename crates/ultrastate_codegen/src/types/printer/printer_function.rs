@@ -183,7 +183,7 @@ impl Printer<'_> {
 
     /// The Rust names of the module-level definitions `body` calls, in `LET` bodies too: the
     /// functions a local of the definition must not hide.
-    fn calls_in(&self, body: &Expr) -> HashSet<String> {
+    pub(super) fn calls_in(&self, body: &Expr) -> HashSet<String> {
         let spec = self.spec();
         let mut called = HashSet::new();
         visit_calls(spec, body, &mut |call, _| {

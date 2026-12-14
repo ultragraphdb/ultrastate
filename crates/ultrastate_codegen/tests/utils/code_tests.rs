@@ -6,7 +6,8 @@
 //! The unit tests of `src/utils/code.rs`, compiled into the library: the helpers are internal.
 
 use crate::utils::code::{
-    atomic, bare, calls, is_simple, is_untyped, paren, rename, unblock, use_count, uses, variant,
+    atomic, bare, calls, calls_or_maps, is_simple, is_untyped, paren, rename, unblock, use_count,
+    uses, variant,
 };
 
 #[test]
@@ -130,4 +131,13 @@ fn renames_each_use_and_nothing_else() {
         "fn sq(x: i32) -> i32 { sq(x) + s.sq_2 + sq_22 }"
     );
     assert_eq!(rename("a", "b", "c"), "a");
+}
+
+#[test]
+fn maps_with_a_function_but_passes_no_local_of_its_name() {
+    assert!(calls_or_maps("PRIEST.map(init_node)", "init_node"));
+    assert!(calls_or_maps("init_node(p)", "init_node"));
+    assert!(!calls_or_maps("digit(r, 1)", "r"));
+    assert!(!calls_or_maps("f(r)", "r"));
+    assert!(!calls_or_maps("x.map(r_2)", "r"));
 }

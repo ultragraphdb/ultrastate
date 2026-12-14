@@ -50,6 +50,10 @@ impl Printer<'_> {
             ExprKind::Str(text) => self.str_lit(ctx, expr, text.as_str(), want),
             ExprKind::Const(_) => self.constant(ctx, expr),
             ExprKind::Local(local) => env.local(local),
+            ExprKind::Var(var) => match env.vars.get(&var.index()) {
+                Some(read) => Ok(read.clone()),
+                None => Err(self.refuse(ctx, expr, refused(&expr.kind))),
+            },
             ExprKind::Call { .. } => self.call(ctx, expr, env, want),
             ExprKind::Builtin { .. } => self.builtin(ctx, expr, env),
             ExprKind::And(items) => self.junction(ctx, items, env, true),
@@ -64,13 +68,12 @@ impl Printer<'_> {
             ExprKind::Record(fields) => self.record(ctx, fields, env),
             ExprKind::Function { .. } => match want.filter(|w| matches!(w, RustType::Seq(..))) {
                 Some(seq) => self.seq_function(ctx, expr, env, seq),
-                None => self.function(ctx, expr, env),
+                None => self.function(ctx, expr, env, want),
             },
             ExprKind::FuncApp { .. } => self.func_app(ctx, expr, env),
             ExprKind::Dot { .. } => self.dot(ctx, expr, env),
             ExprKind::Except { .. } => self.except(ctx, expr, env),
-            ExprKind::Var(_)
-            | ExprKind::CallParam { .. }
+            ExprKind::CallParam { .. }
             | ExprKind::CallConst { .. }
             | ExprKind::OpArg(_)
             | ExprKind::UnboundedQuant { .. }
@@ -235,7 +238,8 @@ impl Printer<'_> {
     }
 
     /// A set of integers written out, as a bitset over the domain `want` names. Each element
-    /// must lie in `0..64`: bit `x` holds the value `x`.
+    /// must lie in `0..64`: bit `x` holds the value `x`. Where `want` is a bitset struct, the
+    /// set is that struct's, built from `EMPTY` with `with`.
     fn set_enum(
         &mut self,
         ctx: DefId,
@@ -244,6 +248,9 @@ impl Printer<'_> {
         env: &mut Env,
         want: Option<&RustType>,
     ) -> Result<Printed, GenError> {
+        if let Some(RustType::Subset(name)) = want {
+            return self.subset_literal(ctx, items, env, name);
+        }
         let ty = if let Some(RustType::Bits(domain)) = want {
             RustType::Bits(domain.clone())
         } else {

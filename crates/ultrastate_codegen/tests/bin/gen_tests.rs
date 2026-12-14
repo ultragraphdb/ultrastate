@@ -5,10 +5,7 @@
 
 //! `gen` as a process: each run loads its own model.
 
-use crate::utils_tests::{
-    bodies, committed_crate, fixture, generate_node, run_gen, rustc_lib, scratch, stderr,
-    synod_spec,
-};
+use crate::utils_tests::{fixture, generate_node, run_gen, rustc_lib, scratch, stderr};
 
 #[test]
 fn refuses_a_wrong_command_line() {
@@ -341,46 +338,5 @@ fn each_crate_that_once_failed_to_compile_compiles() {
             "{config}: {}",
             String::from_utf8_lossy(&output.stderr)
         );
-    }
-}
-
-#[test]
-fn the_same_code_whichever_root_module_is_loaded() {
-    let copy = scratch("gen_root_modules").join("spec");
-    copy_dir(&synod_spec(), &copy);
-    std::fs::write(
-        copy.join("SynodPriest.cfg"),
-        "CONSTANTS\n  N = 3\n  MaxBallot = 1\n  MaxDecree = 1\n  Buggy = FALSE\n",
-    )
-    .unwrap();
-    let mut crates = Vec::new();
-    for config in ["MCSynodCluster.cfg", "SynodPriest.cfg"] {
-        let out = scratch(&format!("gen_root_{config}"));
-        let cfg = copy.join(config);
-        let output = run_gen(&[
-            "--multiple_out_files",
-            "--folder_out_name=paxos_single",
-            copy.to_str().unwrap(),
-            cfg.to_str().unwrap(),
-            out.to_str().unwrap(),
-        ]);
-        assert!(output.status.success(), "{config}: {}", stderr(&output));
-        crates.push(bodies(&out.join("paxos_single")));
-    }
-    assert_eq!(crates[0], crates[1]);
-    assert_eq!(crates[0], bodies(&committed_crate()));
-}
-
-/// Copies the folder `from`, with its subfolders, to `to`.
-fn copy_dir(from: &std::path::Path, to: &std::path::Path) {
-    std::fs::create_dir_all(to).unwrap();
-    for entry in std::fs::read_dir(from).unwrap() {
-        let path = entry.unwrap().path();
-        let target = to.join(path.file_name().unwrap());
-        if path.is_dir() {
-            copy_dir(&path, &target);
-        } else {
-            let _bytes = std::fs::copy(&path, &target).unwrap();
-        }
     }
 }

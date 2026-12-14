@@ -5,3 +5,6 @@
 
 #[cfg(test)]
 mod gen_tests;
+
+#[cfg(test)]
+mod gen_root_modules_tests;

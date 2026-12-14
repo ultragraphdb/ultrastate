@@ -15,7 +15,11 @@ impl TypeTable {
     /// a union stores its tag and its largest variant, a sequence its length and its items.
     pub(super) fn scalars(&self, ty: &RustType) -> u128 {
         match ty {
-            RustType::Int(_) | RustType::Bool | RustType::Bits(_) | RustType::Enum(_) => 1,
+            RustType::Int(_)
+            | RustType::Bool
+            | RustType::Bits(_)
+            | RustType::Subset(_)
+            | RustType::Enum(_) => 1,
             RustType::Array(len, element) => self.scalars(element).saturating_mul(wide(*len)),
             RustType::Seq(_, capacity, element) => self
                 .scalars(element)
@@ -55,7 +59,8 @@ pub(super) fn stem(element: &RustType) -> Option<String> {
         RustType::Enum(name)
         | RustType::Struct(name)
         | RustType::Union(name)
-        | RustType::Seq(name, _, _) => Some(name.clone()),
+        | RustType::Seq(name, _, _)
+        | RustType::Subset(name) => Some(name.clone()),
         RustType::Array(len, element) => Some(format!("{}Array{len}", stem(element)?)),
         RustType::Opt(_) | RustType::Unknown => None,
     }

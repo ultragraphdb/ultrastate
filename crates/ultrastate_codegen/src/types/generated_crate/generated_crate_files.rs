@@ -41,7 +41,48 @@ impl GeneratedCrate {
             self.subject().title(),
             self.source_module()
         );
-        inner_doc(&text) + CRATE_ATTRIBUTES
+        let cluster = self.cluster_doc();
+        let cluster = if cluster.is_empty() {
+            cluster
+        } else {
+            "//!\n".to_owned() + &inner_doc(&cluster)
+        };
+        inner_doc(&text) + &cluster + CRATE_ATTRIBUTES
+    }
+
+    /// The paragraph of the crate's documentation on the cluster; empty without one.
+    fn cluster_doc(&self) -> String {
+        let Some(cluster) = self.cluster() else {
+            return String::new();
+        };
+        let ticked = |names: &[String]| {
+            names
+                .iter()
+                .map(|n| format!("`{n}`"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        let mut text = format!(
+            "The crate holds the cluster of `{}.tla` too: its state `{}`, the initial state \
+             `init`, the actions of a state, and the step `next`.",
+            cluster.source_module(),
+            cluster.name()
+        );
+        match cluster.claims() {
+            [] => {}
+            [one] => text.push_str(&format!(" The invariant `{one}` is a method of the state.")),
+            many => text.push_str(&format!(
+                " The invariants {} are methods of the state.",
+                ticked(many)
+            )),
+        }
+        if !cluster.left().is_empty() {
+            text.push_str(&format!(
+                " The checks decide {}, which the crate does not.",
+                ticked(cluster.left())
+            ));
+        }
+        text
     }
 
     /// The manifest of the crate named `crate_name`, below its header.
@@ -56,8 +97,8 @@ impl GeneratedCrate {
         )
     }
 
-    /// Every item in one file: constants and aliases, types, functions, then the local events
-    /// and the helpers.
+    /// Every item in one file: constants and aliases, types, functions, the cluster, then the
+    /// local events and the helpers.
     fn one_file(&self) -> String {
         let mut out = String::new();
         let mut add = |code: &str| {
@@ -77,6 +118,21 @@ impl GeneratedCrate {
         }
         for f in self.functions() {
             add(f.code());
+        }
+        if let Some(cluster) = self.cluster() {
+            for t in cluster.types() {
+                add(t.def());
+                for (_, code) in t.impls() {
+                    add(code);
+                }
+            }
+            add(cluster.state());
+            if let Some((_, events)) = cluster.events() {
+                add(events);
+            }
+            for (_, code) in cluster.impls() {
+                add(code);
+            }
         }
         for (_, code) in local.into_iter().chain(self.helpers()) {
             add(code);

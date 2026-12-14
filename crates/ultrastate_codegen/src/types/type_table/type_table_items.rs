@@ -28,6 +28,7 @@ impl TypeTable {
                 TypeKind::Enum(values) => enum_code(def, &doc, values),
                 TypeKind::Union(variants) => union_code(def, &doc, variants)?,
                 TypeKind::Seq(element, capacity) => self.seq_code(def, &doc, element, *capacity)?,
+                TypeKind::BitSet(element, count) => self.bitset_code(def, element, *count),
             };
             items.push(TypeItem::new(def.name(), code));
         }
@@ -52,7 +53,10 @@ impl TypeTable {
             .iter()
             .filter_map(|def| match def.kind() {
                 TypeKind::Union(variants) => Some((def.name(), variants.as_slice())),
-                TypeKind::Struct(_) | TypeKind::Enum(_) | TypeKind::Seq(..) => None,
+                TypeKind::Struct(_)
+                | TypeKind::Enum(_)
+                | TypeKind::Seq(..)
+                | TypeKind::BitSet(..) => None,
             })
             .collect();
         let mut out = Vec::new();

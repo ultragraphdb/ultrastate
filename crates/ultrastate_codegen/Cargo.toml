@@ -21,6 +21,9 @@ tla-tools-resolve.workspace = true
 tla-tools-value.workspace = true
 ultrastate_tla.workspace = true
 
+[dev-dependencies]
+paxos_single = { path = "../../examples/paxos/paxos_simple/out/paxos_single" }
+
 [[test]]
 name = "ultrastate_codegen_tests"
 path = "tests/mod.rs"
@@ -74,6 +77,16 @@ path = "tests/types/printer/printer_instance_tests.rs"
 [[test]]
 name = "printer_names_tests"
 path = "tests/types/printer/printer_names_tests.rs"
+
+# A process of its own: it holds the model of the cluster fixture.
+[[test]]
+name = "generator_cluster_oracle_tests"
+path = "tests/types/generator/generator_cluster_oracle_tests.rs"
+
+# A process of its own: it holds the model of the wide cluster fixture.
+[[test]]
+name = "generator_cluster_wide_tests"
+path = "tests/types/generator/generator_cluster_wide_tests.rs"
 
 [lints]
 workspace = true

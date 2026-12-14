@@ -13,7 +13,9 @@
 //! or cluster specification is written in, and names the construct and where it stands.
 //! [`NodeTypes`] and [`ClusterTypes`] read a model's types: the node's record, its events and
 //! messages, the cluster's variables, each domain with its bounds and its sentinel. They refuse
-//! what they cannot type, but not every construct the subset check refuses.
+//! what they cannot type, but not every construct the subset check refuses. [`ClusterShape`]
+//! reads a cluster specification's `Init`, `Next` and action in the shape `TLA-core` requires,
+//! and refuses any other.
 //!
 //! [`Obligations`] checks, before generation, that every arm of a node's `Step` evaluates,
 //! keeps the node in `Node` and sends at most the outbox's capacity of messages in `Message`,
@@ -32,8 +34,9 @@ pub use errors::{LoadError, ObligationError, OracleError, SubsetError};
 /// `tla-rs`'s values, which the oracle takes and returns.
 pub use tla_tools_value::Value;
 pub use types::{
-    ArmReport, ClusterTypes, ClusterVariable, EnumType, Field, FunctionType, IntDomain, Location,
-    ModelConstant, NodeTypes, ObligationFailure, ObligationReport, ObligationSettings,
-    ObligationSubject, Obligations, OperatorReport, Oracle, RecordType, Refusal, Sentinel, SeqType,
-    StepArm, SubsetCheck, TlaModel, TlaModule, TlaType, UnionType, ValueKey, Variant, Violation,
+    ArmReport, ClusterShape, ClusterTypes, ClusterVariable, EnumType, Field, FunctionType,
+    IntDomain, Location, ModelConstant, NodeTypes, ObligationFailure, ObligationReport,
+    ObligationSettings, ObligationSubject, Obligations, OperatorReport, Oracle, RecordType,
+    Refusal, Sentinel, SeqType, StepArm, SubsetCheck, TlaModel, TlaModule, TlaType, UnionType,
+    ValueKey, Variant, Violation,
 };

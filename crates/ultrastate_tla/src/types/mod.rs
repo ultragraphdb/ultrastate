@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 mod arm_report;
+mod cluster_shape;
 mod cluster_types;
 mod cluster_variable;
 mod enum_type;
@@ -48,6 +49,7 @@ pub(crate) mod sampler;
 pub(crate) mod value_domain;
 
 pub use arm_report::ArmReport;
+pub use cluster_shape::ClusterShape;
 pub use cluster_types::ClusterTypes;
 pub use cluster_variable::ClusterVariable;
 pub use enum_type::EnumType;

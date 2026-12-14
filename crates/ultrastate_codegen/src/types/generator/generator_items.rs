@@ -6,16 +6,44 @@
 use crate::types::const_value::ConstValue;
 use crate::types::generated_crate::CrateItems;
 use crate::utils::names::cite;
-use crate::{GenError, IntRange, Printer};
+use crate::{GenError, GeneratedCluster, IntRange, Printer};
+
+/// The aliases `Int`, the type `int_type` holding `range`, and `Set`, the type `set_type` of
+/// `set_bits` bits.
+fn aliases(
+    range: IntRange,
+    int_type: &str,
+    (set_type, set_bits): (&str, u32),
+) -> Vec<(String, String)> {
+    vec![
+        (
+            "Int".to_owned(),
+            format!(
+                "/// An integer as a field stores it: the smallest signed type holding every value of the\n\
+                 /// model's integer domains, {}..={}. Expressions compute in `i32`.\npub type Int = {int_type};\n",
+                range.lo(),
+                range.hi()
+            ),
+        ),
+        (
+            "Set".to_owned(),
+            format!(
+                "/// A set of integers in `0..{set_bits}` as a bitset: bit `x` holds the value `x`.\n\
+                 pub type Set = {set_type};\n"
+            ),
+        ),
+    ]
+}
 
 /// The crate's items once `printer` has printed `step` and `init_node`: the constants (the
-/// local events last), the aliases `Int` and `Set`, the types with `Message`'s `index`, the
-/// functions and the helpers they call.
+/// local events last), the aliases `Int` and `Set`, the types before the `first_type`th with
+/// `Message`'s `index`, the functions and the helpers they and `cluster` call. The cluster is
+/// left out.
 pub(super) fn items(
     printer: &Printer<'_>,
-    local_events: Option<String>,
-    index: &str,
+    (local_events, index): (Option<String>, &str),
     multiple: bool,
+    (first_type, cluster): (usize, Option<&GeneratedCluster>),
 ) -> Result<CrateItems, GenError> {
     let table = printer.table();
     let range = table.int_range();
@@ -36,27 +64,18 @@ pub(super) fn items(
     }
     let constants: Vec<(String, String)> =
         constants.into_iter().map(|(n, (_, c))| (n, c)).collect();
-    let aliases = vec![
-        (
-            "Int".to_owned(),
-            format!(
-                "/// An integer as a field stores it: the smallest signed type holding every value of the\n\
-                 /// model's integer domains, {}..={}. Expressions compute in `i32`.\npub type Int = {int_type};\n",
-                range.lo(),
-                range.hi()
-            ),
-        ),
-        (
-            "Set".to_owned(),
-            format!(
-                "/// A set of integers in `0..{set_bits}` as a bitset: bit `x` holds the value `x`.\n\
-                 pub type Set = {set_type};\n"
-            ),
-        ),
-    ];
+    let aliases = aliases(range, int_type, (set_type, set_bits));
     let mut types = table.type_items(if multiple { "pub(crate) " } else { "" })?;
+    types.truncate(first_type);
     if let Some(message) = types.iter_mut().find(|t| t.name() == "Message") {
         message.add_impl("index", index);
+    }
+    for union in table.set_unions() {
+        if union != "Message"
+            && let Some(item) = types.iter_mut().find(|t| t.name() == union)
+        {
+            item.add_impl("index", &table.index_impl(&union)?);
+        }
     }
     let fns = printer.functions().to_vec();
     let mut all_code: String = types
@@ -70,6 +89,9 @@ pub(super) fn items(
         })
         .collect();
     all_code.extend(constants.iter().map(|(_, c)| c.clone()));
+    if let Some(cluster) = cluster {
+        all_code.push_str(&cluster_code(cluster));
+    }
     Ok(CrateItems {
         constants,
         aliases,
@@ -77,7 +99,23 @@ pub(super) fn items(
         fns,
         helpers: printer.helpers(&all_code, set_bits),
         storage: (int_type.to_owned(), set_type.to_owned()),
+        cluster: None,
     })
+}
+
+/// Every item of `cluster`.
+fn cluster_code(cluster: &GeneratedCluster) -> String {
+    let types = cluster
+        .types()
+        .iter()
+        .flat_map(|t| std::iter::once(t.def()).chain(t.impls().iter().map(|(_, c)| c.as_str())));
+    let impls = cluster.impls().iter().map(|(_, c)| c.as_str());
+    let mut code: String = types.chain(impls).collect();
+    code.push_str(cluster.state());
+    if let Some((_, events)) = cluster.events() {
+        code.push_str(events);
+    }
+    code
 }
 
 /// The crate's constants by Rust name, each with what it comes from and its code.

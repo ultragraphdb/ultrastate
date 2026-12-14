@@ -29,6 +29,16 @@ fn the_model_binds_the_constants_of_its_configuration() {
 }
 
 #[test]
+fn the_model_names_the_claims_its_configuration_checks() {
+    let model = synod_model();
+    assert_eq!(
+        model.invariants(),
+        ["TypeOK", "Consistent", "OutcomeChosen"]
+    );
+    assert_eq!(model.properties(), ["VotingSpec"]);
+}
+
+#[test]
 fn a_definition_evaluates_to_its_value() {
     let model = synod_model();
     let priest = model.module().definition("Priest").unwrap();

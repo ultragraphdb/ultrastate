@@ -67,9 +67,24 @@ A cluster specification SHALL be in `TLA-core`:
 - a history variable records what the protocol spec needs and a node does not keep;
 - a step that changes no node and sends no new message is left out.
 
+The cluster SHALL have the shape `SynodCluster.tla` writes, its names taken from the spec:
+- `Init` assigns each variable once;
+- `Next == \E p \in <node ids> : \/ \E e \in <local events> : <A>(p, e) \/ \E m \in net : m.to = p /\ <A>(p, m)`,
+  the addressee field named by the spec;
+- the action `<A>(p, e)` binds `Step(nodes[p], e)` by `LET`, guards on
+  `r.node # nodes[p] \/ ~ (Range(r.out) \subseteq net)`, and assigns
+  `nodes' = [nodes EXCEPT ![p] = r.node]`, `net'` the union of `net` and `Range(r.out)`, and
+  each other variable once, unprimed on the right.
+
+The checker SHALL refuse any other shape, naming the construct and its location.
+
 #### Scenario: The Synod cluster
 - **WHEN** the checker reads `SynodCluster.tla`
 - **THEN** it accepts the module, and `net` has a finite domain whose size it reports
+
+#### Scenario: A delivery that removes its message
+- **WHEN** the action assigns `net' = net \ {e}`
+- **THEN** the checker refuses the cluster and names the update and its location
 
 ### Requirement: Size parameters are constants fixed per instance
 Every bound SHALL be a `CONSTANT` fixed by the model's configuration. The checker SHALL take the

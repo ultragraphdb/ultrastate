@@ -158,6 +158,7 @@ impl Printer<'_> {
             | RustType::Array(..)
             | RustType::Opt(_)
             | RustType::Seq(..)
+            | RustType::Subset(_)
             | RustType::Unknown => Err(self.refuse(ctx, expr, "a field of other than a record")),
         }
     }

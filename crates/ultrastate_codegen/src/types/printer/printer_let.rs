@@ -225,6 +225,7 @@ pub(super) fn settled(ty: &RustType) -> bool {
         RustType::Int(_)
         | RustType::Bool
         | RustType::Enum(_)
+        | RustType::Subset(_)
         | RustType::Struct(_)
         | RustType::Union(_) => true,
     }

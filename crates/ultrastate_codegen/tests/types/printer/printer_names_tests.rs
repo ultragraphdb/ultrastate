@@ -113,7 +113,7 @@ fn functions_over_equal_domains_written_apart_share_one_array_type() {
     // `[x \in 0..1 |-> e.l]` and `[x \in Two |-> x]` are the branches of one IF.
     let code = function("step_domains");
     assert!(code.contains("DOM_5.map(|_| e_l)"), "{code}");
-    assert!(code.contains("TWO.map(|x| narrow(x))"), "{code}");
+    assert!(code.contains("TWO.map(narrow)"), "{code}");
     let constants = generated(false).constants();
     let doc = |name: &str| {
         let found = constants.iter().find(|(n, _)| n == name);

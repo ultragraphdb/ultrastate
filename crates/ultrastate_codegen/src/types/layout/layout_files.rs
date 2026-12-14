@@ -8,7 +8,7 @@ use std::path::PathBuf;
 
 use super::Layout;
 use crate::types::mod_file::ModFile;
-use crate::utils::code::{calls, uses};
+use crate::utils::code::{calls_or_maps, uses};
 
 /// A re-export a module makes: the child module, the name, and its visibility.
 type Export = (String, String, &'static str);
@@ -76,11 +76,11 @@ impl Layout<'_> {
     }
 }
 
-/// Whether `code` refers to the item `name`: calls it if `fns` holds it, a function, and uses
-/// it otherwise.
+/// Whether `code` refers to the item `name`: calls it or maps with it if `fns` holds it, a
+/// function, and uses it otherwise.
 fn refers(code: &str, name: &str, fns: &HashSet<String>) -> bool {
     if fns.contains(name) {
-        calls(code, name)
+        calls_or_maps(code, name)
     } else {
         uses(code, name)
     }

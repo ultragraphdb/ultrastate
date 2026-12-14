@@ -38,6 +38,7 @@ impl TypeTable {
             seq_ops: BTreeMap::new(),
             same_values: BTreeMap::new(),
             narrowings: BTreeSet::new(),
+            set_ops: BTreeMap::new(),
         };
         let node = TlaType::Record(types.node().clone());
         let _node = table.classify(model, &node, &definition_at(model, "Node"))?;
@@ -132,7 +133,8 @@ impl TypeTable {
         Ok(name)
     }
 
-    /// `Set` for the subsets of `element`, a set of integers in `0..64`, written at `at`.
+    /// `Set` for the subsets of `element`, a set of integers in `0..64`, written at `at`; a
+    /// bitset struct for the subsets of a product of integer ranges or of a union.
     fn bits_type(
         &mut self,
         model: &TlaModel,
@@ -140,7 +142,7 @@ impl TypeTable {
         at: &Location,
     ) -> Result<RustType, GenError> {
         let TlaType::Int(domain) = element else {
-            return Err(GenError::unsupported("SUBSET of other than integers", None));
+            return self.subset_type(model, element, at);
         };
         let (Some(lo), Some(hi)) = (domain.lower(), domain.upper()) else {
             return Err(GenError::unsupported(
@@ -192,7 +194,11 @@ impl TypeTable {
     }
 
     /// The enum of `union`, defined after the unions its definition joins and its fields' types.
-    fn union_type(&mut self, model: &TlaModel, union: &UnionType) -> Result<RustType, GenError> {
+    pub(super) fn union_type(
+        &mut self,
+        model: &TlaModel,
+        union: &UnionType,
+    ) -> Result<RustType, GenError> {
         let name = named(union.name(), "a union of tagged records")?;
         self.check_unlike_seq(model, name)?;
         if self.is_defined(name) {
