@@ -23,6 +23,7 @@ ultrastate_tla.workspace = true
 
 [dev-dependencies]
 paxos_single = { path = "../../examples/paxos/paxos_simple/out/paxos_single" }
+paxos_single_check = { path = "../../examples/paxos/paxos_simple/out/paxos_single_check" }
 
 [[test]]
 name = "ultrastate_codegen_tests"

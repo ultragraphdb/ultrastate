@@ -87,7 +87,9 @@ fn the_locals_of_an_except_take_no_name_of_a_called_function() {
 fn a_local_inside_a_case_arm_takes_no_name_of_its_field_bindings() {
     let code = function("val");
     assert!(
-        code.contains("Event::Field { l: e_l } => (0..=3).any(|e_l_2| e_l_2 > i32::from(e_l))"),
+        code.contains(
+            "Event(EventCase::Field { l: e_l }) => (0..=3).any(|e_l_2| e_l_2 > i32::from(e_l))"
+        ),
         "{code}"
     );
 }
@@ -160,23 +162,23 @@ fn expected() -> Vec<String> {
 /// the order `4 * tag + l`.
 const DRIVER: &str = r#"
 use names::{init_node, step, Event, Message};
-fn v(x: usize) -> names::Int { [0, 1, 2, 3, 4, 5, 6, 7][x] }
+fn v(x: usize) -> i32 { [0, 1, 2, 3, 4, 5, 6, 7][x] }
 fn event(j: usize) -> Event {
     let l = v(j % 4);
     let m = match j / 4 {
-        0 => Message::Set { l },
-        1 => Message::Helpers { l },
-        2 => Message::Calls { l },
-        3 => Message::Keyword { l },
-        4 => Message::Temps { l },
-        5 => Message::Field { l },
-        _ => Message::Domains { l },
+        0 => Message::set(l).unwrap(),
+        1 => Message::helpers(l).unwrap(),
+        2 => Message::calls(l).unwrap(),
+        3 => Message::keyword(l).unwrap(),
+        4 => Message::temps(l).unwrap(),
+        5 => Message::field(l).unwrap(),
+        _ => Message::domains(l).unwrap(),
     };
     Event::from(m)
 }
 fn main() {
     for i in 0..512_usize {
-        let load = Message::Load { n: v(i % 4), a: v(i / 4 % 4), b: v(i / 16 % 4), m: v(i / 64) };
+        let load = Message::load(v(i % 4), v(i / 4 % 4), v(i / 16 % 4), v(i / 64)).unwrap();
         let s = step(init_node(0), Event::from(load)).node();
         for j in 0..28 {
             let o = step(s, event(j));
@@ -243,7 +245,7 @@ fn both_layouts_compile_without_a_warning() {
     let dir = scratch("names_multi");
     compile(&dir, true);
     let step = std::fs::read_to_string(dir.join("src/step/mod.rs")).unwrap();
-    assert!(step.contains("Event::Set {"), "{step}");
+    assert!(step.contains("Event(EventCase::Set {"), "{step}");
     assert!(!step.contains("use crate::{Set"), "{step}");
 }
 

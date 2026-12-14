@@ -13,10 +13,11 @@ mod type_table_seq;
 mod type_table_seq_code;
 mod type_table_seq_size;
 mod type_table_subset;
+mod type_table_union;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use ultrastate_tla::{Location, RecordType};
+use ultrastate_tla::{Location, RecordType, UnionType};
 
 use crate::types::domain_source::DomainSource;
 use crate::types::type_table::type_table_new::Sentinel;
@@ -49,6 +50,12 @@ pub struct TypeTable {
     /// The TLA+ type of each struct a definition names, with its sentinel record's name and
     /// fields as Rust literals if it declares one.
     records: BTreeMap<String, (RecordType, Option<Sentinel>)>,
+    /// The TLA+ type of each union a definition names.
+    unions: BTreeMap<String, UnionType>,
+    /// Each bitset struct first defined for a state variable, with the variable's name.
+    typed_by: BTreeMap<String, String>,
+    /// Each struct of records no definition names, with the definition that builds the first.
+    built_in: BTreeMap<String, String>,
 }
 
 impl TypeTable {
@@ -215,9 +222,14 @@ impl TypeTable {
         }
     }
 
-    /// The struct with exactly the fields `names`, in any order, defined at `location` with
-    /// fields of unknown type if none is.
-    pub(crate) fn struct_for(&mut self, names: &[String], location: &Location) -> String {
+    /// The struct with exactly the fields `names`, in any order, defined at `location` in the
+    /// definition `within` with fields of unknown type if none is.
+    pub(crate) fn struct_for(
+        &mut self,
+        names: &[String],
+        location: &Location,
+        within: &str,
+    ) -> String {
         let mut sorted = names.to_vec();
         sorted.sort();
         for def in &self.defs {
@@ -239,7 +251,18 @@ impl TypeTable {
             TypeKind::Struct(fields),
             location.clone(),
         ));
+        let _first = self.built_in.insert(name.clone(), within.to_owned());
         name
+    }
+
+    /// Notes that the bitset structs defined from the `from`th type on were defined for the type
+    /// `TypeOK` gives the state variable `var`.
+    pub(crate) fn note_typed_by(&mut self, from: usize, var: &str) {
+        for def in self.defs.iter().skip(from) {
+            if matches!(def.kind(), TypeKind::BitSet(..)) {
+                let _new = self.typed_by.insert(def.name().to_owned(), var.to_owned());
+            }
+        }
     }
 
     /// Joins `ty` into the type of the field `field` of the struct `strukt`.

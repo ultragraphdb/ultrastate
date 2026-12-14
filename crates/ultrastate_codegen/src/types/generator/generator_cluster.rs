@@ -48,11 +48,12 @@ impl Generator<'_> {
             return Err(GenError::Subset(refusal.clone()));
         }
         let shape = ClusterShape::read(module)?;
-        let fields = fields(printer, model)?;
+        let (fields, typed_at) = fields(printer, model)?;
         let (ids, count) = node_ids(printer, &shape, &fields)?;
         check_network(printer, &shape, &fields, count)?;
         let name = pascal(shape.module());
         let mut code = ClusterCode::new(&name, &fields, printer, &shape)?;
+        code.typed_at = typed_at;
         code.step = step.to_owned();
         (code.ids, code.count) = (ids, count);
         code.events = local_events(printer, &shape)?;
@@ -68,7 +69,8 @@ impl Generator<'_> {
             printer.table_mut().use_set_op(net, "with");
         }
         let table = printer.table();
-        let mut types = table.type_items("")?.split_off(first_type);
+        let field_vis = if self.multiple { "pub(crate) " } else { "" };
+        let mut types = table.type_items(field_vis)?.split_off(first_type);
         for union in table.set_unions() {
             if let Some(item) = types.iter_mut().find(|t| t.name() == union) {
                 item.add_impl("index", &table.index_impl(&union)?);
@@ -98,21 +100,26 @@ impl Generator<'_> {
 }
 
 /// The state variables in declaration order, each with the Rust type of the type `TypeOK` gives
-/// it.
-fn fields(printer: &mut Printer<'_>, model: &TlaModel) -> Result<Vec<Field>, GenError> {
-    let module = model.module();
+/// it, and the conjunct of `TypeOK` that types each.
+fn fields(
+    printer: &mut Printer<'_>,
+    model: &TlaModel,
+) -> Result<(Vec<Field>, Vec<Location>), GenError> {
     let typed = ClusterTypes::read(model)?;
-    let mut fields = Vec::new();
-    for (variable, declared) in typed.variables().iter().zip(&module.spec().variables) {
-        let at = module.location(declared.module, declared.span.start);
-        let ty = printer.table_mut().classify(model, variable.ty(), &at)?;
+    let (mut fields, mut typed_at) = (Vec::new(), Vec::new());
+    for variable in typed.variables() {
+        let at = variable.typed_at();
+        let before = printer.table().defs().len();
+        let ty = printer.table_mut().classify(model, variable.ty(), at)?;
+        printer.table_mut().note_typed_by(before, variable.name());
         let mut field = snake(variable.name());
         while is_keyword(&field) || field == "self" {
             field.push_str("_value");
         }
         fields.push((field, ty, variable.name().to_owned()));
+        typed_at.push(at.clone());
     }
-    Ok(fields)
+    Ok((fields, typed_at))
 }
 
 /// The domain constant of the node identities and their number: `nodes` is a function from

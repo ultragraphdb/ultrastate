@@ -153,3 +153,49 @@ fn collect_marks_a_change_in_any_input_uncommitted() {
         );
     }
 }
+
+/// The short commit `HEAD` of the repository `dir`.
+fn head(dir: &Path) -> String {
+    let output = Command::new("git")
+        .arg("-C")
+        .arg(dir)
+        .args(["rev-parse", "--short=12", "HEAD"])
+        .output()
+        .unwrap();
+    String::from_utf8_lossy(&output.stdout).trim().to_owned()
+}
+
+#[test]
+fn collect_records_the_last_commit_that_changed_an_input() {
+    let repo = std::fs::canonicalize(scratch("provenance_inputs_repo")).unwrap();
+    git(&repo, &["init", "-q"]);
+    let inputs: Vec<PathBuf> = ["MC.cfg", "Node.tla"]
+        .iter()
+        .map(|f| repo.join(f))
+        .collect();
+    let source = repo.join("Node.tla");
+    let collect = || Provenance::collect(&repo, &source, &inputs, "", "gen").header();
+    std::fs::write(repo.join("Other.md"), "x\n").unwrap();
+    git(&repo, &["add", "."]);
+    git(&repo, &["commit", "-q", "-m", "no input"]);
+    for file in ["MC.cfg", "Node.tla"] {
+        std::fs::write(repo.join(file), "x\n").unwrap();
+    }
+    assert!(
+        collect().contains("(ultrastate none, uncommitted changes)\n"),
+        "{}",
+        collect()
+    );
+    git(&repo, &["add", "."]);
+    git(&repo, &["commit", "-q", "-m", "inputs"]);
+    let inputs_commit = head(&repo);
+    std::fs::write(repo.join("Other.md"), "y\n").unwrap();
+    git(&repo, &["commit", "-q", "-am", "unrelated"]);
+    assert_ne!(head(&repo), inputs_commit);
+    let unrelated = format!("(ultrastate {inputs_commit}, committed)\n");
+    assert!(collect().contains(&unrelated), "{}", collect());
+    std::fs::write(repo.join("MC.cfg"), "y\n").unwrap();
+    git(&repo, &["commit", "-q", "-am", "an input"]);
+    let changed = format!("(ultrastate {}, committed)\n", head(&repo));
+    assert!(collect().contains(&changed), "{}", collect());
+}

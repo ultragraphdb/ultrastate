@@ -19,7 +19,7 @@ impl TypeTable {
         let mut offset: i64 = 0;
         let (mut to_index, mut from_index) = (Vec::new(), Vec::new());
         for v in self.union_variants(of)? {
-            let arms = self.variant_index(v, offset)?;
+            let arms = self.variant_index(of, v, offset)?;
             to_index.push(arms.to_arm);
             from_index.push(arms.from_arm);
             offset = offset
@@ -43,9 +43,14 @@ impl TypeTable {
         ))
     }
 
-    /// The arms of the variant `v`, whose values start at position `offset`. The last field is
-    /// the lowest digit.
-    fn variant_index(&self, v: &TypeVariant, offset: i64) -> Result<VariantIndex, GenError> {
+    /// The arms of the variant `v` of the union `of`, whose values start at position `offset`.
+    /// The last field is the lowest digit.
+    fn variant_index(
+        &self,
+        of: &str,
+        v: &TypeVariant,
+        offset: i64,
+    ) -> Result<VariantIndex, GenError> {
         let (mut terms, mut binds, mut digits, mut checks) =
             (Vec::new(), Vec::new(), Vec::new(), Vec::new());
         let mut radix: i64 = 1;
@@ -93,7 +98,7 @@ impl TypeTable {
                 checks.join(" && ")
             )
         };
-        let value = format!("Some({})", variant("Self", v.tag(), &digits.join(", ")));
+        let value = format!("Some({})", variant(of, v.tag(), &digits.join(", ")));
         let range = if radix == 1 {
             offset.to_string()
         } else {
@@ -107,7 +112,7 @@ impl TypeTable {
         Ok(VariantIndex {
             to_arm: format!(
                 "            {} => {index},",
-                variant("Self", v.tag(), &binds.join(", "))
+                variant(of, v.tag(), &binds.join(", "))
             ),
             from_arm: format!("            {range} => {arm},"),
             count: radix,

@@ -5,34 +5,34 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:55:55 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 ca2ceff77993de0623a6432ea13da68555880013d69a3cde63f13e79b116bd10
+// Content:    sha256 c4529f6b2c044b01c248af40f48082c0960cab9bd03615266ef2ef6bcd5fdedc
 
 //! α of `LocalEvent` (SynodPriest.tla:54): the record of its tag and fields.
 
-use paxos_single::{Int, LocalEvent, Set};
+use paxos_single::{Int, LocalEvent, LocalEventCase, Set};
 use ultrastate_tla::{Oracle, OracleError, Value};
 
 use crate::Alpha;
 
 impl Alpha for LocalEvent {
     fn alpha(&self, oracle: &Oracle) -> Result<Value, OracleError> {
-        match *self {
-            LocalEvent::TryNewBallot { b } => try_new_ballot_record(oracle, b),
-            LocalEvent::SendNextBallot { to } => send_next_ballot_record(oracle, to),
-            LocalEvent::SendBeginBallot { to } => send_begin_ballot_record(oracle, to),
-            LocalEvent::SendSuccess { to } => send_success_record(oracle, to),
-            LocalEvent::StartPolling { q, d } => start_polling_record(oracle, (q, d)),
-            LocalEvent::SendLastVote => send_last_vote_record(oracle),
-            LocalEvent::SendVoted => send_voted_record(oracle),
-            LocalEvent::Succeed => succeed_record(oracle),
-            LocalEvent::Forget => forget_record(oracle),
+        match self.case() {
+            LocalEventCase::TryNewBallot { b } => try_new_ballot_record(oracle, b),
+            LocalEventCase::SendNextBallot { to } => send_next_ballot_record(oracle, to),
+            LocalEventCase::SendBeginBallot { to } => send_begin_ballot_record(oracle, to),
+            LocalEventCase::SendSuccess { to } => send_success_record(oracle, to),
+            LocalEventCase::StartPolling { q, d } => start_polling_record(oracle, (q, d)),
+            LocalEventCase::SendLastVote => send_last_vote_record(oracle),
+            LocalEventCase::SendVoted => send_voted_record(oracle),
+            LocalEventCase::Succeed => succeed_record(oracle),
+            LocalEventCase::Forget => forget_record(oracle),
         }
     }
 }

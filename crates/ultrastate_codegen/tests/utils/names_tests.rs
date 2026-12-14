@@ -7,7 +7,9 @@
 
 use ultrastate_tla::Location;
 
-use crate::utils::names::{cite, is_keyword, pascal, pascal_of, snake, upper};
+use crate::utils::names::{
+    cite, is_keyword, is_variant_name, pascal, pascal_of, snake, upper, variant_name,
+};
 
 #[test]
 fn snake_breaks_before_each_capital() {
@@ -33,6 +35,26 @@ fn pascal_capitalizes_the_first_character() {
     assert_eq!(pascal(""), "");
     assert_eq!(pascal_of("last_vote"), "LastVote");
     assert_eq!(pascal_of("set"), "Set");
+}
+
+#[test]
+fn a_variant_name_joins_the_capitalized_runs_of_letters_and_digits() {
+    assert_eq!(variant_name("view-change"), "ViewChange");
+    assert_eq!(variant_name("viewChange"), "ViewChange");
+    assert_eq!(variant_name("NextBallot"), "NextBallot");
+    assert_eq!(variant_name("idle"), "Idle");
+    assert_eq!(variant_name("start view_change 2"), "StartViewChange2");
+    assert_eq!(variant_name("-"), "");
+}
+
+#[test]
+fn a_variant_name_starts_with_a_letter_and_is_no_keyword() {
+    for name in ["ViewChange", "Idle", "A2"] {
+        assert!(is_variant_name(name), "{name}");
+    }
+    for name in ["", "2nd", "Self"] {
+        assert!(!is_variant_name(name), "{name}");
+    }
 }
 
 #[test]

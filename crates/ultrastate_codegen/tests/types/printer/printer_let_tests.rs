@@ -239,25 +239,25 @@ use lets::{init_node, step, Event, Message, Mode};
 fn event(j: usize) -> Event {
     let l = [0, 1, 2, 3][j % 4];
     let m = match j / 4 {
-        0 => Message::Once { l },
-        1 => Message::Twice { l },
-        2 => Message::Branch { l },
-        3 => Message::Guard { l },
-        4 => Message::Quant { l },
-        5 => Message::Nested { l },
-        6 => Message::Pair { l },
-        7 => Message::Closure { l },
-        8 => Message::Param { l },
-        9 => Message::Witness { l },
-        10 => Message::Hide { l },
-        11 => Message::Mode { l },
-        12 => Message::Fn { l },
-        13 => Message::Lazy { l },
-        14 => Message::Chain { l },
-        15 => Message::Sets { l },
-        16 => Message::Lit { l },
-        17 => Message::Over { l },
-        _ => Message::Nest { l },
+        0 => Message::once(l).unwrap(),
+        1 => Message::twice(l).unwrap(),
+        2 => Message::branch(l).unwrap(),
+        3 => Message::guard(l).unwrap(),
+        4 => Message::quant(l).unwrap(),
+        5 => Message::nested(l).unwrap(),
+        6 => Message::pair(l).unwrap(),
+        7 => Message::closure(l).unwrap(),
+        8 => Message::param(l).unwrap(),
+        9 => Message::witness(l).unwrap(),
+        10 => Message::hide(l).unwrap(),
+        11 => Message::mode(l).unwrap(),
+        12 => Message::fn_value(l).unwrap(),
+        13 => Message::lazy(l).unwrap(),
+        14 => Message::chain(l).unwrap(),
+        15 => Message::sets(l).unwrap(),
+        16 => Message::lit(l).unwrap(),
+        17 => Message::over(l).unwrap(),
+        _ => Message::nest(l).unwrap(),
     };
     Event::from(m)
 }
@@ -266,10 +266,10 @@ fn main() {
         let mut s = init_node(0);
         for p in 0..4 {
             if (i % 16 >> p) & 1 == 1 {
-                s = step(s, Event::from(Message::Add { p: [0, 1, 2, 3][p] })).node();
+                s = step(s, Event::from(Message::add([0, 1, 2, 3][p]).unwrap())).node();
             }
         }
-        s = step(s, Event::from(Message::Count { n: [0, 1, 2, 3][i / 16] })).node();
+        s = step(s, Event::from(Message::count([0, 1, 2, 3][i / 16]).unwrap())).node();
         for j in 0..76 {
             let o = step(s, event(j));
             let n = o.node();

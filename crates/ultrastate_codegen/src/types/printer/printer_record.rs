@@ -9,7 +9,7 @@ use tla_tools_value::Symbol;
 use super::{Printed, Printer};
 use crate::types::env::Env;
 use crate::utils::code::{bare, paren, variant};
-use crate::utils::names::{pascal, snake};
+use crate::utils::names::{snake, variant_name};
 use crate::{GenError, RustType, TypeDef, TypeField, TypeKind};
 
 impl Printer<'_> {
@@ -23,7 +23,7 @@ impl Printer<'_> {
     ) -> Result<Printed, GenError> {
         if let Some(RustType::Enum(name)) = want {
             return Ok((
-                format!("{name}::{}", pascal(text)),
+                format!("{name}::{}", variant_name(text)),
                 RustType::Enum(name.clone()),
             ));
         }
@@ -52,7 +52,8 @@ impl Printer<'_> {
             return Err(GenError::Internal("a record without fields".to_owned()));
         };
         let names: Vec<String> = fields.iter().map(|(n, _)| n.as_str().to_owned()).collect();
-        let strukt = self.table.struct_for(&names, &self.at(ctx, first));
+        let within = self.spec().def(ctx).name.as_str().to_owned();
+        let strukt = self.table.struct_for(&names, &self.at(ctx, first), &within);
         let declared = self.table.struct_fields(&strukt)?.to_vec();
         let mut parts = Vec::new();
         for (name, value) in fields {

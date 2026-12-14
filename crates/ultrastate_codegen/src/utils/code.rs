@@ -5,13 +5,39 @@
 
 //! Shaping of printed Rust: parentheses, identifiers and variant patterns.
 
-/// `U::T` for a variant without fields, `U::T { inner }` otherwise.
+use crate::utils::names::{is_keyword, snake, variant_name};
+
+/// The variant tagged `tag` of the union `U` as the generated crate writes it, in an expression
+/// or a pattern: `U(UCase::T)` without fields, `U(UCase::T { inner })` otherwise. Only the
+/// generated crate reaches the field of `U`.
 pub(crate) fn variant(union: &str, tag: &str, inner: &str) -> String {
+    format!("{union}({})", case_variant(union, tag, inner))
+}
+
+/// The variant tagged `tag` of the enum of the union `U`'s variants: `UCase::T` without fields,
+/// `UCase::T { inner }` otherwise.
+pub(crate) fn case_variant(union: &str, tag: &str, inner: &str) -> String {
+    let (case, name) = (case_name(union), variant_name(tag));
     if inner.trim().is_empty() {
-        format!("{union}::{tag}")
+        format!("{case}::{name}")
     } else {
-        format!("{union}::{tag} {{ {inner} }}")
+        format!("{case}::{name} {{ {inner} }}")
     }
+}
+
+/// The enum of the union `union`'s variants: `MessageCase` for `Message`.
+pub(crate) fn case_name(union: &str) -> String {
+    format!("{union}Case")
+}
+
+/// The checked constructor of the variant tagged `tag`: its variant name in snake case, with
+/// `_value` appended while it is a keyword or another method of the union.
+pub(crate) fn constructor_name(tag: &str) -> String {
+    let mut name = snake(&variant_name(tag));
+    while is_keyword(&name) || ["case", "index", "from_index"].contains(&name.as_str()) {
+        name.push_str("_value");
+    }
+    name
 }
 
 /// Whether `code` is an identifier or an integer literal: an argument that needs no `let`.

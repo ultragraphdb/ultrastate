@@ -14,8 +14,9 @@ use crate::{CheckReport, ControlRun};
 
 /// The receipt of `__CORE__`: every check that establishes one of its claims, run in full on
 /// the model, and what the receipt names besides: the model's constants, the SHA-256 of the
-/// configuration and of each module the model reads, and the values of the generated crates'
-/// headers. It passes when every check passes and the counts agree across the checks; only then
+/// configuration, of each module the model reads and of each reference file, the values of the
+/// generated crates' headers with the SHA-256 of their `Content:` lines, and the repository's
+/// commit at the run. It passes when every check passes and the counts agree across the checks; only then
 /// is it written, as Markdown, by its `Display`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConformanceReceipt {
@@ -24,6 +25,9 @@ pub struct ConformanceReceipt {
     constants: Vec<String>,
     digests: Vec<(String, String)>,
     headers: Vec<(&'static str, Vec<(String, usize)>)>,
+    content: (usize, String),
+    references: Vec<(PathBuf, String)>,
+    commit: String,
     model_check: ModelCheck,
     obligations: Result<ObligationReport, String>,
     alpha: CheckReport,
@@ -67,15 +71,47 @@ impl ConformanceReceipt {
                 "the explorations of steps and edges reached {steps} and {edges} states"
             ));
         }
+        if check.passes() {
+            failures.extend(self.relation_failures(edges));
+        }
+        if let Some(control) = &self.control {
+            failures.extend(control.failures());
+        }
+        failures
+    }
+
+    /// Why `tla-rs`'s search, which passed, is not over the relations the other checks
+    /// evaluate: it does not explore `Init` and `Next`, its distinct states are not the
+    /// `edges` states the generated cluster reached, or its steps, the states it generated less
+    /// the initial ones, are not the successors `Next` gave on the states compared.
+    fn relation_failures(&self, edges: usize) -> Vec<String> {
+        let check = &self.model_check;
+        let mut failures = Vec::new();
+        if !check.explores_init_and_next() {
+            failures.push(format!(
+                "tla-rs explored the initial predicate {} and the next-state relation {}, not \
+                 `Init` and `Next`, which the other checks evaluate",
+                check.init().join(" /\\ "),
+                check.next().unwrap_or("none")
+            ));
+        }
         let distinct = check.distinct().and_then(|d| usize::try_from(d).ok());
-        if check.passes() && distinct != Some(edges) {
+        if distinct != Some(edges) {
             failures.push(format!(
                 "tla-rs reached {} distinct states, the generated cluster {edges}",
                 distinct.map_or_else(|| "no".to_owned(), |d| d.to_string())
             ));
         }
-        if let Some(control) = &self.control {
-            failures.extend(control.failures());
+        let steps = (check.generated())
+            .and_then(|g| usize::try_from(g).ok())
+            .and_then(|g| g.checked_sub(self.initial_states));
+        let successors = self.edges.edges().map(|e| e.spec());
+        if steps != successors {
+            failures.push(format!(
+                "tla-rs took {} steps, and `Next` gave {} successors on the states compared",
+                steps.map_or_else(|| "no".to_owned(), |s| s.to_string()),
+                successors.map_or_else(|| "no".to_owned(), |s| s.to_string())
+            ));
         }
         failures
     }

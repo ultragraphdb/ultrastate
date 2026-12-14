@@ -3,13 +3,16 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-/// A generated type as code: its definition with its getters, and its other `impl` blocks, each
-/// with the suffix of the file it takes in the multi-file layout (`from`, `index`).
+/// A generated type as code: its definition with its getters, and its other `impl` blocks and
+/// companion types, each with the suffix of the file it takes in the multi-file layout (`from`,
+/// `index`, `case`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TypeItem {
     name: String,
     def: String,
     impls: Vec<(String, String)>,
+    /// The public type each file suffix defines, if any.
+    defines: Vec<(String, String)>,
 }
 
 impl TypeItem {
@@ -20,6 +23,7 @@ impl TypeItem {
             name: name.to_owned(),
             def,
             impls: Vec::new(),
+            defines: Vec::new(),
         }
     }
 
@@ -39,6 +43,21 @@ impl TypeItem {
     #[must_use]
     pub fn impls(&self) -> &[(String, String)] {
         &self.impls
+    }
+
+    /// The public type the file of suffix `suffix` defines, if any.
+    #[must_use]
+    pub fn defined(&self, suffix: &str) -> Option<&str> {
+        self.defines
+            .iter()
+            .find(|(s, _)| s == suffix)
+            .map(|(_, name)| name.as_str())
+    }
+
+    /// Adds `code`, which defines the public type `name`, as the file of suffix `suffix`.
+    pub fn add_type(&mut self, suffix: &str, name: &str, code: &str) {
+        self.add_impl(suffix, code);
+        self.defines.push((suffix.to_owned(), name.to_owned()));
     }
 
     /// Adds `code` to the `impl` blocks of file suffix `suffix`, after any it holds.

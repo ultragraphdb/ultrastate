@@ -3,14 +3,14 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use ultrastate_tla::RecordType;
+use ultrastate_tla::{RecordType, UnionType};
 
 use super::CheckCrate;
 use super::check_crate_sizes::sequences;
-use super::check_crate_values::{Enumerable, field_values};
+use super::check_crate_values::{Enumerable, field_values, variant_fields};
 use crate::utils::names::snake;
 use crate::utils::wrap::item_doc;
-use crate::{IntRange, RustType, SetElement, TypeField};
+use crate::{IntRange, RustType, SetElement, TypeField, TypeVariant};
 
 /// The most combinations of candidate field values the check crate passes to a struct's
 /// `try_new`: 2^22.
@@ -72,6 +72,37 @@ impl CheckCrate<'_> {
             self.rust_values(element, enumerable, "super::")?
         };
         Some((items, sequences(n, capacity.checked_add(1)?)?))
+    }
+
+    /// Each field of the variant `v` of `union`, by position, as an expression that yields its
+    /// candidate values: every value of the field's TLA+ set, and for an integer every integer
+    /// of the model and one beyond either end while the variant's candidates number at most
+    /// [`CANDIDATES`]. `None` when a field holds a value the check crate cannot build.
+    pub(super) fn variant_candidates(
+        &self,
+        v: &TypeVariant,
+        union: &UnionType,
+        enumerable: &Enumerable,
+    ) -> Option<Vec<String>> {
+        let exact = variant_fields(v, union, enumerable)?;
+        let typed = union.variant(v.tag())?;
+        let probe = self.probe_ints();
+        let mut wide = Vec::new();
+        let mut count = 1_u128;
+        for (f, (_, values)) in v.fields().iter().zip(&exact) {
+            let tla = typed.fields().iter().find(|t| t.name() == f.name())?.ty();
+            let (values, n) = match (f.ty(), &probe) {
+                (RustType::Int(_), Some((ints, n))) => (ints.clone(), *n),
+                _ => (values.clone(), tla.cardinality()?),
+            };
+            count = count.checked_mul(n)?;
+            wide.push(values);
+        }
+        if count <= CANDIDATES {
+            Some(wide)
+        } else {
+            Some(exact.into_iter().map(|(_, values)| values).collect())
+        }
     }
 
     /// Every integer of the model and one beyond either end, as a range of `i32`, and their

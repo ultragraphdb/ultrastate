@@ -4,9 +4,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use tla_tools_value::{Symbol, Value};
-use ultrastate_tla::{RecordType, TlaModel, TlaType};
+use ultrastate_tla::{Field, RecordType, TlaModel, TlaType};
 
-use crate::utils::names::{pascal, snake};
+use crate::utils::names::{snake, variant_name};
 use crate::utils::wrap::method_doc;
 use crate::{GenError, IntRange, RustType, TypeDef, TypeField, TypeTable};
 
@@ -15,7 +15,10 @@ use crate::{GenError, IntRange, RustType, TypeDef, TypeField, TypeTable};
 pub(super) type Sentinel = (String, Vec<String>);
 
 /// The most parameters `clippy::too_many_arguments` admits.
-const MOST_PARAMETERS: usize = 7;
+pub(super) const MOST_PARAMETERS: usize = 7;
+
+/// The parameters, conditions and field initializers of a checked constructor.
+pub(super) type CheckedFields = (Vec<String>, Vec<String>, Vec<String>);
 
 impl TypeTable {
     /// The sentinel record `record` declares, if any, evaluated in `model`.
@@ -65,22 +68,8 @@ impl TypeTable {
         fields: &[TypeField],
     ) -> Result<String, GenError> {
         let typed = self.records.get(def.name());
-        let mut params = Vec::new();
-        let mut checks = Vec::new();
-        let mut inits = Vec::new();
-        for field in fields {
-            let f = snake(field.name());
-            let tla = typed
-                .and_then(|(record, _)| record.field(field.name()))
-                .map(ultrastate_tla::Field::ty);
-            params.push(format!("{f}: {}", field.ty().compute_type()?));
-            checks.extend(self.condition(field.ty(), tla, &f, 0));
-            inits.push(if field.ty().is_int() {
-                format!("{f}: {}", field.ty().store(&f))
-            } else {
-                f
-            });
-        }
+        let tla = typed.map(|(record, _)| record.fields());
+        let (params, checks, inits) = self.checked_fields(fields, tla)?;
         let mut valid = checks.join(" && ");
         let sentinel = typed.and_then(|(_, sentinel)| sentinel.as_ref());
         let doc = match sentinel {
@@ -116,6 +105,34 @@ impl TypeTable {
             params.join(", "),
             inits.join(", ")
         ))
+    }
+
+    /// For a checked constructor of `fields`, typed by the TLA+ fields `tla` if known: a
+    /// parameter per field, integers as `i32`; the conditions that they lie in their sets; and
+    /// the initializer of each field, an integer narrowed to its storage type.
+    ///
+    /// # Errors
+    /// [`GenError::Internal`] for a field type no expression fixed.
+    pub(super) fn checked_fields(
+        &self,
+        fields: &[TypeField],
+        tla: Option<&[Field]>,
+    ) -> Result<CheckedFields, GenError> {
+        let (mut params, mut checks, mut inits) = (Vec::new(), Vec::new(), Vec::new());
+        for field in fields {
+            let f = snake(field.name());
+            let typed = tla
+                .and_then(|all| all.iter().find(|t| t.name() == field.name()))
+                .map(Field::ty);
+            params.push(format!("{f}: {}", field.ty().compute_type()?));
+            checks.extend(self.condition(field.ty(), typed, &f, 0));
+            inits.push(if field.ty().is_int() {
+                format!("{f}: {}", field.ty().store(&f))
+            } else {
+                f
+            });
+        }
+        Ok((params, checks, inits))
     }
 
     /// The condition that `code`, a value of the Rust type `rust` and the TLA+ type `tla` if
@@ -242,9 +259,11 @@ fn literal(ty: &TlaType, item: &Value) -> Option<String> {
         return Some(b.to_string());
     }
     match (ty, item) {
-        (TlaType::Enum(strings), Value::Str(text)) => {
-            Some(format!("{}::{}", strings.name()?, pascal(text.as_str())))
-        }
+        (TlaType::Enum(strings), Value::Str(text)) => Some(format!(
+            "{}::{}",
+            strings.name()?,
+            variant_name(text.as_str())
+        )),
         _ => None,
     }
 }

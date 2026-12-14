@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 07:59:12 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 98f72e72df93, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 113586258a976a28e6e579603af35dd878069582974760824a3856b9bdfc1be2
+// Content:    sha256 5cd652bbeca1b0078b629a6295200a4e494d5872b66f9de2d90e56bea8437a38
 
 //! `paxos_single_check`: explores the generated cluster of `paxos_single` and, by mode, holds it to its
 //! specification through `tla-rs`; the mode `obligation_steps` holds `step` to `Step` on the pairs
@@ -89,7 +89,7 @@ fn receipt(args: &CheckArgs) -> Result<ExitCode, CheckError> {
             }
             Err(error) => {
                 eprintln!("paxos_single_check: the receipt {file}: {error}");
-                ExitCode::FAILURE
+                ExitCode::from(2)
             }
         });
     }

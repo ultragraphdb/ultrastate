@@ -33,10 +33,11 @@ fn a_missing_configuration_does_not_load() {
 #[test]
 fn a_local_event_and_a_delivered_message_are_steps() {
     let mut run = ScriptedRun::new().unwrap();
-    run.take(0, LocalEvent::TryNewBallot { b: 0 }).unwrap();
+    run.take(0, LocalEvent::try_new_ballot(0).unwrap()).unwrap();
     assert_eq!(run.state().nodes()[0].status(), Status::Trying);
-    run.take(0, LocalEvent::SendNextBallot { to: 2 }).unwrap();
-    let sent = Message::NextBallot { to: 2, b: 0 };
+    run.take(0, LocalEvent::send_next_ballot(2).unwrap())
+        .unwrap();
+    let sent = Message::next_ballot(2, 0).unwrap();
     assert!(run.state().net().contains(sent));
     run.deliver(sent).unwrap();
     assert_eq!(run.state().nodes()[2].next_bal(), 0);
@@ -47,7 +48,7 @@ fn a_local_event_and_a_delivered_message_are_steps() {
 #[test]
 fn an_event_that_is_no_action_is_refused() {
     let mut run = ScriptedRun::new().unwrap();
-    let forget = LocalEvent::Forget;
+    let forget = LocalEvent::forget();
     assert_eq!(
         run.take(3, forget).err(),
         Some(ScriptError::NotAnAction {
@@ -55,7 +56,7 @@ fn an_event_that_is_no_action_is_refused() {
             event: Event::from(forget),
         })
     );
-    let unsent = Message::NextBallot { to: 1, b: 0 };
+    let unsent = Message::next_ballot(1, 0).unwrap();
     assert_eq!(
         run.deliver(unsent).err(),
         Some(ScriptError::NotAnAction {
@@ -71,7 +72,7 @@ fn an_event_that_is_no_action_is_refused() {
 #[test]
 fn an_event_that_changes_nothing_is_refused() {
     let mut run = ScriptedRun::new().unwrap();
-    let foreign = LocalEvent::TryNewBallot { b: 0 };
+    let foreign = LocalEvent::try_new_ballot(0).unwrap();
     assert_eq!(
         run.take(1, foreign).err(),
         Some(ScriptError::Unchanged {

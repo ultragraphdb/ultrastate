@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 05:50:47 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 0dcd9710219e0ef21ce49a735c4aa7d07de781e7779cb8362dcd808d43518dcd
+// Content:    sha256 19626c5e1f549eb70ad0a6dba1df6fcb1804b9cd19269d8b5027012dc0d45346
 
 //! Every value of `LocalEvent` (SynodPriest.tla:54), and α checked over them.
 
@@ -44,57 +44,57 @@ pub(super) fn values() -> Vec<LocalEvent> {
 
 /// The values of `LocalEvent` tagged `TryNewBallot`.
 fn try_new_ballot_values(all: &mut Vec<LocalEvent>) {
-    for x0 in 0..=1 {
-        all.push(LocalEvent::TryNewBallot { b: x0 });
+    for x0 in -2..=3 {
+        all.extend(LocalEvent::try_new_ballot(x0));
     }
 }
 
 /// The values of `LocalEvent` tagged `SendNextBallot`.
 fn send_next_ballot_values(all: &mut Vec<LocalEvent>) {
-    for x0 in 0..=2 {
-        all.push(LocalEvent::SendNextBallot { to: x0 });
+    for x0 in -2..=3 {
+        all.extend(LocalEvent::send_next_ballot(x0));
     }
 }
 
 /// The values of `LocalEvent` tagged `SendBeginBallot`.
 fn send_begin_ballot_values(all: &mut Vec<LocalEvent>) {
-    for x0 in 0..=2 {
-        all.push(LocalEvent::SendBeginBallot { to: x0 });
+    for x0 in -2..=3 {
+        all.extend(LocalEvent::send_begin_ballot(x0));
     }
 }
 
 /// The values of `LocalEvent` tagged `SendSuccess`.
 fn send_success_values(all: &mut Vec<LocalEvent>) {
-    for x0 in 0..=2 {
-        all.push(LocalEvent::SendSuccess { to: x0 });
+    for x0 in -2..=3 {
+        all.extend(LocalEvent::send_success(x0));
     }
 }
 
 /// The values of `LocalEvent` tagged `StartPolling`.
 fn start_polling_values(all: &mut Vec<LocalEvent>) {
     for x0 in subsets(0..=2) {
-        for x1 in 0..=1 {
-            all.push(LocalEvent::StartPolling { q: x0, d: x1 });
+        for x1 in -2..=3 {
+            all.extend(LocalEvent::start_polling(x0, x1));
         }
     }
 }
 
 /// The values of `LocalEvent` tagged `SendLastVote`.
 fn send_last_vote_values(all: &mut Vec<LocalEvent>) {
-    all.push(LocalEvent::SendLastVote);
+    all.push(LocalEvent::send_last_vote());
 }
 
 /// The values of `LocalEvent` tagged `SendVoted`.
 fn send_voted_values(all: &mut Vec<LocalEvent>) {
-    all.push(LocalEvent::SendVoted);
+    all.push(LocalEvent::send_voted());
 }
 
 /// The values of `LocalEvent` tagged `Succeed`.
 fn succeed_values(all: &mut Vec<LocalEvent>) {
-    all.push(LocalEvent::Succeed);
+    all.push(LocalEvent::succeed());
 }
 
 /// The values of `LocalEvent` tagged `Forget`.
 fn forget_values(all: &mut Vec<LocalEvent>) {
-    all.push(LocalEvent::Forget);
+    all.push(LocalEvent::forget());
 }

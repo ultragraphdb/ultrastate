@@ -85,8 +85,13 @@ Integer getters SHALL return the compute type. Outside the crate, values SHALL b
 `None` when a field lies outside its set unless the record is the type's sentinel record; each
 bitset struct's `try_from_elements`, which returns `None` for an element outside the set's
 domain; and each sequence struct's `try_from_items`, which returns `None` for more items than its
-capacity or an item outside its element's range. The constructors are `#[must_use]`, allocate
-nothing and cannot panic; no public constructor is unchecked.
+capacity or an item outside its element's range; and each union's constructor per variant, named
+after its tag in snake case, which takes the variant's fields in the specification's order,
+integers as `i32`, and returns `None` when a field lies outside its set, or returns the value
+when the variant has no fields. A union SHALL be a struct over the enum of its variants, named
+`<Union>Case`, in a field private to the crate; its `case` returns that enum, and its `Debug`
+prints the variant. The constructors are `#[must_use]`, allocate nothing and cannot panic; no
+public constructor is unchecked.
 
 #### Scenario: No field assignment from outside
 - **WHEN** a crate outside the generated one assigns `node.prev_bal`
@@ -97,6 +102,12 @@ nothing and cannot panic; no public constructor is unchecked.
   lies outside `OptBallot`, or `VoteSlot::try_new(false, 0, 0)`, whose `got` is FALSE in a record
   other than `NoVote`
 - **THEN** it gets `None`, and `VoteSlot::try_new(false, -1, -1)` gets `NoVote`
+
+#### Scenario: A union refuses a variant outside the type
+- **WHEN** a crate outside the generated one calls `Message::success(100, 100)`, whose fields lie
+  outside `Priest` and `Decree`, or writes `Message(MessageCase::Success { to: 100, d: 100 })`
+- **THEN** the call gets `None` and the expression fails to compile, so neither `step` nor
+  `NodeOut::try_new` can be handed a message outside `Message`
 
 ### Requirement: Layout
 By default the generator SHALL write one `src/lib.rs`. With `--multiple_out_files` it SHALL write
@@ -119,8 +130,9 @@ Each generated file SHALL open with the repository's license header and a header
 - the UTC time it was written;
 - the generator's version;
 - the `tla-rs` commit;
-- the source spec as a path from the repository's root, with its commit, marked when it has
-  uncommitted changes;
+- the source spec as a path from the repository's root, with the last commit that changed a
+  file the generator read: the spec's modules and the model's configuration; `none` when no
+  commit holds them, and marked when one has uncommitted changes;
 - the model's constants;
 - whether the obligations were checked;
 - the command that generated it, with paths from the repository's root;
@@ -133,6 +145,11 @@ the spec definition and line it came from.
 #### Scenario: Regeneration without a change
 - **WHEN** the generator runs twice with the same inputs
 - **THEN** the second run reports every file unchanged and rewrites none, headers included
+
+#### Scenario: A commit that changes no input
+- **WHEN** a commit that changes none of the files the generator read lands, and the generator
+  runs again
+- **THEN** every header names the same source commit, and the run rewrites no file
 
 #### Scenario: The same priest whichever root module is loaded
 - **WHEN** the generator loads the priest through its own root module or through `MCSynodCluster.tla`

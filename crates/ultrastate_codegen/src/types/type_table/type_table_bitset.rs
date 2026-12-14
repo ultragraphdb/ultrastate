@@ -129,15 +129,29 @@ impl TypeTable {
             }
         }
         items.extend(numbering);
-        let doc = item_doc(&format!(
-            "The subsets of {what} ({}), as a bitset: bit `i` holds the element numbered `i`.",
-            cite(def.location())
-        ));
+        let doc = self.bitset_doc(def, &what);
         format!(
             "{doc}{DERIVE}\npub struct {name} {{\n    /// The bits, `{bits}` to a word.\n    words: [{word}; {words}],\n}}\n\n\
              impl {name} {{\n{}\n}}\n",
             items.join("\n\n")
         )
+    }
+}
+
+impl TypeTable {
+    /// The doc of the bitset struct `def` of the subsets of `what`: the conjunct of `TypeOK`
+    /// that types a variable with it, or else the definition it comes from.
+    fn bitset_doc(&self, def: &TypeDef, what: &str) -> String {
+        let at = cite(def.location());
+        item_doc(&match self.typed_by.get(def.name()) {
+            Some(var) => format!(
+                "The subsets of {what}, as a bitset: bit `i` holds the element numbered `i`. \
+                 `TypeOK` types `{var}` with them ({at})."
+            ),
+            None => format!(
+                "The subsets of {what} ({at}), as a bitset: bit `i` holds the element numbered `i`."
+            ),
+        })
     }
 }
 

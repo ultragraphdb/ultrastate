@@ -6,15 +6,38 @@
 //! The unit tests of `src/utils/code.rs`, compiled into the library: the helpers are internal.
 
 use crate::utils::code::{
-    atomic, bare, calls, calls_or_maps, is_simple, is_untyped, paren, rename, unblock, use_count,
-    uses, variant,
+    atomic, bare, calls, calls_or_maps, case_name, case_variant, constructor_name, is_simple,
+    is_untyped, paren, rename, unblock, use_count, uses, variant,
 };
 
 #[test]
 fn prints_a_variant_with_and_without_fields() {
-    assert_eq!(variant("Event", "Reset", ""), "Event::Reset");
-    assert_eq!(variant("Event", "Reset", "  "), "Event::Reset");
-    assert_eq!(variant("Event", "Set", "l: 1"), "Event::Set { l: 1 }");
+    assert_eq!(variant("Event", "Reset", ""), "Event(EventCase::Reset)");
+    assert_eq!(variant("Event", "Reset", "  "), "Event(EventCase::Reset)");
+    assert_eq!(
+        variant("Event", "Set", "l: 1"),
+        "Event(EventCase::Set { l: 1 })"
+    );
+}
+
+#[test]
+fn prints_a_variant_of_the_case_enum_named_after_its_tag() {
+    assert_eq!(case_name("Message"), "MessageCase");
+    assert_eq!(case_variant("Event", "Reset", ""), "EventCase::Reset");
+    assert_eq!(
+        case_variant("Msg", "view-change", "v: 1"),
+        "MsgCase::ViewChange { v: 1 }"
+    );
+}
+
+#[test]
+fn a_constructor_is_the_tag_in_snake_case_clear_of_keywords_and_methods() {
+    assert_eq!(constructor_name("NextBallot"), "next_ballot");
+    assert_eq!(constructor_name("view-change"), "view_change");
+    assert_eq!(constructor_name("Move"), "move_value");
+    assert_eq!(constructor_name("Case"), "case_value");
+    assert_eq!(constructor_name("Index"), "index_value");
+    assert_eq!(constructor_name("FromIndex"), "from_index_value");
 }
 
 #[test]

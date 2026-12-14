@@ -3,21 +3,30 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+use crate::IntRange;
 use crate::utils::wrap::inner_doc;
 
 /// The root of the module `decode` of a check crate of `core`: its modules `modules`, the
-/// inverse of α of the integers, Booleans, sets of integers, arrays and `Option`s, `Int`'s own
-/// unless it is `i32`, and the helpers among [`HELPERS`] that `text`, the files of the types,
-/// or the root calls.
-pub(super) fn decode_root(core: &str, modules: &[String], int_is_i32: bool, text: &str) -> String {
+/// inverse of α of the integers, Booleans, sets of integers, arrays and `Option`s, and the
+/// helpers among [`HELPERS`] that `text`, the files of the types, or the root calls. `ints` is
+/// the range of `Int`, the model's integers, when `Int` is not `i32`, which gets its own inverse;
+/// `sets`, the values a `Set` holds, `None` when no set was met. Each refuses a value outside
+/// them.
+pub(super) fn decode_root(
+    core: &str,
+    modules: &[String],
+    (ints, sets): (Option<IntRange>, Option<IntRange>),
+    text: &str,
+) -> String {
     let doc = inner_doc(&format!(
         "The inverse of α: each type of `{core}` from its `tla-rs` value, one module per type, \
          and the integers, Booleans, sets of integers, functions and sequences the types hold. \
          A value that is α of no value of its type is an error."
     ));
     let mods: String = modules.iter().map(|m| format!("mod {m};\n")).collect();
-    let int = if int_is_i32 { "" } else { INT };
-    let called = format!("{text}{PRIMITIVES}");
+    let int = ints.map(int_code).unwrap_or_default();
+    let set = set_code(sets);
+    let called = format!("{text}{PRIMITIVES}{set}");
     let helpers: Vec<&str> = HELPERS
         .iter()
         .filter(|(name, _)| calls(&called, name))
@@ -25,7 +34,7 @@ pub(super) fn decode_root(core: &str, modules: &[String], int_is_i32: bool, text
         .collect();
     format!(
         "{doc}\n{mods}\nuse {core}::{{Int, Set}};\nuse ultrastate_tla::Value;\n\nuse \
-         crate::{{Decode, DecodeError}};\n\n{PRIMITIVES}{int}\n{}",
+         crate::{{Decode, DecodeError}};\n\n{PRIMITIVES}\n{set}{int}\n{}",
         helpers.join("\n")
     )
 }
@@ -59,23 +68,6 @@ impl Decode for i32 {
         } else {
             Err(DecodeError::new(\"i32\", value, \"not an integer\"))
         }
-    }
-}
-
-/// A set of integers from the set of the positions of its bits.
-impl Decode for Set {
-    fn decode(value: &Value) -> Result<Self, DecodeError> {
-        let mut set: Set = 0;
-        for x in elements(value, \"Set\")? {
-            let bit = i32::decode(&x)
-                .ok()
-                .and_then(|n| u32::try_from(n).ok())
-                .filter(|bit| *bit < Set::BITS)
-                .ok_or_else(|| DecodeError::new(\"Set\", value, \"an element outside its bits\"))?;
-            let one: Set = 1;
-            set |= one << bit;
-        }
-        Ok(set)
     }
 }
 
@@ -119,16 +111,57 @@ impl<T: Decode> Decode for Option<T> {
 }
 ";
 
-/// The inverse of α of `Int`, the integers as stored.
-const INT: &str = "
-/// An integer as stored from itself.
-impl Decode for Int {
-    fn decode(value: &Value) -> Result<Self, DecodeError> {
+/// The inverse of α of `Int`, whose values are the model's integers `ints`.
+fn int_code(ints: IntRange) -> String {
+    let (lo, hi) = (ints.lo(), ints.hi());
+    format!(
+        "
+/// An integer as stored from itself; refused outside {lo}..={hi}, the model's integers.
+impl Decode for Int {{
+    fn decode(value: &Value) -> Result<Self, DecodeError> {{
         let n = i32::decode(value)?;
+        if !({lo}..={hi}).contains(&n) {{
+            return Err(DecodeError::new(\"Int\", value, \"outside the model's integers\"));
+        }}
         Int::try_from(n).map_err(|_| DecodeError::new(\"Int\", value, \"outside the stored integers\"))
-    }
+    }}
+}}
+"
+    )
 }
-";
+
+/// The inverse of α of `Set`, whose bits hold the values `sets`, none when `None`.
+fn set_code(sets: Option<IntRange>) -> String {
+    let (within, what) = sets.map_or_else(
+        || ("|_| false".to_owned(), "none, as no set was met".to_owned()),
+        |r| {
+            (
+                format!("|bit| ({}..={}).contains(bit)", r.lo(), r.hi()),
+                format!("{}..={}", r.lo(), r.hi()),
+            )
+        },
+    );
+    format!(
+        "/// A set of integers from the set of the positions of its bits; an element is refused outside
+/// the values a set holds, {what}.
+impl Decode for Set {{
+    fn decode(value: &Value) -> Result<Self, DecodeError> {{
+        let mut set: Set = 0;
+        for x in elements(value, \"Set\")? {{
+            let bit = i32::decode(&x)
+                .ok()
+                .and_then(|n| u32::try_from(n).ok())
+                .filter({within})
+                .ok_or_else(|| DecodeError::new(\"Set\", value, \"an element outside its values\"))?;
+            let one: Set = 1;
+            set |= one << bit;
+        }}
+        Ok(set)
+    }}
+}}
+"
+    )
+}
 
 /// The helpers of the files of `decode`, by name.
 const HELPERS: [(&str, &str); 6] = [

@@ -1024,6 +1024,7 @@ name = "ultrastate_codegen"
 version = "0.1.0"
 dependencies = [
  "paxos_single",
+ "paxos_single_check",
  "regex",
  "sha2",
  "tla-tools-resolve",

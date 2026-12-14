@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 04:36:43 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 99a6c7894ac658cf850f469846861bf8ea2862f71ec33f5169b45b606010dca5
+// Content:    sha256 aae0d36f9e3b48167d62bbeab917cfdec4ae31caee1b2109717eb613516e2925
 
 //! Every value of `Message` (SynodPriest.tla:46), and α checked over them.
 
@@ -39,27 +39,21 @@ pub(super) fn values() -> Vec<Message> {
 
 /// The values of `Message` tagged `NextBallot`.
 fn next_ballot_values(all: &mut Vec<Message>) {
-    for x0 in 0..=2 {
-        for x1 in 0..=1 {
-            all.push(Message::NextBallot { to: x0, b: x1 });
+    for x0 in -2..=3 {
+        for x1 in -2..=3 {
+            all.extend(Message::next_ballot(x0, x1));
         }
     }
 }
 
 /// The values of `Message` tagged `LastVote`.
 fn last_vote_values(all: &mut Vec<Message>) {
-    for x0 in 0..=2 {
-        for x1 in 0..=1 {
-            for x2 in 0..=2 {
-                for x3 in -1..=1 {
-                    for x4 in -1..=1 {
-                        all.push(Message::LastVote {
-                            to: x0,
-                            b: x1,
-                            pst: x2,
-                            vbal: x3,
-                            vdec: x4,
-                        });
+    for x0 in -2..=3 {
+        for x1 in -2..=3 {
+            for x2 in -2..=3 {
+                for x3 in -2..=3 {
+                    for x4 in -2..=3 {
+                        all.extend(Message::last_vote(x0, x1, x2, x3, x4));
                     }
                 }
             }
@@ -69,14 +63,10 @@ fn last_vote_values(all: &mut Vec<Message>) {
 
 /// The values of `Message` tagged `BeginBallot`.
 fn begin_ballot_values(all: &mut Vec<Message>) {
-    for x0 in 0..=2 {
-        for x1 in 0..=1 {
-            for x2 in 0..=1 {
-                all.push(Message::BeginBallot {
-                    to: x0,
-                    b: x1,
-                    d: x2,
-                });
+    for x0 in -2..=3 {
+        for x1 in -2..=3 {
+            for x2 in -2..=3 {
+                all.extend(Message::begin_ballot(x0, x1, x2));
             }
         }
     }
@@ -84,14 +74,10 @@ fn begin_ballot_values(all: &mut Vec<Message>) {
 
 /// The values of `Message` tagged `Voted`.
 fn voted_values(all: &mut Vec<Message>) {
-    for x0 in 0..=2 {
-        for x1 in 0..=1 {
-            for x2 in 0..=2 {
-                all.push(Message::Voted {
-                    to: x0,
-                    b: x1,
-                    pst: x2,
-                });
+    for x0 in -2..=3 {
+        for x1 in -2..=3 {
+            for x2 in -2..=3 {
+                all.extend(Message::voted(x0, x1, x2));
             }
         }
     }
@@ -99,9 +85,9 @@ fn voted_values(all: &mut Vec<Message>) {
 
 /// The values of `Message` tagged `Success`.
 fn success_values(all: &mut Vec<Message>) {
-    for x0 in 0..=2 {
-        for x1 in 0..=1 {
-            all.push(Message::Success { to: x0, d: x1 });
+    for x0 in -2..=3 {
+        for x1 in -2..=3 {
+            all.extend(Message::success(x0, x1));
         }
     }
 }

@@ -6,7 +6,7 @@
 use tla_tools_value::{Symbol, Value};
 
 use crate::utils::code::variant;
-use crate::utils::names::{cite, pascal, snake, upper};
+use crate::utils::names::{cite, snake, upper, variant_name};
 use crate::{GenError, Printer, RustType, TypeVariant};
 
 /// The values of the set definition `name`, of the union `of`, as a Rust array in Rust's order
@@ -131,7 +131,7 @@ fn lit(printer: &Printer<'_>, value: &Value, ty: &RustType) -> Result<String, Ge
         RustType::Bool => value.as_bool().map(|v| v.to_string()).ok_or_else(wrong),
         RustType::Enum(name) => {
             if let Value::Str(text) = value {
-                Ok(format!("{name}::{}", pascal(text.as_str())))
+                Ok(format!("{name}::{}", variant_name(text.as_str())))
             } else {
                 Err(wrong())
             }

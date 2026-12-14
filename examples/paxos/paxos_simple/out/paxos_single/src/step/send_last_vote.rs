@@ -5,31 +5,31 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 69d8bc2c11a33a49d94b0f2159fe70f274b738e87c90ceed17df422d37b60ebc
+// Content:    sha256 785818ad0858df077f0ff51c101dab8f1ae416e099e6b92a88949ab6dea11c68
 
 //! The arm of `step` for the event `SendLastVote`.
 
-use crate::{narrow, owner, quiet, send, Message, Node, NodeOut};
+use crate::{narrow, owner, quiet, send, Message, MessageCase, Node, NodeOut};
 
 /// From the arm `e.tag = "SendLastVote"` of `Step` (SynodPriest.tla:115).
 pub(crate) fn step_send_last_vote(s: Node) -> NodeOut {
     if s.next_bal > s.prev_bal {
         send(
             s,
-            Message::LastVote {
+            Message(MessageCase::LastVote {
                 to: narrow(owner(i32::from(s.next_bal))),
                 b: s.next_bal,
                 pst: s.me,
                 vbal: s.prev_bal,
                 vdec: s.prev_dec,
-            },
+            }),
         )
     } else {
         quiet(s)

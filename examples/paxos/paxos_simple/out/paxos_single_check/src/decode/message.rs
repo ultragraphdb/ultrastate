@@ -5,16 +5,17 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 06:38:22 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 a25cbf9cf2730ddd4c7ddfe1110c01d0ce858614ff0ac599731ea448f7ea97db
+// Content:    sha256 e7ef3b91c52517f2630458d913d803d6c565d24bea4e957747cb748066d81a0a
 
-//! The inverse of α of `Message` (SynodPriest.tla:46): the record of its tag and fields.
+//! The inverse of α of `Message` (SynodPriest.tla:46): the record of its tag and fields, through
+//! the checked constructor of its tag.
 
 use paxos_single::Message;
 use ultrastate_tla::Value;
@@ -35,53 +36,44 @@ impl Decode for Message {
     }
 }
 
-/// The variant `NextBallot` of its record `value`.
+/// The variant `NextBallot` of its record `value`, through `Message::next_ballot`.
 fn next_ballot_variant(value: &Value) -> Result<Message, DecodeError> {
     let [_, x0, x1] = record(value, "Message", ["tag", "to", "b"])?;
-    Ok(Message::NextBallot {
-        to: Decode::decode(&x0)?,
-        b: Decode::decode(&x1)?,
-    })
+    Message::next_ballot(i32::decode(&x0)?, i32::decode(&x1)?)
+        .ok_or_else(|| DecodeError::new("Message", value, "a field outside its set"))
 }
 
-/// The variant `LastVote` of its record `value`.
+/// The variant `LastVote` of its record `value`, through `Message::last_vote`.
 fn last_vote_variant(value: &Value) -> Result<Message, DecodeError> {
     let [_, x0, x1, x2, x3, x4] =
         record(value, "Message", ["tag", "to", "b", "pst", "vbal", "vdec"])?;
-    Ok(Message::LastVote {
-        to: Decode::decode(&x0)?,
-        b: Decode::decode(&x1)?,
-        pst: Decode::decode(&x2)?,
-        vbal: Decode::decode(&x3)?,
-        vdec: Decode::decode(&x4)?,
-    })
+    Message::last_vote(
+        i32::decode(&x0)?,
+        i32::decode(&x1)?,
+        i32::decode(&x2)?,
+        i32::decode(&x3)?,
+        i32::decode(&x4)?,
+    )
+    .ok_or_else(|| DecodeError::new("Message", value, "a field outside its set"))
 }
 
-/// The variant `BeginBallot` of its record `value`.
+/// The variant `BeginBallot` of its record `value`, through `Message::begin_ballot`.
 fn begin_ballot_variant(value: &Value) -> Result<Message, DecodeError> {
     let [_, x0, x1, x2] = record(value, "Message", ["tag", "to", "b", "d"])?;
-    Ok(Message::BeginBallot {
-        to: Decode::decode(&x0)?,
-        b: Decode::decode(&x1)?,
-        d: Decode::decode(&x2)?,
-    })
+    Message::begin_ballot(i32::decode(&x0)?, i32::decode(&x1)?, i32::decode(&x2)?)
+        .ok_or_else(|| DecodeError::new("Message", value, "a field outside its set"))
 }
 
-/// The variant `Voted` of its record `value`.
+/// The variant `Voted` of its record `value`, through `Message::voted`.
 fn voted_variant(value: &Value) -> Result<Message, DecodeError> {
     let [_, x0, x1, x2] = record(value, "Message", ["tag", "to", "b", "pst"])?;
-    Ok(Message::Voted {
-        to: Decode::decode(&x0)?,
-        b: Decode::decode(&x1)?,
-        pst: Decode::decode(&x2)?,
-    })
+    Message::voted(i32::decode(&x0)?, i32::decode(&x1)?, i32::decode(&x2)?)
+        .ok_or_else(|| DecodeError::new("Message", value, "a field outside its set"))
 }
 
-/// The variant `Success` of its record `value`.
+/// The variant `Success` of its record `value`, through `Message::success`.
 fn success_variant(value: &Value) -> Result<Message, DecodeError> {
     let [_, x0, x1] = record(value, "Message", ["tag", "to", "d"])?;
-    Ok(Message::Success {
-        to: Decode::decode(&x0)?,
-        d: Decode::decode(&x1)?,
-    })
+    Message::success(i32::decode(&x0)?, i32::decode(&x1)?)
+        .ok_or_else(|| DecodeError::new("Message", value, "a field outside its set"))
 }

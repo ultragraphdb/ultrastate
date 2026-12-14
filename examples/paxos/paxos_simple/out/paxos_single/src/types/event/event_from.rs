@@ -5,31 +5,37 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 a98fcafd7aef81621069463f427cd9e40dd2503cb40290671144fbe6aa3d1153
+// Content:    sha256 8ae1ba2434f19ff42a197afff9ddbcd4be4ec20125072e346eee26f6e0f55b10
 
 //! The conversions into `Event`.
 
-use crate::{Event, LocalEvent, Message};
+use crate::{Event, EventCase, LocalEvent, LocalEventCase, Message, MessageCase};
 
 impl From<LocalEvent> for Event {
     fn from(x: LocalEvent) -> Self {
         match x {
-            LocalEvent::TryNewBallot { b } => Event::TryNewBallot { b },
-            LocalEvent::SendNextBallot { to } => Event::SendNextBallot { to },
-            LocalEvent::SendBeginBallot { to } => Event::SendBeginBallot { to },
-            LocalEvent::SendSuccess { to } => Event::SendSuccess { to },
-            LocalEvent::StartPolling { q, d } => Event::StartPolling { q, d },
-            LocalEvent::SendLastVote => Event::SendLastVote,
-            LocalEvent::SendVoted => Event::SendVoted,
-            LocalEvent::Succeed => Event::Succeed,
-            LocalEvent::Forget => Event::Forget,
+            LocalEvent(LocalEventCase::TryNewBallot { b }) => Event(EventCase::TryNewBallot { b }),
+            LocalEvent(LocalEventCase::SendNextBallot { to }) => {
+                Event(EventCase::SendNextBallot { to })
+            }
+            LocalEvent(LocalEventCase::SendBeginBallot { to }) => {
+                Event(EventCase::SendBeginBallot { to })
+            }
+            LocalEvent(LocalEventCase::SendSuccess { to }) => Event(EventCase::SendSuccess { to }),
+            LocalEvent(LocalEventCase::StartPolling { q, d }) => {
+                Event(EventCase::StartPolling { q, d })
+            }
+            LocalEvent(LocalEventCase::SendLastVote) => Event(EventCase::SendLastVote),
+            LocalEvent(LocalEventCase::SendVoted) => Event(EventCase::SendVoted),
+            LocalEvent(LocalEventCase::Succeed) => Event(EventCase::Succeed),
+            LocalEvent(LocalEventCase::Forget) => Event(EventCase::Forget),
         }
     }
 }
@@ -37,23 +43,25 @@ impl From<LocalEvent> for Event {
 impl From<Message> for Event {
     fn from(x: Message) -> Self {
         match x {
-            Message::NextBallot { to, b } => Event::NextBallot { to, b },
-            Message::LastVote {
+            Message(MessageCase::NextBallot { to, b }) => Event(EventCase::NextBallot { to, b }),
+            Message(MessageCase::LastVote {
                 to,
                 b,
                 pst,
                 vbal,
                 vdec,
-            } => Event::LastVote {
+            }) => Event(EventCase::LastVote {
                 to,
                 b,
                 pst,
                 vbal,
                 vdec,
-            },
-            Message::BeginBallot { to, b, d } => Event::BeginBallot { to, b, d },
-            Message::Voted { to, b, pst } => Event::Voted { to, b, pst },
-            Message::Success { to, d } => Event::Success { to, d },
+            }),
+            Message(MessageCase::BeginBallot { to, b, d }) => {
+                Event(EventCase::BeginBallot { to, b, d })
+            }
+            Message(MessageCase::Voted { to, b, pst }) => Event(EventCase::Voted { to, b, pst }),
+            Message(MessageCase::Success { to, d }) => Event(EventCase::Success { to, d }),
         }
     }
 }

@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 05:49:49 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 2b3b327b39f7ad14be77fb91b6d2ebfef2d08caeec16832caf5ac645c4328a99
+// Content:    sha256 c4b098eb0e5aae4d28b52a756fca11de0b18d49974b5dbacbf7ccd875ea08cc3
 
-//! Every value of `BallotDecreeSet` (SynodCluster.tla:17), and α checked over them.
+//! Every value of `BallotDecreeSet` (SynodCluster.tla:24), and α checked over them.
 
 use paxos_single::BallotDecreeSet;
 use ultrastate_tla::Oracle;

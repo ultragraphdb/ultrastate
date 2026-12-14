@@ -7,12 +7,12 @@ use tla_tools_resolve::{Builtin, DefBody, DefId, Expr, ExprKind, VarId};
 
 use crate::utils::intersection::intersection;
 use crate::utils::typer::Typer;
-use crate::{ClusterVariable, Refusal, SubsetError, TlaModel, TlaModule, TlaType};
+use crate::{ClusterVariable, Location, Refusal, SubsetError, TlaModel, TlaModule, TlaType};
 
 /// The state variables of a cluster specification, each with the finite type its type invariant
 /// `TypeOK` gives it, as `x \in T` or `x \subseteq T`, among `TypeOK`'s conjuncts and those of
-/// the definitions without parameters it names as conjuncts. A variable typed twice takes the
-/// intersection of both types.
+/// the definitions without parameters it names as conjuncts, and the first such conjunct. A
+/// variable typed twice takes the intersection of both types.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ClusterTypes {
     variables: Vec<ClusterVariable>,
@@ -42,13 +42,13 @@ impl ClusterTypes {
         let mut conjuncts = Vec::new();
         conjuncts_of(module, def, body, &mut conjuncts, &mut vec![def]);
         let mut typer = Typer::new(model);
-        let mut typed: Vec<(VarId, TlaType)> = Vec::new();
+        let mut typed: Vec<(VarId, TlaType, Location)> = Vec::new();
         for (ctx, conjunct) in conjuncts {
             let Some((var, ty)) = variable_type(&mut typer, ctx, conjunct)? else {
                 continue;
             };
-            match typed.iter_mut().find(|(known, _)| *known == var) {
-                Some((_, known)) => {
+            match typed.iter_mut().find(|(known, _, _)| *known == var) {
+                Some((_, known, _)) => {
                     let Some(both) = intersection(known, &ty) else {
                         let name = module.spec().variables[var.index()].name.as_str();
                         let what =
@@ -61,25 +61,22 @@ impl ClusterTypes {
                     };
                     *known = both;
                 }
-                None => typed.push((var, ty)),
+                None => typed.push((var, ty, module.expr_location(ctx, conjunct))),
             }
         }
         let spec = module.spec();
         let mut variables = Vec::new();
         for (index, declaration) in spec.variables.iter().enumerate() {
             let name = declaration.name.as_str();
-            let ty = typed
-                .iter()
-                .find(|(var, _)| var.index() == index)
-                .map(|(_, ty)| ty.clone());
-            let Some(ty) = ty else {
+            let found = typed.iter().find(|(var, _, _)| var.index() == index);
+            let Some((_, ty, at)) = found else {
                 let location = module.location(declaration.module, declaration.span.start);
                 return Err(SubsetError::new(
                     Refusal::UntypedVariable(name.to_owned()),
                     Some(location),
                 ));
             };
-            variables.push(ClusterVariable::new(name, ty));
+            variables.push(ClusterVariable::new(name, ty.clone(), at.clone()));
         }
         Ok(Self { variables })
     }

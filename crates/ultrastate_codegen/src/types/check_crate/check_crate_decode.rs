@@ -5,8 +5,8 @@
 
 use super::CheckCrate;
 use super::check_crate_decode_root::decode_root;
-use crate::utils::code::variant;
-use crate::utils::names::{cite, pascal, snake};
+use crate::utils::code::constructor_name;
+use crate::utils::names::{cite, snake, variant_name};
 use crate::utils::wrap::inner_doc;
 use crate::{RustType, SetElement, TypeDef, TypeField, TypeKind, TypeVariant};
 
@@ -27,10 +27,11 @@ impl CheckCrate<'_> {
             .collect();
         let modules: Vec<String> = defs.iter().map(|def| snake(def.name())).collect();
         let text: String = files.iter().map(|(_, body)| body.as_str()).collect();
+        let ints = (self.generated.int_type() != "i32").then(|| self.generated.int_range());
         let root = decode_root(
             &self.core,
             &modules,
-            self.generated.int_type() == "i32",
+            (ints, self.generated.set_values()),
             &text,
         );
         files.insert(0, ("decode/mod.rs".to_owned(), root));
@@ -55,7 +56,9 @@ impl CheckCrate<'_> {
             TypeKind::Union(variants) => {
                 let (body, variant_fns) = union_body(name, variants);
                 fns = variant_fns;
-                let what = "the record of its tag and fields".to_owned();
+                let what = "the record of its tag and fields, through the checked constructor of \
+                            its tag"
+                    .to_owned();
                 (body, vec!["record", "tag"], what)
             }
             TypeKind::Seq(element, _) => (
@@ -152,7 +155,7 @@ fn struct_body(name: &str, fields: &[TypeField]) -> String {
 fn enum_body(name: &str, values: &[String]) -> String {
     let arms: String = values
         .iter()
-        .map(|v| format!("            \"{v}\" => Ok({name}::{}),\n", pascal(v)))
+        .map(|v| format!("            \"{v}\" => Ok({name}::{}),\n", variant_name(v)))
         .collect();
     format!(
         "        match string(value, \"{name}\")? {{\n{arms}            _ => \
@@ -161,13 +164,13 @@ fn enum_body(name: &str, values: &[String]) -> String {
 }
 
 /// The body of the inverse of α of the union `name` of `variants`, which passes the record to
-/// the function of its tag, and those functions, each the variant with the record's other fields
-/// decoded.
+/// the function of its tag, and those functions, each the record's other fields decoded and
+/// passed to the variant's checked constructor.
 fn union_body(name: &str, variants: &[TypeVariant]) -> (String, String) {
     let mut arms = String::new();
     let mut fns = String::new();
     for v in variants {
-        let function = format!("{}_variant", snake(v.tag()));
+        let function = format!("{}_variant", snake(&variant_name(v.tag())));
         arms.push_str(&format!(
             "            \"{}\" => {function}(value),\n",
             v.tag()
@@ -178,18 +181,27 @@ fn union_body(name: &str, variants: &[TypeVariant]) -> (String, String) {
         names.extend(quoted(fields));
         let mut pattern = vec!["_".to_owned()];
         pattern.extend(xs.iter().cloned());
-        let inner: Vec<String> = fields
+        let args: Vec<String> = fields
             .iter()
             .zip(&xs)
-            .map(|(f, x)| format!("{}: Decode::decode(&{x})?", snake(f.name())))
+            .map(|(f, x)| decoded(f.ty(), x))
             .collect();
+        let constructor = format!("{name}::{}", constructor_name(v.tag()));
+        let built = if fields.is_empty() {
+            format!("Ok({constructor}())")
+        } else {
+            format!(
+                "{constructor}({})\n        .ok_or_else(|| DecodeError::new(\"{name}\", value, \"a field outside \
+                 its set\"))",
+                args.join(", ")
+            )
+        };
         fns.push_str(&format!(
-            "\n/// The variant `{tag}` of its record `value`.\nfn {function}(value: &Value) -> \
-             Result<{name}, DecodeError> {{\n    let [{}] = record(value, \"{name}\", [{}])?;\n    \
-             Ok({})\n}}\n",
+            "\n/// The variant `{tag}` of its record `value`, through `{constructor}`.\nfn {function}(value: \
+             &Value) -> Result<{name}, DecodeError> {{\n    let [{}] = record(value, \"{name}\", [{}])?;\n    \
+             {built}\n}}\n",
             pattern.join(", "),
             names.join(", "),
-            variant(name, v.tag(), &inner.join(", ")),
             tag = v.tag()
         ));
     }

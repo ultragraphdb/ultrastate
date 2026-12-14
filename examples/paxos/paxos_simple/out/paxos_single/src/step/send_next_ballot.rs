@@ -5,28 +5,28 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 21dbfacde488fda81fd90eee8053d843933353c9089089ea703e536017a03db5
+// Content:    sha256 8aaf8acf4b024213e8e04ab92ae72b8d06fd7bf3d04d75a1f6c6c711818734a9
 
 //! The arm of `step` for the event `SendNextBallot`.
 
-use crate::{quiet, send, Int, Message, Node, NodeOut, Status, NO_BALLOT};
+use crate::{quiet, send, Int, Message, MessageCase, Node, NodeOut, Status, NO_BALLOT};
 
 /// From the arm `e.tag = "SendNextBallot"` of `Step` (SynodPriest.tla:108).
 pub(crate) fn step_send_next_ballot(s: Node, e_to: Int) -> NodeOut {
     if (s.status == Status::Trying) && (i32::from(s.last_tried) != NO_BALLOT) {
         send(
             s,
-            Message::NextBallot {
+            Message(MessageCase::NextBallot {
                 to: e_to,
                 b: s.last_tried,
-            },
+            }),
         )
     } else {
         quiet(s)

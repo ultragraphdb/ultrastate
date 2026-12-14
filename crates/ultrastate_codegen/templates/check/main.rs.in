@@ -73,7 +73,7 @@ fn receipt(args: &CheckArgs) -> Result<ExitCode, CheckError> {
             }
             Err(error) => {
                 eprintln!("__CHECK__: the receipt {file}: {error}");
-                ExitCode::FAILURE
+                ExitCode::from(2)
             }
         });
     }

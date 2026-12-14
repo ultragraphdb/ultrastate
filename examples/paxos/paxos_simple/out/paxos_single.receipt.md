@@ -8,7 +8,7 @@ Written by `paxos_single_check receipt` from the results of the checks it ran, a
 - Bounds: N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 - Invariants: `TypeOK`, `Consistent` and `OutcomeChosen`
 - Properties: `VotingSpec`
-- Reference: [`paper/README.md`](../paper/README.md), [`paper/TRACEABILITY.md`](../paper/TRACEABILITY.md), [`paper/lamport-paxos.pdf`](../paper/lamport-paxos.pdf)
+- Reference: [`paper/README.md`](../paper/README.md) (`472ff5a46de561b9fc5855d3b7f10e6f0405e15d0f49913578476ceaffc9090a`), [`paper/TRACEABILITY.md`](../paper/TRACEABILITY.md) (`d1b6864f928f8e6f58eac1f7aa994c27a258203bff69e32c87a4094e31e748b8`), [`paper/lamport-paxos.pdf`](../paper/lamport-paxos.pdf) (`cd9544e9615bcd417a2c10063671cecca0b28ad4bc5db3f64467a83ecc7028d3`)
 
 ## Claims
 
@@ -63,14 +63,12 @@ None. `tla-rs` found no invariant or property violated, α no failure, and the o
 
 The headers of the files of `paxos_single` and `paxos_single_check` record the generator, the parser, the source and its commit, and the obligations, each value with the files that carry it:
 
-- Generator: `ultrastate_codegen 0.1.0 (gen)`: 108 files
-- Parser: `tla-rs f1f6c668965d`: 108 files
-- Source: `examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 0dde7d4c33e2, committed)`: 3 files
-- Source: `examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)`: 15 files
-- Source: `examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)`: 49 files
-- Source: `examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)`: 20 files
-- Source: `examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 98f72e72df93, committed)`: 21 files
-- Obligations: `checked`: 108 files
+- Generator: `ultrastate_codegen 0.1.0 (gen)`: 116 files
+- Parser: `tla-rs f1f6c668965d`: 116 files
+- Source: `examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)`: 116 files
+- Obligations: `checked`: 116 files
+
+The code below the headers, by the SHA-256 of the `Content:` lines of the 116 files in path order: `14eeefa39533a34be4b62391d01426da974f3076731e7ef99f96a958885e4883`.
 
 The checks ran on `tla-rs` f1f6c668965d044d0e055e080f4ce932b3903b46, `ultrastate_tla`'s pin. The specification, by the SHA-256 of the configuration and of each module the model reads:
 
@@ -91,12 +89,13 @@ The checks ran on `tla-rs` f1f6c668965d044d0e055e080f4ce932b3903b46, `ultrastate
 
 Not compared by `--verify`: it changes from run to run.
 
+- Commit: `6eb8b1d88552, with uncommitted changes`
 - Threads: 16
 - alpha: 0.0 s
-- obligations: 0.7 s
-- obligation_steps: 1.7 s
-- control: 27.6 s
-- steps: 36.0 s
-- tla-rs: 745.3 s
-- edges: 286.6 s
-- Total: 1097.9 s
+- obligations: 0.4 s
+- obligation_steps: 1.1 s
+- control: 14.0 s
+- steps: 26.1 s
+- tla-rs: 448.7 s
+- edges: 236.9 s
+- Total: 727.2 s

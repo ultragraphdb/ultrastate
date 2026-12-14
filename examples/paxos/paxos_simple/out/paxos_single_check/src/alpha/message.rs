@@ -5,36 +5,36 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:55:55 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 c7901311e49d9a70064617f677b85bb09fe89c27ffb67976e26f55e88f74783c
+// Content:    sha256 78ded59558e8fbe0ffef1048ff8269a4664cc1cededd2a45d55dd8e2626575c8
 
 //! α of `Message` (SynodPriest.tla:46): the record of its tag and fields.
 
-use paxos_single::{Int, Message};
+use paxos_single::{Int, Message, MessageCase};
 use ultrastate_tla::{Oracle, OracleError, Value};
 
 use crate::Alpha;
 
 impl Alpha for Message {
     fn alpha(&self, oracle: &Oracle) -> Result<Value, OracleError> {
-        match *self {
-            Message::NextBallot { to, b } => next_ballot_record(oracle, (to, b)),
-            Message::LastVote {
+        match self.case() {
+            MessageCase::NextBallot { to, b } => next_ballot_record(oracle, (to, b)),
+            MessageCase::LastVote {
                 to,
                 b,
                 pst,
                 vbal,
                 vdec,
             } => last_vote_record(oracle, (to, b, pst, vbal, vdec)),
-            Message::BeginBallot { to, b, d } => begin_ballot_record(oracle, (to, b, d)),
-            Message::Voted { to, b, pst } => voted_record(oracle, (to, b, pst)),
-            Message::Success { to, d } => success_record(oracle, (to, d)),
+            MessageCase::BeginBallot { to, b, d } => begin_ballot_record(oracle, (to, b, d)),
+            MessageCase::Voted { to, b, pst } => voted_record(oracle, (to, b, pst)),
+            MessageCase::Success { to, d } => success_record(oracle, (to, d)),
         }
     }
 }

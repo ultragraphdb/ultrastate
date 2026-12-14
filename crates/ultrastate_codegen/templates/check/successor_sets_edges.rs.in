@@ -1,0 +1,14 @@
+//! The type `Edges`.
+
+use std::sync::atomic::AtomicUsize;
+use std::sync::Mutex;
+
+use ultrastate_tla::Oracle;
+
+/// The state successor sets share among their clones: the oracle, the counts, in the order of
+/// [`EdgeCounts`](crate::EdgeCounts), and the first disagreement.
+pub(super) struct Edges {
+    pub(super) oracle: Oracle,
+    pub(super) counts: [AtomicUsize; 5],
+    pub(super) failure: Mutex<Option<String>>,
+}

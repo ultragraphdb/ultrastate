@@ -104,17 +104,17 @@ fn prints_an_enum_as_its_strings() {
 fn prints_a_union_as_the_record_of_its_tag_and_fields() {
     let message = file("src/alpha/message.rs");
     for part in [
-        "Message::NextBallot { to, b } => next_ballot_record(oracle, (to, b)),",
+        "MessageCase::NextBallot { to, b } => next_ballot_record(oracle, (to, b)),",
         "fn next_ballot_record(oracle: &Oracle, (to, b): (Int, Int))",
         "(\"tag\", Value::str(\"NextBallot\")),",
         "(\"vdec\", vdec.alpha(oracle)?),",
-        "Message::Success { to, d } => success_record(oracle, (to, d)),",
+        "MessageCase::Success { to, d } => success_record(oracle, (to, d)),",
     ] {
         assert!(message.contains(part), "{part} in\n{message}");
     }
     let event = file("src/alpha/event.rs");
     assert!(
-        event.contains("use paxos_single::{Event, Int, Set};"),
+        event.contains("use paxos_single::{Event, EventCase, Int, Set};"),
         "{event}"
     );
 }
@@ -188,9 +188,11 @@ fn prints_every_value_of_a_union_variant_by_variant() {
     for part in [
         "alpha.values(oracle, (\"Message\", Some(\"Message\")), 204, &values());",
         "    next_ballot_values(&mut all);\n    last_vote_values(&mut all);",
-        "fn next_ballot_values(all: &mut Vec<Message>) {\n    for x0 in 0..=2 {\n        for x1 in \
-         0..=1 {\n            all.push(Message::NextBallot { to: x0, b: x1 });",
-        "for x3 in -1..=1 {",
+        // Each integer from one below the model's integers to one above, so the constructor
+        // refuses some.
+        "fn next_ballot_values(all: &mut Vec<Message>) {\n    for x0 in -2..=3 {\n        for x1 in \
+         -2..=3 {\n            all.extend(Message::next_ballot(x0, x1));",
+        "for x3 in -2..=3 {",
         "fn success_values(all: &mut Vec<Message>) {",
     ] {
         assert!(message.contains(part), "{part} in\n{message}");
@@ -199,7 +201,7 @@ fn prints_every_value_of_a_union_variant_by_variant() {
     for part in [
         "use super::combine::subsets;",
         "for x0 in subsets(0..=2) {",
-        "fn send_last_vote_values(all: &mut Vec<Event>) {\n    all.push(Event::SendLastVote);\n}",
+        "fn send_last_vote_values(all: &mut Vec<Event>) {\n    all.push(Event::send_last_vote());\n}",
         "alpha.values(oracle, (\"Event\", Some(\"Event\")), 235, &values());",
     ] {
         assert!(event.contains(part), "{part} in\n{event}");

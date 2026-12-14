@@ -14,7 +14,7 @@ use crate::types::top_case::TopCase;
 use crate::utils::code::{bare, calls, unblock, uses};
 use crate::utils::hoist::hoist;
 use crate::utils::let_uses::visit_calls;
-use crate::utils::names::{cite, snake};
+use crate::utils::names::{cite, snake, variant_name};
 use crate::utils::tidy::tidy;
 use crate::{FnGroup, FnItem, GenError, RustType};
 
@@ -209,6 +209,6 @@ fn arm_names(name: &str, body: &Expr) -> HashSet<String> {
     };
     arms.iter()
         .filter_map(|(cond, _)| tag_of(cond))
-        .map(|(_, tag)| format!("{name}_{}", snake(&tag)))
+        .map(|(_, tag)| format!("{name}_{}", snake(&variant_name(&tag))))
         .collect()
 }

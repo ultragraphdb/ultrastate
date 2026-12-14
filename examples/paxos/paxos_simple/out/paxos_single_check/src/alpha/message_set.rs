@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 e3b067635bfcb3a29757ccc463db914e78a3a4b486077a1d00d768cf8c9cf6a9
+// Content:    sha256 b331987c91098520f42847f112e8b7faf9b3aa13d65901be8185eed4bb2bc011
 
-//! α of `MessageSet` (SynodCluster.tla:17): the set of its elements.
+//! α of `MessageSet` (SynodCluster.tla:23): the set of its elements.
 
 use paxos_single::MessageSet;
 use ultrastate_tla::{Oracle, OracleError, Value};

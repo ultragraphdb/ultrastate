@@ -66,8 +66,8 @@ impl<'c> Layout<'c> {
         mods
     }
 
-    /// The module `cluster`: the state struct, a module per type of the cluster, and one per
-    /// `impl` block of the state struct.
+    /// The module `cluster`: the state struct, a module per type of the cluster with the types
+    /// its `impl` blocks define, and one per `impl` block of the state struct.
     fn cluster_modules(&self, mods: &mut Vec<ModFile>) {
         let Some(cluster) = self.generated.cluster() else {
             return;
@@ -86,7 +86,11 @@ impl<'c> Layout<'c> {
         mods.push(ModFile::new(&["cluster"], true, &doc, state, state_code));
         for t in cluster.types() {
             let type_doc = format!("The type `{}`.", t.name());
-            let names = vec![(t.name().to_owned(), true)];
+            let defined = t.impls().iter().filter_map(|(suffix, _)| t.defined(suffix));
+            let names = std::iter::once(t.name())
+                .chain(defined)
+                .map(|n| (n.to_owned(), true))
+                .collect();
             let module = snake(t.name());
             let type_code = t
                 .impls()
@@ -133,20 +137,23 @@ impl<'c> Layout<'c> {
                 t.def().to_owned(),
             ));
             for (suffix, code) in t.impls() {
-                let impl_doc = if suffix == "from" {
-                    format!("The conversions into `{}`.", t.name())
-                } else {
-                    format!(
-                        "The position of a `{0}` among all values of `{0}`, and its inverse.",
-                        t.name()
-                    )
+                let name = t.name();
+                let impl_doc = match suffix.as_str() {
+                    "from" => format!("The conversions into `{name}`."),
+                    "narrow" => format!("The narrowings into `{name}`."),
+                    "case" => format!("The variants of `{name}` and their fields."),
+                    "debug" => format!("`Debug` of `{name}`: that of its variant."),
+                    _ => format!(
+                        "The position of a `{name}` among all values of `{name}`, and its inverse."
+                    ),
                 };
                 let child = format!("{module}_{suffix}");
+                let defined = t.defined(suffix).map(|d| (d.to_owned(), true));
                 mods.push(ModFile::new(
                     &["types", &module, &child],
                     false,
                     &impl_doc,
-                    Vec::new(),
+                    defined.into_iter().collect(),
                     code.clone(),
                 ));
             }

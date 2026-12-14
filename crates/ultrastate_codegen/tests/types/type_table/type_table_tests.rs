@@ -110,10 +110,22 @@ fn prints_fields_private_or_crate_visible() {
         shared.def()
     );
     let event = visible.iter().find(|i| i.name() == "Event").unwrap();
-    let [(suffix, from)] = event.impls() else {
-        panic!("{:?}", event.impls());
-    };
-    assert_eq!(suffix, "from");
+    assert!(
+        event
+            .def()
+            .contains("pub struct Event(pub(crate) EventCase);"),
+        "{}",
+        event.def()
+    );
+    let lone = private.iter().find(|i| i.name() == "Event").unwrap();
+    assert!(
+        lone.def().contains("pub struct Event(EventCase);"),
+        "{}",
+        lone.def()
+    );
+    let suffixes: Vec<&str> = event.impls().iter().map(|(s, _)| s.as_str()).collect();
+    assert_eq!(suffixes, ["case", "debug", "from"]);
+    let (_, from) = &event.impls()[2];
     assert!(from.contains("impl From<LocalEvent> for Event {"), "{from}");
     assert!(from.contains("impl From<Message> for Event {"), "{from}");
 }

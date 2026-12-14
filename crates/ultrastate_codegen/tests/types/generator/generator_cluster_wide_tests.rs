@@ -25,7 +25,7 @@ use cluster_driver::{Explored, compare, drive, edge, fixture};
 /// claim fails.
 const DRIVER: &str = r#"
 use std::collections::HashMap;
-use wide::{Local, Mark, Message, WideCluster};
+use wide::{Local, Mark, MessageCase, WideCluster};
 
 fn render(s: &WideCluster) -> String {
     let mut out = Vec::new();
@@ -33,7 +33,7 @@ fn render(s: &WideCluster) -> String {
         out.push(format!("N {} {}", n.me(), n.lvl()));
     }
     for m in s.net().iter() {
-        let Message::Ping { to, lvl } = m;
+        let MessageCase::Ping { to, lvl } = m.case();
         out.push(format!("P {to} {lvl}"));
     }
     for (p, set) in s.seen().iter().enumerate() {
@@ -45,15 +45,15 @@ fn render(s: &WideCluster) -> String {
         out.push(format!("L {a} {b}"));
     }
     for (p, set) in s.got().iter().enumerate() {
-        for Message::Ping { to, lvl } in set.iter() {
+        for MessageCase::Ping { to, lvl } in set.iter().map(|m| m.case()) {
             out.push(format!("G {p} {to} {lvl}"));
         }
     }
     for u in s.ups().iter() {
-        out.push(format!("U {}", if u == Local::Up { "Up" } else { "Shout" }));
+        out.push(format!("U {}", if u == Local::up() { "Up" } else { "Shout" }));
     }
     for m in s.marks().iter() {
-        out.push(format!("M {}", if m == Mark::Lo { "Lo" } else { "Hi" }));
+        out.push(format!("M {}", if m == Mark::lo() { "Lo" } else { "Hi" }));
     }
     out.join(" ")
 }

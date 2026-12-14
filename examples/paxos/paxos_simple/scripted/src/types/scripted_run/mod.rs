@@ -9,7 +9,7 @@ mod scripted_run_check;
 
 use std::path::Path;
 
-use paxos_single::{Event, LocalEvent, Message, SynodCluster};
+use paxos_single::{Event, LocalEvent, Message, MessageCase, SynodCluster};
 use ultrastate_tla::{Oracle, TlaModel};
 
 use crate::ScriptError;
@@ -105,11 +105,11 @@ impl ScriptedRun {
 
 /// The node `message` is addressed to: its field `to`.
 fn addressee(message: Message) -> i32 {
-    match message {
-        Message::NextBallot { to, .. }
-        | Message::LastVote { to, .. }
-        | Message::BeginBallot { to, .. }
-        | Message::Voted { to, .. }
-        | Message::Success { to, .. } => i32::from(to),
+    match message.case() {
+        MessageCase::NextBallot { to, .. }
+        | MessageCase::LastVote { to, .. }
+        | MessageCase::BeginBallot { to, .. }
+        | MessageCase::Voted { to, .. }
+        | MessageCase::Success { to, .. } => i32::from(to),
     }
 }

@@ -5,55 +5,105 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 a8da9a4261c6774419245e317cfb98b4a815c85bda861125275d6a3042e38124
+// Content:    sha256 67e6366050f14150a3183a4e73beaffba772964ad59a56730d167055a6b8415e
 
 //! The type `LocalEvent`.
 
-use crate::{Int, Set};
+mod local_event_case;
+mod local_event_debug;
+use crate::{narrow, Set};
+pub use local_event_case::LocalEventCase;
 
-/// `LocalEvent` (SynodPriest.tla:54).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum LocalEvent {
-    /// `tag = "TryNewBallot"`.
-    TryNewBallot {
-        /// `b` (SynodPriest.tla:55).
-        b: Int,
-    },
-    /// `tag = "SendNextBallot"`.
-    SendNextBallot {
-        /// `to` (SynodPriest.tla:56).
-        to: Int,
-    },
-    /// `tag = "SendBeginBallot"`.
-    SendBeginBallot {
-        /// `to` (SynodPriest.tla:56).
-        to: Int,
-    },
-    /// `tag = "SendSuccess"`.
-    SendSuccess {
-        /// `to` (SynodPriest.tla:56).
-        to: Int,
-    },
-    /// `tag = "StartPolling"`.
-    StartPolling {
-        /// `q` (SynodPriest.tla:57).
-        q: Set,
-        /// `d` (SynodPriest.tla:57).
-        d: Int,
-    },
-    /// `tag = "SendLastVote"`.
-    SendLastVote,
-    /// `tag = "SendVoted"`.
-    SendVoted,
-    /// `tag = "Succeed"`.
-    Succeed,
-    /// `tag = "Forget"`.
-    Forget,
+/// `LocalEvent` (SynodPriest.tla:54): a value of one of its variants, built by the checked
+/// constructor of its tag and read through `case`.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct LocalEvent(pub(crate) LocalEventCase);
+
+impl LocalEvent {
+    /// The variant `TryNewBallot` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn try_new_ballot(b: i32) -> Option<Self> {
+        let valid = (0..=1).contains(&b);
+        if !valid {
+            return None;
+        }
+        Some(Self(LocalEventCase::TryNewBallot { b: narrow(b) }))
+    }
+
+    /// The variant `SendNextBallot` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn send_next_ballot(to: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to);
+        if !valid {
+            return None;
+        }
+        Some(Self(LocalEventCase::SendNextBallot { to: narrow(to) }))
+    }
+
+    /// The variant `SendBeginBallot` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn send_begin_ballot(to: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to);
+        if !valid {
+            return None;
+        }
+        Some(Self(LocalEventCase::SendBeginBallot { to: narrow(to) }))
+    }
+
+    /// The variant `SendSuccess` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn send_success(to: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to);
+        if !valid {
+            return None;
+        }
+        Some(Self(LocalEventCase::SendSuccess { to: narrow(to) }))
+    }
+
+    /// The variant `StartPolling` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn start_polling(q: Set, d: i32) -> Option<Self> {
+        let valid = (q & !7) == 0 && (0..=1).contains(&d);
+        if !valid {
+            return None;
+        }
+        Some(Self(LocalEventCase::StartPolling { q, d: narrow(d) }))
+    }
+
+    /// The variant `SendLastVote`.
+    #[must_use]
+    pub fn send_last_vote() -> Self {
+        Self(LocalEventCase::SendLastVote)
+    }
+
+    /// The variant `SendVoted`.
+    #[must_use]
+    pub fn send_voted() -> Self {
+        Self(LocalEventCase::SendVoted)
+    }
+
+    /// The variant `Succeed`.
+    #[must_use]
+    pub fn succeed() -> Self {
+        Self(LocalEventCase::Succeed)
+    }
+
+    /// The variant `Forget`.
+    #[must_use]
+    pub fn forget() -> Self {
+        Self(LocalEventCase::Forget)
+    }
+
+    /// The variant and its fields.
+    #[must_use]
+    pub fn case(self) -> LocalEventCase {
+        self.0
+    }
 }

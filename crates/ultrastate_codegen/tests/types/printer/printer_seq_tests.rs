@@ -108,7 +108,7 @@ fn every_fallback_carries_a_debug_assertion() {
 fn the_outbox_is_the_sequence_node_out_declares() {
     let outbox = type_code("MessageSeq3");
     assert!(
-        outbox.contains("const FILL: Message = Message::Ping { to: 0, v: 0 };"),
+        outbox.contains("const FILL: Message = Message(MessageCase::Ping { to: 0, v: 0 });"),
         "{outbox}"
     );
     assert!(
@@ -182,8 +182,8 @@ fn expected() -> Vec<String> {
 /// by their items but built apart: they must be equal, hash alike and compare equal.
 const DRIVER: &str = r#"
 use std::hash::{DefaultHasher, Hash, Hasher};
-use seqs::{init_node, step, Event, Message, Node};
-fn v(x: usize) -> seqs::Int { [0, 1, 2, 3][x] }
+use seqs::{init_node, step, Event, Message, MessageCase, Node};
+fn v(x: usize) -> i32 { [0, 1, 2, 3][x] }
 fn queue(n: usize) -> Vec<usize> {
     match n {
         0 => vec![],
@@ -195,24 +195,24 @@ fn queue(n: usize) -> Vec<usize> {
 fn node(i: usize) -> Node {
     let mut s = init_node(0);
     for x in queue(i / 4) {
-        s = step(s, Event::Push { v: v(x) }).node();
+        s = step(s, Event::push(v(x)).unwrap()).node();
     }
-    step(s, Event::Mark { v: v(i % 4) }).node()
+    step(s, Event::mark(v(i % 4)).unwrap()).node()
 }
 fn event(j: usize) -> Event {
     let x = v(j % 4);
     match j / 4 {
-        0 => Event::Push { v: x },
-        1 => Event::Pop { v: x },
-        2 => Event::Peek { v: x },
-        3 => Event::Swap { v: x },
-        4 => Event::Broadcast { v: x },
-        5 => Event::Echo { v: x },
-        6 => Event::Drain { v: x },
-        7 => Event::Fill { v: x },
-        8 => Event::Same { v: x },
-        9 => Event::Mark { v: x },
-        k => Event::from(Message::Ping { to: v(k - 10), v: x }),
+        0 => Event::push(x).unwrap(),
+        1 => Event::pop(x).unwrap(),
+        2 => Event::peek(x).unwrap(),
+        3 => Event::swap(x).unwrap(),
+        4 => Event::broadcast(x).unwrap(),
+        5 => Event::echo(x).unwrap(),
+        6 => Event::drain(x).unwrap(),
+        7 => Event::fill(x).unwrap(),
+        8 => Event::same(x).unwrap(),
+        9 => Event::mark(x).unwrap(),
+        k => Event::from(Message::ping(v(k - 10), x).unwrap()),
     }
 }
 fn hash(s: &Node) -> u64 {
@@ -231,21 +231,21 @@ fn main() {
             let q: Vec<i32> = n.q().iter().collect();
             assert_eq!(q.get(1).copied(), n.q().get(1));
             let out: Vec<(i32, i32)> = o.out().iter().map(|m| {
-                let Message::Ping { to, v } = m;
+                let MessageCase::Ping { to, v } = m.case();
                 (i32::from(to), i32::from(v))
             }).collect();
             println!("{:?} {} {:?}", q, n.last(), out);
         }
     }
-    let push = |s: Node, x| step(s, Event::Push { v: v(x) }).node();
-    let pop = |s: Node| step(s, Event::Pop { v: v(0) }).node();
-    let mark = |s: Node| step(s, Event::Mark { v: v(0) }).node();
+    let push = |s: Node, x| step(s, Event::push(v(x)).unwrap()).node();
+    let pop = |s: Node| step(s, Event::pop(v(0)).unwrap()).node();
+    let mark = |s: Node| step(s, Event::mark(v(0)).unwrap()).node();
     let apart = mark(pop(push(push(push(init_node(0), 3), 1), 2)));
     let direct = mark(push(push(init_node(0), 1), 2));
     assert_eq!(apart, direct);
     assert_eq!(hash(&apart), hash(&direct));
     assert_eq!(apart.cmp(&direct), std::cmp::Ordering::Equal);
-    let drained = step(push(init_node(0), 3), Event::Drain { v: v(0) }).node();
+    let drained = step(push(init_node(0), 3), Event::drain(v(0)).unwrap()).node();
     assert_eq!(drained, init_node(0));
     assert_eq!(hash(&drained), hash(&init_node(0)));
 }
@@ -360,7 +360,7 @@ fn sequences_of_every_element_type_compile_in_both_layouts() {
                 "const FILL: Set = 0;",
                 "const FILL: Level = Level::Lo;",
                 "const FILL: Rec = Rec {\n        f: [false; 2],\n        t: IntSeq1::EMPTY,\n        n: 0,\n    };",
-                "const FILL: Message = Message::Put { l: 0 };",
+                "const FILL: Message = Message(MessageCase::Put { l: 0 });",
                 "const FILL: [Int; 2] = [0; 2];",
                 "const FILL: IntSeq2 = IntSeq2::EMPTY;",
                 "pub struct IntArray2Seq2 {",

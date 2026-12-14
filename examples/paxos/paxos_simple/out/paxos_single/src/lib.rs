@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 646faa064387507173a4bb5b8ea93943723cea144aaf8c405f01df15d9e60e81
+// Content:    sha256 e8ed16495c6ca8850e70b4ade34de10e656c1db0a5faaf0c219caa5f443a94be
 
 //! The Synod priest of *The Part-Time Parliament*, generated from `SynodPriest.tla`: its types,
 //! `step` and `init_node`. `no_std`, no heap, no `unsafe`, and no implicit panic: a function is
@@ -42,5 +42,8 @@ pub use constants::{BALLOT, LOCAL_EVENT, MAX_BALLOT, MAX_DECREE, N, NO_BALLOT, N
 pub use operators::init_node;
 pub(crate) use operators::{blank, is_majority, max_vote_dec, owner, quiet, send, senders};
 pub use step::step;
-pub use types::{Event, Int, LocalEvent, Message, Node, NodeOut, Set, Status, VoteSlot};
+pub use types::{
+    Event, EventCase, Int, LocalEvent, LocalEventCase, Message, MessageCase, Node, NodeOut, Set,
+    Status, VoteSlot,
+};
 pub(crate) use utils::{at, at_mut, bit, bit_in, card, digit, narrow, witness};

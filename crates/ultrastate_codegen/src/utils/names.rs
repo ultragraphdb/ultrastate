@@ -42,6 +42,21 @@ pub(crate) fn pascal_of(snake_name: &str) -> String {
     snake_name.split('_').map(pascal).collect()
 }
 
+/// The Rust variant a TLA+ string names: its runs of ASCII letters and digits, each with its
+/// first character in upper case, joined. `"view-change"` and `"viewChange"` are `ViewChange`,
+/// `"NextBallot"` stays `NextBallot`.
+pub(crate) fn variant_name(text: &str) -> String {
+    text.split(|c: char| !c.is_ascii_alphanumeric())
+        .map(pascal)
+        .collect()
+}
+
+/// Whether `name`, a [`variant_name`], is a Rust identifier: it starts with a letter and is no
+/// keyword.
+pub(crate) fn is_variant_name(name: &str) -> bool {
+    name.starts_with(|c: char| c.is_ascii_alphabetic()) && !is_keyword(name)
+}
+
 /// The keywords of Rust 2024, strict and reserved: no local takes one as its name.
 const KEYWORDS: [&str; 52] = [
     "abstract", "as", "async", "await", "become", "box", "break", "const", "continue", "crate",

@@ -26,8 +26,10 @@ impl Provenance {
     /// The provenance of a file generated now from the module file `source`, read with the
     /// files `inputs` (the model's configuration and every module), under the model constants
     /// `model` (as `N = 3, ...`), by `command`. `git` runs in `spec_dir`. The source is a path
-    /// from the repository's root, so the header names no machine; it is marked uncommitted when
-    /// any of `inputs` has uncommitted changes.
+    /// from the repository's root, so the header names no machine. Its commit is the last that
+    /// changed one of `inputs`, so a commit that changes none of them changes no header, and
+    /// `none` when none did; it is marked uncommitted when any of `inputs` has uncommitted
+    /// changes.
     #[must_use]
     pub fn collect(
         spec_dir: &Path,
@@ -45,10 +47,18 @@ impl Provenance {
         let mut args = vec!["status", "--porcelain", "--"];
         args.extend(paths.iter().map(String::as_str));
         let dirty = git(spec_dir, &args);
+        let mut log = vec!["log", "-1", "--format=%H", "--"];
+        log.extend(paths.iter().map(String::as_str));
+        let last = git(spec_dir, &log);
+        let commit = match last.get(..12) {
+            Some(short) if last != "unknown" => short.to_owned(),
+            Some(_) | None if last.is_empty() => "none".to_owned(),
+            Some(_) | None => last,
+        };
         Self::new(
             &utc_now(),
             &shown,
-            &git(spec_dir, &["rev-parse", "--short=12", "HEAD"]),
+            &commit,
             dirty.is_empty(),
             model,
             command,

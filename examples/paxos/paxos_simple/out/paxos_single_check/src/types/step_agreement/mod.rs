@@ -5,17 +5,18 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 07:59:12 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 98f72e72df93, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 3c4741c92b0996a47ed2f3dc1d687f1324af6738d0a5b04e3842b16c2e539a28
+// Content:    sha256 a5cefc6b8eed8dde5f9aa2e16445e64c7e0391d8e3f0c02ce720d568e59763b4
 
 //! The type `StepAgreement`.
 
+mod pairs;
 mod step_agreement_observer;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -26,6 +27,8 @@ use paxos_single::{step, Event, Node};
 use ultrastate_tla::{Oracle, OracleError, ValueKey};
 
 use crate::Alpha;
+
+use self::pairs::Pairs;
 
 /// Step agreement: for each distinct pair of node and event it is given, the generated `step`
 /// and `tla-rs`'s `Step` agree through α, on the node's next state and its outbox. As the
@@ -38,15 +41,6 @@ use crate::Alpha;
 #[derive(Clone)]
 pub struct StepAgreement {
     shared: Arc<Pairs>,
-}
-
-/// The oracle, the pairs given, the pairs checked, and the first disagreement.
-struct Pairs {
-    oracle: Oracle,
-    given: DashSet<(Node, Event)>,
-    shown: AtomicUsize,
-    checked: AtomicUsize,
-    failure: Mutex<Option<String>>,
 }
 
 impl StepAgreement {

@@ -7,7 +7,7 @@ use ultrastate_sweep::Model;
 use ultrastate_tla::{ModelCheck, ObligationSettings, Obligations, TlaModel};
 
 use super::ConformanceReceipt;
-use crate::utils::sources::{header_values, sha256};
+use crate::utils::sources::{commit, content_values, header_values, reference_files, sha256};
 use crate::{run, CheckArgs, CheckError, CheckMode, CheckReport, ControlRun, __MODEL__};
 
 /// The header lines of the generated files a receipt names, with the files that carry each
@@ -19,8 +19,9 @@ impl ConformanceReceipt {
     /// every pair the obligations admit, and shows each one's report to `shown` as it ends: α,
     /// the obligations' verdicts, step agreement on their pairs, the control when `args` names
     /// one, step agreement on the exploration, `tla-rs`'s model check of the cluster
-    /// specification, and the successor sets. The oracle's model is the one model the process
-    /// holds; the control runs in processes of its own.
+    /// specification, and the successor sets. Each check loads the model of `args` again, and
+    /// the load fails if its files changed since the first; the control runs in processes of
+    /// its own.
     ///
     /// # Errors
     /// The [`CheckError`] of a check that cannot run: the model does not load, the oracle
@@ -67,6 +68,7 @@ impl ConformanceReceipt {
             PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         ];
         let cluster = __MODEL__::default();
+        let paper = args.config().parent().map(|spec| spec.join("../paper"));
         Ok(Self {
             config: args.config().to_path_buf(),
             file: args.receipt().map(Path::to_path_buf).unwrap_or_default(),
@@ -76,6 +78,9 @@ impl ConformanceReceipt {
                 .iter()
                 .map(|key| (*key, header_values(&crates, key)))
                 .collect(),
+            content: content_digest(&crates),
+            references: paper.map(|p| reference_files(&p)).unwrap_or_default(),
+            commit: commit(&crates[1], &[crates[0].clone(), crates[1].clone()]),
             model_check,
             obligations,
             alpha,
@@ -115,4 +120,11 @@ fn digests(model: &TlaModel, config: &Path) -> Vec<(String, String)> {
     std::iter::once((file, sha256(&bytes)))
         .chain(modules.map(|(name, text)| (name.to_owned(), sha256(text.as_bytes()))))
         .collect()
+}
+
+/// The number of generated files of `crates` and the SHA-256 of their `Content:` values, one
+/// per line in path order: equal exactly when the code below every header is.
+fn content_digest(crates: &[PathBuf]) -> (usize, String) {
+    let values = content_values(crates);
+    (values.len(), sha256(values.join("\n").as_bytes()))
 }

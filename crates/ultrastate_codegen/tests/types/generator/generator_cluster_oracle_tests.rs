@@ -23,7 +23,7 @@ use cluster_driver::{Explored, compare, drive, edge, fixture};
 /// changes and a new message is sent, and the claims of each state as `C <id> <agreed> <sent>`.
 const DRIVER: &str = r#"
 use std::collections::HashMap;
-use tiny::{Message, TinyCluster};
+use tiny::{MessageCase, TinyCluster};
 
 fn render(s: &TinyCluster) -> String {
     let mut out = Vec::new();
@@ -31,9 +31,9 @@ fn render(s: &TinyCluster) -> String {
         out.push(format!("N {} {} {}", n.me(), n.v(), u8::from(n.acked())));
     }
     for m in s.net().iter() {
-        out.push(match m {
-            Message::Push { to, from, v } => format!("P {to} {from} {v}"),
-            Message::Ack { to } => format!("A {to}"),
+        out.push(match m.case() {
+            MessageCase::Push { to, from, v } => format!("P {to} {from} {v}"),
+            MessageCase::Ack { to } => format!("A {to}"),
         });
     }
     for (p, h) in s.hist().iter().enumerate() {

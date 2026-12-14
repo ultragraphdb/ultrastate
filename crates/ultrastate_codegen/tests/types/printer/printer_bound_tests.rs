@@ -178,13 +178,13 @@ fn line(o: NodeOut) {
     println!("{} {} {} {} {}", n.votes(), n.seen(), n.n(), n.b(), o.out().is_some());
 }
 fn probes() -> [Event; 7] {
-    [Message::Vote { p: 8 }, Message::Vote { p: 3 }, Message::Vote { p: 1 },
-     Message::Probe { l: 0 }, Message::Probe { l: 3 }, Message::Probe { l: 6 },
-     Message::Probe { l: 7 }].map(Event::from)
+    [Message::vote(8).unwrap(), Message::vote(3).unwrap(), Message::vote(1).unwrap(),
+     Message::probe(0).unwrap(), Message::probe(3).unwrap(), Message::probe(6).unwrap(),
+     Message::probe(7).unwrap()].map(Event::from)
 }
 fn prepared() -> Node {
-    let mut s = step(init_node(0), Event::from(Message::Vote { p: 8 })).node();
-    for _ in 0..3 { s = step(s, Event::from(Message::Probe { l: 2 })).node(); }
+    let mut s = step(init_node(0), Event::from(Message::vote(8).unwrap())).node();
+    for _ in 0..3 { s = step(s, Event::from(Message::probe(2).unwrap())).node(); }
     s
 }
 fn main() {

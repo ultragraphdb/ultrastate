@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 08:01:31 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 98f72e72df93, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 6cbc17edb3b9bb13d6ac3a7c66160012ff01e55167ace08c79ace3e1e1352d85
+// Content:    sha256 0d4e3ab90aa8edd587e09d06dee6d4ec1be41016438273963c3f6fe5ce6e0b5a
 
 //! The run of a `ConformanceReceipt`: every check, in full.
 
@@ -23,7 +23,7 @@ use ultrastate_sweep::Model;
 use ultrastate_tla::{ModelCheck, ObligationSettings, Obligations, TlaModel};
 
 use super::ConformanceReceipt;
-use crate::utils::sources::{header_values, sha256};
+use crate::utils::sources::{commit, content_values, header_values, reference_files, sha256};
 use crate::{run, CheckArgs, CheckError, CheckMode, CheckReport, ControlRun, SynodClusterModel};
 
 /// The header lines of the generated files a receipt names, with the files that carry each
@@ -35,8 +35,9 @@ impl ConformanceReceipt {
     /// every pair the obligations admit, and shows each one's report to `shown` as it ends: α,
     /// the obligations' verdicts, step agreement on their pairs, the control when `args` names
     /// one, step agreement on the exploration, `tla-rs`'s model check of the cluster
-    /// specification, and the successor sets. The oracle's model is the one model the process
-    /// holds; the control runs in processes of its own.
+    /// specification, and the successor sets. Each check loads the model of `args` again, and
+    /// the load fails if its files changed since the first; the control runs in processes of
+    /// its own.
     ///
     /// # Errors
     /// The [`CheckError`] of a check that cannot run: the model does not load, the oracle
@@ -87,6 +88,7 @@ impl ConformanceReceipt {
             PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         ];
         let cluster = SynodClusterModel::default();
+        let paper = args.config().parent().map(|spec| spec.join("../paper"));
         Ok(Self {
             config: args.config().to_path_buf(),
             file: args.receipt().map(Path::to_path_buf).unwrap_or_default(),
@@ -96,6 +98,9 @@ impl ConformanceReceipt {
                 .iter()
                 .map(|key| (*key, header_values(&crates, key)))
                 .collect(),
+            content: content_digest(&crates),
+            references: paper.map(|p| reference_files(&p)).unwrap_or_default(),
+            commit: commit(&crates[1], &[crates[0].clone(), crates[1].clone()]),
             model_check,
             obligations,
             alpha,
@@ -135,4 +140,11 @@ fn digests(model: &TlaModel, config: &Path) -> Vec<(String, String)> {
     std::iter::once((file, sha256(&bytes)))
         .chain(modules.map(|(name, text)| (name.to_owned(), sha256(text.as_bytes()))))
         .collect()
+}
+
+/// The number of generated files of `crates` and the SHA-256 of their `Content:` values, one
+/// per line in path order: equal exactly when the code below every header is.
+fn content_digest(crates: &[PathBuf]) -> (usize, String) {
+    let values = content_values(crates);
+    (values.len(), sha256(values.join("\n").as_bytes()))
 }

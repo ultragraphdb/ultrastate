@@ -110,7 +110,7 @@ fn the_actions_are_the_local_events_then_the_deliveries() {
     let delivered = actions.find("net.iter()").unwrap();
     assert!(local < delivered, "{actions}");
     assert!(
-        actions.contains("| Message::Success { to, .. } => i32::from(to),"),
+        actions.contains("| Message(MessageCase::Success { to, .. }) => i32::from(to),"),
         "{actions}"
     );
     let init = SynodCluster::init();
@@ -269,7 +269,7 @@ const REFUSED: [Refused; 10] = [
             "SUBSET (Id \\X Val)",
             "SUBSET (Id \\X {\"a\", \"b\"})",
         )],
-        "TinyCluster.tla:5:23: not translated: SUBSET of a product of other than integer ranges",
+        "TinyCluster.tla:9:14: not translated: SUBSET of a product of other than integer ranges",
     ),
     (
         "history_gaps",
@@ -278,7 +278,7 @@ const REFUSED: [Refused; 10] = [
             "SUBSET (Id \\X Val)",
             "SUBSET (Id \\X {0, 2})",
         )],
-        "TinyCluster.tla:5:23: not translated: SUBSET of a product of a set of integers with gaps",
+        "TinyCluster.tla:9:14: not translated: SUBSET of a product of a set of integers with gaps",
     ),
     (
         "history_size",
@@ -287,7 +287,7 @@ const REFUSED: [Refused; 10] = [
             "SUBSET (Id \\X Val)",
             "SUBSET ((0..300) \\X (0..300))",
         )],
-        "TinyCluster.tla:5:23: not translated: SUBSET of more than 65536 values",
+        "TinyCluster.tla:9:14: not translated: SUBSET of more than 65536 values",
     ),
     (
         "removing_delivery",

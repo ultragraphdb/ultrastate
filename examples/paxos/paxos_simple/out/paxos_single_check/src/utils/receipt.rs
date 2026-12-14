@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 07:59:12 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 98f72e72df93, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 583f846c0c7337c5bbd66a6a2f02c9c8617805c45bdd460c97b03be8d5e8879f
+// Content:    sha256 67c78ce5da669a4cbf6b4b5b5a967c709ca16b77b912e654f6ee07181ea7fa62
 
 //! Writing a receipt, and comparing one with the file it went to.
 
@@ -21,12 +21,17 @@ use crate::ConformanceReceipt;
 /// The heading of the section `--verify` does not compare.
 pub(crate) const RUN_SECTION: &str = "## Run";
 
-/// Writes `receipt` to its file.
+/// Writes `receipt` to its file: to a file beside it first, then renamed over it, so the file
+/// is either the old receipt or the whole new one.
 ///
 /// # Errors
-/// The error of writing the file.
+/// The error of writing or renaming the file.
 pub fn write_receipt(receipt: &ConformanceReceipt) -> std::io::Result<()> {
-    std::fs::write(receipt.file(), format!("{receipt}\n"))
+    let file = receipt.file();
+    let mut partial = file.as_os_str().to_owned();
+    partial.push(".partial");
+    std::fs::write(&partial, format!("{receipt}\n"))?;
+    std::fs::rename(&partial, file)
 }
 
 /// The lines in which `receipt` and its file differ above the section "Run", each as the file

@@ -5,18 +5,18 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 7eeb26ca1cc781bfd0f271a356e6081ce5ec727c0eb2eeb557921375a75001cc
+// Content:    sha256 37c829d0f03c344fb8522a9bf158d765a4ac6236192085e5b58c0727108fe23d
 
 //! The actions of `SynodCluster`.
 
-use crate::{Action, Event, Message, SynodCluster, LOCAL_EVENT, PRIEST};
+use crate::{Action, Event, Message, MessageCase, SynodCluster, LOCAL_EVENT, PRIEST};
 
 impl SynodCluster {
     /// The actions of `Next` (SynodCluster.tla:42) in this state, in order: each node of `Priest`
@@ -36,11 +36,11 @@ impl SynodCluster {
     /// The node `m` is addressed to: its field `to`.
     fn addressee(m: Message) -> i32 {
         match m {
-            Message::NextBallot { to, .. }
-            | Message::LastVote { to, .. }
-            | Message::BeginBallot { to, .. }
-            | Message::Voted { to, .. }
-            | Message::Success { to, .. } => i32::from(to),
+            Message(MessageCase::NextBallot { to, .. })
+            | Message(MessageCase::LastVote { to, .. })
+            | Message(MessageCase::BeginBallot { to, .. })
+            | Message(MessageCase::Voted { to, .. })
+            | Message(MessageCase::Success { to, .. }) => i32::from(to),
         }
     }
 }

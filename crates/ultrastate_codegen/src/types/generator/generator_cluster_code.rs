@@ -5,10 +5,11 @@
 
 use std::collections::HashMap;
 
-use ultrastate_tla::{ClusterShape, TlaModel};
+use ultrastate_tla::{ClusterShape, Location, TlaModel};
 
 use super::generator_cluster::{Field, action_name, body, claim_type, field, local};
 use crate::types::expr_scope::ExprScope;
+use crate::utils::code::variant;
 use crate::utils::names::{cite, snake};
 use crate::utils::wrap::method_doc;
 use crate::{GenError, Printer, RustType};
@@ -27,6 +28,8 @@ pub(super) struct ClusterCode {
     pub name: String,
     /// The state variables.
     pub fields: Vec<Field>,
+    /// The conjunct of `TypeOK` that types each state variable.
+    pub typed_at: Vec<Location>,
     /// The locals of the action's node, event and step result.
     pub node: String,
     pub event: String,
@@ -98,6 +101,7 @@ impl ClusterCode {
         Ok(Self {
             name: name.to_owned(),
             fields: fields.to_vec(),
+            typed_at: Vec::new(),
             node,
             event,
             result,
@@ -219,7 +223,7 @@ impl ClusterCode {
     fn address_arms(&self, address: &str) -> String {
         self.message_tags
             .iter()
-            .map(|tag| format!("Message::{tag} {{ {address}, .. }}"))
+            .map(|tag| variant("Message", tag, &format!("{address}, ..")))
             .collect::<Vec<_>>()
             .join("\n            | ")
     }

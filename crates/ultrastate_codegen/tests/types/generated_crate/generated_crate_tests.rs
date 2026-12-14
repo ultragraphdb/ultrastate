@@ -126,17 +126,18 @@ fn the_single_file_exports_what_the_modules_export() {
                 .map(str::to_owned)
         })
         .collect();
-    let multi_names: BTreeSet<String> = lib(&multi)
-        .lines()
-        .filter_map(|l| l.strip_prefix("pub use "))
+    let multi_lib = lib(&multi);
+    let multi_names: BTreeSet<String> = multi_lib
+        .split(';')
+        .filter_map(|statement| statement.trim().strip_prefix("pub use "))
         .flat_map(|rest| {
-            let names = rest
-                .split_once('{')
-                .map_or(rest, |(_, n)| n)
-                .trim_end_matches("};")
-                .trim_end_matches(';');
-            let names = names.rsplit("::").next().unwrap_or(names).to_owned();
-            names.split(", ").map(str::to_owned).collect::<Vec<_>>()
+            let names = rest.split_once('{').map_or(rest, |(_, n)| n);
+            let names = names.rsplit("::").next().unwrap_or(names);
+            names
+                .split(',')
+                .map(|n| n.trim().trim_end_matches('}').trim().to_owned())
+                .filter(|n| !n.is_empty())
+                .collect::<Vec<_>>()
         })
         .collect();
     assert_eq!(single_names, multi_names);

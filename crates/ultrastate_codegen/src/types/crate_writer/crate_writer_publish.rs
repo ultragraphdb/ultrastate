@@ -49,9 +49,9 @@ impl CrateWriter {
 
     /// Moves the files of `staging` into the crate's folder. Each gets a `Content:` line with
     /// the hash of everything below its header. A file whose recorded hash and actual content
-    /// both equal the new hash stays as it is, header and time included; a file edited by hand
-    /// no longer matches its hash and is replaced. Generated files the run no longer produces
-    /// are removed.
+    /// both equal the new hash, and whose header differs from the new one only in its time,
+    /// stays as it is, time included; a file edited by hand no longer matches its hash and is
+    /// replaced. Generated files the run no longer produces are removed.
     ///
     /// # Errors
     /// [`GenError::Io`].
@@ -73,6 +73,8 @@ impl CrateWriter {
             let (old_header, old_body) = split_header(&old);
             if recorded_hash(&old_header).as_deref() == Some(hash.as_str())
                 && sha256(&old_body) == hash
+                && provenance(old_header.iter().copied())
+                    .eq(provenance(header.iter().map(String::as_str)))
             {
                 report.keep(rel);
                 continue;
@@ -100,4 +102,12 @@ impl CrateWriter {
 fn split_header_owned(text: &str) -> (Vec<String>, String) {
     let (header, body) = split_header(text);
     (header.into_iter().map(str::to_owned).collect(), body)
+}
+
+/// The lines of a header that state its provenance: all but its time and its hash.
+fn provenance<'h>(header: impl Iterator<Item = &'h str>) -> impl Iterator<Item = &'h str> {
+    header.filter(|line| {
+        let text = line.trim_start_matches(['/', '#', ' ']);
+        !text.starts_with("Generated:") && !text.starts_with("Content:")
+    })
 }

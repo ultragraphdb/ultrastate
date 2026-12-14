@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 06:26:46 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 5d44ab3362140802d9a0a92c817a4db6eb362b393f8ac5d6fd21ad56db62e63c
+// Content:    sha256 4fe55fa8e08c0a4ad74410e296baf001b6efd96a5a80b3e1128024422aa96653
 
-//! The inverse of α of `MessageSet` (SynodCluster.tla:17): the set of its elements, through
+//! The inverse of α of `MessageSet` (SynodCluster.tla:23): the set of its elements, through
 //! `MessageSet::try_from_elements`.
 
 use paxos_single::{Message, MessageSet};

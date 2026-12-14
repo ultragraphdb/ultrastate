@@ -29,9 +29,10 @@ fn buggy_run() -> ScriptedRun {
 /// Priest 1 tries ballot 1 and priest 2 receives its NextBallot: priest 2's `nextBal` is 1, and
 /// he has not voted.
 fn promised_ballot_1(run: &mut ScriptedRun) {
-    run.take(1, LocalEvent::TryNewBallot { b: 1 }).unwrap();
-    run.take(1, LocalEvent::SendNextBallot { to: 2 }).unwrap();
-    run.deliver(Message::NextBallot { to: 2, b: 1 }).unwrap();
+    run.take(1, LocalEvent::try_new_ballot(1).unwrap()).unwrap();
+    run.take(1, LocalEvent::send_next_ballot(2).unwrap())
+        .unwrap();
+    run.deliver(Message::next_ballot(2, 1).unwrap()).unwrap();
     let priest = run.state().nodes()[2];
     assert_eq!((priest.next_bal(), priest.prev_bal()), (1, -1));
 }
@@ -47,25 +48,21 @@ fn promised_run() -> ScriptedRun {
 /// priest 2.
 fn begun_ballot_0() -> ScriptedRun {
     let mut run = buggy_run();
-    run.take(0, LocalEvent::TryNewBallot { b: 0 }).unwrap();
+    run.take(0, LocalEvent::try_new_ballot(0).unwrap()).unwrap();
     for q in [1, 2] {
-        run.take(0, LocalEvent::SendNextBallot { to: q }).unwrap();
-        run.deliver(Message::NextBallot { to: q, b: 0 }).unwrap();
-        run.take(i32::from(q), LocalEvent::SendLastVote).unwrap();
+        run.take(0, LocalEvent::send_next_ballot(q).unwrap())
+            .unwrap();
+        run.deliver(Message::next_ballot(q, 0).unwrap()).unwrap();
+        run.take(q, LocalEvent::send_last_vote()).unwrap();
         let (vbal, vdec) = (-1, -1);
-        let last_vote = Message::LastVote {
-            to: 0,
-            b: 0,
-            pst: q,
-            vbal,
-            vdec,
-        };
+        let last_vote = Message::last_vote(0, 0, q, vbal, vdec).unwrap();
         run.deliver(last_vote).unwrap();
     }
     let quorum: Set = 0b110;
-    run.take(0, LocalEvent::StartPolling { q: quorum, d: 1 })
+    run.take(0, LocalEvent::start_polling(quorum, 1).unwrap())
         .unwrap();
-    run.take(0, LocalEvent::SendBeginBallot { to: 2 }).unwrap();
+    run.take(0, LocalEvent::send_begin_ballot(2).unwrap())
+        .unwrap();
     run
 }
 
@@ -76,7 +73,7 @@ fn a_script_fails_where_the_core_departs_from_step() {
     let mut run = begun_ballot_0();
     promised_ballot_1(&mut run);
     let (before, steps) = (*run.state(), run.steps());
-    let message = Message::BeginBallot { to: 2, b: 0, d: 1 };
+    let message = Message::begin_ballot(2, 0, 1).unwrap();
     let refused = run.deliver(message);
     let Err(ScriptError::StepDisagrees { node, event, .. }) = refused else {
         panic!("{refused:?}");
@@ -91,7 +88,7 @@ fn a_script_fails_where_the_core_departs_from_step() {
 fn a_step_that_departs_from_step_disagrees() {
     let run = promised_run();
     let priest = run.state().nodes()[2];
-    let event = Event::from(Message::BeginBallot { to: 2, b: 0, d: 1 });
+    let event = Event::from(Message::begin_ballot(2, 0, 1).unwrap());
     let refused = run.check_step(priest, event);
     let Err(ScriptError::StepDisagrees {
         node,
@@ -115,7 +112,7 @@ fn a_step_that_departs_from_step_disagrees() {
 fn a_step_both_take_agrees() {
     let run = promised_run();
     let priest = run.state().nodes()[2];
-    let event = Event::from(Message::BeginBallot { to: 2, b: 1, d: 1 });
+    let event = Event::from(Message::begin_ballot(2, 1, 1).unwrap());
     assert_eq!(run.check_step(priest, event), Ok(()));
 }
 
@@ -126,13 +123,13 @@ fn a_step_both_take_agrees() {
 fn a_state_two_steps_ahead_is_no_successor() {
     let run = buggy_run();
     let mut ahead = buggy_run();
-    let tried = LocalEvent::TryNewBallot { b: 0 };
+    let tried = LocalEvent::try_new_ballot(0).unwrap();
     ahead.take(0, tried).unwrap();
     assert_eq!(
         run.check_successor(0, Event::from(tried), ahead.state()),
         Ok(())
     );
-    let sent = LocalEvent::SendNextBallot { to: 2 };
+    let sent = LocalEvent::send_next_ballot(2).unwrap();
     ahead.take(0, sent).unwrap();
     let refused = run.check_successor(0, Event::from(sent), ahead.state());
     let Err(ScriptError::NotASuccessor { node, event, state }) = refused else {

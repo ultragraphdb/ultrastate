@@ -4,18 +4,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use super::CheckCrate;
-use crate::utils::code::variant;
-use crate::utils::names::{cite, pascal, snake};
+use crate::utils::code::{case_name, case_variant};
+use crate::utils::names::{cite, snake, variant_name};
 use crate::utils::wrap::inner_doc;
 use crate::{SetElement, TypeDef, TypeField, TypeKind, TypeVariant};
 
 /// The names a file of α of the type `name`, defined by `def`, imports from the core: the type,
-/// and for a union the storage types its variants' fields name.
+/// and for a union the enum of its variants and the storage types their fields name.
 fn union_imports(def: &TypeDef, name: &str) -> String {
     let TypeKind::Union(variants) = def.kind() else {
         return name.to_owned();
     };
-    let mut names = vec![name.to_owned()];
+    let mut names = vec![name.to_owned(), case_name(name)];
     for f in variants.iter().flat_map(TypeVariant::fields) {
         let ty = f.ty().storage_type().unwrap_or_default();
         let named = ty
@@ -227,21 +227,21 @@ fn struct_body(fields: &[TypeField]) -> String {
 fn enum_body(name: &str, values: &[String]) -> String {
     let arms: String = values
         .iter()
-        .map(|v| format!("            {name}::{} => \"{v}\",\n", pascal(v)))
+        .map(|v| format!("            {name}::{} => \"{v}\",\n", variant_name(v)))
         .collect();
     format!("        Ok(Value::str(match self {{\n{arms}        }}))\n")
 }
 
-/// The body of α of the union `name` of `variants`, which binds each variant's fields and
-/// passes them to the function of its tag, and those functions, each the record of its tag and
-/// fields. `oracle` is the name of the oracle, which no field takes.
+/// The body of α of the union `name` of `variants`, which binds each variant's fields, read
+/// through `case`, and passes them to the function of its tag, and those functions, each the
+/// record of its tag and fields. `oracle` is the name of the oracle, which no field takes.
 fn union_body(name: &str, variants: &[TypeVariant], oracle: &str) -> (String, String) {
     let mut arms = String::new();
     let mut fns = String::new();
     for v in variants {
         let fields = v.fields();
         let names: Vec<String> = fields.iter().map(|f| snake(f.name())).collect();
-        let function = format!("{}_record", snake(v.tag()));
+        let function = format!("{}_record", snake(&variant_name(v.tag())));
         let (args, params) = match names.as_slice() {
             [] => (String::new(), String::new()),
             [one] => (
@@ -255,7 +255,7 @@ fn union_body(name: &str, variants: &[TypeVariant], oracle: &str) -> (String, St
         };
         arms.push_str(&format!(
             "            {} => {function}({oracle}{args}),\n",
-            variant(name, v.tag(), &names.join(", "))
+            case_variant(name, v.tag(), &names.join(", "))
         ));
         let entries: String = fields
             .iter()
@@ -269,7 +269,10 @@ fn union_body(name: &str, variants: &[TypeVariant], oracle: &str) -> (String, St
             tag = v.tag()
         ));
     }
-    (format!("        match *self {{\n{arms}        }}\n"), fns)
+    (
+        format!("        match self.case() {{\n{arms}        }}\n"),
+        fns,
+    )
 }
 
 /// The storage types of `fields`, separated by commas.

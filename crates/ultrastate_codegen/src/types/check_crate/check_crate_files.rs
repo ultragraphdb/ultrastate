@@ -11,7 +11,7 @@ use crate::utils::wrap::inner_doc;
 
 /// The files of a check crate that do not depend on the specification but through the names
 /// they substitute, by path below `src/`. The texts are in `templates/check/`.
-const TEMPLATES: [(&str, &str); 33] = [
+const TEMPLATES: [(&str, &str); 35] = [
     (
         "main.rs",
         include_str!("../../../templates/check/main.rs.in"),
@@ -117,12 +117,20 @@ const TEMPLATES: [(&str, &str); 33] = [
         include_str!("../../../templates/check/step_agreement.rs.in"),
     ),
     (
+        "types/step_agreement/pairs.rs",
+        include_str!("../../../templates/check/step_agreement_pairs.rs.in"),
+    ),
+    (
         "types/step_agreement/step_agreement_observer.rs",
         include_str!("../../../templates/check/step_agreement_observer.rs.in"),
     ),
     (
         "types/successor_sets/mod.rs",
         include_str!("../../../templates/check/successor_sets.rs.in"),
+    ),
+    (
+        "types/successor_sets/edges.rs",
+        include_str!("../../../templates/check/successor_sets_edges.rs.in"),
     ),
     (
         "types/successor_sets/successor_sets_observer.rs",

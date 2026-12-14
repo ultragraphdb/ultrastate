@@ -160,9 +160,12 @@ fn if_is_an_expression_and_cardinality_counts_bits() {
 #[test]
 fn case_on_the_tag_is_a_match_with_an_arm_function_each() {
     let step = function("step");
-    assert_has(&step, "Event::Raise { l: e_l } => step_raise(s, e_l),");
-    assert_has(&step, "Event::Reset => step_reset(s),");
-    assert_has(&step, "Event::Ack { .. } => step_ack(s),");
+    assert_has(
+        &step,
+        "Event(EventCase::Raise { l: e_l }) => step_raise(s, e_l),",
+    );
+    assert_has(&step, "Event(EventCase::Reset) => step_reset(s),");
+    assert_has(&step, "Event(EventCase::Ack { .. }) => step_ack(s),");
 }
 
 /// The values of the function `value`, a tuple or another function, in ascending arguments.
@@ -210,11 +213,11 @@ fn line(o: NodeOut) {
     println!("{} {} {} {} {}", n.level(), format!("{:?}", n.mode()).to_lowercase(), n.seen(), n.flag(), o.out().is_some());
 }
 fn probes() -> [Event; 5] {
-    [Event::Raise { l: 3 }, Event::Merge { q: 2 }, Event::Reset, Event::from(Message::Ping { to: 0, l: 3 }), Event::from(Message::Ack { to: 0 })]
+    [Event::raise(3).unwrap(), Event::merge(2).unwrap(), Event::reset(), Event::from(Message::ping(0, 3).unwrap()), Event::from(Message::ack(0).unwrap())]
 }
 fn main() {
     for e in probes() { line(step(init_node(0), e)); }
-    for e in probes() { line(step(step(init_node(1), Event::Merge { q: 3 }).node(), e)); }
+    for e in probes() { line(step(step(init_node(1), Event::merge(3).unwrap()).node(), e)); }
 }
 "#;
 

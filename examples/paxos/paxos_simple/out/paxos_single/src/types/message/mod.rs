@@ -5,66 +5,106 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 11867b8168af22b999960fda19063565ce8d85d0e651b8ec09aa9c75e85da1ca
+// Content:    sha256 6862b5379a2cb00156cb97a194e54f04f64df4c1d87e03b5cca08547d36f074b
 
 //! The type `Message`.
 
+mod message_case;
+mod message_debug;
 mod message_index;
-use crate::Int;
+use crate::narrow;
+pub use message_case::MessageCase;
 
-/// `Message` (SynodPriest.tla:46).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum Message {
-    /// `tag = "NextBallot"`.
-    NextBallot {
-        /// `to` (SynodPriest.tla:47).
-        to: Int,
-        /// `b` (SynodPriest.tla:47).
-        b: Int,
-    },
-    /// `tag = "LastVote"`.
-    LastVote {
-        /// `to` (SynodPriest.tla:48).
-        to: Int,
-        /// `b` (SynodPriest.tla:48).
-        b: Int,
-        /// `pst` (SynodPriest.tla:48).
-        pst: Int,
-        /// `vbal` (SynodPriest.tla:49).
-        vbal: Int,
-        /// `vdec` (SynodPriest.tla:49).
-        vdec: Int,
-    },
-    /// `tag = "BeginBallot"`.
-    BeginBallot {
-        /// `to` (SynodPriest.tla:50).
-        to: Int,
-        /// `b` (SynodPriest.tla:50).
-        b: Int,
-        /// `d` (SynodPriest.tla:50).
-        d: Int,
-    },
-    /// `tag = "Voted"`.
-    Voted {
-        /// `to` (SynodPriest.tla:51).
-        to: Int,
-        /// `b` (SynodPriest.tla:51).
-        b: Int,
-        /// `pst` (SynodPriest.tla:51).
-        pst: Int,
-    },
-    /// `tag = "Success"`.
-    Success {
-        /// `to` (SynodPriest.tla:52).
-        to: Int,
-        /// `d` (SynodPriest.tla:52).
-        d: Int,
-    },
+/// `Message` (SynodPriest.tla:46): a value of one of its variants, built by the checked constructor
+/// of its tag and read through `case`.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct Message(pub(crate) MessageCase);
+
+impl Message {
+    /// The variant `NextBallot` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn next_ballot(to: i32, b: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to) && (0..=1).contains(&b);
+        if !valid {
+            return None;
+        }
+        Some(Self(MessageCase::NextBallot {
+            to: narrow(to),
+            b: narrow(b),
+        }))
+    }
+
+    /// The variant `LastVote` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn last_vote(to: i32, b: i32, pst: i32, vbal: i32, vdec: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to)
+            && (0..=1).contains(&b)
+            && (0..=2).contains(&pst)
+            && (-1..=1).contains(&vbal)
+            && (-1..=1).contains(&vdec);
+        if !valid {
+            return None;
+        }
+        Some(Self(MessageCase::LastVote {
+            to: narrow(to),
+            b: narrow(b),
+            pst: narrow(pst),
+            vbal: narrow(vbal),
+            vdec: narrow(vdec),
+        }))
+    }
+
+    /// The variant `BeginBallot` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn begin_ballot(to: i32, b: i32, d: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to) && (0..=1).contains(&b) && (0..=1).contains(&d);
+        if !valid {
+            return None;
+        }
+        Some(Self(MessageCase::BeginBallot {
+            to: narrow(to),
+            b: narrow(b),
+            d: narrow(d),
+        }))
+    }
+
+    /// The variant `Voted` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn voted(to: i32, b: i32, pst: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to) && (0..=1).contains(&b) && (0..=2).contains(&pst);
+        if !valid {
+            return None;
+        }
+        Some(Self(MessageCase::Voted {
+            to: narrow(to),
+            b: narrow(b),
+            pst: narrow(pst),
+        }))
+    }
+
+    /// The variant `Success` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn success(to: i32, d: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to) && (0..=1).contains(&d);
+        if !valid {
+            return None;
+        }
+        Some(Self(MessageCase::Success {
+            to: narrow(to),
+            d: narrow(d),
+        }))
+    }
+
+    /// The variant and its fields.
+    #[must_use]
+    pub fn case(self) -> MessageCase {
+        self.0
+    }
 }

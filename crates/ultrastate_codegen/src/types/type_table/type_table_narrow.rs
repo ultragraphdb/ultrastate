@@ -41,7 +41,7 @@ impl TypeTable {
                 arms.push(format!(
                     "            {} => Some({}),",
                     variant(big, v.tag(), &inner),
-                    variant("Self", v.tag(), &inner)
+                    variant(small, v.tag(), &inner)
                 ));
             }
             if self.union_variants(big)?.len() > svs.len() {

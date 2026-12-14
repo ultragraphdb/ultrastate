@@ -111,7 +111,7 @@ fn writes_and_publishes_a_crate() {
 }
 
 /// Each refusal fixture, the message `gen` must stop with.
-const REFUSALS: [(&str, &str); 37] = [
+const REFUSALS: [(&str, &str); 39] = [
     (
         "Overflow.cfg",
         "Overflow.tla:7:30: `i32::from(e_l) * i32::from(e_l)` may take values outside i32",
@@ -277,6 +277,16 @@ const REFUSALS: [(&str, &str); 37] = [
          sequences at SeqClash.tla:6, which both print as the type BoolSeq2",
     ),
     (
+        "HyphenClash.cfg",
+        "HyphenClash.tla:5:1: not translated: the strings \"view-change\" and \"view_change\" \
+         of Mode, which both name the variant ViewChange",
+    ),
+    (
+        "DigitTag.cfg",
+        "DigitTag.tla:6:1: not translated: the string \"2pc\" of Message, which names no Rust \
+         variant",
+    ),
+    (
         "SeqClashLater.cfg",
         "SeqClashLater.tla:5:1: not translated: the definition BoolSeq2 (SeqClashLater.tla:5) and \
          the sequences at SeqClashLater.tla:6, which both print as the type BoolSeq2",
@@ -314,21 +324,21 @@ fn refuses_what_it_cannot_translate() {
 fn a_node_without_local_events_converts_its_messages_into_events() {
     let lib = generate_node("Plain.cfg", "plain", &[]);
     let text = std::fs::read_to_string(&lib).unwrap();
-    assert!(text.contains("pub enum Event {"), "{text}");
+    assert!(text.contains("pub struct Event(EventCase);"), "{text}");
     assert!(text.contains("impl From<Message> for Event {"), "{text}");
     assert!(!text.contains("LOCAL_EVENT"), "{text}");
 }
 
 /// Each fixture whose crate once failed to compile, and a line its crate must hold.
-const COMPILES: [(&str, &str); 6] = [
+const COMPILES: [(&str, &str); 8] = [
     (
         "ArmEvent.cfg",
-        "Event::Set { l: e_l } => step_set(s, e, e_l),",
+        "Event(EventCase::Set { l: e_l }) => step_set(s, e, e_l),",
     ),
     (
         "ForwardOpt.cfg",
         "fn step_set(s: Node, e_l: Int) -> NodeOut {\n    NodeOut {\n        node: s,\n        \
-         out: Some(Message::Set { l: e_l }),",
+         out: Some(Message(MessageCase::Set { l: e_l })),",
     ),
     ("HoistTail.cfg", "let top_value = top(s);"),
     (
@@ -341,7 +351,13 @@ const COMPILES: [(&str, &str); 6] = [
     ),
     (
         "Widen.cfg",
-        "r.last = Event::from(Message::Set { l: e_l });",
+        "r.last = Event::from(Message(MessageCase::Set { l: e_l }));",
+    ),
+    // The string "view-change" and the tag "do-view-change" hold a hyphen.
+    ("Hyphen.cfg", "            r.mode = Mode::ViewChange;"),
+    (
+        "Hyphen.cfg",
+        "Event(EventCase::DoViewChange) => step_do_view_change(s),",
     ),
 ];
 

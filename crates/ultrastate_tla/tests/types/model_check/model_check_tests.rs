@@ -43,6 +43,9 @@ fn a_passing_model_reports_tla_rs_counts_and_each_part_it_checked() {
             assert!(check.temporal_properties().is_empty());
             assert_eq!(check.refined_module("Climbs"), None);
             assert!(!check.checks_deadlock());
+            assert_eq!(check.init(), ["Init"]);
+            assert_eq!(check.next(), Some("Next"));
+            assert!(check.explores_init_and_next());
         },
     );
 }
@@ -88,6 +91,8 @@ fn a_temporal_property_is_left_to_liveness_checking_under_fairness() {
             assert!(check.action_properties().is_empty());
             assert!(check.initial_predicates().is_empty());
             assert_eq!(check.distinct(), Some(3));
+            // Fair's fairness is no part of the initial predicate or the next-state relation.
+            assert!(check.explores_init_and_next());
         },
     );
 }
@@ -100,12 +105,53 @@ fn a_property_of_an_instances_definitions_names_the_module_it_refines() {
         || {
             let check = checked("Mirror", 1);
             assert!(check.passes(), "{check:?}");
-            assert_eq!(check.properties(), ["Refines", "Mixed"]);
-            assert_eq!(check.initial_predicates(), ["Refines", "Mixed"]);
-            assert_eq!(check.action_properties(), ["Refines", "Mixed"]);
+            assert_eq!(
+                check.properties(),
+                ["Refines", "Mixed", "OnlyInit", "Steps"]
+            );
+            assert_eq!(
+                check.initial_predicates(),
+                ["Refines", "Mixed", "OnlyInit", "Steps"]
+            );
+            assert_eq!(check.action_properties(), ["Refines", "Mixed", "Steps"]);
             assert_eq!(check.refined_module("Refines"), Some("Climb"));
             assert_eq!(check.refined_module("Mixed"), None);
+            assert_eq!(check.refined_module("OnlyInit"), None);
+            assert_eq!(check.refined_module("Steps"), None);
             assert_eq!(check.refined_module("Missing"), None);
+        },
+    );
+}
+
+#[test]
+fn a_specification_other_than_init_and_next_is_named_and_flagged() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "a_specification_other_than_init_and_next_is_named_and_flagged",
+        || {
+            let check = checked("ClimbSlow", 1);
+            assert!(check.passes(), "{check:?}");
+            assert_eq!(check.distinct(), Some(2));
+            assert_eq!(check.init(), ["Init"]);
+            assert_ne!(check.next(), Some("Next"));
+            assert!(!check.explores_init_and_next());
+        },
+    );
+}
+
+#[test]
+fn init_and_next_named_in_the_configuration_are_the_oracles() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "init_and_next_named_in_the_configuration_are_the_oracles",
+        || {
+            let check = checked("ClimbInitNext", 1);
+            assert!(check.passes(), "{check:?}");
+            assert_eq!(
+                (check.init(), check.next()),
+                (&["Init".to_owned()][..], Some("Next"))
+            );
+            assert!(check.explores_init_and_next());
         },
     );
 }

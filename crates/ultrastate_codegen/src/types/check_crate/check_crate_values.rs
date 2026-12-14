@@ -10,8 +10,8 @@ use ultrastate_tla::{TlaType, UnionType};
 use super::CheckCrate;
 use super::check_crate_sizes::MOST;
 use super::check_crate_structs::{CANDIDATES, bitset_values, seq_values, struct_values};
-use crate::utils::code::variant;
-use crate::utils::names::{cite, pascal, snake};
+use crate::utils::code::constructor_name;
+use crate::utils::names::{cite, snake, variant_name};
 use crate::utils::wrap::inner_doc;
 use crate::{RustType, SetElement, TypeDef, TypeKind, TypeVariant};
 
@@ -82,7 +82,12 @@ impl CheckCrate<'_> {
         let count = enumerable.get(name).copied().unwrap_or_default();
         let (body, set) = match (def.kind(), self.tla_types.get(name)) {
             (TypeKind::Union(variants), Some(TlaType::Union(union))) => {
-                (union_values(name, variants, union, enumerable), Some(name))
+                let candidates: Vec<Vec<String>> = variants
+                    .iter()
+                    .map(|v| self.variant_candidates(v, union, enumerable))
+                    .collect::<Option<_>>()
+                    .unwrap_or_default();
+                (union_values(name, variants, &candidates), Some(name))
             }
             (TypeKind::Enum(values), _) => (enum_values(name, values), Some(name)),
             (TypeKind::Struct(fields), Some(TlaType::Record(record))) => (
@@ -132,7 +137,7 @@ impl CheckCrate<'_> {
 fn enum_values(name: &str, values: &[String]) -> String {
     let items: Vec<String> = values
         .iter()
-        .map(|v| format!("{name}::{}", pascal(v)))
+        .map(|v| format!("{name}::{}", variant_name(v)))
         .collect();
     format!(
         "/// Every value of `{name}`, in declaration order.\npub(super) fn values() -> Vec<{name}> \
@@ -141,32 +146,25 @@ fn enum_values(name: &str, values: &[String]) -> String {
     )
 }
 
-/// The body of the file of the union `name` of `variants`, typed `union`: `values()`, and a
-/// function per variant that adds its values.
-fn union_values(
-    name: &str,
-    variants: &[TypeVariant],
-    union: &UnionType,
-    enumerable: &Enumerable,
-) -> String {
+/// The body of the file of the union `name` of `variants`: `values()`, and a function per
+/// variant that adds each value its checked constructor accepts of the combinations of the
+/// variant's `candidates`, one expression per field.
+fn union_values(name: &str, variants: &[TypeVariant], candidates: &[Vec<String>]) -> String {
     let mut calls = String::new();
     let mut fns = String::new();
-    for v in variants {
-        let function = format!("{}_values", snake(v.tag()));
+    for (v, fields) in variants.iter().zip(candidates) {
+        let function = format!("{}_values", snake(&variant_name(v.tag())));
         calls.push_str(&format!("    {function}(&mut all);\n"));
-        let fields = variant_fields(v, union, enumerable).unwrap_or_default();
-        let inner: Vec<String> = fields
-            .iter()
-            .enumerate()
-            .map(|(i, (field, _))| format!("{field}: x{i}"))
-            .collect();
+        let args: Vec<String> = (0..fields.len()).map(|i| format!("x{i}")).collect();
         let depth = fields.len();
-        let mut body = format!(
-            "{}all.push({});\n",
-            "    ".repeat(depth + 1),
-            variant(name, v.tag(), &inner.join(", "))
-        );
-        for (i, (_, values)) in fields.iter().enumerate().rev() {
+        let constructor = format!("{name}::{}", constructor_name(v.tag()));
+        let add = if fields.is_empty() {
+            format!("all.push({constructor}());")
+        } else {
+            format!("all.extend({constructor}({}));", args.join(", "))
+        };
+        let mut body = format!("{}{add}\n", "    ".repeat(depth + 1));
+        for (i, values) in fields.iter().enumerate().rev() {
             let pad = "    ".repeat(i + 1);
             body = match single(values) {
                 Some(value) => format!("{pad}let x{i} = {value};\n{body}"),
@@ -188,7 +186,7 @@ fn union_values(
 
 /// Each field of the variant `v` of `union`, by its Rust name, with an expression that yields
 /// each of its values; `None` when a field holds a value the check crate cannot build.
-fn variant_fields(
+pub(super) fn variant_fields(
     v: &TypeVariant,
     union: &UnionType,
     enumerable: &Enumerable,

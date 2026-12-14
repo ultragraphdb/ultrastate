@@ -10,7 +10,7 @@ use ultrastate_tla::{Location, SeqType, TlaModel};
 use super::type_table_read::definition_at;
 use super::type_table_seq_size::{MAX_SCALARS, stem, wide};
 use crate::utils::code::variant;
-use crate::utils::names::{cite, pascal, snake};
+use crate::utils::names::{cite, snake, variant_name};
 use crate::{GenError, RustType, TypeDef, TypeKind, TypeTable, TypeVariant};
 
 /// The crate-private operations of a sequence struct, each printed only where the printer used
@@ -174,7 +174,7 @@ impl TypeTable {
             RustType::Enum(name) => match self.kind_of(name)? {
                 TypeKind::Enum(values) => values
                     .first()
-                    .map(|v| format!("{name}::{}", pascal(v)))
+                    .map(|v| format!("{name}::{}", variant_name(v)))
                     .ok_or_else(|| GenError::Internal(format!("the enum {name} is empty"))),
                 TypeKind::Struct(_)
                 | TypeKind::Union(_)

@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 06:26:00 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 36077f8a955f55696fcd89ae59da17d6ff420a77f73fa9c3bf9d80c46e6c99cd
+// Content:    sha256 eb5585d59b2575fd55c223dcfd22303308664b418705e6f96098bd8c19589aef
 
-//! The inverse of α of `BallotDecreeSet` (SynodCluster.tla:17): the set of its elements, through
+//! The inverse of α of `BallotDecreeSet` (SynodCluster.tla:24): the set of its elements, through
 //! `BallotDecreeSet::try_from_elements`.
 
 use paxos_single::BallotDecreeSet;

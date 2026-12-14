@@ -96,7 +96,7 @@ or in `ultrastate_sweep` are checked.
 - [x] 5.7 Scripted runs: one ballot end to end, and a second ballot keeping the decree
 - [x] 5.8 The receipt, written by the checks: claims and how each is established, bounds, counts, disagreements, and
   commits
-- [ ] 5.9 Review of group 5
+- [x] 5.9 Review of group 5
 
 ## 6. `ultrastate_sweep`: fairness
 

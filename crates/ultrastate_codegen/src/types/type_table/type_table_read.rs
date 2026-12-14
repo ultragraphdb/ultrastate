@@ -11,7 +11,7 @@ use ultrastate_tla::{
 };
 
 use crate::types::domain_source::DomainSource;
-use crate::utils::names::upper;
+use crate::utils::names::{is_variant_name, upper, variant_name};
 use crate::{GenError, IntRange, RustType, TypeDef, TypeField, TypeKind, TypeTable, TypeVariant};
 
 impl TypeTable {
@@ -40,6 +40,9 @@ impl TypeTable {
             narrowings: BTreeSet::new(),
             set_ops: BTreeMap::new(),
             records: BTreeMap::new(),
+            unions: BTreeMap::new(),
+            typed_by: BTreeMap::new(),
+            built_in: BTreeMap::new(),
         };
         let node = TlaType::Record(types.node().clone());
         let _node = table.classify(model, &node, &definition_at(model, "Node"))?;
@@ -53,6 +56,9 @@ impl TypeTable {
                 .union_variants(named(types.event().name(), "Event")?)?
                 .to_vec();
             let at = definition_at(model, "Event");
+            let _typed = table
+                .unions
+                .insert("Event".to_owned(), types.event().clone());
             table
                 .defs
                 .push(TypeDef::new("Event", TypeKind::Union(variants), at));
@@ -82,9 +88,11 @@ impl TypeTable {
                 let name = named(strings.name(), "a set of strings")?;
                 self.check_unlike_seq(model, name)?;
                 if !self.is_defined(name) {
+                    let defined_at = definition_at(model, name);
+                    let values = strings.values().iter().map(String::as_str);
+                    check_variant_names(name, values, &defined_at)?;
                     let kind = TypeKind::Enum(strings.values().to_vec());
-                    self.defs
-                        .push(TypeDef::new(name, kind, definition_at(model, name)));
+                    self.defs.push(TypeDef::new(name, kind, defined_at));
                 }
                 Ok(RustType::Enum(name.to_owned()))
             }
@@ -214,6 +222,8 @@ impl TypeTable {
                 let _joined = self.union_type(model, &joined)?;
             }
         }
+        let at = definition_at(model, name);
+        check_variant_names(name, union.variants().iter().map(|v| v.tag()), &at)?;
         let mut variants = Vec::new();
         for variant in union.variants() {
             let fields = self.fields(model, variant.fields())?;
@@ -225,7 +235,7 @@ impl TypeTable {
             }
             variants.push(TypeVariant::new(variant.tag(), fields));
         }
-        let at = definition_at(model, name);
+        let _typed = self.unions.insert(name.to_owned(), union.clone());
         self.defs
             .push(TypeDef::new(name, TypeKind::Union(variants), at));
         Ok(RustType::Union(name.to_owned()))
@@ -249,6 +259,30 @@ impl TypeTable {
     fn is_defined(&self, name: &str) -> bool {
         self.defs.iter().any(|def| def.name() == name)
     }
+}
+
+/// Refuses the strings `texts` of the enum or union `name`, defined at `at`, unless each names a
+/// Rust variant and no two name the same one.
+fn check_variant_names<'t>(
+    name: &str,
+    texts: impl Iterator<Item = &'t str>,
+    at: &Location,
+) -> Result<(), GenError> {
+    let mut seen: HashMap<String, &str> = HashMap::new();
+    for text in texts {
+        let variant = variant_name(text);
+        let why = if !is_variant_name(&variant) {
+            format!("the string {text:?} of {name}, which names no Rust variant")
+        } else if let Some(other) = seen.insert(variant.clone(), text) {
+            format!(
+                "the strings {other:?} and {text:?} of {name}, which both name the variant {variant}"
+            )
+        } else {
+            continue;
+        };
+        return Err(GenError::unsupported(why, Some(at.clone())));
+    }
+    Ok(())
 }
 
 /// `name`, or the refusal of an unnamed `what`: a Rust type needs a name.

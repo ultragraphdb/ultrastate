@@ -1,0 +1,18 @@
+//! The type `Pairs`.
+
+use std::sync::atomic::AtomicUsize;
+use std::sync::Mutex;
+
+use __CORE__::{Event, Node};
+use dashmap::DashSet;
+use ultrastate_tla::Oracle;
+
+/// The state step agreement shares among its clones: the oracle, the pairs given, the pairs
+/// checked, and the first disagreement.
+pub(super) struct Pairs {
+    pub(super) oracle: Oracle,
+    pub(super) given: DashSet<(Node, Event)>,
+    pub(super) shown: AtomicUsize,
+    pub(super) checked: AtomicUsize,
+    pub(super) failure: Mutex<Option<String>>,
+}

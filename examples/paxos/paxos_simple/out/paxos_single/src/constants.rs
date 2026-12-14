@@ -5,18 +5,18 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 67e603347a9effc950a25d9ecd1d7e12b85dec578e8185909b74ffad33a24127
+// Content:    sha256 3e8c423cd43de68d1d4225d973b31e553ddd0970ef5f99f8b77add775255883c
 
 //! The model's constants, the specification's constant operators, the domains and the local events.
 
-use crate::Event;
+use crate::{Event, EventCase};
 
 /// The model's `N` (SynodPriest.tla:20).
 pub const N: i32 = 3;
@@ -41,35 +41,35 @@ pub const PRIEST: [i32; 3] = [0, 1, 2];
 
 /// The values of `LocalEvent` (SynodPriest.tla:54).
 pub const LOCAL_EVENT: [Event; 31] = [
-    Event::TryNewBallot { b: 0 },
-    Event::TryNewBallot { b: 1 },
-    Event::SendNextBallot { to: 0 },
-    Event::SendNextBallot { to: 1 },
-    Event::SendNextBallot { to: 2 },
-    Event::SendBeginBallot { to: 0 },
-    Event::SendBeginBallot { to: 1 },
-    Event::SendBeginBallot { to: 2 },
-    Event::SendSuccess { to: 0 },
-    Event::SendSuccess { to: 1 },
-    Event::SendSuccess { to: 2 },
-    Event::StartPolling { q: 0, d: 0 },
-    Event::StartPolling { q: 0, d: 1 },
-    Event::StartPolling { q: 1, d: 0 },
-    Event::StartPolling { q: 1, d: 1 },
-    Event::StartPolling { q: 2, d: 0 },
-    Event::StartPolling { q: 2, d: 1 },
-    Event::StartPolling { q: 3, d: 0 },
-    Event::StartPolling { q: 3, d: 1 },
-    Event::StartPolling { q: 4, d: 0 },
-    Event::StartPolling { q: 4, d: 1 },
-    Event::StartPolling { q: 5, d: 0 },
-    Event::StartPolling { q: 5, d: 1 },
-    Event::StartPolling { q: 6, d: 0 },
-    Event::StartPolling { q: 6, d: 1 },
-    Event::StartPolling { q: 7, d: 0 },
-    Event::StartPolling { q: 7, d: 1 },
-    Event::SendLastVote,
-    Event::SendVoted,
-    Event::Succeed,
-    Event::Forget,
+    Event(EventCase::TryNewBallot { b: 0 }),
+    Event(EventCase::TryNewBallot { b: 1 }),
+    Event(EventCase::SendNextBallot { to: 0 }),
+    Event(EventCase::SendNextBallot { to: 1 }),
+    Event(EventCase::SendNextBallot { to: 2 }),
+    Event(EventCase::SendBeginBallot { to: 0 }),
+    Event(EventCase::SendBeginBallot { to: 1 }),
+    Event(EventCase::SendBeginBallot { to: 2 }),
+    Event(EventCase::SendSuccess { to: 0 }),
+    Event(EventCase::SendSuccess { to: 1 }),
+    Event(EventCase::SendSuccess { to: 2 }),
+    Event(EventCase::StartPolling { q: 0, d: 0 }),
+    Event(EventCase::StartPolling { q: 0, d: 1 }),
+    Event(EventCase::StartPolling { q: 1, d: 0 }),
+    Event(EventCase::StartPolling { q: 1, d: 1 }),
+    Event(EventCase::StartPolling { q: 2, d: 0 }),
+    Event(EventCase::StartPolling { q: 2, d: 1 }),
+    Event(EventCase::StartPolling { q: 3, d: 0 }),
+    Event(EventCase::StartPolling { q: 3, d: 1 }),
+    Event(EventCase::StartPolling { q: 4, d: 0 }),
+    Event(EventCase::StartPolling { q: 4, d: 1 }),
+    Event(EventCase::StartPolling { q: 5, d: 0 }),
+    Event(EventCase::StartPolling { q: 5, d: 1 }),
+    Event(EventCase::StartPolling { q: 6, d: 0 }),
+    Event(EventCase::StartPolling { q: 6, d: 1 }),
+    Event(EventCase::StartPolling { q: 7, d: 0 }),
+    Event(EventCase::StartPolling { q: 7, d: 1 }),
+    Event(EventCase::SendLastVote),
+    Event(EventCase::SendVoted),
+    Event(EventCase::Succeed),
+    Event(EventCase::Forget),
 ];

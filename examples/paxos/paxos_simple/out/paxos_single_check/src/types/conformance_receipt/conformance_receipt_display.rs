@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 08:14:26 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 0dde7d4c33e2, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 4efddc294b1441f69b98d0bd3c6afb64cf36771c5df22e940d8e2bb986c48b86
+// Content:    sha256 61c3dac8c9ef8840bd4f683ea2b2e0de5568ea0887176f128dbf0989d4e2ab8d
 
 //! The receipt as Markdown: the model, the claims, the disagreements, what is not claimed, the
 //! commits, and the run. Everything above the section "Run" depends only on what the checks
@@ -47,7 +47,8 @@ impl fmt::Display for ConformanceReceipt {
 }
 
 impl ConformanceReceipt {
-    /// The section "Model": the configuration, the bounds, what it checks, and the reference.
+    /// The section "Model": the configuration, the bounds, what it checks, and the reference
+    /// files with the SHA-256 of each.
     fn model(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let here = self.file.parent().unwrap_or(Path::new(""));
         let name = file_name(&self.config);
@@ -68,17 +69,12 @@ impl ConformanceReceipt {
         let check = &self.model_check;
         writeln!(f, "- Invariants: {}", names(check.invariants()))?;
         writeln!(f, "- Properties: {}", names(check.properties()))?;
-        let paper = self.config.parent().map(|spec| spec.join("../paper"));
-        let mut references: Vec<String> = paper
-            .and_then(|folder| std::fs::read_dir(&folder).ok())
-            .into_iter()
-            .flatten()
-            .flatten()
-            .map(|entry| entry.path())
-            .filter(|path| path.is_file())
-            .map(|path| format!("[`paper/{}`]({})", file_name(&path), relative(here, &path)))
+        let mut references: Vec<String> = (self.references.iter())
+            .map(|(path, digest)| {
+                let file = file_name(path);
+                format!("[`paper/{file}`]({}) (`{digest}`)", relative(here, path))
+            })
             .collect();
-        references.sort();
         if references.is_empty() {
             references.push("none beside the specification".to_owned());
         }
@@ -106,8 +102,8 @@ impl ConformanceReceipt {
         )
     }
 
-    /// The section "Commits": the values of the generated files' headers, the `tla-rs` the
-    /// checks ran on, and the specification by content.
+    /// The section "Commits": the values of the generated files' headers, their code by content,
+    /// the `tla-rs` the checks ran on, and the specification by content.
     fn commits(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(f, "## Commits\n")?;
         writeln!(
@@ -121,6 +117,12 @@ impl ConformanceReceipt {
                 writeln!(f, "- {key}: `{value}`: {files} files")?;
             }
         }
+        let (files, content) = &self.content;
+        writeln!(
+            f,
+            "\nThe code below the headers, by the SHA-256 of the `Content:` lines of the {files} \
+             files in path order: `{content}`."
+        )?;
         writeln!(
             f,
             "\nThe checks ran on `tla-rs` {}, `ultrastate_tla`'s pin. The specification, by the \
@@ -133,13 +135,15 @@ impl ConformanceReceipt {
         writeln!(f)
     }
 
-    /// The section "Run": the threads and each check's time, which change from run to run.
+    /// The section "Run": the repository's commit, the threads and each check's time, which
+    /// change from run to run.
     fn run_section(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(f, "{RUN_SECTION}\n")?;
         writeln!(
             f,
             "Not compared by `--verify`: it changes from run to run.\n"
         )?;
+        writeln!(f, "- Commit: `{}`", self.commit)?;
         writeln!(f, "- Threads: {}", self.threads)?;
         for (check, elapsed) in &self.times {
             writeln!(f, "- {check}: {:.1} s", elapsed.as_secs_f64())?;

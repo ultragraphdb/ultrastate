@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 05:50:47 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 87f5e29f6e6201ce7adf10bdabc8c20541f0e900096487cd1a00541696332ee7
+// Content:    sha256 c0586b6a8f07818bd9771556e33c84428f735318b93c937328a77263ac042943
 
 //! Every value of `Event` (SynodPriest.tla:60), and α checked over them.
 
@@ -49,84 +49,78 @@ pub(super) fn values() -> Vec<Event> {
 
 /// The values of `Event` tagged `TryNewBallot`.
 fn try_new_ballot_values(all: &mut Vec<Event>) {
-    for x0 in 0..=1 {
-        all.push(Event::TryNewBallot { b: x0 });
+    for x0 in -2..=3 {
+        all.extend(Event::try_new_ballot(x0));
     }
 }
 
 /// The values of `Event` tagged `SendNextBallot`.
 fn send_next_ballot_values(all: &mut Vec<Event>) {
-    for x0 in 0..=2 {
-        all.push(Event::SendNextBallot { to: x0 });
+    for x0 in -2..=3 {
+        all.extend(Event::send_next_ballot(x0));
     }
 }
 
 /// The values of `Event` tagged `SendBeginBallot`.
 fn send_begin_ballot_values(all: &mut Vec<Event>) {
-    for x0 in 0..=2 {
-        all.push(Event::SendBeginBallot { to: x0 });
+    for x0 in -2..=3 {
+        all.extend(Event::send_begin_ballot(x0));
     }
 }
 
 /// The values of `Event` tagged `SendSuccess`.
 fn send_success_values(all: &mut Vec<Event>) {
-    for x0 in 0..=2 {
-        all.push(Event::SendSuccess { to: x0 });
+    for x0 in -2..=3 {
+        all.extend(Event::send_success(x0));
     }
 }
 
 /// The values of `Event` tagged `StartPolling`.
 fn start_polling_values(all: &mut Vec<Event>) {
     for x0 in subsets(0..=2) {
-        for x1 in 0..=1 {
-            all.push(Event::StartPolling { q: x0, d: x1 });
+        for x1 in -2..=3 {
+            all.extend(Event::start_polling(x0, x1));
         }
     }
 }
 
 /// The values of `Event` tagged `SendLastVote`.
 fn send_last_vote_values(all: &mut Vec<Event>) {
-    all.push(Event::SendLastVote);
+    all.push(Event::send_last_vote());
 }
 
 /// The values of `Event` tagged `SendVoted`.
 fn send_voted_values(all: &mut Vec<Event>) {
-    all.push(Event::SendVoted);
+    all.push(Event::send_voted());
 }
 
 /// The values of `Event` tagged `Succeed`.
 fn succeed_values(all: &mut Vec<Event>) {
-    all.push(Event::Succeed);
+    all.push(Event::succeed());
 }
 
 /// The values of `Event` tagged `Forget`.
 fn forget_values(all: &mut Vec<Event>) {
-    all.push(Event::Forget);
+    all.push(Event::forget());
 }
 
 /// The values of `Event` tagged `NextBallot`.
 fn next_ballot_values(all: &mut Vec<Event>) {
-    for x0 in 0..=2 {
-        for x1 in 0..=1 {
-            all.push(Event::NextBallot { to: x0, b: x1 });
+    for x0 in -2..=3 {
+        for x1 in -2..=3 {
+            all.extend(Event::next_ballot(x0, x1));
         }
     }
 }
 
 /// The values of `Event` tagged `LastVote`.
 fn last_vote_values(all: &mut Vec<Event>) {
-    for x0 in 0..=2 {
-        for x1 in 0..=1 {
-            for x2 in 0..=2 {
-                for x3 in -1..=1 {
-                    for x4 in -1..=1 {
-                        all.push(Event::LastVote {
-                            to: x0,
-                            b: x1,
-                            pst: x2,
-                            vbal: x3,
-                            vdec: x4,
-                        });
+    for x0 in -2..=3 {
+        for x1 in -2..=3 {
+            for x2 in -2..=3 {
+                for x3 in -2..=3 {
+                    for x4 in -2..=3 {
+                        all.extend(Event::last_vote(x0, x1, x2, x3, x4));
                     }
                 }
             }
@@ -136,14 +130,10 @@ fn last_vote_values(all: &mut Vec<Event>) {
 
 /// The values of `Event` tagged `BeginBallot`.
 fn begin_ballot_values(all: &mut Vec<Event>) {
-    for x0 in 0..=2 {
-        for x1 in 0..=1 {
-            for x2 in 0..=1 {
-                all.push(Event::BeginBallot {
-                    to: x0,
-                    b: x1,
-                    d: x2,
-                });
+    for x0 in -2..=3 {
+        for x1 in -2..=3 {
+            for x2 in -2..=3 {
+                all.extend(Event::begin_ballot(x0, x1, x2));
             }
         }
     }
@@ -151,14 +141,10 @@ fn begin_ballot_values(all: &mut Vec<Event>) {
 
 /// The values of `Event` tagged `Voted`.
 fn voted_values(all: &mut Vec<Event>) {
-    for x0 in 0..=2 {
-        for x1 in 0..=1 {
-            for x2 in 0..=2 {
-                all.push(Event::Voted {
-                    to: x0,
-                    b: x1,
-                    pst: x2,
-                });
+    for x0 in -2..=3 {
+        for x1 in -2..=3 {
+            for x2 in -2..=3 {
+                all.extend(Event::voted(x0, x1, x2));
             }
         }
     }
@@ -166,9 +152,9 @@ fn voted_values(all: &mut Vec<Event>) {
 
 /// The values of `Event` tagged `Success`.
 fn success_values(all: &mut Vec<Event>) {
-    for x0 in 0..=2 {
-        for x1 in 0..=1 {
-            all.push(Event::Success { to: x0, d: x1 });
+    for x0 in -2..=3 {
+        for x1 in -2..=3 {
+            all.extend(Event::success(x0, x1));
         }
     }
 }

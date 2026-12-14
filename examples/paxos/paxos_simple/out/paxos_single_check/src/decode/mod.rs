@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 06:38:22 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 821c583f9c57e358c6f6c7ed03b8f939407740cb88484cc7bc43a769991622b8
+// Content:    sha256 2716e883a1748929880a854ba07e0262fb331d6eb37d6fbeb2e1a23dc257e1b2
 
 //! The inverse of α: each type of `paxos_single` from its `tla-rs` value, one module per type, and
 //! the integers, Booleans, sets of integers, functions and sequences the types hold. A value that
@@ -55,23 +55,6 @@ impl Decode for i32 {
     }
 }
 
-/// A set of integers from the set of the positions of its bits.
-impl Decode for Set {
-    fn decode(value: &Value) -> Result<Self, DecodeError> {
-        let mut set: Set = 0;
-        for x in elements(value, "Set")? {
-            let bit = i32::decode(&x)
-                .ok()
-                .and_then(|n| u32::try_from(n).ok())
-                .filter(|bit| *bit < Set::BITS)
-                .ok_or_else(|| DecodeError::new("Set", value, "an element outside its bits"))?;
-            let one: Set = 1;
-            set |= one << bit;
-        }
-        Ok(set)
-    }
-}
-
 /// An array of `N` elements from the function from each index in `0..N` to its element.
 impl<T: Decode, const N: usize> Decode for [T; N] {
     fn decode(value: &Value) -> Result<Self, DecodeError> {
@@ -111,10 +94,35 @@ impl<T: Decode> Decode for Option<T> {
     }
 }
 
-/// An integer as stored from itself.
+/// A set of integers from the set of the positions of its bits; an element is refused outside
+/// the values a set holds, 0..=2.
+impl Decode for Set {
+    fn decode(value: &Value) -> Result<Self, DecodeError> {
+        let mut set: Set = 0;
+        for x in elements(value, "Set")? {
+            let bit = i32::decode(&x)
+                .ok()
+                .and_then(|n| u32::try_from(n).ok())
+                .filter(|bit| (0..=2).contains(bit))
+                .ok_or_else(|| DecodeError::new("Set", value, "an element outside its values"))?;
+            let one: Set = 1;
+            set |= one << bit;
+        }
+        Ok(set)
+    }
+}
+
+/// An integer as stored from itself; refused outside -1..=2, the model's integers.
 impl Decode for Int {
     fn decode(value: &Value) -> Result<Self, DecodeError> {
         let n = i32::decode(value)?;
+        if !(-1..=2).contains(&n) {
+            return Err(DecodeError::new(
+                "Int",
+                value,
+                "outside the model's integers",
+            ));
+        }
         Int::try_from(n).map_err(|_| DecodeError::new("Int", value, "outside the stored integers"))
     }
 }

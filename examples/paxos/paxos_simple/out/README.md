@@ -11,7 +11,9 @@ as it is.
 
 The crate holds:
 - the priest's types, one module each under `src/types/`, each struct with private fields,
-  getters and a checked constructor (`try_new`, `try_from_elements`);
+  getters and a checked constructor (`try_new`, `try_from_elements`); each union (`Message`,
+  `LocalEvent`, `Event`) a struct over the enum of its variants (`MessageCase`, ...), built by a
+  checked constructor per variant (`Message::next_ballot`, ...) and read through `case`;
 - `step` (from `Step`) and one module per event under `src/step/`;
 - `init_node` (from `InitNode`) and the other operators in `src/operators.rs`;
 - the model's constants and domains and the local events in `src/constants.rs`;
@@ -36,7 +38,8 @@ to give the pair back under α. `alpha` explores nothing either: it compares α 
 `init_node(p)` with `InitNode(p)`, and checks over every value it builds of each small type that α
 maps no two to one value, that the values number as many as the type's TLA+ set, that each lies
 in the set where the specification names it, and that decoding α of each gives it back. It builds
-a struct through the core's checked constructors, `try_new` and `try_from_elements`, from
+a struct or a union through the core's checked constructors, such as `try_new`,
+`try_from_elements` and `Message::next_ballot`, from
 candidates that include values outside the type, so the count also catches a constructor that
 admits one. It lists the types it skips, those of more than 2¹⁶ values. Each run prints its
 counts and a verdict:

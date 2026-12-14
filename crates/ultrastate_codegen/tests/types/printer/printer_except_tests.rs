@@ -261,7 +261,7 @@ fn expected() -> Vec<String> {
 /// Every node Load makes, and the outcome of every edit event, printed as `tla-rs` prints a
 /// tuple.
 const DRIVER: &str = r#"
-use se::{init_node, step, Event, Int};
+use se::{init_node, step, Event};
 fn t(items: Vec<String>) -> String {
     format!("<<{}>>", items.join(", "))
 }
@@ -269,23 +269,23 @@ fn ints(items: impl Iterator<Item = i32>) -> String {
     t(items.map(|x| x.to_string()).collect())
 }
 fn event(j: usize) -> Event {
-    let i = Int::try_from(j % 3).unwrap();
-    let v = Int::try_from(j / 3 % 2).unwrap();
+    let i = i32::try_from(j % 3).unwrap();
+    let v = i32::try_from(j / 3 % 2).unwrap();
     match j / 6 {
-        0 => Event::SetQ { i, v },
-        1 => Event::AddQ { i, v },
-        2 => Event::Both { i, v },
-        3 => Event::Deep { i, v },
-        4 => Event::Inner { i, v },
-        5 => Event::Fun { i, v },
-        6 => Event::Rec { i, v },
-        7 => Event::Push { i, v },
-        _ => Event::Read { i, v },
+        0 => Event::set_q(i, v).unwrap(),
+        1 => Event::add_q(i, v).unwrap(),
+        2 => Event::both(i, v).unwrap(),
+        3 => Event::deep(i, v).unwrap(),
+        4 => Event::inner(i, v).unwrap(),
+        5 => Event::fun(i, v).unwrap(),
+        6 => Event::rec(i, v).unwrap(),
+        7 => Event::push(i, v).unwrap(),
+        _ => Event::read(i, v).unwrap(),
     }
 }
 fn main() {
     for k in 0..1365 {
-        let s = step(init_node(0), Event::Load { n: Int::try_from(k).unwrap() }).node();
+        let s = step(init_node(0), Event::load(k).unwrap()).node();
         for j in 0..54 {
             let n = step(s, event(j)).node();
             let w = t(n.w().iter().map(|x| ints(x.iter())).collect());

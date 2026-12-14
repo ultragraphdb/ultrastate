@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 08:00:29 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 98f72e72df93, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 0f09d3a44daa0ab3a30422a0eaa44e248dfdf205e872681c68971d0196124cb6
+// Content:    sha256 6c0c8c4301ab4a00587d1ca164407263c3de43af121cd206cc12e4cb67c6285c
 
 //! The type `ConformanceReceipt`.
 
@@ -30,8 +30,9 @@ use crate::{CheckReport, ControlRun};
 
 /// The receipt of `paxos_single`: every check that establishes one of its claims, run in full on
 /// the model, and what the receipt names besides: the model's constants, the SHA-256 of the
-/// configuration and of each module the model reads, and the values of the generated crates'
-/// headers. It passes when every check passes and the counts agree across the checks; only then
+/// configuration, of each module the model reads and of each reference file, the values of the
+/// generated crates' headers with the SHA-256 of their `Content:` lines, and the repository's
+/// commit at the run. It passes when every check passes and the counts agree across the checks; only then
 /// is it written, as Markdown, by its `Display`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConformanceReceipt {
@@ -40,6 +41,9 @@ pub struct ConformanceReceipt {
     constants: Vec<String>,
     digests: Vec<(String, String)>,
     headers: Vec<(&'static str, Vec<(String, usize)>)>,
+    content: (usize, String),
+    references: Vec<(PathBuf, String)>,
+    commit: String,
     model_check: ModelCheck,
     obligations: Result<ObligationReport, String>,
     alpha: CheckReport,
@@ -88,15 +92,47 @@ impl ConformanceReceipt {
                 "the explorations of steps and edges reached {steps} and {edges} states"
             ));
         }
+        if check.passes() {
+            failures.extend(self.relation_failures(edges));
+        }
+        if let Some(control) = &self.control {
+            failures.extend(control.failures());
+        }
+        failures
+    }
+
+    /// Why `tla-rs`'s search, which passed, is not over the relations the other checks
+    /// evaluate: it does not explore `Init` and `Next`, its distinct states are not the
+    /// `edges` states the generated cluster reached, or its steps, the states it generated less
+    /// the initial ones, are not the successors `Next` gave on the states compared.
+    fn relation_failures(&self, edges: usize) -> Vec<String> {
+        let check = &self.model_check;
+        let mut failures = Vec::new();
+        if !check.explores_init_and_next() {
+            failures.push(format!(
+                "tla-rs explored the initial predicate {} and the next-state relation {}, not \
+                 `Init` and `Next`, which the other checks evaluate",
+                check.init().join(" /\\ "),
+                check.next().unwrap_or("none")
+            ));
+        }
         let distinct = check.distinct().and_then(|d| usize::try_from(d).ok());
-        if check.passes() && distinct != Some(edges) {
+        if distinct != Some(edges) {
             failures.push(format!(
                 "tla-rs reached {} distinct states, the generated cluster {edges}",
                 distinct.map_or_else(|| "no".to_owned(), |d| d.to_string())
             ));
         }
-        if let Some(control) = &self.control {
-            failures.extend(control.failures());
+        let steps = (check.generated())
+            .and_then(|g| usize::try_from(g).ok())
+            .and_then(|g| g.checked_sub(self.initial_states));
+        let successors = self.edges.edges().map(|e| e.spec());
+        if steps != successors {
+            failures.push(format!(
+                "tla-rs took {} steps, and `Next` gave {} successors on the states compared",
+                steps.map_or_else(|| "no".to_owned(), |s| s.to_string()),
+                successors.map_or_else(|| "no".to_owned(), |s| s.to_string())
+            ));
         }
         failures
     }

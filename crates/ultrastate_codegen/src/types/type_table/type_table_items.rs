@@ -4,7 +4,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use crate::utils::code::variant;
-use crate::utils::names::{cite, pascal, snake};
+use crate::utils::names::{cite, snake, variant_name};
+use crate::utils::wrap::item_doc;
 use crate::{GenError, TypeDef, TypeField, TypeItem, TypeKind, TypeTable, TypeVariant};
 
 /// The derives of every generated type: values are `Copy`, compared and hashed by content.
@@ -12,9 +13,9 @@ pub(super) const DERIVE: &str =
     "#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]";
 
 impl TypeTable {
-    /// One item per type, in the order of [`TypeTable::defs`]: its definition, with its getters,
-    /// the `From` impls into each union that holds all its variants, and the narrowings from a
-    /// wider union the printed code calls. `field_vis` is the
+    /// One item per type, in the order of [`TypeTable::defs`]: its definition, with its getters
+    /// or checked constructors, the `From` impls into each union that holds all its variants,
+    /// and the narrowings from a wider union the printed code calls. `field_vis` is the
     /// visibility of struct fields: private in one file, `pub(crate) ` across files.
     ///
     /// # Errors
@@ -22,11 +23,17 @@ impl TypeTable {
     pub fn type_items(&self, field_vis: &str) -> Result<Vec<TypeItem>, GenError> {
         let mut items = Vec::new();
         for def in &self.defs {
-            let doc = format!("/// `{}` ({}).", def.name(), cite(def.location()));
+            let doc = match self.built_in.get(def.name()) {
+                Some(within) => item_doc(&anonymous_doc(def, within)).trim_end().to_owned(),
+                None => format!("/// `{}` ({}).", def.name(), cite(def.location())),
+            };
             let code = match def.kind() {
                 TypeKind::Struct(fields) => self.struct_code(def, &doc, fields, field_vis)?,
                 TypeKind::Enum(values) => enum_code(def, &doc, values),
-                TypeKind::Union(variants) => union_code(def, &doc, variants)?,
+                TypeKind::Union(variants) => {
+                    items.push(self.union_item(def, variants, field_vis)?);
+                    continue;
+                }
                 TypeKind::Seq(element, capacity) => self.seq_code(def, &doc, element, *capacity)?,
                 TypeKind::BitSet(element, count) => self.bitset_code(def, element, *count),
             };
@@ -119,48 +126,38 @@ impl TypeTable {
     }
 }
 
+/// The documentation of the struct `def` of records no definition names, the first built in the
+/// definition `within`.
+fn anonymous_doc(def: &TypeDef, within: &str) -> String {
+    let fields: Vec<String> = match def.kind() {
+        TypeKind::Struct(fields) => fields.iter().map(|f| format!("`{}`", f.name())).collect(),
+        TypeKind::Enum(_) | TypeKind::Union(_) | TypeKind::Seq(..) | TypeKind::BitSet(..) => {
+            Vec::new()
+        }
+    };
+    let listed = match fields.as_slice() {
+        [] => String::new(),
+        [one] => one.clone(),
+        [init @ .., last] => format!("{} and {last}", init.join(", ")),
+    };
+    format!(
+        "The records of the fields {listed}, which no definition names; `{within}` builds the \
+         first the generator meets ({}).",
+        cite(def.location())
+    )
+}
+
 /// The enum `def` of unit variants, one per string.
 fn enum_code(def: &TypeDef, doc: &str, values: &[String]) -> String {
     let variants: Vec<String> = values
         .iter()
-        .map(|v| format!("    /// `\"{v}\"`.\n    {},", pascal(v)))
+        .map(|v| format!("    /// `\"{v}\"`.\n    {},", variant_name(v)))
         .collect();
     format!(
         "{doc}\n{DERIVE}\npub enum {} {{\n{}\n}}\n",
         def.name(),
         variants.join("\n")
     )
-}
-
-/// The enum `def` of a union, a unit variant for a tag without fields.
-fn union_code(def: &TypeDef, doc: &str, variants: &[TypeVariant]) -> Result<String, GenError> {
-    let mut out = Vec::new();
-    for v in variants {
-        let mut fields = Vec::new();
-        for field in v.fields() {
-            fields.push(format!(
-                "        /// `{}` ({}).\n        {}: {},",
-                field.name(),
-                cite(field.location()),
-                snake(field.name()),
-                field.ty().storage_type()?
-            ));
-        }
-        let tag = v.tag();
-        out.push(if fields.is_empty() {
-            format!("    /// `tag = \"{tag}\"`.\n    {tag},")
-        } else {
-            format!(
-                "    /// `tag = \"{tag}\"`.\n    {tag} {{\n{}\n    }},",
-                fields.join("\n")
-            )
-        });
-    }
-    Ok(format!(
-        "{doc}\n{DERIVE}\npub enum {} {{\n{}\n}}\n",
-        def.name(),
-        out.join("\n")
-    ))
 }
 
 /// `impl From<small> for big`: each variant to the variant of the same tag.

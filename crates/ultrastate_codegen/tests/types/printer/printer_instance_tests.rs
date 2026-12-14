@@ -137,7 +137,9 @@ fn a_case_whose_first_arm_alone_fixes_no_type_takes_the_type_of_a_later_arm() {
     assert!(function("mk").contains("_ => q,"));
     let inner = function("mk2");
     assert!(
-        inner.contains("Event::Arm { l: m_l } => IntSeq2::EMPTY.push(i32::from(m_l)).push(1),"),
+        inner.contains(
+            "Event(EventCase::Arm { l: m_l }) => IntSeq2::EMPTY.push(i32::from(m_l)).push(1),"
+        ),
         "{inner}"
     );
 }
@@ -183,7 +185,7 @@ fn an_event_an_arm_matched_is_sent_as_the_message_of_its_variant() {
     let code = function("step_nop");
     assert!(code.contains("fn step_nop(s: Node) -> NodeOut {"), "{code}");
     assert!(
-        code.contains("out: MessageSeq1::EMPTY.push(Message::Nop)"),
+        code.contains("out: MessageSeq1::EMPTY.push(Message(MessageCase::Nop))"),
         "{code}"
     );
 }
@@ -206,10 +208,11 @@ fn an_event_an_operator_sends_is_narrowed_to_a_message() {
         narrow.1,
         "impl Message {\n    /// `x` as the `Message` of its tag. A context that expects a `Message` \
          receives one by T3, so\n    /// the fallback is never taken.\n    pub(crate) fn \
-         of_event(x: Event) -> Self {\n        let found = match x {\n            Event::Nop => \
-         Some(Self::Nop),\n            Event::Echo { l } => Some(Self::Echo { l }),\n            \
+         of_event(x: Event) -> Self {\n        let found = match x {\n            \
+         Event(EventCase::Nop) => Some(Message(MessageCase::Nop)),\n            \
+         Event(EventCase::Echo { l }) => Some(Message(MessageCase::Echo { l })),\n            \
          _ => None,\n        };\n        debug_assert!(found.is_some(), \"a value of Message \
-         (T3)\");\n        found.unwrap_or(Message::Nop)\n    }\n}\n"
+         (T3)\");\n        found.unwrap_or(Message(MessageCase::Nop))\n    }\n}\n"
     );
 }
 
@@ -227,33 +230,33 @@ fn expected() -> Vec<String> {
 /// Every node Load makes, and the outcome of every other event, the message sent included,
 /// printed as `tla-rs` prints a tuple.
 const DRIVER: &str = r#"
-use calls::{init_node, step, Event, Int, Message};
+use calls::{init_node, step, Event, MessageCase};
 fn t(items: Vec<String>) -> String {
     format!("<<{}>>", items.join(", "))
 }
 fn ints(items: impl Iterator<Item = i32>) -> String {
     t(items.map(|x| x.to_string()).collect())
 }
-fn int(x: usize) -> Int {
-    Int::try_from(x).unwrap()
+fn int(x: usize) -> i32 {
+    i32::try_from(x).unwrap()
 }
 fn event(j: usize) -> Event {
     let l = int(j % 4);
     match j / 4 {
-        0 => Event::Wide { l },
-        1 => Event::Count { l },
-        2 => Event::Lens { l },
-        3 => Event::Else { l },
-        4 => Event::Arm { l },
-        5 => Event::Name { l },
-        6 => Event::Want { l },
-        7 => Event::Echo { l },
-        _ => Event::Nop,
+        0 => Event::wide(l).unwrap(),
+        1 => Event::count(l).unwrap(),
+        2 => Event::lens(l).unwrap(),
+        3 => Event::else_value(l).unwrap(),
+        4 => Event::arm(l).unwrap(),
+        5 => Event::name(l).unwrap(),
+        6 => Event::want(l).unwrap(),
+        7 => Event::echo(l).unwrap(),
+        _ => Event::nop(),
     }
 }
 fn main() {
     for i in 0..840 {
-        let load = Event::Load { n: int(i % 21), m: int(i / 21 % 5), v: int(i / 105) };
+        let load = Event::load(int(i % 21), int(i / 21 % 5), int(i / 105)).unwrap();
         let s = step(init_node(0), load).node();
         for j in 0..33 {
             let o = step(s, event(j));
@@ -263,10 +266,10 @@ fn main() {
                 ints(n.r().iter()),
                 n.v().to_string(),
                 o.out().len().to_string(),
-                match o.out().iter().next() {
+                match o.out().iter().next().map(|m| m.case()) {
                     None => -1,
-                    Some(Message::Nop) => 9,
-                    Some(Message::Echo { l }) => i32::from(l),
+                    Some(MessageCase::Nop) => 9,
+                    Some(MessageCase::Echo { l }) => i32::from(l),
                 }
                 .to_string(),
             ];

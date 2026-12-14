@@ -11,7 +11,7 @@ use crate::types::env::Env;
 use crate::types::top_case::TopCase;
 use crate::utils::code::{bare, unblock, uses, variant};
 use crate::utils::hoist::hoist;
-use crate::utils::names::{cite, snake};
+use crate::utils::names::{cite, snake, variant_name};
 use crate::utils::tidy::tidy;
 use crate::{FnGroup, FnItem, GenError, RustType, TypeField};
 
@@ -211,7 +211,7 @@ impl Printer<'_> {
         used: &[(&TypeField, String)],
         env: &Env,
     ) -> Result<String, GenError> {
-        let helper = format!("{}_{}", t.name, snake(scope.tag));
+        let helper = format!("{}_{}", t.name, snake(&variant_name(scope.tag)));
         let at = self.location(env.module, scope.cond.span.start);
         let what = format!(
             "the arm `{}.tag = \"{}\"` of {}",

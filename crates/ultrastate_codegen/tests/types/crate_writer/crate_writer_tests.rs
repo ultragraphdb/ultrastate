@@ -53,6 +53,23 @@ fn keeps_unchanged_files_with_their_header() {
 }
 
 #[test]
+fn rewrites_every_file_whose_provenance_changed() {
+    let dir = scratch("writer_provenance");
+    let writer = CrateWriter::new(&dir);
+    let _first = writer.write(&files(""), &provenance("t1")).unwrap();
+    let moved = Provenance::new("t2", "Spec.tla", "d", true, "N = 1", "gen");
+    let report = writer.write(&files(""), &moved).unwrap();
+    assert_eq!(report.written().len(), 3);
+    assert!(report.kept().is_empty());
+    let lib = read(&dir, "src/lib.rs");
+    assert!(
+        lib.contains("// Source:     Spec.tla (ultrastate d, committed)\n"),
+        "{lib}"
+    );
+    assert!(lib.contains("// Generated:  t2\n"), "{lib}");
+}
+
+#[test]
 fn rewrites_a_changed_file_only() {
     let dir = scratch("writer_changed");
     let writer = CrateWriter::new(&dir);

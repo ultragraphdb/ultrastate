@@ -24,43 +24,10 @@ impl ClusterCode {
         shape: &ClusterShape<'_>,
     ) -> Result<String, GenError> {
         let module = model.module();
-        let (p, e, r, m, slot) = (
-            &self.node,
-            &self.event,
-            &self.result,
-            &self.message,
-            &self.slot,
-        );
+        let (p, e, r, slot) = (&self.node, &self.event, &self.result, &self.slot);
         let nodes = self.field_name(shape.nodes().index());
         let net = self.field_name(shape.net().index());
-        let (sent_known, send) = match &self.out {
-            RustType::Opt(_) => (
-                format!("{r}.out.is_none_or(|{m}| self.{net}.contains({m}))"),
-                format!(
-                    "if let Some({m}) = {r}.out {{\n            {net} = {net}.with({m});\n        }}"
-                ),
-            ),
-            RustType::Seq(..) => (
-                format!("{r}.out.iter().all(|{m}| self.{net}.contains({m}))"),
-                format!(
-                    "for {m} in {r}.out.iter() {{\n            {net} = {net}.with({m});\n        }}"
-                ),
-            ),
-            RustType::Int(_)
-            | RustType::Bool
-            | RustType::Enum(_)
-            | RustType::Bits(_)
-            | RustType::Array(..)
-            | RustType::Struct(_)
-            | RustType::Union(_)
-            | RustType::Subset(_)
-            | RustType::Unknown => {
-                return Err(GenError::unsupported(
-                    "a step result whose out is neither an Option nor a sequence of messages",
-                    None,
-                ));
-            }
-        };
+        let (sent_known, send) = self.sent_code(&net)?;
         let history: String = self
             .history
             .iter()
@@ -89,6 +56,41 @@ impl ClusterCode {
             fields = all.join(", "),
         ))
     }
+
+    /// For the step result's `out`, an `Option` or a sequence of messages: the condition that
+    /// `net` holds every message it sends, and the code that adds them to the local `net`.
+    ///
+    /// # Errors
+    /// [`GenError::Unsupported`] when `out` is neither.
+    fn sent_code(&self, net: &str) -> Result<(String, String), GenError> {
+        let (r, m) = (&self.result, &self.message);
+        match &self.out {
+            RustType::Opt(_) => Ok((
+                format!("{r}.out.is_none_or(|{m}| self.{net}.contains({m}))"),
+                format!(
+                    "if let Some({m}) = {r}.out {{\n            {net} = {net}.with({m});\n        }}"
+                ),
+            )),
+            RustType::Seq(..) => Ok((
+                format!("{r}.out.iter().all(|{m}| self.{net}.contains({m}))"),
+                format!(
+                    "for {m} in {r}.out.iter() {{\n            {net} = {net}.with({m});\n        }}"
+                ),
+            )),
+            RustType::Int(_)
+            | RustType::Bool
+            | RustType::Enum(_)
+            | RustType::Bits(_)
+            | RustType::Array(..)
+            | RustType::Struct(_)
+            | RustType::Union(_)
+            | RustType::Subset(_)
+            | RustType::Unknown => Err(GenError::unsupported(
+                "a step result whose out is neither an Option nor a sequence of messages",
+                None,
+            )),
+        }
+    }
 }
 
 /// The state struct, `init` and the getters.
@@ -97,9 +99,11 @@ pub(super) fn state_code(code: &ClusterCode, model: &TlaModel, shape: &ClusterSh
     let mut fields = Vec::new();
     let mut inits = Vec::new();
     let mut getters = Vec::new();
-    for ((field, ty, tla), init) in code.fields.iter().zip(&code.init) {
+    for (((field, ty, tla), init), typed) in code.fields.iter().zip(&code.init).zip(&code.typed_at)
+    {
         let storage = ty.storage_type().unwrap_or_default();
-        fields.push(format!("    /// `{tla}`.\n    {field}: {storage},"));
+        let doc = format!("`{tla}` ({})", cite(typed));
+        fields.push(format!("    /// {doc}.\n    {field}: {storage},"));
         inits.push(format!("{field}: {init}"));
         let (returns, read) = if matches!(ty, RustType::Array(..)) {
             (format!("&{storage}"), format!("&self.{field}"))
@@ -110,11 +114,17 @@ pub(super) fn state_code(code: &ClusterCode, model: &TlaModel, shape: &ClusterSh
             )
         };
         getters.push(format!(
-            "    /// `{tla}`.\n    #[must_use]\n    pub fn {field}(&self) -> {returns} {{\n        {read}\n    }}"
+            "    /// {doc}.\n    #[must_use]\n    pub fn {field}(&self) -> {returns} {{\n        {read}\n    }}"
         ));
     }
+    let declared = module
+        .spec()
+        .variables
+        .first()
+        .map(|v| format!(" ({})", cite(&module.location(v.module, v.span.start))))
+        .unwrap_or_default();
     format!(
-        "/// The state of the cluster of `{source}.tla`, its variables.\n{DERIVE}\npub struct {name} {{\n{fields}\n}}\n\n\
+        "/// The state of the cluster of `{source}.tla`: its `VARIABLES`{declared}.\n{DERIVE}\npub struct {name} {{\n{fields}\n}}\n\n\
          impl {name} {{\n    /// `{init}` ({at}): the initial state, the only one `{init}` admits.\n    #[must_use]\n    \
          pub fn init() -> Self {{\n        Self {{ {inits} }}\n    }}\n\n{getters}\n}}\n",
         source = shape.module(),

@@ -34,3 +34,27 @@ fn the_cluster_variables_have_finite_types() {
     assert_eq!(pairs.cardinality(), Some(4));
     assert!(types.variable("nothing").is_none());
 }
+
+#[test]
+fn each_variable_is_typed_at_its_conjunct_of_type_ok() {
+    let types = ClusterTypes::read(synod_model()).unwrap();
+    let lines: Vec<(&str, String, usize)> = types
+        .variables()
+        .iter()
+        .map(|v| {
+            (
+                v.name(),
+                v.typed_at().module().to_owned(),
+                v.typed_at().line(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        lines,
+        [
+            ("nodes", "SynodCluster".to_owned(), 22),
+            ("net", "SynodCluster".to_owned(), 23),
+            ("votes", "SynodCluster".to_owned(), 24),
+        ]
+    );
+}

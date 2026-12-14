@@ -5,19 +5,19 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 05:44:36 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 409eefaf7532b3654a9b14c6abbea577f89e29e9b8b173a950acf02069033325
+// Content:    sha256 2739d67f51c8cfe23f8161ccaf39dbc29e308220ec84191de4f9f711f9824de2
 
 //! The type `BallotDecreeSet`.
 
-/// The subsets of `0..1 \X 0..1` (SynodCluster.tla:17), as a bitset: bit `i` holds the element
-/// numbered `i`.
+/// The subsets of `0..1 \X 0..1`, as a bitset: bit `i` holds the element numbered `i`. `TypeOK`
+/// types `votes` with them (SynodCluster.tla:24).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct BallotDecreeSet {
     /// The bits, `8` to a word.

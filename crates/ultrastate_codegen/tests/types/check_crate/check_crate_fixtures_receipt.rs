@@ -4,12 +4,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! The receipt of a fixture check crate: written only when every check passes, compared by
-//! `--verify` above its section "Run", and refused with a control the checks do not catch.
+//! `--verify` above its section "Run", and refused with a control the checks do not catch or a
+//! specification other than the oracle's `Init` and `Next`.
 
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
-use super::check_workspace::{check, scratch, target};
+use super::check_workspace::{check, repo, scratch, target};
 use super::workspace;
 
 /// The run of `name`'s check binary in mode `receipt` with `args`, writing to `file`.
@@ -63,7 +64,9 @@ fn a_passing_fixture_writes_its_receipt_and_verify_accepts_it_at_other_threads()
         "- Generator: `ultrastate_codegen 0.1.0 (gen)`: ",
         "- `MixedCluster.cfg`: `",
         "- `MixedNode`: `",
+        "\nThe code below the headers, by the SHA-256 of the `Content:` lines of the ",
         "## Run\n\nNot compared by `--verify`",
+        "- Commit: `",
         "- Threads: 1\n",
     ] {
         assert!(text.contains(part), "{part} in\n{text}");
@@ -161,4 +164,102 @@ fn the_receipt_flags_go_with_the_mode_receipt_alone() {
         let error = String::from_utf8_lossy(&output.stderr);
         assert!(error.contains("usage: mixed_check"), "{error}");
     }
+}
+
+/// The `--config` flag of the cluster fixture `cfg`.
+fn config_flag(cfg: &str) -> String {
+    let config = repo()
+        .join("crates/ultrastate_codegen/tests/fixtures/clusters")
+        .join(cfg);
+    format!("--config={}", config.display())
+}
+
+#[test]
+fn a_specification_that_explores_other_steps_than_next_fails_the_receipt() {
+    let file = receipt_file("receipt_probe");
+    let output = receipt(
+        "mixed",
+        &file,
+        &["--threads=2", &config_flag("MixedProbe.cfg")],
+    );
+    let (out, err) = printed(&output);
+    assert_eq!(output.status.code(), Some(1), "{out}\n{err}");
+    for failure in [
+        // Init's conjuncts and Spec2's action, each where it is written.
+        "failure: tla-rs explored the initial predicate line 11, col 12 to line 11, col 45 of \
+         module MixedCluster /\\ line 12, col 12 to line 12, col 19 of module MixedCluster and \
+         the next-state relation line 9, col 18 to line 9, col 52 of module MixedProbe, not \
+         `Init` and `Next`, which the other checks evaluate\n",
+        "failure: tla-rs took 304 steps, and `Next` gave 496 successors on the states compared\n",
+    ] {
+        assert!(err.contains(failure), "{failure} in\n{err}");
+    }
+    assert!(
+        !err.contains("distinct states, the generated cluster"),
+        "{err}"
+    );
+    assert!(!file.exists());
+}
+
+#[test]
+fn a_property_of_an_instances_initial_predicate_alone_states_no_refinement() {
+    let file = receipt_file("receipt_refine");
+    let output = receipt(
+        "mixed",
+        &file,
+        &["--threads=2", &config_flag("MixedRefine.cfg")],
+    );
+    let (out, err) = printed(&output);
+    assert_eq!(output.status.code(), Some(0), "{out}\n{err}");
+    let text = std::fs::read_to_string(&file).unwrap();
+    assert!(text.contains("- Properties: `OnlyInit`\n"), "{text}");
+    assert!(text.contains("satisfies `OnlyInit`"), "{text}");
+    assert!(!text.contains("refines"), "{text}");
+}
+
+#[test]
+fn the_reference_files_are_named_with_their_digest_and_a_dot_file_is_not() {
+    let dir = scratch("receipt_reference");
+    let clusters = repo().join("crates/ultrastate_codegen/tests/fixtures/clusters");
+    let (spec, paper) = (dir.join("spec"), dir.join("paper"));
+    std::fs::create_dir_all(spec.join("lib")).unwrap();
+    std::fs::create_dir_all(&paper).unwrap();
+    for file in [
+        "MixedCluster.tla",
+        "MixedNode.tla",
+        "MixedCluster.cfg",
+        "lib/BoundedSeq.tla",
+    ] {
+        let _bytes = std::fs::copy(clusters.join(file), spec.join(file)).unwrap();
+    }
+    std::fs::write(paper.join("README.md"), "The paper.\n").unwrap();
+    let file = dir.join("out.receipt.md");
+    let config = format!("--config={}", spec.join("MixedCluster.cfg").display());
+    let output = receipt("mixed", &file, &["--threads=2", &config]);
+    assert_eq!(output.status.code(), Some(0), "{:?}", printed(&output));
+    let text = std::fs::read_to_string(&file).unwrap();
+    // The SHA-256 of "The paper.\n".
+    let reference = "- Reference: [`paper/README.md`](paper/README.md) \
+                     (`09adb5d3512f1d5adbb4156d60ccb8e1193b3f5d36b806f1bc6af4c77b8c7f63`)\n";
+    assert!(text.contains(reference), "{text}");
+    std::fs::write(paper.join(".DS_Store"), "x").unwrap();
+    let verified = receipt("mixed", &file, &["--threads=2", &config, "--verify"]);
+    assert_eq!(verified.status.code(), Some(0), "{:?}", printed(&verified));
+    std::fs::write(paper.join("README.md"), "The paper, edited.\n").unwrap();
+    let edited = receipt("mixed", &file, &["--threads=2", &config, "--verify"]);
+    let (_, err) = printed(&edited);
+    assert_eq!(edited.status.code(), Some(1), "{err}");
+    assert!(err.contains("+ - Reference: [`paper/README.md`]"), "{err}");
+}
+
+#[test]
+fn verify_without_a_receipt_cannot_run() {
+    let file = receipt_file("receipt_missing").join("none.md");
+    let output = receipt("mixed", &file, &["--threads=2", "--verify"]);
+    let (out, err) = printed(&output);
+    assert_eq!(output.status.code(), Some(2), "{out}\n{err}");
+    assert!(
+        err.contains(&format!("the receipt {}: ", file.display())),
+        "{err}"
+    );
 }

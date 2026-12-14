@@ -21,9 +21,12 @@ fn constant(name: &str) -> String {
 fn lists_the_local_events_in_rust_order() {
     let local = constant("LOCAL_EVENT");
     assert!(local.starts_with(
-        "/// The values of `LocalEvent` (SynodPriest.tla:54).\npub const LOCAL_EVENT: [Event; 31] = [\n    Event::TryNewBallot { b: 0 },\n    Event::TryNewBallot { b: 1 },\n"
+        "/// The values of `LocalEvent` (SynodPriest.tla:54).\npub const LOCAL_EVENT: [Event; 31] = [\n    Event(EventCase::TryNewBallot { b: 0 }),\n    Event(EventCase::TryNewBallot { b: 1 }),\n"
     ), "{local}");
-    assert!(local.ends_with("    Event::Forget,\n];\n"), "{local}");
+    assert!(
+        local.ends_with("    Event(EventCase::Forget),\n];\n"),
+        "{local}"
+    );
 }
 
 #[test]

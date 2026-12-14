@@ -5,21 +5,21 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 05:44:36 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 3f2a0138bd88cc7a58c7f82e47a2d1b9b48cac1adc2cee0201c00649d1dc5a92
+// Content:    sha256 199cbf0a6a2ecd3c186f331f08d701390d4b0d40bd724da401ba679f5c8fdf26
 
 //! The type `MessageSet`.
 
 use crate::Message;
 
-/// The subsets of `Message` (SynodCluster.tla:17), as a bitset: bit `i` holds the element numbered
-/// `i`.
+/// The subsets of `Message`, as a bitset: bit `i` holds the element numbered `i`. `TypeOK` types
+/// `net` with them (SynodCluster.tla:23).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct MessageSet {
     /// The bits, `64` to a word.

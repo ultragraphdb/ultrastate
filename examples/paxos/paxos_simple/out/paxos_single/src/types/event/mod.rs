@@ -5,101 +5,180 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 c90c675bc5a0c0fefd8e128aa18e924974553314524510c419c569f6e79ee0df
+// Content:    sha256 a5836ecee17fb1fab5ed0f846fb22e20fa0b9fa2560e904212c38ae73fde032b
 
 //! The type `Event`.
 
+mod event_case;
+mod event_debug;
 mod event_from;
-use crate::{Int, Set};
+use crate::{narrow, Set};
+pub use event_case::EventCase;
 
-/// `Event` (SynodPriest.tla:60).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum Event {
-    /// `tag = "TryNewBallot"`.
-    TryNewBallot {
-        /// `b` (SynodPriest.tla:55).
-        b: Int,
-    },
-    /// `tag = "SendNextBallot"`.
-    SendNextBallot {
-        /// `to` (SynodPriest.tla:56).
-        to: Int,
-    },
-    /// `tag = "SendBeginBallot"`.
-    SendBeginBallot {
-        /// `to` (SynodPriest.tla:56).
-        to: Int,
-    },
-    /// `tag = "SendSuccess"`.
-    SendSuccess {
-        /// `to` (SynodPriest.tla:56).
-        to: Int,
-    },
-    /// `tag = "StartPolling"`.
-    StartPolling {
-        /// `q` (SynodPriest.tla:57).
-        q: Set,
-        /// `d` (SynodPriest.tla:57).
-        d: Int,
-    },
-    /// `tag = "SendLastVote"`.
-    SendLastVote,
-    /// `tag = "SendVoted"`.
-    SendVoted,
-    /// `tag = "Succeed"`.
-    Succeed,
-    /// `tag = "Forget"`.
-    Forget,
-    /// `tag = "NextBallot"`.
-    NextBallot {
-        /// `to` (SynodPriest.tla:47).
-        to: Int,
-        /// `b` (SynodPriest.tla:47).
-        b: Int,
-    },
-    /// `tag = "LastVote"`.
-    LastVote {
-        /// `to` (SynodPriest.tla:48).
-        to: Int,
-        /// `b` (SynodPriest.tla:48).
-        b: Int,
-        /// `pst` (SynodPriest.tla:48).
-        pst: Int,
-        /// `vbal` (SynodPriest.tla:49).
-        vbal: Int,
-        /// `vdec` (SynodPriest.tla:49).
-        vdec: Int,
-    },
-    /// `tag = "BeginBallot"`.
-    BeginBallot {
-        /// `to` (SynodPriest.tla:50).
-        to: Int,
-        /// `b` (SynodPriest.tla:50).
-        b: Int,
-        /// `d` (SynodPriest.tla:50).
-        d: Int,
-    },
-    /// `tag = "Voted"`.
-    Voted {
-        /// `to` (SynodPriest.tla:51).
-        to: Int,
-        /// `b` (SynodPriest.tla:51).
-        b: Int,
-        /// `pst` (SynodPriest.tla:51).
-        pst: Int,
-    },
-    /// `tag = "Success"`.
-    Success {
-        /// `to` (SynodPriest.tla:52).
-        to: Int,
-        /// `d` (SynodPriest.tla:52).
-        d: Int,
-    },
+/// `Event` (SynodPriest.tla:60): a value of one of its variants, built by the checked constructor
+/// of its tag and read through `case`.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct Event(pub(crate) EventCase);
+
+impl Event {
+    /// The variant `TryNewBallot` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn try_new_ballot(b: i32) -> Option<Self> {
+        let valid = (0..=1).contains(&b);
+        if !valid {
+            return None;
+        }
+        Some(Self(EventCase::TryNewBallot { b: narrow(b) }))
+    }
+
+    /// The variant `SendNextBallot` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn send_next_ballot(to: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to);
+        if !valid {
+            return None;
+        }
+        Some(Self(EventCase::SendNextBallot { to: narrow(to) }))
+    }
+
+    /// The variant `SendBeginBallot` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn send_begin_ballot(to: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to);
+        if !valid {
+            return None;
+        }
+        Some(Self(EventCase::SendBeginBallot { to: narrow(to) }))
+    }
+
+    /// The variant `SendSuccess` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn send_success(to: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to);
+        if !valid {
+            return None;
+        }
+        Some(Self(EventCase::SendSuccess { to: narrow(to) }))
+    }
+
+    /// The variant `StartPolling` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn start_polling(q: Set, d: i32) -> Option<Self> {
+        let valid = (q & !7) == 0 && (0..=1).contains(&d);
+        if !valid {
+            return None;
+        }
+        Some(Self(EventCase::StartPolling { q, d: narrow(d) }))
+    }
+
+    /// The variant `SendLastVote`.
+    #[must_use]
+    pub fn send_last_vote() -> Self {
+        Self(EventCase::SendLastVote)
+    }
+
+    /// The variant `SendVoted`.
+    #[must_use]
+    pub fn send_voted() -> Self {
+        Self(EventCase::SendVoted)
+    }
+
+    /// The variant `Succeed`.
+    #[must_use]
+    pub fn succeed() -> Self {
+        Self(EventCase::Succeed)
+    }
+
+    /// The variant `Forget`.
+    #[must_use]
+    pub fn forget() -> Self {
+        Self(EventCase::Forget)
+    }
+
+    /// The variant `NextBallot` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn next_ballot(to: i32, b: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to) && (0..=1).contains(&b);
+        if !valid {
+            return None;
+        }
+        Some(Self(EventCase::NextBallot {
+            to: narrow(to),
+            b: narrow(b),
+        }))
+    }
+
+    /// The variant `LastVote` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn last_vote(to: i32, b: i32, pst: i32, vbal: i32, vdec: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to)
+            && (0..=1).contains(&b)
+            && (0..=2).contains(&pst)
+            && (-1..=1).contains(&vbal)
+            && (-1..=1).contains(&vdec);
+        if !valid {
+            return None;
+        }
+        Some(Self(EventCase::LastVote {
+            to: narrow(to),
+            b: narrow(b),
+            pst: narrow(pst),
+            vbal: narrow(vbal),
+            vdec: narrow(vdec),
+        }))
+    }
+
+    /// The variant `BeginBallot` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn begin_ballot(to: i32, b: i32, d: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to) && (0..=1).contains(&b) && (0..=1).contains(&d);
+        if !valid {
+            return None;
+        }
+        Some(Self(EventCase::BeginBallot {
+            to: narrow(to),
+            b: narrow(b),
+            d: narrow(d),
+        }))
+    }
+
+    /// The variant `Voted` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn voted(to: i32, b: i32, pst: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to) && (0..=1).contains(&b) && (0..=2).contains(&pst);
+        if !valid {
+            return None;
+        }
+        Some(Self(EventCase::Voted {
+            to: narrow(to),
+            b: narrow(b),
+            pst: narrow(pst),
+        }))
+    }
+
+    /// The variant `Success` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn success(to: i32, d: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to) && (0..=1).contains(&d);
+        if !valid {
+            return None;
+        }
+        Some(Self(EventCase::Success {
+            to: narrow(to),
+            d: narrow(d),
+        }))
+    }
+
+    /// The variant and its fields.
+    #[must_use]
+    pub fn case(self) -> EventCase {
+        self.0
+    }
 }

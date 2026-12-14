@@ -10,7 +10,7 @@ use ultrastate_tla::{LoadError, OracleError};
 /// Each message names what failed: the error underneath, or the node, the event and the values.
 #[test]
 fn each_message_names_what_failed() {
-    let event = Event::SendVoted;
+    let event = Event::send_voted();
     let cases = [
         (
             ScriptError::Load(LoadError::Load("no such file".to_owned())),

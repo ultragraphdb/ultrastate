@@ -1,5 +1,6 @@
 //! The type `StepAgreement`.
 
+mod pairs;
 mod step_agreement_observer;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -10,6 +11,8 @@ use dashmap::DashSet;
 use ultrastate_tla::{Oracle, OracleError, ValueKey};
 
 use crate::Alpha;
+
+use self::pairs::Pairs;
 
 /// Step agreement: for each distinct pair of node and event it is given, the generated `step`
 /// and `tla-rs`'s `Step` agree through α, on the node's next state and its outbox. As the
@@ -22,15 +25,6 @@ use crate::Alpha;
 #[derive(Clone)]
 pub struct StepAgreement {
     shared: Arc<Pairs>,
-}
-
-/// The oracle, the pairs given, the pairs checked, and the first disagreement.
-struct Pairs {
-    oracle: Oracle,
-    given: DashSet<(Node, Event)>,
-    shown: AtomicUsize,
-    checked: AtomicUsize,
-    failure: Mutex<Option<String>>,
 }
 
 impl StepAgreement {

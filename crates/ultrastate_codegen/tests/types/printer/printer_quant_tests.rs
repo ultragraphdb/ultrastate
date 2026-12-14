@@ -166,7 +166,7 @@ fn main() {
         let mut s = init_node(0);
         for p in 0..8 {
             if (m >> p) & 1 == 1 {
-                s = step(s, Event::from(Message::Add { p })).node();
+                s = step(s, Event::from(Message::add(p).unwrap())).node();
             }
         }
         println!("{} {} {} {} {} {} {} {} {} {} {}", s.slot(), s.top(), s.dom(), s.gapped(),

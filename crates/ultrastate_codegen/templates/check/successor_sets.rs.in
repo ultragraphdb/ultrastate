@@ -1,15 +1,18 @@
 //! The type `SuccessorSets`.
 
+mod edges;
 mod successor_sets_observer;
 
 use std::collections::HashSet;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use __CORE__::{Action, __CLUSTER__};
 use ultrastate_tla::{Oracle, OracleError, StateSetComparison, Value};
 
 use crate::{AlphaState, EdgeCounts};
+
+use self::edges::Edges;
 
 /// Equal successor sets: for each state it is given with its actions, α's inverse gives the
 /// state back from α of it, and the successors `next` computes, through α, equal as a set of
@@ -22,13 +25,6 @@ use crate::{AlphaState, EdgeCounts};
 #[derive(Clone)]
 pub struct SuccessorSets {
     shared: Arc<Edges>,
-}
-
-/// The oracle, the counts, in the order of [`EdgeCounts`], and the first disagreement.
-struct Edges {
-    oracle: Oracle,
-    counts: [AtomicUsize; 5],
-    failure: Mutex<Option<String>>,
 }
 
 impl SuccessorSets {

@@ -5,18 +5,20 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 10441ebba5158914c676896bcd053e75a4ac8e99940ec1c4761560e8e0b61fcc
+// Content:    sha256 43778b8cc547da39ab1a833215b597a7dbcd17d9ce343cdb3a47bedca99a65f2
 
 //! The arm of `step` for the event `SendBeginBallot`.
 
-use crate::{bit_in, quiet, send, Int, Message, Node, NodeOut, Status, NO_BALLOT, NO_DECREE};
+use crate::{
+    bit_in, quiet, send, Int, Message, MessageCase, Node, NodeOut, Status, NO_BALLOT, NO_DECREE,
+};
 
 /// From the arm `e.tag = "SendBeginBallot"` of `Step` (SynodPriest.tla:135).
 pub(crate) fn step_send_begin_ballot(s: Node, e_to: Int) -> NodeOut {
@@ -25,11 +27,11 @@ pub(crate) fn step_send_begin_ballot(s: Node, e_to: Int) -> NodeOut {
     {
         send(
             s,
-            Message::BeginBallot {
+            Message(MessageCase::BeginBallot {
                 to: e_to,
                 b: s.last_tried,
                 d: s.decree,
-            },
+            }),
         )
     } else {
         quiet(s)

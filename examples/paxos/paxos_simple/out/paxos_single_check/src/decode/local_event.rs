@@ -5,16 +5,17 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 06:38:22 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 5f58f20cbbf8, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 ae3dce417907be592811748fd569e26e69ba19316e4f9afca388b41313add36a
+// Content:    sha256 383cf8d60ca0052dff8de57440973c184e23ac39d8484ec2b18b6d4ceea986ff
 
-//! The inverse of α of `LocalEvent` (SynodPriest.tla:54): the record of its tag and fields.
+//! The inverse of α of `LocalEvent` (SynodPriest.tla:54): the record of its tag and fields,
+//! through the checked constructor of its tag.
 
 use paxos_single::LocalEvent;
 use ultrastate_tla::Value;
@@ -43,67 +44,61 @@ impl Decode for LocalEvent {
     }
 }
 
-/// The variant `TryNewBallot` of its record `value`.
+/// The variant `TryNewBallot` of its record `value`, through `LocalEvent::try_new_ballot`.
 fn try_new_ballot_variant(value: &Value) -> Result<LocalEvent, DecodeError> {
     let [_, x0] = record(value, "LocalEvent", ["tag", "b"])?;
-    Ok(LocalEvent::TryNewBallot {
-        b: Decode::decode(&x0)?,
-    })
+    LocalEvent::try_new_ballot(i32::decode(&x0)?)
+        .ok_or_else(|| DecodeError::new("LocalEvent", value, "a field outside its set"))
 }
 
-/// The variant `SendNextBallot` of its record `value`.
+/// The variant `SendNextBallot` of its record `value`, through `LocalEvent::send_next_ballot`.
 fn send_next_ballot_variant(value: &Value) -> Result<LocalEvent, DecodeError> {
     let [_, x0] = record(value, "LocalEvent", ["tag", "to"])?;
-    Ok(LocalEvent::SendNextBallot {
-        to: Decode::decode(&x0)?,
-    })
+    LocalEvent::send_next_ballot(i32::decode(&x0)?)
+        .ok_or_else(|| DecodeError::new("LocalEvent", value, "a field outside its set"))
 }
 
-/// The variant `SendBeginBallot` of its record `value`.
+/// The variant `SendBeginBallot` of its record `value`, through `LocalEvent::send_begin_ballot`.
 fn send_begin_ballot_variant(value: &Value) -> Result<LocalEvent, DecodeError> {
     let [_, x0] = record(value, "LocalEvent", ["tag", "to"])?;
-    Ok(LocalEvent::SendBeginBallot {
-        to: Decode::decode(&x0)?,
-    })
+    LocalEvent::send_begin_ballot(i32::decode(&x0)?)
+        .ok_or_else(|| DecodeError::new("LocalEvent", value, "a field outside its set"))
 }
 
-/// The variant `SendSuccess` of its record `value`.
+/// The variant `SendSuccess` of its record `value`, through `LocalEvent::send_success`.
 fn send_success_variant(value: &Value) -> Result<LocalEvent, DecodeError> {
     let [_, x0] = record(value, "LocalEvent", ["tag", "to"])?;
-    Ok(LocalEvent::SendSuccess {
-        to: Decode::decode(&x0)?,
-    })
+    LocalEvent::send_success(i32::decode(&x0)?)
+        .ok_or_else(|| DecodeError::new("LocalEvent", value, "a field outside its set"))
 }
 
-/// The variant `StartPolling` of its record `value`.
+/// The variant `StartPolling` of its record `value`, through `LocalEvent::start_polling`.
 fn start_polling_variant(value: &Value) -> Result<LocalEvent, DecodeError> {
     let [_, x0, x1] = record(value, "LocalEvent", ["tag", "q", "d"])?;
-    Ok(LocalEvent::StartPolling {
-        q: Decode::decode(&x0)?,
-        d: Decode::decode(&x1)?,
-    })
+    LocalEvent::start_polling(Decode::decode(&x0)?, i32::decode(&x1)?)
+        .ok_or_else(|| DecodeError::new("LocalEvent", value, "a field outside its set"))
 }
 
-/// The variant `SendLastVote` of its record `value`.
+/// The variant `SendLastVote` of its record `value`, through `LocalEvent::send_last_vote`.
 fn send_last_vote_variant(value: &Value) -> Result<LocalEvent, DecodeError> {
     let [_] = record(value, "LocalEvent", ["tag"])?;
-    Ok(LocalEvent::SendLastVote)
+    Ok(LocalEvent::send_last_vote())
 }
 
-/// The variant `SendVoted` of its record `value`.
+/// The variant `SendVoted` of its record `value`, through `LocalEvent::send_voted`.
 fn send_voted_variant(value: &Value) -> Result<LocalEvent, DecodeError> {
     let [_] = record(value, "LocalEvent", ["tag"])?;
-    Ok(LocalEvent::SendVoted)
+    Ok(LocalEvent::send_voted())
 }
 
-/// The variant `Succeed` of its record `value`.
+/// The variant `Succeed` of its record `value`, through `LocalEvent::succeed`.
 fn succeed_variant(value: &Value) -> Result<LocalEvent, DecodeError> {
     let [_] = record(value, "LocalEvent", ["tag"])?;
-    Ok(LocalEvent::Succeed)
+    Ok(LocalEvent::succeed())
 }
 
-/// The variant `Forget` of its record `value`.
+/// The variant `Forget` of its record `value`, through `LocalEvent::forget`.
 fn forget_variant(value: &Value) -> Result<LocalEvent, DecodeError> {
     let [_] = record(value, "LocalEvent", ["tag"])?;
-    Ok(LocalEvent::Forget)
+    Ok(LocalEvent::forget())
 }

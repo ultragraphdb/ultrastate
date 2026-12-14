@@ -5,27 +5,30 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 07:59:12 UTC
+// Generated:  2026-12-14 09:49:42 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 98f72e72df93, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 59571971b49de498d011c2590fb05c1837fa80d087bdd8338b3d8afdb3a5f1d5
+// Content:    sha256 b980a74afe463b083d01ddcc0f007768361cd4142bf99395729770ad8345b42a
 
 //! The type `SuccessorSets`.
 
+mod edges;
 mod successor_sets_observer;
 
 use std::collections::HashSet;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use paxos_single::{Action, SynodCluster};
 use ultrastate_tla::{Oracle, OracleError, StateSetComparison, Value};
 
 use crate::{AlphaState, EdgeCounts};
+
+use self::edges::Edges;
 
 /// Equal successor sets: for each state it is given with its actions, α's inverse gives the
 /// state back from α of it, and the successors `next` computes, through α, equal as a set of
@@ -38,13 +41,6 @@ use crate::{AlphaState, EdgeCounts};
 #[derive(Clone)]
 pub struct SuccessorSets {
     shared: Arc<Edges>,
-}
-
-/// The oracle, the counts, in the order of [`EdgeCounts`], and the first disagreement.
-struct Edges {
-    oracle: Oracle,
-    counts: [AtomicUsize; 5],
-    failure: Mutex<Option<String>>,
 }
 
 impl SuccessorSets {
