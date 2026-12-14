@@ -127,4 +127,11 @@ or in `ultrastate_sweep` are checked.
   generation and conformance
 - [ ] 8.2 Viewstamped Replication (`examples/vsr`): the same, with its recovery nonce fresh by assumption
 - [ ] 8.3 Raft (`examples/raft`): the same, with Figure 3's properties
-- [ ] 8.4 Decide D11 (directives) and D14 (per-field widths) from what these examples needed
+- [x] 8.4 Decide D11 (directives) and D14 (per-field widths) from what these examples needed:
+  no directives, one storage type, and D17-D20 for the gaps the three specs met
+- [ ] 8.5 The network index over every finite message type (D17); the Synod crates regenerate
+  unchanged
+- [ ] 8.6 Set maps (D18), and an integer parameter typed by its arguments' range
+- [ ] 8.7 `NodeOut` typed from the spec's text (D19) and `--obligation_budget` (D20), both
+  recorded in the headers and the receipt
+- [ ] 8.8 Review of 8.5-8.7

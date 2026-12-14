@@ -93,9 +93,11 @@ in plain TLA+ checked by `tla-rs` alone, caps the bounds at what `tla-rs` explor
 modules, joined by `EXTENDS` and `INSTANCE … WITH`. No checker reads comments, and the published
 spec stays a byte-for-byte copy of its source.
 
-**D11 Generator directives (planned).** Where a default must be overridden, such as a Rust name or
-a type, a comment pragma such as `(*@ rust: Node = struct PriestState @*)` beside the
-definition. None is needed yet.
+**D11 No generator directives.** Multi-Paxos, Viewstamped Replication and Raft needed none:
+Rust names derive from the spec's names (`"view-change"` becomes `ViewChange`), types from the
+spec's text, and run settings from `gen`'s command line, which every file header records. A spec
+therefore stays plain TLA+, read the same by `tla-rs`, TLC and the generator. Directives return
+only when a spec must fix a name or type its text cannot express.
 
 **D12 Two crates, replacing the spike.**
 - **`ultrastate_tla`:** loading, the `TLA-core` checker and typing, obligations, the oracle (`Step`
@@ -121,10 +123,11 @@ The core then stays free of `tla-rs` and of `std`. The alternative, the checks a
 in the core, would pull `tla-rs` into the core's dev-dependencies, and would put generated test
 code inside the crate that ships.
 
-**D14 Integer sizing: one storage type first.** The generator stores every integer in the
-narrowest signed type holding the model's integer domains, and computes in `i32`, checked by
-interval arithmetic. Per-field widths would shrink structs further and are left for later, since
-the Synod `Node` is 19 bytes.
+**D14 Integer sizing: one storage type.** The generator stores every integer in the narrowest
+signed type holding the model's integer domains, and computes in `i32`, checked by interval
+arithmetic. The integers of all four models lie in `-1..3`, so each stores in `i8`; per-field
+widths would save nothing there. They return only for a model whose domains differ in width by
+field.
 
 **D15 Committed output, checked by hash.** Generated crates are committed as workspace members, so
 their diffs are reviewed, and `make build`, `make test` and the lints cover them. Each file
@@ -139,6 +142,34 @@ canonical module is `crates/ultrastate_tla/tla/BoundedSeq.tla`, which a spec cop
 `lib/`; the typer refuses a `BSeq` whose body differs from it, so a redefinition cannot change a
 generated type. A capacity
 in the model configuration would hide a type in the configuration and depend on directives (D11).
+
+**D17 The network numbers every finite message type.** `net` stays a bitset over `Message`. The
+index of a message is mixed-radix over its fields, each by a dense index of its own type: an
+integer by its offset, `BOOLEAN` as 0 and 1, a set over `k` values as its `k`-bit mask, a function
+`[D -> T]` as `|D|` digits of base `|T|`, `BSeq(S, n)` by its length's offset and then base `|S|`,
+records and unions as for messages. The typer's exact cardinalities size it. All three protocols
+send messages that carry a log, a set or a function; restating them as integers would contort the
+specs. A message type of more than 2^20 values is refused, since `net` then costs 128 KiB a state.
+
+**D18 Set maps.** `{f(x) : x \in S}` is translated when its result is a bitset: one insertion per
+element of `S`. Raft's histories need it.
+
+**D19 The outbox type comes from the spec's text.** `tla-rs`, like TLC, evaluates every constant
+definition when it loads a model, and `BSeq(Message, N)` over thousands of messages exhausts
+memory there. A model may therefore override `NodeOut` for `tla-rs`; the generator types `NodeOut`
+from its definition in the spec and follows every other override. The obligations, which check
+each step's outbox against that capacity, establish it; the receipt states that `tla-rs` checked
+the override instead.
+
+**D20 The obligations' budget is a `gen` flag.** `--obligation_budget` raises the default of
+2*10^8 evaluations for an arm that needs more, such as Multi-Paxos's `LastVote` (6.9*10^8). The
+headers and the receipt record the value.
+
+**The subset stays as it is.** The three specs restated, without contortion, what the subset
+refuses: an event passed whole to an operator outside a `CASE` on its tag, `SubSeq`, `\o` of
+sequences of different capacities, an operator that reads a state variable, and a range other
+than a bound's. Each spec's README lists its restatements. Every construct the printer leaves out
+is one the conformance checks need not catch.
 
 ## What is proved, by construction, checked, and trusted
 
