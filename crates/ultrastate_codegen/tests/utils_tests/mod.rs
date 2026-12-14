@@ -107,3 +107,25 @@ pub fn rustc_lib(lib_rs: &Path, out_dir: &Path, args: &[&str]) -> Output {
         .output()
         .unwrap()
 }
+
+/// The standard error of `output`.
+pub fn stderr(output: &Output) -> String {
+    String::from_utf8_lossy(&output.stderr).into_owned()
+}
+
+/// Generates the crate `name` of the node fixture `config` into a fresh folder, with `flags`
+/// before the crate's name; returns its `src/lib.rs`.
+pub fn generate_node(config: &str, name: &str, flags: &[&str]) -> PathBuf {
+    let dir = scratch(&format!("gen_{name}"));
+    let spec = fixture("nodes");
+    let cfg = fixture(&format!("nodes/{config}"));
+    let flag = format!("--folder_out_name={name}");
+    let paths = [
+        spec.to_str().unwrap(),
+        cfg.to_str().unwrap(),
+        dir.to_str().unwrap(),
+    ];
+    let output = run_gen(&[flags, &[flag.as_str()], &paths[..]].concat());
+    assert!(output.status.success(), "{config}: {}", stderr(&output));
+    dir.join(name).join("src/lib.rs")
+}

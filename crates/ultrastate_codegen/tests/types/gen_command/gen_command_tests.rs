@@ -32,9 +32,27 @@ fn reads_flags_in_any_position() {
 }
 
 #[test]
-fn defaults_to_one_module() {
+fn defaults_to_one_module_and_checked_obligations() {
     let command = parse(&["--folder_out_name=p", "spec", "a.cfg", "out"]).unwrap();
     assert!(!command.is_multiple());
+    assert!(!command.skips_obligations());
+}
+
+#[test]
+fn reads_the_flag_that_skips_the_obligations() {
+    let command = parse(&[
+        "spec",
+        "--skip_obligations",
+        "--folder_out_name=p",
+        "a.cfg",
+        "out",
+    ]);
+    let command = command.unwrap();
+    assert!(command.skips_obligations());
+    assert_eq!(
+        command.command_line(Path::new("/")),
+        "gen --skip_obligations --folder_out_name=p spec a.cfg out"
+    );
 }
 
 #[test]

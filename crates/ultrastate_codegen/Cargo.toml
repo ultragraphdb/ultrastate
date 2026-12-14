@@ -50,6 +50,11 @@ path = "tests/types/printer/printer_quant_tests.rs"
 name = "printer_let_tests"
 path = "tests/types/printer/printer_let_tests.rs"
 
+# A process of its own: it holds the model of the LET fixture.
+[[test]]
+name = "printer_let_closure_tests"
+path = "tests/types/printer/printer_let_closure_tests.rs"
+
 # A process of its own: it holds the model of the sequences fixture.
 [[test]]
 name = "printer_seq_tests"
@@ -59,6 +64,11 @@ path = "tests/types/printer/printer_seq_tests.rs"
 [[test]]
 name = "printer_except_tests"
 path = "tests/types/printer/printer_except_tests.rs"
+
+# A process of its own: it holds the model of the calls fixture.
+[[test]]
+name = "printer_instance_tests"
+path = "tests/types/printer/printer_instance_tests.rs"
 
 # A process of its own: it holds the model of the names fixture.
 [[test]]

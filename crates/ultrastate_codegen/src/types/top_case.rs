@@ -7,6 +7,7 @@ use crate::RustType;
 
 /// The function whose body is a `CASE` on its event's tag: each arm becomes a function of its
 /// own.
+#[derive(Clone)]
 pub(crate) struct TopCase {
     /// The function's Rust name.
     pub name: String,

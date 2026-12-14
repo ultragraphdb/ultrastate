@@ -10,8 +10,8 @@ use std::path::{Path, PathBuf};
 use crate::GenError;
 
 /// How `gen` is called.
-pub(crate) const USAGE: &str = "usage: gen [--multiple_out_files] --folder_out_name=<name> \
-<spec folder> <model config> <out folder>";
+pub(crate) const USAGE: &str = "usage: gen [--multiple_out_files] [--skip_obligations] \
+--folder_out_name=<name> <spec folder> <model config> <out folder>";
 
 /// A run of `gen`, as its command line gives it: the flags, the folder that holds the module
 /// defining `Step`, the model's configuration, and the existing folder that receives the crate
@@ -20,6 +20,7 @@ pub(crate) const USAGE: &str = "usage: gen [--multiple_out_files] --folder_out_n
 pub struct GenCommand {
     flags: Vec<String>,
     multiple: bool,
+    skip_obligations: bool,
     crate_name: String,
     spec_dir: PathBuf,
     config: PathBuf,
@@ -27,8 +28,9 @@ pub struct GenCommand {
 }
 
 impl GenCommand {
-    /// The run `args` describe: flags (`--multiple_out_files`, `--folder_out_name=<name>`) in
-    /// any position, then the spec folder, the model config and the out path.
+    /// The run `args` describe: flags (`--multiple_out_files`, `--skip_obligations`,
+    /// `--folder_out_name=<name>`) in any position, then the spec folder, the model config and
+    /// the out path.
     ///
     /// # Errors
     /// [`GenError::Usage`] for an unknown flag, a missing `--folder_out_name`, a crate name
@@ -37,10 +39,13 @@ impl GenCommand {
         let (flags, paths): (Vec<String>, Vec<String>) =
             args.iter().cloned().partition(|a| a.starts_with("--"));
         let mut multiple = false;
+        let mut skip_obligations = false;
         let mut crate_name = None;
         for flag in &flags {
             if flag == "--multiple_out_files" {
                 multiple = true;
+            } else if flag == "--skip_obligations" {
+                skip_obligations = true;
             } else if let Some(name) = flag.strip_prefix("--folder_out_name=") {
                 let valid = name.starts_with(|c: char| c.is_ascii_lowercase())
                     && name
@@ -70,6 +75,7 @@ impl GenCommand {
         Ok(Self {
             flags,
             multiple,
+            skip_obligations,
             crate_name,
             spec_dir: PathBuf::from(spec_dir),
             config: PathBuf::from(config),
@@ -81,6 +87,12 @@ impl GenCommand {
     #[must_use]
     pub fn is_multiple(&self) -> bool {
         self.multiple
+    }
+
+    /// Whether the crate is written without checking the obligations first.
+    #[must_use]
+    pub fn skips_obligations(&self) -> bool {
+        self.skip_obligations
     }
 
     /// The crate's name, and its folder's below the out folder.

@@ -15,6 +15,11 @@ impl Provenance {
         } else {
             "uncommitted changes"
         };
+        let obligations = if self.checked {
+            "checked"
+        } else {
+            "not checked"
+        };
         format!(
             "// {GENERATED_MARK}: changes are lost when the file is generated again.\n\
              //\n\
@@ -23,6 +28,7 @@ impl Provenance {
              // Parser:     tla-rs {TLA_RS_COMMIT}\n\
              // Source:     {} (ultrastate {}, {state})\n\
              // Model:      {}\n\
+             // Obligations: {obligations}\n\
              // Command:    {}\n\n",
             self.generated,
             env!("CARGO_PKG_NAME"),

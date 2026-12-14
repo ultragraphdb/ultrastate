@@ -44,37 +44,67 @@ impl Printer<'_> {
                     printed.push(self.ex(ctx, arg, env, None)?);
                 }
                 let tys: Vec<RustType> = printed.iter().map(|(_, t)| t.clone()).collect();
-                let (name, ty) = self.instance_at(*def, &tys, Some(self.at(ctx, expr)), want)?;
+                let (name, ty) = self.instance_at(*def, &tys, want)?;
                 let codes: Vec<String> = printed.iter().map(|(c, _)| bare(c)).collect();
                 Ok((format!("{name}({})", codes.join(", ")), ty))
             }
-            Scope::Up(hops) => self.let_call(*def, *hops, args, ctx, env, want),
+            Scope::Up(_) => self.let_call(ctx, expr, env, want),
             Scope::Instance { .. } => Err(self.refuse(ctx, expr, "an operator of an INSTANCE")),
         }
     }
 
-    /// A `LET` definition, inlined: an argument that is a name or a literal is substituted, any
-    /// other is bound once with `let`.
+    /// A `LET` definition: by its local or its closure when one holds it, and otherwise inlined,
+    /// an argument that is a name or a literal substituted and any other bound once with `let`.
+    /// An inlined call of a definition that may become a closure is recorded.
     fn let_call(
         &mut self,
-        def: DefId,
-        hops: usize,
-        args: &[Expr],
         ctx: DefId,
+        expr: &Expr,
         env: &mut Env,
         want: Option<&RustType>,
     ) -> Result<Printed, GenError> {
-        let spec = self.spec();
-        let parent = env.ancestor(hops)?;
+        let ExprKind::Call {
+            def,
+            scope: Scope::Up(hops),
+            args,
+        } = &expr.kind
+        else {
+            return Err(GenError::Internal(
+                "a call of a LET definition expected".to_owned(),
+            ));
+        };
+        let def = *def;
+        let parent = env.ancestor(*hops)?;
         if args.is_empty()
             && let Some(bound) = env.bound_let(def, parent)
         {
             return Ok(bound);
         }
+        if let Some(closure) = env.closure(def, parent) {
+            return self.closure_call(ctx, expr, (&closure, args), env, want);
+        }
         let mut printed = Vec::new();
         for arg in args {
             printed.push(self.ex(ctx, arg, env, None)?);
         }
+        if let Some(calls) = self.seen.get_mut(&def) {
+            let tys = printed.iter().map(|(_, t)| t.clone()).collect();
+            calls.push((tys, want.cloned()));
+        }
+        self.inline_call(def, parent, printed, env, want)
+    }
+
+    /// The body of the `LET` definition `def`, whose definitions are those of the frame
+    /// `parent`, inlined with the printed arguments `printed`.
+    fn inline_call(
+        &mut self,
+        def: DefId,
+        parent: usize,
+        printed: Vec<Printed>,
+        env: &mut Env,
+        want: Option<&RustType>,
+    ) -> Result<Printed, GenError> {
+        let spec = self.spec();
         let names: Vec<String> = spec
             .param_names
             .get(&def)

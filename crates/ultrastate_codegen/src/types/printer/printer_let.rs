@@ -3,17 +3,20 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+use std::collections::HashSet;
+
 use tla_tools_resolve::{DefBody, DefId, Expr};
 
 use super::{Printed, Printer};
 use crate::types::env::Env;
-use crate::utils::code::{bare, is_simple, is_untyped, uses};
+use crate::utils::code::{bare, is_simple, is_untyped, use_count, uses};
 use crate::utils::let_uses::let_uses;
 use crate::utils::names::snake;
 use crate::{GenError, RustType};
 
-/// A `LET` definition bound before its `IN` body: the definition, the local and its value.
-type Binding = (DefId, String, String);
+/// A `LET` definition bound before its `IN` body: the definition, the local, its value, and
+/// whether the value is a closure.
+pub(super) type Binding = (DefId, String, String, bool);
 
 impl Printer<'_> {
     /// The `LET`s whose `IN` body `expr`, written in the definition `ctx`, is, outermost first,
@@ -29,7 +32,11 @@ impl Printer<'_> {
     }
 
     /// `expr`, the `IN` body of the `LET`s `groups`, as `{ let q = <body>; <expr> }` for each
-    /// definition `q` bound once, in the order written, so that a later one reads an earlier one.
+    /// definition `q` bound once, in the order written, so that a later one reads an earlier one:
+    /// one without parameters as [`Printer::bind_let`] decides, one with parameters as a closure
+    /// as [`Printer::let_closure`] decides. A definition whose local the printed body reads once,
+    /// in the value of another definition bound to a local, is printed there instead, and a
+    /// closure called once is inlined: `expr` is printed again with them unbound.
     pub(crate) fn let_in(
         &mut self,
         ctx: DefId,
@@ -39,31 +46,120 @@ impl Printer<'_> {
         want: Option<&RustType>,
     ) -> Result<Printed, GenError> {
         self.entered.extend(groups);
-        let mut lets: Vec<Binding> = Vec::new();
         // The arms of a function's top-level CASE become functions of their own, which take no
         // local of their caller; no use in an arm is evaluated whenever the CASE is anyway.
-        if self.top.is_none() {
+        let printed = if self.top.is_some() {
+            self.ex(ctx, expr, env, want)
+        } else {
             let defs: Vec<DefId> = groups
                 .iter()
                 .flat_map(|g| self.lets.group(*g).to_vec())
                 .collect();
-            for def in defs {
-                if let Some((name, value, ty)) = self.bind_let(expr, def, env) {
-                    env.bind_let(def, name.clone(), ty);
-                    lets.push((def, name, value));
-                }
-            }
-        }
-        let printed = self.ex(ctx, expr, env, want);
-        for (def, name, _) in &lets {
-            let _bound = env.lets.remove(def);
-            self.release(name);
-        }
+            self.let_in_bound(ctx, expr, &defs, env, want)
+        };
         for g in groups {
             let _left = self.entered.remove(g);
         }
+        printed
+    }
+
+    /// [`Printer::let_in`] for the definitions `defs`.
+    fn let_in_bound(
+        &mut self,
+        ctx: DefId,
+        expr: &Expr,
+        defs: &[DefId],
+        env: &mut Env,
+        want: Option<&RustType>,
+    ) -> Result<Printed, GenError> {
+        let saved = self.snapshot(env);
+        let mut unbound = HashSet::new();
+        loop {
+            let start = self.bound.len();
+            let mut closures = Vec::new();
+            let scope = (expr, defs, &unbound);
+            match self.bind_and_print(ctx, scope, &mut closures, env, want) {
+                Ok((code, ty, lets)) => {
+                    let lets = kept(&code, lets);
+                    let once = self.unneeded(&code, &lets, start);
+                    if once.is_empty() {
+                        let values = lets.iter().filter(|l| !l.3).map(|l| l.2.clone());
+                        self.bound.extend(values);
+                        return Ok((with_lets(code, &lets), ty));
+                    }
+                    unbound.extend(once);
+                }
+                Err(error) if closures.is_empty() => return Err(error),
+                // A closure's types join those of its calls; inlined, each call has its own.
+                Err(_) => unbound.extend(closures),
+            }
+            self.restore(&saved, env);
+        }
+    }
+
+    /// `expr` printed with each of `defs` but those of `unbound` bound before it where
+    /// [`Printer::bind_let`] or [`Printer::let_closure`] decides so, and the bindings; the
+    /// definitions that became closures are added to `closures`.
+    pub(super) fn bind_and_print(
+        &mut self,
+        ctx: DefId,
+        (expr, defs, unbound): (&Expr, &[DefId], &HashSet<DefId>),
+        closures: &mut Vec<DefId>,
+        env: &mut Env,
+        want: Option<&RustType>,
+    ) -> Result<(String, RustType, Vec<Binding>), GenError> {
+        let calls = self.closure_calls(ctx, (expr, defs, unbound), env, want);
+        let mut lets: Vec<Binding> = Vec::new();
+        for def in defs.iter().filter(|d| !unbound.contains(*d)) {
+            if let Some(calls) = calls.get(def) {
+                if let Some((value, closure)) = self.let_closure(*def, calls, env) {
+                    lets.push((*def, closure.name.clone(), value, true));
+                    env.bind_closure(*def, closure);
+                    closures.push(*def);
+                }
+            } else if let Some((name, value, ty)) = self.bind_let(expr, *def, env) {
+                env.bind_let(*def, name.clone(), ty);
+                lets.push((*def, name, value, false));
+            }
+        }
+        let printed = self.ex(ctx, expr, env, want);
+        for (def, name, _, _) in &lets {
+            let _bound = env.lets.remove(def);
+            let _closure = env.closures.remove(def);
+            self.release(name);
+        }
         let (code, ty) = printed?;
-        Ok((with_lets(code, &lets), ty))
+        Ok((code, ty, lets))
+    }
+
+    /// The definitions of `lets` that need no binding: one bound to a local that `code` and the
+    /// values of `lets` read once, in the value of another of `lets` bound to a local or of a
+    /// definition bound since the `bound` value `start`; and a closure they call once, as a
+    /// call the printer folds away leaves it. The value of a closure is no reader: it is
+    /// computed at each call.
+    fn unneeded(&self, code: &str, lets: &[Binding], start: usize) -> Vec<DefId> {
+        let since = || self.bound.iter().skip(start).map(String::as_str);
+        let reads = |name: &str| {
+            let values = lets.iter().map(|(_, _, value, _)| use_count(value, name));
+            use_count(code, name) + values.sum::<usize>()
+        };
+        let in_value = |name: &str| {
+            let values = lets
+                .iter()
+                .filter(|(_, other, _, closure)| !closure && other != name)
+                .map(|(_, _, value, _)| value.as_str());
+            values.chain(since()).any(|v| uses(v, name))
+        };
+        lets.iter()
+            .filter(|(_, name, _, closure)| {
+                if *closure {
+                    reads(name) < 2
+                } else {
+                    reads(name) == 1 && in_value(name)
+                }
+            })
+            .map(|(def, _, _, _)| *def)
+            .collect()
     }
 
     /// The local, value and type of the `LET` definition `def` computed once before `expr`, or
@@ -119,7 +215,7 @@ impl Printer<'_> {
 
 /// Whether `ty` is the same wherever the value is used: fixed, and no set literal whose domain
 /// the context sets.
-fn settled(ty: &RustType) -> bool {
+pub(super) fn settled(ty: &RustType) -> bool {
     match ty {
         RustType::Bits(domain) => !domain.is_empty(),
         RustType::Array(_, element) | RustType::Opt(element) | RustType::Seq(_, _, element) => {
@@ -134,20 +230,29 @@ fn settled(ty: &RustType) -> bool {
     }
 }
 
-/// `code` after the `let` of each of `lets` that it or a later `let` reads.
-fn with_lets(code: String, lets: &[Binding]) -> String {
-    let mut readers = code.clone();
+/// The bindings of `lets` that `code` or a later kept binding reads.
+fn kept(code: &str, lets: Vec<Binding>) -> Vec<Binding> {
+    let mut readers = code.to_owned();
     let mut kept = Vec::new();
-    for (_, name, value) in lets.iter().rev() {
-        if uses(&readers, name) {
-            kept.push(format!("let {name} = {}; ", bare(value)));
+    for binding in lets.into_iter().rev() {
+        if uses(&readers, &binding.1) {
             readers.push(' ');
-            readers.push_str(value);
+            readers.push_str(&binding.2);
+            kept.push(binding);
         }
     }
-    if kept.is_empty() {
+    kept.reverse();
+    kept
+}
+
+/// `code` after the `let` of each of `lets`.
+fn with_lets(code: String, lets: &[Binding]) -> String {
+    if lets.is_empty() {
         return code;
     }
-    kept.reverse();
-    format!("{{ {}{} }}", kept.concat(), bare(&code))
+    let bound: String = lets
+        .iter()
+        .map(|(_, name, value, _)| format!("let {name} = {}; ", bare(value)))
+        .collect();
+    format!("{{ {bound}{} }}", bare(&code))
 }

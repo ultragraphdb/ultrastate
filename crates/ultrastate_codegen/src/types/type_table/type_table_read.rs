@@ -37,6 +37,7 @@ impl TypeTable {
             anonymous: 0,
             seq_ops: BTreeMap::new(),
             same_values: BTreeMap::new(),
+            narrowings: BTreeSet::new(),
         };
         let node = TlaType::Record(types.node().clone());
         let _node = table.classify(model, &node, &definition_at(model, "Node"))?;

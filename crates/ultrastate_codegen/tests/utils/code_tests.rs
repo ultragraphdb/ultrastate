@@ -6,7 +6,7 @@
 //! The unit tests of `src/utils/code.rs`, compiled into the library: the helpers are internal.
 
 use crate::utils::code::{
-    atomic, bare, calls, is_simple, is_untyped, paren, unblock, uses, variant,
+    atomic, bare, calls, is_simple, is_untyped, paren, rename, unblock, use_count, uses, variant,
 };
 
 #[test]
@@ -110,4 +110,24 @@ fn calls_a_function_but_not_a_local_of_its_name() {
     assert!(!calls("let r = i - 7; digit(r, 1)", "r"));
     assert!(!calls("x.r(1)", "r"));
     assert!(!calls("Self::r(1)", "r"));
+}
+
+#[test]
+fn counts_the_uses_of_a_name() {
+    assert_eq!(use_count("a + a * f(a)", "a"), 3);
+    assert_eq!(use_count("s.a + a_2 + Node { a: 1 }", "a"), 0);
+    assert_eq!(use_count("x", ""), 0);
+}
+
+#[test]
+fn renames_each_use_and_nothing_else() {
+    assert_eq!(
+        rename(
+            "fn sq_2(x: i32) -> i32 { sq_2(x) + s.sq_2 + sq_22 }",
+            "sq_2",
+            "sq"
+        ),
+        "fn sq(x: i32) -> i32 { sq(x) + s.sq_2 + sq_22 }"
+    );
+    assert_eq!(rename("a", "b", "c"), "a");
 }

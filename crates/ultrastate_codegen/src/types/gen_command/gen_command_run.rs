@@ -6,7 +6,7 @@
 use std::path::{Path, PathBuf};
 
 use tla_tools_resolve::RootName;
-use ultrastate_tla::{ModelConstant, TlaModel};
+use ultrastate_tla::{ModelConstant, ObligationSettings, Obligations, TlaModel};
 
 use super::USAGE;
 use crate::utils::git::git;
@@ -14,12 +14,15 @@ use crate::utils::modules::module_files;
 use crate::{CrateWriter, GenCommand, GenError, GenReport, Generator, Provenance};
 
 impl GenCommand {
-    /// Generates: loads the model, prints the crate, and writes it to `<out>/<name>`.
+    /// Generates: loads the model, prints the crate, checks the model's obligations unless the
+    /// run skips them, and writes the crate to `<out>/<name>`. The generated code's fallbacks
+    /// are unreachable only where the obligations hold.
     ///
     /// # Errors
     /// Any [`GenError`]: an out path that is not a folder, a spec folder that does not hold the
-    /// module defining `Step`, a model that does not load, a construct the printer refuses, a
-    /// foreign file in the crate, or a failed write.
+    /// module defining `Step`, a model that does not load, a construct the printer refuses, an
+    /// obligation that fails ([`GenError::Obligations`]), a foreign file in the crate, or a
+    /// failed write.
     pub fn run(&self) -> Result<GenReport, GenError> {
         if !self.out().is_dir() {
             return Err(GenError::Usage(format!(
@@ -40,6 +43,10 @@ impl GenCommand {
                 source.display()
             )));
         }
+        let checked = !self.skips_obligations();
+        if checked {
+            let _report = Obligations::new(&model, ObligationSettings::new())?.check()?;
+        }
         let mut inputs = vec![canonical(self.config())?];
         for file in module_files(&model) {
             inputs.push(canonical(&file)?);
@@ -51,7 +58,8 @@ impl GenCommand {
             &inputs,
             &model_line(&model),
             &self.command_line(&top),
-        );
+        )
+        .with_obligations(checked);
         let storage = (
             generated.int_type().to_owned(),
             generated.set_type().to_owned(),

@@ -6,12 +6,9 @@
 //! `gen` as a process: each run loads its own model.
 
 use crate::utils_tests::{
-    bodies, committed_crate, fixture, run_gen, rustc_lib, scratch, synod_spec,
+    bodies, committed_crate, fixture, generate_node, run_gen, rustc_lib, scratch, stderr,
+    synod_spec,
 };
-
-fn stderr(output: &std::process::Output) -> String {
-    String::from_utf8_lossy(&output.stderr).into_owned()
-}
 
 #[test]
 fn refuses_a_wrong_command_line() {
@@ -96,7 +93,7 @@ fn writes_and_publishes_a_crate() {
 }
 
 /// Each refusal fixture, the message `gen` must stop with.
-const REFUSALS: [(&str, &str); 31] = [
+const REFUSALS: [(&str, &str); 37] = [
     (
         "Overflow.cfg",
         "Overflow.tla:7:30: `i32::from(e_l) * i32::from(e_l)` may take values outside i32",
@@ -131,6 +128,34 @@ const REFUSALS: [(&str, &str); 31] = [
         "SeqUntyped.cfg",
         "SeqUntyped.tla:5:11: not translated: a sequence of more than one element in Two, where \
          no BSeq(S, n) is expected",
+    ),
+    // Neither branch alone fixes a type the other could take.
+    (
+        "SeqBranches.cfg",
+        "SeqBranches.tla:6:25: not translated: a sequence of more than one element in Two, where \
+         no BSeq(S, n) is expected",
+    ),
+    (
+        "SeqArms.cfg",
+        "SeqArms.tla:6:60: not translated: a sequence of more than one element in Two, where no \
+         BSeq(S, n) is expected",
+    ),
+    // A value of a union where Message is expected: of a tag Message lacks, of a tag whose
+    // fields differ, or of a union that holds none of Message's variants.
+    (
+        "ForwardTag.cfg",
+        "ForwardTag.tla:12:61: not translated: the Event tagged \"Tick\" where a Message is \
+         expected, which has no such variant",
+    ),
+    (
+        "ForwardField.cfg",
+        "ForwardField.tla:12:63: not translated: the Last tagged \"Set\" where a Message is \
+         expected, whose variant of that tag has other fields",
+    ),
+    (
+        "ForwardLocal.cfg",
+        "ForwardLocal.tla:11:60: not translated: a LocalEvent where a Message is expected: \
+         neither holds the other's variants",
     ),
     (
         "LetFunction.cfg",
@@ -217,6 +242,12 @@ const REFUSALS: [(&str, &str); 31] = [
         "SeqRecords.tla:8:14: not translated: a sequence of capacity 11000 holding 66000 scalar \
          values, past the 65535 a sequence struct holds",
     ),
+    // An item of a union holds its tag and its largest variant: 5 scalar values here.
+    (
+        "SeqUnion.cfg",
+        "SeqUnion.tla:8:14: not translated: a sequence of capacity 13108 holding 65540 scalar \
+         values, past the 65535 a sequence struct holds",
+    ),
     (
         "SeqHuge.cfg",
         "SeqHuge.tla:6:14: not translated: a sequence of capacity 300 holding 90300 scalar \
@@ -261,26 +292,9 @@ fn refuses_what_it_cannot_translate() {
     }
 }
 
-/// Generates the crate `name` of the node fixture `config` into a fresh folder; returns its
-/// `src/lib.rs`.
-fn generate_node(config: &str, name: &str) -> std::path::PathBuf {
-    let dir = scratch(&format!("gen_{name}"));
-    let spec = fixture("nodes");
-    let cfg = fixture(&format!("nodes/{config}"));
-    let flag = format!("--folder_out_name={name}");
-    let output = run_gen(&[
-        &flag,
-        spec.to_str().unwrap(),
-        cfg.to_str().unwrap(),
-        dir.to_str().unwrap(),
-    ]);
-    assert!(output.status.success(), "{config}: {}", stderr(&output));
-    dir.join(name).join("src/lib.rs")
-}
-
 #[test]
 fn a_node_without_local_events_converts_its_messages_into_events() {
-    let lib = generate_node("Plain.cfg", "plain");
+    let lib = generate_node("Plain.cfg", "plain", &[]);
     let text = std::fs::read_to_string(&lib).unwrap();
     assert!(text.contains("pub enum Event {"), "{text}");
     assert!(text.contains("impl From<Message> for Event {"), "{text}");
@@ -288,10 +302,15 @@ fn a_node_without_local_events_converts_its_messages_into_events() {
 }
 
 /// Each fixture whose crate once failed to compile, and a line its crate must hold.
-const COMPILES: [(&str, &str); 4] = [
+const COMPILES: [(&str, &str); 6] = [
     (
         "ArmEvent.cfg",
         "Event::Set { l: e_l } => step_set(s, e, e_l),",
+    ),
+    (
+        "ForwardOpt.cfg",
+        "fn step_set(s: Node, e_l: Int) -> NodeOut {\n    NodeOut {\n        node: s,\n        \
+         out: Some(Message::Set { l: e_l }),",
     ),
     ("HoistTail.cfg", "let top_value = top(s);"),
     (
@@ -302,13 +321,17 @@ const COMPILES: [(&str, &str); 4] = [
         "TidyRem.cfg",
         "r.c = i32::from(s.a) < i32::from(s.b).rem_euclid(300);",
     ),
+    (
+        "Widen.cfg",
+        "r.last = Event::from(Message::Set { l: e_l });",
+    ),
 ];
 
 #[test]
 fn each_crate_that_once_failed_to_compile_compiles() {
     for (config, line) in COMPILES {
         let name = config.trim_end_matches(".cfg").to_lowercase();
-        let lib = generate_node(config, &name);
+        let lib = generate_node(config, &name, &[]);
         let text = std::fs::read_to_string(&lib).unwrap();
         assert!(text.contains(line), "{config}: {text}");
         let out = lib.parent().unwrap();

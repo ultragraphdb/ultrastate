@@ -4,18 +4,22 @@
 // SPDX-License-Identifier: Apache-2.0
 
 mod printer_arith;
+mod printer_attempt;
 mod printer_bound;
 mod printer_builtin;
 mod printer_call;
 mod printer_case;
 mod printer_except;
 mod printer_expr;
+mod printer_function;
 mod printer_helpers;
 mod printer_instance;
 mod printer_let;
+mod printer_let_closure;
 mod printer_quant;
 mod printer_record;
 mod printer_seq;
+mod printer_union;
 
 use std::collections::{HashMap, HashSet};
 
@@ -40,9 +44,16 @@ type InstanceKey = (DefId, Option<String>);
 /// A printed instance: its Rust name, result type and parameter types.
 type Instance = (String, RustType, Vec<RustType>);
 
-/// What an attempt that fails rolls back to: the types, the number of functions and of
-/// sentinels, and the instances.
-type Checkpoint = (TypeTable, usize, usize, HashMap<InstanceKey, Instance>);
+/// What an attempt that fails rolls back to: the types, the number of functions, sentinels and
+/// bound values, and the instances.
+type Checkpoint = (
+    TypeTable,
+    (usize, usize, usize),
+    HashMap<InstanceKey, Vec<Instance>>,
+);
+
+/// The calls of a `LET` definition met: each one's argument types and expected type.
+type Calls = Vec<(Vec<RustType>, Option<RustType>)>;
 
 /// The printer: Rust for the definitions of a model, each operator a function, with the types
 /// it meets added to its [`TypeTable`].
@@ -53,17 +64,25 @@ pub struct Printer<'m> {
     fns: Vec<FnItem>,
     /// The constant operators with an integer value met, each the crate's `pub const`.
     sentinels: Vec<ConstItem>,
-    /// The local names the function being printed has taken.
+    /// The local names the function being printed has taken and not released.
     used: HashSet<String>,
-    /// The functions the definition being printed calls: no local takes one of their names.
+    /// Every local name the function being printed has taken, released or not.
+    taken: HashSet<String>,
+    /// The functions the definition being printed calls, and the names of instances a local
+    /// once hid: no local takes one of them.
     hidden: HashSet<String>,
-    /// Each printed instance of an operator.
-    instances: HashMap<InstanceKey, Instance>,
+    /// The printed instances of each operator and expected sequence struct, in the order
+    /// printed; instances whose code is the same share one function.
+    instances: HashMap<InstanceKey, Vec<Instance>>,
     top: Option<TopCase>,
     /// The definitions of each `LET`, by where its `IN` body starts.
     lets: LetGroups,
     /// The `LET`s whose `IN` body the printer is in.
     entered: HashSet<usize>,
+    /// The values of the `LET` definitions bound to a local, in the order bound.
+    bound: Vec<String>,
+    /// The calls met of each `LET` definition that may become a closure.
+    seen: HashMap<DefId, Calls>,
 }
 
 impl<'m> Printer<'m> {
@@ -101,11 +120,14 @@ impl<'m> Printer<'m> {
             fns: Vec::new(),
             sentinels: Vec::new(),
             used: HashSet::new(),
+            taken: HashSet::new(),
             hidden: HashSet::new(),
             instances: HashMap::new(),
             top: None,
             lets: LetGroups::new(spec),
             entered: HashSet::new(),
+            bound: Vec::new(),
+            seen: HashMap::new(),
         })
     }
 
@@ -129,18 +151,18 @@ impl<'m> Printer<'m> {
     fn checkpoint(&self) -> Checkpoint {
         (
             self.table.clone(),
-            self.fns.len(),
-            self.sentinels.len(),
+            (self.fns.len(), self.sentinels.len(), self.bound.len()),
             self.instances.clone(),
         )
     }
 
     /// Drops what was printed since `saved`.
     fn rollback(&mut self, saved: Checkpoint) {
-        let (table, fns, sentinels, instances) = saved;
+        let (table, (fns, sentinels, bound), instances) = saved;
         (self.table, self.instances) = (table, instances);
         self.fns.truncate(fns);
         self.sentinels.truncate(sentinels);
+        self.bound.truncate(bound);
     }
 
     /// The functions printed, each after the functions it calls.
@@ -198,6 +220,7 @@ impl<'m> Printer<'m> {
             name = format!("{stem}_{k}");
         }
         let _new = self.used.insert(name.clone());
+        let _taken = self.taken.insert(name.clone());
         name
     }
 

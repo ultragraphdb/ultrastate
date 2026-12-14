@@ -41,12 +41,31 @@ pub(crate) fn uses(code: &str, name: &str) -> bool {
     !use_ends(code, name).is_empty()
 }
 
+/// How many uses of `name` `code` holds, as [`uses`] counts them.
+pub(crate) fn use_count(code: &str, name: &str) -> usize {
+    use_ends(code, name).len()
+}
+
 /// Whether `code` calls the function `name`: a use of `name` followed by `(`. A local of that
 /// name, as the `r` of `let r = i - 7`, is no call.
 pub(crate) fn calls(code: &str, name: &str) -> bool {
     use_ends(code, name)
         .into_iter()
         .any(|end| code.get(end..).is_some_and(|rest| rest.starts_with('(')))
+}
+
+/// `code` with each use of `name`, as [`uses`] counts them, replaced by `to`.
+pub(crate) fn rename(code: &str, name: &str, to: &str) -> String {
+    let mut out = String::new();
+    let mut last = 0;
+    for end in use_ends(code, name) {
+        let start = end - name.len();
+        out.push_str(code.get(last..start).unwrap_or_default());
+        out.push_str(to);
+        last = end;
+    }
+    out.push_str(code.get(last..).unwrap_or_default());
+    out
 }
 
 /// The byte offset past each use of `name` in `code`, as [`uses`] counts them.

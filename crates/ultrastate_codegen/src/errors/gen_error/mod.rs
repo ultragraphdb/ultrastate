@@ -9,7 +9,7 @@ mod gen_error_from;
 
 use std::path::{Path, PathBuf};
 
-use ultrastate_tla::{LoadError, Location, SubsetError};
+use ultrastate_tla::{LoadError, Location, ObligationError, SubsetError};
 
 /// Why the generator stopped.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -20,6 +20,9 @@ pub enum GenError {
     Load(LoadError),
     /// The model's types are outside `TLA-core`.
     Subset(SubsetError),
+    /// An obligation of the model fails, or cannot be checked: the generated code's fallbacks
+    /// would not be unreachable.
+    Obligations(ObligationError),
     /// A construct the printer does not translate, and where it stands.
     Unsupported {
         /// The construct.

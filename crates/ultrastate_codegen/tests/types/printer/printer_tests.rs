@@ -93,12 +93,14 @@ fn refuses_an_unknown_definition() {
 }
 
 #[test]
-fn refuses_a_call_with_values_outside_the_instance() {
+fn a_call_with_values_outside_the_instance_prints_another_of_equal_code_once() {
     let mut p = printer();
     let _owner = p.print_definition("Owner", &[ballot()]).unwrap();
     let wide = RustType::Int(IntRange::new(0, 100));
-    let error = p.print_definition("Owner", &[wide]).unwrap_err();
-    assert!(matches!(error, GenError::Range { .. }), "{error}");
+    let (name, ty) = p.print_definition("Owner", &[wide]).unwrap();
+    assert_eq!(name, "owner");
+    assert_eq!(ty, RustType::Int(IntRange::new(0, 2)));
+    assert_eq!(p.functions().len(), 1);
 }
 
 #[test]

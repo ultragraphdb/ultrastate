@@ -8,12 +8,13 @@ use std::collections::HashMap;
 use tla_tools_resolve::{DefId, Local, ModuleId};
 
 use crate::types::frame::Frame;
+use crate::types::let_closure::LetClosure;
 use crate::{GenError, RustType};
 
 /// The locals in scope where the printer stands: a chain of frames as the resolved tree counts
 /// them, the module whose text the expressions come from, the locals a `match` has bound to
 /// one variant of their union with the locals bound to their fields, and the `LET` definitions
-/// bound to a local.
+/// bound to a local or a closure.
 pub(crate) struct Env {
     /// The frames, the first the definition's own.
     pub frames: Vec<Frame>,
@@ -28,6 +29,8 @@ pub(crate) struct Env {
     pub fields: HashMap<(String, String), String>,
     /// A `LET` definition computed once: the frame it was defined in, the local and its type.
     pub lets: HashMap<DefId, (usize, String, RustType)>,
+    /// A `LET` definition with parameters printed as a closure.
+    pub closures: HashMap<DefId, LetClosure>,
 }
 
 impl Env {
@@ -43,6 +46,7 @@ impl Env {
             variant: HashMap::new(),
             fields: HashMap::new(),
             lets: HashMap::new(),
+            closures: HashMap::new(),
         }
     }
 
@@ -87,6 +91,19 @@ impl Env {
             .get(&def)
             .filter(|(at, _, _)| *at == frame)
             .map(|(_, name, ty)| (name.clone(), ty.clone()))
+    }
+
+    /// Binds the `LET` definition `def` to `closure`.
+    pub(crate) fn bind_closure(&mut self, def: DefId, closure: LetClosure) {
+        let _previous = self.closures.insert(def, closure);
+    }
+
+    /// The closure of the `LET` definition `def` of frame `frame`.
+    pub(crate) fn closure(&self, def: DefId, frame: usize) -> Option<LetClosure> {
+        self.closures
+            .get(&def)
+            .filter(|c| c.frame == frame)
+            .cloned()
     }
 
     /// Enters a new frame whose parent is `parent`, and returns the frame it left.

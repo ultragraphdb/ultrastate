@@ -34,16 +34,34 @@ The generator SHALL size each type from the spec's domains:
   Booleans, sets and enumeration values, counted through records, arrays and nested
   sequences), so its length fits a `u16`; the generator refuses a larger one and names the
   count. A sequence literal of two or more elements takes the sequence type its context
-  expects; an operator that returns one is printed as one function per sequence type its calls
-  expect, and the generator refuses such a literal where no context expects a type, naming the
+  expects; an `IF` branch or `CASE` arm the context leaves untyped takes the type the other
+  branches fix. The generator refuses such a literal where neither fixes a type, naming the
   definition it stands in;
 - **a domain with a sentinel:** an `Option` or the sentinel constant.
 
 `%` SHALL print as `rem_euclid`.
 Reads, item updates and narrowings that the obligations prove in range SHALL go through helpers
 whose fallback only a generator bug can reach, with a `debug_assert!` on that fallback.
+An operator SHALL be printed as one function per distinct combination of argument types
+(integer ranges, set domains, sequence types) and expected result type among its calls; an
+instance whose code equals an earlier one's calls that function. Function names SHALL depend on
+the source alone, and no local SHALL take the name of a function it would hide.
 A `LET` definition without parameters that its `IN` body uses twice or more SHALL be computed once
-before the body when one use is evaluated whenever the body is, and printed at each use otherwise.
+before the body when one use is evaluated whenever the body is, unless one other definition
+computed once reads it once and nothing else does, and printed at each use otherwise. A `LET`
+definition with parameters that the printed body calls twice or more SHALL be a closure defined
+before the body, whose parameters take the types its arguments join; it is inlined when called
+once, or when calls expect different result types.
+A value of one union where another is expected SHALL become a value of the expected union: a
+local a `match` bound to one variant becomes the expected union's variant of that tag, built from
+the field bindings; a union whose variants all belong to the expected one converts through
+`From`; a union that holds all the expected one's variants narrows through a function whose
+fallback T3 leaves unreachable. The generator SHALL refuse a matched tag the expected union lacks
+or holds with other fields, and two unions neither of which holds the other's variants.
+
+#### Scenario: An event forwarded as a message
+- **WHEN** an arm whose `e.tag` is a message tag sends `e`, directly or through an operator
+- **THEN** the crate compiles and sends the message of `e`'s tag, and an event of a tag `Message` lacks is refused
 
 #### Scenario: A sequence past the size limit
 - **WHEN** a node declares `BSeq(BSeq(0..1, 300), 300)`
@@ -85,6 +103,7 @@ Each generated file SHALL open with the repository's license header and a header
 - the source spec as a path from the repository's root, with its commit, marked when it has
   uncommitted changes;
 - the model's constants;
+- whether the obligations were checked;
 - the command that generated it, with paths from the repository's root;
 - the SHA-256 of the code below the header.
 
@@ -99,6 +118,14 @@ the spec definition and line it came from.
 #### Scenario: The same code whichever root module is loaded
 - **WHEN** the generator loads the priest through its own root module or through `MCSynodCluster.tla`
 - **THEN** the code below every header is identical
+
+### Requirement: The obligations are checked before publishing
+The generator SHALL check the model's obligations before it writes anything and SHALL refuse to
+write when one fails, naming it. `--skip_obligations` SHALL skip the check.
+
+#### Scenario: A step that leaves the node's type
+- **WHEN** an arm of `Step` sets a node field past its declared range
+- **THEN** the generator writes nothing and names the arm and the field
 
 ### Requirement: Publishing guards the output folder
 The generator SHALL format its output in a staging folder and then publish it file by file:

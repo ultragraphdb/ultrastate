@@ -14,7 +14,8 @@ use crate::{GenError, IntRange, RustType};
 
 impl Printer<'_> {
     /// Rust for `expr`, written in the definition `ctx`, and its type; `want` is the type the
-    /// context expects.
+    /// context expects. A value of another union than the one `want` names is converted to it
+    /// by [`Printer::as_union`].
     pub(crate) fn ex(
         &mut self,
         ctx: DefId,
@@ -26,6 +27,23 @@ impl Printer<'_> {
         if !groups.is_empty() {
             return self.let_in(ctx, expr, &groups, env, want);
         }
+        let (code, ty) = self.kind(ctx, expr, env, want)?;
+        match (want, ty) {
+            (Some(RustType::Union(to)), RustType::Union(from)) if *to != from => {
+                self.as_union(ctx, expr, env, (code, &from), to)
+            }
+            (_, ty) => Ok((code, ty)),
+        }
+    }
+
+    /// [`Printer::ex`] for each kind of expression.
+    fn kind(
+        &mut self,
+        ctx: DefId,
+        expr: &Expr,
+        env: &mut Env,
+        want: Option<&RustType>,
+    ) -> Result<Printed, GenError> {
         match &expr.kind {
             ExprKind::Bool(value) => Ok((value.to_string(), RustType::Bool)),
             ExprKind::Int(value) => self.int_literal(ctx, expr, *value),
@@ -123,7 +141,10 @@ impl Printer<'_> {
         }
     }
 
-    /// `IF c THEN t ELSE o`, whose type joins both branches'.
+    /// `IF c THEN t ELSE o`, whose type joins both branches'. The THEN takes the type the
+    /// context expects, and the ELSE that type or else the THEN's. Where the context expects
+    /// none and that fails, as for a THEN that is a sequence literal of two elements, both take
+    /// the type the ELSE has alone, as if the context expected it.
     fn if_then_else(
         &mut self,
         ctx: DefId,
@@ -140,10 +161,40 @@ impl Printer<'_> {
             return Err(GenError::Internal("an IF expected".to_owned()));
         };
         let (c, _) = self.ex(ctx, cond, env, None)?;
+        let saved = self.snapshot(env);
+        let both = match self.branches(ctx, then, otherwise, env, want) {
+            Err(first) if want.is_none() => {
+                self.restore(&saved, env);
+                let alone = self.ex(ctx, otherwise, env, None);
+                self.restore(&saved, env);
+                match alone {
+                    Ok((_, ot)) if ot.is_fixed() => {
+                        self.branches(ctx, then, otherwise, env, Some(&ot))?
+                    }
+                    _ => return Err(first),
+                }
+            }
+            both => both?,
+        };
+        let ((t, _), (o, _), ty) = both;
+        let code = format!("if {} {{ {} }} else {{ {} }}", bare(&c), bare(&t), bare(&o));
+        Ok((code, ty))
+    }
+
+    /// The branches `then` and `otherwise` of an `IF` and their joint type: the THEN takes
+    /// `want`, the ELSE `want` or else the THEN's type.
+    fn branches(
+        &mut self,
+        ctx: DefId,
+        then: &Expr,
+        otherwise: &Expr,
+        env: &mut Env,
+        want: Option<&RustType>,
+    ) -> Result<(Printed, Printed, RustType), GenError> {
         let (t, tt) = self.ex(ctx, then, env, want)?;
         let (o, ot) = self.ex(ctx, otherwise, env, want.or(Some(&tt)))?;
-        let code = format!("if {} {{ {} }} else {{ {} }}", bare(&c), bare(&t), bare(&o));
-        Ok((code, tt.merge(&ot)?))
+        let ty = tt.merge(&ot)?;
+        Ok(((t, tt), (o, ot), ty))
     }
 
     /// A sequence: of the sequence struct `want`, or else of at most one element, as an
@@ -165,7 +216,11 @@ impl Printer<'_> {
                 RustType::Opt(Box::new(RustType::Unknown)),
             )),
             [one] => {
-                let (c, t) = self.ex(ctx, one, env, None)?;
+                let inner = match want {
+                    Some(RustType::Opt(inner)) if **inner != RustType::Unknown => Some(&**inner),
+                    _ => None,
+                };
+                let (c, t) = self.ex(ctx, one, env, inner)?;
                 Ok((format!("Some({})", t.store(&c)), RustType::Opt(Box::new(t))))
             }
             [_, _, ..] => Err(self.refuse(

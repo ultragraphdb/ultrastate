@@ -6,7 +6,7 @@
 use std::path::PathBuf;
 
 use ultrastate_codegen::GenError;
-use ultrastate_tla::Location;
+use ultrastate_tla::{Location, ObligationError};
 
 #[test]
 fn usage_shows_its_message() {
@@ -51,6 +51,18 @@ fn evaluation_names_the_definition() {
     assert_eq!(
         error.to_string(),
         "tla-rs could not evaluate Message: division by zero"
+    );
+}
+
+#[test]
+fn obligations_name_the_failure() {
+    let error = GenError::from(ObligationError::StepShape {
+        what: "no CASE".to_owned(),
+        location: None,
+    });
+    assert_eq!(
+        error.to_string(),
+        "an obligation fails: Step(s, e) must be a CASE over e.tag: no CASE"
     );
 }
 

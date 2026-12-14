@@ -17,13 +17,43 @@ use crate::{FnGroup, FnItem, GenError, RustType, TypeField};
 
 impl Printer<'_> {
     /// `CASE x.tag = "A" -> ... [] x.tag = "B" -> ...` as a `match` on `x`'s variant. The arms
-    /// of a function's top-level `CASE` become functions of their own.
+    /// of a function's top-level `CASE` become functions of their own. Each arm takes the type
+    /// the context expects, or else the type of the arms before it. Where the context expects
+    /// none and that fails, as for a first arm that is a sequence literal of two elements, the
+    /// arms that print alone fix the type every arm then takes, as if the context expected it.
     pub(crate) fn case(
         &mut self,
         ctx: DefId,
         expr: &Expr,
         env: &mut Env,
         want: Option<&RustType>,
+    ) -> Result<Printed, GenError> {
+        let saved = self.snapshot(env);
+        match self.case_arms(ctx, expr, env, want, false) {
+            Err(first) if want.is_none() => {
+                self.restore(&saved, env);
+                let probed = self.case_arms(ctx, expr, env, None, true);
+                self.restore(&saved, env);
+                match probed {
+                    Ok((_, ty)) if ty.is_fixed() => {
+                        self.case_arms(ctx, expr, env, Some(&ty), false)
+                    }
+                    _ => Err(first),
+                }
+            }
+            printed => printed,
+        }
+    }
+
+    /// [`Printer::case`] with each arm taking `want`, or else the type of the arms before it.
+    /// When `probe`, an arm that fails is left out, and the result is the type of the others.
+    fn case_arms(
+        &mut self,
+        ctx: DefId,
+        expr: &Expr,
+        env: &mut Env,
+        want: Option<&RustType>,
+        probe: bool,
     ) -> Result<Printed, GenError> {
         let ExprKind::Case { arms, other } = &expr.kind else {
             return Err(GenError::Internal("a CASE expected".to_owned()));
@@ -69,17 +99,43 @@ impl Printer<'_> {
                 cond,
                 body,
             };
-            let (arm, bt) = self.case_arm(ctx, &scope, env, top.as_ref(), &ty)?;
-            ty = ty.merge(&bt)?;
-            code.push_str(&arm);
+            let arm = self.case_arm(ctx, &scope, env, top.as_ref(), &ty);
+            match arm.and_then(|(arm, bt)| Ok((arm, ty.merge(&bt)?))) {
+                Ok((arm, merged)) => {
+                    ty = merged;
+                    code.push_str(&arm);
+                }
+                Err(_) if probe => {}
+                Err(error) => return Err(error),
+            }
         }
         if let (false, Some(rest)) = (covered, other) {
-            let (rest, _) = self.ex(ctx, rest, env, Some(&ty))?;
-            code.push_str(&format!("        _ => {},\n", bare(&rest)));
+            self.case_other(ctx, rest, env, (&mut code, &mut ty), probe)?;
         }
         self.top = top;
         code.push_str("    }");
         Ok((code, ty))
+    }
+
+    /// The `OTHER` arm `rest` appended to `code`, its type merged into `ty`; when `probe`, an
+    /// `OTHER` that fails is left out.
+    fn case_other(
+        &mut self,
+        ctx: DefId,
+        rest: &Expr,
+        env: &mut Env,
+        (code, ty): (&mut String, &mut RustType),
+        probe: bool,
+    ) -> Result<(), GenError> {
+        match self.ex(ctx, rest, env, Some(ty)) {
+            Ok((rest, rt)) => {
+                *ty = ty.merge(&rt)?;
+                code.push_str(&format!("        _ => {},\n", bare(&rest)));
+                Ok(())
+            }
+            Err(_) if probe => Ok(()),
+            Err(error) => Err(error),
+        }
     }
 
     /// The `match` arm for one tag, and the type of its body. Each field of the variant is

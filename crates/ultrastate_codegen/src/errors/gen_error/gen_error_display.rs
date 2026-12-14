@@ -15,6 +15,7 @@ impl fmt::Display for GenError {
             Self::Usage(message) => write!(f, "{message}"),
             Self::Load(error) => write!(f, "{error}"),
             Self::Subset(error) => write!(f, "{error}"),
+            Self::Obligations(error) => write!(f, "an obligation fails: {error}"),
             Self::Unsupported {
                 construct,
                 location,

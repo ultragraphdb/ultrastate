@@ -20,6 +20,7 @@ mod generated_file;
 mod generator;
 mod int_range;
 pub(crate) mod layout;
+pub(crate) mod let_closure;
 pub(crate) mod let_groups;
 pub(crate) mod mod_file;
 mod panic_check;

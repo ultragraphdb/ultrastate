@@ -4,8 +4,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // `printer_arith_tests`, `printer_bound_tests`, `printer_except_tests`, `printer_expr_tests`,
-// `printer_let_tests`, `printer_names_tests`, `printer_quant_tests` and `printer_seq_tests` are
-// test targets of their own (`Cargo.toml`): each process holds the model of its fixture.
+// `printer_instance_tests`, `printer_let_closure_tests`, `printer_let_tests`,
+// `printer_names_tests`, `printer_quant_tests` and `printer_seq_tests` are test targets of their
+// own (`Cargo.toml`): each process holds the model of its fixture.
 
 #[cfg(test)]
 mod printer_tests;

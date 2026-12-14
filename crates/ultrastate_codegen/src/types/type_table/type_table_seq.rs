@@ -94,9 +94,13 @@ impl TypeTable {
     }
 
     /// The operations of the sequence struct `name` the printed code calls, with those they
-    /// call, and `EMPTY` when the `FILL` of a printed sequence struct names it.
+    /// call, and `EMPTY` when the `FILL` of a printed sequence struct or the fallback of a
+    /// narrowing names it.
     pub(super) fn seq_uses(&self, name: &str) -> BTreeSet<&'static str> {
         let mut filled = BTreeSet::new();
+        for (small, _) in &self.narrowings {
+            self.seqs_in(&RustType::Union(small.clone()), &mut filled);
+        }
         loop {
             let before = filled.len();
             for def in &self.defs {

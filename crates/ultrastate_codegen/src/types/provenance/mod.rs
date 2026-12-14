@@ -18,6 +18,7 @@ pub struct Provenance {
     commit: String,
     committed: bool,
     model: String,
+    checked: bool,
     command: String,
 }
 
@@ -55,7 +56,8 @@ impl Provenance {
     }
 
     /// The provenance with each part given: the time, the source path and its commit, whether
-    /// the source is committed, the model constants and the command.
+    /// the source is committed, the model constants and the command; the obligations are not
+    /// checked.
     #[must_use]
     pub fn new(
         generated: &str,
@@ -71,7 +73,15 @@ impl Provenance {
             commit: commit.to_owned(),
             committed,
             model: model.to_owned(),
+            checked: false,
             command: command.to_owned(),
         }
+    }
+
+    /// This provenance, with the obligations checked before the files were written when
+    /// `checked`.
+    #[must_use]
+    pub fn with_obligations(self, checked: bool) -> Self {
+        Self { checked, ..self }
     }
 }

@@ -4,9 +4,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! The LET fixture: a definition without parameters that its `IN` body uses twice or more, one
-//! use evaluated whenever the body is, is computed once; any other is printed at each use. `Step`
-//! is checked against `tla-rs` for every node and event of the bounds, in a debug build. The
-//! process holds its model.
+//! use evaluated whenever the body is, is computed once, unless one other bound definition alone
+//! reads it; any other is printed at each use. `printer_let_closure_tests` checks the
+//! definitions with parameters. `Step` is checked against `tla-rs` for every node and event of
+//! the bounds, in a debug build. The process holds its model.
 #![cfg(test)]
 
 use std::path::{Path, PathBuf};
@@ -126,12 +127,13 @@ fn a_let_that_reads_a_bound_variable_is_bound_inside_the_closure() {
 }
 
 #[test]
-fn a_definition_with_a_parameter_is_inlined_at_each_call() {
-    let code = function("step_param");
+fn a_definition_one_bound_definition_of_an_inner_let_reads_is_printed_in_its_value() {
+    let code = function("step_chain");
     assert!(
-        code.contains("({ let y = i32::from(e_l); y + i32::from(s.n) }) + (1 + i32::from(s.n))"),
+        code.contains(&format!("    let b = ({A}) * 3; quiet(")),
         "{code}"
     );
+    assert!(!code.contains("let a"), "{code}");
 }
 
 #[test]
@@ -178,10 +180,10 @@ fn the_in_body_is_found_past_comments_and_parentheses() {
 }
 
 #[test]
-fn a_definition_only_a_later_one_reads_keeps_its_let() {
+fn a_definition_only_a_later_bound_one_reads_is_printed_in_its_value() {
     let code = printed("Chain");
     assert!(
-        code.contains("    let a1 = k + 1; let b1 = a1 * 2; b1 + b1\n"),
+        code.contains("    let b1 = (k + 1) * 2; b1 + b1\n"),
         "{code}"
     );
 }
@@ -248,7 +250,14 @@ fn event(j: usize) -> Event {
         8 => Message::Param { l },
         9 => Message::Witness { l },
         10 => Message::Hide { l },
-        _ => Message::Mode { l },
+        11 => Message::Mode { l },
+        12 => Message::Fn { l },
+        13 => Message::Lazy { l },
+        14 => Message::Chain { l },
+        15 => Message::Sets { l },
+        16 => Message::Lit { l },
+        17 => Message::Over { l },
+        _ => Message::Nest { l },
     };
     Event::from(m)
 }
@@ -261,7 +270,7 @@ fn main() {
             }
         }
         s = step(s, Event::from(Message::Count { n: [0, 1, 2, 3][i / 16] })).node();
-        for j in 0..48 {
+        for j in 0..76 {
             let o = step(s, event(j));
             let n = o.node();
             let busy = n.mode() == Mode::Busy;
@@ -326,6 +335,6 @@ fn step_computes_what_tla_rs_computes_for_every_node_and_event() {
         .map(str::to_owned)
         .collect();
     let want = expected();
-    assert_eq!(want.len(), 64 * 48);
+    assert_eq!(want.len(), 64 * 76);
     assert_eq!(lines, want);
 }

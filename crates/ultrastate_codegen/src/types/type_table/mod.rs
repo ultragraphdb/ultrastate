@@ -5,6 +5,7 @@
 
 mod type_table_index;
 mod type_table_items;
+mod type_table_narrow;
 mod type_table_read;
 mod type_table_seq;
 mod type_table_seq_code;
@@ -37,6 +38,8 @@ pub struct TypeTable {
     seq_ops: BTreeMap<String, BTreeSet<&'static str>>,
     /// Each domain constant to the first one registered with equal values.
     same_values: BTreeMap<String, String>,
+    /// The pairs of unions, the narrower first, whose narrowing the printed code calls.
+    narrowings: BTreeSet<(String, String)>,
 }
 
 impl TypeTable {

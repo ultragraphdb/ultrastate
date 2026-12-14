@@ -29,6 +29,7 @@ const HEADER: &str =
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/Spec.tla (ultrastate 0123456789ab, committed)
 // Model:      N = 3, Buggy = FALSE
+// Obligations: not checked
 // Command:    gen spec spec/MC.cfg out
 
 ";
@@ -36,6 +37,15 @@ const HEADER: &str =
 #[test]
 fn header_names_generator_parser_source_model_and_command() {
     assert_eq!(provenance(true).header(), HEADER);
+}
+
+#[test]
+fn header_tells_obligations_checked() {
+    let header = provenance(true).with_obligations(true).header();
+    assert_eq!(
+        header,
+        HEADER.replace("Obligations: not checked", "Obligations: checked")
+    );
 }
 
 #[test]

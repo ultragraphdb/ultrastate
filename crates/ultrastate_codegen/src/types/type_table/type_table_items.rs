@@ -13,7 +13,8 @@ pub(super) const DERIVE: &str =
 
 impl TypeTable {
     /// One item per type, in the order of [`TypeTable::defs`]: its definition, with its getters,
-    /// and the `From` impls into each union that holds all its variants. `field_vis` is the
+    /// the `From` impls into each union that holds all its variants, and the narrowings from a
+    /// wider union the printed code calls. `field_vis` is the
     /// visibility of struct fields: private in one file, `pub(crate) ` across files.
     ///
     /// # Errors
@@ -35,12 +36,16 @@ impl TypeTable {
                 item.add_impl("from", &code);
             }
         }
+        for (small, code) in self.narrowings_code()? {
+            if let Some(item) = items.iter_mut().find(|item| item.name() == small) {
+                item.add_impl("narrow", &code);
+            }
+        }
         Ok(items)
     }
 
-    /// For each pair of unions where the first's variants all belong to the second, the second's
-    /// name and the `From` impl between them. The second has more variants, or is `Event`: a node
-    /// without local events has an `Event` equal to its `Message`.
+    /// For each pair of unions [`TypeTable::converts`] holds for, the wider one's name and the
+    /// `From` impl between them.
     fn conversions(&self) -> Vec<(String, String)> {
         let unions: Vec<(&str, &[TypeVariant])> = self
             .defs
@@ -52,20 +57,15 @@ impl TypeTable {
             .collect();
         let mut out = Vec::new();
         for (small, svs) in &unions {
-            for (big, bvs) in &unions {
-                let larger = bvs.len() > svs.len() || (*big == EVENT && bvs.len() == svs.len());
-                if small == big || !larger || !svs.iter().all(|v| bvs.contains(v)) {
-                    continue;
+            for (big, _) in &unions {
+                if self.converts(small, big) {
+                    out.push(((*big).to_owned(), from_code(small, big, svs)));
                 }
-                out.push(((*big).to_owned(), from_code(small, big, svs)));
             }
         }
         out
     }
 }
-
-/// The name of the node's events.
-const EVENT: &str = "Event";
 
 /// The struct `def` with its fields and getters.
 fn struct_code(
