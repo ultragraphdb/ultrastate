@@ -1,0 +1,22 @@
+openspec/changes/add-tla-generation/design.md
+  s_7fe132aa4b94e0::t_d3c6d423aaebb0 96-100,126-130,146-172
+  s_7fe132aa4b94e0::t_a254db0999743d 173
+openspec/changes/add-tla-generation/tasks.md
+  s_7fe132aa4b94e0::t_d3c6d423aaebb0 130-137
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8275bfbd61c89eab73db02ab8ab46c88d38e43fe",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
