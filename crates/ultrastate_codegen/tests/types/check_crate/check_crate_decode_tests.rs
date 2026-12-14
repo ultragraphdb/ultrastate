@@ -15,7 +15,7 @@ use paxos_single_check::Decode;
 use ultrastate_codegen::{CheckCrate, CrateWriter, Generator, Provenance};
 use ultrastate_tla::{Oracle, Value};
 
-use crate::utils_tests::{bodies, scratch, synod_model};
+use crate::utils_tests::{assert_code_contains, bodies, scratch, synod_model};
 
 /// The bodies of the Synod check crate's files, formatted by the crate writer.
 fn written() -> &'static [(PathBuf, String)] {
@@ -42,10 +42,10 @@ fn decode(name: &str) -> &'static str {
         .unwrap_or_else(|| panic!("no file {}", path.display()))
 }
 
-/// `text` holds each of `parts`.
+/// `text` holds each of `parts`, whitespace aside.
 fn holds(text: &str, parts: &[&str]) {
     for part in parts {
-        assert!(text.contains(part), "{part} in\n{text}");
+        assert_code_contains(text, part);
     }
 }
 

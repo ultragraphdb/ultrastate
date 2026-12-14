@@ -17,7 +17,15 @@
 #[path = "../../utils_tests/cluster_driver.rs"]
 mod cluster_driver;
 
+#[expect(
+    dead_code,
+    reason = "the index is checked for the parts it holds, not for parts it lacks"
+)]
+#[path = "../../utils_tests/code_text.rs"]
+mod code_text;
+
 use cluster_driver::drive;
+use code_text::assert_code_contains;
 
 /// The driver: every position below `COUNT` decodes to a distinct value of `Message`, which
 /// indexes back to it and which the checked constructor of its tag builds from its fields;
@@ -71,15 +79,15 @@ const PARTS: [&str; 16] = [
 #[test]
 fn every_position_of_a_message_of_every_field_type_round_trips() {
     for flags in [&[][..], &["--multiple_out_files"][..]] {
-        let out = drive("RichCluster.cfg", "rich", DRIVER, flags);
+        let (out, rich) = drive("RichCluster.cfg", "rich", DRIVER, flags);
         // 2 * 2 * 4 * 4 Ask, 2 * 9 * 2 * 4 Tell, 2 * 13 * 7 * 2 Log: as many as `tla-rs`
         // counts.
         assert_eq!(out.trim(), "572", "{flags:?}");
-    }
-    let lib = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
-        .join("ultrastate_codegen/cluster_rich/rich/src/lib.rs");
-    let lib = std::fs::read_to_string(lib).unwrap();
-    for part in PARTS {
-        assert!(lib.contains(part), "{part} in\n{lib}");
+        if flags.is_empty() {
+            let lib = std::fs::read_to_string(rich.join("src/lib.rs")).unwrap();
+            for part in PARTS {
+                assert_code_contains(&lib, part);
+            }
+        }
     }
 }

@@ -5,7 +5,7 @@
 
 use ultrastate_codegen::Generator;
 
-use crate::utils_tests::synod_model;
+use crate::utils_tests::{synod_copy, synod_model};
 
 fn constant(name: &str) -> String {
     let g = Generator::new(synod_model(), false).generate().unwrap();
@@ -52,11 +52,9 @@ fn cites_each_constant_by_its_definition_and_line() {
 #[test]
 fn names_the_file_of_the_module_that_defines_step() {
     let g = Generator::new(synod_model(), false).generate().unwrap();
-    assert!(
-        g.source_file()
-            .ends_with("examples/paxos/paxos_simple/spec/SynodPriest.tla"),
-        "{}",
-        g.source_file().display()
+    assert_eq!(
+        g.source_file().canonicalize().unwrap(),
+        synod_copy().join("SynodPriest.tla").canonicalize().unwrap()
     );
 }
 

@@ -3,11 +3,17 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+mod code_text;
+mod spec_scratch;
+
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::sync::OnceLock;
 
 use ultrastate_tla::TlaModel;
+
+pub use code_text::{assert_code_contains, assert_code_lacks, code_find, squeezed};
+pub use spec_scratch::{scratch, spec_scratch};
 
 /// The repository's root.
 pub fn repo() -> PathBuf {
@@ -19,14 +25,35 @@ pub fn synod_spec() -> PathBuf {
     repo().join("examples/paxos/paxos_simple/spec")
 }
 
-/// The model configuration of the committed crate.
+/// The copy of the Synod specification folder this process loads its model from, made once in
+/// the scratch folder `synod`.
+pub fn synod_copy() -> &'static Path {
+    static COPY: OnceLock<PathBuf> = OnceLock::new();
+    COPY.get_or_init(|| spec_scratch("synod", &synod_spec()).0)
+}
+
+/// The model configuration of the committed crate, in the copy of the Synod specification
+/// folder.
 pub fn synod_config() -> PathBuf {
-    synod_spec().join("MCSynodCluster.cfg")
+    synod_copy().join("MCSynodCluster.cfg")
+}
+
+/// An empty folder `name` beside the copy of the Synod specification folder, for `gen` to
+/// write into: the path from a check crate written there to `synod_config()` is
+/// `../../spec/MCSynodCluster.cfg`.
+pub fn synod_out(name: &str) -> PathBuf {
+    let dir = synod_copy().parent().unwrap().join(name);
+    if dir.exists() {
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
 }
 
 // `cluster_driver.rs` belongs to the test targets that hold a cluster fixture's model, and
 // `check_workspace.rs` and `alpha_counts.rs` to the test target that builds the fixtures' check
-// crates; each includes its files by path.
+// crates; each includes its files by path, as other test targets include `spec_scratch.rs` and
+// `code_text.rs`.
 
 /// The committed crate `paxos_single`.
 pub fn committed_crate() -> PathBuf {
@@ -40,22 +67,10 @@ pub fn fixture(file: &str) -> PathBuf {
         .join(file)
 }
 
-/// The Synod model: the one model this test process holds.
+/// The Synod model, loaded from `synod_config()`: the one model this test process holds.
 pub fn synod_model() -> &'static TlaModel {
     static MODEL: OnceLock<TlaModel> = OnceLock::new();
     MODEL.get_or_init(|| TlaModel::load(&synod_config()).unwrap())
-}
-
-/// An empty folder `name` for one test.
-pub fn scratch(name: &str) -> PathBuf {
-    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
-        .join("ultrastate_codegen")
-        .join(name);
-    if dir.exists() {
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-    std::fs::create_dir_all(&dir).unwrap();
-    dir
 }
 
 /// The text of a generated file below its header and `Content:` line.
@@ -117,19 +132,18 @@ pub fn stderr(output: &Output) -> String {
     String::from_utf8_lossy(&output.stderr).into_owned()
 }
 
-/// Generates the crate `name` of the node fixture `config` into a fresh folder, with `flags`
-/// before the crate's name; returns its `src/lib.rs`.
+/// Generates the crate `name` of the node fixture `config`, from a copy of the node fixtures,
+/// into a fresh folder, with `flags` before the crate's name; returns its `src/lib.rs`.
 pub fn generate_node(config: &str, name: &str, flags: &[&str]) -> PathBuf {
-    let dir = scratch(&format!("gen_{name}"));
-    let spec = fixture("nodes");
-    let cfg = fixture(&format!("nodes/{config}"));
+    let (spec, out) = spec_scratch(&format!("gen_{name}"), &fixture("nodes"));
+    let cfg = spec.join(config);
     let flag = format!("--folder_out_name={name}");
     let paths = [
         spec.to_str().unwrap(),
         cfg.to_str().unwrap(),
-        dir.to_str().unwrap(),
+        out.to_str().unwrap(),
     ];
     let output = run_gen(&[flags, &[flag.as_str()], &paths[..]].concat());
     assert!(output.status.success(), "{config}: {}", stderr(&output));
-    dir.join(name).join("src/lib.rs")
+    out.join(name).join("src/lib.rs")
 }

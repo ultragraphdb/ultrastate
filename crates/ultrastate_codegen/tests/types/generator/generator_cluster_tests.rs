@@ -9,7 +9,10 @@ use std::process::Output;
 use paxos_single::{Action, SynodCluster};
 use ultrastate_codegen::Generator;
 
-use crate::utils_tests::{body, committed_crate, fixture, run_gen, scratch, stderr, synod_model};
+use crate::utils_tests::{
+    assert_code_contains, body, code_find, committed_crate, fixture, run_gen, spec_scratch, stderr,
+    synod_model,
+};
 
 #[test]
 fn the_synod_cluster_is_generated_with_its_claims() {
@@ -49,8 +52,7 @@ fn crate_doc(lib: &str) -> String {
 
 #[test]
 fn the_wide_cluster_has_its_types_and_names_its_claims() {
-    let dir = scratch("cluster_wide_doc");
-    let spec = fixture("clusters");
+    let (spec, dir) = spec_scratch("cluster_wide_doc", &fixture("clusters"));
     let cfg = spec.join("WideCluster.cfg");
     let output = run_gen(&[
         "--folder_out_name=wide",
@@ -78,7 +80,7 @@ fn the_wide_cluster_has_its_types_and_names_its_claims() {
         "for m in r.out.iter() {\n            net = net.with(m);",
         "if r.node == at(&self.nodes, p) && r.out.iter().all(|m| self.net.contains(m)) {",
     ] {
-        assert!(lib.contains(code), "{code}");
+        assert_code_contains(&lib, code);
     }
 }
 
@@ -99,19 +101,19 @@ fn next_is_the_action_with_its_guard_and_updates() {
         "net = net.with(m);",
         "Some(Self { nodes, net, votes })",
     ] {
-        assert!(next.contains(line), "{line}\n{next}");
+        assert_code_contains(&next, line);
     }
 }
 
 #[test]
 fn the_actions_are_the_local_events_then_the_deliveries() {
     let actions = cluster_file("synod_cluster_actions.rs");
-    let local = actions.find("LOCAL_EVENT.into_iter()").unwrap();
-    let delivered = actions.find("net.iter()").unwrap();
+    let local = code_find(&actions, "LOCAL_EVENT.into_iter()").unwrap();
+    let delivered = code_find(&actions, "net.iter()").unwrap();
     assert!(local < delivered, "{actions}");
-    assert!(
-        actions.contains("| Message(MessageCase::Success { to, .. }) => i32::from(to),"),
-        "{actions}"
+    assert_code_contains(
+        &actions,
+        "| Message(MessageCase::Success { to, .. }) => i32::from(to),",
     );
     let init = SynodCluster::init();
     let all: Vec<Action> = init.actions().collect();
@@ -186,11 +188,9 @@ fn the_synod_cluster_has_the_states_and_edges_of_tla_rs() {
 /// The output of `gen` on a copy of the fixture `clusters` with each `(file, from, to)` of
 /// `edits` applied, `from` replaced by `to`, and the configuration `config` when one is given.
 fn generate_variant(case: &str, edits: &[(&str, &str, &str)], config: Option<&str>) -> Output {
-    let dir = scratch(&format!("cluster_{case}"));
-    let spec = dir.join("spec");
-    std::fs::create_dir_all(&spec).unwrap();
+    let (spec, dir) = spec_scratch(&format!("cluster_{case}"), &fixture("clusters"));
     for file in ["TinyNode.tla", "TinyCluster.tla", "TinyCluster.cfg"] {
-        let mut text = std::fs::read_to_string(fixture(&format!("clusters/{file}"))).unwrap();
+        let mut text = std::fs::read_to_string(spec.join(file)).unwrap();
         for (_, from, to) in edits.iter().filter(|(f, _, _)| *f == file) {
             assert!(text.contains(from), "{case}: {from}");
             text = text.replace(from, to);

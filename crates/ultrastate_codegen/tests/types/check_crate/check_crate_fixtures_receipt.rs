@@ -10,8 +10,8 @@
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
-use super::check_workspace::{check, repo, scratch, target};
-use super::workspace;
+use super::check_workspace::{check, cluster_fixtures, scratch, target};
+use super::{spec, workspace};
 
 /// The run of `name`'s check binary in mode `receipt` with `args`, writing to `file`.
 fn receipt(name: &str, file: &Path, args: &[&str]) -> Output {
@@ -200,12 +200,9 @@ fn the_receipt_flags_go_with_the_mode_receipt_alone() {
     }
 }
 
-/// The `--config` flag of the cluster fixture `cfg`.
+/// The `--config` flag of the cluster fixture `cfg`, in the copy the crates are generated from.
 fn config_flag(cfg: &str) -> String {
-    let config = repo()
-        .join("crates/ultrastate_codegen/tests/fixtures/clusters")
-        .join(cfg);
-    format!("--config={}", config.display())
+    format!("--config={}", spec().join(cfg).display())
 }
 
 #[test]
@@ -254,7 +251,7 @@ fn a_property_of_an_instances_initial_predicate_alone_states_no_refinement() {
 #[test]
 fn the_reference_files_are_named_with_their_digest_and_a_dot_file_is_not() {
     let dir = scratch("receipt_reference");
-    let clusters = repo().join("crates/ultrastate_codegen/tests/fixtures/clusters");
+    let clusters = cluster_fixtures();
     let (spec, paper) = (dir.join("spec"), dir.join("paper"));
     std::fs::create_dir_all(spec.join("lib")).unwrap();
     std::fs::create_dir_all(&paper).unwrap();

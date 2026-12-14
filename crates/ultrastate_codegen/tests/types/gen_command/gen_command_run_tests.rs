@@ -6,15 +6,16 @@
 //! `gen` runs the obligations before it writes a crate, as a process: each run loads its own
 //! model.
 
-use crate::utils_tests::{fixture, generate_node, run_gen, scratch, stderr};
+use crate::utils_tests::{
+    assert_code_contains, fixture, generate_node, run_gen, spec_scratch, stderr,
+};
 
 /// The obligations run before anything is written; with `--skip_obligations` the crate is
 /// written and its header says they were not checked.
 #[test]
 fn refuses_a_model_whose_obligations_fail_unless_told_to_skip_them() {
-    let dir = scratch("gen_unchecked");
-    let spec = fixture("nodes");
-    let cfg = fixture("nodes/Unchecked.cfg");
+    let (spec, dir) = spec_scratch("gen_unchecked", &fixture("nodes"));
+    let cfg = spec.join("Unchecked.cfg");
     let paths = [
         spec.to_str().unwrap(),
         cfg.to_str().unwrap(),
@@ -56,8 +57,8 @@ fn checks_the_obligations_within_the_budget_and_records_it() {
     assert!(lib.contains(
         "\n// Obligations: checked, budget 100001\n// Command:    gen --obligation_budget=100001 "
     ));
-    let dir = scratch("gen_plain_over_budget");
-    let (spec, cfg) = (fixture("nodes"), fixture("nodes/Plain.cfg"));
+    let (spec, dir) = spec_scratch("gen_plain_over_budget", &fixture("nodes"));
+    let cfg = spec.join("Plain.cfg");
     let args = [
         "--obligation_budget=100000",
         "--folder_out_name=plain",
@@ -81,13 +82,10 @@ fn checks_the_obligations_within_the_budget_and_records_it() {
 #[test]
 fn types_the_outbox_from_node_out_as_the_specification_writes_it() {
     let lib = std::fs::read_to_string(generate_node("Replaced.cfg", "replaced", &[])).unwrap();
-    assert!(lib.contains("pub struct MessageSeq2 {"), "{lib}");
-    assert!(
-        lib.contains("    pub fn out(&self) -> MessageSeq2 {"),
-        "{lib}"
-    );
-    let dir = scratch("gen_replaced_over");
-    let (spec, cfg) = (fixture("nodes"), fixture("nodes/ReplacedOver.cfg"));
+    assert_code_contains(&lib, "pub struct MessageSeq2 {");
+    assert_code_contains(&lib, "pub fn out(&self) -> MessageSeq2 {");
+    let (spec, dir) = spec_scratch("gen_replaced_over", &fixture("nodes"));
+    let cfg = spec.join("ReplacedOver.cfg");
     let args = [
         "--folder_out_name=replaced_over",
         spec.to_str().unwrap(),

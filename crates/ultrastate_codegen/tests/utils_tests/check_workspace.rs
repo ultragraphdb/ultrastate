@@ -3,29 +3,23 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-//! A workspace of the crates and check crates generated from the cluster fixtures or from a
-//! specification folder, built with cargo, and runs of the check binaries. The workspace takes the
-//! repository's lints and lock file and resolves `ultrastate_tla` and `ultrastate_sweep` by path;
-//! it builds offline into a target folder of its own, kept between runs.
+//! A workspace of the crates and check crates generated from a copy of the cluster fixtures or
+//! of a specification folder, built with cargo, and runs of the check binaries. The workspace
+//! takes the repository's lints and lock file and resolves `ultrastate_tla` and
+//! `ultrastate_sweep` by path; it builds offline into a target folder of its own, kept between
+//! runs.
+
+#[path = "spec_scratch.rs"]
+mod spec_scratch;
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+pub use spec_scratch::{scratch, spec_scratch};
+
 /// The repository's root.
 pub fn repo() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
-
-/// An empty folder `name`.
-pub fn scratch(name: &str) -> PathBuf {
-    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
-        .join("ultrastate_codegen")
-        .join(name);
-    if dir.exists() {
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-    std::fs::create_dir_all(&dir).unwrap();
-    dir
 }
 
 /// `output` succeeded, or the test fails with its standard error.
@@ -38,22 +32,20 @@ pub fn succeeded(output: &Output, what: &str) {
     );
 }
 
-/// Generates with `gen` the crate `name` and its check crate from the cluster fixture
-/// `config` into `dir`, with `flags` before the crate's name.
-pub fn generate(dir: &Path, config: &str, name: &str, flags: &[&str]) {
-    let fixtures = repo().join("crates/ultrastate_codegen/tests/fixtures/clusters");
-    generate_from(dir, &fixtures, &fixtures.join(config), name, flags);
+/// The cluster fixtures.
+pub fn cluster_fixtures() -> PathBuf {
+    repo().join("crates/ultrastate_codegen/tests/fixtures/clusters")
 }
 
-/// Generates with `gen` the crate `name` and its check crate from the specification folder
-/// `spec` and the model configuration `config` into `dir`, with `flags` before the crate's name.
-pub fn generate_from(dir: &Path, spec: &Path, config: &Path, name: &str, flags: &[&str]) {
+/// Generates with `gen` the crate `name` and its check crate from the configuration `config` of
+/// the specification folder `spec` into `dir`, with `flags` before the crate's name.
+pub fn generate(spec: &Path, dir: &Path, config: &str, name: &str, flags: &[&str]) {
     let output = Command::new(env!("CARGO_BIN_EXE_gen"))
         .args(flags)
         .arg("--check_crate")
         .arg(format!("--folder_out_name={name}"))
         .arg(spec)
-        .arg(config)
+        .arg(spec.join(config))
         .arg(dir)
         .output()
         .unwrap();

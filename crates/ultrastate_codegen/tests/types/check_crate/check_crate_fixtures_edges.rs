@@ -7,7 +7,7 @@
 //! successors against `tla-rs`'s, failing on a bug planted in the generated init or step and on
 //! a state or initial states the oracle cannot evaluate.
 
-use super::check_workspace::{check, line, number, repo, scratch};
+use super::check_workspace::{check, cluster_fixtures, line, number, scratch};
 use super::{agrees, report, workspace};
 
 /// Each state's successors are `tla-rs`'s as sets. The steps of distinct actions may lead to
@@ -110,7 +110,7 @@ fn initial_states_the_oracle_cannot_evaluate_fail_the_successor_sets() {
 /// replaced by `to` once, and returns the printed report of the run, which must fail.
 fn edges_against_broken_tiny(dir: &str, from: &str, to: &str) -> String {
     let spec = scratch(dir);
-    let fixtures = repo().join("crates/ultrastate_codegen/tests/fixtures/clusters");
+    let fixtures = cluster_fixtures();
     for file in ["TinyNode.tla", "TinyCluster.cfg"] {
         let _bytes: u64 = std::fs::copy(fixtures.join(file), spec.join(file)).unwrap();
     }

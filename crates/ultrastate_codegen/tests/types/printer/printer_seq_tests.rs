@@ -8,10 +8,21 @@
 //! bounds, in a debug build. The process holds its model.
 #![cfg(test)]
 
+#[expect(
+    dead_code,
+    reason = "the fillers are checked for what the crate holds, not for what it lacks"
+)]
+#[path = "../../utils_tests/code_text.rs"]
+mod code_text;
+#[path = "../../utils_tests/spec_scratch.rs"]
+mod spec_scratch;
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
 
+use code_text::assert_code_contains;
+use spec_scratch::{scratch, spec_scratch};
 use tla_tools_value::Value;
 use ultrastate_codegen::{CrateWriter, GeneratedCrate, Generator, Provenance};
 use ultrastate_tla::{ObligationSettings, Obligations, TlaModel};
@@ -264,17 +275,6 @@ fn rustc(dir: &Path, args: &[&str]) {
     );
 }
 
-fn scratch(name: &str) -> PathBuf {
-    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
-        .join("ultrastate_codegen")
-        .join(name);
-    if dir.exists() {
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-    std::fs::create_dir_all(&dir).unwrap();
-    dir
-}
-
 #[test]
 fn step_computes_what_tla_rs_computes_for_every_node_and_event() {
     let dir = scratch("seqs_driver");
@@ -324,13 +324,12 @@ fn step_computes_what_tla_rs_computes_for_every_node_and_event() {
 /// Every element type's filler, in both layouts: each crate compiles without a warning.
 #[test]
 fn sequences_of_every_element_type_compile_in_both_layouts() {
-    let spec = fixture("nodes");
-    let cfg = fixture("nodes/SeqShapes.cfg");
     for (flags, name) in [
         (&[][..], "shapes"),
         (&["--multiple_out_files"][..], "shapes_multi"),
     ] {
-        let dir = scratch(&format!("seq_{name}"));
+        let (spec, dir) = spec_scratch(&format!("seq_{name}"), &fixture("nodes"));
+        let cfg = spec.join("SeqShapes.cfg");
         let out = Command::new(env!("CARGO_BIN_EXE_gen"))
             .args(flags)
             .arg(format!("--folder_out_name={name}"))
@@ -366,10 +365,10 @@ fn sequences_of_every_element_type_compile_in_both_layouts() {
                 "pub struct IntArray2Seq2 {",
                 "pub struct IntSeq2Seq2 {",
             ] {
-                assert!(text.contains(fill), "{fill}\n{text}");
+                assert_code_contains(&text, fill);
             }
             // Only the filler of Rec names IntSeq1, whose EMPTY it prints.
-            assert!(text.contains("pub(crate) const EMPTY: Self"), "{text}");
+            assert_code_contains(&text, "pub(crate) const EMPTY: Self");
             assert_eq!(text.matches("IntSeq1::").count(), 1, "{text}");
             // The filler of IntSeq2Seq2 names IntSeq2's EMPTY, which nothing else builds.
             assert_eq!(text.matches("IntSeq2::EMPTY").count(), 2, "{text}");

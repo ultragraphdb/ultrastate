@@ -10,40 +10,37 @@
 //! generated into a scratch folder and built optimized, so the tests run in release only;
 //! `make check-synod-bug` runs them.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::OnceLock;
 
 use super::check_workspace::{
-    build_release, check_release, generate_from, line, number, repo, scratch, write_workspace,
+    build_release, check_release, generate, line, number, repo, spec_scratch, write_workspace,
 };
 
 /// The crate the control generates; its check crate is `paxos_bug_check`.
 const NAME: &str = "paxos_bug";
 
-/// The specification folder of the Synod example.
-fn spec() -> PathBuf {
-    repo().join("examples/paxos/paxos_simple/spec")
-}
-
-/// The workspace of `paxos_bug` and its check crate, generated as the committed `paxos_single`
+/// The copy of the Synod example's specification folder the control is generated from, and
+/// the workspace of `paxos_bug` and its check crate, generated as the committed `paxos_single`
 /// is, from `MCSynodClusterBuggy.cfg`, and built optimized once.
-fn control() -> &'static Path {
-    static DIR: OnceLock<PathBuf> = OnceLock::new();
-    DIR.get_or_init(|| {
-        let dir = scratch("synod_bug_control");
-        let bug = spec().join("MCSynodClusterBuggy.cfg");
-        generate_from(&dir, &spec(), &bug, NAME, &["--multiple_out_files"]);
+fn control() -> &'static (PathBuf, PathBuf) {
+    static DIRS: OnceLock<(PathBuf, PathBuf)> = OnceLock::new();
+    DIRS.get_or_init(|| {
+        let synod = repo().join("examples/paxos/paxos_simple/spec");
+        let (spec, dir) = spec_scratch("synod_bug_control", &synod);
+        let bug = "MCSynodClusterBuggy.cfg";
+        generate(&spec, &dir, bug, NAME, &["--multiple_out_files"]);
         write_workspace(&dir, &[NAME]);
         build_release(&dir);
-        dir
+        (spec, dir)
     })
 }
 
 /// The report of the control's check binary in `mode`, held to the model `config` of the
 /// specification folder, on one thread and bounded at 20,000 states, and its exit code.
 fn held_to(config: &str, mode: &str) -> (String, Option<i32>) {
-    let _dir = control();
-    let model = format!("--config={}", spec().join(config).display());
+    let (spec, _dir) = control();
+    let model = format!("--config={}", spec.join(config).display());
     let args = [mode, "--threads=1", "--max_states=20000", &model];
     let output = check_release(NAME, &args);
     (

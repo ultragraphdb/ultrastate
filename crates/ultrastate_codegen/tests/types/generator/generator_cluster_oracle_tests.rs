@@ -164,7 +164,7 @@ fn the_tiny_cluster_has_the_successors_of_tla_rs() {
     let oracle = Oracle::new(&model).unwrap();
     assert_eq!(oracle.variables(), ["nodes", "net", "hist"]);
     for flags in [&[][..], &["--multiple_out_files"][..]] {
-        let out = drive("TinyCluster.cfg", "tiny", DRIVER, flags);
+        let (out, _crate) = drive("TinyCluster.cfg", "tiny", DRIVER, flags);
         let (states, edges) = parse(&oracle, &out);
         let (total, doubled) = compare(&oracle, &states, &edges);
         assert_eq!((states.len(), total, doubled), (612, 2340, 120));

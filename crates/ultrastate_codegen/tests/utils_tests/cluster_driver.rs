@@ -8,11 +8,15 @@
 //! disjunct of the change guard that holds, so twice where the node changes and sends a new
 //! message.
 
+#[path = "spec_scratch.rs"]
+mod spec_scratch;
+
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::sync::Arc;
 
+use spec_scratch::spec_scratch;
 use ultrastate_tla::{Oracle, Value, ValueKey};
 
 /// The fixture `file` of the clusters.
@@ -20,18 +24,6 @@ pub fn fixture(file: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures/clusters")
         .join(file)
-}
-
-/// An empty folder `name`.
-fn scratch(name: &str) -> PathBuf {
-    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
-        .join("ultrastate_codegen")
-        .join(name);
-    if dir.exists() {
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-    std::fs::create_dir_all(&dir).unwrap();
-    dir
 }
 
 /// `output` succeeded, or the test fails with its standard error.
@@ -43,15 +35,16 @@ fn succeeded(output: &Output, what: &str) {
     );
 }
 
-/// The output of `driver` once the crate `name` is generated from the configuration `config`,
-/// laid out as `flags` say, and the crate and the driver are compiled with debug assertions.
-pub fn drive(config: &str, name: &str, driver: &str, flags: &[&str]) -> String {
-    let dir = scratch(&format!("cluster_{name}{}", flags.concat()));
+/// The output of `driver` once the crate `name` is generated from the configuration `config` of
+/// a copy of the cluster fixtures, laid out as `flags` say, and the crate and the driver are
+/// compiled with debug assertions; and the crate's folder.
+pub fn drive(config: &str, name: &str, driver: &str, flags: &[&str]) -> (String, PathBuf) {
+    let (spec, dir) = spec_scratch(&format!("cluster_{name}{}", flags.concat()), &fixture(""));
     let output = Command::new(env!("CARGO_BIN_EXE_gen"))
         .args(flags)
         .arg(format!("--folder_out_name={name}"))
-        .arg(fixture(""))
-        .arg(fixture(config))
+        .arg(&spec)
+        .arg(spec.join(config))
         .arg(&dir)
         .output()
         .unwrap();
@@ -84,7 +77,7 @@ pub fn drive(config: &str, name: &str, driver: &str, flags: &[&str]) -> String {
     succeeded(&rustc(&["--extern", &rlib], &source), "the driver");
     let run = Command::new(dir.join("driver")).output().unwrap();
     succeeded(&run, "the driver's run");
-    String::from_utf8(run.stdout).unwrap()
+    (String::from_utf8(run.stdout).unwrap(), dir.join(name))
 }
 
 /// The states a driver printed, by id, and each state's successors, each with the times

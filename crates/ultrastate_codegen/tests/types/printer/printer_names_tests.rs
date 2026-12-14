@@ -10,10 +10,14 @@
 //! and event of the bounds, in a debug build. The process holds its model.
 #![cfg(test)]
 
+#[path = "../../utils_tests/code_text.rs"]
+mod code_text;
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
 
+use code_text::{assert_code_contains, assert_code_lacks};
 use tla_tools_value::Value;
 use ultrastate_codegen::{CrateWriter, GeneratedCrate, Generator, Provenance};
 use ultrastate_tla::TlaModel;
@@ -245,8 +249,8 @@ fn both_layouts_compile_without_a_warning() {
     let dir = scratch("names_multi");
     compile(&dir, true);
     let step = std::fs::read_to_string(dir.join("src/step/mod.rs")).unwrap();
-    assert!(step.contains("Event(EventCase::Set {"), "{step}");
-    assert!(!step.contains("use crate::{Set"), "{step}");
+    assert_code_contains(&step, "Event(EventCase::Set {");
+    assert_code_lacks(&step, "use crate::{Set");
 }
 
 #[test]

@@ -83,15 +83,15 @@ impl GenCommand {
         };
         let report = writer.write(&generated.crate_files(self.crate_name()), &provenance)?;
         let mut gen_report = GenReport::new(writer.dir(), storage, report);
-        if let Some((files, to)) = check {
-            gen_report = gen_report.with_check(to.write(&files, &provenance)?);
+        if let Some(((files, config), to)) = check {
+            gen_report = gen_report.with_check(to.write(&files, &provenance)?, &config);
         }
         Ok(gen_report)
     }
 
     /// The files of the check crate of `generated`, generated from `model`, which `writer`
-    /// writes; its oracle loads the run's configuration, named as a path from the check crate's
-    /// folder.
+    /// writes, and the run's configuration, which its oracle loads, as a path from the check
+    /// crate's folder.
     ///
     /// # Errors
     /// [`GenError::Unsupported`] when `generated` holds no cluster; [`GenError::Io`] when the
@@ -101,11 +101,12 @@ impl GenCommand {
         generated: &GeneratedCrate,
         model: &TlaModel,
         writer: &CrateWriter,
-    ) -> Result<Vec<GeneratedFile>, GenError> {
+    ) -> Result<(Vec<GeneratedFile>, PathBuf), GenError> {
         let dir = canonical(self.out())?.join(writer.dir().file_name().unwrap_or_default());
         let config = relative(&dir, &canonical(self.config())?);
         let check = CheckCrate::new(generated, model, self.crate_name(), &config)?;
-        Ok(check.with_budget(self.obligation_budget()).files())
+        let files = check.with_budget(self.obligation_budget()).files();
+        Ok((files, PathBuf::from(config)))
     }
 }
 

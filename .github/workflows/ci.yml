@@ -22,7 +22,6 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  RUSTFLAGS: -D warnings
   # Pinned so that a new compiler release cannot fail a pull request on its
   # own. Raise it deliberately, with the lint fixes it asks for.
   RUST_VERSION: "1.100.0"

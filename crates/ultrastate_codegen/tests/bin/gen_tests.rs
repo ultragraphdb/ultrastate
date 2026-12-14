@@ -5,7 +5,10 @@
 
 //! `gen` as a process: each run loads its own model.
 
-use crate::utils_tests::{fixture, generate_node, run_gen, rustc_lib, scratch, stderr};
+use crate::utils_tests::{
+    assert_code_contains, assert_code_lacks, fixture, generate_node, run_gen, rustc_lib, scratch,
+    spec_scratch, stderr,
+};
 
 #[test]
 fn refuses_a_wrong_command_line() {
@@ -82,9 +85,8 @@ fn a_crate_needs_its_name() {
 
 #[test]
 fn writes_and_publishes_a_crate() {
-    let dir = scratch("gen_crate");
-    let spec = fixture("");
-    let config = fixture("Constructs.cfg");
+    let (spec, dir) = spec_scratch("gen_crate", &fixture(""));
+    let config = spec.join("Constructs.cfg");
     let args = [
         "--multiple_out_files",
         "--folder_out_name=constructs",
@@ -329,9 +331,9 @@ fn refuses_what_it_cannot_translate() {
 fn a_node_without_local_events_converts_its_messages_into_events() {
     let lib = generate_node("Plain.cfg", "plain", &[]);
     let text = std::fs::read_to_string(&lib).unwrap();
-    assert!(text.contains("pub struct Event(EventCase);"), "{text}");
-    assert!(text.contains("impl From<Message> for Event {"), "{text}");
-    assert!(!text.contains("LOCAL_EVENT"), "{text}");
+    assert_code_contains(&text, "pub struct Event(EventCase);");
+    assert_code_contains(&text, "impl From<Message> for Event {");
+    assert_code_lacks(&text, "LOCAL_EVENT");
 }
 
 /// Each fixture whose crate once failed to compile, and a line its crate must hold.
@@ -372,7 +374,7 @@ fn each_crate_that_once_failed_to_compile_compiles() {
         let name = config.trim_end_matches(".cfg").to_lowercase();
         let lib = generate_node(config, &name, &[]);
         let text = std::fs::read_to_string(&lib).unwrap();
-        assert!(text.contains(line), "{config}: {text}");
+        assert_code_contains(&text, line);
         let out = lib.parent().unwrap();
         let output = rustc_lib(&lib, out, &["-D", "warnings"]);
         assert!(

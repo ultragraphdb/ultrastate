@@ -5,14 +5,15 @@
 
 //! `gen` on the Synod specification loaded through each of its root modules.
 
-use crate::utils_tests::{bodies, committed_crate, run_gen, scratch, stderr, synod_spec};
+use crate::utils_tests::{
+    assert_code_contains, bodies, committed_crate, run_gen, spec_scratch, stderr, synod_spec,
+};
 
 /// The priest's code is the same whichever root module is loaded; the cluster's root adds the
 /// cluster, its modules and its entries in `lib.rs`.
 #[test]
 fn the_same_priest_whichever_root_module_is_loaded() {
-    let copy = scratch("gen_root_modules").join("spec");
-    copy_dir(&synod_spec(), &copy);
+    let (copy, outs) = spec_scratch("gen_root_modules", &synod_spec());
     std::fs::write(
         copy.join("SynodPriest.cfg"),
         "CONSTANTS\n  N = 3\n  MaxBallot = 1\n  MaxDecree = 1\n  Buggy = FALSE\n",
@@ -20,7 +21,8 @@ fn the_same_priest_whichever_root_module_is_loaded() {
     .unwrap();
     let mut crates = Vec::new();
     for config in ["MCSynodCluster.cfg", "SynodPriest.cfg"] {
-        let out = scratch(&format!("gen_root_{config}"));
+        let out = outs.join(config.trim_end_matches(".cfg"));
+        std::fs::create_dir_all(&out).unwrap();
         let cfg = copy.join(config);
         let output = run_gen(&[
             "--multiple_out_files",
@@ -61,20 +63,6 @@ fn the_same_priest_whichever_root_module_is_loaded() {
             .unwrap()
     };
     let (cluster_lib, priest_lib) = (lib_of(cluster), lib_of(priest));
-    assert!(cluster_lib.contains("mod cluster;"), "{cluster_lib}");
+    assert_code_contains(&cluster_lib, "mod cluster;");
     assert!(!priest_lib.contains("cluster"), "{priest_lib}");
-}
-
-/// Copies the folder `from`, with its subfolders, to `to`.
-fn copy_dir(from: &std::path::Path, to: &std::path::Path) {
-    std::fs::create_dir_all(to).unwrap();
-    for entry in std::fs::read_dir(from).unwrap() {
-        let path = entry.unwrap().path();
-        let target = to.join(path.file_name().unwrap());
-        if path.is_dir() {
-            copy_dir(&path, &target);
-        } else {
-            let _bytes = std::fs::copy(&path, &target).unwrap();
-        }
-    }
 }

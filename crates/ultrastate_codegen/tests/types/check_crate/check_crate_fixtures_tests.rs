@@ -20,6 +20,12 @@ mod check_crate_fixtures_plants;
 mod check_crate_fixtures_receipt;
 #[path = "../../utils_tests/check_workspace.rs"]
 mod check_workspace;
+#[expect(
+    dead_code,
+    reason = "the fixtures' code is checked for what it holds, not for what it lacks"
+)]
+#[path = "../../utils_tests/code_text.rs"]
+mod code_text;
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -27,8 +33,10 @@ use std::sync::OnceLock;
 use alpha_counts::alpha_counts;
 use check_crate_fixtures_plants::{plant_tiny, plant_wide};
 use check_workspace::{
-    build, check, generate, line, number, scratch, succeeded, target, write_workspace,
+    build, check, cluster_fixtures, generate, line, number, spec_scratch, succeeded, target,
+    write_workspace,
 };
+use code_text::assert_code_contains;
 
 /// The workspace of `tiny`, `wide`, `mixed`, `rich`, `tinybug`, `tinyinit`, `tinyalpha`,
 /// `tinydecode`, `wideskip` and `widedecode`, generated and built once. `mixed` holds the shapes
@@ -41,16 +49,39 @@ use check_workspace::{
 /// its `from` from its `to`. `wideskip` is `wide` with two bugs in its observers: step agreement
 /// skips each state's first action, and the successor sets skip each state with an odd number of
 /// actions. `widedecode` is `wide` with a bug in its inverse of α: a node's level -1 decodes as 0.
+/// The crates are generated from a copy of the cluster fixtures, `spec()`.
 fn workspace() -> &'static Path {
-    static DIR: OnceLock<PathBuf> = OnceLock::new();
-    DIR.get_or_init(|| {
-        let dir = scratch("check_fixtures");
-        generate(&dir, "TinyCluster.cfg", "tiny", &[]);
-        generate(&dir, "WideCluster.cfg", "wide", &["--multiple_out_files"]);
-        generate(&dir, "MixedCluster.cfg", "mixed", &[]);
-        generate(&dir, "RichCluster.cfg", "rich", &["--multiple_out_files"]);
-        plant_tiny(&dir);
-        plant_wide(&dir);
+    &fixture_workspace().1
+}
+
+/// The copy of the cluster fixtures the crates of `workspace()` are generated from.
+fn spec() -> &'static Path {
+    &fixture_workspace().0
+}
+
+/// The copy of the cluster fixtures and the workspace generated from it, once.
+fn fixture_workspace() -> &'static (PathBuf, PathBuf) {
+    static DIRS: OnceLock<(PathBuf, PathBuf)> = OnceLock::new();
+    DIRS.get_or_init(|| {
+        let (spec, dir) = spec_scratch("check_fixtures", &cluster_fixtures());
+        generate(&spec, &dir, "TinyCluster.cfg", "tiny", &[]);
+        generate(
+            &spec,
+            &dir,
+            "WideCluster.cfg",
+            "wide",
+            &["--multiple_out_files"],
+        );
+        generate(&spec, &dir, "MixedCluster.cfg", "mixed", &[]);
+        generate(
+            &spec,
+            &dir,
+            "RichCluster.cfg",
+            "rich",
+            &["--multiple_out_files"],
+        );
+        plant_tiny(&spec, &dir);
+        plant_wide(&spec, &dir);
         write_workspace(
             &dir,
             &[
@@ -67,7 +98,7 @@ fn workspace() -> &'static Path {
             ],
         );
         build(&dir);
-        dir
+        (spec, dir)
     })
 }
 
@@ -160,9 +191,7 @@ fn a_wrong_command_line_is_refused() {
 #[test]
 fn another_model_is_refused() {
     let _dir = workspace();
-    let config = check_workspace::repo()
-        .join("crates/ultrastate_codegen/tests/fixtures/clusters/WideCluster.cfg");
-    let model = format!("--config={}", config.display());
+    let model = format!("--config={}", spec().join("WideCluster.cfg").display());
     let output = check("tiny", &["steps", &model]);
     assert_eq!(output.status.code(), Some(2));
     let error = String::from_utf8(output.stderr).unwrap();
@@ -305,9 +334,9 @@ fn the_generated_tests_of_the_fixture_check_crates_pass() {
 #[test]
 fn a_constructor_checks_a_domain_with_gaps_and_each_set_of_an_array() {
     let core = std::fs::read_to_string(workspace().join("mixed/src/lib.rs")).unwrap();
-    let constructor = "        let valid = (0..=1).contains(&me)\n            && [1, 3].contains(&n)\n            \
+    let constructor = "let valid = (0..=1).contains(&me) && [1, 3].contains(&n) \
                        && peers.iter().all(|&item0| (item0 & !3) == 0);";
-    assert!(core.contains(constructor), "{core}");
+    assert_code_contains(&core, constructor);
 }
 
 #[test]
@@ -315,10 +344,10 @@ fn a_sequence_struct_builds_from_items_and_refuses_one_past_its_capacity() {
     let path = workspace().join("wide/src/types/message_seq2/mod.rs");
     let seq = std::fs::read_to_string(path).unwrap();
     for part in [
-        "    /// The sequence of `items`; `None` when they number more than 2.\n    #[must_use]\n    \
+        "/// The sequence of `items`; `None` when they number more than 2.\n#[must_use]\n\
          pub fn try_from_items(items: impl IntoIterator<Item = Message>) -> Option<Self> {",
-        "            let slot = q.items.get_mut(usize::from(q.len))?;\n            *slot = x;\n",
+        "let slot = q.items.get_mut(usize::from(q.len))?; *slot = x;",
     ] {
-        assert!(seq.contains(part), "{part} in\n{seq}");
+        assert_code_contains(&seq, part);
     }
 }

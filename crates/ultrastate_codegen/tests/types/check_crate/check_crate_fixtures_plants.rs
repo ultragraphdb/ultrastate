@@ -19,9 +19,10 @@ fn plant(dir: &Path, path: &str, from: &str, to: &str) {
     std::fs::write(&file, bug).unwrap();
 }
 
-/// Generates `tinybug`, `tinyinit`, `tinyalpha` and `tinydecode` into `dir`, each with its bugs.
-pub(super) fn plant_tiny(dir: &Path) {
-    generate(dir, "TinyCluster.cfg", "tinybug", &[]);
+/// Generates `tinybug`, `tinyinit`, `tinyalpha` and `tinydecode` from the cluster fixtures in
+/// `spec` into `dir`, each with its bugs.
+pub(super) fn plant_tiny(spec: &Path, dir: &Path) {
+    generate(spec, dir, "TinyCluster.cfg", "tinybug", &[]);
     plant(
         dir,
         "tinybug/src/lib.rs",
@@ -34,14 +35,14 @@ pub(super) fn plant_tiny(dir: &Path) {
         "(0..=1).contains(&v)",
         "(0..=2).contains(&v)",
     );
-    generate(dir, "TinyCluster.cfg", "tinyinit", &[]);
+    generate(spec, dir, "TinyCluster.cfg", "tinyinit", &[]);
     plant(
         dir,
         "tinyinit/src/lib.rs",
         "nodes: ID.map(init_node),",
         "nodes: ID.map(|p| init_node(1 - p)),",
     );
-    generate(dir, "TinyCluster.cfg", "tinyalpha", &[]);
+    generate(spec, dir, "TinyCluster.cfg", "tinyalpha", &[]);
     plant(
         dir,
         "tinyalpha_check/src/alpha/message.rs",
@@ -60,7 +61,7 @@ pub(super) fn plant_tiny(dir: &Path) {
         "(\"tag\", Value::str(\"Crash\"))",
         "(\"tag\", Value::str(\"Crush\"))",
     );
-    generate(dir, "TinyCluster.cfg", "tinydecode", &[]);
+    generate(spec, dir, "TinyCluster.cfg", "tinydecode", &[]);
     plant(
         dir,
         "tinydecode_check/src/decode/event.rs",
@@ -69,9 +70,10 @@ pub(super) fn plant_tiny(dir: &Path) {
     );
 }
 
-/// Generates `wideskip` and `widedecode` into `dir`, each with its bugs.
-pub(super) fn plant_wide(dir: &Path) {
-    generate(dir, "WideCluster.cfg", "wideskip", &[]);
+/// Generates `wideskip` and `widedecode` from the cluster fixtures in `spec` into `dir`, each
+/// with its bugs.
+pub(super) fn plant_wide(spec: &Path, dir: &Path) {
+    generate(spec, dir, "WideCluster.cfg", "wideskip", &[]);
     plant(
         dir,
         "wideskip_check/src/types/step_agreement/step_agreement_observer.rs",
@@ -84,7 +86,7 @@ pub(super) fn plant_wide(dir: &Path) {
         "self.check(state, actions);",
         "if actions.len() % 2 == 0 {\n            self.check(state, actions);\n        }",
     );
-    generate(dir, "WideCluster.cfg", "widedecode", &[]);
+    generate(spec, dir, "WideCluster.cfg", "widedecode", &[]);
     plant(
         dir,
         "widedecode_check/src/decode/node.rs",

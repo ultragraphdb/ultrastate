@@ -11,7 +11,9 @@ use std::sync::OnceLock;
 
 use ultrastate_codegen::{CheckCrate, CrateWriter, GeneratedCrate, Generator, Provenance};
 
-use crate::utils_tests::{bodies, repo, scratch, synod_model};
+use crate::utils_tests::{
+    assert_code_contains, bodies, code_find, repo, scratch, squeezed, synod_model,
+};
 
 const CONFIG: &str = "../../spec/MCSynodCluster.cfg";
 
@@ -35,6 +37,11 @@ fn written() -> &'static [(PathBuf, String)] {
             .unwrap();
         bodies(&dir)
     })
+}
+
+/// How often `snippet` occurs in `code`, both squeezed, within longer words too.
+fn count(code: &str, snippet: &str) -> usize {
+    squeezed(code).matches(&squeezed(snippet)).count()
 }
 
 fn file(path: &str) -> &'static str {
@@ -76,27 +83,23 @@ fn substitutes_every_placeholder() {
 #[test]
 fn prints_a_struct_as_the_record_of_its_fields_by_their_spec_names() {
     let node = file("src/alpha/node.rs");
-    let first = node.find("(\"me\", self.me().alpha(oracle)?)").unwrap();
-    let tried = node
-        .find("(\"lastTried\", self.last_tried().alpha(oracle)?)")
-        .unwrap();
-    let decree = node
-        .find("(\"decree\", self.decree().alpha(oracle)?)")
-        .unwrap();
+    let first = code_find(node, "(\"me\", self.me().alpha(oracle)?)").unwrap();
+    let tried = code_find(node, "(\"lastTried\", self.last_tried().alpha(oracle)?)").unwrap();
+    let decree = code_find(node, "(\"decree\", self.decree().alpha(oracle)?)").unwrap();
     assert!(first < tried && tried < decree, "{node}");
-    assert!(node.contains("Ok(oracle.record(vec!["));
+    assert_code_contains(node, "Ok(oracle.record(vec![");
 }
 
 #[test]
 fn prints_an_enum_as_its_strings() {
     let status = file("src/alpha/status.rs");
-    assert!(status.contains("fn alpha(&self, _: &Oracle)"));
+    assert_code_contains(status, "fn alpha(&self, _: &Oracle)");
     for arm in [
         "Status::Idle => \"idle\"",
         "Status::Trying => \"trying\"",
         "Status::Polling => \"polling\"",
     ] {
-        assert!(status.contains(arm), "{arm} in\n{status}");
+        assert_code_contains(status, arm);
     }
 }
 
@@ -110,31 +113,32 @@ fn prints_a_union_as_the_record_of_its_tag_and_fields() {
         "(\"vdec\", vdec.alpha(oracle)?),",
         "MessageCase::Success { to, d } => success_record(oracle, (to, d)),",
     ] {
-        assert!(message.contains(part), "{part} in\n{message}");
+        assert_code_contains(message, part);
     }
     let event = file("src/alpha/event.rs");
-    assert!(
-        event.contains("use paxos_single::{Event, EventCase, Int, Set};"),
-        "{event}"
-    );
+    assert_code_contains(event, "use paxos_single::{Event, EventCase, Int, Set};");
 }
 
 #[test]
 fn prints_a_bitset_struct_as_the_set_of_its_elements() {
     let tuples = file("src/alpha/ballot_decree_set.rs");
-    assert!(tuples.contains("Ok(Value::tuple(vec![x0.alpha(oracle)?, x1.alpha(oracle)?]))"));
-    assert!(tuples.contains("oracle.set(elements)"));
+    assert_code_contains(
+        tuples,
+        "Ok(Value::tuple(vec![x0.alpha(oracle)?, x1.alpha(oracle)?]))",
+    );
+    assert_code_contains(tuples, "oracle.set(elements)");
     let messages = file("src/alpha/message_set.rs");
-    assert!(messages.contains(".map(|x| x.alpha(oracle))"), "{messages}");
-    assert!(messages.contains("oracle.set(elements)"));
+    assert_code_contains(messages, ".map(|x| x.alpha(oracle))");
+    assert_code_contains(messages, "oracle.set(elements)");
 }
 
 #[test]
 fn prints_the_state_as_one_value_per_variable_in_the_spec_order() {
     let state = file("src/alpha/synod_cluster.rs");
-    let order = ["self.nodes()", "self.net()", "self.votes()"].map(|v| state.find(v).unwrap());
+    let order =
+        ["self.nodes()", "self.net()", "self.votes()"].map(|v| code_find(state, v).unwrap());
     assert!(order[0] < order[1] && order[1] < order[2], "{state}");
-    assert!(state.contains("impl AlphaState for SynodCluster"));
+    assert_code_contains(state, "impl AlphaState for SynodCluster");
 }
 
 #[test]
@@ -148,7 +152,7 @@ fn prints_the_primitives_once() {
         "Ok(Value::Int(i32::from(*self)))",
         "impl Alpha for i32",
     ] {
-        assert_eq!(root.matches(part).count(), 1, "{part} in\n{root}");
+        assert_eq!(count(root, part), 1, "{part} in\n{root}");
     }
 }
 
@@ -164,22 +168,25 @@ fn prints_the_model_of_the_cluster() {
         "Property::always(\"Consistent\", |_, s: &SynodCluster| {",
         "s.consistent()",
     ] {
-        assert!(model.contains(part), "{part} in\n{model}");
+        assert_code_contains(model, part);
     }
 }
 
 #[test]
 fn observes_expansions_with_both_checks() {
     let steps = file("src/types/step_agreement/step_agreement_observer.rs");
-    assert!(steps.contains("impl ExpansionObserver<SynodClusterModel> for StepAgreement"));
-    assert!(steps.contains("state.nodes().get(i)"));
-    let edges = file("src/types/successor_sets/successor_sets_observer.rs");
-    assert!(edges.contains("impl ExpansionObserver<SynodClusterModel> for SuccessorSets"));
-    let run = file("src/utils/run.rs");
-    assert!(
-        run.contains("oracle.variables() != SynodClusterModel::VARIABLES"),
-        "{run}"
+    assert_code_contains(
+        steps,
+        "impl ExpansionObserver<SynodClusterModel> for StepAgreement",
     );
+    assert_code_contains(steps, "state.nodes().get(i)");
+    let edges = file("src/types/successor_sets/successor_sets_observer.rs");
+    assert_code_contains(
+        edges,
+        "impl ExpansionObserver<SynodClusterModel> for SuccessorSets",
+    );
+    let run = file("src/utils/run.rs");
+    assert_code_contains(run, "oracle.variables() != SynodClusterModel::VARIABLES");
 }
 
 #[test]
@@ -195,7 +202,7 @@ fn prints_every_value_of_a_union_variant_by_variant() {
         "for x3 in -2..=3 {",
         "fn success_values(all: &mut Vec<Message>) {",
     ] {
-        assert!(message.contains(part), "{part} in\n{message}");
+        assert_code_contains(message, part);
     }
     let event = file("src/values/event.rs");
     for part in [
@@ -204,15 +211,21 @@ fn prints_every_value_of_a_union_variant_by_variant() {
         "fn send_last_vote_values(all: &mut Vec<Event>) {\n    all.push(Event::send_last_vote());\n}",
         "alpha.values(oracle, (\"Event\", Some(\"Event\")), 235, &values());",
     ] {
-        assert!(event.contains(part), "{part} in\n{event}");
+        assert_code_contains(event, part);
     }
 }
 
 #[test]
 fn prints_every_value_of_an_enum() {
     let status = file("src/values/status.rs");
-    assert!(status.contains("vec![Status::Idle, Status::Trying, Status::Polling]"));
-    assert!(status.contains("alpha.values(oracle, (\"Status\", Some(\"Status\")), 3, &values());"));
+    assert_code_contains(
+        status,
+        "vec![Status::Idle, Status::Trying, Status::Polling]",
+    );
+    assert_code_contains(
+        status,
+        "alpha.values(oracle, (\"Status\", Some(\"Status\")), 3, &values());",
+    );
 }
 
 #[test]
@@ -237,23 +250,17 @@ fn checks_init_node_the_primitives_the_small_types_and_lists_the_rest() {
     ];
     let mut last = 0;
     for row in rows {
-        let at = root.find(row).unwrap_or_else(|| panic!("{row} in\n{root}"));
+        let at = code_find(root, row).unwrap_or_else(|| panic!("{row} in\n{root}"));
         assert!(at > last, "{row} out of order in\n{root}");
         last = at;
     }
     for name in ["Node", "NodeOut", "MessageSet", "SynodCluster", "[Node; 3]"] {
         let skip = format!("alpha.skip(\"{name}\", \"more than 2^16 values\");");
-        assert_eq!(root.matches(&skip).count(), 1, "{skip} in\n{root}");
+        assert_eq!(count(root, &skip), 1, "{skip} in\n{root}");
     }
-    assert_eq!(root.matches("alpha.skip(").count(), 5, "{root}");
-    assert!(
-        root.contains("use paxos_single::{init_node, Int};"),
-        "{root}"
-    );
-    assert!(
-        root.contains("use self::combine::{arrays, options, subsets};"),
-        "{root}"
-    );
+    assert_eq!(count(root, "alpha.skip("), 5, "{root}");
+    assert_code_contains(root, "use paxos_single::{init_node, Int};");
+    assert_code_contains(root, "use self::combine::{arrays, options, subsets};");
     for module in [
         "ballot_decree_set",
         "combine",
@@ -263,31 +270,24 @@ fn checks_init_node_the_primitives_the_small_types_and_lists_the_rest() {
         "status",
         "vote_slot",
     ] {
-        assert!(
-            root.contains(&format!("mod {module};\n")),
-            "{module} in\n{root}"
-        );
+        assert_code_contains(root, &format!("mod {module};"));
     }
 }
 
 #[test]
 fn prints_only_the_helpers_the_values_call() {
     let combine = file("src/values/combine.rs");
-    assert!(combine.contains("use paxos_single::Set;"));
+    assert_code_contains(combine, "use paxos_single::Set;");
     for helper in [
         "pub(super) fn subsets(values: impl IntoIterator<Item = u32>)",
         "pub(super) fn sets<T: Copy, S>(",
         "pub(super) fn arrays<T: Copy, const N: usize>(",
         "pub(super) fn options<T>(",
     ] {
-        assert!(combine.contains(helper), "{helper} in\n{combine}");
+        assert_code_contains(combine, helper);
     }
     // `subsets(` holds `sets(`: a file that calls only `subsets` imports only it.
-    assert!(
-        file("src/values/event.rs").contains("use super::combine::subsets;\n"),
-        "{}",
-        file("src/values/event.rs")
-    );
+    assert_code_contains(file("src/values/event.rs"), "use super::combine::subsets;");
 }
 
 #[test]
@@ -298,7 +298,7 @@ fn enumerates_a_record_through_try_new_over_candidates_beyond_its_fields() {
         "    for x0 in [false, true] {\n        for x1 in -2..=3 {\n            for x2 in -2..=3 {\n                \
          all.extend(VoteSlot::try_new(x0, x1, x2));",
     ] {
-        assert!(slot.contains(part), "{part} in\n{slot}");
+        assert_code_contains(slot, part);
     }
 }
 
@@ -311,16 +311,16 @@ fn enumerates_a_bitset_struct_through_try_from_elements_with_an_element_outside(
         "            elements.push((x0, x1));",
         "    elements.push((-1, 0));\n    sets(&elements, BallotDecreeSet::try_from_elements)",
     ] {
-        assert!(set.contains(part), "{part} in\n{set}");
+        assert_code_contains(set, part);
     }
 }
 
 #[test]
 fn runs_alpha_as_a_mode_and_the_checks_as_tests_of_the_crate() {
     let mode = file("src/types/check_mode/mod.rs");
-    assert!(mode.contains("\"alpha\" => Some(Self::Alpha),"));
+    assert_code_contains(mode, "\"alpha\" => Some(Self::Alpha),");
     let run = file("src/utils/run.rs");
-    assert!(run.contains("let check = alpha_check(&oracle);"), "{run}");
+    assert_code_contains(run, "let check = alpha_check(&oracle);");
     let manifest = file("Cargo.toml");
     for part in [
         "autotests = false",
@@ -337,10 +337,10 @@ fn runs_alpha_as_a_mode_and_the_checks_as_tests_of_the_crate() {
         "#[cfg_attr(\n    debug_assertions,\n    ignore = \"explores every reachable state: run \
          with --release\"\n)]\nfn every_reachable_state_has_the_successors_of_tla_rs() {",
     ] {
-        assert!(test.contains(part), "{part} in\n{test}");
+        assert_code_contains(test, part);
     }
-    assert!(file("tests/mod.rs").contains("mod utils;"));
-    assert!(file("tests/utils/mod.rs").contains("mod run_tests;"));
+    assert_code_contains(file("tests/mod.rs"), "mod utils;");
+    assert_code_contains(file("tests/utils/mod.rs"), "mod run_tests;");
     let lib = file("src/lib.rs");
-    assert!(lib.contains("AlphaCheck, AlphaCount, CheckArgs"), "{lib}");
+    assert_code_contains(lib, "AlphaCheck, AlphaCount, CheckArgs");
 }

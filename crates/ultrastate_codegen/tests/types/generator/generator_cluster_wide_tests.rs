@@ -172,7 +172,7 @@ fn the_wide_cluster_has_the_successors_of_tla_rs() {
         ["nodes", "net", "seen", "levels", "got", "ups", "marks"]
     );
     for flags in [&[][..], &["--multiple_out_files"][..]] {
-        let out = drive("WideCluster.cfg", "wide", DRIVER, flags);
+        let (out, _crate) = drive("WideCluster.cfg", "wide", DRIVER, flags);
         let (states, edges) = parse(&oracle, &out);
         let (total, doubled) = compare(&oracle, &states, &edges);
         assert_eq!((states.len(), total, doubled), (1835, 6633, 0));
