@@ -8,4 +8,6 @@ mod load_error;
 #[cfg(test)]
 mod obligation_error;
 #[cfg(test)]
+mod oracle_error;
+#[cfg(test)]
 mod subset_error;

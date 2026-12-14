@@ -14,10 +14,13 @@ use crate::types::tla_module::library_of;
 use crate::utils::frame_reads::reads_outside;
 use crate::utils::process_guard;
 use crate::utils::typer::Typer;
+use crate::utils::unbound_read::{UnboundRead, unbound_read};
 use crate::{LoadError, ModelConstant, SubsetError, TlaModule, TlaType};
 
 /// A specification loaded under a model configuration, with its constants bound and an
-/// evaluator: what typing, the obligations and the oracle read. A process holds one model.
+/// evaluator: what typing, the obligations and the oracle read. A process holds one model;
+/// clones share its specification and evaluator.
+#[derive(Clone)]
 pub struct TlaModel {
     module: TlaModule,
     evaluator: Evaluator,
@@ -32,7 +35,8 @@ impl TlaModel {
     /// folder's `lib/`.
     ///
     /// The process may load the model it holds again while the configuration and every module
-    /// beside it read as they did when it first loaded.
+    /// beside it read as they did when it first loaded; that load returns a clone of the held
+    /// model and reads nothing again.
     ///
     /// # Errors
     /// - [`LoadError::SecondModel`] when the process holds another model;
@@ -119,23 +123,50 @@ impl TlaModel {
             .map_err(|error| error.message)
     }
 
-    /// The value of `expr`, written in the body of the definition `def`, in a frame of `def`
-    /// with no parameter bound, so `expr` must not read them. `def` may be defined inside another
-    /// definition, as a `LET` definition is, when `expr` reads no frame around its own.
+    /// The value of `expr`, written in the body of the definition `def`, which must not read
+    /// what only a call of `def` binds: a parameter of `def`, a variable bound around `expr`,
+    /// or a frame around `def`'s own. `def` may be defined inside another definition, as a `LET`
+    /// definition is.
     ///
     /// # Errors
-    /// A message when `def` is defined inside another definition and `expr` reads a parameter,
-    /// bound variable or `LET` definition from around it, or when `expr` is not part of `def`;
-    /// `tla-rs`'s message when the evaluation fails.
+    /// A message when `expr` is not part of `def`; when it reads a parameter of `def` or a
+    /// variable bound around it, naming it as the module writes it; when it applies a `LET`
+    /// definition, a `LAMBDA` or an operator of a parameterized `INSTANCE`, which read the
+    /// frame they are written in; when `def` is defined inside another definition and `expr`
+    /// reads its locals; `tla-rs`'s message when the evaluation fails.
     pub fn eval_in(&self, def: DefId, expr: &Expr) -> Result<Value, String> {
+        let handle = self.handle(def, expr)?;
         let info = self.module.spec().def(def);
-        if info.depth > 0 && reads_outside(expr) {
+        if reads_outside(expr) {
+            return Err(if info.depth > 0 {
+                format!(
+                    "{} is defined inside another definition, whose locals the expression reads",
+                    info.name
+                )
+            } else {
+                format!(
+                    "the expression applies a LET definition, LAMBDA or instance operator of {}, \
+                     which reads its frame",
+                    info.name
+                )
+            });
+        }
+        if let Some(read) = unbound_read(expr, info.params.len()) {
+            let (local, what, outside) = match read {
+                UnboundRead::Parameter(local) => (local, "a parameter of", "a call"),
+                UnboundRead::Variable(local) => {
+                    (local, "a variable bound around it in", "its binder")
+                }
+            };
+            let written = self.module.written(def, local).unwrap_or("a local");
             return Err(format!(
-                "{} is defined inside another definition, whose locals the expression reads",
+                "the expression reads `{written}`, {what} {}, which has no value outside {outside}",
                 info.name
             ));
         }
-        self.eval_with(&self.evaluator.module_frames(def), def, expr)
+        self.evaluator
+            .eval_in(&self.evaluator.module_frames(def), &handle, None, None)
+            .map_err(|error| error.message)
     }
 
     /// The definition, or the value, the configuration replaces the definition `def` with.

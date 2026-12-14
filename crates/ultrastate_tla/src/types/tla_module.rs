@@ -14,7 +14,7 @@ use crate::{LoadError, Location};
 /// A specification parsed and resolved by `tla-rs` without a model configuration, as SANY reads
 /// it: what the subset check reads. Reading one does not set the process's string order, so a
 /// process may read any number.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct TlaModule {
     spec: Arc<Spec>,
     root: PathBuf,

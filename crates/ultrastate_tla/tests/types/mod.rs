@@ -26,6 +26,8 @@ mod obligations;
 #[cfg(test)]
 mod operator_report;
 #[cfg(test)]
+mod oracle;
+#[cfg(test)]
 mod read_analyzer;
 #[cfg(test)]
 mod read_set;
@@ -43,5 +45,7 @@ mod tla_module_tests;
 mod tla_type;
 #[cfg(test)]
 mod value_domain;
+#[cfg(test)]
+mod value_key;
 #[cfg(test)]
 mod violation;

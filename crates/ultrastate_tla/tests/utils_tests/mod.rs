@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 pub mod process;
+pub mod synod_values;
 
 use std::path::PathBuf;
 use std::sync::OnceLock;

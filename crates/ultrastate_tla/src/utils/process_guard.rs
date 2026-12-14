@@ -6,27 +6,27 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
-use crate::LoadError;
+use crate::{LoadError, TlaModel};
 
 /// The files a model reads, each with its content.
 pub(crate) type Files = Vec<(PathBuf, Vec<u8>)>;
 
-/// The model the process holds, by its configuration's path, and the files it read, once one
+/// The model the process holds, by its configuration's path, with the files it read, once one
 /// has loaded.
-static HELD: Mutex<Option<(String, Files)>> = Mutex::new(None);
+static HELD: Mutex<Option<(String, Files, TlaModel)>> = Mutex::new(None);
 
-/// Runs `load` for `model`, whose files read as `files`, unless the process holds another model
-/// or holds `model` with other files, and holds `model` once `load` succeeds: `tla-rs` orders
-/// strings for the whole process, and every sorted set depends on that order. Loading the held
-/// model again from the same files is allowed, since it sets the same order. Loads run one at a
-/// time.
-pub(crate) fn load_once<T>(
+/// The model `model`, whose files read as `files`: a clone of the held model when the process
+/// holds `model` with these files, and otherwise what `load` returns, held once it succeeds.
+/// `tla-rs` orders strings for the whole process, and every sorted set depends on that order,
+/// so the process refuses another model, and `model` once its files have changed. Loads run one
+/// at a time.
+pub(crate) fn load_once(
     model: &str,
     files: Files,
-    load: impl FnOnce() -> Result<T, LoadError>,
-) -> Result<T, LoadError> {
+    load: impl FnOnce() -> Result<TlaModel, LoadError>,
+) -> Result<TlaModel, LoadError> {
     let mut held = HELD.lock().unwrap_or_else(PoisonError::into_inner);
-    if let Some((other, other_files)) = held.as_ref() {
+    if let Some((other, other_files, loaded)) = held.as_ref() {
         if other != model {
             return Err(LoadError::SecondModel {
                 held: other.clone(),
@@ -36,9 +36,10 @@ pub(crate) fn load_once<T>(
         if *other_files != files {
             return Err(LoadError::Changed(model.to_owned()));
         }
+        return Ok(loaded.clone());
     }
     let loaded = load()?;
-    *held = Some((model.to_owned(), files));
+    *held = Some((model.to_owned(), files, loaded.clone()));
     Ok(loaded)
 }
 

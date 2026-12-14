@@ -5,8 +5,10 @@
 
 mod load_error;
 mod obligation_error;
+mod oracle_error;
 mod subset_error;
 
 pub use load_error::LoadError;
 pub use obligation_error::ObligationError;
+pub use oracle_error::OracleError;
 pub use subset_error::SubsetError;

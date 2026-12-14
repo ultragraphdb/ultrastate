@@ -60,10 +60,12 @@ directly, with SANY's level checks. Alternatives:
 - a parser of our own: duplicated work, a second semantics;
 - tlx's `tlx_sema`: it loads from files only, and its library path is 179k lines.
 
-**D3 Oracle: `tla-rs`'s evaluator,** applying `Step` through a wrapper module
-(`VARIABLES s, e`, `OracleStep == Step(s, e)`). Evaluating the body in a frame with bound
-parameters works, but relies on an undocumented slot layout. TLC stays an optional audit through
-trace validation.
+**D3 Oracle: `tla-rs`'s evaluator,** applying `Step` directly: its body is evaluated in its own
+frame with the arguments bound to the first slots, as `tla-rs` calls an operator. One model then
+serves `Step`, `InitNode`, `Init` and `Next`. A wrapper module (`VARIABLES s, e`,
+`OracleStep == Step(s, e)`) would be a second root module, which one model per process refuses,
+and its variables would stay unassigned under the cluster's `Next`. The Step tests catch a change
+in the slot layout. TLC stays an optional audit through trace validation.
 
 **D4 Checker: `tla-rs`.** It agreed with TLC everywhere, at about TLC's speed, with memory in
 proportion to its states. tlx was 3.3× faster on the Synod cluster, but its memory exceeded its
@@ -97,7 +99,7 @@ definition. None is needed yet.
 
 **D12 Two crates, replacing the spike.**
 - **`ultrastate_tla`:** loading, the `TLA-core` checker and typing, obligations, the oracle (`Step`
-  and `Next` through wrapper modules) and value equality. Everything that evaluates TLA+.
+  applied directly, and `Next`) and value equality. Everything that evaluates TLA+.
 - **`ultrastate_codegen`:** the printer, the publishing step and the `gen` binary. It depends on
   `ultrastate_tla` for the typed tree only.
 

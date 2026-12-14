@@ -40,9 +40,10 @@ fn a_process_holds_one_model() {
         counter.constant("Limit").map(|limit| limit.value()),
         Some("2")
     );
+    let again = TlaModel::load(&config).unwrap();
     assert!(
-        TlaModel::load(&config).is_ok(),
-        "the held model loads again"
+        std::ptr::eq(again.module().spec(), counter.module().spec()),
+        "the held model loads again as a clone, read once"
     );
     let Err(second) = TlaModel::load(&fixture("Untyped.cfg")) else {
         panic!("a second model loaded")

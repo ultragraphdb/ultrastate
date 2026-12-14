@@ -18,15 +18,22 @@
 //! [`Obligations`] checks, before generation, that every arm of a node's `Step` evaluates,
 //! keeps the node in `Node` and sends at most the outbox's capacity of messages in `Message`,
 //! over every type-admitted state and every event of its tag.
+//!
+//! [`Oracle`] evaluates a cluster specification on [`Value`]s, for the checks that hold a
+//! generated core to it: `Step` and `InitNode` applied to values, the initial states and the
+//! successors of a state under `Next`. [`ValueKey`] makes a value a hash key under `tla-rs`'s
+//! equality.
 
 mod errors;
 mod types;
 mod utils;
 
-pub use errors::{LoadError, ObligationError, SubsetError};
+pub use errors::{LoadError, ObligationError, OracleError, SubsetError};
+/// `tla-rs`'s values, which the oracle takes and returns.
+pub use tla_tools_value::Value;
 pub use types::{
     ArmReport, ClusterTypes, ClusterVariable, EnumType, Field, FunctionType, IntDomain, Location,
     ModelConstant, NodeTypes, ObligationFailure, ObligationReport, ObligationSettings,
-    ObligationSubject, Obligations, OperatorReport, RecordType, Refusal, Sentinel, SeqType,
-    StepArm, SubsetCheck, TlaModel, TlaModule, TlaType, UnionType, Variant, Violation,
+    ObligationSubject, Obligations, OperatorReport, Oracle, RecordType, Refusal, Sentinel, SeqType,
+    StepArm, SubsetCheck, TlaModel, TlaModule, TlaType, UnionType, ValueKey, Variant, Violation,
 };
