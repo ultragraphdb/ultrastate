@@ -111,7 +111,7 @@ or in `ultrastate_sweep` are checked.
 
 ## 7. Single-decree Paxos end to end
 
-- [ ] 7.1 The paper's traceability table: each section in scope to its spec definitions and generated items, and each
+- [x] 7.1 The paper's traceability table: each section in scope to its spec definitions and generated items, and each
   claim to its section, in both directions
 - [ ] 7.2 CI job for the example: generation, `make check-generated` with `gen`, step agreement, successor sets, the
   bug control and the scripted runs within ten minutes
