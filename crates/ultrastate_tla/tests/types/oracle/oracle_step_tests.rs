@@ -226,3 +226,18 @@ fn init_nodes_needs_a_set() {
         }
     );
 }
+
+#[test]
+fn elements_are_the_values_of_a_set_definition() {
+    let oracle = synod_oracle();
+    let statuses = oracle.elements("Status").unwrap();
+    assert_eq!(statuses.len(), 3);
+    assert!(statuses.iter().any(|s| same(s, &Value::str("polling"))));
+    assert_eq!(oracle.elements("Message").unwrap().len(), 204);
+    let error = oracle.elements("NoBallot").unwrap_err();
+    assert!(matches!(error, OracleError::Value(_)), "{error}");
+    assert_eq!(
+        oracle.elements("Nothing").unwrap_err(),
+        OracleError::Missing("Nothing".to_owned())
+    );
+}

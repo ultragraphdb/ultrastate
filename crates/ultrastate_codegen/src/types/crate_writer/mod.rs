@@ -10,13 +10,16 @@ use std::path::{Path, PathBuf};
 use crate::utils::files::{files_below, is_generated};
 use crate::{GenError, GeneratedFile, Provenance, PublishReport};
 
+/// The folders of a crate that hold generated files only, beside its `Cargo.toml`.
+const GENERATED_FOLDERS: [&str; 2] = ["src", "tests"];
+
 /// The writer of a generated crate's folder. It formats the crate in a staging folder inside
 /// the crate's folder and publishes it file by file:
 /// - a file whose recorded hash and content both equal the new hash stays as it is;
 /// - a file edited by hand no longer matches its hash and is replaced;
 /// - a generated file the run no longer produces is removed;
-/// - a `Cargo.toml` or a file under `src/` without the generated header stops the run before
-///   anything is written.
+/// - a `Cargo.toml` or a file under `src/` or `tests/` without the generated header stops the
+///   run before anything is written.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CrateWriter {
     dir: PathBuf,
@@ -41,7 +44,7 @@ impl CrateWriter {
     ///
     /// # Errors
     /// [`GenError::NotGenerated`] before anything is written when the crate's `Cargo.toml` or a
-    /// file under `src/` is not generated; [`GenError::Io`] or [`GenError::Rustfmt`] when
+    /// file under `src/` or `tests/` is not generated; [`GenError::Io`] or [`GenError::Rustfmt`] when
     /// writing or formatting fails. The staging folder is removed in every case.
     pub fn write(
         &self,
@@ -59,8 +62,8 @@ impl CrateWriter {
         report
     }
 
-    /// Refuses a `Cargo.toml` or a file below `src/` that lacks the generated-code header: the
-    /// generator never replaces or deletes a file it did not write.
+    /// Refuses a `Cargo.toml` or a file below `src/` or `tests/` that lacks the generated-code
+    /// header: the generator never replaces or deletes a file it did not write.
     ///
     /// # Errors
     /// [`GenError::NotGenerated`] naming the first such file.
@@ -71,7 +74,9 @@ impl CrateWriter {
         } else {
             Vec::new()
         };
-        files.extend(files_below(&self.dir.join("src"))?);
+        for folder in GENERATED_FOLDERS {
+            files.extend(files_below(&self.dir.join(folder))?);
+        }
         for file in files {
             let text = std::fs::read_to_string(&file).unwrap_or_default();
             if !is_generated(&text) {

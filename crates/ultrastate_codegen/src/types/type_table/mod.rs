@@ -7,6 +7,7 @@ mod type_table_bitset;
 mod type_table_index;
 mod type_table_items;
 mod type_table_narrow;
+mod type_table_new;
 mod type_table_read;
 mod type_table_seq;
 mod type_table_seq_code;
@@ -15,9 +16,10 @@ mod type_table_subset;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use ultrastate_tla::Location;
+use ultrastate_tla::{Location, RecordType};
 
 use crate::types::domain_source::DomainSource;
+use crate::types::type_table::type_table_new::Sentinel;
 use crate::utils::names::pascal;
 use crate::{GenError, IntRange, RustType, TypeDef, TypeField, TypeKind, TypeVariant};
 
@@ -44,6 +46,9 @@ pub struct TypeTable {
     narrowings: BTreeSet<(String, String)>,
     /// The crate-private operations of each bitset struct the printed code calls.
     set_ops: BTreeMap<String, BTreeSet<&'static str>>,
+    /// The TLA+ type of each struct a definition names, with its sentinel record's name and
+    /// fields as Rust literals if it declares one.
+    records: BTreeMap<String, (RecordType, Option<Sentinel>)>,
 }
 
 impl TypeTable {

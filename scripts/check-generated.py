@@ -11,7 +11,8 @@ Cargo.toml carries the generated-code header.
                                     # ULTRASTATE_GENERATOR names the generator binary
 
 The hash check needs nothing but Python. A file whose code no longer matches the SHA-256 on its
-`Content:` line was edited by hand, and a file under src/ without the header was not generated.
+`Content:` line was edited by hand, and a file under src/ or tests/ without the header was not
+generated.
 
 The regeneration replays each `Command:` line (from the crates' Cargo.toml) once from the
 repository's root, writing into a temporary folder beside the out folder, and compares each
@@ -78,9 +79,10 @@ def generated_crates():
 
 
 def crate_files(crate):
-    """The crate's manifest and every file under src/, as paths relative to the crate."""
+    """The crate's manifest and every file under src/ and tests/, as paths relative to the crate."""
     files = [pathlib.Path("Cargo.toml")]
-    files += sorted(p.relative_to(crate) for p in (crate / "src").rglob("*") if p.is_file())
+    for folder in ("src", "tests"):
+        files += sorted(p.relative_to(crate) for p in (crate / folder).rglob("*") if p.is_file())
     return files
 
 

@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 04:36:43 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 1429ce0ebb61abc8c34239520d311e19bc960909dbebfd5226fd83a42a4c45ab
+// Content:    sha256 369afda7b1b44cdac31ecbb4ac8d9e809eb41d2c3ceed60c34b829cb2f98d59f
 
 //! The type `CheckArgs`.
 
@@ -34,7 +34,7 @@ pub struct CheckArgs {
 impl CheckArgs {
     /// How the checks are called.
     pub const USAGE: &'static str =
-        "usage: paxos_single_check <plain|steps|edges> [--threads=<n>] \
+        "usage: paxos_single_check <plain|steps|edges|alpha> [--threads=<n>] \
 [--max_states=<n>] [--config=<model config>] [--receipt=<file>]";
 
     /// The run `args` describe: the mode, then the flags in any order. Without `--threads` the

@@ -4,4 +4,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #[cfg(test)]
+mod type_table_new_tests;
+#[cfg(test)]
 mod type_table_tests;

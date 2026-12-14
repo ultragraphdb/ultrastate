@@ -5,18 +5,18 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 05:44:36 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 7b0a32cce6afc80e4a7e8bb9099aebc3d8c0b7db982575d44e356f12d0d7d475
+// Content:    sha256 4ffe04c49d5af04e514b40f0e708ab3a8bb982b95f2412a0432196dcd1d0cd3d
 
 //! The type `Node`.
 
-use crate::{Int, Set, Status, VoteSlot};
+use crate::{narrow, Int, Set, Status, VoteSlot};
 
 /// `Node` (SynodPriest.tla:38).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -46,6 +46,49 @@ pub struct Node {
 }
 
 impl Node {
+    /// The record of these field values; `None` when one lies outside its set.
+    #[must_use]
+    #[expect(clippy::too_many_arguments, reason = "a parameter per field")]
+    pub fn try_new(
+        me: i32,
+        outcome: i32,
+        last_tried: i32,
+        prev_bal: i32,
+        prev_dec: i32,
+        next_bal: i32,
+        status: Status,
+        prev_votes: [VoteSlot; 3],
+        quorum: Set,
+        voters: Set,
+        decree: i32,
+    ) -> Option<Self> {
+        let valid = (0..=2).contains(&me)
+            && (-1..=1).contains(&outcome)
+            && (-1..=1).contains(&last_tried)
+            && (-1..=1).contains(&prev_bal)
+            && (-1..=1).contains(&prev_dec)
+            && (-1..=1).contains(&next_bal)
+            && (quorum & !7) == 0
+            && (voters & !7) == 0
+            && (-1..=1).contains(&decree);
+        if !valid {
+            return None;
+        }
+        Some(Self {
+            me: narrow(me),
+            outcome: narrow(outcome),
+            last_tried: narrow(last_tried),
+            prev_bal: narrow(prev_bal),
+            prev_dec: narrow(prev_dec),
+            next_bal: narrow(next_bal),
+            status,
+            prev_votes,
+            quorum,
+            voters,
+            decree: narrow(decree),
+        })
+    }
+
     /// `me` (SynodPriest.tla:38).
     #[must_use]
     pub fn me(&self) -> i32 {

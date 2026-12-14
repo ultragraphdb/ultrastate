@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 05:44:36 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 a95985d074df05b833c660b753dd95daada1a4f33945f41b21b0fbcd8306e89e
+// Content:    sha256 409eefaf7532b3654a9b14c6abbea577f89e29e9b8b173a950acf02069033325
 
 //! The type `BallotDecreeSet`.
 
@@ -27,6 +27,19 @@ pub struct BallotDecreeSet {
 impl BallotDecreeSet {
     /// `{}`.
     pub const EMPTY: Self = Self { words: [0; 1] };
+
+    /// The set of `elements`; `None` when one lies outside `0..1 \X 0..1`.
+    #[must_use]
+    pub fn try_from_elements(elements: impl IntoIterator<Item = (i32, i32)>) -> Option<Self> {
+        let mut words = [0; 1];
+        for x in elements {
+            let i = Self::index_of(x)?;
+            let word = words.get_mut(i / 8)?;
+            let one: u8 = 1;
+            *word |= one << (i % 8);
+        }
+        Some(Self { words })
+    }
 
     /// `x \in self`.
     #[must_use]

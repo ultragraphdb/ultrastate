@@ -34,17 +34,15 @@ impl Oracle {
     /// order, with its `InitNode`.
     ///
     /// # Errors
-    /// - the errors of [`Oracle::apply`] on `ids`;
-    /// - [`OracleError::Value`] when its value is not a set `tla-rs` can enumerate;
+    /// - the errors of [`Oracle::elements`] on `ids`;
     /// - [`OracleError::Evaluation`] when `InitNode` does not evaluate on an element.
     pub fn init_nodes(&self, ids: &str) -> Result<Vec<(Value, Value)>, OracleError> {
-        let elements = self
-            .apply(ids, &[])?
-            .elements()
-            .map_err(|error| OracleError::Value(error.0))?;
-        elements
-            .iter()
-            .map(|id| Ok((id.clone(), self.init_node(id)?)))
+        self.elements(ids)?
+            .into_iter()
+            .map(|id| {
+                let node = self.init_node(&id)?;
+                Ok((id, node))
+            })
             .collect()
     }
 
@@ -59,6 +57,20 @@ impl Oracle {
     /// - [`OracleError::Evaluation`] when it does not evaluate on `args`.
     pub fn apply(&self, operator: &str, args: &[Value]) -> Result<Value, OracleError> {
         AppliedOperator::new(&self.model, operator)?.apply(args)
+    }
+
+    /// The elements of the set the definition without parameters `set` names, in `tla-rs`'s
+    /// order.
+    ///
+    /// # Errors
+    /// - the errors of [`Oracle::apply`] on `set`;
+    /// - [`OracleError::Value`] when its value is not a set `tla-rs` can enumerate.
+    pub fn elements(&self, set: &str) -> Result<Vec<Value>, OracleError> {
+        let elements = self
+            .apply(set, &[])?
+            .elements()
+            .map_err(|error| OracleError::Value(error.0))?;
+        Ok(elements.to_vec())
     }
 }
 

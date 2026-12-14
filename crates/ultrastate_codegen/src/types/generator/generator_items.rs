@@ -99,6 +99,7 @@ pub(super) fn items(
         fns,
         helpers: printer.helpers(&all_code, set_bits),
         storage: (int_type.to_owned(), set_type.to_owned()),
+        values: (range, table.set_values(), table.domains().clone()),
         cluster: None,
         defs: printer.table().defs().to_vec(),
     })

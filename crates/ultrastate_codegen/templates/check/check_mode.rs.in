@@ -9,16 +9,20 @@ pub enum CheckMode {
     Steps,
     /// Successor sets: each expanded state's successors, against `Next`.
     Edges,
+    /// α on its own, without an exploration: equality with `InitNode`, and injectivity over
+    /// every value of each type of at most 2^16 values.
+    Alpha,
 }
 
 impl CheckMode {
-    /// The mode named `name`: `plain`, `steps` or `edges`.
+    /// The mode named `name`: `plain`, `steps`, `edges` or `alpha`.
     #[must_use]
     pub fn named(name: &str) -> Option<Self> {
         match name {
             "plain" => Some(Self::Plain),
             "steps" => Some(Self::Steps),
             "edges" => Some(Self::Edges),
+            "alpha" => Some(Self::Alpha),
             _ => None,
         }
     }
@@ -30,6 +34,7 @@ impl CheckMode {
             Self::Plain => "plain",
             Self::Steps => "steps",
             Self::Edges => "edges",
+            Self::Alpha => "alpha",
         }
     }
 }

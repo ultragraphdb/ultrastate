@@ -76,7 +76,7 @@ impl GenCommand {
             generated.set_type().to_owned(),
         );
         let check = match check_writer {
-            Some(to) => Some((self.check_files(&generated, &to)?, to)),
+            Some(to) => Some((self.check_files(&generated, &model, &to)?, to)),
             None => None,
         };
         let report = writer.write(&generated.crate_files(self.crate_name()), &provenance)?;
@@ -87,8 +87,9 @@ impl GenCommand {
         Ok(gen_report)
     }
 
-    /// The files of the check crate of `generated`, which `writer` writes; its oracle loads the
-    /// run's configuration, named as a path from the check crate's folder.
+    /// The files of the check crate of `generated`, generated from `model`, which `writer`
+    /// writes; its oracle loads the run's configuration, named as a path from the check crate's
+    /// folder.
     ///
     /// # Errors
     /// [`GenError::Unsupported`] when `generated` holds no cluster; [`GenError::Io`] when the
@@ -96,11 +97,12 @@ impl GenCommand {
     fn check_files(
         &self,
         generated: &GeneratedCrate,
+        model: &TlaModel,
         writer: &CrateWriter,
     ) -> Result<Vec<GeneratedFile>, GenError> {
         let dir = canonical(self.out())?.join(writer.dir().file_name().unwrap_or_default());
         let config = relative(&dir, &canonical(self.config())?);
-        Ok(CheckCrate::new(generated, self.crate_name(), &config)?.files())
+        Ok(CheckCrate::new(generated, model, self.crate_name(), &config)?.files())
     }
 }
 

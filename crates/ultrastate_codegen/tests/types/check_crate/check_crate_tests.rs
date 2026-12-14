@@ -21,7 +21,7 @@ fn generated() -> &'static GeneratedCrate {
 }
 
 fn check() -> CheckCrate<'static> {
-    CheckCrate::new(generated(), "paxos_single", CONFIG).unwrap()
+    CheckCrate::new(generated(), synod_model(), "paxos_single", CONFIG).unwrap()
 }
 
 /// The body of the generated file `path`, formatted by the crate writer.
@@ -180,4 +180,157 @@ fn observes_expansions_with_both_checks() {
         run.contains("oracle.variables() != SynodClusterModel::VARIABLES"),
         "{run}"
     );
+}
+
+#[test]
+fn prints_every_value_of_a_union_variant_by_variant() {
+    let message = file("src/values/message.rs");
+    for part in [
+        "alpha.values(oracle, (\"Message\", Some(\"Message\")), 204, &values());",
+        "    next_ballot_values(&mut all);\n    last_vote_values(&mut all);",
+        "fn next_ballot_values(all: &mut Vec<Message>) {\n    for x0 in 0..=2 {\n        for x1 in \
+         0..=1 {\n            all.push(Message::NextBallot { to: x0, b: x1 });",
+        "for x3 in -1..=1 {",
+        "fn success_values(all: &mut Vec<Message>) {",
+    ] {
+        assert!(message.contains(part), "{part} in\n{message}");
+    }
+    let event = file("src/values/event.rs");
+    for part in [
+        "use super::combine::subsets;",
+        "for x0 in subsets(0..=2) {",
+        "fn send_last_vote_values(all: &mut Vec<Event>) {\n    all.push(Event::SendLastVote);\n}",
+        "alpha.values(oracle, (\"Event\", Some(\"Event\")), 235, &values());",
+    ] {
+        assert!(event.contains(part), "{part} in\n{event}");
+    }
+}
+
+#[test]
+fn prints_every_value_of_an_enum() {
+    let status = file("src/values/status.rs");
+    assert!(status.contains("vec![Status::Idle, Status::Trying, Status::Polling]"));
+    assert!(status.contains("alpha.values(oracle, (\"Status\", Some(\"Status\")), 3, &values());"));
+}
+
+#[test]
+fn checks_init_node_the_primitives_the_small_types_and_lists_the_rest() {
+    let root = file("src/values/mod.rs");
+    let rows = [
+        "alpha.init_nodes(oracle, 0..3, init_node);",
+        "alpha.values(oracle, (\"bool\", None), 2, &[false, true]);",
+        "alpha.values(oracle, (\"Int\", None), 4, &(-1..=2).collect::<Vec<Int>>());",
+        "alpha.values(oracle, (\"Set\", None), 8, &subsets(0..=2));",
+        "    status::check(&mut alpha, oracle);",
+        "    vote_slot::check(&mut alpha, oracle);",
+        "    local_event::check(&mut alpha, oracle);",
+        "    message::check(&mut alpha, oracle);",
+        "    event::check(&mut alpha, oracle);",
+        "    ballot_decree_set::check(&mut alpha, oracle);",
+        "(\"[VoteSlot; 3]\", None),\n        1000,\n        &arrays::<_, 3>(vote_slot::values()),",
+        "(\"Option<Message>\", None),\n        205,\n        &options(message::values()),",
+        "(\"[BallotDecreeSet; 3]\", None),\n        4096,\n        \
+         &arrays::<_, 3>(ballot_decree_set::values()),",
+        "skipped(&mut alpha);",
+    ];
+    let mut last = 0;
+    for row in rows {
+        let at = root.find(row).unwrap_or_else(|| panic!("{row} in\n{root}"));
+        assert!(at > last, "{row} out of order in\n{root}");
+        last = at;
+    }
+    for name in ["Node", "NodeOut", "MessageSet", "SynodCluster", "[Node; 3]"] {
+        let skip = format!("alpha.skip(\"{name}\", \"more than 2^16 values\");");
+        assert_eq!(root.matches(&skip).count(), 1, "{skip} in\n{root}");
+    }
+    assert_eq!(root.matches("alpha.skip(").count(), 5, "{root}");
+    assert!(
+        root.contains("use paxos_single::{init_node, Int};"),
+        "{root}"
+    );
+    assert!(
+        root.contains("use self::combine::{arrays, options, subsets};"),
+        "{root}"
+    );
+    for module in [
+        "ballot_decree_set",
+        "combine",
+        "event",
+        "local_event",
+        "message",
+        "status",
+        "vote_slot",
+    ] {
+        assert!(
+            root.contains(&format!("mod {module};\n")),
+            "{module} in\n{root}"
+        );
+    }
+}
+
+#[test]
+fn prints_only_the_helpers_the_values_call() {
+    let combine = file("src/values/combine.rs");
+    assert!(combine.contains("use paxos_single::Set;"));
+    for helper in [
+        "pub(super) fn subsets(values: impl IntoIterator<Item = u32>)",
+        "pub(super) fn sets<T: Copy, S>(",
+        "pub(super) fn arrays<T: Copy, const N: usize>(",
+        "pub(super) fn options<T>(",
+    ] {
+        assert!(combine.contains(helper), "{helper} in\n{combine}");
+    }
+    // `subsets(` holds `sets(`: a file that calls only `subsets` imports only it.
+    assert!(
+        file("src/values/event.rs").contains("use super::combine::subsets;\n"),
+        "{}",
+        file("src/values/event.rs")
+    );
+}
+
+#[test]
+fn enumerates_a_record_through_try_new_over_candidates_beyond_its_fields() {
+    let slot = file("src/values/vote_slot.rs");
+    for part in [
+        "alpha.values(oracle, (\"VoteSlot\", Some(\"VoteSlot\")), 10, &values());",
+        "    for x0 in [false, true] {\n        for x1 in -2..=3 {\n            for x2 in -2..=3 {\n                \
+         all.extend(VoteSlot::try_new(x0, x1, x2));",
+    ] {
+        assert!(slot.contains(part), "{part} in\n{slot}");
+    }
+}
+
+#[test]
+fn enumerates_a_bitset_struct_through_try_from_elements_with_an_element_outside() {
+    let set = file("src/values/ballot_decree_set.rs");
+    for part in [
+        "use super::combine::sets;",
+        "alpha.values(oracle, (\"BallotDecreeSet\", None), 16, &values());",
+        "            elements.push((x0, x1));",
+        "    elements.push((-1, 0));\n    sets(&elements, BallotDecreeSet::try_from_elements)",
+    ] {
+        assert!(set.contains(part), "{part} in\n{set}");
+    }
+}
+
+#[test]
+fn runs_alpha_as_a_mode_and_as_a_test_of_the_crate() {
+    let mode = file("src/types/check_mode/mod.rs");
+    assert!(mode.contains("\"alpha\" => Some(Self::Alpha),"));
+    let run = file("src/utils/run.rs");
+    assert!(run.contains("let check = alpha_check(&oracle);"), "{run}");
+    let manifest = file("Cargo.toml");
+    for part in [
+        "autotests = false",
+        "[[test]]\nname = \"paxos_single_check_tests\"\npath = \"tests/mod.rs\"",
+    ] {
+        assert!(manifest.contains(part), "{part} in\n{manifest}");
+    }
+    let test = file("tests/utils/run_tests.rs");
+    assert!(test.contains("use paxos_single_check::{run, CheckArgs, CheckMode};"));
+    assert!(test.contains("CheckArgs::parse(&[\"alpha\".to_owned()])"));
+    assert!(file("tests/mod.rs").contains("mod utils;"));
+    assert!(file("tests/utils/mod.rs").contains("mod run_tests;"));
+    let lib = file("src/lib.rs");
+    assert!(lib.contains("AlphaCheck, AlphaCount, CheckArgs"), "{lib}");
 }

@@ -11,7 +11,7 @@ use crate::utils::wrap::inner_doc;
 
 /// The files of a check crate that do not depend on the specification but through the names
 /// they substitute, by path below `src/`. The texts are in `templates/check/`.
-const TEMPLATES: [(&str, &str); 19] = [
+const TEMPLATES: [(&str, &str); 22] = [
     (
         "main.rs",
         include_str!("../../../templates/check/main.rs.in"),
@@ -39,6 +39,18 @@ const TEMPLATES: [(&str, &str); 19] = [
     (
         "errors/check_error/check_error_display.rs",
         include_str!("../../../templates/check/check_error_display.rs.in"),
+    ),
+    (
+        "types/alpha_check/mod.rs",
+        include_str!("../../../templates/check/alpha_check.rs.in"),
+    ),
+    (
+        "types/alpha_count/mod.rs",
+        include_str!("../../../templates/check/alpha_count.rs.in"),
+    ),
+    (
+        "types/alpha_count/alpha_count_display.rs",
+        include_str!("../../../templates/check/alpha_count_display.rs.in"),
     ),
     (
         "types/check_args/mod.rs",
@@ -90,9 +102,25 @@ const TEMPLATES: [(&str, &str); 19] = [
     ),
 ];
 
+/// The tests of a check crate, by path below `tests/`. The texts are in `templates/check/`.
+const TEST_TEMPLATES: [(&str, &str); 3] = [
+    (
+        "mod.rs",
+        include_str!("../../../templates/check/tests_mod.rs.in"),
+    ),
+    (
+        "utils/mod.rs",
+        include_str!("../../../templates/check/tests_utils_mod.rs.in"),
+    ),
+    (
+        "utils/run_tests.rs",
+        include_str!("../../../templates/check/run_tests.rs.in"),
+    ),
+];
+
 impl CheckCrate<'_> {
-    /// The crate: its manifest and every file below `src/`. Each body lacks the provenance
-    /// header.
+    /// The crate: its manifest and every file below `src/` and `tests/`. Each body lacks the
+    /// provenance header.
     #[must_use]
     pub fn files(&self) -> Vec<GeneratedFile> {
         let mut files = vec![GeneratedFile::new("Cargo.toml", self.manifest())];
@@ -105,11 +133,17 @@ impl CheckCrate<'_> {
             &format!("types/{}/mod.rs", self.model_module()),
             self.model_file(),
         );
-        for (path, body) in self.alpha_files() {
+        for (path, body) in self.alpha_files().into_iter().chain(self.values_files()) {
             add(&path, body);
         }
         for (path, text) in TEMPLATES {
             add(path, self.substitute(text));
+        }
+        for (path, text) in TEST_TEMPLATES {
+            files.push(GeneratedFile::new(
+                Path::new("tests").join(path),
+                self.substitute(text),
+            ));
         }
         files
     }
@@ -131,7 +165,8 @@ impl CheckCrate<'_> {
              generated from {source}.tla: alpha, the cluster as an ultrastate_sweep model, step \
              agreement and successor sets against tla-rs\"\nedition.workspace = true\n# tla-rs \
              needs 1.90.\nrust-version = \"1.90\"\nversion.workspace = true\nlicense = \
-             \"Apache-2.0\"\npublish = false\n\n[dependencies]\n{core} = {{ path = \
+             \"Apache-2.0\"\npublish = false\nautotests = false\n\n[[test]]\nname = \
+             \"{name}_tests\"\npath = \"tests/mod.rs\"\n\n[dependencies]\n{core} = {{ path = \
              \"../{core}\" }}\ndashmap = \"6.1\"\nultrastate_sweep.workspace = true\n\
              ultrastate_tla.workspace = true\n\n[lints]\nworkspace = true\n",
             name = self.name(),
@@ -144,19 +179,20 @@ impl CheckCrate<'_> {
     fn lib_file(&self) -> String {
         let doc = inner_doc(&format!(
             "The conformance checks of `{core}`, generated from `{source}.tla`: α of each type \
-             of the core to its `tla-rs` value, the cluster as an `ultrastate_sweep` model, step \
-             agreement with `Step` and equal successor sets against `Next` through \
-             `ultrastate_tla`'s oracle, and the binary `{name}` that runs them. The core stays \
+             of the core to its `tla-rs` value, the cluster as an `ultrastate_sweep` model, α \
+             checked against `InitNode` and over every value of each small type, step agreement \
+             with `Step` and equal successor sets against `Next` through `ultrastate_tla`'s \
+             oracle, and the binary `{name}` that runs them. The core stays \
              free of `tla-rs` and of `std`.",
             core = self.core,
             source = self.cluster.source_module(),
             name = self.name(),
         ));
         format!(
-            "{doc}\nmod alpha;\nmod errors;\nmod traits;\nmod types;\nmod utils;\n\npub use \
-             errors::CheckError;\npub use traits::{{Alpha, AlphaState}};\npub use types::{{\
-             CheckArgs, CheckMode, CheckReport, EdgeCounts, StepAgreement, SuccessorSets, \
-             {model}}};\npub use utils::receipt::write_receipt;\npub use utils::run::run;\n",
+            "{doc}\nmod alpha;\nmod errors;\nmod traits;\nmod types;\nmod utils;\nmod values;\n\n\
+             pub use errors::CheckError;\npub use traits::{{Alpha, AlphaState}};\npub use \
+             types::{{AlphaCheck, AlphaCount, CheckArgs, CheckMode, CheckReport, EdgeCounts, \
+             StepAgreement, SuccessorSets, {model}}};\npub use utils::receipt::write_receipt;\npub use utils::run::run;\n",
             model = self.model_name()
         )
     }
@@ -164,6 +200,8 @@ impl CheckCrate<'_> {
     /// `src/types/mod.rs`: a module per type.
     fn types_file(&self) -> String {
         let mut modules = vec![
+            ("alpha_check", "AlphaCheck".to_owned()),
+            ("alpha_count", "AlphaCount".to_owned()),
             ("check_args", "CheckArgs".to_owned()),
             ("check_mode", "CheckMode".to_owned()),
             ("check_report", "CheckReport".to_owned()),

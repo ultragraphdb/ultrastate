@@ -5,21 +5,21 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 04:36:43 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 edcc447fbbf784086509779d2592903befe627e78dced586622a39034fb1cc0b
+// Content:    sha256 a21b5a2f4af00af5cfdf20d5470aa27072fea89cb362020f1a592a414e2ec30d
 
 //! `paxos_single_check`: explores the generated cluster of `paxos_single` and, by mode, holds it to its
-//! specification through `tla-rs`.
+//! specification through `tla-rs`; the mode `alpha` checks α without exploring.
 //!
 //! ```text
-//! paxos_single_check plain|steps|edges [--threads=<n>] [--max_states=<n>] [--config=<model config>]
-//!     [--receipt=<file>]
+//! paxos_single_check plain|steps|edges|alpha [--threads=<n>] [--max_states=<n>]
+//!     [--config=<model config>] [--receipt=<file>]
 //! ```
 //!
 //! It prints the report's lines and, with `--receipt`, writes them to the file. It exits with 0

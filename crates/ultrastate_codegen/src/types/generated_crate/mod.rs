@@ -5,9 +5,10 @@
 
 mod generated_crate_files;
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use crate::{CrateSubject, FnItem, GeneratedCluster, TypeDef, TypeItem};
+use crate::{CrateSubject, FnItem, GeneratedCluster, IntRange, TypeDef, TypeItem};
 
 /// The items of a generated crate, before they are laid out in files: constants, type aliases,
 /// types, functions and helpers, each named, with the subject its documentation names.
@@ -24,6 +25,9 @@ pub struct GeneratedCrate {
     multiple: bool,
     int_type: String,
     set_type: String,
+    int_range: IntRange,
+    set_values: Option<IntRange>,
+    domains: BTreeMap<String, Vec<i64>>,
     cluster: Option<GeneratedCluster>,
     defs: Vec<TypeDef>,
 }
@@ -42,6 +46,9 @@ pub(crate) struct CrateItems {
     pub helpers: Vec<(String, String)>,
     /// The storage types of `Int` and `Set`.
     pub storage: (String, String),
+    /// The values `Int` holds, those a `Set` holds if any set was met, and the domain
+    /// constants by name with their values.
+    pub values: (IntRange, Option<IntRange>, BTreeMap<String, Vec<i64>>),
     /// The cluster, when the root specification is one.
     pub cluster: Option<GeneratedCluster>,
     /// The definitions of the types, the cluster's included.
@@ -67,6 +74,9 @@ impl GeneratedCrate {
             multiple,
             int_type: items.storage.0,
             set_type: items.storage.1,
+            int_range: items.values.0,
+            set_values: items.values.1,
+            domains: items.values.2,
             cluster: items.cluster,
             defs: items.defs,
         }
@@ -106,6 +116,25 @@ impl GeneratedCrate {
     #[must_use]
     pub fn set_type(&self) -> &str {
         &self.set_type
+    }
+
+    /// The values of the model's integer domains `Int` holds: the least and greatest of every
+    /// domain met, and 0.
+    #[must_use]
+    pub fn int_range(&self) -> IntRange {
+        self.int_range
+    }
+
+    /// The values a `Set` holds: bit `x` holds the value `x`. `None` when no set was met.
+    #[must_use]
+    pub fn set_values(&self) -> Option<IntRange> {
+        self.set_values
+    }
+
+    /// The domain constants by name, each with its values ascending.
+    #[must_use]
+    pub fn domains(&self) -> &BTreeMap<String, Vec<i64>> {
+        &self.domains
     }
 
     /// The constants by name, with their code.

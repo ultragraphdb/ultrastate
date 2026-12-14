@@ -4,12 +4,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use super::type_table_items::DERIVE;
+use crate::utils::wrap::method_doc;
 use crate::{GenError, RustType, TypeDef, TypeTable};
 
 impl TypeTable {
     /// The struct of the sequences `def` of `element`, at most `capacity` of them: the length
-    /// and an array of `capacity` items, its public getters, and the crate-private operations
-    /// the printed code calls. Every slot from the length on holds `FILL`, so the derived
+    /// and an array of `capacity` items, its checked constructor `try_from_items`, its public
+    /// getters, and the crate-private operations the printed code calls. Every slot from the length on holds `FILL`, so the derived
     /// equality, order and hash see the items alone.
     ///
     /// # Errors
@@ -30,19 +31,17 @@ impl TypeTable {
             "u16"
         };
         let used = self.seq_uses(name);
-        let mut ops: Vec<String> = Vec::new();
-        if used.contains("EMPTY") || used.contains("item") {
-            ops.push(format!(
-                "    /// The value of every slot from `len` on, which no getter returns.\n    \
-                 const FILL: {storage} = {};",
-                self.filler(element)?
-            ));
-        }
+        let mut ops: Vec<String> = vec![format!(
+            "    /// The value of every slot from `len` on, which no getter returns.\n    \
+             const FILL: {storage} = {};",
+            self.filler(element)?
+        )];
         if used.contains("EMPTY") {
             ops.push(format!(
                 "    /// `<<>>`.\n    pub(crate) const EMPTY: Self = Self {{ len: 0, items: [Self::FILL; {capacity}] }};"
             ));
         }
+        ops.push(self.seq_constructor(element, &compute, capacity));
         ops.extend(getters(element, &compute));
         for (op, code) in operations(element, (&storage, &compute), capacity) {
             if used.contains(op) {
@@ -56,6 +55,31 @@ impl TypeTable {
              impl {name} {{\n{}\n}}\n",
             ops.join("\n\n")
         ))
+    }
+
+    /// `try_from_items` of a sequence struct of `element`, computed as `compute`, at most
+    /// `capacity` of them: `None` for more items or an item outside its set.
+    fn seq_constructor(&self, element: &RustType, compute: &str, capacity: usize) -> String {
+        let (check, doc) = match self.condition(element, None, "x", 0) {
+            Some(valid) => (
+                format!(
+                    "            let valid = {valid};\n            if !valid {{\n                \
+                     return None;\n            }}\n"
+                ),
+                format!("more than {capacity} or one lies outside its set"),
+            ),
+            None => (String::new(), format!("more than {capacity}")),
+        };
+        format!(
+            "{}    #[must_use]\n    pub fn try_from_items(items: impl IntoIterator<Item = {compute}>) -> \
+             Option<Self> {{\n        let mut q = Self {{ len: 0, items: [Self::FILL; {capacity}] }};\n        \
+             for x in items {{\n{check}            let slot = q.items.get_mut(usize::from(q.len))?;\n            \
+             *slot = {};\n            q.len += 1;\n        }}\n        Some(q)\n    }}",
+            method_doc(&format!(
+                "The sequence of `items`; `None` when they number {doc}."
+            )),
+            element.store("x")
+        )
     }
 }
 

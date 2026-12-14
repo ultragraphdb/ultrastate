@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 05:46:13 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 91ab0b596fc14235b0d13a78285fd99002232c0af4f189b55f4a4553e7b19390
+// Content:    sha256 7cd698c1c1584bc861215f3af19be7a7a807a50d7d31cf6104d3191c3ec744a1
 
 //! The type `NodeOut`.
 
@@ -28,6 +28,13 @@ pub struct NodeOut {
 }
 
 impl NodeOut {
+    /// The record of these field values; never `None`, as every value of each field's type lies in
+    /// its set.
+    #[must_use]
+    pub fn try_new(node: Node, out: Option<Message>) -> Option<Self> {
+        Some(Self { node, out })
+    }
+
     /// `node` (SynodPriest.tla:96).
     #[must_use]
     pub fn node(&self) -> Node {

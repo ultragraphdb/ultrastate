@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 05:44:36 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 07c7c3ba57fa5cc405f64cfeb7d0659843d4d05d153f3134be05bb2b7b36ba10
+// Content:    sha256 3f2a0138bd88cc7a58c7f82e47a2d1b9b48cac1adc2cee0201c00649d1dc5a92
 
 //! The type `MessageSet`.
 
@@ -29,6 +29,19 @@ pub struct MessageSet {
 impl MessageSet {
     /// `{}`.
     pub const EMPTY: Self = Self { words: [0; 4] };
+
+    /// The set of `elements`; `None` when one lies outside `Message`.
+    #[must_use]
+    pub fn try_from_elements(elements: impl IntoIterator<Item = Message>) -> Option<Self> {
+        let mut words = [0; 4];
+        for x in elements {
+            let i = x.index()?;
+            let word = words.get_mut(i / 64)?;
+            let one: u64 = 1;
+            *word |= one << (i % 64);
+        }
+        Some(Self { words })
+    }
 
     /// `x \in self`.
     #[must_use]

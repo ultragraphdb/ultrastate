@@ -94,8 +94,8 @@ impl TypeTable {
     }
 
     /// The operations of the sequence struct `name` the printed code calls, with those they
-    /// call, and `EMPTY` when the `FILL` of a printed sequence struct or the fallback of a
-    /// narrowing names it.
+    /// call, and `EMPTY` when the `FILL` of a sequence struct or the fallback of a narrowing
+    /// names it.
     pub(super) fn seq_uses(&self, name: &str) -> BTreeSet<&'static str> {
         let mut filled = BTreeSet::new();
         for (small, _) in &self.narrowings {
@@ -104,11 +104,9 @@ impl TypeTable {
         loop {
             let before = filled.len();
             for def in &self.defs {
+                // Every sequence struct holds `FILL`, its element's filler.
                 if let TypeKind::Seq(element, _) = def.kind() {
-                    let used = self.uses_of(def.name(), &filled);
-                    if used.contains("EMPTY") || used.contains("item") {
-                        self.seqs_in(element, &mut filled);
-                    }
+                    self.seqs_in(element, &mut filled);
                 }
             }
             if filled.len() == before {

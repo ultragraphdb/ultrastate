@@ -173,3 +173,28 @@ fn a_rustfmt_configuration_above_the_crate_changes_nothing() {
     ));
     assert!(!configured.join(".staging").exists());
 }
+
+#[test]
+fn writes_formats_and_removes_files_below_tests_as_below_src() {
+    let dir = scratch("writer_tests_folder");
+    let writer = CrateWriter::new(&dir);
+    let mut with_tests = files("");
+    with_tests.push(GeneratedFile::new("tests/mod.rs", "mod   b;\n".to_owned()));
+    with_tests.push(GeneratedFile::new("tests/b.rs", "fn   b() {}\n".to_owned()));
+    let _first = writer.write(&with_tests, &provenance("t1")).unwrap();
+    let b = read(&dir, "tests/b.rs");
+    assert!(b.contains("// Content:    sha256 "), "{b}");
+    assert!(b.ends_with("\n\nfn b() {}\n"), "{b}");
+    let report = writer.write(&files(""), &provenance("t2")).unwrap();
+    assert_eq!(
+        report.removed(),
+        [Path::new("tests/b.rs"), Path::new("tests/mod.rs")]
+    );
+    assert_eq!(std::fs::read_dir(dir.join("tests")).unwrap().count(), 0);
+    std::fs::write(dir.join("tests/hand.rs"), "fn hand() {}\n").unwrap();
+    let error = writer.write(&files(""), &provenance("t3")).unwrap_err();
+    assert!(
+        matches!(&error, GenError::NotGenerated(path) if path.ends_with("tests/hand.rs")),
+        "{error}"
+    );
+}

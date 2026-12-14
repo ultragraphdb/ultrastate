@@ -6,6 +6,7 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
+use super::GENERATED_FOLDERS;
 use crate::utils::files::{
     files_below, read, recorded_hash, remove_empty_dirs, sha256, split_header, write,
 };
@@ -14,8 +15,8 @@ use crate::{CrateWriter, GenError, GeneratedFile, Provenance, PublishReport};
 
 impl CrateWriter {
     /// Writes `files` with their headers to a fresh staging folder in the crate's folder and
-    /// formats them from the crate roots, `src/lib.rs` and `src/main.rs`; returns the staging
-    /// folder.
+    /// formats them from the crate roots, `src/lib.rs`, `src/main.rs` and `tests/mod.rs`;
+    /// returns the staging folder.
     ///
     /// # Errors
     /// [`GenError::Io`] or [`GenError::Rustfmt`].
@@ -36,7 +37,7 @@ impl CrateWriter {
             };
             write(&staging.join(file.path()), &(header + file.body()))?;
         }
-        for root in ["src/lib.rs", "src/main.rs"] {
+        for root in ["src/lib.rs", "src/main.rs", "tests/mod.rs"] {
             let root = staging.join(root);
             if root.exists() {
                 // rustfmt follows the `mod` declarations of a root into every module file.
@@ -81,14 +82,16 @@ impl CrateWriter {
             write(&dest, &out)?;
             report.write(rel);
         }
-        let src = self.dir.join("src");
-        for file in files_below(&src)? {
-            if !published.contains(&file) {
-                std::fs::remove_file(&file).map_err(|error| GenError::io(&file, &error))?;
-                report.remove(file.strip_prefix(&self.dir).unwrap_or(&file).to_path_buf());
+        for folder in GENERATED_FOLDERS {
+            let folder = self.dir.join(folder);
+            for file in files_below(&folder)? {
+                if !published.contains(&file) {
+                    std::fs::remove_file(&file).map_err(|error| GenError::io(&file, &error))?;
+                    report.remove(file.strip_prefix(&self.dir).unwrap_or(&file).to_path_buf());
+                }
             }
+            remove_empty_dirs(&folder);
         }
-        remove_empty_dirs(&src);
         Ok(report)
     }
 }

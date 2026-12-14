@@ -1,0 +1,19 @@
+//! An `AlphaCount` as `<type>: values <n>, expected <n>, distinct <n>, in type <n or ->`.
+
+use std::fmt;
+
+use crate::AlphaCount;
+
+impl fmt::Display for AlphaCount {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "{}: values {}, expected {}, distinct {}, in type ",
+            self.name, self.values, self.expected, self.distinct
+        )?;
+        match self.in_type {
+            Some(n) => write!(f, "{n}"),
+            None => write!(f, "-"),
+        }
+    }
+}

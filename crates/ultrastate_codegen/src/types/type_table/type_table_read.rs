@@ -39,6 +39,7 @@ impl TypeTable {
             same_values: BTreeMap::new(),
             narrowings: BTreeSet::new(),
             set_ops: BTreeMap::new(),
+            records: BTreeMap::new(),
         };
         let node = TlaType::Record(types.node().clone());
         let _node = table.classify(model, &node, &definition_at(model, "Node"))?;
@@ -186,6 +187,10 @@ impl TypeTable {
         self.check_unlike_seq(model, name)?;
         if !self.is_defined(name) {
             let fields = self.fields(model, record.fields())?;
+            let sentinel = Self::sentinel(model, record)?;
+            let _new = self
+                .records
+                .insert(name.to_owned(), (record.clone(), sentinel));
             let at = definition_at(model, name);
             self.defs
                 .push(TypeDef::new(name, TypeKind::Struct(fields), at));

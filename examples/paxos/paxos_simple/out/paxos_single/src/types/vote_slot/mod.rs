@@ -5,18 +5,18 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 05:46:13 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 1210a5cdd274ad5dea9428eef271d7b770719b4bf9d1b110dc604805026b7059
+// Content:    sha256 5ff83fe8d10cced8879ee80c16d087f151c07e436ed3b5f4b8704db459849c81
 
 //! The type `VoteSlot`.
 
-use crate::Int;
+use crate::{narrow, Int};
 
 /// `VoteSlot` (SynodPriest.tla:36).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -30,6 +30,22 @@ pub struct VoteSlot {
 }
 
 impl VoteSlot {
+    /// The record of these field values; `None` unless each lies in its set or the record is
+    /// `NoVote`.
+    #[must_use]
+    pub fn try_new(got: bool, bal: i32, dec: i32) -> Option<Self> {
+        let valid = (got && (-1..=1).contains(&bal) && (-1..=1).contains(&dec))
+            || (!got && bal == -1 && dec == -1);
+        if !valid {
+            return None;
+        }
+        Some(Self {
+            got,
+            bal: narrow(bal),
+            dec: narrow(dec),
+        })
+    }
+
     /// `got` (SynodPriest.tla:36).
     #[must_use]
     pub fn got(&self) -> bool {

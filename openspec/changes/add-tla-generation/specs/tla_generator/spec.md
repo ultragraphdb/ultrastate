@@ -79,12 +79,24 @@ or holds with other fields, and two unions neither of which holds the other's va
 
 ### Requirement: Private state
 Generated structs SHALL have private fields, each read through a documented `#[must_use]` getter.
-Integer getters SHALL return the compute type. Values SHALL be created only by `init_node`, `step`
-and the generated constants.
+Integer getters SHALL return the compute type. Outside the crate, values SHALL be created only by
+`init_node`, `step`, the generated constants and the checked constructors: each record struct's
+`try_new`, which takes its fields in the specification's order, integers as `i32`, and returns
+`None` when a field lies outside its set unless the record is the type's sentinel record; each
+bitset struct's `try_from_elements`, which returns `None` for an element outside the set's
+domain; and each sequence struct's `try_from_items`, which returns `None` for more items than its
+capacity or an item outside its element's range. The constructors are `#[must_use]`, allocate
+nothing and cannot panic; no public constructor is unchecked.
 
 #### Scenario: No field assignment from outside
 - **WHEN** a crate outside the generated one assigns `node.prev_bal`
 - **THEN** it fails to compile
+
+#### Scenario: A checked constructor refuses a value outside the type
+- **WHEN** a crate outside the generated one calls `VoteSlot::try_new(true, 2, 0)`, whose `bal`
+  lies outside `OptBallot`, or `VoteSlot::try_new(false, 0, 0)`, whose `got` is FALSE in a record
+  other than `NoVote`
+- **THEN** it gets `None`, and `VoteSlot::try_new(false, -1, -1)` gets `NoVote`
 
 ### Requirement: Layout
 By default the generator SHALL write one `src/lib.rs`. With `--multiple_out_files` it SHALL write
@@ -99,7 +111,7 @@ crate to `<out>/<name>/` and name the package `<name>`; the name SHALL match `[a
 
 #### Scenario: The check crate beside the core
 - **WHEN** the generator runs with `--check_crate` on a cluster
-- **THEN** it also writes the `std` package `<name>_check` to `<out>/<name>_check/`, with the same headers: α of each type, the cluster as an `ultrastate_sweep` model and the binary `<name>_check`, whose modes `plain`, `steps` and `edges` explore, check step agreement and compare successor sets; on a root module that is not a cluster it writes nothing and says so
+- **THEN** it also writes the `std` package `<name>_check` to `<out>/<name>_check/`, with the same headers: α of each type, every value of each type of at most 2¹⁶ values it can build, the cluster as an `ultrastate_sweep` model, the binary `<name>_check`, whose modes `plain`, `steps` and `edges` explore, check step agreement and compare successor sets, and whose mode `alpha` checks α without exploring, and a test under `tests/` that runs `alpha`; on a root module that is not a cluster it writes nothing and says so
 
 ### Requirement: Deterministic output with provenance
 Each generated file SHALL open with the repository's license header and a header that states:
@@ -165,14 +177,15 @@ The generator SHALL format its output in a staging folder and then publish it fi
 - a file whose recorded hash and content both equal the new hash stays as it is;
 - a file edited by hand is replaced;
 - a generated file the run no longer produces is removed;
-- a file under `src/` without the generated header stops the run before anything is written.
+- a file under `src/` or `tests/` without the generated header stops the run before anything is
+  written.
 
 #### Scenario: A hand edit
 - **WHEN** a generated constant is edited by hand and the generator runs again
 - **THEN** that file alone is rewritten
 
 #### Scenario: A file the generator did not write
-- **WHEN** `src/` holds a file without the generated header
+- **WHEN** `src/` or `tests/` holds a file without the generated header
 - **THEN** the generator stops before writing anything and names the file
 
 ### Requirement: The generated crate is committed and held fresh

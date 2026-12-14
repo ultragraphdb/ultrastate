@@ -5,36 +5,40 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 03:53:48 UTC
+// Generated:  2026-12-14 04:36:43 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 445c69e9248a, committed)
+// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 4023ec25d366, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 6f05a21bc0f71eebc4aec07420a999601c5b781bf93f38f670fedf3a2b4145c5
+// Content:    sha256 ab61382c82cbb5ad67becf430c24043f5ae27826cb6f9a267e37ffb03a98b344
 
 //! The type `CheckReport`.
 
 mod check_report_display;
 
+use std::time::Duration;
+
 use ultrastate_sweep::{Checker, Receipt, SweepError};
 
-use crate::{CheckArgs, CheckMode, EdgeCounts, SynodClusterModel};
+use crate::{AlphaCheck, CheckArgs, CheckMode, EdgeCounts, SynodClusterModel};
 
 /// What a run found: its settings, the exploration's counts and how it ended, the invariants it
 /// found violated, the counts of the check it ran, and its failures. A run passes when it has
-/// neither a violated invariant nor a failure.
+/// neither a violated invariant nor a failure. A run of α explores nothing: it has α's counts
+/// and its time instead.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CheckReport {
     mode: CheckMode,
     threads: usize,
     max_states: Option<usize>,
-    receipt: Receipt,
-    ended: String,
+    receipt: Option<Receipt>,
+    ended: Option<String>,
     violated: Vec<&'static str>,
     pairs: Option<(usize, usize)>,
     edges: Option<EdgeCounts>,
+    alpha: Option<(AlphaCheck, Duration)>,
     failures: Vec<String>,
 }
 
@@ -56,12 +60,31 @@ impl CheckReport {
             mode: args.mode(),
             threads: args.threads(),
             max_states: args.max_states(),
-            receipt: checker.receipt(),
-            ended,
+            receipt: Some(checker.receipt()),
+            ended: Some(ended),
             violated: checker.discoveries().into_keys().collect(),
             pairs: None,
             edges: None,
+            alpha: None,
             failures,
+        }
+    }
+
+    /// The report of the run of α `args` describe: `check`, which took `elapsed`, with its
+    /// failures.
+    #[must_use]
+    pub fn of_alpha(args: &CheckArgs, check: AlphaCheck, elapsed: Duration) -> Self {
+        Self {
+            mode: args.mode(),
+            threads: args.threads(),
+            max_states: args.max_states(),
+            receipt: None,
+            ended: None,
+            violated: Vec::new(),
+            pairs: None,
+            edges: None,
+            failures: check.failures().to_vec(),
+            alpha: Some((check, elapsed)),
         }
     }
 
@@ -104,16 +127,16 @@ impl CheckReport {
         self.mode
     }
 
-    /// The exploration's counts.
+    /// The exploration's counts; `None` for a run of α.
     #[must_use]
-    pub fn receipt(&self) -> &Receipt {
-        &self.receipt
+    pub fn receipt(&self) -> Option<&Receipt> {
+        self.receipt.as_ref()
     }
 
-    /// How the exploration ended: `complete`, or at the bound it names.
+    /// How the exploration ended: `complete`, or at the bound it names; `None` for a run of α.
     #[must_use]
-    pub fn ended(&self) -> &str {
-        &self.ended
+    pub fn ended(&self) -> Option<&str> {
+        self.ended.as_deref()
     }
 
     /// The invariants the exploration found violated, by name.
@@ -135,8 +158,14 @@ impl CheckReport {
         self.edges
     }
 
+    /// The check of a run of α.
+    #[must_use]
+    pub fn alpha(&self) -> Option<&AlphaCheck> {
+        self.alpha.as_ref().map(|(check, _)| check)
+    }
+
     /// The failures: the first disagreement, a count of pairs that falls short, an exploration
-    /// that failed.
+    /// that failed, or each failure of α.
     #[must_use]
     pub fn failures(&self) -> &[String] {
         &self.failures

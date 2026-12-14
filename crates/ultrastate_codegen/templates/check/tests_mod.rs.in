@@ -1,0 +1,4 @@
+//! The tests of `__CHECK__`, mirroring `src/`.
+
+#[cfg(test)]
+mod utils;

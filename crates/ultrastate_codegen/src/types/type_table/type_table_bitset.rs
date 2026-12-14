@@ -5,7 +5,7 @@
 
 use super::type_table_items::DERIVE;
 use crate::utils::names::cite;
-use crate::utils::wrap::item_doc;
+use crate::utils::wrap::{item_doc, method_doc};
 use crate::{IntRange, SetElement, TypeDef, TypeTable};
 
 /// The crate-private operations of a bitset struct, each with its code; `{W}` stands for the
@@ -48,9 +48,24 @@ const OPERATIONS: [(&str, &str); 5] = [
     ),
 ];
 
+/// The public constructor of a bitset struct after its documentation; `{N}` stands for the
+/// number of words.
+const CONSTRUCTOR: &str = "    #[must_use]
+    pub fn try_from_elements(elements: impl IntoIterator<Item = {E}>) -> Option<Self> {
+        let mut words = [0; {N}];
+        for x in elements {
+            let i = {INDEX}?;
+            let word = words.get_mut(i / {B})?;
+            let one: {W} = 1;
+            *word |= one << (i % {B});
+        }
+        Some(Self { words })
+    }";
+
 impl TypeTable {
     /// The bitset struct `def` of the subsets of `element`, `count` of them: an array of words,
-    /// its public getters, and the crate-private operations the printed code calls. Bit `i`
+    /// its checked constructor `try_from_elements`, its public getters, and the crate-private
+    /// operations the printed code calls. Bit `i`
     /// holds the element numbered `i`; no other bit is ever set.
     pub(super) fn bitset_code(&self, def: &TypeDef, element: &SetElement, count: usize) -> String {
         let name = def.name();
@@ -87,6 +102,9 @@ impl TypeTable {
         };
         let mut items = vec![
             format!("    /// `{{}}`.\n    pub const EMPTY: Self = Self {{ words: [0; {words}] }};"),
+            method_doc(&format!(
+                "The set of `elements`; `None` when one lies outside {what}."
+            )) + &fill(&CONSTRUCTOR.replace("{N}", &words.to_string())),
             format!(
                 "    /// `x \\in self`.\n    #[must_use]\n    pub fn contains(self, x: {ty}) -> bool {{\n        \
                  {index}.is_some_and(|i| self.has(i))\n    }}"

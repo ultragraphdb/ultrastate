@@ -4,30 +4,46 @@
 // SPDX-License-Identifier: Apache-2.0
 
 mod check_crate_alpha;
+mod check_crate_combine;
 mod check_crate_files;
 mod check_crate_model;
+mod check_crate_sizes;
+mod check_crate_structs;
+mod check_crate_values;
+mod check_crate_values_root;
+
+use std::collections::BTreeMap;
+
+use ultrastate_tla::{TlaModel, TlaType};
 
 use crate::utils::names::snake;
 use crate::{GenError, GeneratedCluster, GeneratedCrate};
 
 /// The `std` crate generated beside a core that holds a cluster: α of each of the core's types,
-/// the cluster as an `ultrastate_sweep` model, step agreement with `Step`, equal successor sets
-/// against `Next`, and the binary that runs them, all through `ultrastate_tla`'s oracle.
+/// every value of each type it can enumerate, the cluster as an `ultrastate_sweep` model, the
+/// check of α on its own, step agreement with `Step`, equal successor sets against `Next`, and
+/// the binary that runs them, all through `ultrastate_tla`'s oracle.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CheckCrate<'g> {
     generated: &'g GeneratedCrate,
     cluster: &'g GeneratedCluster,
     core: String,
     config: String,
+    tla_types: BTreeMap<String, TlaType>,
 }
 
 impl<'g> CheckCrate<'g> {
-    /// The check crate of `generated`, the crate named `core`, whose oracle loads the model
-    /// configuration `config`, a path from the check crate's folder.
+    /// The check crate of `generated`, generated from `model` as the crate named `core`, whose
+    /// oracle loads the model configuration `config`, a path from the check crate's folder.
     ///
     /// # Errors
     /// [`GenError::Unsupported`] when the crate holds no cluster.
-    pub fn new(generated: &'g GeneratedCrate, core: &str, config: &str) -> Result<Self, GenError> {
+    pub fn new(
+        generated: &'g GeneratedCrate,
+        model: &TlaModel,
+        core: &str,
+        config: &str,
+    ) -> Result<Self, GenError> {
         let cluster = generated.cluster().ok_or_else(|| {
             GenError::unsupported(
                 format!(
@@ -37,11 +53,19 @@ impl<'g> CheckCrate<'g> {
                 None,
             )
         })?;
+        // The TLA+ type of each type a definition of the model names: what enumerating its
+        // values and checking α against its set rest on.
+        let tla_types = generated
+            .type_defs()
+            .iter()
+            .filter_map(|def| Some((def.name().to_owned(), model.type_of(def.name()).ok()?)))
+            .collect();
         Ok(Self {
             generated,
             cluster,
             core: core.to_owned(),
             config: config.to_owned(),
+            tla_types,
         })
     }
 

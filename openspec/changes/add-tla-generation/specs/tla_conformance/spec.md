@@ -13,6 +13,12 @@ values of a type map to distinct TLA+ values.
 - **WHEN** α is applied to every value of a generated type with a domain of at most 2¹⁶ values
 - **THEN** no two values map to the same TLA+ value
 
+#### Scenario: A broken α
+- **WHEN** α maps two values of a type to one, maps a value outside the type's set where the
+  specification names it, or differs from `InitNode(p)` for some `p`
+- **THEN** the check of α fails, naming the type and both values, the value and the set, or `p`
+  and both values
+
 ### Requirement: Step agreement
 The generated `step` and `tla-rs`'s evaluation of `Step` SHALL agree, for each distinct
 reachable pair of node and event that the cluster exploration applies, through α on the next state and

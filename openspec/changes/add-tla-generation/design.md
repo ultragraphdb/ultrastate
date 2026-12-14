@@ -110,9 +110,9 @@ the 400-line rule.
 
 **D13 Two generated crates per example.**
 - **`out/<name>/`:** the `no_std` core (node, and with D9 the cluster).
-- **`out/<name>_check/`:** a `std` crate generated beside it, holding α, the `ultrastate_sweep`
-  model of the cluster, step agreement, the successor-set check, the scripted runs, and the
-  receipt writer.
+- **`out/<name>_check/`:** a `std` crate generated beside it, holding α and its check, the
+  `ultrastate_sweep` model of the cluster, step agreement, the successor-set check, the scripted
+  runs, and the receipt writer.
 
 The core then stays free of `tla-rs` and of `std`. The alternative, the checks as `#[cfg(test)]`
 in the core, would pull `tla-rs` into the core's dev-dependencies, and would put generated test

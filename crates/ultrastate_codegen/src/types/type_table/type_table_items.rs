@@ -24,7 +24,7 @@ impl TypeTable {
         for def in &self.defs {
             let doc = format!("/// `{}` ({}).", def.name(), cite(def.location()));
             let code = match def.kind() {
-                TypeKind::Struct(fields) => struct_code(def, &doc, fields, field_vis)?,
+                TypeKind::Struct(fields) => self.struct_code(def, &doc, fields, field_vis)?,
                 TypeKind::Enum(values) => enum_code(def, &doc, values),
                 TypeKind::Union(variants) => union_code(def, &doc, variants)?,
                 TypeKind::Seq(element, capacity) => self.seq_code(def, &doc, element, *capacity)?,
@@ -71,47 +71,52 @@ impl TypeTable {
     }
 }
 
-/// The struct `def` with its fields and getters.
-fn struct_code(
-    def: &TypeDef,
-    doc: &str,
-    fields: &[TypeField],
-    field_vis: &str,
-) -> Result<String, GenError> {
-    let mut decls = Vec::new();
-    let mut getters = Vec::new();
-    for field in fields {
-        let (n, f, at) = (field.name(), snake(field.name()), cite(field.location()));
-        if !field.ty().is_fixed() {
-            return Err(GenError::unsupported(
-                format!(
-                    "the field {n} of {}, whose type no expression fixes, as the outbox of a node \
-                     that never sends",
-                    def.name()
-                ),
-                Some(field.location().clone()),
+impl TypeTable {
+    /// The struct `def` with its fields, its checked constructor and its getters.
+    fn struct_code(
+        &self,
+        def: &TypeDef,
+        doc: &str,
+        fields: &[TypeField],
+        field_vis: &str,
+    ) -> Result<String, GenError> {
+        let mut decls = Vec::new();
+        let mut getters = Vec::new();
+        for field in fields {
+            let (n, f, at) = (field.name(), snake(field.name()), cite(field.location()));
+            if !field.ty().is_fixed() {
+                return Err(GenError::unsupported(
+                    format!(
+                        "the field {n} of {}, whose type no expression fixes, as the outbox of a \
+                         node that never sends",
+                        def.name()
+                    ),
+                    Some(field.location().clone()),
+                ));
+            }
+            let storage = field.ty().storage_type()?;
+            decls.push(format!(
+                "    /// `{n}` ({at}).\n    {field_vis}{f}: {storage},"
+            ));
+            // A getter gives an integer field as `i32`, so the storage type stays internal.
+            let (ty, get) = if field.ty().is_int() {
+                ("i32".to_owned(), format!("i32::from(self.{f})"))
+            } else {
+                (storage, format!("self.{f}"))
+            };
+            getters.push(format!(
+                "    /// `{n}` ({at}).\n    #[must_use]\n    pub fn {f}(&self) -> {ty} {{\n        \
+                 {get}\n    }}"
             ));
         }
-        let storage = field.ty().storage_type()?;
-        decls.push(format!(
-            "    /// `{n}` ({at}).\n    {field_vis}{f}: {storage},"
-        ));
-        // A getter gives an integer field as `i32`, so the storage type stays internal.
-        let (ty, get) = if field.ty().is_int() {
-            ("i32".to_owned(), format!("i32::from(self.{f})"))
-        } else {
-            (storage, format!("self.{f}"))
-        };
-        getters.push(format!(
-            "    /// `{n}` ({at}).\n    #[must_use]\n    pub fn {f}(&self) -> {ty} {{\n        {get}\n    }}"
-        ));
+        let name = def.name();
+        let constructor = self.constructor_code(def, fields)?;
+        Ok(format!(
+            "{doc}\n{DERIVE}\npub struct {name} {{\n{}\n}}\n\nimpl {name} {{\n{constructor}\n\n{}\n}}\n",
+            decls.join("\n"),
+            getters.join("\n\n")
+        ))
     }
-    let name = def.name();
-    Ok(format!(
-        "{doc}\n{DERIVE}\npub struct {name} {{\n{}\n}}\n\nimpl {name} {{\n{}\n}}\n",
-        decls.join("\n"),
-        getters.join("\n\n")
-    ))
 }
 
 /// The enum `def` of unit variants, one per string.
