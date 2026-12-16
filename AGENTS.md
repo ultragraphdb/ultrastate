@@ -12,7 +12,7 @@ defines the following commands:
 
 * `make build`: Builds the entire mono-repo
 * `make test`: Tests the entire mono-repo (Slow)
-* `make fix`: Fixes linting issues as reported by `clippy`.
+* `make fix`: Fixes linting issues as reported by `clippy`, and fails on any left, as CI does.
 * `make format`: Formats all code according to the `cargo fmt` style.
 
 ### Code Conventions

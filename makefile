@@ -52,7 +52,7 @@ help:
 	@echo '                     	installs tlapm, TLA_RS names tla-rs), after refusing the broken ones'
 	@echo '                     	in conformance/fixtures/proofs.'
 	@echo '    make count   	Count LoC across the project.'
-	@echo '    make fix   		Fixes linting issues as reported by clippy.'
+	@echo '    make fix   		Fixes linting issues as reported by clippy; fails on any left, as CI does.'
 	@echo '    make format   	Formats all code according to cargo fmt style.'
 	@echo '    make fuzz   		Fuzzes every target for 60 s each (scripts/fuzz.sh --seconds N TARGET ... for more).'
 	@echo '    make update   	Update rust, pulls from git remote.'
