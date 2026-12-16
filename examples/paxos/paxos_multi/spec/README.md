@@ -95,18 +95,9 @@ Each run above went under a watchdog that ends it past 8,000 MB resident or
 
 ## Generation
 
-`gen` does not yet generate this specification. It refuses:
-
-1. `LastVote.vote` and `LastVote.known`, functions over decree numbers, and
-   `BeginBallot.q`, a set of legislators: the network's index numbers only
-   messages whose fields are integers;
-2. `NodeOut` as `MCParliamentCluster.cfg` overrides it, so `tla-rs` and
-   `gen` cannot share one config;
-3. the obligations of the `LastVote` arm, which need 688,747,536
-   evaluations against a budget of 200,000,000, measured on a copy with
-   `LastVote`'s fields flattened to integers.
-
-With the three set aside in a scratch copy (the fields flattened to
-integers for 2 decree numbers, the override dropped, and
-`--skip_obligations`), `gen` writes both crates: 13,380 messages, the
-outbox `MessageSeq3`, and the cluster with `Consistent` translated.
+`gen` generates [`../out/paxos_multi`](../out/paxos_multi) and its check
+crate under `MCParliamentCluster.cfg`; [`../out/README.md`](../out/README.md)
+gives the command and the checks. The obligations of the `LastVote` arm
+need 688,747,536 evaluations, so the command raises the budget above its
+default of 200,000,000. `gen` reads `NodeOut` from the specification's text,
+since the configuration replaces it for `tla-rs`.

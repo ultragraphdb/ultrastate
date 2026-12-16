@@ -29,8 +29,8 @@ V1 == INSTANCE Voting WITH Value <- Decree, Acceptor <- Legislator,
 VotingSpec0 == V0!Spec
 VotingSpec1 == V1!Spec
 
-\* Voting's invariant of each instance, which TLAPS proves implies that at
-\* most one decree is chosen under each number.
+\* Voting's invariant of each instance. Voting's theorem
+\* VotesSafeImpliesConsistency: at most one decree is then chosen.
 VotingInv0 == V0!Inv
 VotingInv1 == V1!Inv
 =============================================================================

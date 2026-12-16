@@ -63,7 +63,7 @@ Spec == Init /\ [][Next]_vars
 (* The claims.                                                             *)
 (***************************************************************************)
 
-\* Sections 1.2 and 3.2: no two ledgers hold different decrees under one
+\* Sections 1.2 and 3.1: no two ledgers hold different decrees under one
 \* decree number.
 Consistent == \A p, q \in Legislator, i \in Number :
                 (nodes[p].outcome[i] # NoDecree /\ nodes[q].outcome[i] # NoDecree)
