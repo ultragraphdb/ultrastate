@@ -22,7 +22,7 @@ departure from the paper.
 
 ## Results
 
-Checked with `tla-rs` at commit `f1f6c66`, 8 workers, on 2026-12-14, while
+Checked with `tla-rs` at commit `f1f6c66`, 8 workers, on 2026-12-16, while
 other checks shared the machine:
 
 ```sh
@@ -33,9 +33,9 @@ tla-rs MCVsrClusterBuggy.tla -config MCVsrClusterBuggy.cfg --library lib -worker
 
 | Model               | Bounds                                     | Distinct states | Depth | Time     | Peak memory | Result                                             |
 |---------------------|--------------------------------------------|-----------------|-------|----------|-------------|----------------------------------------------------|
-| `MCVsrCluster`      | log 1, replica 0 crashes once              | 417,788         | 30    | 52 s     | 315 MB      | every invariant holds                              |
-| `MCVsrClusterLog`   | log 2, no crash                            | 1,257,610       | 30    | 2 min 52 s | 1.05 GB   | every invariant holds                              |
-| `MCVsrClusterBuggy` | as `MCVsrCluster`, `Buggy = TRUE`          | 88,359 when it stopped | 12 | 56 s | 162 MB      | `CommittedSurvives` violated by a behaviour of 12 states |
+| `MCVsrCluster`      | log 1, replica 0 crashes once              | 456,584         | 30    | 33 s     | 343 MB      | every invariant holds                              |
+| `MCVsrClusterLog`   | log 2, no crash                            | 1,381,978       | 30    | 1 min 47 s | 1.12 GB   | every invariant holds                              |
+| `MCVsrClusterBuggy` | as `MCVsrCluster`, `Buggy = TRUE`          | 88,623 when it stopped | 12 | 20 s | 163 MB      | `CommittedSurvives` violated by a behaviour of 12 states |
 
 The common bounds are `N = 3`, `MaxView = 1`, `MaxOp = 1` and `MaxNonce = 1`.
 Each run holds `TypeOK`, `CommitInLog`, `CommittedAgree`, `CommittedKept` and

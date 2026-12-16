@@ -227,7 +227,7 @@ Step(s, e) ==
                   ELSE Quiet([s EXCEPT !.dvcFrom = from, !.dvcLog = l,
                                        !.dvcNormal = vn, !.dvcCommit = k])
     [] e.tag = "StartView" ->
-         IF Active(s) /\ (e.v > s.view \/ e.v = s.view /\ s.status = "viewChange")
+         IF Active(s) /\ (e.v > s.view \/ (e.v = s.view /\ s.status = "viewChange"))
          THEN LET k == Max(s.commit, e.k)
                   b == [Settled(s) EXCEPT !.view = e.v, !.status = "normal",
                                           !.log = e.l, !.commit = k,
