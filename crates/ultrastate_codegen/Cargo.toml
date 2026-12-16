@@ -89,6 +89,11 @@ path = "tests/types/generator/generator_cluster_oracle_tests.rs"
 name = "generator_cluster_wide_tests"
 path = "tests/types/generator/generator_cluster_wide_tests.rs"
 
+# A process of its own: it holds the model of the Synod priest with 100,001 ballots.
+[[test]]
+name = "generator_large_tests"
+path = "tests/types/generator/generator_large_tests.rs"
+
 # A process of its own: it compiles the crate of the rich cluster fixture with a driver.
 [[test]]
 name = "type_table_index_tests"

@@ -19,6 +19,7 @@ mod type_table_seq_code;
 mod type_table_seq_size;
 mod type_table_subset;
 mod type_table_union;
+mod type_table_wide;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -26,6 +27,7 @@ use ultrastate_tla::{Location, RecordType, UnionType};
 
 use crate::types::domain_source::DomainSource;
 use crate::types::type_table::type_table_new::Sentinel;
+pub(crate) use crate::types::type_table::type_table_wide::MOST_LISTED;
 use crate::utils::names::pascal;
 use crate::{GenError, IntRange, RustType, SetDomain, TypeDef, TypeField, TypeKind, TypeVariant};
 

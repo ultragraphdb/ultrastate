@@ -148,7 +148,8 @@ impl Printer<'_> {
     }
 
     /// An iterator over the integer set `set`: a definition without parameters by its domain
-    /// constant, a range `a..b` by a Rust range, and a bitset by its elements.
+    /// constant, or by a Rust range when the constant is one; a range `a..b` by a Rust range; and
+    /// a bitset by its elements.
     pub(crate) fn iter_of(
         &mut self,
         ctx: DefId,
@@ -159,8 +160,12 @@ impl Printer<'_> {
             if args.is_empty() && self.is_user(*def) && matches!(scope, Scope::Global) {
                 let dom = self.domain(ctx, set)?;
                 let values = self.table.domains().get(&dom).cloned().unwrap_or_default();
+                let code = match self.table.wide_span(&dom) {
+                    Some((lo, hi)) => format!("({lo}..={hi})"),
+                    None => format!("{dom}.iter().copied()"),
+                };
                 return Ok(BoundIter {
-                    code: format!("{dom}.iter().copied()"),
+                    code,
                     range: self.domain_range(&dom),
                     values: SetDomain::of(values),
                     constant: Some(dom),
@@ -285,6 +290,9 @@ impl Printer<'_> {
         let values = self.table.domains().get(&dom).cloned().unwrap_or_default();
         if !(0_i64..).zip(&values).all(|(i, v)| i == *v) {
             return Err(self.refuse(ctx, expr, "a function over other than 0..n"));
+        }
+        if self.table.wide_span(&dom).is_some() {
+            return Err(self.refuse(ctx, expr, "a function over more than 65536 values"));
         }
         let name = self.bound_name(ctx, env, &bound.set)?;
         env.bind(slot, name.clone(), RustType::Int(self.domain_range(&dom)));

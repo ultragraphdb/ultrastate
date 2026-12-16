@@ -11,6 +11,7 @@ mod generator_values;
 
 use ultrastate_tla::{SubsetCheck, TlaModel, TlaModule};
 
+use crate::types::type_table::MOST_LISTED;
 use crate::utils::modules::module_file;
 use crate::{CrateSubject, GenError, GeneratedCrate, Printer, RustType, TypeTable};
 
@@ -63,8 +64,8 @@ impl<'m> Generator<'m> {
             return Err(GenError::Subset(refusal.clone()));
         }
         let table = TypeTable::read(model)?;
-        // The index refuses a `Message` of too many values before anything is printed.
-        let index = table.index_impl("Message")?;
+        let mut omitted = Vec::new();
+        let index = self.message_index(&table, &mut omitted)?;
         let mut printer = Printer::new(model, table)?;
         let node = RustType::record("Node");
         let (step_fn, _) =
@@ -77,30 +78,80 @@ impl<'m> Generator<'m> {
                 None,
             ));
         }
-        let local_events = module
-            .definition("LocalEvent")
-            .map(|_| generator_values::values_const(&printer, "LocalEvent", "Event"))
-            .transpose()?;
-        let messages = generator_values::count(&printer, "Message")?;
-        if !index.contains(&format!("pub const COUNT: usize = {messages};")) {
-            return Err(GenError::Internal(
-                "the index does not count every Message".to_owned(),
-            ));
+        let local_events = self.local_events(&printer, &mut omitted)?;
+        if let Some(index) = &index {
+            let messages = generator_values::count(&printer, "Message")?;
+            if !index.contains(&format!("pub const COUNT: usize = {messages};")) {
+                return Err(GenError::Internal(
+                    "the index does not count every Message".to_owned(),
+                ));
+            }
         }
         let first_type = printer.table().defs().len();
         let cluster = self.cluster(&mut printer, &step_fn, first_type)?;
         let mut items = generator_items::items(
             &printer,
-            (local_events, &index),
+            (local_events, index.as_deref()),
             self.multiple,
             (first_type, cluster.as_ref()),
         )?;
         items.cluster = cluster;
+        items.omitted = omitted;
         Ok(GeneratedCrate::new(
             CrateSubject::of(&source),
             (&source, &source_file),
             items,
             self.multiple,
         ))
+    }
+
+    /// The index of `Message`; `None` for a model without a cluster, none of whose types is a set
+    /// of messages, when an index cannot number `Message`, and `omitted` says so. Elsewhere such
+    /// a `Message` is refused, before anything is printed.
+    fn message_index(
+        &self,
+        table: &TypeTable,
+        omitted: &mut Vec<String>,
+    ) -> Result<Option<String>, GenError> {
+        let in_sets =
+            self.has_variables() || table.set_unions().iter().any(|union| union == "Message");
+        if !in_sets && let Some(reason) = table.unindexed_reason("Message")? {
+            omitted.push(format!(
+                "It leaves out the index of `Message` (`COUNT`, `index` and `from_index`). The \
+                 generator prints none for {reason}."
+            ));
+            return Ok(None);
+        }
+        table.index_impl("Message").map(Some)
+    }
+
+    /// The constant that lists the values of `LocalEvent`, if the model defines it. `None` for a
+    /// model without a cluster when they are more than a constant lists, and `omitted` says so.
+    fn local_events(
+        &self,
+        printer: &Printer<'_>,
+        omitted: &mut Vec<String>,
+    ) -> Result<Option<String>, GenError> {
+        if self.model.module().definition("LocalEvent").is_none() {
+            return Ok(None);
+        }
+        let most = u128::try_from(MOST_LISTED).unwrap_or(u128::MAX);
+        // A type `tla-rs` can evaluate but not read is listed as it stands.
+        let is_listed = self.has_variables()
+            || (self.model.type_of("LocalEvent"))
+                .map_or(true, |ty| ty.cardinality().is_some_and(|n| n <= most));
+        if !is_listed {
+            omitted.push(format!(
+                "It leaves out the list of the values of `LocalEvent`, which are more than \
+                 {MOST_LISTED}."
+            ));
+            return Ok(None);
+        }
+        generator_values::values_const(printer, "LocalEvent", "Event").map(Some)
+    }
+
+    /// Whether the model's root specification declares variables, as a cluster does.
+    fn has_variables(&self) -> bool {
+        !self.model.module().spec().variables.is_empty()
     }
 }

@@ -41,7 +41,7 @@ fn aliases(
 /// left out.
 pub(super) fn items(
     printer: &Printer<'_>,
-    (local_events, index): (Option<String>, &str),
+    (local_events, index): (Option<String>, Option<&str>),
     multiple: bool,
     (first_type, cluster): (usize, Option<&GeneratedCluster>),
 ) -> Result<CrateItems, GenError> {
@@ -67,11 +67,13 @@ pub(super) fn items(
     let aliases = aliases(range, int_type, (set_type, set_bits));
     let mut types = table.type_items(if multiple { "pub(crate) " } else { "" })?;
     types.truncate(first_type);
-    if let Some(message) = types.iter_mut().find(|t| t.name() == "Message") {
+    if let Some(index) = index
+        && let Some(message) = types.iter_mut().find(|t| t.name() == "Message")
+    {
         message.add_impl("index", index);
     }
     for union in table.set_unions() {
-        if union != "Message"
+        if (union != "Message" || index.is_none())
             && let Some(item) = types.iter_mut().find(|t| t.name() == union)
         {
             item.add_impl("index", &table.index_impl(&union)?);
@@ -101,6 +103,7 @@ pub(super) fn items(
         storage: (int_type.to_owned(), set_type.to_owned()),
         values: (range, table.set_values(), table.domains().clone()),
         cluster: None,
+        omitted: Vec::new(),
         defs: printer.table().defs().to_vec(),
     })
 }
@@ -169,12 +172,16 @@ fn constants(printer: &Printer<'_>) -> Result<Constants, GenError> {
             Some(owner) => format!("The values of `{owner}` ({})", cite(&source.at)),
             None => format!("The values of the set at {}", cite(&source.at)),
         };
-        let vs: Vec<String> = values.iter().map(i64::to_string).collect();
-        let code = format!(
-            "/// {doc}.\npub const {name}: [i32; {}] = [{}];\n",
-            values.len(),
-            vs.join(", ")
-        );
+        let code = if let Some((lo, hi)) = table.wide_span(name) {
+            format!("/// {doc}.\npub const {name}: core::ops::RangeInclusive<i32> = {lo}..={hi};\n")
+        } else {
+            let vs: Vec<String> = values.iter().map(i64::to_string).collect();
+            format!(
+                "/// {doc}.\npub const {name}: [i32; {}] = [{}];\n",
+                values.len(),
+                vs.join(", ")
+            )
+        };
         claim(&mut constants, name, &source.describe(), code)?;
     }
     Ok(constants)

@@ -15,6 +15,19 @@ use crate::{GenError, TypeDef, TypeTable};
 const MOST_INDEXED: usize = 1 << 20;
 
 impl TypeTable {
+    /// Why no index numbers the values of the union `of`: it has more than 2^20, or a field
+    /// holds a tagged union or a set of other than integers. `None` when an index does.
+    ///
+    /// # Errors
+    /// [`GenError::Internal`] when no union is named `of`.
+    pub(crate) fn unindexed_reason(&self, of: &str) -> Result<Option<String>, GenError> {
+        match self.indexed_count(of) {
+            Ok(_) => Ok(None),
+            Err(GenError::Unsupported { construct, .. }) => Ok(Some(construct)),
+            Err(error) => Err(error),
+        }
+    }
+
     /// The number of values of the union `of`, whose index numbers them.
     ///
     /// # Errors

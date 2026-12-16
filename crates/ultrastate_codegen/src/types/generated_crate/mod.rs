@@ -30,6 +30,7 @@ pub struct GeneratedCrate {
     domains: BTreeMap<String, Vec<i64>>,
     cluster: Option<GeneratedCluster>,
     defs: Vec<TypeDef>,
+    omitted: Vec<String>,
 }
 
 /// The parts [`GeneratedCrate::new`] takes, by name.
@@ -53,6 +54,8 @@ pub(crate) struct CrateItems {
     pub cluster: Option<GeneratedCluster>,
     /// The definitions of the types, the cluster's included.
     pub defs: Vec<TypeDef>,
+    /// What the crate leaves out and why, a sentence each.
+    pub omitted: Vec<String>,
 }
 
 impl GeneratedCrate {
@@ -79,6 +82,7 @@ impl GeneratedCrate {
             domains: items.values.2,
             cluster: items.cluster,
             defs: items.defs,
+            omitted: items.omitted,
         }
     }
 
@@ -131,7 +135,8 @@ impl GeneratedCrate {
         self.set_values
     }
 
-    /// The domain constants by name, each with its values ascending.
+    /// The domain constants by name, each with its values ascending. The crate holds one of
+    /// more than 65,536 values without a gap as a range.
     #[must_use]
     pub fn domains(&self) -> &BTreeMap<String, Vec<i64>> {
         &self.domains

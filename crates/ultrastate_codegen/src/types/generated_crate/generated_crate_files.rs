@@ -11,6 +11,10 @@ use crate::{GeneratedCrate, GeneratedFile};
 /// The name of the constant of the local events, which the single file holds last.
 const LOCAL_EVENT: &str = "LOCAL_EVENT";
 
+/// The attribute of a crate whose `Int` is `i32` itself and which converts one.
+const SAME_INT: &str = "#![expect(\n    clippy::useless_conversion,\n    reason = \"a field is read \
+                        with `i32::from`, whatever integer `Int` is\"\n)]\n\n";
+
 impl GeneratedCrate {
     /// The crate named `crate_name`: its manifest, and `src/lib.rs` with its modules. Each
     /// body lacks the provenance header.
@@ -47,7 +51,17 @@ impl GeneratedCrate {
         } else {
             "//!\n".to_owned() + &inner_doc(&cluster)
         };
-        inner_doc(&text) + &cluster + CRATE_ATTRIBUTES
+        let omitted = if self.omitted.is_empty() {
+            String::new()
+        } else {
+            "//!\n".to_owned() + &inner_doc(&self.omitted.join(" "))
+        };
+        let same = if self.int_type() == "i32" && self.one_file().contains("i32::from(") {
+            SAME_INT
+        } else {
+            ""
+        };
+        inner_doc(&text) + &cluster + &omitted + CRATE_ATTRIBUTES + same
     }
 
     /// The paragraph of the crate's documentation on the cluster; empty without one.

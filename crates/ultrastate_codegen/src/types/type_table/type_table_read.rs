@@ -10,6 +10,7 @@ use ultrastate_tla::{
     Field, FunctionType, IntDomain, Location, NodeTypes, RecordType, TlaModel, TlaType, UnionType,
 };
 
+use super::MOST_LISTED;
 use crate::types::domain_source::DomainSource;
 use crate::utils::names::{is_variant_name, upper, variant_name};
 use crate::{
@@ -188,6 +189,12 @@ impl TypeTable {
             return Err(GenError::unsupported(
                 "a function over other than 0..n",
                 None,
+            ));
+        }
+        if domain.values().len() > MOST_LISTED {
+            return Err(GenError::unsupported(
+                format!("a function over more than {MOST_LISTED} values"),
+                Some(at.clone()),
             ));
         }
         let _dom = self.domain_constant(model, domain, at)?;

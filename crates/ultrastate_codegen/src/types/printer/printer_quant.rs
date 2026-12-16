@@ -122,7 +122,7 @@ impl Printer<'_> {
         env.bind(slot, name.clone(), RustType::Int(range));
         let (b, _) = self.ex(ctx, body, env, None)?;
         self.release(&name);
-        let span = found.constant.as_deref().and_then(|d| self.span(d));
+        let span = found.constant.as_deref().and_then(|d| self.table.span(d));
         let b = bare(&b);
         let (it, b) = match self.greatest(span.map(|(_, hi)| hi), &name, &b)? {
             Some(head) => (format!("{it}.rev()"), head),
@@ -132,17 +132,6 @@ impl Printer<'_> {
             format!("witness({it}.find(|&{name}| {}))", bare(&b)),
             RustType::Int(range),
         ))
-    }
-
-    /// The least and greatest value of the domain constant `dom` when it holds every integer
-    /// between them, in ascending order.
-    fn span(&self, dom: &str) -> Option<(i64, i64)> {
-        let vs = self.table.domains().get(dom)?;
-        let (lo, hi) = (*vs.first()?, *vs.last()?);
-        (0_i64..)
-            .zip(vs)
-            .all(|(i, v)| lo.checked_add(i) == Some(*v))
-            .then_some((lo, hi))
     }
 
     /// `P(v)` for a CHOOSE body `P(v) && ((v + 1)..=M).all(|x| !P(x))` when `top` is the greatest

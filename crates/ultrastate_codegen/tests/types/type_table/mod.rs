@@ -11,3 +11,5 @@ mod type_table_new_tests;
 mod type_table_tests;
 #[cfg(test)]
 mod type_table_union_tests;
+#[cfg(test)]
+mod type_table_wide_tests;
