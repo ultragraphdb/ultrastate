@@ -1,0 +1,57 @@
+crates/ultrastate_codegen/Cargo.toml
+  s_7fe132aa4b94e0::t_2312d63942966b 25-26
+examples/paxos/paxos_multi/README.md
+  s_7fe132aa4b94e0::t_2312d63942966b 16
+examples/paxos/paxos_multi/spec/README.md
+  s_7fe132aa4b94e0::t_2312d63942966b 22
+conformance/expected.tsv
+  s_7fe132aa4b94e0::t_2312d63942966b 34
+crates/ultrastate_codegen/tests/utils_tests/mod.rs
+  s_7fe132aa4b94e0::t_2312d63942966b 25,60
+openspec/notes/2026-12-11-checker-evaluation-data.md
+  s_7fe132aa4b94e0::t_2312d63942966b 248
+examples/README.md
+  s_7fe132aa4b94e0::t_2312d63942966b 13
+openspec/notes/2026-12-13-generator-code-style.md
+  s_7fe132aa4b94e0::t_2312d63942966b 8
+openspec/changes/add-tlaps-proofs/proposal.md
+  s_7fe132aa4b94e0::t_2312d63942966b 39
+Cargo.toml
+  s_7fe132aa4b94e0::t_2312d63942966b 12-14
+crates/ultrastate_codegen/tests/types/gen_command/gen_command_tests.rs
+  s_7fe132aa4b94e0::t_2312d63942966b 145,156-157
+conformance/README.md
+  s_7fe132aa4b94e0::t_2312d63942966b 71
+crates/ultrastate_tla/tests/utils_tests/process.rs
+  s_7fe132aa4b94e0::t_2312d63942966b 99
+crates/ultrastate_tla/tests/utils_tests/mod.rs
+  s_7fe132aa4b94e0::t_2312d63942966b 16
+examples/paxos/paxos_single/out/README.md
+  s_7fe132aa4b94e0::t_c9768f2f1169c9 1-72
+examples/paxos/paxos_multi/out/README.md
+  s_7fe132aa4b94e0::t_2312d63942966b 8
+crates/ultrastate_codegen/tests/types/provenance/provenance_tests.rs
+  s_7fe132aa4b94e0::t_2312d63942966b 99
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_tests.rs
+  s_7fe132aa4b94e0::t_2312d63942966b 57
+examples/paxos/paxos_multi/paper/README.md
+  s_7fe132aa4b94e0::t_2312d63942966b 11,55
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_bug_control.rs
+  s_7fe132aa4b94e0::t_2312d63942966b 29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "13ebacbf87e5c65b519e2c36385c8e31c036c0a3",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
