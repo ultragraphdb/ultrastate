@@ -3,7 +3,6 @@
 ## Purpose
 The Rust crates that `ultrastate_codegen` generates from a specification: their safety, sizing, layout and
 provenance, and how the committed output is kept equal to a fresh generation.
-
 ## Requirements
 ### Requirement: A generated crate is safe by construction
 A crate generated from a `TLA-core` spec SHALL:
@@ -51,14 +50,21 @@ The generator SHALL size each type from the spec's domains:
   offset among its domain's values, a Boolean as 0 or 1, a set over `k` integers as its `k`-bit
   mask, `[D -> T]` as `|D|` digits of base `|T|`, `BSeq(S, n)` by its length's offset and then
   base `|S|`, a record by its fields, a sentinel record as the last value. `index` gives `None`
-  for a value outside the union. The generator refuses a union of more than 2^20 values, of any
-  size, naming the union, its definition's location and the count, or that it exceeds 2^127; and
-  a field that holds a tagged union or a set of other than integers, itself or inside a
-  function, a sequence or a record, naming the union, the variant's tag, the field and its
-  location. `index` and `from_index` allocate nothing and do not panic; a fallback only a
-  generator bug reaches carries a `debug_assert!`. The index's private methods take no name a
-  constructor of the union has;
-- **functions:** over a domain, a fixed array;
+  for a value outside the union. An index numbers neither a union of more than 2^20 values, nor one
+  with a field that holds a tagged union or a set of other than integers, itself or inside a
+  function, a sequence or a record. Where the crate holds a cluster or a set of the union's
+  values, the generator refuses such a union: naming the union, its definition's location and the
+  count, or that it exceeds 2^127; or naming the union, the variant's tag, the field and its
+  location. Elsewhere it generates the crate without `Message`'s index, and the crate's
+  documentation says so and why. `index` and `from_index` allocate nothing and do not panic; a
+  fallback only a generator bug reaches carries a `debug_assert!`. The index's private methods
+  take no name a constructor of the union has;
+- **domains:** a constant named after the domain lists its values. A domain of more than 65,536
+  values without a gap is an inclusive range instead, in its constant and where the code iterates
+  over it. `LOCAL_EVENT` lists the local events; a crate without a cluster leaves it out past
+  65,536 values, and its documentation says so;
+- **functions:** over a domain of at most 65,536 values, a fixed array. The generator refuses a
+  function over a larger one, naming its location;
 - **sequences:** of capacity `n`, an array of `n` elements with a length, whose slots past the
   length hold one fixed value, so equality, order and hash see the items alone; the outbox is
   such a sequence when `NodeOut` declares it, and an `Option` otherwise. An element may be a
@@ -133,14 +139,35 @@ or holds with other fields, and two unions neither of which holds the other's va
   admits
 
 #### Scenario: A union past the index's limit
-- **WHEN** `Message` has more than 2^20 values, be it 2^20 + 1 or more than 2^127
+- **WHEN** a cluster, or a node whose state holds a set of messages, has a `Message` of more than
+  2^20 values, be it 2^20 + 1 or more than 2^127
 - **THEN** the generator refuses it, naming `Message`, its location and the count, and one of
   2^20 values is generated
 
+#### Scenario: A node past the index's limit
+- **WHEN** a node without a cluster or a set of messages has a `Message` of more than 2^20 values
+- **THEN** the crate compiles without `COUNT`, `index` and `from_index`, and its documentation names
+  the count
+
+#### Scenario: The Synod priest with 100,001 ballots
+- **WHEN** the Synod priest is generated without its cluster for ballots 0–100,000 and takes the steps
+  of ballot 99,999
+- **THEN** `BALLOT` is the range 0–100,000, the crate leaves out `LOCAL_EVENT`, and each state and
+  message equals `tla-rs`'s
+
+#### Scenario: Integers stored as i32
+- **WHEN** a model's integers need `i32`, so that `Int` is `i32` itself
+- **THEN** the crate passes clippy under the workspace's lints: it expects the conversions from `Int` to
+  `i32` that then change nothing
+
+#### Scenario: A domain at the listing limit
+- **WHEN** a domain has 65,536 values, or one more, with and without a gap
+- **THEN** the constant is a range only for more than 65,536 values without a gap
+
 #### Scenario: A message that holds a union
 - **WHEN** a field of `Message` holds a tagged union or `SUBSET (Id \X Id)`
-- **THEN** the generator refuses it, naming `Message`, the variant's tag, the field and its
-  location
+- **THEN** the generator refuses it where a set holds messages, naming `Message`, the variant's tag,
+  the field and its location, and elsewhere leaves out the index, naming the same
 
 #### Scenario: Tags and fields that print as the index's names
 - **WHEN** `Message` has the tags `A` and `IndexA`, and a field named `set_index` or `valid`
