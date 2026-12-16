@@ -34,16 +34,16 @@ pub(super) fn int_index(domain: &IntDomain, x: &str) -> String {
     if !is_contiguous(domain) {
         return format!("int_index({x}, &{})?", ints(domain.values()));
     }
-    let offset = match lo {
-        0 => x.to_owned(),
-        l if l < 0 => format!("{x} + {}", -l),
-        l => format!("{x} - {l}"),
-    };
     if lo == hi {
-        format!("({x} == {lo}).then_some(0)?")
-    } else {
-        format!("({lo}..={hi}).contains(&{x}).then_some({offset})?")
+        return format!("({x} == {lo}).then_some(0)?");
     }
+    // An offset may overflow outside the domain, so only a value inside it computes one.
+    let offset = match lo {
+        0 => format!("then_some({x})"),
+        l if l < 0 => format!("then(|| {x} + {})", -l),
+        l => format!("then(|| {x} - {l})"),
+    };
+    format!("({lo}..={hi}).contains(&{x}).{offset}?")
 }
 
 /// The storage code of the integer of `domain` at the digit `r / radix`.
@@ -94,6 +94,9 @@ pub(super) fn equals(code: &str, value: &str) -> String {
 }
 
 /// The integers of the set `element` as a Rust array literal, ascending.
+///
+/// # Errors
+/// [`GenError::Internal`] for other elements, which the index refuses before it prints.
 pub(super) fn set_values(element: &TlaType) -> Result<String, GenError> {
     match element {
         TlaType::Int(domain) => Ok(ints(domain.values())),
@@ -104,9 +107,8 @@ pub(super) fn set_values(element: &TlaType) -> Result<String, GenError> {
         | TlaType::Tuple(_)
         | TlaType::Record(_)
         | TlaType::Union(_)
-        | TlaType::Seq(_) => Err(GenError::unsupported(
-            "an index over a set of other than integers",
-            None,
+        | TlaType::Seq(_) => Err(GenError::Internal(
+            "an index over a set of other than integers".to_owned(),
         )),
     }
 }

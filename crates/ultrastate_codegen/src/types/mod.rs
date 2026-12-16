@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 pub(crate) mod arm_scope;
+pub(crate) mod bound_iter;
 mod check_crate;
 pub(crate) mod const_item;
 pub(crate) mod const_value;
@@ -21,6 +22,7 @@ mod generated_cluster;
 mod generated_crate;
 mod generated_file;
 mod generator;
+pub(crate) mod index_names;
 mod int_range;
 pub(crate) mod layout;
 pub(crate) mod let_closure;
@@ -31,6 +33,7 @@ mod printer;
 mod provenance;
 mod publish_report;
 mod rust_type;
+mod set_domain;
 mod set_element;
 pub(crate) mod top_case;
 mod type_def;
@@ -59,6 +62,7 @@ pub use printer::Printer;
 pub use provenance::Provenance;
 pub use publish_report::PublishReport;
 pub use rust_type::RustType;
+pub use set_domain::SetDomain;
 pub use set_element::SetElement;
 pub use type_def::TypeDef;
 pub use type_field::TypeField;

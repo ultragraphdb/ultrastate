@@ -118,7 +118,7 @@ fn a_body_that_is_one_block_is_printed_without_it() {
 fn functions_over_equal_domains_written_apart_share_one_array_type() {
     // `[x \in 0..1 |-> e.l]` and `[x \in Two |-> x]` are the branches of one IF.
     let code = function("step_domains");
-    assert!(code.contains("DOM_5.map(|_| e_l)"), "{code}");
+    assert!(code.contains("DOM_4.map(|_| e_l)"), "{code}");
     assert!(code.contains("TWO.map(narrow)"), "{code}");
     let constants = generated(false).constants();
     let doc = |name: &str| {
@@ -129,7 +129,7 @@ fn functions_over_equal_domains_written_apart_share_one_array_type() {
             .clone()
     };
     assert!(doc("TWO").contains("/// The values of `Two` (Names.tla:9)."));
-    assert!(doc("DOM_5").contains("/// The values of the set at Names.tla:60."));
+    assert!(doc("DOM_4").contains("/// The values of the set at Names.tla:60."));
 }
 
 /// The values of the function `value`, a tuple or another function, in ascending arguments.

@@ -62,10 +62,13 @@ impl<'m> Generator<'m> {
         if let Some(refusal) = check.refusals().first() {
             return Err(GenError::Subset(refusal.clone()));
         }
-        let mut printer = Printer::new(model, TypeTable::read(model)?)?;
-        let node = RustType::Struct("Node".to_owned());
-        let (step_fn, _) = printer
-            .print_definition("Step", &[node.clone(), RustType::Union("Event".to_owned())])?;
+        let table = TypeTable::read(model)?;
+        // The index refuses a `Message` of too many values before anything is printed.
+        let index = table.index_impl("Message")?;
+        let mut printer = Printer::new(model, table)?;
+        let node = RustType::record("Node");
+        let (step_fn, _) =
+            printer.print_definition("Step", &[node.clone(), RustType::union("Event")])?;
         let storage = RustType::Int(printer.table().int_range());
         let (_, init) = printer.print_definition("InitNode", &[storage])?;
         if init != node {
@@ -78,7 +81,6 @@ impl<'m> Generator<'m> {
             .definition("LocalEvent")
             .map(|_| generator_values::values_const(&printer, "LocalEvent", "Event"))
             .transpose()?;
-        let index = printer.table().index_impl("Message")?;
         let messages = generator_values::count(&printer, "Message")?;
         if !index.contains(&format!("pub const COUNT: usize = {messages};")) {
             return Err(GenError::Internal(

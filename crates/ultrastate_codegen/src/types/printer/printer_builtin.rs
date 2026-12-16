@@ -71,21 +71,22 @@ impl Printer<'_> {
         let (first, second) = (self.arg(ctx, expr, args, 0)?, self.arg(ctx, expr, args, 1)?);
         if member && matches!(&first.kind, ExprKind::Tuple(items) if items.len() > 1) {
             let (s, st) = self.ex(ctx, second, env, None)?;
-            let RustType::Subset(name) = st else {
+            let RustType::Subset(name, _) = &st else {
                 return Err(self.refuse(ctx, expr, "membership of a tuple in other than a set"));
             };
-            return self.subset_member(ctx, (first, &s), op == Builtin::In, env, &name);
+            self.check_whole(ctx, second, &st, "membership in")?;
+            return self.subset_member(ctx, (first, &s), op == Builtin::In, env, name);
         }
         let (a, at) = self.ex(ctx, first, env, None)?;
-        if let (RustType::Subset(name), false) = (&at, member) {
-            return self.subset_op(ctx, (expr, op), (&a, second), env, name);
+        if let (RustType::Subset(name, _), false) = (&at, member) {
+            return self.subset_op(ctx, (expr, op), (first, &a, &at), second, env, name);
         }
-        let want = matches!(at, RustType::Bits(_)).then_some(&at);
-        let (b, bt) = self.ex(ctx, second, env, want)?;
-        if let (RustType::Subset(name), true) = (&bt, member) {
+        let (b, bt) = self.ex(ctx, second, env, None)?;
+        if let (RustType::Subset(name, _), true) = (&bt, member) {
             if self.table.set_element(name)? != &SetElement::Union(at.compute_type()?) {
                 return Err(self.refuse(ctx, expr, &format!("membership of {at:?} in {name}")));
             }
+            self.check_whole(ctx, second, &bt, "membership in")?;
             let test = format!("{}.contains({})", paren(&b), bare(&a));
             let code = if op == Builtin::In {
                 test
@@ -120,7 +121,13 @@ impl Printer<'_> {
         } else {
             format!("{a} & !{b}")
         };
-        Ok((code, at.merge(&bt)?))
+        // An intersection and a difference hold elements of `a` alone.
+        let ty = if op == Builtin::Cup {
+            at.merge(&bt)?
+        } else {
+            at
+        };
+        Ok((code, ty))
     }
 
     /// `a = b` (`eq`) or `a # b`. A string or sequence literal goes right, so the left side fixes
@@ -170,7 +177,9 @@ impl Printer<'_> {
         env: &mut Env,
     ) -> Result<(String, String), GenError> {
         let (a, at) = self.ex(ctx, fixing, env, None)?;
-        let (b, _) = self.ex(ctx, fixed, env, Some(&at))?;
+        let (b, bt) = self.ex(ctx, fixed, env, Some(&at))?;
+        self.check_whole(ctx, fixing, &at, "a comparison of")?;
+        self.check_whole(ctx, fixed, &bt, "a comparison of")?;
         Ok((a, b))
     }
 }

@@ -6,19 +6,13 @@
 use tla_tools_resolve::{DefId, Expr, ExprKind, Pattern, Scope};
 
 use super::{Printed, Printer};
+use crate::types::bound_iter::BoundIter;
 use crate::types::domain_source::DomainSource;
 use crate::types::env::Env;
 use crate::utils::closed::is_closed;
 use crate::utils::code::{bare, paren, uses};
 use crate::utils::names::{snake, upper};
-use crate::{GenError, IntRange, RustType};
-
-/// The values a bitset's elements may take when its domain is not known.
-const ANY_BIT: IntRange = IntRange::new(0, 63);
-
-/// An iterator over a bound's set, as Rust: its code, the values it yields, and the domain
-/// constant of the set; `None` for a range `a..b`.
-pub(crate) type BoundIter = (String, IntRange, Option<String>);
+use crate::{GenError, IntRange, RustType, SetDomain};
 
 impl Printer<'_> {
     /// The integers of the closed set `expr`, written in the definition `ctx`, as `tla-rs`
@@ -79,30 +73,20 @@ impl Printer<'_> {
             ));
         }
         let values = self.int_values(ctx, expr)?;
-        self.anonymous(values, self.at(ctx, expr))
-    }
-
-    /// A fresh domain constant of `values`, for the set at `at`.
-    fn anonymous(
-        &mut self,
-        values: Vec<i64>,
-        at: ultrastate_tla::Location,
-    ) -> Result<String, GenError> {
+        let at = self.at(ctx, expr);
         let name = self.table.anonymous_domain();
         let source = DomainSource { owner: None, at };
         self.table.register_domain(&name, source, values)?;
         Ok(name)
     }
 
-    /// The values of the domain constant `name`.
-    pub(crate) fn domain_range(&self, name: &str) -> IntRange {
+    /// The least range that holds the values of the domain constant `name`; `0..=0` when it has
+    /// none.
+    fn domain_range(&self, name: &str) -> IntRange {
         let values = self.table.domains().get(name);
-        match (
-            values.and_then(|v| v.first()),
-            values.and_then(|v| v.last()),
-        ) {
-            (Some(lo), Some(hi)) => IntRange::new(*lo, *hi),
-            _ => ANY_BIT,
+        match values.and_then(|v| v.first().zip(v.last())) {
+            Some((lo, hi)) => IntRange::new(*lo, *hi),
+            None => IntRange::point(0),
         }
     }
 
@@ -135,7 +119,9 @@ impl Printer<'_> {
             .map(|module| module.source.clone())
             .unwrap_or_default();
         let start = usize::try_from(set.span.start).unwrap_or(usize::MAX);
-        let before = source.get(..start).unwrap_or_default().trim_end();
+        let before = source.get(..start).unwrap_or_default();
+        // The span of a set in parentheses starts inside them.
+        let before = before.trim_end_matches(|c: char| c == '(' || c.is_whitespace());
         let Some(mut before) = before.strip_suffix("\\in") else {
             return Err(self.refuse(ctx, set, "a bound other than x \\in S"));
         };
@@ -172,22 +158,37 @@ impl Printer<'_> {
         if let ExprKind::Call { def, scope, args } = &set.kind {
             if args.is_empty() && self.is_user(*def) && matches!(scope, Scope::Global) {
                 let dom = self.domain(ctx, set)?;
-                let range = self.domain_range(&dom);
-                return Ok((format!("{dom}.iter().copied()"), range, Some(dom)));
+                let values = self.table.domains().get(&dom).cloned().unwrap_or_default();
+                return Ok(BoundIter {
+                    code: format!("{dom}.iter().copied()"),
+                    range: self.domain_range(&dom),
+                    values: SetDomain::of(values),
+                    constant: Some(dom),
+                });
             }
             if self.model.module().definition_name(*def) == ".." {
                 let (a, ar) = self.int_operand_of(ctx, set, args, 0, env)?;
                 let (b, br) = self.int_operand_of(ctx, set, args, 1, env)?;
                 let code = format!("({}..={})", paren(&a), paren(&b));
-                return Ok((code, IntRange::new(ar.lo(), br.hi()), None));
+                let range = IntRange::new(ar.lo(), br.hi());
+                return Ok(BoundIter {
+                    code,
+                    range,
+                    values: SetDomain::of_range(range),
+                    constant: None,
+                });
             }
         }
         let (s, ty) = self.ex(ctx, set, env, None)?;
         let RustType::Bits(domain) = &ty else {
             return Err(self.refuse(ctx, set, "a bound over other than integers or a bitset"));
         };
-        let range = self.domain_range(domain);
-        Ok((format!("bits({})", bare(&s)), range, Some(domain.clone())))
+        Ok(BoundIter {
+            code: format!("bits({})", bare(&s)),
+            range: domain.hull(),
+            values: Some(*domain),
+            constant: None,
+        })
     }
 
     /// The `index`th argument of the range `a..b` as an integer.
@@ -236,8 +237,8 @@ impl Printer<'_> {
         }
     }
 
-    /// `{x \in S : P(x)}` as the bitset of the elements of `S` that satisfy `P`. Its domain is
-    /// `S`'s, or for a range `a..b` every value the range may take.
+    /// `{x \in S : P(x)}` as the bitset of the elements of `S` that satisfy `P`, which may take
+    /// the values the elements of `S` do.
     pub(crate) fn set_filter(
         &mut self,
         ctx: DefId,
@@ -248,24 +249,21 @@ impl Printer<'_> {
             return Err(GenError::Internal("a set filter expected".to_owned()));
         };
         let slot = self.one_slot(ctx, expr, &bound.pattern)?;
-        let (it, range, dom) = self.iter_of(ctx, &bound.set, env)?;
-        self.table.note_set(range, &self.at(ctx, expr))?;
-        let dom = match dom {
-            Some(dom) => dom,
-            None => self.anonymous(
-                (range.lo()..=range.hi()).collect(),
-                self.at(ctx, &bound.set),
-            )?,
-        };
+        let found = self.iter_of(ctx, &bound.set, env)?;
+        let (it, range) = (found.code, found.range);
+        let hull = self.table.note_set(range, &self.at(ctx, expr))?;
         let name = self.bound_name(ctx, env, &bound.set)?;
         env.bind(slot, name.clone(), RustType::Int(range));
         let (p, _) = self.ex(ctx, pred, env, None)?;
         self.release(&name);
+        let (acc, x) = (self.fresh("acc"), self.fresh("x"));
+        self.release(&acc);
+        self.release(&x);
         let code = format!(
-            "{it}.filter(|&{name}| {}).fold(0, |acc, x| acc | bit(x))",
+            "{it}.filter(|&{name}| {}).fold(0, |{acc}, {x}| {acc} | bit({x}))",
             bare(&p)
         );
-        Ok((code, RustType::Bits(self.table.canonical(&dom))))
+        Ok((code, RustType::Bits(found.values.unwrap_or(hull))))
     }
 
     /// `[x \in S |-> e]` as `S.map(...)`, an array over the domain `S`, which is `0..len`.

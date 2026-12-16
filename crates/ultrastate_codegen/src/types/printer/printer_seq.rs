@@ -41,13 +41,15 @@ impl Printer<'_> {
             ));
         }
         let mut code = format!("{name}::EMPTY");
+        let mut held = (**element).clone();
         self.table.use_seq(name, "EMPTY");
         for item in items {
-            let (c, _) = self.ex(ctx, item, env, Some(element))?;
+            let (c, t) = self.ex(ctx, item, env, Some(element))?;
+            held = held.merge(&t)?;
             code.push_str(&format!(".push({})", bare(&c)));
             self.table.use_seq(name, "push");
         }
-        Ok((code, want.clone()))
+        Ok((code, RustType::Seq(name.clone(), *capacity, Box::new(held))))
     }
 
     /// A standard operator of `Sequences` on a sequence struct: `Len`, `Append`, `\o`, `Head`
@@ -86,9 +88,9 @@ impl Printer<'_> {
             "Append" => {
                 let (q, name, capacity, element) =
                     self.seq_operand(ctx, expr, op, args, env, want)?;
-                let (x, _) = self.ex(ctx, self.arg(ctx, expr, args, 1)?, env, Some(&element))?;
+                let (x, xt) = self.ex(ctx, self.arg(ctx, expr, args, 1)?, env, Some(&element))?;
                 self.table.use_seq(&name, "push");
-                let ty = RustType::Seq(name, capacity, Box::new(element));
+                let ty = RustType::Seq(name, capacity, Box::new(element.merge(&xt)?));
                 (format!("{}.push({})", paren(&q), bare(&x)), ty)
             }
             "\\o" | "\\circ" => {
@@ -96,9 +98,10 @@ impl Printer<'_> {
                     self.seq_operand(ctx, expr, op, args, env, want)?;
                 let ty = RustType::Seq(name.clone(), capacity, Box::new(element));
                 let (r, rt) = self.ex(ctx, self.arg(ctx, expr, args, 1)?, env, Some(&ty))?;
-                if rt != ty {
+                if rt.built_name() != ty.built_name() {
                     return Err(self.refuse(ctx, expr, "q \\o r of sequences of other types"));
                 }
+                let ty = ty.merge(&rt)?;
                 self.table.use_seq(&name, "concat");
                 (format!("{}.concat({})", paren(&q), bare(&r)), ty)
             }
@@ -153,7 +156,7 @@ impl Printer<'_> {
         env: &mut Env,
         want: &RustType,
     ) -> Result<Printed, GenError> {
-        let (ExprKind::Function { bounds, body }, RustType::Seq(name, _, element)) =
+        let (ExprKind::Function { bounds, body }, RustType::Seq(name, capacity, element)) =
             (&expr.kind, want)
         else {
             return Err(GenError::Internal(
@@ -182,7 +185,7 @@ impl Printer<'_> {
             index.clone(),
             RustType::Int(IntRange::new(1, range.hi().max(1))),
         );
-        let (b, _) = self.ex(ctx, body, env, Some(element))?;
+        let (b, bt) = self.ex(ctx, body, env, Some(element))?;
         self.release(&index);
         let param = if uses(&b, &index) {
             index
@@ -192,7 +195,7 @@ impl Printer<'_> {
         self.table.use_seq(name, "from_fn");
         Ok((
             format!("{name}::from_fn({}, |{param}| {})", bare(&k), bare(&b)),
-            want.clone(),
+            RustType::Seq(name.clone(), *capacity, Box::new(element.merge(&bt)?)),
         ))
     }
 }

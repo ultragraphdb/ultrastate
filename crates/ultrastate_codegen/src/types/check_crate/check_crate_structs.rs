@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use ultrastate_tla::{RecordType, UnionType};
+use ultrastate_tla::{RecordType, SeqType, UnionType};
 
 use super::CheckCrate;
 use super::check_crate_sizes::sequences;
@@ -33,10 +33,7 @@ impl CheckCrate<'_> {
             .map(|f| match (f.ty(), record) {
                 (RustType::Int(_), _) => self.probe_ints(),
                 (RustType::Bool, _) => Some(("[false, true]".to_owned(), 2)),
-                (ty, Some(record)) => {
-                    let tla = record.field(f.name())?.ty();
-                    Some((field_values(tla, ty, enumerable)?, tla.cardinality()?))
-                }
+                (ty, Some(record)) => field_values(record.field(f.name())?.ty(), ty, enumerable),
                 (ty, None) => self.rust_values(ty, enumerable, "super::"),
             })
             .collect()
@@ -56,22 +53,31 @@ impl CheckCrate<'_> {
             .try_fold(1_u128, |all, (_, n)| all.checked_mul(*n))
     }
 
-    /// The candidate items of a sequence struct of `element`, at most `capacity` of them, and
-    /// the number of candidate sequences, of at most one item more: every value of `element`, an
-    /// integer's with every integer of the model and one beyond either end. `None` for an
-    /// element the check crate cannot build.
+    /// The candidate items of a sequence struct of `element`, which holds the sequences of
+    /// `held`, and the number of candidate sequences, of at most one item more than their
+    /// capacity: every value of their elements, for an integer every integer of the model and
+    /// one beyond either end, for a Boolean both. `None` for an element the check crate cannot
+    /// build.
     pub(super) fn seq_candidates(
         &self,
         element: &RustType,
-        capacity: usize,
+        held: &SeqType,
         enumerable: &Enumerable,
     ) -> Option<(String, u128)> {
-        let (items, n) = if element.is_int() {
-            self.probe_ints()?
-        } else {
-            self.rust_values(element, enumerable, "super::")?
+        let (items, n) = match element {
+            RustType::Int(_) => self.probe_ints()?,
+            RustType::Bool => ("[false, true]".to_owned(), 2),
+            RustType::Enum(_)
+            | RustType::Bits(_)
+            | RustType::Array(..)
+            | RustType::Struct(..)
+            | RustType::Union(..)
+            | RustType::Opt(_)
+            | RustType::Seq(..)
+            | RustType::Subset(..)
+            | RustType::Unknown => field_values(held.element(), element, enumerable)?,
         };
-        Some((items, sequences(n, capacity.checked_add(1)?)?))
+        Some((items, sequences(n, held.capacity().checked_add(1)?)?))
     }
 
     /// Each field of the variant `v` of `union`, by position, as an expression that yields its
@@ -85,15 +91,13 @@ impl CheckCrate<'_> {
         enumerable: &Enumerable,
     ) -> Option<Vec<String>> {
         let exact = variant_fields(v, union, enumerable)?;
-        let typed = union.variant(v.tag())?;
         let probe = self.probe_ints();
         let mut wide = Vec::new();
         let mut count = 1_u128;
-        for (f, (_, values)) in v.fields().iter().zip(&exact) {
-            let tla = typed.fields().iter().find(|t| t.name() == f.name())?.ty();
+        for (f, typed) in v.fields().iter().zip(&exact) {
             let (values, n) = match (f.ty(), &probe) {
-                (RustType::Int(_), Some((ints, n))) => (ints.clone(), *n),
-                _ => (values.clone(), tla.cardinality()?),
+                (RustType::Int(_), Some(ints)) => ints.clone(),
+                _ => typed.clone(),
             };
             count = count.checked_mul(n)?;
             wide.push(values);
@@ -101,7 +105,7 @@ impl CheckCrate<'_> {
         if count <= CANDIDATES {
             Some(wide)
         } else {
-            Some(exact.into_iter().map(|(_, values)| values).collect())
+            Some(exact.into_iter().map(|(values, _)| values).collect())
         }
     }
 

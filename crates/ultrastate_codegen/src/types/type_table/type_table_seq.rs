@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 
 use ultrastate_tla::{Location, SeqType, TlaModel};
 
+use super::type_table_domain::joined;
 use super::type_table_read::definition_at;
 use super::type_table_seq_size::{MAX_SCALARS, stem, wide};
 use crate::utils::code::variant;
@@ -28,10 +29,13 @@ const OPERATIONS: [(&str, &[&str]); 7] = [
 impl TypeTable {
     /// The struct of the sequences of `seq`, written at `at`, defined after its element type:
     /// named after the element type and the capacity, as `MessageSeq3` or `IntSeq2Seq3`.
+    /// Sequences whose elements differ only in their integers, Booleans or sets share the
+    /// struct, which holds the sequences of them all.
     ///
     /// # Errors
     /// [`GenError::Unsupported`] for items of more than [`MAX_SCALARS`] scalar values, an
-    /// element that is an `Option`, or a name another type takes.
+    /// element that is an `Option`, or a name another type takes, sequences of another Rust
+    /// type among them.
     pub(super) fn seq_type(
         &mut self,
         model: &TlaModel,
@@ -57,17 +61,46 @@ impl TypeTable {
             ));
         }
         let name = format!("{stem}Seq{capacity}");
-        let kind = TypeKind::Seq(element.clone(), capacity);
-        // Sequences whose elements differ only in their integer values or set domains share
-        // the struct: its name already fixes the elements' Rust type and the capacity.
+        let storage = element.storage_type()?;
         match self.defs.iter().find(|def| def.name() == name) {
-            Some(def) if !matches!(def.kind(), TypeKind::Seq(..)) => {
-                return Err(clash(&name, &definition_at(model, &name), at, at));
+            Some(def) => {
+                let TypeKind::Seq(first, held) = def.kind() else {
+                    return Err(clash(&name, &definition_at(model, &name), at, at));
+                };
+                if first.storage_type()? != storage {
+                    return Err(GenError::unsupported(
+                        format!(
+                            "the sequences of {} ({}) and of {storage}, which both print as the \
+                             type {name}",
+                            first.storage_type()?,
+                            cite(def.location())
+                        ),
+                        Some(at.clone()),
+                    ));
+                }
+                self.share(&name, &element, (&held.clone(), seq));
             }
-            Some(_) => {}
-            None => self.defs.push(TypeDef::new(&name, kind, at.clone())),
+            None => {
+                let kind = TypeKind::Seq(element.clone(), seq.clone());
+                self.defs.push(TypeDef::new(&name, kind, at.clone()));
+            }
         }
         Ok(RustType::Seq(name, capacity, Box::new(element)))
+    }
+
+    /// Widens the sequence struct `name` of `element`, which holds the sequences of `held`, to
+    /// hold those of `seq` too, and notes that it is shared when their items' sets differ.
+    fn share(&mut self, name: &str, element: &RustType, (held, seq): (&SeqType, &SeqType)) {
+        let (a, b) = (held.element(), seq.element());
+        if self.admits(element, Some(a), b) && self.admits(element, Some(b), a) {
+            return;
+        }
+        let _new = self.shared_seqs.insert(name.to_owned());
+        for def in self.defs.iter_mut().filter(|def| def.name() == name) {
+            if let TypeKind::Seq(_, all) = def.kind_mut() {
+                *all = joined(held, seq);
+            }
+        }
     }
 
     /// Refuses the type of the definition `name` when a sequence struct takes the name.
@@ -99,7 +132,7 @@ impl TypeTable {
     pub(super) fn seq_uses(&self, name: &str) -> BTreeSet<&'static str> {
         let mut filled = BTreeSet::new();
         for (small, _) in &self.narrowings {
-            self.seqs_in(&RustType::Union(small.clone()), &mut filled);
+            self.seqs_in(&RustType::union(small), &mut filled);
         }
         loop {
             let before = filled.len();
@@ -138,12 +171,12 @@ impl TypeTable {
                 let _new = found.insert(name.clone());
             }
             RustType::Array(_, element) => self.seqs_in(element, found),
-            RustType::Struct(name) => {
+            RustType::Struct(name, _) => {
                 for field in self.struct_fields(name).unwrap_or_default() {
                     self.seqs_in(field.ty(), found);
                 }
             }
-            RustType::Union(name) => {
+            RustType::Union(name, _) => {
                 let first = self.union_variants(name).ok().and_then(|v| v.first());
                 for field in first.map(TypeVariant::fields).unwrap_or_default() {
                     self.seqs_in(field.ty(), found);
@@ -154,7 +187,7 @@ impl TypeTable {
             | RustType::Bits(_)
             | RustType::Enum(_)
             | RustType::Opt(_)
-            | RustType::Subset(_)
+            | RustType::Subset(..)
             | RustType::Unknown => {}
         }
     }
@@ -169,7 +202,7 @@ impl TypeTable {
             RustType::Int(_) | RustType::Bits(_) => Ok("0".to_owned()),
             RustType::Bool => Ok("false".to_owned()),
             RustType::Opt(_) => Ok("None".to_owned()),
-            RustType::Seq(name, _, _) | RustType::Subset(name) => Ok(format!("{name}::EMPTY")),
+            RustType::Seq(name, _, _) | RustType::Subset(name, _) => Ok(format!("{name}::EMPTY")),
             RustType::Array(len, element) => Ok(format!("[{}; {len}]", self.filler(element)?)),
             RustType::Enum(name) => match self.kind_of(name)? {
                 TypeKind::Enum(values) => values
@@ -181,7 +214,7 @@ impl TypeTable {
                 | TypeKind::Seq(..)
                 | TypeKind::BitSet(..) => Err(GenError::Internal(format!("{name} is not an enum"))),
             },
-            RustType::Struct(name) => {
+            RustType::Struct(name, _) => {
                 let mut parts = Vec::new();
                 for field in self.struct_fields(name)? {
                     parts.push(format!(
@@ -192,7 +225,7 @@ impl TypeTable {
                 }
                 Ok(format!("{name} {{ {} }}", parts.join(", ")))
             }
-            RustType::Union(name) => {
+            RustType::Union(name, _) => {
                 let first = self
                     .union_variants(name)?
                     .first()

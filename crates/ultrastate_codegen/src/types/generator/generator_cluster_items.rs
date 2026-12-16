@@ -82,9 +82,9 @@ impl ClusterCode {
             | RustType::Enum(_)
             | RustType::Bits(_)
             | RustType::Array(..)
-            | RustType::Struct(_)
-            | RustType::Union(_)
-            | RustType::Subset(_)
+            | RustType::Struct(..)
+            | RustType::Union(..)
+            | RustType::Subset(..)
             | RustType::Unknown => Err(GenError::unsupported(
                 "a step result whose out is neither an Option nor a sequence of messages",
                 None,

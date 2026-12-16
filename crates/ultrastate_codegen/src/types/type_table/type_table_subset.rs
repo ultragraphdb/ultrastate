@@ -5,12 +5,11 @@
 
 use ultrastate_tla::{Location, TlaModel, TlaType};
 
-use super::type_table_index::MOST_INDEXED;
 use crate::utils::names::pascal;
 use crate::{GenError, IntRange, RustType, SetElement, TypeDef, TypeKind, TypeTable};
 
 /// The most elements a bitset struct of tuples holds: its words take at most 8 KiB. One of a
-/// union's values holds up to [`MOST_INDEXED`], as its index numbers them.
+/// union's values holds as many as the union's index numbers.
 const MAX_ELEMENTS: usize = 1 << 16;
 
 impl TypeTable {
@@ -20,8 +19,8 @@ impl TypeTable {
     /// (`BallotDecreeSet`; `TupleSet` when a range has no name).
     ///
     /// # Errors
-    /// [`GenError::Unsupported`] for other elements, a range with gaps, or more than
-    /// [`MAX_ELEMENTS`] tuples or [`MOST_INDEXED`] values of a union.
+    /// [`GenError::Unsupported`] for other elements, a range with gaps, more than
+    /// [`MAX_ELEMENTS`] tuples, or a union [`TypeTable::indexed_count`] refuses.
     pub(super) fn subset_type(
         &mut self,
         model: &TlaModel,
@@ -31,7 +30,7 @@ impl TypeTable {
         let refuse = |what: String| GenError::unsupported(what, Some(at.clone()));
         let (set, stem) = match element {
             TlaType::Union(union) => {
-                let RustType::Union(name) = self.union_type(model, union)? else {
+                let RustType::Union(name, _) = self.union_type(model, union)? else {
                     return Err(GenError::Internal("a union without its enum".to_owned()));
                 };
                 (SetElement::Union(name.clone()), name)
@@ -51,21 +50,20 @@ impl TypeTable {
                 ));
             }
         };
-        let most = match set {
-            SetElement::Union(_) => usize::try_from(MOST_INDEXED).unwrap_or(MAX_ELEMENTS),
-            SetElement::Tuple(_) => MAX_ELEMENTS,
+        let count = match &set {
+            SetElement::Union(union) => self.indexed_count(union)?,
+            SetElement::Tuple(_) => element
+                .cardinality()
+                .and_then(|n| usize::try_from(n).ok())
+                .filter(|n| *n <= MAX_ELEMENTS)
+                .ok_or_else(|| refuse(format!("SUBSET of more than {MAX_ELEMENTS} values")))?,
         };
-        let count = element
-            .cardinality()
-            .and_then(|n| usize::try_from(n).ok())
-            .filter(|n| *n <= most)
-            .ok_or_else(|| refuse(format!("SUBSET of more than {most} values")))?;
         if let Some(def) = self
             .defs
             .iter()
             .find(|def| matches!(def.kind(), TypeKind::BitSet(e, _) if *e == set))
         {
-            return Ok(RustType::Subset(def.name().to_owned()));
+            return Ok(RustType::subset(def.name()));
         }
         let base = format!("{stem}Set");
         // At most `defs.len()` names are taken, so one of the first `defs.len() + 1` is free.
@@ -81,13 +79,35 @@ impl TypeTable {
             .unwrap_or(base);
         let kind = TypeKind::BitSet(set, count);
         self.defs.push(TypeDef::new(&name, kind, at.clone()));
-        Ok(RustType::Subset(name))
+        Ok(RustType::subset(&name))
     }
 
     /// Notes that the printed code calls the crate-private operation `op` of the bitset struct
     /// `name`.
     pub(crate) fn use_set_op(&mut self, name: &str, op: &'static str) {
         let _new = self.set_ops.entry(name.to_owned()).or_default().insert(op);
+    }
+
+    /// Notes that the printed code adds an element to the bitset struct `name` through `with`,
+    /// one whose type places it in the set's domain when `inside`.
+    pub(crate) fn note_with(&mut self, name: &str, inside: bool) {
+        self.use_set_op(name, "with");
+        if !self.proved {
+            self.use_set_op(
+                name,
+                if inside {
+                    "with inside"
+                } else {
+                    "with outside"
+                },
+            );
+        }
+    }
+
+    /// States whether the code printed from here on is that of the cluster's variables, whose
+    /// sets the obligations and the type invariant prove in their domains.
+    pub(crate) fn set_proved(&mut self, proved: bool) {
+        self.proved = proved;
     }
 
     /// The elements of the bitset struct `name`.

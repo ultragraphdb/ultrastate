@@ -11,13 +11,16 @@ use crate::{Refusal, SeqType, SubsetError, TlaType};
 
 impl Typer<'_> {
     /// The type of `BSeq(S, n)`, the call `expr`: refused unless `BSeq` is `BoundedSeq`'s
-    /// definition and `n` a constant non-negative integer.
+    /// definition, which the configuration does not replace, and `n` a constant non-negative integer.
     pub(super) fn seq_type(&mut self, ctx: DefId, expr: &Expr) -> Result<TlaType, SubsetError> {
         let module = self.model.module();
         let ExprKind::Call { def, args, .. } = &expr.kind else {
             let refusal = Refusal::UnsupportedType("a BSeq that is not a call".to_owned());
             return Err(self.refuse(ctx, expr, refusal));
         };
+        if let Some(line) = self.model.replacement_of(*def) {
+            return Err(self.refuse(ctx, expr, Refusal::ReplacedBSeq(line)));
+        }
         if !bounded_seq::is_canonical(module, *def) {
             let location = module.definition_location(*def);
             return Err(SubsetError::new(Refusal::RedefinedBSeq, Some(location)));

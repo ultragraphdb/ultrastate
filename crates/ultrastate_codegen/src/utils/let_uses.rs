@@ -11,10 +11,10 @@
 //! of a module-level operator, an element of a set or sequence literal, a field of a record, a
 //! function and its argument, a record of `.f`, the base of an `EXCEPT` and its first key, the
 //! condition of an `IF`, the left operand of `/\`, `\/` and `=>`, and the set of the first bound
-//! of a quantifier, a `CHOOSE` or a set filter. Every other part may go unevaluated: a branch of
-//! an `IF` or `CASE`, a right operand of `/\`, `\/` and `=>`, the body of a quantifier, `CHOOSE`,
-//! set filter or function, which a closure computes, the value of an `EXCEPT` update at a key,
-//! and the arguments of a `LET` definition, which its body may not use.
+//! of a quantifier, a `CHOOSE`, a set filter or a set map. Every other part may go unevaluated: a
+//! branch of an `IF` or `CASE`, a right operand of `/\`, `\/` and `=>`, the body of a quantifier,
+//! `CHOOSE`, set filter, set map or function, which a closure computes, the value of an `EXCEPT`
+//! update at a key, and the arguments of a `LET` definition, which its body may not use.
 
 use tla_tools_resolve::{
     Builtin, DefBody, DefId, ExceptKey, ExceptUpdate, Expr, ExprKind, Scope, Spec,
@@ -80,7 +80,7 @@ fn parts(expr: &Expr) -> Vec<(&Expr, bool)> {
             .flat_map(|(c, b)| [(c, false), (b, false)])
             .chain(other.iter().map(|o| (&**o, false)))
             .collect(),
-        ExprKind::Quant { bounds, body, .. } => bounds
+        ExprKind::Quant { bounds, body, .. } | ExprKind::SetMap { bounds, body } => bounds
             .iter()
             .zip(0..)
             .map(|(b, i)| (&b.set, i == 0))
@@ -116,7 +116,6 @@ fn parts(expr: &Expr) -> Vec<(&Expr, bool)> {
         | ExprKind::CallConst { .. }
         | ExprKind::OpArg(_)
         | ExprKind::UnboundedQuant { .. }
-        | ExprKind::SetMap { .. }
         | ExprKind::RecordSet(_)
         | ExprKind::FuncSet { .. }
         | ExprKind::Product(_)

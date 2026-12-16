@@ -48,6 +48,10 @@ impl fmt::Display for Refusal {
                 f,
                 "a BSeq other than BoundedSeq's BSeq(S, n) == UNION {{[1..k -> S] : k \\in 0..n}}"
             ),
+            Self::ReplacedBSeq(line) => write!(
+                f,
+                "BSeq, which the configuration replaces: {line}; TLA-core reads BoundedSeq's only"
+            ),
             Self::SeqCapacity(capacity) => write!(
                 f,
                 "the capacity {capacity} of BSeq, which is not a constant non-negative integer"

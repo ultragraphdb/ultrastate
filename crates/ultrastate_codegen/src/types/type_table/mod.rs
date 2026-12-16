@@ -6,8 +6,11 @@
 mod type_table_bitset;
 mod type_table_dense;
 mod type_table_dense_code;
+mod type_table_domain;
 mod type_table_index;
 mod type_table_items;
+mod type_table_limit;
+mod type_table_names;
 mod type_table_narrow;
 mod type_table_new;
 mod type_table_read;
@@ -24,7 +27,7 @@ use ultrastate_tla::{Location, RecordType, UnionType};
 use crate::types::domain_source::DomainSource;
 use crate::types::type_table::type_table_new::Sentinel;
 use crate::utils::names::pascal;
-use crate::{GenError, IntRange, RustType, TypeDef, TypeField, TypeKind, TypeVariant};
+use crate::{GenError, IntRange, RustType, SetDomain, TypeDef, TypeField, TypeKind, TypeVariant};
 
 /// The types a generated crate defines, in the order they were met, with the integer domains the
 /// generated code names as constants, the range of every integer domain met, and the values any
@@ -43,12 +46,17 @@ pub struct TypeTable {
     anonymous: usize,
     /// The crate-private operations of each sequence struct the printed code calls.
     seq_ops: BTreeMap<String, BTreeSet<&'static str>>,
+    /// The sequence structs shared by sequence types whose items lie in different sets.
+    shared_seqs: BTreeSet<String>,
     /// Each domain constant to the first one registered with equal values.
     same_values: BTreeMap<String, String>,
     /// The pairs of unions, the narrower first, whose narrowing the printed code calls.
     narrowings: BTreeSet<(String, String)>,
-    /// The crate-private operations of each bitset struct the printed code calls.
+    /// The crate-private operations of each bitset struct the printed code calls, and with
+    /// `with` what its elements' types prove.
     set_ops: BTreeMap<String, BTreeSet<&'static str>>,
+    /// Whether the code being printed is that of the cluster's variables.
+    proved: bool,
     /// The TLA+ type of each struct a definition names, with its sentinel record's name and
     /// fields as Rust literals if it declares one.
     records: BTreeMap<String, (RecordType, Option<Sentinel>)>,
@@ -142,24 +150,28 @@ impl TypeTable {
         }
     }
 
-    /// Notes `range` among the values a bitset holds; refused unless it lies in `0..64`, the
-    /// bits of the widest `Set`.
+    /// Notes `range` among the values a bitset holds, and returns the domain of them; refused
+    /// unless it lies in `0..64`, the bits of the widest `Set`.
     ///
     /// # Errors
     /// [`GenError::Unsupported`] at `at` for a value outside `0..64`.
-    pub(crate) fn note_set(&mut self, range: IntRange, at: &Location) -> Result<(), GenError> {
-        if !IntRange::new(0, 63).contains(&range) {
-            return Err(GenError::unsupported(
+    pub(crate) fn note_set(
+        &mut self,
+        range: IntRange,
+        at: &Location,
+    ) -> Result<SetDomain, GenError> {
+        let domain = SetDomain::of_range(range).ok_or_else(|| {
+            GenError::unsupported(
                 format!(
                     "a set that may hold values in {}..={}, outside the 0..64 a bitset holds",
                     range.lo(),
                     range.hi()
                 ),
                 Some(at.clone()),
-            ));
-        }
+            )
+        })?;
         self.set_values = Some(self.set_values.map_or(range, |known| known.hull(&range)));
-        Ok(())
+        Ok(domain)
     }
 
     /// Registers the domain constant `name` from `source` with `values`. The same definition may
@@ -199,8 +211,7 @@ impl TypeTable {
         Ok(())
     }
 
-    /// Of the domain constants with the values of `name`, the first registered: the domain a
-    /// bitset type names, so subsets of equal domains share one type.
+    /// Of the domain constants with the values of `name`, the first registered.
     pub(crate) fn canonical(&self, name: &str) -> String {
         self.same_values
             .get(name)
@@ -257,6 +268,11 @@ impl TypeTable {
         name
     }
 
+    /// Whether a record literal, not a definition, gave the struct `name`.
+    pub(crate) fn is_built_in(&self, name: &str) -> bool {
+        self.built_in.contains_key(name)
+    }
+
     /// Notes that the bitset structs defined from the `from`th type on were defined for the type
     /// `TypeOK` gives the state variable `var`.
     pub(crate) fn note_typed_by(&mut self, from: usize, var: &str) {
@@ -267,7 +283,8 @@ impl TypeTable {
         }
     }
 
-    /// Joins `ty` into the type of the field `field` of the struct `strukt`.
+    /// Joins `ty` into the type of the field `field` of the struct `strukt`, which no definition
+    /// names: a defined one declares its types.
     ///
     /// # Errors
     /// [`GenError::Unsupported`] when the field's type and `ty` do not merge.

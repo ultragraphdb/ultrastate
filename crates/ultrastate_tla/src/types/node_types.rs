@@ -3,6 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+use crate::utils::step_capacity;
 use crate::utils::typer::Typer;
 use crate::{IntDomain, RecordType, Refusal, SubsetError, TlaModel, TlaType, UnionType};
 
@@ -16,6 +17,7 @@ pub struct NodeTypes {
     message: UnionType,
     step_result: Option<RecordType>,
     capacity: usize,
+    capacity_written: bool,
     domains: Vec<IntDomain>,
 }
 
@@ -47,6 +49,7 @@ impl NodeTypes {
             message,
             step_result,
             capacity,
+            capacity_written: step_capacity::is_written(model, STEP_RESULT),
             domains: typer.into_domains(),
         })
     }
@@ -81,6 +84,14 @@ impl NodeTypes {
     #[must_use]
     pub fn capacity(&self) -> usize {
         self.capacity
+    }
+
+    /// Whether the specification's text alone gives the outbox's capacity and the constants it
+    /// reads: no definition from `NodeOut`'s body to the `n` of its `BSeq(Message, n)`, nor one
+    /// `n` reads, is replaced by the configuration.
+    #[must_use]
+    pub fn capacity_is_written(&self) -> bool {
+        self.capacity_written
     }
 
     /// The named integer domains, in the order the types use them.

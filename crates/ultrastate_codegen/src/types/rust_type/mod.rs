@@ -4,11 +4,20 @@
 // SPDX-License-Identifier: Apache-2.0
 
 mod rust_type_merge;
+mod rust_type_parts;
 mod rust_type_print;
 
-use crate::IntRange;
+use std::collections::BTreeMap;
 
-/// The Rust type of a value of the specification, as the printer computes it.
+use crate::{IntRange, SetDomain};
+
+/// The Rust type of a value of the specification, as the printer computes it, with the values
+/// the printer knows an integer or a set's elements to take.
+///
+/// A field, read from a value of its declared type, holds what that type declares: the
+/// obligations prove it of every node and message a step returns, and the type invariant of
+/// every state variable. A record built within a step may hold more until then; its type names
+/// the fields that may, so that a later read knows it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RustType {
     /// An integer with the values it may take: computed as `i32`, stored as `Int`.
@@ -17,24 +26,25 @@ pub enum RustType {
     Bool,
     /// The enum of a set of strings, by name.
     Enum(String),
-    /// A subset of the domain constant named, as a bitset `Set`; the name is empty for a set
-    /// literal whose domain the context has not fixed. Of several domains with equal values,
-    /// the type names the first registered, so their subsets share one type.
-    Bits(String),
+    /// A set of integers, as a bitset `Set`, with the values its elements may take.
+    Bits(SetDomain),
     /// A function over `0..n`, as an array of `n` elements: every function over a domain of `n`
     /// values has this type, whichever definition or set the domain comes from.
     Array(usize, Box<RustType>),
-    /// A struct, by name.
-    Struct(String),
-    /// The enum of a union of tagged records, by name.
-    Union(String),
+    /// A struct, by name, with the type of each field that may hold a value outside the type it
+    /// declares.
+    Struct(String, BTreeMap<String, RustType>),
+    /// The enum of a union of tagged records, by name, with the type of each field, as
+    /// `Tag.field`, that may hold a value outside the type it declares.
+    Union(String, BTreeMap<String, RustType>),
     /// A sequence of at most one element.
     Opt(Box<RustType>),
     /// A sequence of `BSeq(S, n)`: the struct named, the capacity `n`, and the element type.
     Seq(String, usize, Box<RustType>),
     /// A subset of a finite set of tuples or of a union's values, as the bitset struct named,
-    /// whose bit `i` holds the element numbered `i`.
-    Subset(String),
+    /// whose bit `i` holds the element numbered `i`; and whether the value may lack an element
+    /// its expression adds, one outside the struct's elements.
+    Subset(String, bool),
     /// A type no expression has fixed yet: the element of `<<>>`.
     Unknown,
 }
@@ -58,9 +68,9 @@ impl RustType {
             | Self::Bool
             | Self::Enum(_)
             | Self::Bits(_)
-            | Self::Struct(_)
-            | Self::Union(_)
-            | Self::Subset(_) => true,
+            | Self::Struct(..)
+            | Self::Union(..)
+            | Self::Subset(..) => true,
         }
     }
 
@@ -89,14 +99,14 @@ impl RustType {
     #[must_use]
     pub fn built_name(&self) -> Option<&str> {
         match self {
-            Self::Seq(name, _, _) | Self::Subset(name) => Some(name),
+            Self::Seq(name, _, _) | Self::Subset(name, _) => Some(name),
             Self::Int(_)
             | Self::Bool
             | Self::Enum(_)
             | Self::Bits(_)
             | Self::Array(..)
-            | Self::Struct(_)
-            | Self::Union(_)
+            | Self::Struct(..)
+            | Self::Union(..)
             | Self::Opt(_)
             | Self::Unknown => None,
         }

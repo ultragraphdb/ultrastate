@@ -29,7 +29,7 @@ pub(super) fn values_const(
         keyed.push((key(value, variants)?, value));
     }
     keyed.sort_by(|a, b| a.0.cmp(&b.0));
-    let ty = RustType::Union(of.to_owned());
+    let ty = RustType::union(of);
     let mut items = Vec::new();
     for (_, value) in &keyed {
         items.push(format!("    {},", lit(printer, value, &ty)?));
@@ -99,11 +99,11 @@ fn key(value: &Value, variants: &[TypeVariant]) -> Result<Vec<i64>, GenError> {
                 RustType::Bits(_) => bits(&value).and_then(|b| i64::try_from(b).ok()),
                 RustType::Enum(_)
                 | RustType::Array(..)
-                | RustType::Struct(_)
-                | RustType::Union(_)
+                | RustType::Struct(..)
+                | RustType::Union(..)
                 | RustType::Opt(_)
                 | RustType::Seq(..)
-                | RustType::Subset(_)
+                | RustType::Subset(..)
                 | RustType::Unknown => None,
             }
             .ok_or_else(|| {
@@ -137,7 +137,7 @@ fn lit(printer: &Printer<'_>, value: &Value, ty: &RustType) -> Result<String, Ge
             }
         }
         RustType::Bits(_) => bits(value).map(|b| b.to_string()).ok_or_else(wrong),
-        RustType::Union(union) => {
+        RustType::Union(union, _) => {
             let tag = tag_of(value)?;
             let variants = printer.table().union_variants(union)?;
             let fields = variants
@@ -157,10 +157,10 @@ fn lit(printer: &Printer<'_>, value: &Value, ty: &RustType) -> Result<String, Ge
             Ok(variant(union, &tag, &parts.join(", ")))
         }
         RustType::Array(..)
-        | RustType::Struct(_)
+        | RustType::Struct(..)
         | RustType::Opt(_)
         | RustType::Seq(..)
-        | RustType::Subset(_)
+        | RustType::Subset(..)
         | RustType::Unknown => Err(GenError::unsupported(format!("a literal of {ty:?}"), None)),
     }
 }

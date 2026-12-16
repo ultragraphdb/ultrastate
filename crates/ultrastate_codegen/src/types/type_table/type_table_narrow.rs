@@ -20,13 +20,14 @@ impl TypeTable {
     }
 
     /// Notes that the printed code narrows a value of the union `big` to the union `small`,
-    /// whose variants all belong to `big`, through `small::of_<big>`.
+    /// whose variants all belong to `big`, through [`TypeTable::narrowing_name`].
     pub(crate) fn use_narrowing(&mut self, small: &str, big: &str) {
         let _new = self.narrowings.insert((small.to_owned(), big.to_owned()));
     }
 
     /// For each narrowing the printed code calls, the narrower union's name and the function
-    /// `of_<big>` that maps each of the wider union's variants to the variant of the same tag.
+    /// [`TypeTable::narrowing_name`] gives, which maps each of the wider union's variants to the
+    /// variant of the same tag.
     ///
     /// # Errors
     /// [`GenError::Internal`] for a union the table lacks.
@@ -47,16 +48,16 @@ impl TypeTable {
             if self.union_variants(big)?.len() > svs.len() {
                 arms.push("            _ => None,".to_owned());
             }
-            let fill = self.filler(&RustType::Union(small.clone()))?;
+            let fill = self.filler(&RustType::union(small))?;
             out.push((
                 small.clone(),
                 format!(
                     "impl {small} {{\n    /// `x` as the `{small}` of its tag. A context that expects a `{small}` \
                      receives one by T3, so\n    /// the fallback is never taken.\n    \
-                     pub(crate) fn of_{}(x: {big}) -> Self {{\n        let found = match x {{\n{}\n        }};\n        \
+                     pub(crate) fn {}(x: {big}) -> Self {{\n        let found = match x {{\n{}\n        }};\n        \
                      debug_assert!(found.is_some(), \"a value of {small} (T3)\");\n        \
                      found.unwrap_or({fill})\n    }}\n}}\n",
-                    snake(big),
+                    self.narrowing_name(small, big),
                     arms.join("\n")
                 ),
             ));

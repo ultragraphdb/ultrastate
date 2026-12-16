@@ -3,7 +3,9 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use tla_tools_resolve::{DefId, ExceptKey, Expr, ExprKind};
+use std::collections::BTreeMap;
+
+use tla_tools_resolve::{DefId, Expr, ExprKind};
 use tla_tools_value::Symbol;
 
 use super::{Printed, Printer};
@@ -35,7 +37,9 @@ impl Printer<'_> {
     }
 
     /// A record literal: with a `tag`, a variant of the union with the fewest variants that has
-    /// the tag; without, the struct with exactly its fields, defined if none is.
+    /// the tag; without, the struct with exactly its fields, defined if none is. The type names
+    /// the fields whose value may lie outside their declared type, and every field of a struct no
+    /// definition names, which declares none.
     pub(crate) fn record(
         &mut self,
         ctx: DefId,
@@ -55,7 +59,8 @@ impl Printer<'_> {
         let within = self.spec().def(ctx).name.as_str().to_owned();
         let strukt = self.table.struct_for(&names, &self.at(ctx, first), &within);
         let declared = self.table.struct_fields(&strukt)?.to_vec();
-        let mut parts = Vec::new();
+        let built = self.table.is_built_in(&strukt);
+        let (mut parts, mut wider) = (Vec::new(), BTreeMap::new());
         for (name, value) in fields {
             let want = declared
                 .iter()
@@ -64,12 +69,21 @@ impl Printer<'_> {
                 .filter(|t| **t != RustType::Unknown)
                 .cloned();
             let (c, t) = self.ex(ctx, value, env, want.as_ref())?;
-            self.table.refine_field(&strukt, name.as_str(), &t)?;
+            let held = match &want {
+                Some(own) => own.merge(&t)?,
+                None => t.clone(),
+            };
+            if built {
+                (self.table).refine_field(&strukt, name.as_str(), &t.declared())?;
+            }
+            if built || want.is_some_and(|own| own != held) {
+                let _new = wider.insert(name.as_str().to_owned(), held);
+            }
             parts.push(format!("{}: {}", snake(name.as_str()), t.store(&c)));
         }
         Ok((
             format!("{strukt} {{ {} }}", parts.join(", ")),
-            RustType::Struct(strukt),
+            RustType::Struct(strukt, wider),
         ))
     }
 
@@ -96,7 +110,7 @@ impl Printer<'_> {
         };
         let union = def.name().to_owned();
         let variant_fields = variant_fields.to_vec();
-        let mut parts = Vec::new();
+        let (mut parts, mut wider) = (Vec::new(), BTreeMap::new());
         for field in &variant_fields {
             let Some((_, value)) = fields.iter().find(|(n, _)| n.as_str() == field.name()) else {
                 return Err(self.refuse(
@@ -105,12 +119,16 @@ impl Printer<'_> {
                     &format!("a {tag} without its field {}", field.name()),
                 ));
             };
-            let (c, _) = self.ex(ctx, value, env, Some(field.ty()))?;
+            let (c, ty) = self.ex(ctx, value, env, Some(field.ty()))?;
+            if !self.table.field_holds(&union, tag, field, &ty)? {
+                let key = format!("{tag}.{}", field.name());
+                let _new = wider.insert(key, field.ty().merge(&ty)?);
+            }
             parts.push(format!("{}: {}", snake(field.name()), field.ty().store(&c)));
         }
         Ok((
             variant(&union, tag, &parts.join(", ")),
-            RustType::Union(union),
+            RustType::Union(union, wider),
         ))
     }
 
@@ -127,11 +145,14 @@ impl Printer<'_> {
         let field = field.as_str();
         let (r, rt) = self.ex(ctx, record, env, None)?;
         match &rt {
-            RustType::Struct(name) => {
-                let ty = self.field_type(self.table.struct_fields(name)?, field)?;
+            RustType::Struct(name, wider) => {
+                let ty = match wider.get(field) {
+                    Some(ty) => ty.clone(),
+                    None => self.field_type(self.table.struct_fields(name)?, field)?,
+                };
                 Ok((ty.load(&format!("{}.{}", paren(&r), snake(field))), ty))
             }
-            RustType::Union(union) => {
+            RustType::Union(union, wider) => {
                 let Some((matched, tag)) = env.variant.get(&r).cloned() else {
                     return Err(self.refuse(
                         ctx,
@@ -145,7 +166,10 @@ impl Printer<'_> {
                     .find(|v| v.tag() == tag && matched == *union)
                     .map(|v| v.fields())
                     .ok_or_else(|| GenError::Internal(format!("no variant {tag} of {union}")))?;
-                let ty = self.field_type(fields, field)?;
+                let ty = match wider.get(&format!("{tag}.{field}")) {
+                    Some(ty) => ty.clone(),
+                    None => self.field_type(fields, field)?,
+                };
                 let local = env
                     .fields
                     .get(&(r.clone(), field.to_owned()))
@@ -159,18 +183,9 @@ impl Printer<'_> {
             | RustType::Array(..)
             | RustType::Opt(_)
             | RustType::Seq(..)
-            | RustType::Subset(_)
+            | RustType::Subset(..)
             | RustType::Unknown => Err(self.refuse(ctx, expr, "a field of other than a record")),
         }
-    }
-
-    /// The type of the field `name` among `fields`.
-    fn field_type(&self, fields: &[TypeField], name: &str) -> Result<RustType, GenError> {
-        fields
-            .iter()
-            .find(|f| f.name() == name)
-            .map(|f| f.ty().clone())
-            .ok_or_else(|| GenError::unsupported(format!("the missing field {name}"), None))
     }
 
     /// `f[x]`: a function's value, read through `at`, or a sequence's item.
@@ -200,32 +215,5 @@ impl Printer<'_> {
             element.load(&format!("at(&{}, {})", paren(&f), bare(&a))),
             *element,
         ))
-    }
-
-    /// The type of the part of a value of type `base` that `path` selects.
-    pub(crate) fn path_ty(
-        &self,
-        base: &RustType,
-        path: &[ExceptKey],
-    ) -> Result<RustType, GenError> {
-        let mut ty = base.clone();
-        for key in path {
-            ty = match (key, &ty) {
-                (ExceptKey::Field(f), RustType::Struct(name)) => {
-                    self.field_type(self.table.struct_fields(name)?, f.as_str())?
-                }
-                (
-                    ExceptKey::Apply(_),
-                    RustType::Array(_, element) | RustType::Seq(_, _, element),
-                ) => (**element).clone(),
-                (ExceptKey::Field(_) | ExceptKey::Apply(_), other) => {
-                    return Err(GenError::unsupported(
-                        format!("an EXCEPT path into {other:?}"),
-                        None,
-                    ));
-                }
-            };
-        }
-        Ok(ty)
     }
 }

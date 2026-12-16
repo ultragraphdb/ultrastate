@@ -1,7 +1,7 @@
 Each group ends with a review of its own diff, with the findings fixed before the next group
 starts. Every new gate gets a deliberate fixture it must refuse. Groups 1–4 can proceed in
-parallel; group 5 needs groups 2–4; group 7 needs groups 5 and 6. Tasks already done in the spike
-or in `ultrastate_sweep` are checked.
+parallel; group 5 needs groups 2–4; group 7 needs groups 5 and 6; group 9 needs groups 7 and 8. Tasks
+already done in the spike or in `ultrastate_sweep` are checked.
 
 ## 0. Done before this change
 
@@ -118,15 +118,10 @@ or in `ultrastate_sweep` are checked.
 - [ ] 7.3 The scheduled run at larger bounds, with the bounds and results on the receipt
 - [ ] 7.4 Update `examples/paxos/paxos_simple/out/README.md`, the design note's status, and retire `spike/` once
   group 4's regeneration matches
-- [ ] 7.5 `make format && make fix`, `make build`, `make test`
-- [ ] 7.6 Review of group 7
+- [ ] 7.5 Review of group 7
 
-## 8. Multi-Paxos, Viewstamped Replication, Raft
+## 8. The generator gaps the three protocols met
 
-- [ ] 8.1 Multi-Paxos (`examples/paxos/paxos_multi`): paper scope and departures, node and cluster specs, claims,
-  generation and conformance
-- [ ] 8.2 Viewstamped Replication (`examples/vsr`): the same, with its recovery nonce fresh by assumption
-- [ ] 8.3 Raft (`examples/raft`): the same, with Figure 3's properties
 - [x] 8.4 Decide D11 (directives) and D14 (per-field widths) from what these examples needed:
   no directives, one storage type, and D17-D20 for the gaps the three specs met
 - [x] 8.5 The network index over every finite message type (D17); the Synod crates regenerate
@@ -134,4 +129,13 @@ or in `ultrastate_sweep` are checked.
 - [x] 8.6 Set maps (D18), and an integer parameter typed by its arguments' range
 - [x] 8.7 `NodeOut` typed from the spec's text (D19) and `--obligation_budget` (D20), both
   recorded in the headers and the receipt
-- [ ] 8.8 Review of 8.5-8.7
+- [x] 8.8 Review of 8.5-8.7
+
+## 9. Multi-Paxos, Viewstamped Replication, Raft, and the final checks
+
+- [ ] 9.1 Multi-Paxos (`examples/paxos/paxos_multi`): paper scope and departures, node and cluster specs, claims,
+  generation and conformance
+- [ ] 9.2 Viewstamped Replication (`examples/vsr`): the same, with its recovery nonce fresh by assumption
+- [ ] 9.3 Raft (`examples/raft`): the same, with Figure 3's properties
+- [ ] 9.4 Review of group 9
+- [ ] 9.5 The final checks: `make format && make fix`, `make build`, `make test`

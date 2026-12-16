@@ -3,10 +3,12 @@
 \* SPDX-License-Identifier: Apache-2.0
 ---- MODULE RichCluster ----
 (* Two RichNodes and the network between them. logged records each entry a node's log took,
-   through a set map of tuples. The configuration replaces NodeOut by MCNodeOut. *)
+   through a set map of tuples. The configuration replaces NodeOut by MCNodeOut and Kind by
+   MCKind. *)
 EXTENDS RichNode
 VARIABLES nodes, net, logged
 MCNodeOut == {}
+MCKind == {"only"}
 Range(sq) == {sq[i] : i \in DOMAIN sq}
 Logged(p, old, new) == {<<p, k, new.log[k]>> : k \in (Len(old.log) + 1)..Len(new.log)}
 TypeOK == /\ nodes \in [Id -> Node]

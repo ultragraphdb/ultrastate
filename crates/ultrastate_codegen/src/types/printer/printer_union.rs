@@ -3,6 +3,8 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+use std::collections::BTreeMap;
+
 use tla_tools_resolve::{DefId, Expr};
 
 use super::{Printed, Printer};
@@ -16,8 +18,10 @@ impl Printer<'_> {
     /// - a local a `match` bound to one variant: the variant of `to` with its tag, built from
     ///   the field bindings;
     /// - a union whose variants all belong to `to`: through `From`;
-    /// - a union that holds all variants of `to`: through `to::of_<from>`, whose fallback T3
-    ///   leaves unreachable.
+    /// - a union that holds all variants of `to`: through the function
+    ///   [`TypeTable::narrowing_name`] gives, whose fallback T3 leaves unreachable.
+    ///
+    /// `wider` is each field of the value that may exceed its type, and so of the result.
     ///
     /// # Errors
     /// [`GenError::Unsupported`] when the matched variant's tag or fields are not one of `to`'s,
@@ -27,10 +31,10 @@ impl Printer<'_> {
         ctx: DefId,
         expr: &Expr,
         env: &Env,
-        (code, from): (String, &str),
+        (code, from, wider): (String, &str, BTreeMap<String, RustType>),
         to: &str,
     ) -> Result<Printed, GenError> {
-        let typed = |built: String| Ok((built, RustType::Union(to.to_owned())));
+        let typed = |built: String| Ok((built, RustType::Union(to.to_owned(), wider)));
         if let Some((union, tag)) = env.variant.get(bare(&code).as_str())
             && union == from
         {
@@ -48,7 +52,8 @@ impl Printer<'_> {
         }
         if self.holds_all(from, to) {
             self.table.use_narrowing(to, from);
-            return typed(format!("{to}::of_{}({})", snake(from), bare(&code)));
+            let narrow = self.table.narrowing_name(to, from);
+            return typed(format!("{to}::{narrow}({})", bare(&code)));
         }
         Err(self.refuse(
             ctx,

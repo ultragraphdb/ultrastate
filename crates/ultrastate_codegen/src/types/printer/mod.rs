@@ -11,6 +11,7 @@ mod printer_call;
 mod printer_case;
 mod printer_except;
 mod printer_expr;
+mod printer_fields;
 mod printer_function;
 mod printer_helpers;
 mod printer_instance;
@@ -74,8 +75,8 @@ pub struct Printer<'m> {
     /// The functions the definition being printed calls, and the names of instances a local
     /// once hid: no local takes one of them.
     hidden: HashSet<String>,
-    /// The printed instances of each operator and expected sequence struct, in the order
-    /// printed; instances whose code is the same share one function.
+    /// The printed instances of each operator and expected sequence or bitset struct, in
+    /// the order printed; instances whose code is the same share one function.
     instances: HashMap<InstanceKey, Vec<Instance>>,
     top: Option<TopCase>,
     /// The definitions of each `LET`, by where its `IN` body starts.

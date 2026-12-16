@@ -4,31 +4,32 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use super::Printer;
-use crate::utils::code::uses;
+use crate::utils::code::{calls_or_maps, without_literals};
 use crate::utils::helpers::helpers;
 
 impl Printer<'_> {
     /// The helpers the printed functions and `extra` call, and the helpers those call, in the
-    /// helpers' order. `set_bits` is the width of `Set`. Comments call nothing.
+    /// helpers' order. `set_bits` is the width of `Set`. Comments and string literals call
+    /// nothing, nor does a method or a local of a helper's name.
     #[must_use]
     pub fn helpers(&self, extra: &str, set_bits: u32) -> Vec<(String, String)> {
         let mut text: String = self.functions().iter().map(|f| f.code()).collect();
         text.push_str(extra);
-        let code = without_comments(&text);
+        let code = without_text(&text);
         let all = helpers(set_bits);
         let mut wanted: Vec<&str> = all
             .iter()
-            .filter(|(n, _)| uses(&code, n))
+            .filter(|(n, _)| calls_or_maps(&code, n))
             .map(|(n, _)| *n)
             .collect();
         let callers: String = all
             .iter()
             .filter(|(n, _)| wanted.contains(n))
-            .map(|(_, c)| without_comments(c))
+            .map(|(_, c)| without_text(c))
             .collect();
         wanted.extend(
             all.iter()
-                .filter(|(n, _)| uses(&callers, n))
+                .filter(|(n, _)| calls_or_maps(&callers, n))
                 .map(|(n, _)| *n),
         );
         all.iter()
@@ -38,10 +39,11 @@ impl Printer<'_> {
     }
 }
 
-/// `code` without its comment lines.
-fn without_comments(code: &str) -> String {
-    code.lines()
+/// `code` without its comment lines and the text of its string literals.
+fn without_text(code: &str) -> String {
+    let lines: Vec<&str> = code
+        .lines()
         .filter(|l| !l.trim_start().starts_with("//"))
-        .collect::<Vec<_>>()
-        .join("\n")
+        .collect();
+    without_literals(&lines.join("\n"))
 }

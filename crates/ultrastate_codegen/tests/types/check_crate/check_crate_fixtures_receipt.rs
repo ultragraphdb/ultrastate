@@ -83,10 +83,10 @@ fn a_passing_fixture_writes_its_receipt_and_verify_accepts_it_at_other_threads()
     assert_eq!(std::fs::read_to_string(&file).unwrap(), text);
 }
 
-/// rich's configuration replaces `NodeOut`: its receipt says that `tla-rs` checked the
-/// replacement, and gives the obligations' budget.
+/// rich's configuration replaces `NodeOut` and `Kind`: its receipt names both, says that `tla-rs`
+/// checked the replacement of `NodeOut`, and gives the obligations' budget.
 #[test]
-fn a_receipt_names_the_obligations_budget_and_a_replaced_node_out() {
+fn a_receipt_names_the_obligations_budget_and_each_replaced_definition() {
     let file = receipt_file("receipt_rich");
     let output = receipt("rich", &file, &["--threads=2"]);
     let (out, err) = printed(&output);
@@ -98,6 +98,8 @@ fn a_receipt_names_the_obligations_budget_and_a_replaced_node_out() {
         "- `NodeOut` as the specification writes it, for `tla-rs`: the configuration replaces \
          it, and `tla-rs` checked the replacement. The outbox's capacity comes from the \
          specification's `NodeOut`, and the obligations check every step's outbox against it.\n",
+        "- `Kind` as the specification writes it: the configuration sets `Kind <- MCKind`, which \
+         the generated core and `tla-rs` both follow.\n",
         "- Obligations: `checked, budget 200000000`: ",
     ] {
         assert!(text.contains(part), "{part} in\n{text}");
@@ -112,7 +114,7 @@ fn a_receipt_names_the_obligations_budget_and_a_replaced_node_out() {
     );
     let mixed_text = std::fs::read_to_string(&mixed).unwrap();
     assert!(
-        !mixed_text.contains("`NodeOut` as the specification writes it"),
+        !mixed_text.contains("as the specification writes it"),
         "{mixed_text}"
     );
 }

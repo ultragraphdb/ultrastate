@@ -39,6 +39,18 @@ fn succeeded(output: &Output, what: &str) {
 /// a copy of the cluster fixtures, laid out as `flags` say, and the crate and the driver are
 /// compiled with debug assertions; and the crate's folder.
 pub fn drive(config: &str, name: &str, driver: &str, flags: &[&str]) -> (String, PathBuf) {
+    drive_planted(config, name, "", driver, flags)
+}
+
+/// As [`drive`], with the code `plant` added to the crate's root: the crate alone builds a value
+/// outside its type.
+pub fn drive_planted(
+    config: &str,
+    name: &str,
+    plant: &str,
+    driver: &str,
+    flags: &[&str],
+) -> (String, PathBuf) {
     let (spec, dir) = spec_scratch(&format!("cluster_{name}{}", flags.concat()), &fixture(""));
     let output = Command::new(env!("CARGO_BIN_EXE_gen"))
         .args(flags)
@@ -50,6 +62,8 @@ pub fn drive(config: &str, name: &str, driver: &str, flags: &[&str]) -> (String,
         .unwrap();
     succeeded(&output, "gen");
     let lib = dir.join(name).join("src/lib.rs");
+    let code = std::fs::read_to_string(&lib).unwrap();
+    std::fs::write(&lib, code + plant).unwrap();
     let rustc = |args: &[&str], file: &Path| {
         Command::new("rustc")
             .args([

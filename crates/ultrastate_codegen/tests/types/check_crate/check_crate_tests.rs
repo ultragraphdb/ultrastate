@@ -344,3 +344,45 @@ fn runs_alpha_as_a_mode_and_the_checks_as_tests_of_the_crate() {
     let lib = file("src/lib.rs");
     assert_code_contains(lib, "AlphaCheck, AlphaCount, CheckArgs");
 }
+
+/// The text of the file `path` of `check`, as the generator prints it.
+fn printed(check: &CheckCrate<'_>, path: &str) -> String {
+    let files = check.files();
+    let found = files.iter().find(|f| f.path() == Path::new(path));
+    found
+        .unwrap_or_else(|| panic!("no file {path}"))
+        .body()
+        .to_owned()
+}
+
+#[test]
+fn the_obligations_run_with_the_budget_given() {
+    let path = "src/types/obligation_steps/mod.rs";
+    let budget = |text: &str| {
+        let (_, rest) = text.split_once(".with_budget(").unwrap();
+        rest.split(')').next().unwrap().to_owned()
+    };
+    assert_eq!(budget(&printed(&check(), path)), "200_000_000");
+    let given = check().with_budget(1_234_567);
+    assert_eq!(budget(&printed(&given, path)), "1_234_567");
+}
+
+#[test]
+fn a_core_named_as_a_module_of_the_check_crate_is_imported_from_the_root() {
+    let named = |core: &str| CheckCrate::new(generated(), synod_model(), core, CONFIG).unwrap();
+    for core in ["types", "node", "message", "alpha", "conformance_receipt"] {
+        let check = named(core);
+        let mut imports = 0;
+        for file in check.files() {
+            let bare = file.body().matches(&format!("\nuse {core}::")).count();
+            assert_eq!(bare, 0, "{core}: {:?}", file.path());
+            imports += file.body().matches(&format!("\nuse ::{core}::")).count();
+        }
+        assert!(imports > 5, "{core}: {imports}");
+    }
+    // The crate's own module of that name keeps its exports.
+    let lib = printed(&named("types"), "src/lib.rs");
+    assert!(lib.contains("\npub use types::{AlphaCheck"), "{lib}");
+    let plain = printed(&check(), "src/alpha/mod.rs");
+    assert!(plain.contains("\nuse paxos_single::{Int, Set};"), "{plain}");
+}

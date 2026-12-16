@@ -53,8 +53,8 @@ impl Printer<'_> {
         let (it, element) = match self.elements_of(ctx, &bound.set, env)? {
             Some(found) => found,
             None => {
-                let (it, range, _) = self.iter_of(ctx, &bound.set, env)?;
-                (it, RustType::Int(range))
+                let found = self.iter_of(ctx, &bound.set, env)?;
+                (found.code, RustType::Int(found.range))
             }
         };
         let count = match &bound.pattern {
@@ -87,14 +87,13 @@ impl Printer<'_> {
             return Ok(None);
         }
         let (code, ty) = self.ex(ctx, set, env, None)?;
-        let RustType::Subset(name) = ty else {
+        let RustType::Subset(name, _) = ty else {
             return Ok(None);
         };
         match self.table.set_element(&name)? {
-            SetElement::Union(union) => Ok(Some((
-                format!("{code}.iter()"),
-                RustType::Union(union.clone()),
-            ))),
+            SetElement::Union(union) => {
+                Ok(Some((format!("{code}.iter()"), RustType::union(union))))
+            }
             SetElement::Tuple(_) => Err(self.refuse(ctx, set, "a bound over a set of tuples")),
         }
     }
@@ -114,16 +113,13 @@ impl Printer<'_> {
             return Err(self.refuse(ctx, expr, "an unbounded CHOOSE"));
         };
         let slot = self.one_slot(ctx, expr, pattern)?;
-        let (it, range, dom) = self.iter_of(ctx, set, env)?;
+        let found = self.iter_of(ctx, set, env)?;
+        let (it, range) = (found.code, found.range);
         let name = self.bound_name(ctx, env, set)?;
         env.bind(slot, name.clone(), RustType::Int(range));
         let (b, _) = self.ex(ctx, body, env, None)?;
         self.release(&name);
-        let constant = it.ends_with(".iter().copied()");
-        let span = dom
-            .as_deref()
-            .filter(|_| constant)
-            .and_then(|d| self.span(d));
+        let span = found.constant.as_deref().and_then(|d| self.span(d));
         let b = bare(&b);
         let (it, b) = match self.greatest(span.map(|(_, hi)| hi), &name, &b)? {
             Some(head) => (format!("{it}.rev()"), head),

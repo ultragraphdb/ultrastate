@@ -14,7 +14,8 @@ use crate::{GenError, RustType};
 impl Printer<'_> {
     /// A call: a standard operator inline, a module-level operator as a function call (a
     /// constant operator with an integer value as its `pub const`) printed for the sequence
-    /// struct `want` names, a `LET` definition by its local when one holds it, inlined otherwise.
+    /// or bitset struct `want` names, a `LET` definition by its local when one holds it, inlined
+    /// otherwise.
     pub(crate) fn call(
         &mut self,
         ctx: DefId,

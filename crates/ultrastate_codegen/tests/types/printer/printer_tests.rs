@@ -42,7 +42,7 @@ fn prints_a_definition_once() {
 #[test]
 fn prints_callees_before_their_callers() {
     let mut p = printer();
-    let node = RustType::Struct("Node".to_owned());
+    let node = RustType::record("Node");
     let (_, ty) = p.print_definition("MaxVoteDec", &[node]).unwrap();
     assert_eq!(ty, RustType::Int(IntRange::new(-1, 1)));
     let names: Vec<&str> = p.functions().iter().map(|f| f.name()).collect();
@@ -52,15 +52,9 @@ fn prints_callees_before_their_callers() {
 #[test]
 fn prints_step_with_an_arm_per_event() {
     let mut p = printer();
-    let params = [
-        RustType::Struct("Node".to_owned()),
-        RustType::Union("Event".to_owned()),
-    ];
+    let params = [RustType::record("Node"), RustType::union("Event")];
     let (name, ty) = p.print_definition("Step", &params).unwrap();
-    assert_eq!(
-        (name.as_str(), ty),
-        ("step", RustType::Struct("NodeOut".to_owned()))
-    );
+    assert_eq!((name.as_str(), ty), ("step", RustType::record("NodeOut")));
     let arms = p
         .functions()
         .iter()

@@ -154,17 +154,17 @@ impl CheckCrate<'_> {
                 Some((values, size))
             }
             RustType::Enum(name)
-            | RustType::Union(name)
-            | RustType::Struct(name)
-            | RustType::Subset(name)
+            | RustType::Union(name, _)
+            | RustType::Struct(name, _)
+            | RustType::Subset(name, _)
             | RustType::Seq(name, ..) => {
                 let size = u128::try_from(*enumerable.get(name)?).ok()?;
                 Some((format!("{prefix}{}::values()", snake(name)), size))
             }
             RustType::Bits(domain) => {
-                let values = self.generated.domains().get(domain)?;
+                let values = domain.values();
                 Some((
-                    format!("subsets({})", ints(values)),
+                    format!("subsets({})", ints(&values)),
                     subsets_size(values.len())?,
                 ))
             }

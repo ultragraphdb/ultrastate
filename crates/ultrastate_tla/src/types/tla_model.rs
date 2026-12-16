@@ -15,9 +15,15 @@ use tla_tools_resolve::{DefId, Expr, Spec};
 use crate::types::tla_module::library_of;
 use crate::utils::frame_reads::reads_outside;
 use crate::utils::process_guard;
+use crate::utils::reach;
 use crate::utils::typer::Typer;
 use crate::utils::unbound_read::{UnboundRead, unbound_read};
-use crate::{LoadError, ModelConstant, SubsetError, TlaModule, TlaType};
+use crate::{LoadError, ModelConstant, Replacement, SubsetError, TlaModule, TlaType};
+
+/// The definitions every generated core and its check crate read.
+const CORE: [&str; 9] = [
+    "Node", "Event", "Message", "NodeOut", "InitNode", "Step", "Init", "Next", "TypeOK",
+];
 
 /// A specification loaded under a model configuration, with its constants bound and an
 /// evaluator: what typing, the obligations and the oracle read. A process holds one model;
@@ -143,6 +149,46 @@ impl TlaModel {
         self.module
             .definition(name)
             .is_some_and(|def| self.override_of(def).is_some())
+    }
+
+    /// The definitions the configuration replaces, in the order it does. `translated` names the
+    /// invariants the generated core holds: each replacement states whether the core may read it.
+    #[must_use]
+    pub fn replacements(&self, translated: &[String]) -> Vec<Replacement> {
+        let mut roots = CORE.to_vec();
+        roots.extend(translated.iter().map(String::as_str));
+        let reached = reach::reached(self, &roots);
+        let mut found: Vec<Replacement> = Vec::new();
+        for (def, _) in &self.overrides {
+            let name = self.module.definition_name(*def).to_owned();
+            let in_core = self.module.definition(&name) == Some(*def) || reached.contains(def);
+            let line = self.replacement_of(*def).unwrap_or_default();
+            let replacement = Replacement::new(name, line, in_core);
+            if !found.contains(&replacement) {
+                found.push(replacement);
+            }
+        }
+        found
+    }
+
+    /// The replacement of the definition `def`, if the configuration replaces it, as a
+    /// configuration writes it.
+    pub(crate) fn replacement_of(&self, def: DefId) -> Option<String> {
+        let name = self.module.definition_name(def);
+        let scope = if self.module.definition(name) == Some(def) {
+            String::new()
+        } else {
+            let module = self.module.spec().def(def).module;
+            let module = self.module.spec().modules.get(module.index());
+            module.map_or_else(String::new, |module| format!("[{}]", module.name))
+        };
+        Some(match self.override_of(def)? {
+            ConstBinding::Def(target) => {
+                format!("{name} <-{scope} {}", self.module.definition_name(*target))
+            }
+            ConstBinding::Value(value) => format!("{name} ={scope} {value}"),
+            ConstBinding::Table(table) => format!("{name} ={scope} {table}"),
+        })
     }
 
     /// The configuration, as `tla-rs` parsed it.

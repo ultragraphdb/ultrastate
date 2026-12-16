@@ -3,22 +3,20 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+use std::collections::BTreeSet;
+
 use super::type_table_items::DERIVE;
 use crate::utils::names::cite;
 use crate::utils::wrap::{item_doc, method_doc};
 use crate::{IntRange, SetElement, TypeDef, TypeTable};
 
 /// The crate-private operations of a bitset struct, each with its code; `{W}` stands for the
-/// word type, `{B}` for its bits and `{E}` for the element type.
+/// word type, `{B}` for its bits, `{E}` for the element type and `{ASSERT}` for [`with_assert`].
+/// The doc of `with` is [`with_doc`]'s.
 const OPERATIONS: [(&str, &str); 5] = [
     (
         "with",
-        "    /// `self \\cup {x}`. The generated code adds only elements of the set's domain: the\n    \
-         /// obligations prove it of every message sent, and the type invariant, which the model\n    \
-         /// checks, of every element of a history variable. The fallback, which leaves the set as\n    \
-         /// it is, is never taken.\n    \
-         pub(crate) fn with(self, x: {E}) -> Self {\n        let i = {INDEX};\n        \
-         debug_assert!(i.is_some(), \"an element of the set's domain\");\n        \
+        "    pub(crate) fn with(self, x: {E}) -> Self {\n        let i = {INDEX};{ASSERT}\n        \
          let mut words = self.words;\n        if let Some(i) = i {\n            \
          if let Some(word) = words.get_mut(i / {B}) {\n                let one: {W} = 1;\n                \
          *word |= one << (i % {B});\n            }\n        }\n        Self { words }\n    }",
@@ -122,12 +120,7 @@ impl TypeTable {
                  self.words.get(i / {B}).is_some_and(|w| (*w >> (i % {B})) & 1 == 1)\n    }",
             ),
         ];
-        let used = self.set_ops.get(name);
-        for (op, code) in OPERATIONS {
-            if used.is_some_and(|ops| ops.contains(op)) {
-                items.push(fill(code));
-            }
-        }
+        items.extend(self.operations(name).iter().map(|code| fill(code)));
         items.extend(numbering);
         let doc = self.bitset_doc(def, &what);
         format!(
@@ -139,6 +132,21 @@ impl TypeTable {
 }
 
 impl TypeTable {
+    /// The code of each of [`OPERATIONS`] that the printed code calls on the bitset struct `name`.
+    fn operations(&self, name: &str) -> Vec<String> {
+        let Some(ops) = self.set_ops.get(name) else {
+            return Vec::new();
+        };
+        OPERATIONS
+            .iter()
+            .filter(|(op, _)| ops.contains(op))
+            .map(|(op, code)| match *op {
+                "with" => with_doc(ops) + &code.replace("{ASSERT}", with_assert(ops)),
+                _ => (*code).to_owned(),
+            })
+            .collect()
+    }
+
     /// The doc of the bitset struct `def` of the subsets of `what`: the conjunct of `TypeOK`
     /// that types a variable with it, or else the definition it comes from.
     fn bitset_doc(&self, def: &TypeDef, what: &str) -> String {
@@ -152,6 +160,39 @@ impl TypeTable {
                 "The subsets of {what} ({at}), as a bitset: bit `i` holds the element numbered `i`."
             ),
         })
+    }
+}
+
+/// The doc of `with`, by the uses `ops` of it: by the step or an invariant, with an element its
+/// type may place outside the set's domain (`with outside`) or not (`with inside`), or else by
+/// the cluster's variables alone.
+fn with_doc(ops: &BTreeSet<&'static str>) -> String {
+    method_doc(if ops.contains("with outside") {
+        "`self \\cup {x}`, or `self` when `x` lies outside the set's domain. The step may add such \
+         an `x` only to a set it stores, sends or does not read: the generator refuses any other \
+         use. The obligations prove that no set the step stores or sends holds one, and the type \
+         invariant, which the model checks, that no history variable does."
+    } else if ops.contains("with inside") {
+        "`self \\cup {x}`. The generated code adds only elements of the set's domain: their types \
+         place those the step adds in it, the obligations prove it of every message sent, and the \
+         type invariant, which the model checks, of every element of a history variable. The \
+         fallback, which leaves the set as it is, is never taken."
+    } else {
+        return "    /// `self \\cup {x}`. The generated code adds only elements of the set's domain: the\n    \
+                /// obligations prove it of every message sent, and the type invariant, which the model\n    \
+                /// checks, of every element of a history variable. The fallback, which leaves the set as\n    \
+                /// it is, is never taken.\n"
+            .to_owned();
+    })
+}
+
+/// The assertion of `with` that its element lies in the set's domain, unless the step may add
+/// one outside it.
+fn with_assert(ops: &BTreeSet<&'static str>) -> &'static str {
+    if ops.contains("with outside") {
+        ""
+    } else {
+        "\n        debug_assert!(i.is_some(), \"an element of the set's domain\");"
     }
 }
 

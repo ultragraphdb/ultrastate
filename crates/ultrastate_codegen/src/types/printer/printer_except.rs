@@ -24,19 +24,21 @@ impl Printer<'_> {
         let ExprKind::Except { base, updates } = &expr.kind else {
             return Err(GenError::Internal("an EXCEPT expected".to_owned()));
         };
-        let (b, bt) = self.ex(ctx, base, env, None)?;
+        let (b, mut ty) = self.ex(ctx, base, env, None)?;
         let r = self.fresh("r");
         let mut code = format!("{{ let mut {r} = {}; ", bare(&b));
         for update in updates {
-            let line = self.update(ctx, &r, &bt, update, env)?;
+            let (line, updated) = self.update(ctx, &r, &ty, update, env)?;
             code.push_str(&line);
+            ty = updated;
         }
         code.push_str(&format!("{r} }}"));
         self.release(&r);
-        Ok((code, bt))
+        Ok((code, ty))
     }
 
-    /// The statement that applies `update` to the copy `r` of type `bt`.
+    /// The statement that applies `update` to the copy `r` of type `bt`, and the copy's type
+    /// after it.
     fn update(
         &mut self,
         ctx: DefId,
@@ -44,7 +46,7 @@ impl Printer<'_> {
         bt: &RustType,
         update: &ExceptUpdate,
         env: &mut Env,
-    ) -> Result<String, GenError> {
+    ) -> Result<Printed, GenError> {
         let ty = self.path_ty(bt, &update.path)?;
         let old = self.fresh("old");
         let mut lvalue = r.to_owned();
@@ -83,7 +85,7 @@ impl Printer<'_> {
         }
         let target = if deref { format!("*{lvalue}") } else { lvalue };
         env.bind(update.at, old.clone(), ty.clone());
-        let (v, _) = self.ex(ctx, &update.value, env, Some(&ty))?;
+        let (v, vt) = self.ex(ctx, &update.value, env, Some(&ty))?;
         let read = if uses(&v, &old) {
             format!("let {old} = {}; ", ty.load(&target))
         } else {
@@ -94,11 +96,12 @@ impl Printer<'_> {
         for slot in &slots {
             self.release(slot);
         }
-        Ok(format!(
+        let line = format!(
             "{}{read}{target} = {}; {closing}",
             guards.join(""),
             ty.store(&v)
-        ))
+        );
+        Ok((line, self.with_part(bt, &update.path, &vt)?))
     }
 
     /// The entry at the key `k` of `lvalue`, of type `container`, to update, as an `Option`: a

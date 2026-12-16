@@ -16,7 +16,7 @@ mod check_crate_values_root;
 
 use std::collections::BTreeMap;
 
-use ultrastate_tla::{ObligationSettings, TlaModel, TlaType};
+use ultrastate_tla::{NodeTypes, ObligationSettings, Replacement, TlaModel, TlaType};
 
 use crate::utils::names::snake;
 use crate::{GenError, GeneratedCluster, GeneratedCrate};
@@ -34,6 +34,10 @@ pub struct CheckCrate<'g> {
     config: String,
     tla_types: BTreeMap<String, TlaType>,
     budget: u64,
+    /// The replacements of the definitions the core may read, `NodeOut` aside.
+    replacements: Vec<Replacement>,
+    /// Whether the specification's text gives the outbox's capacity.
+    capacity_written: bool,
 }
 
 impl<'g> CheckCrate<'g> {
@@ -41,7 +45,8 @@ impl<'g> CheckCrate<'g> {
     /// oracle loads the model configuration `config`, a path from the check crate's folder.
     ///
     /// # Errors
-    /// [`GenError::Unsupported`] when the crate holds no cluster.
+    /// [`GenError::Unsupported`] when the crate holds no cluster, or [`GenError::Subset`] when
+    /// the model's types cannot be read.
     pub fn new(
         generated: &'g GeneratedCrate,
         model: &TlaModel,
@@ -58,13 +63,13 @@ impl<'g> CheckCrate<'g> {
             )
         })?;
         // The TLA+ type of each type a definition of the model names: what enumerating its
-        // values and checking α against its set rest on. A definition the configuration
-        // replaces, as `NodeOut <- MCNodeOut`, names another set for `tla-rs`: its type's
-        // values are counted from the Rust type, and α is not checked against the set.
+        // values rests on. The core's `NodeOut` is the one the specification writes, so where
+        // the configuration replaces it, its values are counted from the Rust type. The core
+        // follows every other replacement, as the type does.
         let tla_types = generated
             .type_defs()
             .iter()
-            .filter(|def| !model.overrides(def.name()))
+            .filter(|def| def.name() != "NodeOut" || !model.overrides(def.name()))
             .filter_map(|def| Some((def.name().to_owned(), model.type_of(def.name()).ok()?)))
             .collect();
         Ok(Self {
@@ -74,6 +79,10 @@ impl<'g> CheckCrate<'g> {
             config: config.to_owned(),
             tla_types,
             budget: ObligationSettings::new().budget(),
+            replacements: (model.replacements(cluster.claims()).into_iter())
+                .filter(|replaced| replaced.in_core() && replaced.name() != "NodeOut")
+                .collect(),
+            capacity_written: NodeTypes::read(model)?.capacity_is_written(),
         })
     }
 

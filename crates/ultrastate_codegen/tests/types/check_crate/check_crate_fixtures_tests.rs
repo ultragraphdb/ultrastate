@@ -38,9 +38,11 @@ use check_workspace::{
 };
 use code_text::assert_code_contains;
 
-/// The workspace of `tiny`, `wide`, `mixed`, `rich`, `tinybug`, `tinyinit`, `tinyalpha`,
-/// `tinydecode`, `wideskip` and `widedecode`, generated and built once. `mixed` holds the shapes
-/// of values the others do not; `rich` sends messages whose fields are not integers.
+/// The workspace of `tiny`, `wide`, `mixed`, `rich`, `dense`, `message`, `tinybug`, `tinyinit`,
+/// `tinyalpha`, `tinydecode`, `wideskip` and `widedecode`, generated and built once. `mixed` holds the shapes
+/// of values the others do not; `rich` sends messages whose fields are not integers;
+/// `dense` shares sequence structs between sequences of different items; `message`, of SetsCluster
+/// and named as a module of its check crate, builds sets wider than those it stores.
 /// `tinybug` is `tiny` with two bugs in its generated core: from the count 0, `Bump` also flips
 /// `acked`, and `Node::try_new` admits a `v` of 2. `tinyinit` is `tiny` with a bug in its generated
 /// core: `TinyCluster::init` starts each node with the other's id. `tinyalpha` is `tiny` with three bugs in its
@@ -80,6 +82,20 @@ fn fixture_workspace() -> &'static (PathBuf, PathBuf) {
             "rich",
             &["--multiple_out_files"],
         );
+        generate(
+            &spec,
+            &dir,
+            "DenseCluster.cfg",
+            "dense",
+            &["--multiple_out_files"],
+        );
+        generate(
+            &spec,
+            &dir,
+            "SetsCluster.cfg",
+            "message",
+            &["--multiple_out_files"],
+        );
         plant_tiny(&spec, &dir);
         plant_wide(&spec, &dir);
         write_workspace(
@@ -89,6 +105,8 @@ fn fixture_workspace() -> &'static (PathBuf, PathBuf) {
                 "wide",
                 "mixed",
                 "rich",
+                "dense",
+                "message",
                 "tinybug",
                 "tinyinit",
                 "tinyalpha",
@@ -132,6 +150,8 @@ fn the_fixture_clusters_explore_to_the_counts_of_tla_rs() {
         ("tiny", 612, 2340),
         ("wide", 1835, 6633),
         ("rich", 438, 1330),
+        ("dense", 48, 113),
+        ("message", 784, 21_032),
     ] {
         let (printed, code) = report(name, &["plain", "--threads=2"]);
         agrees(name, &printed, code);
@@ -142,12 +162,25 @@ fn the_fixture_clusters_explore_to_the_counts_of_tla_rs() {
 
 #[test]
 fn every_pair_the_fixture_explorations_apply_agrees_with_step() {
-    for name in ["tiny", "wide", "rich"] {
+    for name in ["tiny", "wide", "rich", "dense", "message"] {
         let (printed, code) = report(name, &["steps", "--threads=3"]);
         agrees(name, &printed, code);
         let applied = number(&printed, "pairs applied");
         assert!(applied > 0);
         assert_eq!(number(&printed, "pairs checked"), applied);
+    }
+}
+
+/// `dense` sends sequences whose items lie outside the set of a narrower sequence met first: a
+/// network that loses one has other successors.
+#[test]
+fn sequences_that_share_a_struct_cross_the_network_as_in_tla_rs() {
+    let (printed, code) = report("dense", &["edges", "--threads=2"]);
+    agrees("dense", &printed, code);
+    assert_eq!(number(&printed, "states compared"), 48);
+    for side in ["generated", "tla-rs"] {
+        let edges = number(&printed, &format!("edges {side} distinct"));
+        assert_eq!(edges, 113, "{side}");
     }
 }
 
@@ -209,7 +242,7 @@ fn counts(printed: &str, name: &str) -> String {
 
 #[test]
 fn alpha_of_the_fixtures_is_init_node_and_injective_over_every_small_type() {
-    for name in ["tiny", "wide", "mixed", "rich"] {
+    for name in ["tiny", "wide", "mixed", "rich", "dense", "message"] {
         let (printed, code) = report(name, &["alpha"]);
         assert_eq!(code, Some(0), "{printed}");
         assert_eq!(line(&printed, "verdict"), "pass");

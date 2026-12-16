@@ -12,7 +12,9 @@ use ultrastate_tla::{
 
 use crate::types::domain_source::DomainSource;
 use crate::utils::names::{is_variant_name, upper, variant_name};
-use crate::{GenError, IntRange, RustType, TypeDef, TypeField, TypeKind, TypeTable, TypeVariant};
+use crate::{
+    GenError, IntRange, RustType, SetDomain, TypeDef, TypeField, TypeKind, TypeTable, TypeVariant,
+};
 
 impl TypeTable {
     /// The types of `model`'s node: `Node`, then `Event` after the unions it joins, then
@@ -36,9 +38,11 @@ impl TypeTable {
             field_values: HashMap::new(),
             anonymous: 0,
             seq_ops: BTreeMap::new(),
+            shared_seqs: BTreeSet::new(),
             same_values: BTreeMap::new(),
             narrowings: BTreeSet::new(),
             set_ops: BTreeMap::new(),
+            proved: false,
             records: BTreeMap::new(),
             unions: BTreeMap::new(),
             typed_by: BTreeMap::new(),
@@ -159,9 +163,11 @@ impl TypeTable {
                 Some(at.clone()),
             ));
         };
-        self.note_set(IntRange::new(lo, hi), at)?;
-        let dom = self.domain_constant(model, domain, at)?;
-        Ok(RustType::Bits(self.canonical(&dom)))
+        let _hull = self.note_set(IntRange::new(lo, hi), at)?;
+        let _dom = self.domain_constant(model, domain, at)?;
+        SetDomain::of(domain.values().iter().copied())
+            .map(RustType::Bits)
+            .ok_or_else(|| GenError::Internal("a set outside 0..64".to_owned()))
     }
 
     /// An array for the functions of `function`, whose domain is `0..n`.
@@ -203,7 +209,7 @@ impl TypeTable {
             self.defs
                 .push(TypeDef::new(name, TypeKind::Struct(fields), at));
         }
-        Ok(RustType::Struct(name.to_owned()))
+        Ok(RustType::record(name))
     }
 
     /// The enum of `union`, defined after the unions its definition joins and its fields' types.
@@ -215,7 +221,7 @@ impl TypeTable {
         let name = named(union.name(), "a union of tagged records")?;
         self.check_unlike_seq(model, name)?;
         if self.is_defined(name) {
-            return Ok(RustType::Union(name.to_owned()));
+            return Ok(RustType::union(name));
         }
         for part in union_parts(model, name) {
             if let Ok(TlaType::Union(joined)) = model.type_of(&part) {
@@ -238,7 +244,7 @@ impl TypeTable {
         let _typed = self.unions.insert(name.to_owned(), union.clone());
         self.defs
             .push(TypeDef::new(name, TypeKind::Union(variants), at));
-        Ok(RustType::Union(name.to_owned()))
+        Ok(RustType::union(name))
     }
 
     /// `fields` with their Rust types.

@@ -17,4 +17,6 @@ mod rewrite_tests;
 #[cfg(test)]
 mod search_tests;
 #[cfg(test)]
+mod step_capacity_tests;
+#[cfg(test)]
 mod unbound_read_tests;

@@ -75,3 +75,11 @@ fn each_refusal_names_the_construct() {
         assert_eq!(refusal.to_string(), expected);
     }
 }
+
+#[test]
+fn the_refusal_of_a_replaced_bseq_gives_the_line_of_the_configuration() {
+    assert_eq!(
+        Refusal::ReplacedBSeq("BSeq <- MCBSeq".to_owned()).to_string(),
+        "BSeq, which the configuration replaces: BSeq <- MCBSeq; TLA-core reads BoundedSeq's only"
+    );
+}

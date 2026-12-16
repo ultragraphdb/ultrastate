@@ -32,4 +32,6 @@ mod publish_report;
 #[cfg(test)]
 mod rust_type;
 #[cfg(test)]
+mod set_domain_tests;
+#[cfg(test)]
 mod type_table;

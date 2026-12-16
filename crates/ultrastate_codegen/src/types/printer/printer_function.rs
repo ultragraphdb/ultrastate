@@ -19,14 +19,14 @@ use crate::utils::tidy::tidy;
 use crate::{FnGroup, FnItem, GenError, RustType};
 
 /// The definitions the crate exports: the node's step and initial state.
-const PUBLIC: [&str; 2] = ["Step", "InitNode"];
+pub(super) const PUBLIC: [&str; 2] = ["Step", "InitNode"];
 
 /// A printed body: its code and type, the parameters' locals, and every local it took.
 type Body = (String, RustType, Vec<String>, HashSet<String>);
 
 impl Printer<'_> {
     /// Prints the function `name` of `def` with parameters of `tys`, its body printed for the
-    /// sequence struct `seq` when one is given; returns its result type.
+    /// sequence or bitset struct `seq` when one is given; returns its result type.
     ///
     /// A local takes no name of a function the body calls. The name of an instance printed
     /// while the body is printed is known only once printed, so the body is printed again,

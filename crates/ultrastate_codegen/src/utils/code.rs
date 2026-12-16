@@ -5,6 +5,8 @@
 
 //! Shaping of printed Rust: parentheses, identifiers and variant patterns.
 
+use std::collections::BTreeSet;
+
 use crate::utils::names::{is_keyword, snake, variant_name};
 
 /// The variant tagged `tag` of the union `U` as the generated crate writes it, in an expression
@@ -35,6 +37,15 @@ pub(crate) fn case_name(union: &str) -> String {
 pub(crate) fn constructor_name(tag: &str) -> String {
     let mut name = snake(&variant_name(tag));
     while is_keyword(&name) || ["case", "index", "from_index"].contains(&name.as_str()) {
+        name.push_str("_value");
+    }
+    name
+}
+
+/// `stem`, with `_value` appended while `taken` holds it; `taken` holds the name from then on.
+pub(crate) fn free_name(stem: &str, taken: &mut BTreeSet<String>) -> String {
+    let mut name = stem.to_owned();
+    while !taken.insert(name.clone()) {
         name.push_str("_value");
     }
     name
@@ -94,6 +105,25 @@ pub(crate) fn calls_or_maps(code: &str, name: &str) -> bool {
                 .is_some_and(|before| before.ends_with(".map("));
         called || mapped
     })
+}
+
+/// `code`, which holds no comment, with every string literal empty: its words name no item.
+pub(crate) fn without_literals(code: &str) -> String {
+    let mut out = String::with_capacity(code.len());
+    let (mut inside, mut escaped) = (false, false);
+    for c in code.chars() {
+        if inside && escaped {
+            escaped = false;
+        } else if inside && c == '\\' {
+            escaped = true;
+        } else if c == '"' {
+            inside = !inside;
+            out.push(c);
+        } else if !inside {
+            out.push(c);
+        }
+    }
+    out
 }
 
 /// `code` with each use of `name`, as [`uses`] counts them, replaced by `to`.

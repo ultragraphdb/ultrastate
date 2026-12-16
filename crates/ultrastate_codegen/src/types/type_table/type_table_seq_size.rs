@@ -18,7 +18,7 @@ impl TypeTable {
             RustType::Int(_)
             | RustType::Bool
             | RustType::Bits(_)
-            | RustType::Subset(_)
+            | RustType::Subset(..)
             | RustType::Enum(_) => 1,
             RustType::Array(len, element) => self.scalars(element).saturating_mul(wide(*len)),
             RustType::Seq(_, capacity, element) => self
@@ -26,12 +26,12 @@ impl TypeTable {
                 .saturating_mul(wide(*capacity))
                 .saturating_add(1),
             RustType::Opt(element) => self.scalars(element).saturating_add(1),
-            RustType::Struct(name) => self
+            RustType::Struct(name, _) => self
                 .struct_fields(name)
                 .unwrap_or_default()
                 .iter()
                 .fold(0, |sum, field| sum.saturating_add(self.scalars(field.ty()))),
-            RustType::Union(name) => {
+            RustType::Union(name, _) => {
                 let variants = self.union_variants(name).unwrap_or_default();
                 let largest = variants.iter().map(|v| self.variant_scalars(v)).max();
                 largest.unwrap_or(0).saturating_add(1)
@@ -45,7 +45,7 @@ impl TypeTable {
     pub(super) fn byte_bounds(&self, ty: &RustType) -> (u128, u128) {
         match ty {
             RustType::Int(_) | RustType::Bool | RustType::Bits(_) | RustType::Enum(_) => (1, 8),
-            RustType::Subset(name) => {
+            RustType::Subset(name, _) => {
                 let count =
                     self.defs
                         .iter()
@@ -77,10 +77,10 @@ impl TypeTable {
                 let (lo, hi) = self.byte_bounds(element);
                 (lo, hi.saturating_add(8))
             }
-            RustType::Struct(name) => {
+            RustType::Struct(name, _) => {
                 self.fields_bounds(self.struct_fields(name).unwrap_or_default())
             }
-            RustType::Union(name) => {
+            RustType::Union(name, _) => {
                 let variants = self.union_variants(name).unwrap_or_default();
                 variants.iter().fold((1, 8), |(lo, hi), v| {
                     let (l, h) = self.fields_bounds(v.fields());
@@ -116,10 +116,10 @@ pub(super) fn stem(element: &RustType) -> Option<String> {
         RustType::Bool => Some("Bool".to_owned()),
         RustType::Bits(_) => Some("Set".to_owned()),
         RustType::Enum(name)
-        | RustType::Struct(name)
-        | RustType::Union(name)
+        | RustType::Struct(name, _)
+        | RustType::Union(name, _)
         | RustType::Seq(name, _, _)
-        | RustType::Subset(name) => Some(name.clone()),
+        | RustType::Subset(name, _) => Some(name.clone()),
         RustType::Array(len, element) => Some(format!("{}Array{len}", stem(element)?)),
         RustType::Opt(_) | RustType::Unknown => None,
     }

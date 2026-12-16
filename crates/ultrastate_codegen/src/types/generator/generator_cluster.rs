@@ -62,10 +62,12 @@ impl Generator<'_> {
             .enumerate()
             .map(|(i, (field, ty, _))| (i, (format!("self.{field}"), ty.clone())))
             .collect();
+        printer.table_mut().set_proved(true);
         code.init = init_values(printer, &shape, &fields)?;
         code.history = history_values(printer, &shape, &fields, &code, &vars)?;
+        printer.table_mut().set_proved(false);
         let (claims, left) = code.print_claims(printer, model, &vars)?;
-        if let (_, RustType::Subset(net), _) = field(&fields, shape.net().index())? {
+        if let (_, RustType::Subset(net, _), _) = field(&fields, shape.net().index())? {
             printer.table_mut().use_set_op(net, "with");
         }
         let table = printer.table();
@@ -132,7 +134,7 @@ fn node_ids(
     let module = printer.model().module();
     let ids = module.definition_name(shape.node_ids());
     let (_, nodes, tla) = field(fields, shape.nodes().index())?;
-    let node = RustType::Struct("Node".to_owned());
+    let node = RustType::record("Node");
     let refused = || {
         GenError::unsupported(
             format!("the nodes {tla}, which are not a function from {ids} to Node"),
@@ -169,7 +171,7 @@ fn check_network(
             var_at(printer, shape.net().index()),
         )
     };
-    let RustType::Subset(set) = net else {
+    let RustType::Subset(set, _) = net else {
         return Err(refused());
     };
     if table.set_element(set)? != &SetElement::Union("Message".to_owned()) {
@@ -259,12 +261,12 @@ fn history_values(
         let scope = ExprScope {
             params: vec![
                 (code.node.clone(), id.clone()),
-                (code.event.clone(), RustType::Union("Event".to_owned())),
+                (code.event.clone(), RustType::union("Event")),
             ],
             lets: vec![(
                 shape.result(),
                 code.result.clone(),
-                RustType::Struct("NodeOut".to_owned()),
+                RustType::record("NodeOut"),
             )],
             vars: vars.clone(),
             locals: code.locals(),
@@ -275,10 +277,11 @@ fn history_values(
     Ok(values)
 }
 
-/// `code`, of type `got`, where a value of `want` is expected.
+/// `code`, of type `got`, where a value of `want` is expected. What a set's elements, or the
+/// fields of a message or record, may hold beyond `want` is left to the type invariant.
 fn checked(code: &str, got: &RustType, want: &RustType) -> Result<String, GenError> {
     let merged = got.merge(want)?;
-    if merged != *want {
+    if merged.without_domains() != want.without_domains() {
         return Err(GenError::unsupported(
             format!("a value of {got:?} where {want:?} is expected"),
             None,

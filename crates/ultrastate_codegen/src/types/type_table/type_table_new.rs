@@ -6,6 +6,8 @@
 use tla_tools_value::{Symbol, Value};
 use ultrastate_tla::{Field, RecordType, TlaModel, TlaType};
 
+use super::type_table_domain::item_type;
+use super::type_table_names::locals;
 use crate::utils::names::{snake, variant_name};
 use crate::utils::wrap::method_doc;
 use crate::{GenError, IntRange, RustType, TypeDef, TypeField, TypeTable};
@@ -74,10 +76,10 @@ impl TypeTable {
         let sentinel = typed.and_then(|(_, sentinel)| sentinel.as_ref());
         let doc = match sentinel {
             Some((name, literals)) if !valid.is_empty() => {
-                let same: Vec<String> = fields
+                let same: Vec<String> = locals(fields)
                     .iter()
                     .zip(literals)
-                    .map(|(field, value)| equals(&snake(field.name()), value))
+                    .map(|(x, value)| equals(x, value))
                     .collect();
                 valid = format!("({valid}) || ({})", same.join(" && "));
                 format!("`None` unless each lies in its set or the record is `{name}`")
@@ -119,15 +121,15 @@ impl TypeTable {
         tla: Option<&[Field]>,
     ) -> Result<CheckedFields, GenError> {
         let (mut params, mut checks, mut inits) = (Vec::new(), Vec::new(), Vec::new());
-        for field in fields {
+        for (field, x) in fields.iter().zip(locals(fields)) {
             let f = snake(field.name());
             let typed = tla
                 .and_then(|all| all.iter().find(|t| t.name() == field.name()))
                 .map(Field::ty);
-            params.push(format!("{f}: {}", field.ty().compute_type()?));
-            checks.extend(self.condition(field.ty(), typed, &f, 0));
-            inits.push(if field.ty().is_int() {
-                format!("{f}: {}", field.ty().store(&f))
+            params.push(format!("{x}: {}", field.ty().compute_type()?));
+            checks.extend(self.condition(field.ty(), typed, &x, 0));
+            inits.push(if field.ty().is_int() || f != x {
+                format!("{f}: {}", field.ty().store(&x))
             } else {
                 f
             });
@@ -137,7 +139,7 @@ impl TypeTable {
 
     /// The condition that `code`, a value of the Rust type `rust` and the TLA+ type `tla` if
     /// known, lies in its set; `None` when every value of `rust` does. `depth` numbers the
-    /// bindings of nested arrays.
+    /// bindings of nested arrays and sequences.
     pub(super) fn condition(
         &self,
         rust: &RustType,
@@ -146,13 +148,7 @@ impl TypeTable {
         depth: usize,
     ) -> Option<String> {
         match rust {
-            RustType::Int(range) => {
-                let values = match tla {
-                    Some(TlaType::Int(domain)) => domain.values().to_vec(),
-                    Some(_) | None => (range.lo()..=range.hi()).collect(),
-                };
-                Some(within(&values, code))
-            }
+            RustType::Int(_) => Some(within(&self.integers(rust, tla)?, code)),
             RustType::Bool => match tla {
                 Some(TlaType::Bool(values)) if values.len() == 1 => {
                     Some(if values.contains(&true) {
@@ -163,33 +159,29 @@ impl TypeTable {
                 }
                 Some(_) | None => None,
             },
-            RustType::Bits(domain) => {
-                let values = match tla {
-                    Some(TlaType::Subset(element)) => {
-                        let TlaType::Int(d) = &**element else {
-                            return None;
-                        };
-                        d.values().to_vec()
-                    }
-                    Some(_) | None => self.domains.get(domain)?.clone(),
-                };
-                self.mask(&values, code)
-            }
+            RustType::Bits(_) => self.mask(&self.integers(rust, tla)?, code),
             RustType::Array(_, element) => {
-                let range = match tla {
-                    Some(TlaType::Function(function)) => Some(function.range()),
-                    Some(_) | None => None,
-                };
                 let item = format!("item{depth}");
-                let inner = self.condition(element, range, &element.load(&item), depth + 1)?;
+                let inner =
+                    self.condition(element, item_type(tla), &element.load(&item), depth + 1)?;
                 Some(format!("{code}.iter().all(|&{item}| {inner})"))
             }
+            // The struct's own constructor admits the items of every sequence type that shares
+            // it.
+            RustType::Seq(name, _, element) => {
+                let own = item_type(tla);
+                if self.admits(element, own, self.held_sequences(name)?.element()) {
+                    return None;
+                }
+                let item = format!("item{depth}");
+                let inner = self.condition(element, own, &item, depth + 1)?;
+                Some(format!("{code}.iter().all(|{item}| {inner})"))
+            }
             RustType::Enum(_)
-            | RustType::Struct(_)
-            | RustType::Union(_)
+            | RustType::Struct(..)
+            | RustType::Union(..)
             | RustType::Opt(_)
-            | RustType::Seq(..)
-            | RustType::Subset(_)
+            | RustType::Subset(..)
             | RustType::Unknown => None,
         }
     }

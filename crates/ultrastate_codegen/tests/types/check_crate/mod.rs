@@ -9,4 +9,6 @@
 #[cfg(test)]
 mod check_crate_decode_tests;
 #[cfg(test)]
+mod check_crate_receipt_text_tests;
+#[cfg(test)]
 mod check_crate_tests;

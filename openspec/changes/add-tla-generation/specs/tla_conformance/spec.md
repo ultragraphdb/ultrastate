@@ -12,6 +12,12 @@ the value back.
 - **WHEN** α is applied to `init_node(p)` for every priest `p`
 - **THEN** each result equals `tla-rs`'s evaluation of `InitNode(p)`
 
+#### Scenario: A type the configuration replaces
+- **WHEN** the configuration replaces `Kind`, a set of strings a message field holds
+- **THEN** α and its inverse are checked over every value of `Kind`, `Message` and `Event`, without
+  looking `Kind`'s values up in the set: the oracle calls no replaced definition by name, though
+  it follows the replacement in every definition that reads it
+
 #### Scenario: Injectivity
 - **WHEN** α is applied to every value of a generated type with a domain of at most 2¹⁶ values
 - **THEN** no two values map to the same TLA+ value
@@ -30,7 +36,8 @@ the value back.
 The generated `step` and `tla-rs`'s evaluation of `Step` SHALL agree, for each distinct
 reachable pair of node and event that the cluster exploration applies, through α on the next state and
 the outbox. The same SHALL hold on each pair of node and event on which the obligations evaluate an
-arm of `Step`, with their default settings:
+arm of `Step`, with their default settings but the budget of evaluations a check that `gen` ran
+with:
 - each pair of an arm's joint check: the fields the arm reads at every value, the other fields at
   the first value of their domain, times every event of its tag;
 - for an arm whose calls the obligations abstract, which evaluates no node: for each tuple of the
@@ -153,7 +160,10 @@ Beside each generated crate, in `out/<core>.receipt.md`, a receipt SHALL record:
 - the disagreements, which must be none;
 - what it does not claim: what lies outside the bounds, the gaps the checks state, and what the
   claims assume, including that `tla-rs` checked the configuration's `NodeOut` where the
-  configuration replaces it;
+  configuration replaces it, with the outbox's capacity said to come from the specification's
+  `NodeOut` or, where that reads a replaced definition, from the replacement; and each other
+  definition the configuration replaces, as `X <- Y` or `X = value`, that the root module names
+  or that the node, the cluster or a translated invariant reads;
 - the obligations' budget of evaluations a check;
 - the commits of the generator, `tla-rs` and the spec: the generated files' header values, the
   SHA-256 of their `Content:` lines, `tla-rs`'s pinned commit and the SHA-256 of the
@@ -179,6 +189,11 @@ the committed receipt apart from them.
 #### Scenario: Receipt after a passing run
 - **WHEN** the conformance checks pass on `paxos_single`
 - **THEN** the receipt lists `TypeOK`, Consistent, OutcomeChosen and the refinement of `Voting` as model-checked within 3 priests, ballots 0–1 and decrees 0–1, and holding for the generated cluster through the bisimulation
+
+#### Scenario: Replaced definitions
+- **WHEN** the configuration of `rich` sets `NodeOut <- MCNodeOut` and `Kind <- MCKind`
+- **THEN** the receipt states both, and that the generated core and `tla-rs` both follow `Kind`'s
+  replacement; the receipt of a model without a replacement states none
 
 #### Scenario: A failing check
 - **WHEN** a check of a receipt's run fails, or the bug control passes a check

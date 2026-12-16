@@ -213,8 +213,8 @@ impl Printer<'_> {
     }
 }
 
-/// Whether `ty` is the same wherever the value is used: fixed, and no set literal whose domain
-/// the context sets.
+/// Whether `ty` is the same wherever the value is used: fixed, and not the empty set, which is
+/// of any type.
 pub(super) fn settled(ty: &RustType) -> bool {
     match ty {
         RustType::Bits(domain) => !domain.is_empty(),
@@ -225,9 +225,9 @@ pub(super) fn settled(ty: &RustType) -> bool {
         RustType::Int(_)
         | RustType::Bool
         | RustType::Enum(_)
-        | RustType::Subset(_)
-        | RustType::Struct(_)
-        | RustType::Union(_) => true,
+        | RustType::Subset(..)
+        | RustType::Struct(..)
+        | RustType::Union(..) => true,
     }
 }
 

@@ -20,45 +20,47 @@ impl Printer<'_> {
         env: &mut Env,
         name: &str,
     ) -> Result<Printed, GenError> {
-        let code = self.with_items(ctx, &format!("{name}::EMPTY"), items, env, name)?;
-        Ok((code, RustType::Subset(name.to_owned())))
+        self.with_items(ctx, (&format!("{name}::EMPTY"), false), items, env, name)
     }
 
-    /// `set` with each of `items` added, `set` a value of the bitset struct `name`.
+    /// `set` with each of `items` added, `set` a value of the bitset struct `name` that may
+    /// lack an element when `partial`.
     fn with_items(
         &mut self,
         ctx: DefId,
-        set: &str,
+        (set, mut partial): (&str, bool),
         items: &[Expr],
         env: &mut Env,
         name: &str,
-    ) -> Result<String, GenError> {
+    ) -> Result<Printed, GenError> {
         let mut code = set.to_owned();
         for item in items {
-            let x = self.set_item(ctx, item, env, name)?;
-            self.table.use_set_op(name, "with");
+            let (x, inside) = self.set_item(ctx, item, env, name)?;
+            partial |= !inside;
+            self.table.note_with(name, inside);
             code = format!("{code}.with({x})");
         }
-        Ok(code)
+        Ok((code, RustType::Subset(name.to_owned(), partial)))
     }
 
     /// `item` printed as an element of the bitset struct `name`: a value of its union, or a
-    /// tuple written out whose items are integers.
+    /// tuple written out whose items are integers; and whether every value it may take is one of
+    /// the struct's elements.
     pub(super) fn set_item(
         &mut self,
         ctx: DefId,
         item: &Expr,
         env: &mut Env,
         name: &str,
-    ) -> Result<String, GenError> {
+    ) -> Result<(String, bool), GenError> {
         match self.table.set_element(name)?.clone() {
             SetElement::Union(union) => {
-                let want = RustType::Union(union);
+                let want = RustType::union(&union);
                 let (code, ty) = self.ex(ctx, item, env, Some(&want))?;
-                if ty != want {
+                if ty.declared() != want {
                     return Err(self.refuse(ctx, item, &format!("an element of {name} of {ty:?}")));
                 }
-                Ok(bare(&code))
+                Ok((bare(&code), ty == want))
             }
             SetElement::Tuple(ranges) => {
                 let ExprKind::Tuple(parts) = &item.kind else {
@@ -68,24 +70,26 @@ impl Printer<'_> {
                     return Err(self.refuse(ctx, item, "a tuple of other than the set's arity"));
                 }
                 let mut printed = Vec::new();
-                for part in parts {
+                let mut inside = true;
+                for (part, values) in parts.iter().zip(&ranges) {
                     let (code, ty) = self.ex(ctx, part, env, None)?;
-                    if ty.range().is_none() {
+                    let Some(range) = ty.range() else {
                         return Err(self.refuse(
                             ctx,
                             part,
                             "an item of a tuple other than an integer",
                         ));
-                    }
+                    };
+                    inside &= values.contains(&range);
                     printed.push(bare(&code));
                 }
-                Ok(format!("({})", printed.join(", ")))
+                Ok((format!("({})", printed.join(", ")), inside))
             }
         }
     }
 
     /// `x \in s` or `x \notin s` (`member`), `s` a value of the bitset struct `name`, through
-    /// `contains`.
+    /// `contains`, which is false for an `x` outside the struct's elements.
     pub(super) fn subset_member(
         &mut self,
         ctx: DefId,
@@ -94,30 +98,36 @@ impl Printer<'_> {
         env: &mut Env,
         name: &str,
     ) -> Result<Printed, GenError> {
-        let x = self.set_item(ctx, x, env, name)?;
+        let (x, _) = self.set_item(ctx, x, env, name)?;
         let test = format!("{}.contains({x})", paren(s));
         let code = if member { test } else { format!("!{test}") };
         Ok((code, RustType::Bool))
     }
 
-    /// `a \subseteq b`, `a \cup b`, `a \cap b` or `a \ b` (`op`), `a` the value `left` of the
-    /// bitset struct `name`. `a \cup {x, ...}` adds the elements with `with`.
+    /// `a \subseteq b`, `a \cup b`, `a \cap b` or `a \ b` (`op`), `a` the value `left`, of type
+    /// `at`, of the bitset struct `name`. `a \cup {x, ...}` adds the elements with `with`. Only
+    /// `\cup` takes a set that may lack an element, and its result may lack it too.
     pub(super) fn subset_op(
         &mut self,
         ctx: DefId,
         (expr, op): (&Expr, Builtin),
-        (left, right): (&str, &Expr),
+        (first, left, at): (&Expr, &str, &RustType),
+        right: &Expr,
         env: &mut Env,
         name: &str,
     ) -> Result<Printed, GenError> {
-        let set = RustType::Subset(name.to_owned());
+        let set = RustType::subset(name);
         if let (Builtin::Cup, ExprKind::SetEnum(items)) = (op, &right.kind) {
-            let code = self.with_items(ctx, &paren(left), items, env, name)?;
-            return Ok((code, set));
+            let left = (paren(left), at.may_lack());
+            return self.with_items(ctx, (&left.0, left.1), items, env, name);
         }
         let (b, bt) = self.ex(ctx, right, env, Some(&set))?;
-        if bt != set {
+        if bt.declared() != set {
             return Err(self.refuse(ctx, expr, &format!("a set operation of {name} and {bt:?}")));
+        }
+        if op != Builtin::Cup {
+            self.check_whole(ctx, first, at, "a set operation on")?;
+            self.check_whole(ctx, right, &bt, "a set operation on")?;
         }
         let method = match op {
             Builtin::SubsetEq => "is_subset",
@@ -154,7 +164,7 @@ impl Printer<'_> {
         let ty = if op == Builtin::SubsetEq {
             RustType::Bool
         } else {
-            set
+            at.merge(&bt)?
         };
         Ok((code, ty))
     }

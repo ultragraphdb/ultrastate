@@ -64,8 +64,8 @@ impl CheckCrate<'_> {
             (TypeKind::Struct(fields), None) => self
                 .combinations(fields, None, enumerable)
                 .is_some_and(|n| n <= CANDIDATES),
-            (TypeKind::Seq(element, capacity), _) => self
-                .seq_candidates(element, *capacity, enumerable)
+            (TypeKind::Seq(element, held), _) => self
+                .seq_candidates(element, held, enumerable)
                 .is_some_and(|(_, n)| n <= CANDIDATES),
             (TypeKind::BitSet(element, _), _) => match element {
                 SetElement::Union(union) => enumerable.contains_key(union),
@@ -102,9 +102,9 @@ impl CheckCrate<'_> {
                     .unwrap_or_default(),
                 None,
             ),
-            (TypeKind::Seq(element, capacity), _) => (
-                self.seq_candidates(element, *capacity, enumerable)
-                    .map(|(items, _)| seq_values(name, &items, *capacity))
+            (TypeKind::Seq(element, held), _) => (
+                self.seq_candidates(element, held, enumerable)
+                    .map(|(items, _)| seq_values(name, &items, held.capacity()))
                     .unwrap_or_default(),
                 None,
             ),
@@ -118,6 +118,8 @@ impl CheckCrate<'_> {
             "Every value of `{name}` ({}), and α checked over them.",
             cite(def.location())
         ));
+        // The oracle does not apply a definition the configuration replaces.
+        let set = set.filter(|set| !self.replacements.iter().any(|r| r.name() == *set));
         let (what, set) = match set {
             Some(set) => ("TLA+ set", format!("Some(\"{set}\")")),
             None => ("type", "None".to_owned()),
@@ -184,62 +186,66 @@ fn union_values(name: &str, variants: &[TypeVariant], candidates: &[Vec<String>]
     values + &fns
 }
 
-/// Each field of the variant `v` of `union`, by its Rust name, with an expression that yields
-/// each of its values; `None` when a field holds a value the check crate cannot build.
+/// For each field of the variant `v` of `union`, an expression that yields each of its values,
+/// and their number; `None` when a field holds a value the check crate cannot build.
 pub(super) fn variant_fields(
     v: &TypeVariant,
     union: &UnionType,
     enumerable: &Enumerable,
-) -> Option<Vec<(String, String)>> {
+) -> Option<Vec<(String, u128)>> {
     let typed = union.variant(v.tag())?;
     v.fields()
         .iter()
         .map(|f| {
             let tla = typed.fields().iter().find(|t| t.name() == f.name())?;
-            Some((snake(f.name()), field_values(tla.ty(), f.ty(), enumerable)?))
+            field_values(tla.ty(), f.ty(), enumerable)
         })
         .collect()
 }
 
-/// An expression that yields each value of the TLA+ type `tla`, stored as `rust`; `None` for
-/// a value the check crate cannot build. A sequence of at most one value is an `Option`.
+/// An expression that yields each value of the TLA+ type `tla`, stored as `rust`, and the number
+/// it yields; `None` for a value the check crate cannot build. A sequence struct yields every
+/// sequence it holds, those of the other types that share it included, which the checked
+/// constructor of the value that holds it refuses. A sequence of at most one value is an
+/// `Option`.
 pub(super) fn field_values(
     tla: &TlaType,
     rust: &RustType,
     enumerable: &Enumerable,
-) -> Option<String> {
+) -> Option<(String, u128)> {
     match (tla, rust) {
-        (TlaType::Int(domain), RustType::Int(_)) => Some(ints(domain.values())),
-        (TlaType::Bool(values), RustType::Bool) => Some(format!(
-            "[{}]",
-            values
-                .iter()
-                .map(ToString::to_string)
-                .collect::<Vec<_>>()
-                .join(", ")
-        )),
+        (TlaType::Int(domain), RustType::Int(_)) => {
+            Some((ints(domain.values()), tla.cardinality()?))
+        }
+        (TlaType::Bool(values), RustType::Bool) => {
+            let values: Vec<String> = values.iter().map(ToString::to_string).collect();
+            Some((format!("[{}]", values.join(", ")), tla.cardinality()?))
+        }
         (TlaType::Enum(_), RustType::Enum(name))
-        | (TlaType::Union(_), RustType::Union(name))
-        | (TlaType::Record(_), RustType::Struct(name))
-        | (TlaType::Subset(_), RustType::Subset(name))
-        | (TlaType::Seq(_), RustType::Seq(name, ..)) => enumerable
-            .contains_key(name)
-            .then(|| format!("super::{}::values()", snake(name))),
+        | (TlaType::Union(_), RustType::Union(name, _))
+        | (TlaType::Record(_), RustType::Struct(name, _))
+        | (TlaType::Subset(_), RustType::Subset(name, _))
+        | (TlaType::Seq(_), RustType::Seq(name, ..)) => {
+            let count = u128::try_from(*enumerable.get(name)?).ok()?;
+            Some((format!("super::{}::values()", snake(name)), count))
+        }
         (TlaType::Subset(element), RustType::Bits(_)) => {
             if let TlaType::Int(domain) = &**element {
-                Some(format!("subsets({})", ints(domain.values())))
+                let subsets = format!("subsets({})", ints(domain.values()));
+                Some((subsets, tla.cardinality()?))
             } else {
                 None
             }
         }
-        (TlaType::Seq(seq), RustType::Opt(element)) if seq.capacity() == 1 => Some(format!(
-            "options({})",
-            field_values(seq.element(), element, enumerable)?
-        )),
-        (TlaType::Function(function), RustType::Array(len, element)) => Some(format!(
-            "arrays::<_, {len}>({})",
-            field_values(function.range(), element, enumerable)?
-        )),
+        (TlaType::Seq(seq), RustType::Opt(element)) if seq.capacity() == 1 => {
+            let (values, count) = field_values(seq.element(), element, enumerable)?;
+            Some((format!("options({values})"), count.checked_add(1)?))
+        }
+        (TlaType::Function(function), RustType::Array(len, element)) => {
+            let (values, count) = field_values(function.range(), element, enumerable)?;
+            let count = count.checked_pow(u32::try_from(*len).ok()?)?;
+            Some((format!("arrays::<_, {len}>({values})"), count))
+        }
         _ => None,
     }
 }

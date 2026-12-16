@@ -143,13 +143,14 @@ canonical module is `crates/ultrastate_tla/tla/BoundedSeq.tla`, which a spec cop
 generated type. A capacity
 in the model configuration would hide a type in the configuration and depend on directives (D11).
 
-**D17 The network numbers every finite message type.** `net` stays a bitset over `Message`. The
+**D17 The network numbers finite message types.** `net` stays a bitset over `Message`. The
 index of a message is mixed-radix over its fields, each by a dense index of its own type: an
-integer by its offset, `BOOLEAN` as 0 and 1, a set over `k` values as its `k`-bit mask, a function
+integer by its offset, `BOOLEAN` as 0 and 1, a set over `k` integers as its `k`-bit mask, a function
 `[D -> T]` as `|D|` digits of base `|T|`, `BSeq(S, n)` by its length's offset and then base `|S|`,
-records and unions as for messages. The typer's exact cardinalities size it. All three protocols
-send messages that carry a log, a set or a function; restating them as integers would contort the
+and a record by its fields. The typer's exact cardinalities size it. All three protocols send
+messages that carry a log, a set or a function; restating them as integers would contort the
 specs. A message type of more than 2^20 values is refused, since `net` then costs 128 KiB a state.
+So is a field that holds a tagged union or a set of other than integers: no protocol sends one.
 
 **D18 Set maps.** `{f(x) : x \in S}` is translated when its result is a bitset: one insertion per
 element of `S`. Raft's histories need it.

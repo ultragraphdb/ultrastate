@@ -189,10 +189,10 @@ fn a_definition_only_a_later_bound_one_reads_is_printed_in_its_value() {
 }
 
 #[test]
-fn a_set_literal_and_literal_arithmetic_are_inlined() {
+fn a_set_literal_is_bound_and_literal_arithmetic_is_inlined() {
     let code = printed("Unbound");
     assert!(
-        code.contains("(bit(k.rem_euclid(4)) | bit(k.rem_euclid(4))) == bit((1 + 2) + (1 + 2))"),
+        code.contains("let t = bit(k.rem_euclid(4)); (t | t) == bit((1 + 2) + (1 + 2))"),
         "{code}"
     );
 }

@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use ultrastate_codegen::{GenError, IntRange, RustType, TypeKind, TypeTable};
+use ultrastate_codegen::{GenError, IntRange, RustType, SetDomain, TypeKind, TypeTable};
 
 use crate::utils_tests::synod_model;
 
@@ -49,10 +49,13 @@ fn maps_each_field_to_a_rust_type() {
     let field = |name: &str| node.iter().find(|f| f.name() == name).unwrap().ty().clone();
     assert_eq!(field("me"), RustType::Int(IntRange::new(0, 2)));
     assert_eq!(field("status"), RustType::Enum("Status".to_owned()));
-    assert_eq!(field("quorum"), RustType::Bits("PRIEST".to_owned()));
+    assert_eq!(
+        field("quorum"),
+        RustType::Bits(SetDomain::of(0..=2).unwrap())
+    );
     assert_eq!(
         field("prevVotes"),
-        RustType::Array(3, Box::new(RustType::Struct("VoteSlot".to_owned())))
+        RustType::Array(3, Box::new(RustType::record("VoteSlot")))
     );
     assert_eq!(node.len(), 11);
     assert_eq!(node[0].location().line(), 38);

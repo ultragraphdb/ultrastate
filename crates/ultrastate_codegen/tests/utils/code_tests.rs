@@ -5,9 +5,11 @@
 
 //! The unit tests of `src/utils/code.rs`, compiled into the library: the helpers are internal.
 
+use std::collections::BTreeSet;
+
 use crate::utils::code::{
-    atomic, bare, calls, calls_or_maps, case_name, case_variant, constructor_name, is_simple,
-    is_untyped, paren, rename, unblock, use_count, uses, variant,
+    atomic, bare, calls, calls_or_maps, case_name, case_variant, constructor_name, free_name,
+    is_simple, is_untyped, paren, rename, unblock, use_count, uses, variant, without_literals,
 };
 
 #[test]
@@ -165,4 +167,18 @@ fn maps_with_a_function_but_passes_no_local_of_its_name() {
     assert!(!calls_or_maps("x.map(r_2)", "r"));
     assert!(!calls_or_maps("pub fn acked(&self) -> [Int; 3] {", "acked"));
     assert!(calls_or_maps("fn f() { acked(me, a) }", "acked"));
+}
+
+#[test]
+fn a_free_name_is_the_stem_until_it_is_taken() {
+    let mut taken = BTreeSet::from(["at".to_owned(), "at_value".to_owned()]);
+    assert_eq!(free_name("bit", &mut taken), "bit");
+    assert_eq!(free_name("bit", &mut taken), "bit_value");
+    assert_eq!(free_name("at", &mut taken), "at_value_value");
+}
+
+#[test]
+fn a_string_literal_holds_no_code() {
+    let code = r#"f("at (1)"); g("a \" at(2)", "\\"); at(3)"#;
+    assert_eq!(without_literals(code), r#"f(""); g("", ""); at(3)"#);
 }

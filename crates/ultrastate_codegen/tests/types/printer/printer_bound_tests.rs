@@ -14,7 +14,8 @@ use std::sync::OnceLock;
 
 use tla_tools_value::Value;
 use ultrastate_codegen::{
-    CrateWriter, GeneratedCrate, Generator, IntRange, Printer, Provenance, RustType, TypeTable,
+    CrateWriter, GeneratedCrate, Generator, IntRange, Printer, Provenance, RustType, SetDomain,
+    TypeTable,
 };
 use ultrastate_tla::TlaModel;
 
@@ -99,14 +100,14 @@ fn printer() -> Printer<'static> {
 
 #[test]
 fn cardinality_ranges_over_the_size_of_the_domain() {
-    let node = RustType::Struct("Node".to_owned());
+    let node = RustType::record("Node");
     let (_, ty) = printer().print_definition("CardSeen", &[node]).unwrap();
     assert_eq!(ty, RustType::Int(IntRange::new(0, 4)));
 }
 
 #[test]
 fn choose_drops_the_least_conjunct_only_over_a_domain_of_0_to_n() {
-    let set = RustType::Bits("PRIEST".to_owned());
+    let set = RustType::Bits(SetDomain::of(0..=2).unwrap());
     let mut p = printer();
     let _slot = p
         .print_definition("LeastSlot", std::slice::from_ref(&set))

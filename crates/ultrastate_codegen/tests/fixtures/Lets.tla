@@ -94,10 +94,10 @@ Step(s, e) ==
          LET a == s.n + e.l
          IN  LET b == a * 3
              IN  Quiet([s EXCEPT !.v = b + b])
-    \* Definitions with parameters called twice that stay inlined: arguments of sets over
-    \* different domains; a set literal, whose domain only its use fixes; a closure whose
-    \* result over both calls' arguments overflows where each call's does not; a call whose
-    \* argument, a call of the closure, falls outside the arguments it was printed for.
+    \* Closures called twice: with sets over different domains, and returning a set literal.
+    \* Then two definitions that stay inlined: one whose result over both calls' arguments
+    \* overflows where each call's does not, and one called with a call of itself, which falls
+    \* outside the arguments it was printed for.
     [] e.tag = "Sets" ->
          LET c(t) == IF 1 \in t THEN 1 ELSE 0
          IN  Quiet([s EXCEPT !.v = c(s.q) + c({x \in 0..2 : x > e.l})])
@@ -118,8 +118,8 @@ Shapes(k) ==
   IN  \* a line comment
       ((u + w) * (LET z == u IN z + z))
 
-\* Not reached by Step: a definition only a later one reads, and values whose type or form a
-\* binding would change.
+\* Not reached by Step: a definition only a later one reads, a set a local holds, and a sum of
+\* literals printed at each use.
 Chain(k) ==
   LET a1 == k + 1
       b1 == a1 * 2

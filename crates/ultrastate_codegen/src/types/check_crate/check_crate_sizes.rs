@@ -24,8 +24,9 @@ const TOO_MANY_CANDIDATES: &str = "more than 2^22 candidate values";
 const UNBUILT: &str = "holds a value the check crate cannot build";
 
 impl CheckCrate<'_> {
-    /// The number of values of the type `name`: its TLA+ set's when a definition names it,
-    /// otherwise what its storage holds. `None` beyond `u128` or for no type.
+    /// The number of values of the type `name`: its TLA+ set's when a definition names it, a
+    /// sequence struct's from the sequences it holds, otherwise what its storage holds. `None`
+    /// beyond `u128` or for no type.
     pub(super) fn def_size(&self, name: &str) -> Option<u128> {
         if let Some(tla) = self.tla_types.get(name) {
             return tla.cardinality();
@@ -39,7 +40,7 @@ impl CheckCrate<'_> {
             TypeKind::Struct(fields) => product(fields.iter().map(|f| self.rust_size(f.ty()))),
             // Every enum and union is a set a definition names, typed above.
             TypeKind::Enum(_) | TypeKind::Union(_) => None,
-            TypeKind::Seq(element, capacity) => sequences(self.rust_size(element)?, *capacity),
+            TypeKind::Seq(_, held) => TlaType::Seq(held.clone()).cardinality(),
             TypeKind::BitSet(_, count) => 2_u128.checked_pow(u32::try_from(*count).ok()?),
         }
     }
@@ -52,14 +53,11 @@ impl CheckCrate<'_> {
             RustType::Int(range) => u128::try_from(range.hi() - range.lo() + 1).ok(),
             RustType::Bool => Some(2),
             RustType::Enum(name)
-            | RustType::Struct(name)
-            | RustType::Union(name)
+            | RustType::Struct(name, _)
+            | RustType::Union(name, _)
             | RustType::Seq(name, ..)
-            | RustType::Subset(name) => self.def_size(name),
-            RustType::Bits(domain) => {
-                let values = self.generated.domains().get(domain)?.len();
-                2_u128.checked_pow(u32::try_from(values).ok()?)
-            }
+            | RustType::Subset(name, _) => self.def_size(name),
+            RustType::Bits(domain) => 2_u128.checked_pow(u32::try_from(domain.len()).ok()?),
             RustType::Array(len, element) => self
                 .rust_size(element)?
                 .checked_pow(u32::try_from(*len).ok()?),
@@ -87,8 +85,8 @@ impl CheckCrate<'_> {
         };
         let candidates = typed.and_then(|def| match def.kind() {
             TypeKind::Struct(fields) => self.combinations(fields, record, enumerable),
-            TypeKind::Seq(element, capacity) => self
-                .seq_candidates(element, *capacity, enumerable)
+            TypeKind::Seq(element, held) => self
+                .seq_candidates(element, held, enumerable)
                 .map(|(_, n)| n),
             TypeKind::Enum(_) | TypeKind::Union(_) | TypeKind::BitSet(..) => None,
         });

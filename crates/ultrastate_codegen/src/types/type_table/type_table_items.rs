@@ -34,7 +34,7 @@ impl TypeTable {
                     items.push(self.union_item(def, variants, field_vis)?);
                     continue;
                 }
-                TypeKind::Seq(element, capacity) => self.seq_code(def, &doc, element, *capacity)?,
+                TypeKind::Seq(element, held) => self.seq_code(def, &doc, element, held)?,
                 TypeKind::BitSet(element, count) => self.bitset_code(def, element, *count),
             };
             items.push(TypeItem::new(def.name(), code));

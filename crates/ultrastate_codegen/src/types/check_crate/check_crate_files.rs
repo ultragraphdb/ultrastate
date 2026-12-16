@@ -3,6 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::CheckCrate;
@@ -154,6 +155,18 @@ const TEMPLATES: [(&str, &str); 35] = [
     ),
 ];
 
+/// What the receipt says of the outbox's capacity beside a replaced `NodeOut`, where the
+/// specification's text gives it and where another replaced definition does; each continues a
+/// string literal.
+const CAPACITY: [&str; 2] = [
+    " The outbox's capacity comes \\
+                 from the specification's `NodeOut`, and the obligations check every step's \\
+                 outbox against it.",
+    " The outbox's capacity comes \\
+                 from another replaced definition, which the specification's `NodeOut` reads, \\
+                 and the obligations check every step's outbox against it.",
+];
+
 /// The tests of a check crate, by path below `tests/`. The texts are in `templates/check/`.
 const TEST_TEMPLATES: [(&str, &str); 3] = [
     (
@@ -202,19 +215,65 @@ impl CheckCrate<'_> {
                 self.substitute(text),
             ));
         }
+        self.rooted(files)
+    }
+
+    /// `files` with each import of the core written `use ::core_name::`, when the core's name is
+    /// also a module of this crate, which an import without the `::` may name instead.
+    fn rooted(&self, files: Vec<GeneratedFile>) -> Vec<GeneratedFile> {
+        let modules: BTreeSet<&str> = (files.iter())
+            .flat_map(|file| file.path().iter())
+            .filter_map(|part| part.to_str())
+            .map(|part| part.strip_suffix(".rs").unwrap_or(part))
+            .collect();
+        if !modules.contains(self.core.as_str()) {
+            return files;
+        }
+        let (bare, rooted) = (
+            format!("\nuse {}::", self.core),
+            format!("\nuse ::{}::", self.core),
+        );
         files
+            .iter()
+            .map(|file| GeneratedFile::new(file.path(), file.body().replace(&bare, &rooted)))
+            .collect()
     }
 
     /// `text` with the names of this crate, its core and the cluster in place of `__CHECK__`,
     /// `__CORE__`, `__MODEL__`, `__CLUSTER__` and `__NODES__`, and the obligations' budget, as
-    /// `200_000_000`, in place of `__BUDGET__`.
+    /// `200_000_000`, in place of `__BUDGET__`; `__CAPACITY__` and `__REPLACED__` give way to what
+    /// the receipt says of the definitions the configuration replaces.
     fn substitute(&self, text: &str) -> String {
-        text.replace("__CHECK__", &self.name())
+        let [written, replaced] = CAPACITY;
+        let capacity = if self.capacity_written {
+            written
+        } else {
+            replaced
+        };
+        text.replace("__CAPACITY__", capacity)
+            .replace("__REPLACED__", &self.replaced())
+            .replace("__CHECK__", &self.name())
             .replace("__CORE__", &self.core)
             .replace("__MODEL__", &self.model_name())
             .replace("__CLUSTER__", self.cluster.name())
             .replace("__NODES__", self.cluster.nodes())
             .replace("__BUDGET__", &grouped(self.budget))
+    }
+
+    /// The statements that add to the receipt's gaps each definition but `NodeOut` the
+    /// configuration replaces where the core may read it.
+    fn replaced(&self) -> String {
+        (self.replacements.iter())
+            .map(|replaced| {
+                let gap = format!(
+                    "`{}` as the specification writes it: the configuration sets `{}`, which the \
+                     generated core and `tla-rs` both follow.",
+                    replaced.name(),
+                    replaced.line()
+                );
+                format!("\n        gaps.push({gap:?}.to_owned());")
+            })
+            .collect()
     }
 
     /// The manifest, below its header.

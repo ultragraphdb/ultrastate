@@ -9,4 +9,6 @@
 // own (`Cargo.toml`): each process holds the model of its fixture.
 
 #[cfg(test)]
+mod printer_subset_tests;
+#[cfg(test)]
 mod printer_tests;

@@ -70,7 +70,7 @@ const RICH: AlphaCounts = (
         ("Slot", 4, "4"),
         ("Node", 14976, "14976"),
         ("LocalEvent", 3, "3"),
-        ("Kind", 1, "1"),
+        ("Kind", 1, "-"),
         ("Color", 2, "2"),
         ("Entry", 6, "6"),
         ("EntrySeq1", 7, "-"),
@@ -114,12 +114,63 @@ const MIXED: AlphaCounts = (
     ],
 );
 
-/// The α check of the fixture `name`; `mixed` for any name but `tiny`, `wide` and `rich`.
+/// Those of the fixture `dense`, whose sequence structs hold the sequences of every type that
+/// shares them.
+const DENSE: AlphaCounts = (
+    2,
+    &[
+        ("IntSeq2", 13, "-"),
+        ("Node", 672, "672"),
+        ("BoolSeq1", 2, "-"),
+        ("Pair", 6, "6"),
+        ("Vote", 3, "3"),
+        ("IntSeq1", 6, "-"),
+        ("SetSeq1", 17, "-"),
+        ("IntSeq1Seq1", 4, "-"),
+        ("Message", 1020, "1020"),
+        ("Event", 1022, "1022"),
+        ("MessageSeq1", 1021, "-"),
+        ("[IntSeq2; 2]", 169, "-"),
+    ],
+    &[
+        ("NodeOut", TOO_MANY),
+        ("MessageSet", TOO_MANY),
+        ("DenseCluster", TOO_MANY),
+        ("[Node; 2]", TOO_MANY),
+    ],
+);
+
+/// Those of the fixture `message`, whose `Set` is wider than the sets of its node.
+const MESSAGE: AlphaCounts = (
+    2,
+    &[
+        ("bool", 2, "-"),
+        ("Int", 3, "-"),
+        ("ValValSet", 16, "-"),
+        ("Node", 1536, "1536"),
+        ("LocalEvent", 15, "15"),
+        ("Message", 2, "2"),
+        ("Event", 17, "17"),
+        ("Option<Message>", 3, "-"),
+        ("NodeOut", 4608, "-"),
+        ("QZ", 32, "-"),
+        ("MessageSet", 4, "-"),
+    ],
+    &[
+        ("Set", TOO_MANY),
+        ("SetsCluster", TOO_MANY),
+        ("[Node; 2]", TOO_MANY),
+    ],
+);
+
+/// The α check of the fixture `name`; `mixed` for any other name.
 pub fn alpha_counts(name: &str) -> AlphaCounts {
     match name {
         "tiny" => TINY,
         "wide" => WIDE,
         "rich" => RICH,
+        "dense" => DENSE,
+        "message" => MESSAGE,
         _ => MIXED,
     }
 }

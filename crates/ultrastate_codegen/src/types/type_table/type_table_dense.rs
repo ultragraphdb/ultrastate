@@ -30,8 +30,8 @@ impl TypeTable {
     /// the bindings of nested closures.
     ///
     /// # Errors
-    /// [`GenError::Unsupported`] for a union or a bitset struct, which a field cannot index
-    /// here; [`GenError::Range`] for a type of more values than `i64` counts.
+    /// [`GenError::Internal`] for a union or a bitset struct, which the index refuses in a field
+    /// before it prints; [`GenError::Range`] for a type of more values than `i64` counts.
     pub(super) fn dense_index(
         &self,
         (rust, tla): (&RustType, &TlaType),
@@ -73,15 +73,10 @@ impl TypeTable {
                 let step = format!("{} + {} + 1", scaled(&acc, count), paren(&inner));
                 Ok(fold(&format!("{x}.iter()"), (&acc, &it), &step))
             }
-            (RustType::Struct(name), TlaType::Record(record)) => {
+            (RustType::Struct(name, _), TlaType::Record(record)) => {
                 self.record_index(name, record, x, depth)
             }
-            _ => Err(GenError::unsupported(
-                format!(
-                    "an index over a value of {rust:?}, which holds a union or a set of other than integers"
-                ),
-                None,
-            )),
+            _ => Err(unindexed(rust)),
         }
     }
 
@@ -146,15 +141,10 @@ impl TypeTable {
                 (r, radix, count),
                 depth,
             ),
-            (RustType::Struct(name), TlaType::Record(record)) => {
+            (RustType::Struct(name, _), TlaType::Record(record)) => {
                 self.record_value(name, record, (r, radix, count), depth)
             }
-            _ => Err(GenError::unsupported(
-                format!(
-                    "an index over a value of {rust:?}, which holds a union or a set of other than integers"
-                ),
-                None,
-            )),
+            _ => Err(unindexed(rust)),
         }
     }
 
@@ -261,6 +251,9 @@ impl TypeTable {
         (r, radix, count): Digit<'_>,
         depth: usize,
     ) -> Result<String, GenError> {
+        if capacity == 0 {
+            return Ok(format!("{name}::try_from_items([])?"));
+        }
         let base = count_of(element)?;
         let d = format!("d{depth}");
         let (mut arms, mut offset, mut block) = (Vec::new(), 0_i64, 1_i64);
@@ -324,4 +317,10 @@ impl TypeTable {
             .and_then(|(_, sentinel)| sentinel.as_ref())
             .map(|(_, literals)| literals.clone())
     }
+}
+
+/// The fault of an index over a value of `rust`, which holds a union or a set of other than
+/// integers.
+fn unindexed(rust: &RustType) -> GenError {
+    GenError::Internal(format!("an index over a value of {rust:?}"))
 }

@@ -50,6 +50,8 @@ pub enum Refusal {
     UnsupportedType(String),
     /// A definition `BSeq` other than the one of the library module `BoundedSeq`.
     RedefinedBSeq,
+    /// `BSeq` replaced by the model configuration, as the configuration writes it.
+    ReplacedBSeq(String),
     /// A capacity of `BSeq(S, n)` that is not a constant non-negative integer, as written.
     SeqCapacity(String),
     /// A cluster specification whose `Init`, `Next` or action differs from the shape `TLA-core`

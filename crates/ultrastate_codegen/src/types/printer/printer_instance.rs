@@ -6,6 +6,7 @@
 use tla_tools_resolve::DefId;
 use tla_tools_value::Value;
 
+use super::printer_function::PUBLIC;
 use super::{InstanceKey, Printed, Printer};
 use crate::types::const_item::ConstItem;
 use crate::types::const_value::ConstValue;
@@ -35,12 +36,14 @@ impl Printer<'_> {
         };
         if self.found(&(def, Some(name)), tys).is_none() {
             match self.found(&(def, None), tys) {
-                Some((_, ty)) if ty == *seq => return self.keyed(def, None, tys),
+                Some((_, ty)) if ty.built_name() == seq.built_name() => {
+                    return self.keyed(def, None, tys);
+                }
                 Some(_) => {}
                 None => {
                     let saved = self.checkpoint();
                     match self.keyed(def, None, tys) {
-                        Ok(plain) if plain.1 == *seq => return Ok(plain),
+                        Ok(plain) if plain.1.built_name() == seq.built_name() => return Ok(plain),
                         _ => self.rollback(saved),
                     }
                 }
@@ -79,6 +82,12 @@ impl Printer<'_> {
         } else {
             (widened, first?)
         };
+        // The obligations prove what these two return to be of its declared type.
+        let ty = if PUBLIC.contains(&self.spec().def(def).name.as_str()) {
+            ty.declared()
+        } else {
+            ty
+        };
         // Code equal to an earlier instance's calls no function printed since: only the new
         // function goes. The types it noted stay, as a bitset's width for its wider range.
         let name = match self.same_code(&key, &name) {
@@ -114,8 +123,8 @@ impl Printer<'_> {
     }
 
     /// The name of a new instance of `key` for `def`: named after `def`, with the name of the
-    /// expected sequence struct appended; the first instance takes it, a later one adds `_2`,
-    /// `_3`, ..., the first no function takes.
+    /// expected sequence or bitset struct appended; the first instance takes it, a later one
+    /// adds `_2`, `_3`, ..., the first no function takes.
     fn instance_name(&self, def: DefId, key: &InstanceKey) -> String {
         let base = match &key.1 {
             Some(strukt) => format!(

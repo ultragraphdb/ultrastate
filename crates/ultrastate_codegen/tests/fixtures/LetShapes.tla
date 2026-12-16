@@ -22,7 +22,7 @@ Sure(f, r, k) ==
   IN  <<[a |-> x1], f[x1], [b |-> x1].b, ~(x1 = 1), {x1} \cup {1}, x1 + 1, x1 => k,
         IF x1 THEN 1 ELSE 2, x1 /\ k, x1 \/ k, \E y \in 0..x1 : y = 1,
         CHOOSE y \in {x1} : y = 1, {y \in {x1} : y = 1}, [f EXCEPT ![x1] = 1],
-        [r EXCEPT !.a = x1], <<x1>>, Id(x1)>>
+        [r EXCEPT !.a = x1], <<x1>>, Id(x1), {y + 1 : y \in {x1}}>>
 
 \* No use evaluated whenever the IN body is.
 Unsure(f, r, e, k) ==
@@ -31,7 +31,7 @@ Unsure(f, r, e, k) ==
   IN  <<IF k THEN x2 ELSE 2, IF k THEN 1 ELSE x2, k /\ x2, k \/ x2, k => x2,
         \E y \in 0..3 : y = x2, \E y \in 0..3, z \in 0..x2 : TRUE, CHOOSE y \in 0..3 : y = x2,
         {y \in 0..3 : y = x2}, [y \in 0..3 |-> x2], [y \in 0..x2 |-> 1], [f EXCEPT ![1] = x2],
-        [f EXCEPT ![0][x2] = 1], CASE e.tag = "A" -> x2 [] OTHER -> x2, g(x2)>>
+        [f EXCEPT ![0][x2] = 1], CASE e.tag = "A" -> x2 [] OTHER -> x2, g(x2), {x2 : y \in 0..3}>>
 
 \* Uses through the body of another LET definition, called twice.
 Through(k) ==

@@ -56,12 +56,12 @@ fn flags(owner: &str, name: &str) -> Vec<bool> {
 
 #[test]
 fn every_part_computed_before_a_branch_is_evaluated() {
-    assert_eq!(flags("Sure", "x1"), vec![true; 17]);
+    assert_eq!(flags("Sure", "x1"), vec![true; 18]);
 }
 
 #[test]
 fn no_part_behind_a_branch_or_a_closure_is_evaluated() {
-    assert_eq!(flags("Unsure", "x2"), vec![false; 16]);
+    assert_eq!(flags("Unsure", "x2"), vec![false; 17]);
 }
 
 #[test]

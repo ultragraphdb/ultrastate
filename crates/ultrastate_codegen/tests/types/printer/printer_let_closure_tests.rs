@@ -85,15 +85,29 @@ fn a_closure_called_in_branches_alone_takes_no_argument_its_body_does_not_read()
 }
 
 #[test]
+fn a_closure_takes_sets_of_different_domains_and_returns_a_set_literal() {
+    let sets = function("step_sets");
+    assert!(sets.contains("let c = move |t: Set| -> i32 {"), "{sets}");
+    assert!(
+        sets.contains("c(s.q) + c((0..=2).filter(|&x| x > i32::from(e_l))"),
+        "{sets}"
+    );
+    let lit = function("step_lit");
+    assert!(
+        lit.contains("let z = move |x: i32| -> Set { bit(x) };"),
+        "{lit}"
+    );
+    assert!(lit.contains("z(i32::from(e_l)) | z(1)"), "{lit}");
+}
+
+#[test]
 fn a_definition_whose_closure_would_not_serve_every_call_is_inlined() {
-    // Sets over different domains, a set literal, a result over both calls' arguments that
-    // overflows, and an argument that is a call of the closure itself.
-    for arm in ["step_sets", "step_lit", "step_over", "step_nest"] {
+    // A result over both calls' arguments that overflows, and an argument that is a call of the
+    // closure itself.
+    for arm in ["step_over", "step_nest"] {
         let code = function(arm);
         assert!(!code.contains("move |"), "{code}");
     }
-    assert!(function("step_sets").contains("({ let t = s.q; if bit_in(1, t) {"));
-    assert!(function("step_lit").contains("({ let x = i32::from(e_l); bit(x) }) | bit(1)"));
     assert!(function("step_over").contains("((0 * 40000) * ({ let x = i32::from(e_l) * 10000;"));
     assert!(
         function("step_nest")

@@ -42,7 +42,7 @@ pub use types::{
     AdmittedPair, ArmPairs, ArmReport, ClusterShape, ClusterTypes, ClusterVariable, EnumType,
     Field, FunctionType, IntDomain, Location, ModelCheck, ModelConstant, NodeTypes,
     ObligationFailure, ObligationReport, ObligationSettings, ObligationSubject, Obligations,
-    OperatorReport, Oracle, PairKind, PairVisit, RecordType, Refusal, Sentinel, SeqType,
-    StateSetComparison, StepArm, SubsetCheck, TlaModel, TlaModule, TlaType, UnionType, ValueKey,
-    Variant, Violation,
+    OperatorReport, Oracle, PairKind, PairVisit, RecordType, Refusal, Replacement, Sentinel,
+    SeqType, StateSetComparison, StepArm, SubsetCheck, TlaModel, TlaModule, TlaType, UnionType,
+    ValueKey, Variant, Violation,
 };

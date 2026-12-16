@@ -66,7 +66,7 @@ impl Printer<'_> {
             return Err(self.refuse(ctx, expr, "a CASE without arms"));
         };
         let (scrutinee, sty) = env.local(local)?;
-        let RustType::Union(union) = sty else {
+        let RustType::Union(union, _) = sty else {
             return Err(self.refuse(ctx, expr, "a CASE on the tag of other than a union"));
         };
         let variants = self.table.union_variants(&union)?.to_vec();

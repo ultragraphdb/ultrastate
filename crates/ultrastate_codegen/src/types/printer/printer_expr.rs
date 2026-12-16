@@ -10,7 +10,7 @@ use crate::types::const_value::ConstValue;
 use crate::types::env::Env;
 use crate::utils::code::{bare, paren};
 use crate::utils::names::upper;
-use crate::{GenError, IntRange, RustType};
+use crate::{GenError, IntRange, RustType, SetDomain};
 
 impl Printer<'_> {
     /// Rust for `expr`, written in the definition `ctx`, and its type; `want` is the type the
@@ -29,8 +29,8 @@ impl Printer<'_> {
         }
         let (code, ty) = self.kind(ctx, expr, env, want)?;
         match (want, ty) {
-            (Some(RustType::Union(to)), RustType::Union(from)) if *to != from => {
-                self.as_union(ctx, expr, env, (code, &from), to)
+            (Some(RustType::Union(to, _)), RustType::Union(from, wider)) if *to != from => {
+                self.as_union(ctx, expr, env, (code, &from, wider), to)
             }
             (_, ty) => Ok((code, ty)),
         }
@@ -237,9 +237,9 @@ impl Printer<'_> {
         }
     }
 
-    /// A set of integers written out, as a bitset over the domain `want` names. Each element
-    /// must lie in `0..64`: bit `x` holds the value `x`. Where `want` is a bitset struct, the
-    /// set is that struct's, built from `EMPTY` with `with`.
+    /// A set of integers written out, as a bitset whose elements take the values the items may.
+    /// Each must lie in `0..64`: bit `x` holds the value `x`. Where `want` is a bitset struct,
+    /// the set is that struct's, built from `EMPTY` with `with`.
     fn set_enum(
         &mut self,
         ctx: DefId,
@@ -248,27 +248,23 @@ impl Printer<'_> {
         env: &mut Env,
         want: Option<&RustType>,
     ) -> Result<Printed, GenError> {
-        if let Some(RustType::Subset(name)) = want {
+        if let Some(RustType::Subset(name, _)) = want {
             return self.subset_literal(ctx, items, env, name);
         }
-        let ty = if let Some(RustType::Bits(domain)) = want {
-            RustType::Bits(domain.clone())
-        } else {
-            RustType::Bits(String::new())
-        };
         if items.is_empty() {
-            return Ok(("0".to_owned(), ty));
+            return Ok(("0".to_owned(), RustType::Bits(SetDomain::EMPTY)));
         }
+        let mut domain = SetDomain::EMPTY;
         let mut parts = Vec::new();
         for item in items {
             let (code, item_ty) = self.ex(ctx, item, env, None)?;
             let Some(range) = item_ty.range() else {
                 return Err(self.refuse(ctx, expr, "a set of other than integers"));
             };
-            self.table.note_set(range, &self.at(ctx, item))?;
+            domain = domain.join(&self.table.note_set(range, &self.at(ctx, item))?);
             parts.push(format!("bit({})", bare(&code)));
         }
-        Ok((parts.join(" | "), ty))
+        Ok((parts.join(" | "), RustType::Bits(domain)))
     }
 }
 

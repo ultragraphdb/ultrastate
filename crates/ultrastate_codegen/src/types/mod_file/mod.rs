@@ -5,6 +5,8 @@
 
 use std::path::PathBuf;
 
+use crate::utils::code::without_literals;
+
 /// A module file of the multi-file layout.
 pub(crate) struct ModFile {
     /// The module's path below the crate root; empty for `lib.rs`.
@@ -49,15 +51,17 @@ impl ModFile {
         })
     }
 
-    /// The code without its comment lines and without the names its enums declare, as the
-    /// `Set` of a variant line `    Set { l: Int },`: what the module uses.
+    /// The code without its comment lines, the text of its string literals and the names its
+    /// enums declare, as the `Set` of a variant line `    Set { l: Int },`: what the module
+    /// uses.
     pub(crate) fn code_without_comments(&self) -> String {
-        self.code
+        let lines: Vec<&str> = self
+            .code
             .lines()
             .filter(|l| !l.trim_start().starts_with("//"))
             .map(without_variant_name)
-            .collect::<Vec<_>>()
-            .join("\n")
+            .collect();
+        without_literals(&lines.join("\n"))
     }
 }
 

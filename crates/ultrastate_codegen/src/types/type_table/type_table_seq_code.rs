@@ -3,15 +3,17 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+use ultrastate_tla::SeqType;
+
 use super::type_table_items::DERIVE;
 use crate::utils::wrap::method_doc;
 use crate::{GenError, RustType, TypeDef, TypeTable};
 
 impl TypeTable {
-    /// The struct of the sequences `def` of `element`, at most `capacity` of them: the length
-    /// and an array of `capacity` items, its checked constructor `try_from_items`, its public
-    /// getters, and the crate-private operations the printed code calls. Every slot from the length on holds `FILL`, so the derived
-    /// equality, order and hash see the items alone.
+    /// The struct `def` of sequences of `element`, which holds those of `held`: the length and an
+    /// array of as many items as their capacity, its checked constructor `try_from_items`, its
+    /// public getters, and the crate-private operations the printed code calls. Every slot from
+    /// the length on holds `FILL`, so the derived equality, order and hash see the items alone.
     ///
     /// # Errors
     /// [`GenError::Internal`] for an element type no expression fixed or the table lacks.
@@ -20,9 +22,9 @@ impl TypeTable {
         def: &TypeDef,
         doc: &str,
         element: &RustType,
-        capacity: usize,
+        held: &SeqType,
     ) -> Result<String, GenError> {
-        let name = def.name();
+        let (name, capacity) = (def.name(), held.capacity());
         let storage = element.storage_type()?;
         let compute = element.compute_type()?;
         let len_type = if capacity <= usize::from(u8::MAX) {
@@ -41,7 +43,7 @@ impl TypeTable {
                 "    /// `<<>>`.\n    pub(crate) const EMPTY: Self = Self {{ len: 0, items: [Self::FILL; {capacity}] }};"
             ));
         }
-        ops.push(self.seq_constructor(element, &compute, capacity));
+        ops.push(self.seq_constructor(name, (element, &compute), held));
         ops.extend(getters(element, &compute));
         // `item` takes the sequence by value up to 256 bytes, the most
         // `clippy::large_types_passed_by_value` admits, and by reference past it, where
@@ -66,16 +68,29 @@ impl TypeTable {
         ))
     }
 
-    /// `try_from_items` of a sequence struct of `element`, computed as `compute`, at most
-    /// `capacity` of them: `None` for more items or an item outside its set.
-    fn seq_constructor(&self, element: &RustType, compute: &str, capacity: usize) -> String {
-        let (check, doc) = match self.condition(element, None, "x", 0) {
+    /// `try_from_items` of the sequence struct `name` of `element`, computed as `compute`, which
+    /// holds the sequences of `held`: `None` for more items than their capacity or an item
+    /// outside their elements.
+    fn seq_constructor(
+        &self,
+        name: &str,
+        (element, compute): (&RustType, &str),
+        held: &SeqType,
+    ) -> String {
+        let capacity = held.capacity();
+        let set = if self.shared_seqs.contains(name) {
+            "the join of the item sets of the sequences that share this type, each of which its \
+             holder checks"
+        } else {
+            "its set"
+        };
+        let (check, doc) = match self.condition(element, Some(held.element()), "x", 0) {
             Some(valid) => (
                 format!(
                     "            let valid = {valid};\n            if !valid {{\n                \
                      return None;\n            }}\n"
                 ),
-                format!("more than {capacity} or one lies outside its set"),
+                format!("more than {capacity} or one lies outside {set}"),
             ),
             None => (String::new(), format!("more than {capacity}")),
         };
