@@ -162,8 +162,8 @@ Beside each generated crate, in `out/<core>.receipt.md`, a receipt SHALL record:
   claims assume, including that `tla-rs` checked the configuration's `NodeOut` where the
   configuration replaces it, with the outbox's capacity said to come from the specification's
   `NodeOut` or, where that reads a replaced definition, from the replacement; and each other
-  definition the configuration replaces, as `X <- Y` or `X = value`, that the root module names
-  or that the node, the cluster or a translated invariant reads;
+  definition the configuration replaces, as `X <- Y`, `X <-[M] Y` or `X = value`, and whether the
+  generated core follows the replacement too or does not read the definition;
 - the obligations' budget of evaluations a check;
 - the commits of the generator, `tla-rs` and the spec: the generated files' header values, the
   SHA-256 of their `Content:` lines, `tla-rs`'s pinned commit and the SHA-256 of the
@@ -194,6 +194,10 @@ the committed receipt apart from them.
 - **WHEN** the configuration of `rich` sets `NodeOut <- MCNodeOut` and `Kind <- MCKind`
 - **THEN** the receipt states both, and that the generated core and `tla-rs` both follow `Kind`'s
   replacement; the receipt of a model without a replacement states none
+
+#### Scenario: A replaced definition the core does not read
+- **WHEN** the Synod model sets `Ballot <-[Voting] MCBallot`, for the refinement of `Voting`
+- **THEN** the receipt states it, and that the generated core does not read that `Ballot`
 
 #### Scenario: A failing check
 - **WHEN** a check of a receipt's run fails, or the bug control passes a check

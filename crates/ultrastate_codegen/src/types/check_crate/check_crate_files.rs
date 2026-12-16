@@ -260,17 +260,27 @@ impl CheckCrate<'_> {
             .replace("__BUDGET__", &grouped(self.budget))
     }
 
-    /// The statements that add to the receipt's gaps each definition but `NodeOut` the
-    /// configuration replaces where the core may read it.
+    /// The statements that add to the receipt's gaps each definition but the core's `NodeOut`
+    /// the configuration replaces, and whether the core may read it.
     fn replaced(&self) -> String {
         (self.replacements.iter())
             .map(|replaced| {
-                let gap = format!(
-                    "`{}` as the specification writes it: the configuration sets `{}`, which the \
-                     generated core and `tla-rs` both follow.",
-                    replaced.name(),
-                    replaced.line()
-                );
+                let gap = if replaced.in_core() {
+                    format!(
+                        "`{}` as the specification writes it: the configuration sets `{}`, which \
+                         the generated core and `tla-rs` both follow.",
+                        replaced.name(),
+                        replaced.line()
+                    )
+                } else {
+                    format!(
+                        "The definition that `{}` replaces, as the specification writes it: \
+                         `tla-rs` follows the configuration's replacement. Only claims that \
+                         `tla-rs` alone checks may read the definition; the generated core does \
+                         not.",
+                        replaced.line()
+                    )
+                };
                 format!("\n        gaps.push({gap:?}.to_owned());")
             })
             .collect()

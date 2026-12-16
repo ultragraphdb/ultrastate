@@ -5,14 +5,14 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-14 11:22:07 UTC
+// Generated:  2026-12-16 00:48:23 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_simple/spec examples/paxos/paxos_simple/spec/MCSynodCluster.cfg examples/paxos/paxos_simple/out
-// Content:    sha256 c66addd7995e571118cef5f1c807270caecb3a1ebb4716bb3d5778c4b9530e80
+// Content:    sha256 7e3d1629e50b965807e9ae9b840f2a4d8673f7b6922f3691c68f6f29b7294b01
 
 //! What a receipt does not claim: the gaps the checks leave, and what they assume.
 
@@ -37,6 +37,7 @@ impl ConformanceReceipt {
                     .to_owned(),
             );
         }
+        gaps.push("The definition that `Ballot <-[Voting] MCBallot` replaces, as the specification writes it: `tla-rs` follows the configuration's replacement. Only claims that `tla-rs` alone checks may read the definition; the generated core does not.".to_owned());
         gaps.extend(self.model_gaps());
         gaps.extend(self.pair_gaps());
         let distinct = thousands(self.model_check.distinct().unwrap_or(0));

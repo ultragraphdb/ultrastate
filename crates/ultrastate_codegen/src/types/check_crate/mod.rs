@@ -34,7 +34,7 @@ pub struct CheckCrate<'g> {
     config: String,
     tla_types: BTreeMap<String, TlaType>,
     budget: u64,
-    /// The replacements of the definitions the core may read, `NodeOut` aside.
+    /// The definitions the configuration replaces, but the core's `NodeOut`.
     replacements: Vec<Replacement>,
     /// Whether the specification's text gives the outbox's capacity.
     capacity_written: bool,
@@ -80,7 +80,7 @@ impl<'g> CheckCrate<'g> {
             tla_types,
             budget: ObligationSettings::new().budget(),
             replacements: (model.replacements(cluster.claims()).into_iter())
-                .filter(|replaced| replaced.in_core() && replaced.name() != "NodeOut")
+                .filter(|replaced| !(replaced.in_core() && replaced.name() == "NodeOut"))
                 .collect(),
             capacity_written: NodeTypes::read(model)?.capacity_is_written(),
         })

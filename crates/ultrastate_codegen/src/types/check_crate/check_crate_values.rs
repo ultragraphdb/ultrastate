@@ -118,8 +118,10 @@ impl CheckCrate<'_> {
             "Every value of `{name}` ({}), and α checked over them.",
             cite(def.location())
         ));
-        // The oracle does not apply a definition the configuration replaces.
-        let set = set.filter(|set| !self.replacements.iter().any(|r| r.name() == *set));
+        // The oracle does not apply a definition the configuration replaces. One the core does
+        // not read is another module's, whatever its name.
+        let mut replaced = self.replacements.iter().filter(|r| r.in_core());
+        let set = set.filter(|set| !replaced.any(|r| r.name() == *set));
         let (what, set) = match set {
             Some(set) => ("TLA+ set", format!("Some(\"{set}\")")),
             None => ("type", "None".to_owned()),

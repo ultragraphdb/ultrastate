@@ -3,9 +3,9 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-//! What the generated receipt says of the outbox's capacity under a replaced `NodeOut`.
+//! What the generated receipt says of the definitions the configuration replaces.
 
-use crate::utils_tests::{fixture, run_gen, spec_scratch, stderr};
+use crate::utils_tests::{fixture, run_gen, spec_scratch, stderr, synod_spec};
 
 /// The gaps of the receipt that `gen` prints for `RichCluster` with `NodeOut`'s capacity written
 /// as `capacity` and `lines` added to the configuration.
@@ -50,4 +50,53 @@ fn the_receipt_says_whether_the_specification_or_a_replacement_gives_the_outbox_
         assert!(words.contains(says), "{case}: {words}");
         assert!(!words.contains(other), "{case}: {words}");
     }
+}
+
+/// Synod's configuration replaces `Ballot` of `Voting`, and here also a `Status` added to it:
+/// the receipt names both as definitions the core does not read, and α still looks the values of
+/// the priest's own `Status` up in its set.
+#[test]
+fn a_replaced_definition_of_another_module_leaves_the_core_s_of_that_name() {
+    let (spec, out) = spec_scratch("receipt_of_another_module", &synod_spec());
+    let edit = |file: &str, old: &str, new: &str| {
+        let path = spec.join(file);
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert!(text.contains(old), "{old} in {file}");
+        std::fs::write(&path, text.replacen(old, new, 1)).unwrap();
+    };
+    let line = "Ballot <-[Voting] MCBallot";
+    edit(
+        "lib/Voting.tla",
+        "\nBallot ==",
+        "\nStatus == {1}\nBallot ==",
+    );
+    edit(
+        "MCSynodCluster.cfg",
+        line,
+        "Ballot <-[Voting] MCBallot\n  Status <-[Voting] MCBallot",
+    );
+    let output = run_gen(&[
+        "--skip_obligations",
+        "--check_crate",
+        "--folder_out_name=synod",
+        spec.to_str().unwrap(),
+        spec.join("MCSynodCluster.cfg").to_str().unwrap(),
+        out.to_str().unwrap(),
+    ]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    let check = out.join("synod_check/src");
+    let gaps = std::fs::read_to_string(
+        check.join("types/conformance_receipt/conformance_receipt_gaps.rs"),
+    )
+    .unwrap();
+    for replaced in [line, "Status <-[Voting] MCBallot"] {
+        assert!(
+            gaps.contains(&format!("The definition that `{replaced}` replaces,")),
+            "{replaced} in\n{gaps}"
+        );
+    }
+    assert!(gaps.contains("the generated core does not."), "{gaps}");
+    assert!(!gaps.contains("both follow"), "{gaps}");
+    let status = std::fs::read_to_string(check.join("values/status.rs")).unwrap();
+    assert!(status.contains("Some(\"Status\")"), "{status}");
 }
