@@ -1,0 +1,88 @@
+crates/ultrastate_codegen/src/types/printer/printer_let.rs
+  s_7fe132aa4b94e0::t_4908d8a98414c7 15,106-108,118-122,152-160
+  s_7fe132aa4b94e0::t_c230e4dcd7efcd 13,22-24,38-56,63,68-75,77-87,92,99-105,109-117,125,130,172,179,186-187,231-232,236,253
+  s_7fe132aa4b94e0::t_cc82fdf120cb7a 123-124
+crates/ultrastate_codegen/tests/utils/total_tests.rs
+  s_7fe132aa4b94e0::t_57ca711b756693 1-37
+crates/ultrastate_codegen/tests/types/printer/printer_names_tests.rs
+  s_7fe132aa4b94e0::t_57ca711b756693 84
+crates/ultrastate_codegen/src/types/env/mod.rs
+  s_7fe132aa4b94e0::t_c230e4dcd7efcd 86-97
+crates/ultrastate_codegen/tests/utils/let_uses_tests.rs
+  s_7fe132aa4b94e0::t_57ca711b756693 15,98-122
+  s_7fe132aa4b94e0::t_c230e4dcd7efcd 70,74,78,86,94
+crates/ultrastate_codegen/src/utils/code.rs
+  s_7fe132aa4b94e0::t_04e388da0dca09 180-189
+  s_7fe132aa4b94e0::t_4908d8a98414c7 190-200
+  s_7fe132aa4b94e0::t_08801c62576600 201
+crates/ultrastate_codegen/src/types/printer/printer_record.rs
+  s_7fe132aa4b94e0::t_4908d8a98414c7 82,127
+  s_7fe132aa4b94e0::t_6ebd6c505f4561 13
+crates/ultrastate_codegen/tests/fixtures/LetShapes.tla
+  s_7fe132aa4b94e0::t_57ca711b756693 5,48-70
+crates/ultrastate_codegen/src/utils/let_uses.rs
+  s_7fe132aa4b94e0::t_c230e4dcd7efcd 30-32,34,43-51,57,75-76,78,188
+  s_7fe132aa4b94e0::t_2dc173cfce4c93 53-56,58-67,72-74
+  s_7fe132aa4b94e0::t_6c33357db8f014 52,68-71
+crates/ultrastate_codegen/src/utils/total.rs
+  s_7fe132aa4b94e0::t_04e388da0dca09 14
+  s_7fe132aa4b94e0::t_4908d8a98414c7 1-13,25-122
+  s_7fe132aa4b94e0::t_57ca711b756693 15-24
+crates/ultrastate_codegen/src/utils/mod.rs
+  s_7fe132aa4b94e0::t_4908d8a98414c7 18
+crates/ultrastate_codegen/src/types/printer/mod.rs
+  s_7fe132aa4b94e0::t_c230e4dcd7efcd 86-88,136
+crates/ultrastate_codegen/src/types/printer/printer_expr.rs
+  s_7fe132aa4b94e0::t_04e388da0dca09 11,183-184
+  s_7fe132aa4b94e0::t_c230e4dcd7efcd 28,168,175,188,193,197-199
+crates/ultrastate_codegen/src/types/printer/printer_let_closure.rs
+  s_7fe132aa4b94e0::t_c230e4dcd7efcd 26,33-34,36,39
+crates/ultrastate_codegen/tests/fixtures/Lets.tla
+  s_7fe132aa4b94e0::t_fe8a14d353a874 16,23-29,141-149,160-161,166,179,182
+  s_7fe132aa4b94e0::t_57ca711b756693 3-6,15,43,51,73-74,123-140,150-151,178
+crates/ultrastate_codegen/tests/types/printer/printer_let_tests.rs
+  s_7fe132aa4b94e0::t_b6c86039d996b4 172-191,203-205,326-329,342,407
+  s_7fe132aa4b94e0::t_57ca711b756693 77,79-80,94,96-97,140,142-171,192-193,195-202,322-325
+  s_7fe132aa4b94e0::t_2dc173cfce4c93 6-9
+crates/ultrastate_codegen/tests/types/printer/printer_seq_tests.rs
+  s_7fe132aa4b94e0::t_b6c86039d996b4 138-142
+  s_7fe132aa4b94e0::t_0ab431ae1f052b 137
+crates/ultrastate_codegen/src/types/printer/printer_case.rs
+  s_7fe132aa4b94e0::t_6ebd6c505f4561 12
+  s_7fe132aa4b94e0::t_c230e4dcd7efcd 130,173
+  s_7fe132aa4b94e0::t_4908d8a98414c7 191
+crates/ultrastate_codegen/src/types/printer/printer_except.rs
+  s_7fe132aa4b94e0::t_4607f203a66db6 99
+  s_7fe132aa4b94e0::t_4908d8a98414c7 30,32,37-39,44-45,49,51,100-103
+crates/ultrastate_codegen/tests/utils/code_tests.rs
+  s_7fe132aa4b94e0::t_57ca711b756693 11-13,186-202
+crates/ultrastate_codegen/src/types/printer/printer_union.rs
+  s_7fe132aa4b94e0::t_4908d8a98414c7 93
+  s_7fe132aa4b94e0::t_6ebd6c505f4561 12
+crates/ultrastate_codegen/src/types/printer/printer_function.rs
+  s_7fe132aa4b94e0::t_c230e4dcd7efcd 85,105
+openspec/changes/add-tla-generation/specs/tla_generator/spec.md
+  s_7fe132aa4b94e0::t_7ec0abe15b1bc2 86-93
+  s_7fe132aa4b94e0::t_8161516a5a299d 104-108
+  s_7fe132aa4b94e0::t_6803ce427263fe 109
+crates/ultrastate_codegen/src/types/printer/printer_scoped.rs
+  s_7fe132aa4b94e0::t_c230e4dcd7efcd 36,44,50
+crates/ultrastate_codegen/tests/fixtures/Seqs.tla
+  s_7fe132aa4b94e0::t_fe8a14d353a874 38-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3392297fc667ef92d508e21ea3cc11cfaf22f8fb",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
