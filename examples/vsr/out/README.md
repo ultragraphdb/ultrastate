@@ -2,14 +2,14 @@
 
 [`vsr`](vsr) is the Rust crate generated from
 [`../spec/VsrReplica.tla`](../spec/VsrReplica.tla) under the model of
-[`../spec/MCVsrCluster.cfg`](../spec/MCVsrCluster.cfg) (3 replicas, views 0–1, a log of one entry,
+[`../spec/config/MCVsrCluster.cfg`](../spec/config/MCVsrCluster.cfg) (3 replicas, views 0–1, a log of one entry,
 operations 0–1, one crash of each of replicas 1 and 2). [`vsr_check`](vsr_check), generated with
 it, holds its checks against the specification. Both have the layout, the guarantees and the modes
 of the [single-decree Paxos crates](../../paxos/paxos_single/out/README.md), and no line of either
 is written by hand:
 
     gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec \
-        examples/vsr/spec/MCVsrCluster.cfg examples/vsr/out
+        examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
 
 A crash keeps the replica's number, its nonce and its view-number. An implementation writes the
 view-number to disk whenever it grows, before it sends a message of the new view:

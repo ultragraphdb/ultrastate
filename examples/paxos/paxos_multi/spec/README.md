@@ -9,6 +9,7 @@
   legislator's `Forget`. The history variable `votes` records every vote
   under every decree number. The claims are `TypeOK`, `Consistent`,
   `OutcomeChosen`, `Ordering` and `OrderingAsStated`.
+- [`config`](config): the models and their configurations.
 - `MCParliamentCluster.tla`: the model, with one instance of Lamport's
   `Voting` for each decree number (`V0`, `V1`), their refinement
   (`VotingSpec0`, `VotingSpec1`) and their invariant (`VotingInv0`,
@@ -40,10 +41,10 @@ third only votes.
 
 ## Results
 
-Checked with `tla-rs` at commit `f1f6c66` on 8 workers, 2026-12-14:
+Checked with `tla-rs` at commit `f1f6c66` on 8 workers, 2026-12-14, from `config/`:
 
 ```sh
-tla-rs MCParliamentCluster.tla -config MCParliamentCluster.cfg --library lib -workers 8
+tla-rs MCParliamentCluster.tla -config MCParliamentCluster.cfg --library .. --library ../lib -workers 8
 ```
 
 | Config                            | Distinct states | Depth | Time        | Peak memory | Outcome |
@@ -80,14 +81,14 @@ ballot 1. `Consistent` and `Ordering` hold throughout.
 
 ## How to run
 
-From this folder, with `tla-rs` built at the commit above:
+From `config/`, with `tla-rs` built at the commit above:
 
 ```sh
-tla-rs MCParliamentCluster.tla -config MCParliamentCluster.cfg --library lib -workers 8
-tla-rs MCParliamentCluster.tla -config MCParliamentClusterVoting0.cfg --library lib -workers 8
-tla-rs MCParliamentCluster.tla -config MCParliamentClusterVoting1.cfg --library lib -workers 8
-tla-rs MCParliamentClusterBuggy.tla -config MCParliamentClusterBuggy.cfg --library lib -workers 8
-tla-rs MCParliamentCluster.tla -config MCParliamentClusterOrdering.cfg --library lib -workers 8
+tla-rs MCParliamentCluster.tla -config MCParliamentCluster.cfg --library .. --library ../lib -workers 8
+tla-rs MCParliamentCluster.tla -config MCParliamentClusterVoting0.cfg --library .. --library ../lib -workers 8
+tla-rs MCParliamentCluster.tla -config MCParliamentClusterVoting1.cfg --library .. --library ../lib -workers 8
+tla-rs MCParliamentClusterBuggy.tla -config MCParliamentClusterBuggy.cfg --library .. --library ../lib -workers 8
+tla-rs MCParliamentCluster.tla -config MCParliamentClusterOrdering.cfg --library .. --library ../lib -workers 8
 ```
 
 Each run above went under a watchdog that ends it past 8,000 MB resident or

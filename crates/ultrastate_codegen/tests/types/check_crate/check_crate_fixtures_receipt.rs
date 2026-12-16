@@ -10,7 +10,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
-use super::check_workspace::{check, cluster_fixtures, scratch, target};
+use super::check_workspace::{check, scratch, target};
 use super::{spec, workspace};
 
 /// The run of `name`'s check binary in mode `receipt` with `args`, writing to `file`.
@@ -247,41 +247,6 @@ fn a_property_of_an_instances_initial_predicate_alone_states_no_refinement() {
     assert!(text.contains("- Properties: `OnlyInit`\n"), "{text}");
     assert!(text.contains("satisfies `OnlyInit`"), "{text}");
     assert!(!text.contains("refines"), "{text}");
-}
-
-#[test]
-fn the_reference_files_are_named_with_their_digest_and_a_dot_file_is_not() {
-    let dir = scratch("receipt_reference");
-    let clusters = cluster_fixtures();
-    let (spec, paper) = (dir.join("spec"), dir.join("paper"));
-    std::fs::create_dir_all(spec.join("lib")).unwrap();
-    std::fs::create_dir_all(&paper).unwrap();
-    for file in [
-        "MixedCluster.tla",
-        "MixedNode.tla",
-        "MixedCluster.cfg",
-        "lib/BoundedSeq.tla",
-    ] {
-        let _bytes = std::fs::copy(clusters.join(file), spec.join(file)).unwrap();
-    }
-    std::fs::write(paper.join("README.md"), "The paper.\n").unwrap();
-    let file = dir.join("out.receipt.md");
-    let config = format!("--config={}", spec.join("MixedCluster.cfg").display());
-    let output = receipt("mixed", &file, &["--threads=2", &config]);
-    assert_eq!(output.status.code(), Some(0), "{:?}", printed(&output));
-    let text = std::fs::read_to_string(&file).unwrap();
-    // The SHA-256 of "The paper.\n".
-    let reference = "- Reference: [`paper/README.md`](paper/README.md) \
-                     (`09adb5d3512f1d5adbb4156d60ccb8e1193b3f5d36b806f1bc6af4c77b8c7f63`)\n";
-    assert!(text.contains(reference), "{text}");
-    std::fs::write(paper.join(".DS_Store"), "x").unwrap();
-    let verified = receipt("mixed", &file, &["--threads=2", &config, "--verify"]);
-    assert_eq!(verified.status.code(), Some(0), "{:?}", printed(&verified));
-    std::fs::write(paper.join("README.md"), "The paper, edited.\n").unwrap();
-    let edited = receipt("mixed", &file, &["--threads=2", &config, "--verify"]);
-    let (_, err) = printed(&edited);
-    assert_eq!(edited.status.code(), Some(1), "{err}");
-    assert!(err.contains("+ - Reference: [`paper/README.md`]"), "{err}");
 }
 
 #[test]

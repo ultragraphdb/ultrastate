@@ -14,14 +14,13 @@
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 80e1e9c3ef1e7a57712ce2b903f93fd656edb650fc73fb8d10b853db4582d23f
+// Content:    sha256 d3d1906bbf0355948f03f5d8a084fb43e6b788a976da77a6ac451edddb7110b6
 
-//! What a receipt reads besides the checks: the headers of the generated crates, the reference
-//! files, the SHA-256 of a text, paths relative to the receipt, and numbers grouped by thousands.
+//! What a receipt reads besides the checks: the headers of the generated crates, the SHA-256
+//! of a text, and numbers grouped by thousands.
 
 use std::collections::BTreeMap;
-use std::path::{Component, Path, PathBuf};
-use std::process::Command;
+use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
 
@@ -88,65 +87,6 @@ pub fn sha256(bytes: &[u8]) -> String {
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect()
-}
-
-/// The files below the folder `paper` that git tracks, in path order, each with the SHA-256 of
-/// its bytes. Where git lists none, every file in the folder whose name does not start with a
-/// dot.
-#[must_use]
-pub fn reference_files(paper: &Path) -> Vec<(PathBuf, String)> {
-    let listed = Command::new("git")
-        .args(["ls-files", "-z", "--", "."])
-        .current_dir(paper)
-        .output()
-        .ok()
-        .filter(|output| output.status.success())
-        .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
-        .unwrap_or_default();
-    let mut files: Vec<PathBuf> = listed
-        .split('\0')
-        .filter(|name| !name.is_empty())
-        .map(|name| paper.join(name))
-        .collect();
-    if files.is_empty() {
-        files = std::fs::read_dir(paper)
-            .into_iter()
-            .flatten()
-            .flatten()
-            .filter(|entry| !entry.file_name().to_string_lossy().starts_with('.'))
-            .map(|entry| entry.path())
-            .filter(|path| path.is_file())
-            .collect();
-    }
-    files.sort();
-    files
-        .into_iter()
-        .map(|path| {
-            let digest = sha256(&std::fs::read(&path).unwrap_or_default());
-            (path, digest)
-        })
-        .collect()
-}
-
-/// The path from the folder `from` to `to`, with `/` between its parts; `to` as given when
-/// either cannot be resolved.
-#[must_use]
-pub fn relative(from: &Path, to: &Path) -> String {
-    let (Ok(from), Ok(to)) = (from.canonicalize(), to.canonicalize()) else {
-        return to.display().to_string();
-    };
-    let (from, to): (Vec<Component<'_>>, Vec<Component<'_>>) =
-        (from.components().collect(), to.components().collect());
-    let shared = from.iter().zip(&to).take_while(|(a, b)| a == b).count();
-    let up = from.len().saturating_sub(shared);
-    let down = to
-        .iter()
-        .skip(shared)
-        .map(|c| c.as_os_str().to_string_lossy());
-    let parts: Vec<String> = std::iter::repeat_n("..".to_owned(), up)
-        .chain(down.map(|part| part.into_owned()))
-        .collect();
-    parts.join("/")
 }
 
 /// The number `n` with its digits grouped by thousands: `3,085,868`.

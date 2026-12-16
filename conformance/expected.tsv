@@ -1,6 +1,10 @@
 # TLC's results for the models the conformance gate (scripts/conformance-gate.py) reruns with tla-rs.
 # Tab-separated; lines starting with # are comments. Paths are relative to the repository's root.
 #
+# dir        the model's folder, or a folder whose file config.path names the folders of its models, its
+#            specification and its library
+# library    a further folder its modules resolve from; a dash where there is none or config.path names it
+#
 # verdict    pass, or what TLC reported violated: invariant, action property, temporal, deadlock
 # property   the violated property as TLC names it
 # distinct   distinct states found
@@ -31,9 +35,9 @@ MCLamportMutex	conformance/models/lamport_mutex	MCLamportMutex.tla	MCLamportMute
 RefinementBad	conformance/models/SpecificationRefinement	bad.tla	bad.cfg	-	action property	line 28, col 17 to line 28, col 29 of module abstract	12	13	5	5	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
 RTHourClock	conformance/models/SpecifyingSystems/RealTime	MCRealTimeHourClock.tla	MCRealTimeHourClock.cfg	-	temporal	-	216	696	-	4	ci	tlaplus/Examples efba04f	TLC 2.19, 2026-12-11
 TCommitDeadlock	conformance/models/transaction_commit	TCommit.tla	TCommitDeadlock.cfg	-	deadlock	-	30	85	5	4	ci	tlaplus/Examples efba04f, config with deadlock checking on	TLC 2.19, 2026-12-13
-SynodCluster	examples/paxos/paxos_single/spec	MCSynodCluster.tla	MCSynodCluster.cfg	examples/paxos/paxos_single/spec/lib	pass	-	3085868	15662382	59	-	scheduled	ultrastate 607914a	TLC 2.19, 2026-12-13
-SynodClusterBuggy	examples/paxos/paxos_single/spec	MCSynodClusterBuggy.tla	MCSynodClusterBuggy.cfg	examples/paxos/paxos_single/spec/lib	action property	line 174, col 17 to line 174, col 42 of module Voting	20792	86029	16	16	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
-ParliamentCluster	examples/paxos/paxos_multi/spec	MCParliamentCluster.tla	MCParliamentCluster.cfg	examples/paxos/paxos_multi/spec/lib	pass	-	3058495	21995972	36	-	scheduled	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
-ParliamentClusterBuggy	examples/paxos/paxos_multi/spec	MCParliamentClusterBuggy.tla	MCParliamentClusterBuggy.cfg	examples/paxos/paxos_multi/spec/lib	invariant	Ordering	46106	274506	17	17	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
-RaftCluster	examples/raft/spec	MCRaftCluster.tla	MCRaftCluster.cfg	examples/raft/spec/lib	pass	-	403101	3828559	25	-	scheduled	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
-RaftClusterBuggy	examples/raft/spec	MCRaftClusterBuggy.tla	MCRaftClusterBuggy.cfg	examples/raft/spec/lib	invariant	LeaderCompleteness	46308	179920	10	10	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
+SynodCluster	examples/paxos/paxos_single	MCSynodCluster.tla	MCSynodCluster.cfg	-	pass	-	3085868	15662382	59	-	scheduled	ultrastate 607914a	TLC 2.19, 2026-12-13
+SynodClusterBuggy	examples/paxos/paxos_single	MCSynodClusterBuggy.tla	MCSynodClusterBuggy.cfg	-	action property	line 174, col 17 to line 174, col 42 of module Voting	20792	86029	16	16	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
+ParliamentCluster	examples/paxos/paxos_multi	MCParliamentCluster.tla	MCParliamentCluster.cfg	-	pass	-	3058495	21995972	36	-	scheduled	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
+ParliamentClusterBuggy	examples/paxos/paxos_multi	MCParliamentClusterBuggy.tla	MCParliamentClusterBuggy.cfg	-	invariant	Ordering	46106	274506	17	17	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
+RaftCluster	examples/raft	MCRaftCluster.tla	MCRaftCluster.cfg	-	pass	-	403101	3828559	25	-	scheduled	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
+RaftClusterBuggy	examples/raft	MCRaftClusterBuggy.tla	MCRaftClusterBuggy.cfg	-	invariant	LeaderCompleteness	46308	179920	10	10	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16

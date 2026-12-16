@@ -272,6 +272,22 @@ the spec definition and line it came from.
 - **WHEN** the generator loads the priest through its own root module or through `MCSynodCluster.tla`
 - **THEN** the priest's code below every header is identical, and only the cluster's root adds `src/cluster/` and its entries in `src/lib.rs`
 
+### Requirement: One file names an example's folders
+The file `config.path` SHALL name every folder of a specification, each as a path from the file's own
+folder: `spec`, `config` (the models), `lib`, `paper` and `out`. The loader, the generator, the
+check crates and the scripts SHALL read it when they run, from the nearest folder above that holds
+one. No code below a header and no receipt SHALL hold a path to one of these folders; a check crate
+SHALL name its configuration by file name. The generator SHALL write the file beside the spec
+folder when the out folder has none at or above it, and SHALL NOT change an existing one.
+
+#### Scenario: A folder moves
+- **WHEN** the models move to another folder and the line `config` of `config.path` names it
+- **THEN** the check crates, built before the move, load their model, and a regeneration writes the same code below every header
+
+#### Scenario: A specification without the file
+- **WHEN** the generator runs on a specification whose out folder has no `config.path` at or above it
+- **THEN** it writes one beside the spec folder that names the folders of the run, and says so
+
 ### Requirement: The cluster is generated
 When the root module is a cluster in `TLA-core`, the generator SHALL add to the crate, without
 allocation or panic:

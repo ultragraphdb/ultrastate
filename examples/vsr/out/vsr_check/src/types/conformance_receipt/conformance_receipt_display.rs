@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 a128124c3b098e6957ecd2ccbbcecd0e8bd3b9ea7f005ff95dbd0b43ee828789
+// Content:    sha256 b7983b00b2ebdb6342ee3fcd97c54cf9d8dfac741c643dccb0f3f726dd68b446
 
 //! The receipt as Markdown: the model, the claims, the disagreements, what is not claimed, the
 //! sources, and the run. Everything above the section "Run" depends only on what the checks
@@ -27,7 +27,7 @@ use ultrastate_tla::TlaModel;
 
 use super::ConformanceReceipt;
 use crate::utils::receipt::RUN_SECTION;
-use crate::utils::sources::{relative, thousands};
+use crate::utils::sources::thousands;
 
 impl fmt::Display for ConformanceReceipt {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -49,17 +49,14 @@ impl fmt::Display for ConformanceReceipt {
 }
 
 impl ConformanceReceipt {
-    /// The section "Model": the configuration, the bounds, what it checks, and the reference
-    /// files with the SHA-256 of each.
+    /// The section "Model": the configuration, the bounds and what it checks.
     fn model(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let here = self.file.parent().unwrap_or(Path::new(""));
         let name = file_name(&self.config);
         let root = self.config.file_stem().map(|s| s.to_string_lossy());
         writeln!(f, "## Model\n")?;
         writeln!(
             f,
-            "- Configuration: [`{name}`]({}), root module `{}`",
-            relative(here, &self.config),
+            "- Configuration: `{name}`, root module `{}`",
             root.unwrap_or_default()
         )?;
         let bounds = if self.constants.is_empty() {
@@ -70,17 +67,7 @@ impl ConformanceReceipt {
         writeln!(f, "- Bounds: {bounds}")?;
         let check = &self.model_check;
         writeln!(f, "- Invariants: {}", names(check.invariants()))?;
-        writeln!(f, "- Properties: {}", names(check.properties()))?;
-        let mut references: Vec<String> = (self.references.iter())
-            .map(|(path, digest)| {
-                let file = file_name(path);
-                format!("[`paper/{file}`]({}) (`{digest}`)", relative(here, path))
-            })
-            .collect();
-        if references.is_empty() {
-            references.push("none beside the specification".to_owned());
-        }
-        writeln!(f, "- Reference: {}\n", references.join(", "))
+        writeln!(f, "- Properties: {}\n", names(check.properties()))
     }
 
     /// The section "Disagreements": none, with what each check compared.
@@ -111,7 +98,7 @@ impl ConformanceReceipt {
         writeln!(
             f,
             "The headers of the files of `vsr` and `vsr_check` record the generator, the \
-             parser, the source, the SHA-256 of the files the generator read, and the \
+             parser, the SHA-256 of the files the generator read, and the \
              obligations, each value with the files that carry it:\n"
         )?;
         for (key, values) in &self.headers {

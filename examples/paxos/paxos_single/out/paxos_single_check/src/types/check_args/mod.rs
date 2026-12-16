@@ -14,11 +14,13 @@
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 d946d8cb6de19c9353deac2bc10cf3b3573d99171bcf14fd782ca9cc552ea959
+// Content:    sha256 9f974b502a9bb5906eb9ccc8a1e8760afe92464c4c840cd9905dd67ab50446bc
 
 //! The type `CheckArgs`.
 
 use std::path::{Path, PathBuf};
+
+use ultrastate_tla::SpecPaths;
 
 use crate::{CheckError, CheckMode, SynodClusterModel};
 
@@ -45,13 +47,14 @@ impl CheckArgs {
 
     /// The run `args` describe: the mode, then the flags in any order. Without `--threads` the
     /// run takes every core; without `--config`, the configuration the crate was generated
-    /// from. A receipt goes to `<core>.receipt.md` beside the crate's folder without
-    /// `--receipt`.
+    /// from, in the folder of the models the nearest `config.path` above the crate names. A
+    /// receipt goes to `<core>.receipt.md` beside the crate's folder without `--receipt`.
     ///
     /// # Errors
     /// [`CheckError::Usage`] for a missing or unknown mode, an unknown argument, a count that
     /// is not a positive number, `--max_states` with `receipt`, or `--receipt`, `--control` or
-    /// `--verify` with another mode.
+    /// `--verify` with another mode, or no `--config` and no `config.path` above the crate;
+    /// [`CheckError::Load`] when that file cannot be used.
     pub fn parse(args: &[String]) -> Result<Self, CheckError> {
         let mut words = args.iter();
         let name = words.next().ok_or_else(|| usage("no mode given"))?;
@@ -61,7 +64,7 @@ impl CheckArgs {
             mode,
             threads: std::thread::available_parallelism().map_or(1, std::num::NonZeroUsize::get),
             max_states: None,
-            config: Path::new(env!("CARGO_MANIFEST_DIR")).join(SynodClusterModel::CONFIG),
+            config: PathBuf::new(),
             receipt: None,
             control: None,
             verify: false,
@@ -83,6 +86,9 @@ impl CheckArgs {
         if receipt && parsed.receipt.is_none() {
             let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../paxos_single.receipt.md");
             parsed.receipt = Some(file);
+        }
+        if parsed.config.as_os_str().is_empty() {
+            parsed.config = default_config()?;
         }
         Ok(parsed)
     }
@@ -162,6 +168,15 @@ impl CheckArgs {
     pub fn verify(&self) -> bool {
         self.verify
     }
+}
+
+/// The configuration the crate was generated from, in the folder of the models the nearest
+/// `config.path` above the crate names.
+fn default_config() -> Result<PathBuf, CheckError> {
+    let paths = SpecPaths::find(Path::new(env!("CARGO_MANIFEST_DIR")))?;
+    paths
+        .map(|paths| paths.config().join(SynodClusterModel::CONFIG))
+        .ok_or_else(|| usage("no config.path above the crate: name the model with --config"))
 }
 
 /// The usage error `message`.

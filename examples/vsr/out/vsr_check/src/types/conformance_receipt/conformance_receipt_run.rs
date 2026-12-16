@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 e0ce8584a1cbcecc9213117d40c036326c6e1a852cfab5b146786342c97d11a0
+// Content:    sha256 d7da6cdd4bf60f683d0bbff4d024cc323be27db5ef9ab20f88779bc278743343
 
 //! The run of a `ConformanceReceipt`: every check, in full.
 
@@ -25,7 +25,7 @@ use ultrastate_sweep::Model;
 use ultrastate_tla::{ModelCheck, ObligationReport, Obligations, TlaModel};
 
 use super::ConformanceReceipt;
-use crate::utils::sources::{content_values, header_values, reference_files, sha256};
+use crate::utils::sources::{content_values, header_values, sha256};
 use crate::{
     run, CheckArgs, CheckError, CheckMode, CheckReport, ControlRun, ObligationSteps,
     VsrClusterModel,
@@ -33,7 +33,7 @@ use crate::{
 
 /// The header lines of the generated files a receipt names, with the files that carry each
 /// value.
-const HEADERS: [&str; 5] = ["Generator", "Parser", "Source", "Inputs", "Obligations"];
+const HEADERS: [&str; 4] = ["Generator", "Parser", "Inputs", "Obligations"];
 
 impl ConformanceReceipt {
     /// Runs every check of the receipt `args` describe, each on every reachable state or on
@@ -84,7 +84,6 @@ impl ConformanceReceipt {
             PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         ];
         let cluster = VsrClusterModel::default();
-        let paper = args.config().parent().map(|spec| spec.join("../paper"));
         Ok(Self {
             config: args.config().to_path_buf(),
             file: args.receipt().map(Path::to_path_buf).unwrap_or_default(),
@@ -95,7 +94,6 @@ impl ConformanceReceipt {
                 .map(|key| (*key, header_values(&crates, key)))
                 .collect(),
             content: content_digest(&crates),
-            references: paper.map(|p| reference_files(&p)).unwrap_or_default(),
             model_check,
             obligations,
             budget,

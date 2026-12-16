@@ -7,7 +7,7 @@ and every definition and generated item back to a section or a departure.
 `file.tla:line` is a line of [`../spec`](../spec). A path ending in `.rs` lies under
 [`../out/paxos_single/src`](../out/paxos_single/src). *(crate)* marks an item private to the crate. Each
 generated item names its definition and line in a doc comment; the tables follow those comments. The model is
-[`../spec/MCSynodCluster.cfg`](../spec/MCSynodCluster.cfg): 3 priests, ballots 0–1, decrees 0–1.
+[`../spec/config/MCSynodCluster.cfg`](../spec/config/MCSynodCluster.cfg): 3 priests, ballots 0–1, decrees 0–1.
 
 ## 1. Section to specification to code
 

@@ -5,9 +5,11 @@ Each protocol SHALL be an example under `examples/`, followed from the publicati
 - `paper/` holds the publication, the sections in scope, the claims, the state kept across a
   crash, the deliberate bug, and every departure from the paper with its reason;
 - `spec/` holds the protocol spec or a reference to the published one, the node spec, the
-  cluster spec, the model, and the library modules;
+  cluster spec, and the library modules in `lib/`; `spec/config/` holds the models, each a module
+  and its configuration;
 - `out/` holds the generated crates, `out/<name>/` and its check crate, and their receipt,
-  `out/<name>.receipt.md`.
+  `out/<name>.receipt.md`;
+- `config.path` names these folders.
 
 A departure not listed SHALL be a defect of the model.
 

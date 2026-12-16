@@ -101,3 +101,44 @@ fn types_the_outbox_from_node_out_as_the_specification_writes_it() {
         stderr(&refused)
     );
 }
+
+/// The run writes the folders' file beside a specification that has none, in time for a model in
+/// a folder of its own to resolve the specification through it; a later run follows the file as
+/// edited and leaves it as it is.
+#[test]
+fn writes_the_default_paths_once_and_follows_them() {
+    let (spec, dir) = spec_scratch("gen_default_paths", &fixture("nodes"));
+    let models = spec.join("models");
+    std::fs::create_dir_all(&models).unwrap();
+    let _bytes = std::fs::copy(spec.join("Plain.cfg"), models.join("MCPlain.cfg")).unwrap();
+    let root = "---- MODULE MCPlain ----\nEXTENDS Plain\n====\n";
+    std::fs::write(models.join("MCPlain.tla"), root).unwrap();
+    let file = spec.parent().unwrap().join("config.path");
+    let run = |from: &std::path::Path| {
+        let cfg = models.join("MCPlain.cfg");
+        let paths = [from, &*cfg, &*dir].map(|path| path.to_str().unwrap().to_owned());
+        let output = run_gen(&["--folder_out_name=plain", &paths[0], &paths[1], &paths[2]]);
+        assert!(output.status.success(), "{}", stderr(&output));
+        stderr(&output)
+    };
+    assert!(run(&spec).contains("config.path"));
+    let written = std::fs::read_to_string(&file).unwrap();
+    assert!(
+        written.ends_with(
+            "\nspec = spec\nconfig = spec/models\nlib = spec/lib\npaper = paper\nout = out\n"
+        ),
+        "{written}"
+    );
+    let moved = spec.parent().unwrap().join("moved");
+    std::fs::create_dir_all(&moved).unwrap();
+    for entry in std::fs::read_dir(&spec).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_file() {
+            std::fs::rename(&path, moved.join(path.file_name().unwrap())).unwrap();
+        }
+    }
+    let edited = written.replace("\nspec = spec\n", "\nspec = moved\n");
+    std::fs::write(&file, &edited).unwrap();
+    assert!(!run(&moved).contains("config.path"));
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), edited);
+}

@@ -142,19 +142,20 @@ fn refuses_other_than_three_paths() {
 #[test]
 fn replays_from_the_repository_root() {
     let top = std::fs::canonicalize(repo()).unwrap();
-    let spec = repo().join("examples/paxos/paxos_single/spec");
+    let spec = repo().join("crates/ultrastate_codegen/tests/fixtures/clusters");
     let args = [
         "--multiple_out_files".to_owned(),
         "--folder_out_name=p".to_owned(),
         spec.display().to_string(),
-        spec.join("MCSynodCluster.cfg").display().to_string(),
+        spec.join("TinyCluster.cfg").display().to_string(),
         "/nowhere/out".to_owned(),
     ];
     let command = GenCommand::parse(&args).unwrap();
     assert_eq!(
         command.command_line(&top),
-        "gen --multiple_out_files --folder_out_name=p examples/paxos/paxos_single/spec \
-         examples/paxos/paxos_single/spec/MCSynodCluster.cfg /nowhere/out"
+        "gen --multiple_out_files --folder_out_name=p \
+         crates/ultrastate_codegen/tests/fixtures/clusters \
+         crates/ultrastate_codegen/tests/fixtures/clusters/TinyCluster.cfg /nowhere/out"
     );
 }
 

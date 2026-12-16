@@ -40,7 +40,7 @@ def main():
     parser = argparse.ArgumentParser(description="Every state of a further model of an example.")
     parser.add_argument("example", help="the example's folder, from the repository's root")
     parser.add_argument("name", help="the name of the crate to generate")
-    parser.add_argument("config", help="its configuration, in the example's spec/")
+    parser.add_argument("config", help="its configuration, by file name")
     parser.add_argument("--violates", help="a claim the exploration must find violated")
     parser.add_argument("--seconds", type=int, default=1800)
     parser.add_argument("--threads", type=int)

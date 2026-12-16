@@ -6,6 +6,7 @@
 - `RaftCluster.tla`: `N` servers and the network between them, which loses, duplicates and reorders messages; a crash
   is the server's `Restart`. Three history variables, `elected`, `committed` and `applied`, record what Figure 3's
   properties speak of. The five properties are defined here.
+- [`config`](config): the models, each a module and its configuration.
 - `MCRaftCluster.tla` and `.cfg`: the model checked, with 3 servers, 1 term, logs of at most 2 entries and 1 command.
 - `MCRaftClusterBuggy.tla` and `.cfg`: the same model with 2 terms and `Buggy = TRUE`, which lets a server vote for a
   candidate whose log is less up-to-date than its own (§5.4.1).
@@ -28,11 +29,11 @@ violation of `LeaderAppendOnly` during the search: a copy in which a leader's lo
 
 ## Running
 
-Checked with `tla-rs` at commit `f1f6c66`, on 8 workers, on 2026-12-14:
+Checked with `tla-rs` at commit `f1f6c66`, on 8 workers, on 2026-12-14, from `config/`:
 
 ```sh
-tla-rs MCRaftCluster.tla -config MCRaftCluster.cfg --library lib -workers 8
-tla-rs MCRaftClusterBuggy.tla -config MCRaftClusterBuggy.cfg --library lib -workers 8
+tla-rs MCRaftCluster.tla -config MCRaftCluster.cfg --library .. --library ../lib -workers 8
+tla-rs MCRaftClusterBuggy.tla -config MCRaftClusterBuggy.cfg --library .. --library ../lib -workers 8
 ```
 
 | Model                | Result                                   | Distinct states | Depth | Time       | Peak memory |

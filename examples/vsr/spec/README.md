@@ -8,6 +8,7 @@
   duplicates and reorders messages; a crash is the replica's `Crash` event.
   The history variable `committed` records each position's first committed
   operation and its view. The claims are invariants.
+- [`config`](config): the models.
 - [`lib`](lib): `BoundedSeq.tla`, copied unchanged from
   `crates/ultrastate_tla/tla/BoundedSeq.tla`.
 
@@ -63,11 +64,11 @@ machine, 2026-12-16:
 
 ### The specification
 
-Model-checked with `tla-rs` at commit `f1f6c66`, 2026-12-16:
+Model-checked with `tla-rs` at commit `f1f6c66`, 2026-12-16, from `config/`:
 
 ```sh
-tla-rs MCVsrClusterLog.tla -config MCVsrClusterLog.cfg --library lib -workers 8
-tla-rs MCVsrClusterBuggy.tla -config MCVsrClusterBuggy.cfg --library lib -workers 1
+tla-rs MCVsrClusterLog.tla -config MCVsrClusterLog.cfg --library .. --library ../lib -workers 8
+tla-rs MCVsrClusterBuggy.tla -config MCVsrClusterBuggy.cfg --library .. --library ../lib -workers 1
 ```
 
 | Model               | Distinct states          | Depth | Time       | Peak memory | Result                                                   |

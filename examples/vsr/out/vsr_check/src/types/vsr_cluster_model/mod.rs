@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 ff9495d34c3b3731105485738148b4bf8578923412529d9e1b6b31df3aa35639
+// Content:    sha256 899596c4c362cfb9134d7d33bef2eccbbe2c1d54e3099472dcba9c676a4e20f3
 
 //! The type `VsrClusterModel`.
 
@@ -29,8 +29,8 @@ use vsr::{Action, VsrCluster};
 pub struct VsrClusterModel;
 
 impl VsrClusterModel {
-    /// The model's configuration, as a path from this crate's folder.
-    pub const CONFIG: &'static str = "../../spec/MCVsrCluster.cfg";
+    /// The file name of the model's configuration.
+    pub const CONFIG: &'static str = "MCVsrCluster.cfg";
 
     /// The variables of `VsrCluster.tla`, in the order it declares them.
     pub const VARIABLES: [&'static str; 3] = ["nodes", "net", "committed"];

@@ -7,7 +7,7 @@ and every definition and generated item back to a section or a departure.
 `file.tla:line` is a line of [`../spec`](../spec). A path ending in `.rs` lies under
 [`../out/paxos_multi/src`](../out/paxos_multi/src). *(crate)* marks an item private to the crate. Each
 generated item names its definition and line in a doc comment; the tables follow those comments. The model is
-[`../spec/MCParliamentCluster.cfg`](../spec/MCParliamentCluster.cfg): 3 legislators, ballots 0–1, decrees 0–1,
+[`../spec/config/MCParliamentCluster.cfg`](../spec/config/MCParliamentCluster.cfg): 3 legislators, ballots 0–1, decrees 0–1,
 decree numbers 0–1. A claim another configuration checks names it.
 
 ## 1. Section to specification to code

@@ -10,8 +10,8 @@ use std::path::{Path, PathBuf};
 use crate::PublishReport;
 
 /// What a run of `gen` wrote: the crate's folder, the storage types of `Int` and `Set`, what
-/// publishing changed, and, if the run wrote a check crate, what publishing it changed and the
-/// model configuration its oracle loads.
+/// publishing changed, if the run wrote a check crate, what publishing it changed, and the file
+/// `config.path`, if the run wrote one.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GenReport {
     path: PathBuf,
@@ -19,7 +19,7 @@ pub struct GenReport {
     set_type: String,
     publish: PublishReport,
     check: Option<PublishReport>,
-    check_config: Option<PathBuf>,
+    paths: Option<PathBuf>,
 }
 
 impl GenReport {
@@ -34,19 +34,23 @@ impl GenReport {
             set_type,
             publish,
             check: None,
-            check_config: None,
+            paths: None,
         }
     }
 
-    /// This report, with `check`, what publishing the check crate changed, and `config`, the
-    /// model configuration its oracle loads, as a path from the check crate's folder.
+    /// This report, with `check`, what publishing the check crate changed.
     #[must_use]
-    pub(crate) fn with_check(self, check: PublishReport, config: &Path) -> Self {
+    pub(crate) fn with_check(self, check: PublishReport) -> Self {
         Self {
             check: Some(check),
-            check_config: Some(config.to_path_buf()),
             ..self
         }
+    }
+
+    /// This report, with `paths`, the file `config.path` the run wrote, if it wrote one.
+    #[must_use]
+    pub(crate) fn with_paths(self, paths: Option<PathBuf>) -> Self {
+        Self { paths, ..self }
     }
 
     /// The crate's folder.
@@ -79,10 +83,9 @@ impl GenReport {
         self.check.as_ref()
     }
 
-    /// The model configuration the check crate's oracle loads, as a path from the check crate's
-    /// folder, if the run wrote a check crate.
+    /// The file `config.path` the run wrote, if it wrote one.
     #[must_use]
-    pub fn check_config(&self) -> Option<&Path> {
-        self.check_config.as_deref()
+    pub fn paths(&self) -> Option<&Path> {
+        self.paths.as_deref()
     }
 }

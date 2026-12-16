@@ -44,7 +44,7 @@ pub struct CheckCrate<'g> {
 
 impl<'g> CheckCrate<'g> {
     /// The check crate of `generated`, generated from `model` as the crate named `core`, whose
-    /// oracle loads the model configuration `config`, a path from the check crate's folder.
+    /// oracle loads the model configuration named `config`, from the folder `SpecPaths` gives.
     ///
     /// # Errors
     /// [`GenError::Unsupported`] when the crate holds no cluster, or [`GenError::Subset`] when

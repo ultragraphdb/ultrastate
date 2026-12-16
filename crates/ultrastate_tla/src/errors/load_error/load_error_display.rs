@@ -12,6 +12,9 @@ impl fmt::Display for LoadError {
         match self {
             Self::Load(message) => write!(f, "tla-rs could not load the specification: {message}"),
             Self::Bind(message) => write!(f, "tla-rs could not bind the constants: {message}"),
+            Self::Paths(message) => {
+                write!(f, "the specification's folders are not known: {message}")
+            }
             Self::SecondModel { held, requested } => write!(
                 f,
                 "the process holds the model {held}; {requested} needs a process of its own"

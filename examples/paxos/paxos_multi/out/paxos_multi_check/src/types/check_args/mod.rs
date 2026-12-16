@@ -5,18 +5,22 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 02:36:13 UTC
+// Generated:  2026-12-16 05:54:35 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla (ultrastate 8ff7e12dc89a, committed)
+// Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
+// Inputs:     sha256 f1b297c094aae60faa23cc7ba2b18033f166e6b0fd63e805ba15fbd2d2ba6aad
+// Commit:     d7e03d915223 (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 // Obligations: checked, budget 700000000
 // Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
-// Content:    sha256 01bee515cf3c0e4ed6aafdc5b0b8110f4f4ef1f6e8a57a1693abcb7fe92f0d1f
+// Content:    sha256 1647612e58de76537491576f4834fc2c8033755c021148427f968fe7cb1a2f86
 
 //! The type `CheckArgs`.
 
 use std::path::{Path, PathBuf};
+
+use ultrastate_tla::SpecPaths;
 
 use crate::{CheckError, CheckMode, ParliamentClusterModel};
 
@@ -43,13 +47,14 @@ impl CheckArgs {
 
     /// The run `args` describe: the mode, then the flags in any order. Without `--threads` the
     /// run takes every core; without `--config`, the configuration the crate was generated
-    /// from. A receipt goes to `<core>.receipt.md` beside the crate's folder without
-    /// `--receipt`.
+    /// from, in the folder of the models the nearest `config.path` above the crate names. A
+    /// receipt goes to `<core>.receipt.md` beside the crate's folder without `--receipt`.
     ///
     /// # Errors
     /// [`CheckError::Usage`] for a missing or unknown mode, an unknown argument, a count that
     /// is not a positive number, `--max_states` with `receipt`, or `--receipt`, `--control` or
-    /// `--verify` with another mode.
+    /// `--verify` with another mode, or no `--config` and no `config.path` above the crate;
+    /// [`CheckError::Load`] when that file cannot be used.
     pub fn parse(args: &[String]) -> Result<Self, CheckError> {
         let mut words = args.iter();
         let name = words.next().ok_or_else(|| usage("no mode given"))?;
@@ -59,7 +64,7 @@ impl CheckArgs {
             mode,
             threads: std::thread::available_parallelism().map_or(1, std::num::NonZeroUsize::get),
             max_states: None,
-            config: Path::new(env!("CARGO_MANIFEST_DIR")).join(ParliamentClusterModel::CONFIG),
+            config: PathBuf::new(),
             receipt: None,
             control: None,
             verify: false,
@@ -81,6 +86,9 @@ impl CheckArgs {
         if receipt && parsed.receipt.is_none() {
             let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../paxos_multi.receipt.md");
             parsed.receipt = Some(file);
+        }
+        if parsed.config.as_os_str().is_empty() {
+            parsed.config = default_config()?;
         }
         Ok(parsed)
     }
@@ -160,6 +168,15 @@ impl CheckArgs {
     pub fn verify(&self) -> bool {
         self.verify
     }
+}
+
+/// The configuration the crate was generated from, in the folder of the models the nearest
+/// `config.path` above the crate names.
+fn default_config() -> Result<PathBuf, CheckError> {
+    let paths = SpecPaths::find(Path::new(env!("CARGO_MANIFEST_DIR")))?;
+    paths
+        .map(|paths| paths.config().join(ParliamentClusterModel::CONFIG))
+        .ok_or_else(|| usage("no config.path above the crate: name the model with --config"))
 }
 
 /// The usage error `message`.

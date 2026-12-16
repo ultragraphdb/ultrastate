@@ -5,14 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 02:36:13 UTC
+// Generated:  2026-12-16 05:54:35 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla (ultrastate 8ff7e12dc89a, committed)
+// Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
+// Inputs:     sha256 f1b297c094aae60faa23cc7ba2b18033f166e6b0fd63e805ba15fbd2d2ba6aad
+// Commit:     d7e03d915223 (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 // Obligations: checked, budget 700000000
 // Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
-// Content:    sha256 8d8d268873407418f4a2593779eff3da2b52b2414de8fb5743decae0eafcd39e
+// Content:    sha256 fe3776aecf73c37e7ca4affc42282499fa425c4b02b1d638121b48bc7a58bbff
 
 //! The type `ParliamentClusterModel`.
 
@@ -27,8 +29,8 @@ use ultrastate_sweep::{Model, Property};
 pub struct ParliamentClusterModel;
 
 impl ParliamentClusterModel {
-    /// The model's configuration, as a path from this crate's folder.
-    pub const CONFIG: &'static str = "../../spec/MCParliamentCluster.cfg";
+    /// The file name of the model's configuration.
+    pub const CONFIG: &'static str = "MCParliamentCluster.cfg";
 
     /// The variables of `ParliamentCluster.tla`, in the order it declares them.
     pub const VARIABLES: [&'static str; 3] = ["nodes", "net", "votes"];

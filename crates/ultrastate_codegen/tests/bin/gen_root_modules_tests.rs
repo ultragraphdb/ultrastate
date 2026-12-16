@@ -20,7 +20,7 @@ fn the_same_priest_whichever_root_module_is_loaded() {
     )
     .unwrap();
     let mut crates = Vec::new();
-    for config in ["MCSynodCluster.cfg", "SynodPriest.cfg"] {
+    for config in ["config/MCSynodCluster.cfg", "SynodPriest.cfg"] {
         let out = outs.join(config.trim_end_matches(".cfg"));
         std::fs::create_dir_all(&out).unwrap();
         let cfg = copy.join(config);

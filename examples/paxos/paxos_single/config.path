@@ -1,0 +1,7 @@
+# The folders of this specification, each from this file's folder. Programs read them when they
+# run: after a move, edit the line here.
+spec = spec
+config = spec/config
+lib = spec/lib
+paper = paper
+out = out

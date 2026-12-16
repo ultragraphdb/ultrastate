@@ -5,17 +5,19 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 02:36:13 UTC
+// Generated:  2026-12-16 05:54:35 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla (ultrastate 8ff7e12dc89a, committed)
+// Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
+// Inputs:     sha256 f1b297c094aae60faa23cc7ba2b18033f166e6b0fd63e805ba15fbd2d2ba6aad
+// Commit:     d7e03d915223 (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 // Obligations: checked, budget 700000000
 // Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
-// Content:    sha256 575aeec3c838a40d0d25d0b401ea4ca359bd58d95a6997bbcc5a4730c4880199
+// Content:    sha256 c435daba268d9294c04b5f7453ef76e561754aba90fb646bdb80646d9c918493
 
 //! The receipt as Markdown: the model, the claims, the disagreements, what is not claimed, the
-//! commits, and the run. Everything above the section "Run" depends only on what the checks
+//! sources, and the run. Everything above the section "Run" depends only on what the checks
 //! found and the files they read.
 
 use std::fmt;
@@ -25,7 +27,7 @@ use ultrastate_tla::TlaModel;
 
 use super::ConformanceReceipt;
 use crate::utils::receipt::RUN_SECTION;
-use crate::utils::sources::{relative, thousands};
+use crate::utils::sources::thousands;
 
 impl fmt::Display for ConformanceReceipt {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -41,23 +43,20 @@ impl fmt::Display for ConformanceReceipt {
         self.claims(f)?;
         self.disagreements(f)?;
         self.not_claimed(f)?;
-        self.commits(f)?;
+        self.sources(f)?;
         self.run_section(f)
     }
 }
 
 impl ConformanceReceipt {
-    /// The section "Model": the configuration, the bounds, what it checks, and the reference
-    /// files with the SHA-256 of each.
+    /// The section "Model": the configuration, the bounds and what it checks.
     fn model(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let here = self.file.parent().unwrap_or(Path::new(""));
         let name = file_name(&self.config);
         let root = self.config.file_stem().map(|s| s.to_string_lossy());
         writeln!(f, "## Model\n")?;
         writeln!(
             f,
-            "- Configuration: [`{name}`]({}), root module `{}`",
-            relative(here, &self.config),
+            "- Configuration: `{name}`, root module `{}`",
             root.unwrap_or_default()
         )?;
         let bounds = if self.constants.is_empty() {
@@ -68,17 +67,7 @@ impl ConformanceReceipt {
         writeln!(f, "- Bounds: {bounds}")?;
         let check = &self.model_check;
         writeln!(f, "- Invariants: {}", names(check.invariants()))?;
-        writeln!(f, "- Properties: {}", names(check.properties()))?;
-        let mut references: Vec<String> = (self.references.iter())
-            .map(|(path, digest)| {
-                let file = file_name(path);
-                format!("[`paper/{file}`]({}) (`{digest}`)", relative(here, path))
-            })
-            .collect();
-        if references.is_empty() {
-            references.push("none beside the specification".to_owned());
-        }
-        writeln!(f, "- Reference: {}\n", references.join(", "))
+        writeln!(f, "- Properties: {}\n", names(check.properties()))
     }
 
     /// The section "Disagreements": none, with what each check compared.
@@ -102,15 +91,15 @@ impl ConformanceReceipt {
         )
     }
 
-    /// The section "Commits": the values of the generated files' headers, their code by content,
+    /// The section "Sources": the values of the generated files' headers, their code by content,
     /// the `tla-rs` the checks ran on, and the specification by content.
-    fn commits(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        writeln!(f, "## Commits\n")?;
+    fn sources(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        writeln!(f, "## Sources\n")?;
         writeln!(
             f,
             "The headers of the files of `paxos_multi` and `paxos_multi_check` record the generator, the \
-             parser, the source and its commit, and the obligations, each value with the files \
-             that carry it:\n"
+             parser, the SHA-256 of the files the generator read, and the \
+             obligations, each value with the files that carry it:\n"
         )?;
         for (key, values) in &self.headers {
             for (value, files) in values {
@@ -135,15 +124,13 @@ impl ConformanceReceipt {
         writeln!(f)
     }
 
-    /// The section "Run": the repository's commit, the threads and each check's time, which
-    /// change from run to run.
+    /// The section "Run": the threads and each check's time, which change from run to run.
     fn run_section(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(f, "{RUN_SECTION}\n")?;
         writeln!(
             f,
             "Not compared by `--verify`: it changes from run to run.\n"
         )?;
-        writeln!(f, "- Commit: `{}`", self.commit)?;
         writeln!(f, "- Threads: {}", self.threads)?;
         for (check, elapsed) in &self.times {
             writeln!(f, "- {check}: {:.1} s", elapsed.as_secs_f64())?;

@@ -74,4 +74,4 @@ unchanged; `TCommitDeadlock.cfg` is the one file added.
 
 The models are under the MIT License of tlaplus/Examples,
 [`licenses/tlaplus-Examples.md`](licenses/tlaplus-Examples.md). The Synod, Multi-Paxos and Raft
-models are this repository's, each in its example's `spec/` folder with its own `lib/`.
+models are this repository's, each in the folders its example's `config.path` names.

@@ -55,8 +55,8 @@ impl CheckCrate<'_> {
         format!(
             "//! The type `{model}`.\n\nuse {core}::{{Action, {state}}};\nuse ultrastate_sweep::\
              {import};\n\n{doc}#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]\n\
-             #[non_exhaustive]\npub struct {model};\n\nimpl {model} {{\n    /// The model's \
-             configuration, as a path from this crate's folder.\n    pub const CONFIG: &'static \
+             #[non_exhaustive]\npub struct {model};\n\nimpl {model} {{\n    /// The file name \
+             of the model's configuration.\n    pub const CONFIG: &'static \
              str = {config:?};\n\n    /// The variables of `{module}.tla`, in the order it \
              declares them.\n    pub const VARIABLES: [&'static str; {count}] = [{vars}];\n}}\
              \n\nimpl Model for {model} {{\n    type State = {state};\n    type Action = \

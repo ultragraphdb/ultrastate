@@ -9,6 +9,7 @@ use ultrastate_tla::LoadError;
 fn each_error_names_its_cause() {
     let load = LoadError::Load("no module X".to_owned());
     let bind = LoadError::Bind("N is unbound".to_owned());
+    let paths = LoadError::Paths("config.path: `lib` is missing".to_owned());
     let second = LoadError::SecondModel {
         held: "A.cfg".to_owned(),
         requested: "B.cfg".to_owned(),
@@ -20,6 +21,10 @@ fn each_error_names_its_cause() {
     assert_eq!(
         bind.to_string(),
         "tla-rs could not bind the constants: N is unbound"
+    );
+    assert_eq!(
+        paths.to_string(),
+        "the specification's folders are not known: config.path: `lib` is missing"
     );
     assert_eq!(
         second.to_string(),

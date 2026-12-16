@@ -6,6 +6,7 @@
 - `SynodCluster.tla`: `N` priests and the network between them, which
   loses, duplicates and reorders messages; a crash is the priest's
   `Forget`. The cluster refines Lamport's `Voting` (`VotingSpec`).
+- [`config`](config): the models, each a module and its configuration.
 - `MCSynodCluster.tla` and `.cfg`: the model checked, with 3 priests,
   ballots 0–1 and decrees 0–1. `Buggy = TRUE` lets a priest vote in a
   ballot below the one he promised; the check then finds the refinement of
@@ -20,10 +21,10 @@
   them (`make verify-receipt-synod-larger`).
 - [`lib`](lib): the modules imported, with their sources.
 
-Checked with `tla-rs` at commit `f1f6c66`:
+Checked with `tla-rs` at commit `f1f6c66`, from `config/`:
 
 ```sh
-tla-rs MCSynodCluster.tla -config MCSynodCluster.cfg --library lib -workers 8
+tla-rs MCSynodCluster.tla -config MCSynodCluster.cfg --library .. --library ../lib -workers 8
 ```
 
 The model has 3,085,868 distinct states, reached at depth 59. The check

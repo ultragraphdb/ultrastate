@@ -50,5 +50,5 @@ commit and license named. These include Lamport's `Voting` and `Consensus`, the 
 CommunityModules' modules. A check SHALL run from the repository alone.
 
 #### Scenario: Checking from the repository
-- **WHEN** `tla-rs` checks `MCSynodCluster` with `--library lib`
-- **THEN** every imported module resolves from `spec/lib/` or `tla-rs`'s standard modules
+- **WHEN** `tla-rs` checks `MCSynodCluster` from `spec/config/` with `--library .. --library ../lib`
+- **THEN** every imported module resolves from `spec/`, `spec/lib/` or `tla-rs`'s standard modules

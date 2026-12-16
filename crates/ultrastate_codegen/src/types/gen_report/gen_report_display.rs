@@ -20,6 +20,9 @@ impl fmt::Display for GenReport {
         if let Some(check) = &self.check {
             write!(f, "\n{check}")?;
         }
+        if let Some(paths) = &self.paths {
+            write!(f, "\nwrote {}", paths.display())?;
+        }
         Ok(())
     }
 }

@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 058060ca5beab1b39675e5fc05296ad6a6c237433af202e48113f5f22396425f
+// Content:    sha256 93d1858fa25cd2862e1a6d3d0611adef71f7b65cc8b7aa264d4b7db7680843e7
 
 //! The run of a `ConformanceReceipt`: every check, in full.
 
@@ -25,7 +25,7 @@ use ultrastate_sweep::Model;
 use ultrastate_tla::{ModelCheck, ObligationReport, Obligations, TlaModel};
 
 use super::ConformanceReceipt;
-use crate::utils::sources::{content_values, header_values, reference_files, sha256};
+use crate::utils::sources::{content_values, header_values, sha256};
 use crate::{
     run, CheckArgs, CheckError, CheckMode, CheckReport, ControlRun, ObligationSteps,
     SynodClusterModel,
@@ -33,7 +33,7 @@ use crate::{
 
 /// The header lines of the generated files a receipt names, with the files that carry each
 /// value.
-const HEADERS: [&str; 5] = ["Generator", "Parser", "Source", "Inputs", "Obligations"];
+const HEADERS: [&str; 4] = ["Generator", "Parser", "Inputs", "Obligations"];
 
 impl ConformanceReceipt {
     /// Runs every check of the receipt `args` describe, each on every reachable state or on
@@ -84,7 +84,6 @@ impl ConformanceReceipt {
             PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         ];
         let cluster = SynodClusterModel::default();
-        let paper = args.config().parent().map(|spec| spec.join("../paper"));
         Ok(Self {
             config: args.config().to_path_buf(),
             file: args.receipt().map(Path::to_path_buf).unwrap_or_default(),
@@ -95,7 +94,6 @@ impl ConformanceReceipt {
                 .map(|key| (*key, header_values(&crates, key)))
                 .collect(),
             content: content_digest(&crates),
-            references: paper.map(|p| reference_files(&p)).unwrap_or_default(),
             model_check,
             obligations,
             budget,

@@ -9,6 +9,9 @@
 //! [`TlaModel`] is one loaded under a configuration, with its constants bound and an evaluator; a
 //! process holds one model, because `tla-rs` orders strings for the whole process.
 //!
+//! [`SpecPaths`] are the folders of a specification, from the one file `config.path` that names
+//! them.
+//!
 //! [`SubsetCheck`] refuses a module outside `TLA-core`, the executable subset an implementation
 //! or cluster specification is written in, and names the construct and where it stands.
 //! [`NodeTypes`] and [`ClusterTypes`] read a model's types: the node's record, its events and
@@ -43,6 +46,6 @@ pub use types::{
     Field, FunctionType, IntDomain, Location, ModelCheck, ModelConstant, NodeTypes,
     ObligationFailure, ObligationReport, ObligationSettings, ObligationSubject, Obligations,
     OperatorReport, Oracle, PairKind, PairVisit, RecordType, Refusal, Replacement, Sentinel,
-    SeqType, StateSetComparison, StepArm, SubsetCheck, TlaModel, TlaModule, TlaType, UnionType,
-    ValueKey, Variant, Violation,
+    SeqType, SpecPaths, StateSetComparison, StepArm, SubsetCheck, TlaModel, TlaModule, TlaType,
+    UnionType, ValueKey, Variant, Violation,
 };

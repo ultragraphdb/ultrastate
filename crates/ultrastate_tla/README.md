@@ -60,6 +60,22 @@ most `n`. A spec copies the file unchanged into its `lib/` folder, where
 `tla-rs` finds library modules, and extends `BoundedSeq`. The typer refuses a
 `BSeq` defined any other way and a capacity that is not a constant.
 
+## Folders
+
+A model's root module is the `.tla` file of its configuration's stem, beside it. The modules it uses
+resolve from that folder and its `lib/`, then from the `spec` and `lib` folders that the nearest
+`config.path` above names. That file holds every folder of a specification, each from its own:
+
+```text
+spec = spec
+config = spec/config
+lib = spec/lib
+paper = paper
+out = out
+```
+
+`SpecPaths` reads it.
+
 ## Example
 
 ```rust,ignore
@@ -68,7 +84,7 @@ let check = SubsetCheck::node(&module);
 for refusal in check.refusals() {
     eprintln!("{refusal}"); // as: Spec.tla:12:5: the domain Nat has no upper bound
 }
-let model = TlaModel::load(Path::new("spec/MCSynodCluster.cfg"))?;
+let model = TlaModel::load(Path::new("spec/config/MCSynodCluster.cfg"))?;
 let types = NodeTypes::read(&model)?;
 let oracle = Oracle::new(&model)?;
 let result = oracle.step(&node, &event)?; // [node |-> ..., out |-> ...]

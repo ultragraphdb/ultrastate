@@ -16,9 +16,11 @@ The hash check needs nothing but Python. A file whose code no longer matches the
 `Content:` line was edited by hand, and a file under src/ or tests/ without the header was not
 generated.
 
-The regeneration replays each `Command:` line (from the crates' Cargo.toml) once from the
-repository's root, writing into a temporary folder beside the out folder, and compares each
-crate the command wrote file by file with the committed one: a difference means the
+The regeneration runs each `Command:` line (from the crates' Cargo.toml) once from the
+repository's root, with its flags and the file name of its configuration, but with the folders the
+nearest `config.path` above the crates names, so a move needs no regeneration. It writes into a
+temporary folder beside the crates' folder and compares each crate the command wrote file by file
+with the committed one: a difference means the
 specification, the model or the generator changed and nobody regenerated. One command may write several crates, such as a core
 and its check crate (`--check_crate`); a crate it writes that is not committed is a problem too.
 Without ULTRASTATE_GENERATOR it is skipped, and the script says so.
@@ -33,6 +35,10 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "scripts"))
+import spec_paths  # noqa: E402
+
 MARK = "GENERATED CODE. DO NOT EDIT"
 
 
@@ -143,12 +149,15 @@ def check_regenerated(command, crates, generator):
     # gen is ultrastate_codegen's binary.
     if args[0] != "gen":
         return {crate: [f"Cargo.toml: a command for {args[0]}, not gen"] for crate in crates}
-    # The last argument is the out folder; each crate lands in <out>/<name>. The temporary folder
-    # sits beside it, so that the paths a check crate records from its folder to the model's
-    # configuration come out the same.
-    beside = (ROOT / args[-1]).resolve().parent
-    with tempfile.TemporaryDirectory(dir=beside, prefix=".check-generated-") as tmp:
-        run = subprocess.run([generator, *args[1:-1], tmp], cwd=ROOT, capture_output=True, text=True)
+    paths = spec_paths.find(crates[0])
+    if paths is None:
+        return {crate: [f"Cargo.toml: no {spec_paths.FILE} above the crate"] for crate in crates}
+    # The last three arguments are the spec folder, the configuration and the out folder; each
+    # crate lands in <out>/<name>.
+    flags, config = args[1:-3], paths["config"] / pathlib.PurePath(args[-2]).name
+    with tempfile.TemporaryDirectory(dir=crates[0].parent.parent, prefix=".check-generated-") as tmp:
+        run = subprocess.run([generator, *flags, paths["spec"], config, tmp], cwd=ROOT,
+                             capture_output=True, text=True)
         if run.returncode != 0:
             return {crate: [f"the generator failed:\n{run.stderr.strip()}"] for crate in crates}
         problems = {crate: compare(crate, pathlib.Path(tmp) / crate.name) for crate in crates}

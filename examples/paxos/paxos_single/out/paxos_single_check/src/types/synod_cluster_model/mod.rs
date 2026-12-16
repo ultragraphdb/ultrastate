@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 7040b074117101c9ad6b28f410d19fd66d37ca2d75c5a7efde15db614e608ffc
+// Content:    sha256 958ae69b44e417d145c3b915450dcfb708df31d9a13e34f98d0471fb9ac5a1d2
 
 //! The type `SynodClusterModel`.
 
@@ -29,8 +29,8 @@ use ultrastate_sweep::{Model, Property};
 pub struct SynodClusterModel;
 
 impl SynodClusterModel {
-    /// The model's configuration, as a path from this crate's folder.
-    pub const CONFIG: &'static str = "../../spec/MCSynodCluster.cfg";
+    /// The file name of the model's configuration.
+    pub const CONFIG: &'static str = "MCSynodCluster.cfg";
 
     /// The variables of `SynodCluster.tla`, in the order it declares them.
     pub const VARIABLES: [&'static str; 3] = ["nodes", "net", "votes"];

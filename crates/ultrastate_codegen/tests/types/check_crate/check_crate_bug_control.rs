@@ -13,6 +13,8 @@
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
+use ultrastate_tla::SpecPaths;
+
 use super::check_workspace::{
     build_release, check_release, generate, line, number, repo, spec_scratch, write_workspace,
 };
@@ -26,9 +28,9 @@ const NAME: &str = "paxos_bug";
 fn control() -> &'static (PathBuf, PathBuf) {
     static DIRS: OnceLock<(PathBuf, PathBuf)> = OnceLock::new();
     DIRS.get_or_init(|| {
-        let synod = repo().join("examples/paxos/paxos_single/spec");
-        let (spec, dir) = spec_scratch("synod_bug_control", &synod);
-        let bug = "MCSynodClusterBuggy.cfg";
+        let synod = SpecPaths::read(&repo().join("examples/paxos/paxos_single")).unwrap();
+        let (spec, dir) = spec_scratch("synod_bug_control", synod.spec());
+        let bug = "config/MCSynodClusterBuggy.cfg";
         generate(&spec, &dir, bug, NAME, &["--multiple_out_files"]);
         write_workspace(&dir, &[NAME]);
         build_release(&dir);
@@ -40,7 +42,7 @@ fn control() -> &'static (PathBuf, PathBuf) {
 /// specification folder, on one thread and bounded at 20,000 states, and its exit code.
 fn held_to(config: &str, mode: &str) -> (String, Option<i32>) {
     let (spec, _dir) = control();
-    let model = format!("--config={}", spec.join(config).display());
+    let model = format!("--config={}", spec.join("config").join(config).display());
     let args = [mode, "--threads=1", "--max_states=20000", &model];
     let output = check_release(NAME, &args);
     (

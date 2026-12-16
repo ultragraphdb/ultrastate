@@ -14,11 +14,13 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 7483560550b81fff2c29781de4b669b6177f53a81a57d353c99b2dd0c22c14e6
+// Content:    sha256 34b6f4b537206b04bfa4a24573e0a0e2b5a8ee5fc859e1542f74eca18386b45d
 
 //! The type `CheckArgs`.
 
 use std::path::{Path, PathBuf};
+
+use ultrastate_tla::SpecPaths;
 
 use crate::{CheckError, CheckMode, VsrClusterModel};
 
@@ -44,13 +46,14 @@ impl CheckArgs {
 
     /// The run `args` describe: the mode, then the flags in any order. Without `--threads` the
     /// run takes every core; without `--config`, the configuration the crate was generated
-    /// from. A receipt goes to `<core>.receipt.md` beside the crate's folder without
-    /// `--receipt`.
+    /// from, in the folder of the models the nearest `config.path` above the crate names. A
+    /// receipt goes to `<core>.receipt.md` beside the crate's folder without `--receipt`.
     ///
     /// # Errors
     /// [`CheckError::Usage`] for a missing or unknown mode, an unknown argument, a count that
     /// is not a positive number, `--max_states` with `receipt`, or `--receipt`, `--control` or
-    /// `--verify` with another mode.
+    /// `--verify` with another mode, or no `--config` and no `config.path` above the crate;
+    /// [`CheckError::Load`] when that file cannot be used.
     pub fn parse(args: &[String]) -> Result<Self, CheckError> {
         let mut words = args.iter();
         let name = words.next().ok_or_else(|| usage("no mode given"))?;
@@ -60,7 +63,7 @@ impl CheckArgs {
             mode,
             threads: std::thread::available_parallelism().map_or(1, std::num::NonZeroUsize::get),
             max_states: None,
-            config: Path::new(env!("CARGO_MANIFEST_DIR")).join(VsrClusterModel::CONFIG),
+            config: PathBuf::new(),
             receipt: None,
             control: None,
             verify: false,
@@ -82,6 +85,9 @@ impl CheckArgs {
         if receipt && parsed.receipt.is_none() {
             let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vsr.receipt.md");
             parsed.receipt = Some(file);
+        }
+        if parsed.config.as_os_str().is_empty() {
+            parsed.config = default_config()?;
         }
         Ok(parsed)
     }
@@ -161,6 +167,15 @@ impl CheckArgs {
     pub fn verify(&self) -> bool {
         self.verify
     }
+}
+
+/// The configuration the crate was generated from, in the folder of the models the nearest
+/// `config.path` above the crate names.
+fn default_config() -> Result<PathBuf, CheckError> {
+    let paths = SpecPaths::find(Path::new(env!("CARGO_MANIFEST_DIR")))?;
+    paths
+        .map(|paths| paths.config().join(VsrClusterModel::CONFIG))
+        .ok_or_else(|| usage("no config.path above the crate: name the model with --config"))
 }
 
 /// The usage error `message`.

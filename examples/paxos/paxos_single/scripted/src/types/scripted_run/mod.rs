@@ -10,7 +10,7 @@ mod scripted_run_check;
 use std::path::Path;
 
 use paxos_single::{Event, LocalEvent, Message, MessageCase, SynodCluster};
-use ultrastate_tla::{Oracle, TlaModel};
+use ultrastate_tla::{Oracle, SpecPaths, TlaModel};
 
 use crate::ScriptError;
 
@@ -25,25 +25,28 @@ pub struct ScriptedRun {
 }
 
 impl ScriptedRun {
-    /// The model configuration of the committed crates, as a path from this crate's folder.
-    pub const CONFIG: &'static str = "../spec/MCSynodCluster.cfg";
+    /// The file name of the model configuration of the committed crates.
+    pub const CONFIG: &'static str = "MCSynodCluster.cfg";
 
     /// A run at the initial state, checked against the model of [`Self::CONFIG`].
     ///
     /// # Errors
     /// The errors of [`Self::with_config`].
     pub fn new() -> Result<Self, ScriptError> {
-        Self::with_config(&Path::new(env!("CARGO_MANIFEST_DIR")).join(Self::CONFIG))
+        Self::with_config(Self::CONFIG)
     }
 
-    /// A run at the initial state, checked against the model the configuration `config` sets.
+    /// A run at the initial state, checked against the model the configuration named `config`
+    /// sets, in the folder of the models the example's `config.path` names.
     ///
     /// # Errors
-    /// [`ScriptError::Load`] when the model does not load, and [`ScriptError::Oracle`] when the
+    /// [`ScriptError::Load`] when that file cannot be used or the model does not load, and [`ScriptError::Oracle`] when the
     /// oracle cannot be built on it.
-    pub fn with_config(config: &Path) -> Result<Self, ScriptError> {
+    pub fn with_config(config: &str) -> Result<Self, ScriptError> {
+        let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let model = SpecPaths::read(&example)?.config().join(config);
         Ok(Self {
-            oracle: Oracle::new(&TlaModel::load(config)?)?,
+            oracle: Oracle::new(&TlaModel::load(&model)?)?,
             state: SynodCluster::init(),
             steps: 0,
         })

@@ -12,10 +12,10 @@ use std::sync::OnceLock;
 use ultrastate_codegen::{CheckCrate, CrateWriter, GeneratedCrate, Generator, Provenance};
 
 use crate::utils_tests::{
-    assert_code_contains, bodies, code_find, repo, scratch, squeezed, synod_model,
+    assert_code_contains, bodies, code_find, scratch, squeezed, synod_model, synod_paths,
 };
 
-const CONFIG: &str = "../../spec/MCSynodCluster.cfg";
+const CONFIG: &str = "MCSynodCluster.cfg";
 
 fn generated() -> &'static GeneratedCrate {
     static CRATE: OnceLock<GeneratedCrate> = OnceLock::new();
@@ -54,7 +54,7 @@ fn file(path: &str) -> &'static str {
 
 #[test]
 fn equals_the_committed_check_crate_below_every_header() {
-    let committed = bodies(&repo().join("examples/paxos/paxos_single/out/paxos_single_check"));
+    let committed = bodies(&synod_paths().out().join("paxos_single_check"));
     let paths =
         |files: &[(PathBuf, String)]| files.iter().map(|(p, _)| p.clone()).collect::<Vec<_>>();
     assert_eq!(paths(written()), paths(&committed));
@@ -160,7 +160,7 @@ fn prints_the_primitives_once() {
 fn prints_the_model_of_the_cluster() {
     let model = file("src/types/synod_cluster_model/mod.rs");
     for part in [
-        "pub const CONFIG: &'static str = \"../../spec/MCSynodCluster.cfg\";",
+        "pub const CONFIG: &'static str = \"MCSynodCluster.cfg\";",
         "pub const VARIABLES: [&'static str; 3] = [\"nodes\", \"net\", \"votes\"];",
         "vec![SynodCluster::init()]",
         "actions.extend(state.actions());",

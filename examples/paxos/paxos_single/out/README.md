@@ -2,7 +2,7 @@
 
 [`paxos_single`](paxos_single) is the Rust crate generated from
 [`../spec/SynodPriest.tla`](../spec/SynodPriest.tla) under the model of
-[`../spec/MCSynodCluster.cfg`](../spec/MCSynodCluster.cfg) (3 priests, ballots 0–1, decrees 0–1).
+[`../spec/config/MCSynodCluster.cfg`](../spec/config/MCSynodCluster.cfg) (3 priests, ballots 0–1, decrees 0–1).
 Everything in it is generated, with `--multiple_out_files --check_crate
 --folder_out_name=paxos_single`, which also writes the check crate
 [`paxos_single_check`](paxos_single_check) beside it. Each file's header names the generator, the parser's version, the source, the
@@ -71,7 +71,7 @@ scripted runs.
 
 [`paxos_single_larger.receipt.md`](paxos_single_larger.receipt.md) is the receipt of crates
 generated with a third decree, from
-[`../spec/MCSynodClusterLarger.cfg`](../spec/MCSynodClusterLarger.cfg). Those crates are not
+[`../spec/config/MCSynodClusterLarger.cfg`](../spec/config/MCSynodClusterLarger.cfg). Those crates are not
 committed: `make receipt-synod-larger` generates them and their bug control, runs the same checks
 and writes the receipt, and the nightly run verifies it.
 

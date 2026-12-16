@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-use ultrastate_tla::{ObligationError, ObligationFailure, TlaModel};
+use ultrastate_tla::{ObligationError, ObligationFailure, SpecPaths, TlaModel};
 
 /// The variable that names the case a child process runs.
 const CASE: &str = "ULTRASTATE_OBLIGATION_CASE";
@@ -95,9 +95,9 @@ pub fn fixture_model(name: &str) -> TlaModel {
 /// The Synod priest at `n` priests, ballots `0..=ballot` and decrees `0..=decree`, with each
 /// text of `edits` replaced once, in a folder of its own for `case`.
 pub fn synod(case: &str, edits: &[(&str, &str)], n: u32, ballot: u32, decree: u32) -> TlaModel {
-    let spec = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../examples/paxos/paxos_single/spec/SynodPriest.tla");
-    let mut text = std::fs::read_to_string(spec).unwrap();
+    let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/paxos/paxos_single");
+    let paths = SpecPaths::read(&example).unwrap();
+    let mut text = std::fs::read_to_string(paths.spec().join("SynodPriest.tla")).unwrap();
     for (from, to) in edits {
         assert_eq!(text.matches(from).count(), 1, "{from}");
         text = text.replace(from, to);

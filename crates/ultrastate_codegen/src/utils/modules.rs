@@ -7,15 +7,16 @@
 
 use std::path::{Path, PathBuf};
 
-use ultrastate_tla::TlaModel;
+use ultrastate_tla::{TlaModel, TlaModule};
 
-/// The file of the module `name` of the specification whose root module is `root`: beside the
-/// root module, or in that folder's `lib/`, the folders `ultrastate_tla` resolves modules from.
+/// The file of the module `name` of the specification whose root module is `root`: in the first
+/// of the folders `ultrastate_tla` resolves modules from that holds one.
 pub(crate) fn module_file(root: &Path, name: &str) -> Option<PathBuf> {
-    let folder = root.parent().map_or_else(PathBuf::new, Path::to_path_buf);
     let file = format!("{name}.tla");
-    [folder.join(&file), folder.join("lib").join(&file)]
+    TlaModule::library_of(root)
+        .ok()?
         .into_iter()
+        .map(|folder| folder.join(&file))
         .find(|path| path.is_file())
 }
 

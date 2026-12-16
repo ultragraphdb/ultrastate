@@ -3,8 +3,6 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use std::path::Path;
-
 use paxos_single::{Event, LocalEvent, Message, Status, SynodCluster};
 use paxos_single_scripted::{ScriptError, ScriptedRun};
 
@@ -19,8 +17,7 @@ fn a_run_starts_at_the_initial_state() {
 /// A configuration that does not exist does not load.
 #[test]
 fn a_missing_configuration_does_not_load() {
-    let missing = Path::new(env!("CARGO_MANIFEST_DIR")).join("no_such_model.cfg");
-    let refused = ScriptedRun::with_config(&missing);
+    let refused = ScriptedRun::with_config("no_such_model.cfg");
     assert!(
         matches!(refused, Err(ScriptError::Load(_))),
         "{:?}",

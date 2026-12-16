@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::sync::OnceLock;
 
-use ultrastate_tla::TlaModel;
+use ultrastate_tla::{SpecPaths, TlaModel};
 
 pub use code_text::{assert_code_contains, assert_code_lacks, code_find, squeezed};
 pub use spec_scratch::{scratch, spec_scratch};
@@ -20,9 +20,14 @@ pub fn repo() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
+/// The folders of the single-decree Synod example.
+pub fn synod_paths() -> SpecPaths {
+    SpecPaths::read(&repo().join("examples/paxos/paxos_single")).unwrap()
+}
+
 /// The folder of the single-decree Synod specification.
 pub fn synod_spec() -> PathBuf {
-    repo().join("examples/paxos/paxos_single/spec")
+    synod_paths().spec().to_path_buf()
 }
 
 /// The copy of the Synod specification folder this process loads its model from, made once in
@@ -35,12 +40,11 @@ pub fn synod_copy() -> &'static Path {
 /// The model configuration of the committed crate, in the copy of the Synod specification
 /// folder.
 pub fn synod_config() -> PathBuf {
-    synod_copy().join("MCSynodCluster.cfg")
+    synod_copy().join("config/MCSynodCluster.cfg")
 }
 
 /// An empty folder `name` beside the copy of the Synod specification folder, for `gen` to
-/// write into: the path from a check crate written there to `synod_config()` is
-/// `../../spec/MCSynodCluster.cfg`.
+/// write into.
 pub fn synod_out(name: &str) -> PathBuf {
     let dir = synod_copy().parent().unwrap().join(name);
     if dir.exists() {
@@ -57,7 +61,7 @@ pub fn synod_out(name: &str) -> PathBuf {
 
 /// The committed crate `paxos_single`.
 pub fn committed_crate() -> PathBuf {
-    repo().join("examples/paxos/paxos_single/out/paxos_single")
+    synod_paths().out().join("paxos_single")
 }
 
 /// The fixture `file`.

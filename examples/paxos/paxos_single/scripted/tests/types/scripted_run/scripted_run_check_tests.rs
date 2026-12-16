@@ -12,18 +12,16 @@
 //! buggy `Next` admits every successor the correct `Next` admits, so no step of the committed
 //! core fails `check_successor` through `apply`; its test calls it directly.
 
-use std::path::Path;
-
 use paxos_single::{Event, LocalEvent, Message, Set};
 
 use crate::{ScriptError, ScriptedRun};
 
-/// The model with `Buggy = TRUE`, as a path from this crate's folder.
-const BUGGY: &str = "../spec/MCSynodClusterBuggy.cfg";
+/// The model with `Buggy = TRUE`.
+const BUGGY: &str = "MCSynodClusterBuggy.cfg";
 
 /// A run held to the buggy model.
 fn buggy_run() -> ScriptedRun {
-    ScriptedRun::with_config(&Path::new(env!("CARGO_MANIFEST_DIR")).join(BUGGY)).unwrap()
+    ScriptedRun::with_config(BUGGY).unwrap()
 }
 
 /// Priest 1 tries ballot 1 and priest 2 receives its NextBallot: priest 2's `nextBal` is 1, and

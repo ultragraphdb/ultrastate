@@ -35,9 +35,9 @@ paper is lost in a crash.
 ## The deliberate bug
 
 A priest votes in a ballot numbered below `nextBal`, the ballot he last promised to join: `Buggy = TRUE` in
-[`../spec/MCSynodClusterBuggy.cfg`](../spec/MCSynodClusterBuggy.cfg). No proof covers the Synod, so none fails. The model
+[`../spec/config/MCSynodClusterBuggy.cfg`](../spec/config/MCSynodClusterBuggy.cfg). No proof covers the Synod, so none fails. The model
 check of `MCSynodClusterBuggy` finds `VotingSpec` violated, and `make check-synod-bug` generates the priest with the bug
-and holds it to [`../spec/MCSynodCluster.cfg`](../spec/MCSynodCluster.cfg): step agreement fails at the first step that
+and holds it to [`../spec/config/MCSynodCluster.cfg`](../spec/config/MCSynodCluster.cfg): step agreement fails at the first step that
 shows the bug, and the successor sets differ, both within 20,000 states.
 
 ## Departures from the paper

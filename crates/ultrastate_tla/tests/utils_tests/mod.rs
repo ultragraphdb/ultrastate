@@ -9,11 +9,18 @@ pub mod synod_values;
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
-use ultrastate_tla::{Location, Obligations, Refusal, SubsetCheck, TlaModel, TlaModule};
+use ultrastate_tla::{Location, Obligations, Refusal, SpecPaths, SubsetCheck, TlaModel, TlaModule};
+
+/// The folders of the single-decree Synod example.
+pub fn synod_paths() -> SpecPaths {
+    let example =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/paxos/paxos_single");
+    SpecPaths::read(&example).unwrap()
+}
 
 /// The folder of the single-decree Synod specification.
 pub fn synod_spec() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/paxos/paxos_single/spec")
+    synod_paths().spec().to_path_buf()
 }
 
 /// The fixture module or configuration `file`.
@@ -26,7 +33,8 @@ pub fn fixture(file: &str) -> PathBuf {
 /// The checked Synod model, `MCSynodCluster.cfg`: the one model this test process holds.
 pub fn synod_model() -> &'static TlaModel {
     static MODEL: OnceLock<TlaModel> = OnceLock::new();
-    MODEL.get_or_init(|| TlaModel::load(&synod_spec().join("MCSynodCluster.cfg")).unwrap())
+    MODEL
+        .get_or_init(|| TlaModel::load(&synod_paths().config().join("MCSynodCluster.cfg")).unwrap())
 }
 
 /// The refusals of the fixture node specification `name`, each with its location.

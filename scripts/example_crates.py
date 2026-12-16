@@ -16,6 +16,8 @@ import shutil
 import subprocess
 import sys
 
+import spec_paths
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
@@ -32,10 +34,11 @@ def manifest(root, names):
 
 def generation(generator, example, name, config, flags=()):
     """The command that generates the crate `name` and its check crate from the configuration
-    `config` of `example` into its folder `.receipt/`."""
-    spec = f"{example}/spec"
+    `config` of `example`, whose folders its `config.path` names, into its folder `.receipt/`."""
+    paths = spec_paths.read(ROOT / example)
     return [generator, "--multiple_out_files", *flags, "--check_crate",
-            f"--folder_out_name={name}", spec, f"{spec}/{config}", f"{example}/.receipt"]
+            f"--folder_out_name={name}", paths["spec"], paths["config"] / config,
+            ROOT / example / ".receipt"]
 
 
 def step(command, **options):

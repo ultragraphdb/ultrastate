@@ -12,7 +12,6 @@ use tla_tools_eval::{ConstBinding, Evaluator, Frames, SpecExpr, Value, bind_mode
 use tla_tools_parser::ModelConfig;
 use tla_tools_resolve::{DefId, Expr, Spec};
 
-use crate::types::tla_module::library_of;
 use crate::utils::frame_reads::reads_outside;
 use crate::utils::process_guard;
 use crate::utils::reach;
@@ -46,11 +45,11 @@ impl TlaModel {
     pub const TLA_RS_REV: &'static str = "f1f6c668965d044d0e055e080f4ce932b3903b46";
 
     /// The model the configuration `config` sets: its root module is the `.tla` file of the same
-    /// stem beside it, as with TLC, and modules resolve from the configuration's folder and that
-    /// folder's `lib/`.
+    /// stem beside it, as with TLC, and modules resolve from the folders of
+    /// [`TlaModule::library_of`].
     ///
     /// The process may load the model it holds again while the configuration and every module
-    /// beside it read as they did when it first loaded; that load returns a clone of the held
+    /// in those folders read as they did when it first loaded; that load returns a clone of the held
     /// model and reads nothing again.
     ///
     /// # Errors
@@ -58,11 +57,12 @@ impl TlaModel {
     /// - [`LoadError::Changed`] when the process holds this model but its files have changed;
     /// - [`LoadError::Load`] when `tla-rs` cannot read, parse or resolve a module or the
     ///   configuration;
-    /// - [`LoadError::Bind`] when the configuration does not bind the constants.
+    /// - [`LoadError::Bind`] when the configuration does not bind the constants;
+    /// - [`LoadError::Paths`] when the file that names the specification's folders cannot be used.
     pub fn load(config: &Path) -> Result<Self, LoadError> {
         let key = std::fs::canonicalize(config).unwrap_or_else(|_| config.to_path_buf());
         let root = config.with_extension("tla");
-        let files = process_guard::files_of(config, &library_of(&root));
+        let files = process_guard::files_of(config, &TlaModule::library_of(&root)?);
         process_guard::load_once(&key.display().to_string(), files, || {
             Self::load_unguarded(config)
         })
@@ -70,7 +70,7 @@ impl TlaModel {
 
     fn load_unguarded(config: &Path) -> Result<Self, LoadError> {
         let root = config.with_extension("tla");
-        let loaded = load::load(&root, config, &Library::new(&library_of(&root)))
+        let loaded = load::load(&root, config, &Library::new(&TlaModule::library_of(&root)?))
             .map_err(|error| LoadError::Load(error.message().to_owned()))?;
         let bound = bind_model(&loaded.spec, &loaded.config)
             .map_err(|error| LoadError::Bind(error.message))?;

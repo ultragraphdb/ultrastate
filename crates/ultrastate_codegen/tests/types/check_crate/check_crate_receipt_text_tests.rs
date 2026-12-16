@@ -71,7 +71,7 @@ fn a_replaced_definition_of_another_module_leaves_the_core_s_of_that_name() {
         "\nStatus == {1}\nBallot ==",
     );
     edit(
-        "MCSynodCluster.cfg",
+        "config/MCSynodCluster.cfg",
         line,
         "Ballot <-[Voting] MCBallot\n  Status <-[Voting] MCBallot",
     );
@@ -80,7 +80,7 @@ fn a_replaced_definition_of_another_module_leaves_the_core_s_of_that_name() {
         "--check_crate",
         "--folder_out_name=synod",
         spec.to_str().unwrap(),
-        spec.join("MCSynodCluster.cfg").to_str().unwrap(),
+        spec.join("config/MCSynodCluster.cfg").to_str().unwrap(),
         out.to_str().unwrap(),
     ]);
     assert!(output.status.success(), "{}", stderr(&output));

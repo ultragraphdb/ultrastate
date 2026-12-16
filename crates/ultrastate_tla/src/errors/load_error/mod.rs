@@ -12,6 +12,9 @@ pub enum LoadError {
     Load(String),
     /// The configuration does not bind the constants as `tla-rs` requires: its message.
     Bind(String),
+    /// The file `config.path` that names the specification's folders cannot be used: which file,
+    /// and why.
+    Paths(String),
     /// The process already holds another model: `tla-rs` orders strings for the whole process.
     SecondModel {
         /// The configuration of the model the process holds.

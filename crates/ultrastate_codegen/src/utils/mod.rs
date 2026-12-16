@@ -5,6 +5,7 @@
 
 pub(crate) mod closed;
 pub(crate) mod code;
+pub(crate) mod default_paths;
 pub(crate) mod files;
 pub(crate) mod git;
 pub(crate) mod helpers;

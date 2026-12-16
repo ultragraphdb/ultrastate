@@ -12,6 +12,7 @@ import os
 import pathlib
 import subprocess
 import sys
+import tempfile
 import tomllib
 import unittest
 
@@ -61,11 +62,16 @@ class Manifest(unittest.TestCase):
 class Generator(unittest.TestCase):
     """The generator's commands."""
 
-    def test_a_command_reads_the_spec_folder_and_writes_into_the_scratch_folder(self):
-        self.assertEqual(
-            crates.generation("gen", "ex", "a_bug", "Bug.cfg", ["--skip_obligations"]),
-            ["gen", "--multiple_out_files", "--skip_obligations", "--check_crate",
-             "--folder_out_name=a_bug", "ex/spec", "ex/spec/Bug.cfg", "ex/.receipt"])
+    def test_a_command_reads_the_folders_config_path_names_and_writes_into_the_scratch_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            example = pathlib.Path(tmp)
+            (example / "config.path").write_text(
+                "spec = s\nconfig = s/c\nlib = l\npaper = p\nout = o\n", encoding="utf-8")
+            self.assertEqual(
+                crates.generation("gen", tmp, "a_bug", "Bug.cfg", ["--skip_obligations"]),
+                ["gen", "--multiple_out_files", "--skip_obligations", "--check_crate",
+                 "--folder_out_name=a_bug", example / "s", example / "s/c/Bug.cfg",
+                 example / ".receipt"])
 
     def test_a_run_without_a_generator_is_refused(self):
         env = {k: v for k, v in os.environ.items() if k != "ULTRASTATE_GENERATOR"}

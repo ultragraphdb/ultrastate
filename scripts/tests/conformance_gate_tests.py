@@ -132,6 +132,14 @@ class DifferencesTests(unittest.TestCase):
             self.assertEqual([f for f in right if right[f] != wrong[f]], ["distinct"])
 
 
+    def test_the_folders_of_every_row_hold_its_model(self):
+        for recorded in gate.load(gate.TABLE):
+            with self.subTest(recorded["id"]):
+                folder, libraries = gate.folders(recorded)
+                self.assertTrue((folder / recorded["spec"]).is_file())
+                self.assertTrue((folder / recorded["config"]).is_file())
+                self.assertTrue(all(library.is_dir() for library in libraries))
+
     def test_the_table_and_the_fixture_are_well_formed(self):
         self.assertEqual(gate.validate(gate.load(gate.TABLE), gate.TABLE), [])
         self.assertEqual(gate.validate(gate.load(gate.FIXTURE), gate.FIXTURE), [])

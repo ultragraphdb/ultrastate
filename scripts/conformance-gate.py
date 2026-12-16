@@ -45,6 +45,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "scripts"))
+import spec_paths  # noqa: E402
 import watchdog  # noqa: E402
 
 TABLE = ROOT / "conformance" / "expected.tsv"
@@ -143,14 +144,25 @@ def differences(row, found):
     return out
 
 
+def folders(row):
+    """The folder of the row's model, and the folders its modules resolve from besides. A row whose
+    folder holds a `config.path` takes them from that file."""
+    folder = ROOT / row["dir"]
+    if (folder / spec_paths.FILE).is_file():
+        paths = spec_paths.read(folder)
+        return paths["config"], [paths["spec"], paths["lib"]]
+    library = row["library"]
+    return folder, [] if library == NOT_RECORDED else [ROOT / library]
+
+
 def check(tla_rs, row, cap_mb, workers, seconds, log_name=None):
     """Run one model; return its failures, its figures and the watchdog's outcome. The output
     goes to LOGS/<log_name or id>.log."""
-    model = ROOT / row["dir"]
+    model, libraries = folders(row)
     command = [tla_rs, row["spec"], "--config", row["config"], "--workers",
                "1" if row["verdict"] != "pass" else workers]
-    if row["library"] != NOT_RECORDED:
-        command += ["--library", str(ROOT / row["library"])]
+    for library in libraries:
+        command += ["--library", str(library)]
     LOGS.mkdir(parents=True, exist_ok=True)
     log = LOGS / f"{log_name or row['id']}.log"
     with open(log, "w") as out:

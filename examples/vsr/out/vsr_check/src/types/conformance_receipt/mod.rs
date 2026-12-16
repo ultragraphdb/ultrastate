@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 51c307843354d64670e9df47dcbb970289003508421a9ce2f28c00b630bef1e4
+// Content:    sha256 cc88671d72b612b0cada6154a3b109da6734682444cdefb31971280bb5908b02
 
 //! The type `ConformanceReceipt`.
 
@@ -32,8 +32,8 @@ use crate::{CheckReport, ControlRun};
 
 /// The receipt of `vsr`: every check that establishes one of its claims, run in full on
 /// the model, and what the receipt names besides: the model's constants, the SHA-256 of the
-/// configuration, of each module the model reads and of each reference file, and the values of
-/// the generated crates' headers with the SHA-256 of their `Content:` lines. It passes when every
+/// configuration and of each module the model reads, and the values of the generated crates'
+/// headers with the SHA-256 of their `Content:` lines. It passes when every
 /// check passes and the counts agree across the checks; only then is it written, as Markdown, by
 /// its `Display`.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -44,7 +44,6 @@ pub struct ConformanceReceipt {
     digests: Vec<(String, String)>,
     headers: Vec<(&'static str, Vec<(String, usize)>)>,
     content: (usize, String),
-    references: Vec<(PathBuf, String)>,
     model_check: ModelCheck,
     obligations: Result<ObligationReport, String>,
     /// The obligations' budget of evaluations a check.

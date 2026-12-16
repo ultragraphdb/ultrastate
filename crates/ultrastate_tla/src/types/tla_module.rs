@@ -9,7 +9,7 @@ use std::sync::Arc;
 use tla_tools_checker::load::{self, Library};
 use tla_tools_resolve::{DefId, Expr, ExprKind, ModuleId, RootName, Spec};
 
-use crate::{LoadError, Location};
+use crate::{LoadError, Location, SpecPaths};
 
 /// A specification parsed and resolved by `tla-rs` without a model configuration, as SANY reads
 /// it: what the subset check reads. Reading one does not set the process's string order, so a
@@ -21,13 +21,29 @@ pub struct TlaModule {
 }
 
 impl TlaModule {
-    /// The module at `root`, with the modules it uses resolved from its folder and that folder's
-    /// `lib/`.
+    /// The module at `root`, with the modules it uses resolved from the folders of
+    /// [`TlaModule::library_of`].
     ///
     /// # Errors
-    /// [`LoadError::Load`] when `tla-rs` cannot read, parse or resolve a module.
+    /// [`LoadError::Load`] when `tla-rs` cannot read, parse or resolve a module, and the errors of
+    /// [`TlaModule::library_of`].
     pub fn read(root: &Path) -> Result<Self, LoadError> {
-        Self::read_with(root, &library_of(root))
+        Self::read_with(root, &Self::library_of(root)?)
+    }
+
+    /// The folders the modules that the module at `root` uses resolve from, in order: its own
+    /// folder and that folder's `lib/`, then the `spec` and `lib` folders of the nearest
+    /// [`SpecPaths`] above it, if there are any.
+    ///
+    /// # Errors
+    /// [`LoadError::Paths`] when that file cannot be used.
+    pub fn library_of(root: &Path) -> Result<Vec<PathBuf>, LoadError> {
+        let folder = root.parent().unwrap_or(Path::new(""));
+        let mut library = vec![folder.to_path_buf(), folder.join("lib")];
+        if let Some(paths) = SpecPaths::find(root)? {
+            library.extend([paths.spec().to_path_buf(), paths.lib().to_path_buf()]);
+        }
+        Ok(library)
     }
 
     /// The module at `root`, with the modules it uses resolved from beside it or from the folders
@@ -172,11 +188,4 @@ fn substitution_offset(instance: &str, name: &str) -> Option<usize> {
         let is_word = before.is_none_or(|c| !(c.is_ascii_alphanumeric() || c == '_'));
         (is_word && after.starts_with("<-")).then_some(offset)
     })
-}
-
-/// The folders a module's imports resolve from: its own and that folder's `lib/`.
-pub(crate) fn library_of(root: &Path) -> [PathBuf; 2] {
-    let folder = root.parent().map_or_else(PathBuf::new, Path::to_path_buf);
-    let lib = folder.join("lib");
-    [folder, lib]
 }

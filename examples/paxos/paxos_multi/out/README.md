@@ -2,7 +2,7 @@
 
 [`paxos_multi`](paxos_multi) is the Rust crate generated from
 [`../spec/ParliamentLegislator.tla`](../spec/ParliamentLegislator.tla) under the model of
-[`../spec/MCParliamentCluster.cfg`](../spec/MCParliamentCluster.cfg) (3 legislators, ballots 0–1,
+[`../spec/config/MCParliamentCluster.cfg`](../spec/config/MCParliamentCluster.cfg) (3 legislators, ballots 0–1,
 decrees 0–1, decree numbers 0–1). [`paxos_multi_check`](paxos_multi_check), generated with it,
 holds its checks against the specification. Both have the layout, the guarantees and the modes of
 the [single-decree crates](../../paxos_single/out/README.md), and no line of either is written by
@@ -10,7 +10,7 @@ hand:
 
     gen --multiple_out_files --obligation_budget=700000000 --check_crate \
         --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec \
-        examples/paxos/paxos_multi/spec/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
+        examples/paxos/paxos_multi/spec/config/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
 
 The budget is above the default of 200,000,000 because the obligations of `LastVote` alone cover
 688,747,536 pairs of legislator and event.

@@ -3,10 +3,16 @@
 Each example takes one consensus protocol from its publication to generated
 Rust:
 
-| Folder   | Holds                                                                                                  | Written by |
-|----------|--------------------------------------------------------------------------------------------------------|------------|
-| `paper/` | The publication, the sections in scope, the safety claims, and every departure from the paper           | Hand       |
-| `out/`   | A Rust crate: the generated core, the traceability table, the receipt, and the back-to-back tests       | Generated  |
+| Folder   | Holds                                                                                                               | Written by |
+|----------|---------------------------------------------------------------------------------------------------------------------|------------|
+| `paper/` | The publication, the sections in scope, the safety claims, and every departure from the paper                       | Hand       |
+| `spec/`  | The specification; its models, each a module and its configuration, in `config/`; the modules it imports, in `lib/` | Hand       |
+| `out/`   | A Rust crate: the generated core, the traceability table, the receipt, and the back-to-back tests                   | Generated  |
+
+The file `config.path` beside these folders names each of them. The generator, the check crates and
+the scripts read it when they run, so a folder that moves needs its line in that file changed, but
+no build and no generation; `out/` is also named in the workspace's `Cargo.toml`. A receipt names its
+files by name and SHA-256, and none of `paper/`, so a move leaves it valid. The generator writes `config.path` for a specification that has none.
 
 | Example                                    | Publication                                                                                                    |
 |--------------------------------------------|----------------------------------------------------------------------------------------------------------------|

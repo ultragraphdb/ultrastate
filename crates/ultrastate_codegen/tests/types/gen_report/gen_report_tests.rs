@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use ultrastate_codegen::GenCommand;
 
@@ -35,7 +35,7 @@ fn reports_a_crate_and_its_publishing() {
     assert_eq!(report.set_type(), "u8");
     assert_eq!(report.publish().written().len(), 2);
     assert!(report.check().is_none());
-    assert!(report.check_config().is_none());
+    assert!(report.paths().is_none());
     assert_eq!(
         report.to_string(),
         format!(
@@ -45,8 +45,6 @@ fn reports_a_crate_and_its_publishing() {
     );
 }
 
-/// The check crate's oracle loads the configuration the run read: the path the report gives,
-/// from the check crate's folder, leads to it.
 #[test]
 fn reports_the_check_crate_and_its_publishing() {
     let _model = synod_model();
@@ -65,12 +63,5 @@ fn reports_the_check_crate_and_its_publishing() {
         )),
         "{report}"
     );
-    let config = report.check_config().unwrap();
-    let expected: PathBuf = ["..", "..", "spec", "MCSynodCluster.cfg"].iter().collect();
-    assert_eq!(config, expected);
-    let resolved = out.join("priest_check").join(config);
-    assert_eq!(
-        resolved.canonicalize().unwrap(),
-        synod_config().canonicalize().unwrap()
-    );
+    assert!(report.paths().is_none());
 }

@@ -4,11 +4,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Scratch folders of the tests, below cargo's temporary folder of the test targets, and copies
-//! of a specification folder in them. `gen` run on such a copy into the folder beside it writes
-//! the same text wherever the target folder lies: the path from the check crate to the model's
-//! configuration is `../../spec/<config>`.
+//! of a specification in them.
 
 use std::path::{Path, PathBuf};
+
+use ultrastate_tla::SpecPaths;
 
 /// An empty folder `name`.
 pub fn scratch(name: &str) -> PathBuf {
@@ -24,12 +24,22 @@ pub fn scratch(name: &str) -> PathBuf {
 
 /// The empty folder `name` holding `spec/`, a copy of the modules and configurations of the
 /// specification folder `spec` and of its `lib/`, and the empty folder `out/`: the copy and
-/// `out/`.
+/// `out/`. Where a `config.path` beside `spec` names them, the library and the models are copied
+/// from the folders it names, the models into `spec/config/`, and the copy gets a `config.path`.
 pub fn spec_scratch(name: &str, spec: &Path) -> (PathBuf, PathBuf) {
     let dir = scratch(name);
     let (copy, out) = (dir.join("spec"), dir.join("out"));
     copy_modules(spec, &copy);
-    copy_modules(&spec.join("lib"), &copy.join("lib"));
+    let folder = spec.parent().unwrap();
+    if folder.join(SpecPaths::FILE).is_file() {
+        let paths = SpecPaths::read(folder).unwrap();
+        copy_modules(paths.lib(), &copy.join("lib"));
+        copy_modules(paths.config(), &copy.join("config"));
+        let text = "spec = spec\nconfig = spec/config\nlib = spec/lib\npaper = paper\nout = out\n";
+        std::fs::write(dir.join(SpecPaths::FILE), text).unwrap();
+    } else {
+        copy_modules(&spec.join("lib"), &copy.join("lib"));
+    }
     std::fs::create_dir_all(&out).unwrap();
     (copy, out)
 }

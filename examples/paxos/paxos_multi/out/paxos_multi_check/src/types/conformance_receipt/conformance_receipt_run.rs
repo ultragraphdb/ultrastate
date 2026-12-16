@@ -5,14 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 02:36:13 UTC
+// Generated:  2026-12-16 05:54:35 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla (ultrastate 8ff7e12dc89a, committed)
+// Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
+// Inputs:     sha256 f1b297c094aae60faa23cc7ba2b18033f166e6b0fd63e805ba15fbd2d2ba6aad
+// Commit:     d7e03d915223 (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 // Obligations: checked, budget 700000000
 // Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
-// Content:    sha256 959a8ea66bf3826c1213153fd875975031c2b83d408ad11b31c898731826edb3
+// Content:    sha256 39d218ca7c5f298b619b9cc46ce8f607be8933a87bc7739d71b5210ecbf39514
 
 //! The run of a `ConformanceReceipt`: every check, in full.
 
@@ -23,7 +25,7 @@ use ultrastate_sweep::Model;
 use ultrastate_tla::{ModelCheck, ObligationReport, Obligations, TlaModel};
 
 use super::ConformanceReceipt;
-use crate::utils::sources::{commit, content_values, header_values, reference_files, sha256};
+use crate::utils::sources::{content_values, header_values, sha256};
 use crate::{
     run, CheckArgs, CheckError, CheckMode, CheckReport, ControlRun, ObligationSteps,
     ParliamentClusterModel,
@@ -31,7 +33,7 @@ use crate::{
 
 /// The header lines of the generated files a receipt names, with the files that carry each
 /// value.
-const HEADERS: [&str; 4] = ["Generator", "Parser", "Source", "Obligations"];
+const HEADERS: [&str; 4] = ["Generator", "Parser", "Inputs", "Obligations"];
 
 impl ConformanceReceipt {
     /// Runs every check of the receipt `args` describe, each on every reachable state or on
@@ -82,7 +84,6 @@ impl ConformanceReceipt {
             PathBuf::from(env!("CARGO_MANIFEST_DIR")),
         ];
         let cluster = ParliamentClusterModel::default();
-        let paper = args.config().parent().map(|spec| spec.join("../paper"));
         Ok(Self {
             config: args.config().to_path_buf(),
             file: args.receipt().map(Path::to_path_buf).unwrap_or_default(),
@@ -93,8 +94,6 @@ impl ConformanceReceipt {
                 .map(|key| (*key, header_values(&crates, key)))
                 .collect(),
             content: content_digest(&crates),
-            references: paper.map(|p| reference_files(&p)).unwrap_or_default(),
-            commit: commit(&crates[1], &[crates[0].clone(), crates[1].clone()]),
             model_check,
             obligations,
             budget,

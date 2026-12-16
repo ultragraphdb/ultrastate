@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 4da8f7dbf043fa7e6daa0be73cf4953e926a6ad59065a529b20d40be1ece47a7
+// Content:    sha256 5ec3590b0ee29e18c3e4ecb400e7fe9989af8071fccafbf44f396cefd19ce240
 
 //! The receipt as Markdown: the model, the claims, the disagreements, what is not claimed, the
 //! sources, and the run. Everything above the section "Run" depends only on what the checks
@@ -27,7 +27,7 @@ use ultrastate_tla::TlaModel;
 
 use super::ConformanceReceipt;
 use crate::utils::receipt::RUN_SECTION;
-use crate::utils::sources::{relative, thousands};
+use crate::utils::sources::thousands;
 
 impl fmt::Display for ConformanceReceipt {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -49,17 +49,14 @@ impl fmt::Display for ConformanceReceipt {
 }
 
 impl ConformanceReceipt {
-    /// The section "Model": the configuration, the bounds, what it checks, and the reference
-    /// files with the SHA-256 of each.
+    /// The section "Model": the configuration, the bounds and what it checks.
     fn model(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let here = self.file.parent().unwrap_or(Path::new(""));
         let name = file_name(&self.config);
         let root = self.config.file_stem().map(|s| s.to_string_lossy());
         writeln!(f, "## Model\n")?;
         writeln!(
             f,
-            "- Configuration: [`{name}`]({}), root module `{}`",
-            relative(here, &self.config),
+            "- Configuration: `{name}`, root module `{}`",
             root.unwrap_or_default()
         )?;
         let bounds = if self.constants.is_empty() {
@@ -70,17 +67,7 @@ impl ConformanceReceipt {
         writeln!(f, "- Bounds: {bounds}")?;
         let check = &self.model_check;
         writeln!(f, "- Invariants: {}", names(check.invariants()))?;
-        writeln!(f, "- Properties: {}", names(check.properties()))?;
-        let mut references: Vec<String> = (self.references.iter())
-            .map(|(path, digest)| {
-                let file = file_name(path);
-                format!("[`paper/{file}`]({}) (`{digest}`)", relative(here, path))
-            })
-            .collect();
-        if references.is_empty() {
-            references.push("none beside the specification".to_owned());
-        }
-        writeln!(f, "- Reference: {}\n", references.join(", "))
+        writeln!(f, "- Properties: {}\n", names(check.properties()))
     }
 
     /// The section "Disagreements": none, with what each check compared.
@@ -111,7 +98,7 @@ impl ConformanceReceipt {
         writeln!(
             f,
             "The headers of the files of `paxos_single` and `paxos_single_check` record the generator, the \
-             parser, the source, the SHA-256 of the files the generator read, and the \
+             parser, the SHA-256 of the files the generator read, and the \
              obligations, each value with the files that carry it:\n"
         )?;
         for (key, values) in &self.headers {

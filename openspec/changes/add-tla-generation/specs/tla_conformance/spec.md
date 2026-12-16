@@ -151,8 +151,7 @@ action, that changes nothing, or that the spec does not take SHALL fail the scri
 
 ### Requirement: A receipt for every core
 Beside each generated crate, in `out/<core>.receipt.md`, a receipt SHALL record:
-- the model and its reference files, those of the example's `paper/` that git tracks, each with
-  its SHA-256;
+- the model;
 - each claim and how it is established: proved by TLAPS, model-checked by `tla-rs` within stated
   bounds, held by construction, or explored;
 - the bounds;
@@ -165,7 +164,7 @@ Beside each generated crate, in `out/<core>.receipt.md`, a receipt SHALL record:
   definition the configuration replaces, as `X <- Y`, `X <-[M] Y` or `X = value`, and whether the
   generated core follows the replacement too or does not read the definition;
 - the obligations' budget of evaluations a check;
-- its sources: the generated files' header values apart from the time and the commit, the
+- its sources: the generator, parser, inputs and obligations the generated files' headers name, the
   SHA-256 of their `Content:` lines, `tla-rs`'s pinned version and the SHA-256 of the
   configuration and of each module. It SHALL name no commit of this repository.
 

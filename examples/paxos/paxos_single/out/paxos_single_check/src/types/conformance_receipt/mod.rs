@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 4bec156d7a6714aae003e29aa3fce101c69d6ce86166cb3a9e6c8c095745bd29
+// Content:    sha256 d4814c8b6401f091520f762b1bc42cbb1ebdda1f9c5a62aac1559f950e7c9739
 
 //! The type `ConformanceReceipt`.
 
@@ -32,8 +32,8 @@ use crate::{CheckReport, ControlRun};
 
 /// The receipt of `paxos_single`: every check that establishes one of its claims, run in full on
 /// the model, and what the receipt names besides: the model's constants, the SHA-256 of the
-/// configuration, of each module the model reads and of each reference file, and the values of
-/// the generated crates' headers with the SHA-256 of their `Content:` lines. It passes when every
+/// configuration and of each module the model reads, and the values of the generated crates'
+/// headers with the SHA-256 of their `Content:` lines. It passes when every
 /// check passes and the counts agree across the checks; only then is it written, as Markdown, by
 /// its `Display`.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -44,7 +44,6 @@ pub struct ConformanceReceipt {
     digests: Vec<(String, String)>,
     headers: Vec<(&'static str, Vec<(String, usize)>)>,
     content: (usize, String),
-    references: Vec<(PathBuf, String)>,
     model_check: ModelCheck,
     obligations: Result<ObligationReport, String>,
     /// The obligations' budget of evaluations a check.

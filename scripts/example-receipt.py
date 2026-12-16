@@ -20,6 +20,7 @@ Exits with the status of the first step that fails.
 """
 import argparse
 
+import spec_paths
 from example_crates import ROOT, build, generator_of, step, target_folder
 
 CAP_MB = 8000
@@ -29,8 +30,8 @@ def main():
     parser = argparse.ArgumentParser(description="The receipt of an example.")
     parser.add_argument("example", help="the example's folder, from the repository's root")
     parser.add_argument("name", help="the name of the crate and of its receipt")
-    parser.add_argument("--control", help="the configuration with the bug, in the example's spec/")
-    parser.add_argument("--config", help="generate the crate too, from this configuration")
+    parser.add_argument("--control", help="the configuration with the bug, by file name")
+    parser.add_argument("--config", help="generate the crate too, from the configuration of this name")
     parser.add_argument("--seconds", type=int, default=3600)
     parser.add_argument("--threads", type=int)
     parser.add_argument("--verify", action="store_true")
@@ -48,7 +49,7 @@ def main():
 
     release = generated if args.config else target_folder() / "release"
     receipt = [release / f"{args.name}_check", "receipt",
-               f"--receipt={ROOT / args.example / 'out' / f'{args.name}.receipt.md'}"]
+               f"--receipt={spec_paths.read(ROOT / args.example)['out'] / args.name}.receipt.md"]
     if args.control:
         receipt.append(f"--control={generated / f'{bug}_check'}")
     if args.threads:

@@ -62,7 +62,7 @@ the model keeps the round.
 
 `DiskView = TRUE` is that repair: a crash keeps the view-number, and a recovering replica counts only the responses from
 that view or a later one. `DiskView = FALSE` is §4.3 as published. The model
-[`MCVsrClusterPaper`](../spec/MCVsrClusterPaper.cfg) sets it, and its check must fail.
+[`MCVsrClusterPaper`](../spec/config/MCVsrClusterPaper.cfg) sets it, and its check must fail.
 
 ## The nonce, fresh by assumption
 

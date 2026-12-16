@@ -9,7 +9,7 @@ use tla_tools_resolve::RootName;
 use ultrastate_tla::{ModelConstant, ObligationSettings, Obligations, TlaModel};
 
 use super::USAGE;
-use crate::utils::files::relative;
+use crate::utils::default_paths::write_default_paths;
 use crate::utils::git::git;
 use crate::utils::modules::module_files;
 use crate::{
@@ -18,7 +18,8 @@ use crate::{
 };
 
 impl GenCommand {
-    /// Generates: loads the model, prints the crate, checks the model's obligations within the
+    /// Generates: writes the default `config.path` beside the spec folder unless the out folder
+    /// has one at or above it, loads the model, prints the crate, checks the model's obligations within the
     /// run's budget unless the run skips them, and writes the crate to `<out>/<name>` and, with
     /// `--check_crate`, the check crate to `<out>/<name>_check`, both with the same headers. The generated code's
     /// fallbacks are unreachable only where the obligations hold.
@@ -44,6 +45,9 @@ impl GenCommand {
             check_writer.check_sources()?;
         }
         let spec_dir = canonical(self.spec_dir())?;
+        let config = canonical(self.config())?;
+        let models = config.parent().unwrap_or(&spec_dir);
+        let paths = write_default_paths(&spec_dir, models, &canonical(self.out())?)?;
         let model = TlaModel::load(self.config())?;
         let generated = Generator::new(&model, self.is_multiple()).generate()?;
         let source = canonical(generated.source_file())?;
@@ -61,7 +65,7 @@ impl GenCommand {
         } else {
             0
         };
-        let mut inputs = vec![canonical(self.config())?];
+        let mut inputs = vec![config];
         for file in module_files(&model) {
             inputs.push(canonical(&file)?);
         }
@@ -80,39 +84,35 @@ impl GenCommand {
             generated.set_type().to_owned(),
         );
         let check = match check_writer {
-            Some(to) => Some((self.check_files(&generated, &model, &to, evaluations)?, to)),
+            Some(to) => Some((self.check_files(&generated, &model, evaluations)?, to)),
             None => None,
         };
         let report = writer.write(&generated.crate_files(self.crate_name()), &provenance)?;
-        let mut gen_report = GenReport::new(writer.dir(), storage, report);
-        if let Some(((files, config), to)) = check {
-            gen_report = gen_report.with_check(to.write(&files, &provenance)?, &config);
+        let mut gen_report = GenReport::new(writer.dir(), storage, report).with_paths(paths);
+        if let Some((files, to)) = check {
+            gen_report = gen_report.with_check(to.write(&files, &provenance)?);
         }
         Ok(gen_report)
     }
 
     /// The files of the check crate of `generated`, generated from `model` after an obligations'
-    /// check of `evaluations` evaluations, which `writer` writes, and the run's configuration, which its oracle loads, as a path from the check
-    /// crate's folder.
+    /// check of `evaluations` evaluations. Its oracle loads the run's configuration, by file name.
     ///
     /// # Errors
-    /// [`GenError::Unsupported`] when `generated` holds no cluster; [`GenError::Io`] when the
-    /// out folder or the configuration cannot be resolved.
+    /// [`GenError::Unsupported`] when `generated` holds no cluster.
     fn check_files(
         &self,
         generated: &GeneratedCrate,
         model: &TlaModel,
-        writer: &CrateWriter,
         evaluations: u64,
-    ) -> Result<(Vec<GeneratedFile>, PathBuf), GenError> {
-        let dir = canonical(self.out())?.join(writer.dir().file_name().unwrap_or_default());
-        let config = relative(&dir, &canonical(self.config())?);
+    ) -> Result<Vec<GeneratedFile>, GenError> {
+        let config = self.config().file_name().unwrap_or_default();
+        let config = config.to_string_lossy();
         let check = CheckCrate::new(generated, model, self.crate_name(), &config)?;
-        let files = check
+        Ok(check
             .with_budget(self.obligation_budget())
             .with_evaluations(evaluations)
-            .files();
-        Ok((files, PathBuf::from(config)))
+            .files())
     }
 }
 
