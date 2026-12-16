@@ -1,0 +1,19 @@
+examples/paxos/paxos_simple/out/paxos_single.receipt.md
+  s_7fe132aa4b94e0::t_ddbdf66dc0f793 26,50,70,72,93,97-102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c084ceb936c6de5c92dbc03af6b5dedf6835a110",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "unknown"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
