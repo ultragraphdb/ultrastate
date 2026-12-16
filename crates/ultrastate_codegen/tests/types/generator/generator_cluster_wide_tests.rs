@@ -75,7 +75,7 @@ fn main() {
                 println!("E {i} {id} {}", u8::from(both));
             }
         }
-        assert!(s.shared() && s.apart() && s.fresh() && s.heard() && s.raised() && s.bounded());
+        assert!(s.shared() && s.apart() && s.fresh() && s.heard() && s.raised() && s.bounded() && s.tuples());
         assert!(s.net().len() <= 9 && s.net().is_empty() == (s.net().len() == 0));
         i += 1;
     }

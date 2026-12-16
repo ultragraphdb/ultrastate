@@ -64,10 +64,10 @@ fn the_wide_cluster_has_its_types_and_names_its_claims() {
     let lib = body(&std::fs::read_to_string(dir.join("wide/src/lib.rs")).unwrap());
     let doc = crate_doc(&lib);
     for text in [
-        "The invariants `Shared`, `Apart`, `Fresh`, `Heard`, `Raised`, `Bounded` are methods of \
-         the state.",
-        "The checks decide `TypeOK`, `Odd`, `Tuples`, `Mixed`, `NotTuple`, `Arity`, `Truth`, \
-         `Across`, `InIds`, which the crate does not.",
+        "The invariants `Shared`, `Apart`, `Fresh`, `Heard`, `Raised`, `Bounded`, `Tuples` are \
+         methods of the state.",
+        "The checks decide `TypeOK`, `Odd`, `Whole`, `Past`, `Computed`, `Mixed`, `NotTuple`, \
+         `Arity`, `Truth`, `Across`, `InIds`, which the crate does not.",
     ] {
         assert!(doc.contains(text), "{text}\n{doc}");
     }
@@ -77,6 +77,7 @@ fn the_wide_cluster_has_its_types_and_names_its_claims() {
         "pub struct TupleSet2 {\n    /// The bits, `16` to a word.\n    words: [u16; 1],",
         "if (-1..=1).contains(&x0) && (0..=5).contains(&x1) && x2 == 7 {\n            usize::try_from((x0 + 1) * 6 + x1).ok()",
         "i32::try_from(at(&self.seen, p).len()).unwrap_or(i32::MAX) <= 3",
+        ".all(|y| (x.0 <= 2) && (x.1 >= 2) && (!(x.0 == y.0) || ((x.1 - y.1) <= 2)))",
         "for m in r.out.iter() {\n            net = net.with(m);",
         "if r.node == at(&self.nodes, p) && r.out.iter().all(|m| self.net.contains(m)) {",
     ] {

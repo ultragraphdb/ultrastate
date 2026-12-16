@@ -9,7 +9,7 @@ use tla_tools_resolve::{DefId, Local, ModuleId};
 
 use crate::types::frame::Frame;
 use crate::types::let_closure::LetClosure;
-use crate::{GenError, RustType};
+use crate::{GenError, IntRange, RustType};
 
 /// The locals in scope where the printer stands: a chain of frames as the resolved tree counts
 /// them, the module whose text the expressions come from, the locals a `match` has bound to
@@ -42,6 +42,7 @@ impl Env {
             frames: vec![Frame {
                 parent: None,
                 slots: HashMap::new(),
+                tuples: HashMap::new(),
             }],
             cur: 0,
             module,
@@ -80,7 +81,22 @@ impl Env {
     pub(crate) fn bind(&mut self, slot: usize, name: String, ty: RustType) {
         if let Some(frame) = self.frames.get_mut(self.cur) {
             let _previous = frame.slots.insert(slot, (name, ty));
+            let _tuple = frame.tuples.remove(&slot);
         }
+    }
+
+    /// Binds slot `slot` of the current frame to `name`, a tuple whose items lie in `ranges`.
+    pub(crate) fn bind_tuple(&mut self, slot: usize, name: String, ranges: Vec<IntRange>) {
+        if let Some(frame) = self.frames.get_mut(self.cur) {
+            let _previous = frame.tuples.insert(slot, (name, ranges));
+            let _single = frame.slots.remove(&slot);
+        }
+    }
+
+    /// The Rust name of `local` and the ranges of its items, when it is bound to a tuple.
+    pub(crate) fn tuple(&self, local: &Local) -> Option<&(String, Vec<IntRange>)> {
+        let frame = self.ancestor(local.hops).ok()?;
+        self.frames.get(frame)?.tuples.get(&local.slot)
     }
 
     /// Binds the `LET` definition `def` of frame `frame` to the local `name` of type `ty`.
@@ -124,6 +140,7 @@ impl Env {
         self.frames.push(Frame {
             parent,
             slots: HashMap::new(),
+            tuples: HashMap::new(),
         });
         self.cur = self.frames.len() - 1;
         saved

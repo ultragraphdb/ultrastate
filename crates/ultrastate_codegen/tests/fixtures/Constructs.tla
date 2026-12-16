@@ -42,8 +42,8 @@ Step(s, e) ==
          THEN Quiet([s EXCEPT !.seen = @ \cup e.q, !.marks[Least(e.q)] = TRUE])
          ELSE Quiet(s)
     [] e.tag = "Reset" ->
-         Quiet([s EXCEPT !.seen = s.seen \ {s.id}, !.flag = ~ s.flag,
-                         !.level = NoLevel])
+         Quiet([s EXCEPT !.seen = s.seen \ {s.id}, !.flag = IF Strict THEN s.flag ELSE ~ s.flag,
+                         !.level = IF Strict \/ TRUE THEN NoLevel ELSE s.level])
     [] e.tag = "Ping" ->
          IF (Strict \/ e.l > Halve(3)) /\ \E y \in s.seen : y = e.to
          THEN Send(s, [tag |-> "Ack", to |-> s.id])

@@ -10,7 +10,15 @@ use crate::types::const_value::ConstValue;
 use crate::types::env::Env;
 use crate::utils::code::{bare, uses};
 use crate::utils::tidy::regex;
-use crate::{GenError, RustType, SetElement};
+use crate::{GenError, IntRange, RustType, SetElement};
+
+/// What a quantifier binds a local to.
+enum Element {
+    /// A value of this type.
+    One(RustType),
+    /// A tuple whose items lie in these ranges, read as `x[i]`.
+    Tuple(Vec<IntRange>),
+}
 
 impl Printer<'_> {
     /// `\A` or `\E` over bounded sets, as `all` or `any`.
@@ -54,7 +62,7 @@ impl Printer<'_> {
             Some(found) => found,
             None => {
                 let found = self.iter_of(ctx, &bound.set, env)?;
-                (found.code, RustType::Int(found.range))
+                (found.code, Element::One(RustType::Int(found.range)))
             }
         };
         let count = match &bound.pattern {
@@ -64,7 +72,10 @@ impl Printer<'_> {
         let names = self.bound_names(ctx, env, &bound.set, count)?;
         let slots = self.slots(ctx, expr, &bound.pattern)?;
         for (slot, name) in slots.iter().zip(&names) {
-            env.bind(*slot, name.clone(), element.clone());
+            match &element {
+                Element::One(ty) => env.bind(*slot, name.clone(), ty.clone()),
+                Element::Tuple(ranges) => env.bind_tuple(*slot, name.clone(), ranges.clone()),
+            }
         }
         let (mut code, _) = self.nested(ctx, expr, inner_bounds, body, env, method)?;
         for name in names.iter().rev() {
@@ -75,14 +86,14 @@ impl Printer<'_> {
         Ok((code, RustType::Bool))
     }
 
-    /// An iterator over a state variable `set` whose value is a set of a union's values, and the
-    /// union's type; `None` for any other set.
+    /// An iterator over a state variable `set` whose value is a set of a union's values or of
+    /// tuples, and what a local bound to one is; `None` for any other set.
     fn elements_of(
         &mut self,
         ctx: DefId,
         set: &Expr,
         env: &mut Env,
-    ) -> Result<Option<(String, RustType)>, GenError> {
+    ) -> Result<Option<(String, Element)>, GenError> {
         if !matches!(set.kind, ExprKind::Var(_)) {
             return Ok(None);
         }
@@ -90,12 +101,11 @@ impl Printer<'_> {
         let RustType::Subset(name, _) = ty else {
             return Ok(None);
         };
-        match self.table.set_element(&name)? {
-            SetElement::Union(union) => {
-                Ok(Some((format!("{code}.iter()"), RustType::union(union))))
-            }
-            SetElement::Tuple(_) => Err(self.refuse(ctx, set, "a bound over a set of tuples")),
-        }
+        let element = match self.table.set_element(&name)? {
+            SetElement::Union(union) => Element::One(RustType::union(union)),
+            SetElement::Tuple(ranges) => Element::Tuple(ranges.clone()),
+        };
+        Ok(Some((format!("{code}.iter()"), element)))
     }
 
     /// `CHOOSE x \in S : P(x)` as the first `x` in ascending order that satisfies `P`, or the

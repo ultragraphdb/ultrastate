@@ -49,6 +49,9 @@ impl Printer<'_> {
             ExprKind::Int(value) => self.int_literal(ctx, expr, *value),
             ExprKind::Str(text) => self.str_lit(ctx, expr, text.as_str(), want),
             ExprKind::Const(_) => self.constant(ctx, expr),
+            ExprKind::Local(local) if env.tuple(local).is_some() => {
+                Err(self.refuse(ctx, expr, "a bound tuple other than in x[i]"))
+            }
             ExprKind::Local(local) => env.local(local),
             ExprKind::Var(var) => match env.vars.get(&var.index()) {
                 Some(read) => Ok(read.clone()),
@@ -148,6 +151,7 @@ impl Printer<'_> {
     /// context expects, and the ELSE that type or else the THEN's. Where the context expects
     /// none and that fails, as for a THEN that is a sequence literal of two elements, both take
     /// the type the ELSE has alone, as if the context expected it.
+    /// A condition the model's constants decide leaves the branch taken alone.
     fn if_then_else(
         &mut self,
         ctx: DefId,
@@ -164,6 +168,10 @@ impl Printer<'_> {
             return Err(GenError::Internal("an IF expected".to_owned()));
         };
         let (c, _) = self.ex(ctx, cond, env, None)?;
+        if let Ok(holds) = bare(&c).parse::<bool>() {
+            let taken = if holds { then } else { otherwise };
+            return self.branch(ctx, taken, Some((cond, holds)), env, want);
+        }
         let saved = self.snapshot(env);
         let both = match self.branches(ctx, (cond, then, otherwise), env, want) {
             Err(first) if want.is_none() => {

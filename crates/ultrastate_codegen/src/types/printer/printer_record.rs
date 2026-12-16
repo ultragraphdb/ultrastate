@@ -12,7 +12,7 @@ use super::{Printed, Printer};
 use crate::types::env::Env;
 use crate::utils::code::{bare, field as field_code, paren, variant};
 use crate::utils::names::{snake, variant_name};
-use crate::{GenError, RustType, TypeDef, TypeField, TypeKind};
+use crate::{GenError, IntRange, RustType, TypeDef, TypeField, TypeKind};
 
 impl Printer<'_> {
     /// A string literal as a variant of the enum `want`.
@@ -200,6 +200,17 @@ impl Printer<'_> {
                 "a function application expected".to_owned(),
             ));
         };
+        if let ExprKind::Local(local) = &func.kind
+            && let Some((name, ranges)) = env.tuple(local)
+        {
+            return tuple_item(name, ranges, args).ok_or_else(|| {
+                self.refuse(
+                    ctx,
+                    expr,
+                    "an item of a tuple other than x[i], i in its length",
+                )
+            });
+        }
         let (f, ft) = self.ex(ctx, func, env, None)?;
         if let RustType::Seq(name, _, element) = ft {
             return self.seq_app(ctx, expr, (&f, &name, *element), args, env);
@@ -216,4 +227,21 @@ impl Printer<'_> {
             *element,
         ))
     }
+}
+
+/// The item `x[i]` of the tuple `name` whose items lie in `ranges`, `args` being a literal `i`
+/// in `1..=ranges.len()`; `None` for any other arguments.
+fn tuple_item(name: &str, ranges: &[IntRange], args: &[Expr]) -> Option<Printed> {
+    let [
+        Expr {
+            kind: ExprKind::Int(i),
+            ..
+        },
+    ] = args
+    else {
+        return None;
+    };
+    let at = usize::try_from(*i).ok()?.checked_sub(1)?;
+    let range = ranges.get(at)?;
+    Some((format!("{name}.{at}"), RustType::Int(*range)))
 }

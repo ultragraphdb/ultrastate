@@ -2,7 +2,7 @@
 ---- MODULE WideCluster ----
 (* Three WideNodes. seen records per node each level it took, paired with 0 and 7; levels records
    each node's level as it changes, shifted by 3; got, empty, the messages each node kept of the network; ups whether a
-   node raised its level; marks whether a node reached level 1. The claims after Bounded are ones the printer refuses. *)
+   node raised its level; marks whether a node reached level 1. The claims after Tuples are ones the printer refuses. *)
 EXTENDS WideNode, Sequences, FiniteSets
 VARIABLES nodes, net, seen, levels, got, ups, marks
 Range(sq) == {sq[i] : i \in DOMAIN sq}
@@ -43,8 +43,11 @@ Fresh == <<-1, 0, 7>> \notin seen[0]
 Heard == \A m \in net : m \in net
 Raised == \A p \in Id : nodes[p].lvl = -1 \/ <<p, nodes[p].lvl + 3>> \in levels
 Bounded == \A p \in Id : Cardinality(seen[p]) <= 3
+Tuples == \A x, y \in levels : x[1] <= 2 /\ x[2] >= 2 /\ (x[1] = y[1] => x[2] - y[2] <= 2)
 Odd == 3 \in net
-Tuples == \A x \in levels : TRUE
+Whole == \A x \in levels : x = x
+Past == \A x \in levels : TRUE \/ x[3] = 0
+Computed == \A x \in levels : \A i \in 1..2 : x[i] >= 0
 Mixed == net \cup {3} = net
 NotTuple == levels \cup {0} = levels
 Arity == levels \cup {<<0, 1, 2>>} = levels

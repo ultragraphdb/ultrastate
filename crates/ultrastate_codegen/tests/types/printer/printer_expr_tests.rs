@@ -140,6 +140,14 @@ fn exists_over_a_set_is_any_and_a_false_constant_folds() {
 }
 
 #[test]
+fn an_if_on_a_constant_is_the_branch_taken() {
+    let reset = function("step_reset");
+    assert_has(&reset, "r.flag = !s.flag;");
+    assert_has(&reset, "r.level = narrow(NO_LEVEL);");
+    assert!(!reset.contains("if "), "{reset}");
+}
+
+#[test]
 fn integer_division_is_floor_division() {
     assert_has(&function("halve"), "l.div_euclid(2)");
 }
