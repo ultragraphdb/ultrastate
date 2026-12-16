@@ -1,0 +1,41 @@
+examples/paxos/paxos_single/proof/SynodProof.tla
+  s_7fe132aa4b94e0::t_61b76d5cc7fad5 14
+  s_7fe132aa4b94e0::t_a10298b52f6f64 1-13,15-124,128-148,151,252,283,1193
+  s_7fe132aa4b94e0::t_19e41921b67180 691,693-696,725-726,729-730,762-1192
+  s_7fe132aa4b94e0::t_245d089f5bf9dd 253-261,265-270,322-415,428-434,436-445,457-472,474-483,485-515
+  s_7fe132aa4b94e0::t_9901367fa54ee8 416-427,435,446-456,473,484,516-676,727,751
+  s_7fe132aa4b94e0::t_839f1fe8234956 125-127,149-150,152-251,262-264,271-282,284-321
+  s_7fe132aa4b94e0::t_6edb4fbb7d43fd 677-679,688-690
+  s_7fe132aa4b94e0::t_5ac966e26b69e2 692
+  s_7fe132aa4b94e0::t_174977c3be7faf 697-699,722-724
+  s_7fe132aa4b94e0::t_26c5987d6e86d1 728
+  s_7fe132aa4b94e0::t_99752634ea4dac 731-733,748-750
+  s_7fe132aa4b94e0::t_56aa40c3b50f52 752-754,759-761
+  s_7fe132aa4b94e0::t_5a24f02694aa52 680-687,700-721,734-747,755-758
+openspec/changes/add-tlaps-proofs/design.md
+  s_7fe132aa4b94e0::t_429cf646ef0508 104-107,165-166
+examples/paxos/paxos_single/proof/SynodInvariant.tla
+  s_7fe132aa4b94e0::t_31f82cef6063bc 1-79
+examples/paxos/paxos_single/proof/VotingProof.tla
+  s_7fe132aa4b94e0::t_c6a96f4a9add28 151-174,178-185,187,194-199,201-202,208-220,223-226,228-234
+  s_7fe132aa4b94e0::t_733ba567e5827f 186,188-193,200,203-207,221-222,227
+  s_7fe132aa4b94e0::t_7762bb7e2c420f 1-150,175-177,235
+openspec/changes/add-tlaps-proofs/tasks.md
+  s_7fe132aa4b94e0::t_429cf646ef0508 9-11,13,29,31-33,38,40-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "faafb806682e945f4199d40d1fd7316de21678dc",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}

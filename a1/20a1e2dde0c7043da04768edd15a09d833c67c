@@ -1,0 +1,71 @@
+openspec/changes/generate-node-past-index-limit/tasks.md
+  s_7fe132aa4b94e0::t_28885b4ad26b94 1-11
+  s_7fe132aa4b94e0::t_13972ffedbb745 12
+openspec/changes/generate-node-past-index-limit/proposal.md
+  s_7fe132aa4b94e0::t_28885b4ad26b94 1-34
+crates/ultrastate_codegen/tests/types/type_table/type_table_limit_tests.rs
+  s_7fe132aa4b94e0::t_4dfdadeb1af5b7 6-7,11,40-43,49-68,77-91,96,98-99,101-108,110-117,121,135-141,143,148,164-169,171,179-183
+  s_7fe132aa4b94e0::t_79de13ca9e0df7 17-22,27,69-76,100
+crates/ultrastate_codegen/src/types/type_table/type_table_limit.rs
+  s_7fe132aa4b94e0::t_d9c4c23fd1f11c 20-22,24,27-30
+  s_7fe132aa4b94e0::t_6f0752b9ad8ee3 18-19,23,25-26
+crates/ultrastate_codegen/tests/types/generator/generator_large_tests.rs
+  s_7fe132aa4b94e0::t_b7ce919b916da1 24
+  s_7fe132aa4b94e0::t_a52566a035ca8e 192-193
+  s_7fe132aa4b94e0::t_cbeb70a2dd7b04 1-23,25-191,194-211
+crates/ultrastate_codegen/tests/types/type_table/type_table_wide_tests.rs
+  s_7fe132aa4b94e0::t_4ec11a2b08941e 75-78
+  s_7fe132aa4b94e0::t_daada61976b069 84-96
+  s_7fe132aa4b94e0::t_b0254d25789db8 1-74,79-83,97
+openspec/changes/generate-node-past-index-limit/specs/tla_generator/spec.md
+  s_7fe132aa4b94e0::t_0d2c7d20c8979e 34-36
+  s_7fe132aa4b94e0::t_4df245d103a792 133-137
+  s_7fe132aa4b94e0::t_28885b4ad26b94 1-33,37-132,138-187
+openspec/changes/generate-node-past-index-limit/.openspec.yaml
+  s_7fe132aa4b94e0::t_28885b4ad26b94 1-2
+crates/ultrastate_codegen/src/types/generated_crate/generated_crate_files.rs
+  s_7fe132aa4b94e0::t_5adffa07fdaf54 17,54-58,60-64
+  s_7fe132aa4b94e0::t_a52566a035ca8e 14-15,59
+  s_7fe132aa4b94e0::t_4df245d103a792 16
+crates/ultrastate_codegen/src/types/generator/mod.rs
+  s_7fe132aa4b94e0::t_796a4c2bc52acf 139-142
+  s_7fe132aa4b94e0::t_d9c4c23fd1f11c 82-88,94,99,107-108,111-112,115-116,124-126,131,134,137,149,151,156
+  s_7fe132aa4b94e0::t_84fca60fdcbe18 120-121
+  s_7fe132aa4b94e0::t_733a3dba9e166d 14,67-68,81,109-110,113-114,117-119,122-123,127-130,132-133,135-136,138,143-148,150,152-155
+crates/ultrastate_codegen/src/types/generator/generator_items.rs
+  s_7fe132aa4b94e0::t_d9c4c23fd1f11c 44,70-72,76
+  s_7fe132aa4b94e0::t_95d1556cdcebea 106,175-184
+crates/ultrastate_codegen/src/types/printer/printer_bound.rs
+  s_7fe132aa4b94e0::t_9901367fa54ee8 151-152
+  s_7fe132aa4b94e0::t_f5ab29cc43dc19 163-166,168,294-296
+crates/ultrastate_codegen/Cargo.toml
+  s_7fe132aa4b94e0::t_a58bede66a0065 92-96
+crates/ultrastate_codegen/src/types/generated_crate/mod.rs
+  s_7fe132aa4b94e0::t_14f34e044c1463 33,57-58,85,138-139
+crates/ultrastate_codegen/src/types/printer/printer_quant.rs
+  s_7fe132aa4b94e0::t_6b6aad3b80db25 125
+crates/ultrastate_codegen/src/types/type_table/mod.rs
+  s_7fe132aa4b94e0::t_797f67f7b27e6d 22,30
+crates/ultrastate_codegen/src/types/type_table/type_table_read.rs
+  s_7fe132aa4b94e0::t_b146411864328b 13,194-199
+crates/ultrastate_codegen/src/types/type_table/type_table_wide.rs
+  s_7fe132aa4b94e0::t_961d88c884ea9c 1-31
+crates/ultrastate_codegen/tests/types/type_table/mod.rs
+  s_7fe132aa4b94e0::t_31054f71c1f06d 14-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a120a1e2dde0c7043da04768edd15a09d833c67c",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
