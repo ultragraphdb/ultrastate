@@ -1,0 +1,142 @@
+crates/ultrastate_tla/src/types/applied_operator/bound_operator.rs
+  s_7fe132aa4b94e0::t_a73b941e8e47ab 1-29
+scripts/examples.sh
+  s_7fe132aa4b94e0::t_e8a7a0c619de55 143
+crates/ultrastate_codegen/src/types/check_crate/check_crate_files.rs
+  s_7fe132aa4b94e0::t_6ea301966e87ba 15
+  s_7fe132aa4b94e0::t_d8c00a39b08a99 120-123,152-155
+crates/ultrastate_tla/tests/fixtures/model_check/StepFails.cfg
+  s_7fe132aa4b94e0::t_e4a3db01a4914a 1-5
+crates/ultrastate_codegen/templates/check/conformance_receipt.rs.in
+  s_7fe132aa4b94e0::t_d8c00a39b08a99 98,100,118
+  s_7fe132aa4b94e0::t_0125b4a476d004 72,80-85,87,104-112,116,120
+crates/ultrastate_tla/tests/types/obligations/obligations_pairs_tests.rs
+  s_7fe132aa4b94e0::t_0125b4a476d004 143-147,153-188
+  s_7fe132aa4b94e0::t_ba72887c03952d 148-152
+crates/ultrastate_tla/tests/types/oracle/oracle_values_tests.rs
+  s_7fe132aa4b94e0::t_0125b4a476d004 66-87
+crates/ultrastate_codegen/src/types/check_crate/check_crate_alpha.rs
+  s_7fe132aa4b94e0::t_d8c00a39b08a99 96,232,268
+crates/ultrastate_codegen/templates/check/successor_sets_edges.rs.in
+  s_7fe132aa4b94e0::t_d8c00a39b08a99 6-7,11-12,17-25
+crates/ultrastate_codegen/templates/check/check_report.rs.in
+  s_7fe132aa4b94e0::t_d8c00a39b08a99 16-17,120-144
+  s_7fe132aa4b94e0::t_d5b19941bb62e2 145-146
+crates/ultrastate_codegen/templates/check/obligation_steps_worker.rs.in
+  s_7fe132aa4b94e0::t_4862320dba4549 105-108
+  s_7fe132aa4b94e0::t_d8c00a39b08a99 1-104,109-110
+crates/ultrastate_codegen/templates/check/run.rs.in
+  s_7fe132aa4b94e0::t_d8c00a39b08a99 71
+crates/ultrastate_tla/src/types/mod.rs
+  s_7fe132aa4b94e0::t_a73b941e8e47ab 20,55,62,80
+crates/ultrastate_tla/src/types/oracle/mod.rs
+  s_7fe132aa4b94e0::t_a73b941e8e47ab 17-18,36,40-41
+crates/ultrastate_tla/src/types/obligations/obligations_verdict.rs
+  s_7fe132aa4b94e0::t_a73b941e8e47ab 11,25-26
+crates/ultrastate_tla/src/types/observed_successors/mod.rs
+  s_7fe132aa4b94e0::t_ae9adb0a6dbdd1 1-67
+crates/ultrastate_tla/src/types/node_steps/mod.rs
+  s_7fe132aa4b94e0::t_ae9adb0a6dbdd1 1-46
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_decode_tests.rs
+  s_7fe132aa4b94e0::t_bd9e74ea8e2f62 156
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_fixtures_receipt.rs
+  s_7fe132aa4b94e0::t_0125b4a476d004 57-61,231-233,237-238,269-285,287-289,291,299-311
+  s_7fe132aa4b94e0::t_ce284b66c94c1a 286,290,292-298
+  s_7fe132aa4b94e0::t_786955196fb79a 312
+crates/ultrastate_tla/src/types/value_key/mod.rs
+  s_7fe132aa4b94e0::t_a73b941e8e47ab 10,50-55
+  s_7fe132aa4b94e0::t_0dba6e8ce1d643 56-57
+crates/ultrastate_tla/src/types/step_memo/mod.rs
+  s_7fe132aa4b94e0::t_ae9adb0a6dbdd1 1-76
+crates/ultrastate_tla/tests/utils_tests/synod_values.rs
+  s_7fe132aa4b94e0::t_d8c00a39b08a99 93
+crates/ultrastate_tla/src/types/oracle/oracle_step.rs
+  s_7fe132aa4b94e0::t_a73b941e8e47ab 78
+crates/ultrastate_codegen/tests/types/gen_report/gen_report_tests.rs
+  s_7fe132aa4b94e0::t_cff76a726311fe 58,61
+crates/ultrastate_tla/src/types/applied_operator/mod.rs
+  s_7fe132aa4b94e0::t_a73b941e8e47ab 6-7,13-14,103-126,128
+crates/ultrastate_tla/tests/fixtures/model_check/StepOnce.cfg
+  s_7fe132aa4b94e0::t_e4a3db01a4914a 1-6
+crates/ultrastate_tla/src/types/obligations/obligations_pairs.rs
+  s_7fe132aa4b94e0::t_6ea301966e87ba 223,225,244
+  s_7fe132aa4b94e0::t_cc41fb8edb1aa0 16-18,56-79,82,92,95,98,100-101,205,211,214,216-217,221-222,224,226-228,232-233,238-242,245-247,256-260,262,264-265,272-273,280
+crates/ultrastate_tla/src/utils/call_through_constant.rs
+  s_7fe132aa4b94e0::t_ae9adb0a6dbdd1 1-66
+crates/ultrastate_codegen/templates/check/conformance_receipt_claims.rs.in
+  s_7fe132aa4b94e0::t_d8c00a39b08a99 68,82-86,90-93
+crates/ultrastate_codegen/templates/check/conformance_receipt_run.rs.in
+  s_7fe132aa4b94e0::t_d8c00a39b08a99 10,13-14,25-27,51,106-131
+  s_7fe132aa4b94e0::t_c6aaff8fab9803 132-133
+crates/ultrastate_tla/tests/types/mod.rs
+  s_7fe132aa4b94e0::t_e4a3db01a4914a 23-24
+crates/ultrastate_tla/tests/types/model_check/mod.rs
+  s_7fe132aa4b94e0::t_e4a3db01a4914a 7
+  s_7fe132aa4b94e0::t_4d563a3ef56d2a 6
+crates/ultrastate_tla/tests/fixtures/model_check/StepFails.tla
+  s_7fe132aa4b94e0::t_e4a3db01a4914a 1-5
+crates/ultrastate_tla/src/types/model_check/mod.rs
+  s_7fe132aa4b94e0::t_0125b4a476d004 67
+  s_7fe132aa4b94e0::t_a73b941e8e47ab 6-7,9,40,48-60,124
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_fixtures_plants.rs
+  s_7fe132aa4b94e0::t_0125b4a476d004 164,166-167,169-170,172-174,176-177,179-181,183-184,186-189
+  s_7fe132aa4b94e0::t_bd9e74ea8e2f62 61-62
+  s_7fe132aa4b94e0::t_ce284b66c94c1a 165,168,171,175,178,182,185
+crates/ultrastate_tla/tests/types/node_steps/node_steps_tests.rs
+  s_7fe132aa4b94e0::t_0125b4a476d004 1-46
+crates/ultrastate_codegen/templates/check/successor_sets_search.rs.in
+  s_7fe132aa4b94e0::t_d8c00a39b08a99 1-90
+crates/ultrastate_tla/src/types/tla_model.rs
+  s_7fe132aa4b94e0::t_a73b941e8e47ab 118-125
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_tests.rs
+  s_7fe132aa4b94e0::t_bd9e74ea8e2f62 82,98
+  s_7fe132aa4b94e0::t_46ec7e4ffec431 6,13
+crates/ultrastate_tla/src/utils/mod.rs
+  s_7fe132aa4b94e0::t_a73b941e8e47ab 8,19
+crates/ultrastate_codegen/templates/check/successor_sets.rs.in
+  s_7fe132aa4b94e0::t_d8c00a39b08a99 5,12-13,22-23,42,95,97-108,110,117-137,142-143,145-147
+crates/ultrastate_tla/tests/types/node_steps/mod.rs
+  s_7fe132aa4b94e0::t_0125b4a476d004 1-7
+crates/ultrastate_tla/src/types/model_check/model_check_observed.rs
+  s_7fe132aa4b94e0::t_a73b941e8e47ab 1-64
+crates/ultrastate_tla/src/types/oracle/oracle_values.rs
+  s_7fe132aa4b94e0::t_a73b941e8e47ab 10,14-15,19,23,28-33,39
+  s_7fe132aa4b94e0::t_d8c00a39b08a99 34-38
+  s_7fe132aa4b94e0::t_7f59186976f222 40
+crates/ultrastate_tla/src/types/state_set_comparison/mod.rs
+  s_7fe132aa4b94e0::t_a73b941e8e47ab 33-34,36-45,52,98-107,109,114-116,123-124
+  s_7fe132aa4b94e0::t_6ea301966e87ba 117-122
+openspec/specs/tla_conformance/spec.md
+  s_7fe132aa4b94e0::t_f0176b2cd66b65 120-128,138-140
+  s_7fe132aa4b94e0::t_3b28296346bb33 141
+crates/ultrastate_tla/tests/fixtures/model_check/StepOnce.tla
+  s_7fe132aa4b94e0::t_e4a3db01a4914a 1-23
+crates/ultrastate_tla/tests/types/model_check/model_check_observed_tests.rs
+  s_7fe132aa4b94e0::t_e4a3db01a4914a 1-127
+crates/ultrastate_tla/src/lib.rs
+  s_7fe132aa4b94e0::t_a73b941e8e47ab 36-37
+  s_7fe132aa4b94e0::t_0125b4a476d004 49-52
+crates/ultrastate_codegen/templates/check/obligation_steps.rs.in
+  s_7fe132aa4b94e0::t_d8c00a39b08a99 4,16,23-25,58-61,63-70,163,185
+crates/ultrastate_tla/src/utils/symbols.rs
+  s_7fe132aa4b94e0::t_ae9adb0a6dbdd1 1-36
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_fixtures_tests.rs
+  s_7fe132aa4b94e0::t_ce284b66c94c1a 118-120
+  s_7fe132aa4b94e0::t_0125b4a476d004 34-36,113
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "558a6cddbacd510c7e204aecde377971703ad5a4",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
