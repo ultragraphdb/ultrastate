@@ -1,5 +1,5 @@
 //! The receipt as Markdown: the model, the claims, the disagreements, what is not claimed, the
-//! commits, and the run. Everything above the section "Run" depends only on what the checks
+//! sources, and the run. Everything above the section "Run" depends only on what the checks
 //! found and the files they read.
 
 use std::fmt;
@@ -25,7 +25,7 @@ impl fmt::Display for ConformanceReceipt {
         self.claims(f)?;
         self.disagreements(f)?;
         self.not_claimed(f)?;
-        self.commits(f)?;
+        self.sources(f)?;
         self.run_section(f)
     }
 }
@@ -83,15 +83,15 @@ impl ConformanceReceipt {
         )
     }
 
-    /// The section "Commits": the values of the generated files' headers, their code by content,
+    /// The section "Sources": the values of the generated files' headers, their code by content,
     /// the `tla-rs` the checks ran on, and the specification by content.
-    fn commits(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        writeln!(f, "## Commits\n")?;
+    fn sources(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        writeln!(f, "## Sources\n")?;
         writeln!(
             f,
             "The headers of the files of `__CORE__` and `__CHECK__` record the generator, the \
-             parser, the source and its commit, and the obligations, each value with the files \
-             that carry it:\n"
+             parser, the source, the SHA-256 of the files the generator read, and the \
+             obligations, each value with the files that carry it:\n"
         )?;
         for (key, values) in &self.headers {
             for (value, files) in values {
@@ -116,12 +116,10 @@ impl ConformanceReceipt {
         writeln!(f)
     }
 
-    /// The section "Run": the repository's commit, the threads and each check's time, which
-    /// change from run to run.
+    /// The section "Run": the threads and each check's time, which change from run to run.
     fn run_section(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(f, "{RUN_SECTION}\n")?;
         writeln!(f, "Not compared by `--verify`: it changes from run to run.\n")?;
-        writeln!(f, "- Commit: `{}`", self.commit)?;
         writeln!(f, "- Threads: {}", self.threads)?;
         for (check, elapsed) in &self.times {
             writeln!(f, "- {check}: {:.1} s", elapsed.as_secs_f64())?;

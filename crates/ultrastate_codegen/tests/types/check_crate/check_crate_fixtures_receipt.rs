@@ -62,12 +62,11 @@ fn a_passing_fixture_writes_its_receipt_and_verify_accepts_it_at_other_threads()
         "## Disagreements\n\nNone.",
         "- That the checks catch a bug: no control was run.\n",
         "- Generator: `ultrastate_codegen 0.1.0 (gen)`: ",
+        "- Inputs: `sha256 ",
         "- `MixedCluster.cfg`: `",
         "- `MixedNode`: `",
         "\nThe code below the headers, by the SHA-256 of the `Content:` lines of the ",
-        "## Run\n\nNot compared by `--verify`",
-        "- Commit: `",
-        "- Threads: 1\n",
+        "## Run\n\nNot compared by `--verify`: it changes from run to run.\n\n- Threads: 1\n",
     ] {
         assert!(text.contains(part), "{part} in\n{text}");
     }

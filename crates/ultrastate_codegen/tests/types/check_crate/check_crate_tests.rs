@@ -31,7 +31,7 @@ fn written() -> &'static [(PathBuf, String)] {
     static FILES: OnceLock<Vec<(PathBuf, String)>> = OnceLock::new();
     FILES.get_or_init(|| {
         let dir = scratch("check_crate_written");
-        let provenance = Provenance::new("t", "S.tla", "c", true, "N = 3", "gen");
+        let provenance = Provenance::new("t", "S.tla", "c", "N = 3", "gen");
         let _report = CrateWriter::new(&dir)
             .write(&check().files(), &provenance)
             .unwrap();

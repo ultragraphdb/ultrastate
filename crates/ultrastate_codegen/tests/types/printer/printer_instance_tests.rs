@@ -306,7 +306,7 @@ fn scratch(name: &str) -> PathBuf {
 #[test]
 fn step_computes_what_tla_rs_computes_for_every_node_and_event() {
     let dir = scratch("calls_driver");
-    let provenance = Provenance::new("t", "Calls.tla", "c", true, "", "gen");
+    let provenance = Provenance::new("t", "Calls.tla", "c", "", "gen");
     let _report = CrateWriter::new(&dir)
         .write(&generated().crate_files("calls"), &provenance)
         .unwrap();

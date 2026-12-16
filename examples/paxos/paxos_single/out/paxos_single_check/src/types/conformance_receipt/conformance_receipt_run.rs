@@ -5,14 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 03:22:41 UTC
+// Generated:  2026-12-16 03:47:57 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_single/spec/SynodPriest.tla (ultrastate 13ebacbf87e5, committed)
+// Source:     examples/paxos/paxos_single/spec/SynodPriest.tla
+// Inputs:     sha256 678ed0989fe3ff484990a865a77d2e6439fc2914a35d457492ea32a926c2b8b2
+// Commit:     13ebacbf87e5 (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 2acb1b69e94c2cacd27bdd96d8aa1954ed382e94f8e11c59d15a729a01e0017c
+// Content:    sha256 058060ca5beab1b39675e5fc05296ad6a6c237433af202e48113f5f22396425f
 
 //! The run of a `ConformanceReceipt`: every check, in full.
 
@@ -23,7 +25,7 @@ use ultrastate_sweep::Model;
 use ultrastate_tla::{ModelCheck, ObligationReport, Obligations, TlaModel};
 
 use super::ConformanceReceipt;
-use crate::utils::sources::{commit, content_values, header_values, reference_files, sha256};
+use crate::utils::sources::{content_values, header_values, reference_files, sha256};
 use crate::{
     run, CheckArgs, CheckError, CheckMode, CheckReport, ControlRun, ObligationSteps,
     SynodClusterModel,
@@ -31,7 +33,7 @@ use crate::{
 
 /// The header lines of the generated files a receipt names, with the files that carry each
 /// value.
-const HEADERS: [&str; 4] = ["Generator", "Parser", "Source", "Obligations"];
+const HEADERS: [&str; 5] = ["Generator", "Parser", "Source", "Inputs", "Obligations"];
 
 impl ConformanceReceipt {
     /// Runs every check of the receipt `args` describe, each on every reachable state or on
@@ -94,7 +96,6 @@ impl ConformanceReceipt {
                 .collect(),
             content: content_digest(&crates),
             references: paper.map(|p| reference_files(&p)).unwrap_or_default(),
-            commit: commit(&crates[1], &[crates[0].clone(), crates[1].clone()]),
             model_check,
             obligations,
             budget,

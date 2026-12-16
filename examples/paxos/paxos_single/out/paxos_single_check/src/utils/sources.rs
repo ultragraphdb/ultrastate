@@ -5,18 +5,19 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 03:22:41 UTC
+// Generated:  2026-12-16 03:47:57 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_single/spec/SynodPriest.tla (ultrastate 13ebacbf87e5, committed)
+// Source:     examples/paxos/paxos_single/spec/SynodPriest.tla
+// Inputs:     sha256 678ed0989fe3ff484990a865a77d2e6439fc2914a35d457492ea32a926c2b8b2
+// Commit:     13ebacbf87e5 (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 a18ae0bd858bd620ce7938fafb8fa42fb03420e7d0bc03ac01ad7c9f4db0c6d9
+// Content:    sha256 80e1e9c3ef1e7a57712ce2b903f93fd656edb650fc73fb8d10b853db4582d23f
 
 //! What a receipt reads besides the checks: the headers of the generated crates, the reference
-//! files, the repository's commit, the SHA-256 of a text, paths relative to the receipt, and
-//! numbers grouped by thousands.
+//! files, the SHA-256 of a text, paths relative to the receipt, and numbers grouped by thousands.
 
 use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
@@ -125,36 +126,6 @@ pub fn reference_files(paper: &Path) -> Vec<(PathBuf, String)> {
             (path, digest)
         })
         .collect()
-}
-
-/// The repository's commit at the folder `dir`, abbreviated to 12 digits, marked when a file
-/// below one of `dirs` differs from it; `unknown` when git cannot tell.
-#[must_use]
-pub fn commit(dir: &Path, dirs: &[PathBuf]) -> String {
-    let git = |args: &[&str]| {
-        Command::new("git")
-            .args(args)
-            .current_dir(dir)
-            .output()
-            .ok()
-            .filter(|output| output.status.success())
-            .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned())
-    };
-    let Some(head) = git(&["rev-parse", "--short=12", "HEAD"]) else {
-        return "unknown".to_owned();
-    };
-    let mut status = vec![
-        "status".to_owned(),
-        "--porcelain".to_owned(),
-        "--".to_owned(),
-    ];
-    status.extend(dirs.iter().map(|d| d.display().to_string()));
-    let status: Vec<&str> = status.iter().map(String::as_str).collect();
-    match git(&status) {
-        Some(changes) if changes.is_empty() => head,
-        Some(_) => format!("{head}, with uncommitted changes"),
-        None => format!("{head}, uncommitted changes unknown"),
-    }
 }
 
 /// The path from the folder `from` to `to`, with `/` between its parts; `to` as given when

@@ -65,9 +65,23 @@ pub(crate) fn split_header(text: &str) -> (Vec<&str>, String) {
     (header, body.join("\n") + "\n")
 }
 
+/// The SHA-256 of one line `<sha256>  <file name>` for each of `files`, in the order of the
+/// names.
+pub(crate) fn sha256_of_files(files: &[PathBuf]) -> Result<String, GenError> {
+    let mut lines = Vec::new();
+    for file in files {
+        let bytes = std::fs::read(file).map_err(|error| GenError::io(file, &error))?;
+        let name = file.file_name().unwrap_or_default().to_string_lossy();
+        lines.push((name.into_owned(), sha256(&bytes)));
+    }
+    lines.sort();
+    let lines: String = lines.iter().map(|(n, h)| format!("{h}  {n}\n")).collect();
+    Ok(sha256(lines))
+}
+
 /// The SHA-256 of `body`, in hexadecimal.
-pub(crate) fn sha256(body: &str) -> String {
-    Sha256::digest(body.as_bytes())
+pub(crate) fn sha256(body: impl AsRef<[u8]>) -> String {
+    Sha256::digest(body.as_ref())
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect()

@@ -237,7 +237,7 @@ fn rustc(dir: &Path, args: &[&str]) {
 #[test]
 fn step_computes_what_tla_rs_computes() {
     let dir = scratch("constructs_driver");
-    let provenance = Provenance::new("t", "Constructs.tla", "c", true, "K = 2", "gen");
+    let provenance = Provenance::new("t", "Constructs.tla", "c", "K = 2", "gen");
     let _report = CrateWriter::new(&dir)
         .write(&generated().crate_files("constructs"), &provenance)
         .unwrap();

@@ -24,7 +24,7 @@ fn written() -> &'static [(PathBuf, String)] {
         let generated = Generator::new(synod_model(), true).generate().unwrap();
         let check = CheckCrate::new(&generated, synod_model(), "paxos_single", "c.cfg").unwrap();
         let dir = scratch("check_crate_decode_written");
-        let provenance = Provenance::new("t", "S.tla", "c", true, "N = 3", "gen");
+        let provenance = Provenance::new("t", "S.tla", "c", "N = 3", "gen");
         let _report = CrateWriter::new(&dir)
             .write(&check.files(), &provenance)
             .unwrap();

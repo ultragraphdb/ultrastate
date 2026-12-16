@@ -138,7 +138,7 @@ def compare(committed, fresh):
 
 def check_regenerated(command, crates, generator):
     """Problems found by running `command`, recorded by each of `crates`, into a temporary folder:
-    by crate, and for a crate the command writes that none of `crates` is, by its name."""
+    by crate, and for a crate the command writes that is not committed, by its name."""
     args = command.split()
     # gen is ultrastate_codegen's binary.
     if args[0] != "gen":
@@ -153,9 +153,9 @@ def check_regenerated(command, crates, generator):
             return {crate: [f"the generator failed:\n{run.stderr.strip()}"] for crate in crates}
         problems = {crate: compare(crate, pathlib.Path(tmp) / crate.name) for crate in crates}
         out = crates[0].parent
-        names = {crate.name for crate in crates}
+        committed = {crate.resolve() for crate in generated_crates()}
         for fresh in sorted(pathlib.Path(tmp).iterdir()):
-            if fresh.name not in names:
+            if (out / fresh.name).resolve() not in committed:
                 problems[out / fresh.name] = ["generated, but not committed"]
     return problems
 

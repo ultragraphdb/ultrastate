@@ -23,7 +23,7 @@ fn generated(multiple: bool) -> &'static GeneratedCrate {
 /// The crate written with `gen`'s headers and formatted, by path and body.
 fn written(multiple: bool, name: &str) -> Vec<(PathBuf, String)> {
     let dir = scratch(name);
-    let provenance = ultrastate_codegen::Provenance::new("t", "S.tla", "c", true, "N = 3", "gen");
+    let provenance = ultrastate_codegen::Provenance::new("t", "S.tla", "c", "N = 3", "gen");
     let files = generated(multiple).crate_files("paxos_single");
     let _report = ultrastate_codegen::CrateWriter::new(&dir)
         .write(&files, &provenance)
@@ -148,8 +148,7 @@ fn the_single_file_exports_what_the_modules_export() {
 fn both_layouts_compile_as_a_no_std_library() {
     for multiple in [false, true] {
         let dir = scratch(&format!("crate_compile_{multiple}"));
-        let provenance =
-            ultrastate_codegen::Provenance::new("t", "S.tla", "c", true, "N = 3", "gen");
+        let provenance = ultrastate_codegen::Provenance::new("t", "S.tla", "c", "N = 3", "gen");
         let files = generated(multiple).crate_files("paxos_single");
         let _report = ultrastate_codegen::CrateWriter::new(&dir)
             .write(&files, &provenance)

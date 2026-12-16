@@ -323,7 +323,7 @@ fn scratch(name: &str) -> PathBuf {
 #[test]
 fn step_computes_what_tla_rs_computes_for_every_node_and_event() {
     let dir = scratch("except_driver");
-    let provenance = Provenance::new("t", "SeqExcept.tla", "c", true, "", "gen");
+    let provenance = Provenance::new("t", "SeqExcept.tla", "c", "", "gen");
     let _report = CrateWriter::new(&dir)
         .write(&generated().crate_files("se"), &provenance)
         .unwrap();

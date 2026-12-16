@@ -14,10 +14,10 @@ use crate::{CheckReport, ControlRun};
 
 /// The receipt of `__CORE__`: every check that establishes one of its claims, run in full on
 /// the model, and what the receipt names besides: the model's constants, the SHA-256 of the
-/// configuration, of each module the model reads and of each reference file, the values of the
-/// generated crates' headers with the SHA-256 of their `Content:` lines, and the repository's
-/// commit at the run. It passes when every check passes and the counts agree across the checks; only then
-/// is it written, as Markdown, by its `Display`.
+/// configuration, of each module the model reads and of each reference file, and the values of
+/// the generated crates' headers with the SHA-256 of their `Content:` lines. It passes when every
+/// check passes and the counts agree across the checks; only then is it written, as Markdown, by
+/// its `Display`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConformanceReceipt {
     config: PathBuf,
@@ -27,7 +27,6 @@ pub struct ConformanceReceipt {
     headers: Vec<(&'static str, Vec<(String, usize)>)>,
     content: (usize, String),
     references: Vec<(PathBuf, String)>,
-    commit: String,
     model_check: ModelCheck,
     obligations: Result<ObligationReport, String>,
     /// The obligations' budget of evaluations a check.

@@ -72,7 +72,7 @@ impl GenCommand {
             &inputs,
             &model_line(&model),
             &self.command_line(&top),
-        )
+        )?
         .with_obligations(checked)
         .with_budget(self.obligation_budget());
         let storage = (

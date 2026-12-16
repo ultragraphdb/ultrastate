@@ -5,14 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 03:22:41 UTC
+// Generated:  2026-12-16 03:47:57 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_single/spec/SynodPriest.tla (ultrastate 13ebacbf87e5, committed)
+// Source:     examples/paxos/paxos_single/spec/SynodPriest.tla
+// Inputs:     sha256 678ed0989fe3ff484990a865a77d2e6439fc2914a35d457492ea32a926c2b8b2
+// Commit:     13ebacbf87e5 (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 601c5f661bf3efdb7afdb7b6e9c2ccfe718c969e6167ff5be04f735b701dda39
+// Content:    sha256 4bec156d7a6714aae003e29aa3fce101c69d6ce86166cb3a9e6c8c095745bd29
 
 //! The type `ConformanceReceipt`.
 
@@ -30,10 +32,10 @@ use crate::{CheckReport, ControlRun};
 
 /// The receipt of `paxos_single`: every check that establishes one of its claims, run in full on
 /// the model, and what the receipt names besides: the model's constants, the SHA-256 of the
-/// configuration, of each module the model reads and of each reference file, the values of the
-/// generated crates' headers with the SHA-256 of their `Content:` lines, and the repository's
-/// commit at the run. It passes when every check passes and the counts agree across the checks; only then
-/// is it written, as Markdown, by its `Display`.
+/// configuration, of each module the model reads and of each reference file, and the values of
+/// the generated crates' headers with the SHA-256 of their `Content:` lines. It passes when every
+/// check passes and the counts agree across the checks; only then is it written, as Markdown, by
+/// its `Display`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConformanceReceipt {
     config: PathBuf,
@@ -43,7 +45,6 @@ pub struct ConformanceReceipt {
     headers: Vec<(&'static str, Vec<(String, usize)>)>,
     content: (usize, String),
     references: Vec<(PathBuf, String)>,
-    commit: String,
     model_check: ModelCheck,
     obligations: Result<ObligationReport, String>,
     /// The obligations' budget of evaluations a check.

@@ -107,9 +107,7 @@ only when a spec must fix a name or type its text cannot express.
   `ultrastate_tla` for the typed tree only.
 
 The oracle and the printer are then separate code, so a fault must appear in both to pass step
-agreement. The alternative, one crate, would make that separation a convention. `gen2.rs` is
-reference code: it is rebuilt construct by construct, each construct with its own tests, within
-the 400-line rule.
+agreement. The alternative, one crate, would make that separation a convention.
 
 **D13 Two generated crates per example.**
 - **`out/<name>/`:** the `no_std` core (node, and with D9 the cluster).
@@ -189,7 +187,8 @@ code alone on 2026-12-16 (an Apple M3 Max, at most 20 GB):
 | 3 | 0–2 | 0–1 | past 20 GB | – |
 
 `tla-rs`'s side of the successor sets sets the limit: about 3,100 states a second on a GitHub
-runner, so half an hour for the third decree and seven for a fourth priest.
+runner, so half an hour for the third decree, and with a fourth priest three hours for one decree and
+seven for two.
 
 ## What is proved, by construction, checked, and trusted
 
@@ -246,14 +245,14 @@ runner, so half an hour for the third decree and seven for a fourth priest.
   The protocol spec stays unrestricted, linked by refinement. The Synod priest fitted.
 - **[State explosion at real bounds]** The Synod cluster has 3.1 million states at two ballots. →
   No-op steps left out, compiled exploration (25.4 million states in 230 s), per-example budgets,
-  and larger bounds on a schedule. `tla-rs`'s side of the successor-set check (5 min) caps the
-  bounds checked by equivalence.
+  and larger bounds on a schedule. `tla-rs`'s side of the successor-set check caps the
+  bounds checked by equivalence (D21).
 - **[A hand-written refinement mapping hides a mismatch]** → It is reviewed against the paper's
   traceability table, and the paper's deliberate bug must break the refinement.
 - **[Abstracted obligations raise false alarms]** → A failure is confirmed jointly before it is
   reported (`tla_obligations`).
-- **[Generated code drifts from its spec]** → `make check-generated`, with the regeneration half in
-  CI once the generator is a workspace crate.
+- **[Generated code drifts from its spec]** → the tests compare every committed crate with its
+  hashes, and CI regenerates the Synod's crates on each push.
 
 ## Migration Plan
 

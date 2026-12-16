@@ -244,13 +244,16 @@ Each generated file SHALL open with the repository's license header and a header
 - the UTC time it was written;
 - the generator's version;
 - the `tla-rs` commit;
-- the source spec as a path from the repository's root, with the last commit that changed a
-  file the generator read: the spec's modules and the model's configuration; `none` when no
-  commit holds them, and marked when one has uncommitted changes;
+- the source spec as a path from the repository's root;
+- the SHA-256 of the files the generator read, the spec's modules and the model's
+  configuration, by name and content;
+- the last commit that changed one of those files, for information;
 - the model's constants;
 - whether the obligations were checked, and their budget of evaluations a check;
 - the command that generated it, with paths from the repository's root;
 - the SHA-256 of the code below the header.
+
+No check, test or rewrite of a file SHALL depend on the commit.
 
 The code below the header SHALL be the same bytes on every host for the same inputs. Value lists
 SHALL follow the order of the Rust type, not the evaluator's internal order. Each item SHALL name
@@ -260,10 +263,10 @@ the spec definition and line it came from.
 - **WHEN** the generator runs twice with the same inputs
 - **THEN** the second run reports every file unchanged and rewrites none, headers included
 
-#### Scenario: A commit that changes no input
-- **WHEN** a commit that changes none of the files the generator read lands, and the generator
-  runs again
-- **THEN** every header names the same source commit, and the run rewrites no file
+#### Scenario: The same inputs at another commit
+- **WHEN** the generator runs again on the same files at another commit, or in a clone without
+  history
+- **THEN** every header names the same SHA-256 of the inputs, and the run rewrites no file
 
 #### Scenario: The same priest whichever root module is loaded
 - **WHEN** the generator loads the priest through its own root module or through `MCSynodCluster.tla`

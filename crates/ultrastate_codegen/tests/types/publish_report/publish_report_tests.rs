@@ -10,7 +10,7 @@ use crate::utils_tests::scratch;
 #[test]
 fn counts_what_publishing_changed() {
     let dir = scratch("publish_report");
-    let provenance = Provenance::new("t", "Spec.tla", "c", true, "N = 1", "gen");
+    let provenance = Provenance::new("t", "Spec.tla", "c", "N = 1", "gen");
     let files = [GeneratedFile::new(
         "src/lib.rs",
         "pub fn f() {}\n".to_owned(),

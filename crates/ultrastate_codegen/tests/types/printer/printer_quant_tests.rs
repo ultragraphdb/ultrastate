@@ -191,7 +191,7 @@ fn rustc(dir: &Path, args: &[&str]) {
 #[test]
 fn step_computes_what_tla_rs_computes_for_every_set() {
     let dir = scratch("choose_driver");
-    let provenance = Provenance::new("t", "Choose.tla", "c", true, "", "gen");
+    let provenance = Provenance::new("t", "Choose.tla", "c", "", "gen");
     let _report = CrateWriter::new(&dir)
         .write(&generated().crate_files("choose"), &provenance)
         .unwrap();

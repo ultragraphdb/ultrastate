@@ -10,11 +10,6 @@ impl Provenance {
     /// The header as `//` comment lines, with the blank line after it.
     #[must_use]
     pub fn header(&self) -> String {
-        let state = if self.committed {
-            "committed"
-        } else {
-            "uncommitted changes"
-        };
         let obligations = if self.checked {
             "checked"
         } else {
@@ -26,7 +21,9 @@ impl Provenance {
              // Generated:  {}\n\
              // Generator:  {} {} (gen)\n\
              // Parser:     tla-rs {TLA_RS_COMMIT}\n\
-             // Source:     {} (ultrastate {}, {state})\n\
+             // Source:     {}\n\
+             // Inputs:     sha256 {}\n\
+             // Commit:     {} (for information)\n\
              // Model:      {}\n\
              // Obligations: {obligations}, budget {}\n\
              // Command:    {}\n\n",
@@ -34,6 +31,7 @@ impl Provenance {
             env!("CARGO_PKG_NAME"),
             env!("CARGO_PKG_VERSION"),
             self.source,
+            self.inputs,
             self.commit,
             self.model,
             self.budget,

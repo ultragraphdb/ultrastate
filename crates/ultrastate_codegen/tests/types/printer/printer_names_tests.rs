@@ -222,7 +222,7 @@ fn scratch(name: &str) -> PathBuf {
 /// Writes the crate of `multiple`'s layout to `dir` and compiles it with debug assertions on
 /// and warnings denied.
 fn compile(dir: &Path, multiple: bool) {
-    let provenance = Provenance::new("t", "Names.tla", "c", true, "", "gen");
+    let provenance = Provenance::new("t", "Names.tla", "c", "", "gen");
     let _report = CrateWriter::new(dir)
         .write(&generated(multiple).crate_files("names"), &provenance)
         .unwrap();

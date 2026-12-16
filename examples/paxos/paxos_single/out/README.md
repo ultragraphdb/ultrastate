@@ -5,9 +5,10 @@
 [`../spec/MCSynodCluster.cfg`](../spec/MCSynodCluster.cfg) (3 priests, ballots 0–1, decrees 0–1).
 Everything in it is generated, with `--multiple_out_files --check_crate
 --folder_out_name=paxos_single`, which also writes the check crate
-[`paxos_single_check`](paxos_single_check) beside it. Each file's header names the generator, the parser's commit, the source and its commit, the model,
-and the SHA-256 of the code below the header. A regeneration that changes no code leaves the file
-as it is.
+[`paxos_single_check`](paxos_single_check) beside it. Each file's header names the generator, the parser's version, the source, the
+SHA-256 of the files the generator read, the model, and the SHA-256 of the code below the header.
+It also names the last commit that changed the source, for information: no check reads it. A
+regeneration from the same inputs leaves the files as they are.
 
 The crate holds:
 - the priest's types, one module each under `src/types/`, each struct with private fields,
@@ -57,7 +58,7 @@ The mode `receipt` runs every check that establishes a claim and writes
 the cluster spec with its invariants and `VotingSpec`, `alpha`, the obligations,
 `obligation_steps`, `steps` and `edges` on every reachable state, and the bug control. The receipt
 names each claim with the check behind it and its bounds, the counts, the disagreements (none),
-what it does not claim, and the commits; a run with a failing check writes nothing and exits 1.
+what it does not claim, and the SHA-256 of its sources; a run with a failing check writes nothing and exits 1.
 `--verify` runs the same checks and fails unless the committed receipt agrees above its section
 "Run", which holds the threads and times:
 

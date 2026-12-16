@@ -5,17 +5,19 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 03:22:41 UTC
+// Generated:  2026-12-16 03:47:57 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/paxos/paxos_single/spec/SynodPriest.tla (ultrastate 13ebacbf87e5, committed)
+// Source:     examples/paxos/paxos_single/spec/SynodPriest.tla
+// Inputs:     sha256 678ed0989fe3ff484990a865a77d2e6439fc2914a35d457492ea32a926c2b8b2
+// Commit:     13ebacbf87e5 (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 61c3dac8c9ef8840bd4f683ea2b2e0de5568ea0887176f128dbf0989d4e2ab8d
+// Content:    sha256 4da8f7dbf043fa7e6daa0be73cf4953e926a6ad59065a529b20d40be1ece47a7
 
 //! The receipt as Markdown: the model, the claims, the disagreements, what is not claimed, the
-//! commits, and the run. Everything above the section "Run" depends only on what the checks
+//! sources, and the run. Everything above the section "Run" depends only on what the checks
 //! found and the files they read.
 
 use std::fmt;
@@ -41,7 +43,7 @@ impl fmt::Display for ConformanceReceipt {
         self.claims(f)?;
         self.disagreements(f)?;
         self.not_claimed(f)?;
-        self.commits(f)?;
+        self.sources(f)?;
         self.run_section(f)
     }
 }
@@ -102,15 +104,15 @@ impl ConformanceReceipt {
         )
     }
 
-    /// The section "Commits": the values of the generated files' headers, their code by content,
+    /// The section "Sources": the values of the generated files' headers, their code by content,
     /// the `tla-rs` the checks ran on, and the specification by content.
-    fn commits(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        writeln!(f, "## Commits\n")?;
+    fn sources(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        writeln!(f, "## Sources\n")?;
         writeln!(
             f,
             "The headers of the files of `paxos_single` and `paxos_single_check` record the generator, the \
-             parser, the source and its commit, and the obligations, each value with the files \
-             that carry it:\n"
+             parser, the source, the SHA-256 of the files the generator read, and the \
+             obligations, each value with the files that carry it:\n"
         )?;
         for (key, values) in &self.headers {
             for (value, files) in values {
@@ -135,15 +137,13 @@ impl ConformanceReceipt {
         writeln!(f)
     }
 
-    /// The section "Run": the repository's commit, the threads and each check's time, which
-    /// change from run to run.
+    /// The section "Run": the threads and each check's time, which change from run to run.
     fn run_section(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(f, "{RUN_SECTION}\n")?;
         writeln!(
             f,
             "Not compared by `--verify`: it changes from run to run.\n"
         )?;
-        writeln!(f, "- Commit: `{}`", self.commit)?;
         writeln!(f, "- Threads: {}", self.threads)?;
         for (check, elapsed) in &self.times {
             writeln!(f, "- {check}: {:.1} s", elapsed.as_secs_f64())?;

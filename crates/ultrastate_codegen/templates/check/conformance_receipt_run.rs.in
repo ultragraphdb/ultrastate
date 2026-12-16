@@ -7,14 +7,14 @@ use ultrastate_sweep::Model;
 use ultrastate_tla::{ModelCheck, ObligationReport, Obligations, TlaModel};
 
 use super::ConformanceReceipt;
-use crate::utils::sources::{commit, content_values, header_values, reference_files, sha256};
+use crate::utils::sources::{content_values, header_values, reference_files, sha256};
 use crate::{
     run, CheckArgs, CheckError, CheckMode, CheckReport, ControlRun, ObligationSteps, __MODEL__,
 };
 
 /// The header lines of the generated files a receipt names, with the files that carry each
 /// value.
-const HEADERS: [&str; 4] = ["Generator", "Parser", "Source", "Obligations"];
+const HEADERS: [&str; 5] = ["Generator", "Parser", "Source", "Inputs", "Obligations"];
 
 impl ConformanceReceipt {
     /// Runs every check of the receipt `args` describe, each on every reachable state or on
@@ -73,7 +73,6 @@ impl ConformanceReceipt {
                 .collect(),
             content: content_digest(&crates),
             references: paper.map(|p| reference_files(&p)).unwrap_or_default(),
-            commit: commit(&crates[1], &[crates[0].clone(), crates[1].clone()]),
             model_check,
             obligations,
             budget,

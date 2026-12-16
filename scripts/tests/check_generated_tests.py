@@ -10,14 +10,18 @@ import os
 import pathlib
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 
 
-def check(*folders):
-    """The exit code and the output of a run on `folders`, which regenerates nothing."""
+def check(*folders, generator=None):
+    """The exit code and the output of a run on `folders`, which regenerates with `generator`, or
+    nothing without one."""
     env = {k: v for k, v in os.environ.items() if k != "ULTRASTATE_GENERATOR"}
+    if generator:
+        env["ULTRASTATE_GENERATOR"] = str(generator)
     run = subprocess.run([sys.executable, ROOT / "scripts/check-generated.py", *folders],
                          env=env, capture_output=True, text=True)
     return run.returncode, run.stdout
@@ -43,6 +47,19 @@ class Folders(unittest.TestCase):
         code, out = check("examples/paxos/paxos_single", "examples/paxos/paxos_sing")
         self.assertEqual(code, 1, out)
         self.assertIn("no generated crates under examples/paxos/paxos_sing\n", out)
+
+    def test_one_crate_of_a_command_that_writes_two(self):
+        out_folder = ROOT / "examples/paxos/paxos_single/out"
+        with tempfile.TemporaryDirectory() as tmp:
+            generator = pathlib.Path(tmp) / "gen"
+            generator.write_text("#!/bin/sh\nfor to; do :; done\n"
+                                 f"cp -R '{out_folder}/paxos_single' "
+                                 f"'{out_folder}/paxos_single_check' \"$to\"\n", encoding="utf-8")
+            generator.chmod(0o755)
+            code, out = check("examples/paxos/paxos_single/out/paxos_single", generator=generator)
+        self.assertEqual(code, 0, out)
+        self.assertIn("hashes and regeneration match", out)
+        self.assertNotIn("paxos_single_check", out)
 
 
 if __name__ == "__main__":

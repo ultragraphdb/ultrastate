@@ -10,7 +10,7 @@ use ultrastate_codegen::{CrateWriter, GenError, GeneratedFile, Provenance};
 use crate::utils_tests::{bodies, scratch};
 
 fn provenance(time: &str) -> Provenance {
-    Provenance::new(time, "Spec.tla", "c", true, "N = 1", "gen")
+    Provenance::new(time, "Spec.tla", "c", "N = 1", "gen")
 }
 
 fn files(lib: &str) -> Vec<GeneratedFile> {
@@ -53,17 +53,28 @@ fn keeps_unchanged_files_with_their_header() {
 }
 
 #[test]
+fn keeps_files_whose_header_differs_in_the_commit_alone() {
+    let dir = scratch("writer_commit");
+    let writer = CrateWriter::new(&dir);
+    let _first = writer.write(&files(""), &provenance("t1")).unwrap();
+    let other = provenance("t1").with_commit("other");
+    let report = writer.write(&files(""), &other).unwrap();
+    assert_eq!(report.kept().len(), 3);
+    assert!(report.written().is_empty());
+}
+
+#[test]
 fn rewrites_every_file_whose_provenance_changed() {
     let dir = scratch("writer_provenance");
     let writer = CrateWriter::new(&dir);
     let _first = writer.write(&files(""), &provenance("t1")).unwrap();
-    let moved = Provenance::new("t2", "Spec.tla", "d", true, "N = 1", "gen");
+    let moved = Provenance::new("t2", "Spec.tla", "d", "N = 1", "gen");
     let report = writer.write(&files(""), &moved).unwrap();
     assert_eq!(report.written().len(), 3);
     assert!(report.kept().is_empty());
     let lib = read(&dir, "src/lib.rs");
     assert!(
-        lib.contains("// Source:     Spec.tla (ultrastate d, committed)\n"),
+        lib.contains("// Source:     Spec.tla\n// Inputs:     sha256 d\n"),
         "{lib}"
     );
     assert!(lib.contains("// Generated:  t2\n"), "{lib}");

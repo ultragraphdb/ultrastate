@@ -1,6 +1,5 @@
 //! What a receipt reads besides the checks: the headers of the generated crates, the reference
-//! files, the repository's commit, the SHA-256 of a text, paths relative to the receipt, and
-//! numbers grouped by thousands.
+//! files, the SHA-256 of a text, paths relative to the receipt, and numbers grouped by thousands.
 
 use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
@@ -109,32 +108,6 @@ pub fn reference_files(paper: &Path) -> Vec<(PathBuf, String)> {
             (path, digest)
         })
         .collect()
-}
-
-/// The repository's commit at the folder `dir`, abbreviated to 12 digits, marked when a file
-/// below one of `dirs` differs from it; `unknown` when git cannot tell.
-#[must_use]
-pub fn commit(dir: &Path, dirs: &[PathBuf]) -> String {
-    let git = |args: &[&str]| {
-        Command::new("git")
-            .args(args)
-            .current_dir(dir)
-            .output()
-            .ok()
-            .filter(|output| output.status.success())
-            .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned())
-    };
-    let Some(head) = git(&["rev-parse", "--short=12", "HEAD"]) else {
-        return "unknown".to_owned();
-    };
-    let mut status = vec!["status".to_owned(), "--porcelain".to_owned(), "--".to_owned()];
-    status.extend(dirs.iter().map(|d| d.display().to_string()));
-    let status: Vec<&str> = status.iter().map(String::as_str).collect();
-    match git(&status) {
-        Some(changes) if changes.is_empty() => head,
-        Some(_) => format!("{head}, with uncommitted changes"),
-        None => format!("{head}, uncommitted changes unknown"),
-    }
 }
 
 /// The path from the folder `from` to `to`, with `/` between its parts; `to` as given when
