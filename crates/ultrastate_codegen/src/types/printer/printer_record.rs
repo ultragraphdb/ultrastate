@@ -10,7 +10,7 @@ use tla_tools_value::Symbol;
 
 use super::{Printed, Printer};
 use crate::types::env::Env;
-use crate::utils::code::{bare, paren, variant};
+use crate::utils::code::{bare, field as field_code, paren, variant};
 use crate::utils::names::{snake, variant_name};
 use crate::{GenError, RustType, TypeDef, TypeField, TypeKind};
 
@@ -79,7 +79,7 @@ impl Printer<'_> {
             if built || want.is_some_and(|own| own != held) {
                 let _new = wider.insert(name.as_str().to_owned(), held);
             }
-            parts.push(format!("{}: {}", snake(name.as_str()), t.store(&c)));
+            parts.push(field_code(&snake(name.as_str()), &t.store(&c)));
         }
         Ok((
             format!("{strukt} {{ {} }}", parts.join(", ")),
@@ -124,7 +124,7 @@ impl Printer<'_> {
                 let key = format!("{tag}.{}", field.name());
                 let _new = wider.insert(key, field.ty().merge(&ty)?);
             }
-            parts.push(format!("{}: {}", snake(field.name()), field.ty().store(&c)));
+            parts.push(field_code(&snake(field.name()), &field.ty().store(&c)));
         }
         Ok((
             variant(&union, tag, &parts.join(", ")),

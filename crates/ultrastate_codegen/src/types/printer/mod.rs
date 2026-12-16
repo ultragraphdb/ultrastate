@@ -83,6 +83,9 @@ pub struct Printer<'m> {
     lets: LetGroups,
     /// The `LET`s whose `IN` body the printer is in.
     entered: HashSet<usize>,
+    /// The `LET` definitions without parameters whose `IN` body the printer is in, each with
+    /// its frame, in the order written.
+    open: Vec<(DefId, usize)>,
     /// The values of the `LET` definitions bound to a local, in the order bound.
     bound: Vec<String>,
     /// The calls met of each `LET` definition that may become a closure.
@@ -130,6 +133,7 @@ impl<'m> Printer<'m> {
             top: None,
             lets: LetGroups::new(spec),
             entered: HashSet::new(),
+            open: Vec::new(),
             bound: Vec::new(),
             seen: HashMap::new(),
         })

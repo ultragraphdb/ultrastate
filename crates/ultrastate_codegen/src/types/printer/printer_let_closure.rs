@@ -23,20 +23,20 @@ impl Printer<'_> {
     pub(super) fn closure_calls(
         &mut self,
         ctx: DefId,
-        (expr, defs, unbound): (&Expr, &[DefId], &HashSet<DefId>),
+        (expr, defs, unbound): (&Expr, &[(DefId, usize)], &HashSet<DefId>),
         env: &mut Env,
         want: Option<&RustType>,
     ) -> HashMap<DefId, Calls> {
         let spec = self.spec();
         let candidates: Vec<DefId> = defs
             .iter()
-            .filter(|d| !unbound.contains(*d))
+            .map(|(d, _)| *d)
+            .filter(|d| !unbound.contains(d))
             .filter(|d| {
-                let info = spec.def(**d);
+                let info = spec.def(*d);
                 !info.params.is_empty() && matches!(info.body, DefBody::Expr(_))
             })
-            .filter(|d| let_uses(spec, expr, **d).0 >= 2)
-            .copied()
+            .filter(|d| let_uses(spec, expr, *d, &env.held()).0 >= 2)
             .collect();
         if candidates.is_empty() {
             return HashMap::new();

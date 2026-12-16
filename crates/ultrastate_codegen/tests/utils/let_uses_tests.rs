@@ -12,7 +12,7 @@ use std::sync::OnceLock;
 use tla_tools_resolve::{DefBody, DefId, Expr, ExprKind};
 use ultrastate_tla::TlaModule;
 
-use crate::utils::let_uses::{let_uses, visit_calls};
+use crate::utils::let_uses::{evaluated_when, let_uses, visit_calls};
 
 fn module() -> &'static TlaModule {
     static MODULE: OnceLock<TlaModule> = OnceLock::new();
@@ -67,15 +67,15 @@ fn no_part_behind_a_branch_or_a_closure_is_evaluated() {
 #[test]
 fn a_call_of_a_let_definition_counts_the_uses_in_its_body() {
     assert_eq!(
-        let_uses(module().spec(), body("Through"), let_def("x3")),
+        let_uses(module().spec(), body("Through"), let_def("x3"), &[]),
         (2, true)
     );
     assert_eq!(
-        let_uses(module().spec(), body("Shapes"), let_def("u")),
+        let_uses(module().spec(), body("Shapes"), let_def("u"), &[]),
         (4, true)
     );
     assert_eq!(
-        let_uses(module().spec(), body("Shapes"), let_def("w")),
+        let_uses(module().spec(), body("Shapes"), let_def("w"), &[]),
         (1, true)
     );
 }
@@ -83,7 +83,7 @@ fn a_call_of_a_let_definition_counts_the_uses_in_its_body() {
 #[test]
 fn a_recursive_body_is_entered_once() {
     assert_eq!(
-        let_uses(module().spec(), body("Rec"), let_def("x4")),
+        let_uses(module().spec(), body("Rec"), let_def("x4"), &[]),
         (1, false)
     );
 }
@@ -91,7 +91,32 @@ fn a_recursive_body_is_entered_once() {
 #[test]
 fn a_definition_the_body_does_not_call_has_no_use() {
     assert_eq!(
-        let_uses(module().spec(), body("Chain"), let_def("x4")),
+        let_uses(module().spec(), body("Chain"), let_def("x4"), &[]),
         (0, false)
     );
+}
+
+#[test]
+fn a_call_of_a_bound_definition_prints_no_body() {
+    let bound = [let_def("h")];
+    assert_eq!(
+        let_uses(module().spec(), body("Through"), let_def("x3"), &bound),
+        (0, false)
+    );
+}
+
+/// Whether the body of `owner` evaluates the `LET` definition `name` whenever it is true, and
+/// whenever it is false.
+fn when(owner: &str, name: &str) -> (bool, bool) {
+    let given = |value| evaluated_when(module().spec(), body(owner), value, let_def(name), &[]);
+    (given(true), given(false))
+}
+
+#[test]
+fn the_value_of_a_condition_tells_what_it_evaluated() {
+    assert_eq!(when("Both", "x5"), (true, false));
+    assert_eq!(when("Either", "x6"), (false, true));
+    assert_eq!(when("Negated", "x7"), (false, true));
+    assert_eq!(when("Implied", "x8"), (false, true));
+    assert_eq!(when("First", "x9"), (true, true));
 }

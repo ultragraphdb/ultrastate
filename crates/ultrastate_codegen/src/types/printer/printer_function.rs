@@ -82,6 +82,7 @@ impl Printer<'_> {
         let info = self.spec().def(def);
         let saved_used = std::mem::replace(&mut self.used, arm_names(name, body));
         let saved_taken = std::mem::take(&mut self.taken);
+        let saved_open = std::mem::take(&mut self.open);
         let mut hidden = self.calls_in(body);
         hidden.extend(refused.iter().cloned());
         let saved_hidden = std::mem::replace(&mut self.hidden, hidden);
@@ -101,6 +102,7 @@ impl Printer<'_> {
         let printed = self.ex(def, body, &mut env, seq);
         self.top = saved_top;
         self.used = saved_used;
+        self.open = saved_open;
         self.hidden = saved_hidden;
         let taken = std::mem::replace(&mut self.taken, saved_taken);
         let (code, ty) = printed?;

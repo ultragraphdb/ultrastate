@@ -15,6 +15,7 @@ pub(crate) mod names;
 pub(crate) mod rustfmt;
 pub(crate) mod texts;
 pub(crate) mod tidy;
+pub(crate) mod total;
 pub(crate) mod trivia;
 pub(crate) mod utc;
 pub(crate) mod wrap;

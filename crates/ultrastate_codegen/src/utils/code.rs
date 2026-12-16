@@ -177,6 +177,28 @@ pub(crate) fn unblock(code: &str) -> String {
     strip(code, '{', '}')
 }
 
+/// The branch `code` of an `if` without the braces around the locals it opens with, which the
+/// branch's own braces scope. The block of an `EXCEPT`, which opens with a mutable copy, keeps
+/// its braces.
+pub(crate) fn branch_body(code: &str) -> String {
+    let s = bare(code);
+    if s.starts_with("{ let ") && !s.starts_with("{ let mut ") {
+        unblock(&s)
+    } else {
+        s
+    }
+}
+
+/// The field `name` of a struct literal or pattern given `code`: the field's name alone when
+/// `code` is a local of that name.
+pub(crate) fn field(name: &str, code: &str) -> String {
+    if name == code {
+        name.to_owned()
+    } else {
+        format!("{name}: {code}")
+    }
+}
+
 /// `code` without pairs of `open` and `close` that enclose all of it.
 fn strip(code: &str, open: char, close: char) -> String {
     let mut s = code.trim();

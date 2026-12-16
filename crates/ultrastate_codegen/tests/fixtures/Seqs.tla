@@ -35,7 +35,11 @@ Step(s, e) ==
     [] e.tag = "Fill" -> Quiet([s EXCEPT !.q = <<e.v, e.v>>])
     [] e.tag = "Same" -> Quiet([s EXCEPT !.last = IF s.q = <<e.v>> \/ <<>> = s.q THEN 1 ELSE 0])
     [] e.tag = "Mark" -> Quiet([s EXCEPT !.last = e.v])
-    [] e.tag = "Ping" -> Quiet(s)
+    \* A sequence of at most one message, read by the condition and sent by each branch.
+    [] e.tag = "Ping" ->
+         LET one == IF e.v > 1 THEN <<Ping(e.to, e.v)>> ELSE <<>>
+         IN  IF one # <<>> THEN [node |-> s, out |-> one]
+             ELSE [node |-> [s EXCEPT !.last = 0], out |-> one]
 
 \* Every node, as m + 4 * n: last = m, and the n-th queue, the shortest first, each length's
 \* queues as base-4 digits, the first item lowest. Every event, local events first.

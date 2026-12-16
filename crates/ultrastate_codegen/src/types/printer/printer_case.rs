@@ -9,7 +9,7 @@ use super::{Printed, Printer};
 use crate::types::arm_scope::ArmScope;
 use crate::types::env::Env;
 use crate::types::top_case::TopCase;
-use crate::utils::code::{bare, unblock, uses, variant};
+use crate::utils::code::{bare, field as field_code, unblock, uses, variant};
 use crate::utils::hoist::hoist;
 use crate::utils::names::{cite, snake, variant_name};
 use crate::utils::tidy::tidy;
@@ -127,7 +127,7 @@ impl Printer<'_> {
         (code, ty): (&mut String, &mut RustType),
         probe: bool,
     ) -> Result<(), GenError> {
-        match self.ex(ctx, rest, env, Some(ty)) {
+        match self.branch(ctx, rest, None, env, Some(ty)) {
             Ok((rest, rt)) => {
                 *ty = ty.merge(&rt)?;
                 code.push_str(&format!("        _ => {},\n", bare(&rest)));
@@ -170,7 +170,7 @@ impl Printer<'_> {
         } else {
             Some(ty)
         };
-        let printed = self.ex(ctx, scope.body, env, want);
+        let printed = self.branch(ctx, scope.body, None, env, want);
         for (field, local) in &bound {
             let _was = env
                 .fields
@@ -188,7 +188,7 @@ impl Printer<'_> {
             .collect();
         let mut binds: Vec<String> = used
             .iter()
-            .map(|(f, local)| format!("{}: {local}", snake(f.name())))
+            .map(|(f, local)| field_code(&snake(f.name()), local))
             .collect();
         if used.len() < scope.fields.len() {
             binds.push("..".to_owned());

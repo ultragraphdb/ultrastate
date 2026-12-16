@@ -8,7 +8,7 @@ use tla_tools_resolve::{DefId, Expr, ExprKind};
 use super::{Printed, Printer};
 use crate::types::const_value::ConstValue;
 use crate::types::env::Env;
-use crate::utils::code::{bare, paren};
+use crate::utils::code::{bare, branch_body, paren};
 use crate::utils::names::upper;
 use crate::{GenError, IntRange, RustType, SetDomain};
 
@@ -25,7 +25,7 @@ impl Printer<'_> {
     ) -> Result<Printed, GenError> {
         let groups = self.in_body(ctx, expr);
         if !groups.is_empty() {
-            return self.let_in(ctx, expr, &groups, env, want);
+            return self.let_in(ctx, expr, (&groups, None), env, want);
         }
         let (code, ty) = self.kind(ctx, expr, env, want)?;
         match (want, ty) {
@@ -165,14 +165,14 @@ impl Printer<'_> {
         };
         let (c, _) = self.ex(ctx, cond, env, None)?;
         let saved = self.snapshot(env);
-        let both = match self.branches(ctx, then, otherwise, env, want) {
+        let both = match self.branches(ctx, (cond, then, otherwise), env, want) {
             Err(first) if want.is_none() => {
                 self.restore(&saved, env);
                 let alone = self.ex(ctx, otherwise, env, None);
                 self.restore(&saved, env);
                 match alone {
                     Ok((_, ot)) if ot.is_fixed() => {
-                        self.branches(ctx, then, otherwise, env, Some(&ot))?
+                        self.branches(ctx, (cond, then, otherwise), env, Some(&ot))?
                     }
                     _ => return Err(first),
                 }
@@ -180,22 +180,23 @@ impl Printer<'_> {
             both => both?,
         };
         let ((t, _), (o, _), ty) = both;
-        let code = format!("if {} {{ {} }} else {{ {} }}", bare(&c), bare(&t), bare(&o));
+        let (t, o) = (branch_body(&t), branch_body(&o));
+        let code = format!("if {} {{ {t} }} else {{ {o} }}", bare(&c));
         Ok((code, ty))
     }
 
-    /// The branches `then` and `otherwise` of an `IF` and their joint type: the THEN takes
+    /// The branches `then` and `otherwise` of an `IF` on `cond` and their joint type: the THEN takes
     /// `want`, the ELSE `want` or else the THEN's type.
     fn branches(
         &mut self,
         ctx: DefId,
-        then: &Expr,
-        otherwise: &Expr,
+        (cond, then, otherwise): (&Expr, &Expr, &Expr),
         env: &mut Env,
         want: Option<&RustType>,
     ) -> Result<(Printed, Printed, RustType), GenError> {
-        let (t, tt) = self.ex(ctx, then, env, want)?;
-        let (o, ot) = self.ex(ctx, otherwise, env, want.or(Some(&tt)))?;
+        let (t, tt) = self.branch(ctx, then, Some((cond, true)), env, want)?;
+        let joint = want.or(Some(&tt));
+        let (o, ot) = self.branch(ctx, otherwise, Some((cond, false)), env, joint)?;
         let ty = tt.merge(&ot)?;
         Ok(((t, tt), (o, ot), ty))
     }

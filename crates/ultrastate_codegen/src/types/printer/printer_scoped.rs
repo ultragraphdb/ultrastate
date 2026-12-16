@@ -33,6 +33,7 @@ impl Printer<'_> {
         let taken: HashSet<String> = scope.names().map(str::to_owned).collect();
         let saved_used = std::mem::replace(&mut self.used, taken);
         let saved_taken = std::mem::take(&mut self.taken);
+        let saved_open = std::mem::take(&mut self.open);
         let hidden = self.calls_in(expr);
         let saved_hidden = std::mem::replace(&mut self.hidden, hidden);
         let mut env = Env::new(self.spec().def(ctx).module);
@@ -40,12 +41,13 @@ impl Printer<'_> {
             env.bind(slot, name.clone(), ty.clone());
         }
         for (def, name, ty) in scope.lets() {
-            env.bind_let(*def, name.clone(), ty.clone());
+            env.bind_let((*def, env.cur), name.clone(), ty.clone());
         }
         env.vars = scope.vars().clone();
         let printed = self.ex(ctx, expr, &mut env, want);
         self.used = saved_used;
         self.taken = saved_taken;
+        self.open = saved_open;
         self.hidden = saved_hidden;
         match printed {
             Ok((code, ty)) => Ok((tidy(&bare(&code))?, ty)),

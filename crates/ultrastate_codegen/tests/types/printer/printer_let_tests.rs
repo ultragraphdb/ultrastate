@@ -3,10 +3,10 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-//! The LET fixture: a definition without parameters that its `IN` body uses twice or more, one
-//! use evaluated whenever the body is, is computed once, unless one other bound definition alone
-//! reads it; any other is printed at each use. `printer_let_closure_tests` checks the
-//! definitions with parameters. `Step` is checked against `tla-rs` for every node and event of
+//! The LET fixture: a definition without parameters is computed once before its `IN` body, or
+//! before the branch that uses it twice or more, when that evaluates it anyway or no fallback can
+//! run in it, unless one other bound definition alone reads it; any other is printed at each use.
+//! `printer_let_closure_tests` checks the definitions with parameters. `Step` is checked against `tla-rs` for every node and event of
 //! the bounds, in a debug build. The process holds its model.
 #![cfg(test)]
 
@@ -74,10 +74,10 @@ fn a_definition_used_twice_where_both_are_evaluated_is_bound_once() {
 }
 
 #[test]
-fn a_definition_used_in_the_branches_of_an_if_alone_is_inlined() {
+fn a_sum_used_in_the_branches_of_an_if_alone_is_bound_once() {
     let code = function("step_branch");
-    assert!(!code.contains("let a"), "{code}");
-    assert_eq!(code.matches(A).count(), 2, "{code}");
+    assert!(code.contains(&format!("    let a = {A}; if ")), "{code}");
+    assert_eq!(code.matches(A).count(), 1, "{code}");
 }
 
 #[test]
@@ -91,10 +91,10 @@ fn a_definition_used_in_the_guard_and_a_branch_is_bound_once() {
 }
 
 #[test]
-fn a_definition_used_under_a_quantifier_alone_is_inlined() {
+fn a_sum_used_under_a_quantifier_alone_is_bound_outside_the_closure() {
     let code = function("step_quant");
-    assert!(!code.contains("let a"), "{code}");
-    assert_eq!(code.matches(A).count(), 2, "{code}");
+    assert!(code.contains(&format!("    let a = {A}; quiet(")), "{code}");
+    assert_eq!(code.matches(A).count(), 1, "{code}");
 }
 
 #[test]
@@ -137,10 +137,72 @@ fn a_definition_one_bound_definition_of_an_inner_let_reads_is_printed_in_its_val
 }
 
 #[test]
-fn a_choose_used_behind_its_guard_alone_is_inlined() {
+fn a_choose_used_behind_its_guard_is_bound_in_the_branch_after_it() {
     let code = function("step_witness");
+    assert!(
+        code.contains(">= 1) { let w = witness((0..=3).find("),
+        "{code}"
+    );
+    assert!(code.contains("; w + w } else { -1 }"), "{code}");
+    assert_eq!(code.matches("witness((0..=3).find(").count(), 2, "{code}");
+}
+
+#[test]
+fn a_choose_one_branch_evaluates_is_bound_in_that_branch() {
+    let code = function("step_place");
+    let (guard, then) = code.split_once(" { let w = witness(").unwrap();
+    assert!(!guard.contains("witness("), "{code}");
+    assert!(!then.contains("witness("), "{code}");
+    assert!(then.contains("narrow(w + w)"), "{code}");
+}
+
+#[test]
+fn a_choose_the_false_condition_evaluated_is_bound_in_the_else() {
+    let code = function("step_else");
+    assert!(
+        code.contains("} else { let w = witness((0..=3).find("),
+        "{code}"
+    );
+    assert!(code.contains("narrow(w)"), "{code}");
+    assert!(code.contains("narrow(w + 1)"), "{code}");
+    assert_eq!(code.matches("witness((0..=3).find(").count(), 2, "{code}");
+}
+
+#[test]
+fn a_choose_the_true_condition_evaluated_is_bound_in_the_then() {
+    let code = function("step_met");
+    assert!(
+        code.contains(">= 1) { let w = witness((0..=3).find("),
+        "{code}"
+    );
+    assert_eq!(code.matches("witness((0..=3).find(").count(), 2, "{code}");
+}
+
+#[test]
+fn a_choose_around_a_case_is_bound_in_each_arm() {
+    let arm = function("pick_tagged");
+    assert!(arm.contains("let w = witness("), "{arm}");
+    assert!(arm.contains("; w + w"), "{arm}");
+    let rest = function("pick");
+    assert!(rest.contains("_ => { let w = witness("), "{rest}");
+    assert!(rest.contains("; w * w }"), "{rest}");
+}
+
+#[test]
+fn a_choose_no_branch_evaluates_twice_is_inlined() {
+    let code = function("step_split");
     assert!(!code.contains("let w"), "{code}");
-    assert_eq!(code.matches("witness((0..=3).find(").count(), 3, "{code}");
+    assert_eq!(code.matches("witness((0..=3).find(").count(), 2, "{code}");
+}
+
+#[test]
+fn each_old_value_of_one_except_has_a_name_of_its_own() {
+    let code = function("step_olds");
+    assert!(code.contains("let old = i32::from(r.n);"), "{code}");
+    assert!(code.contains("let old_2 = i32::from(r.v);"), "{code}");
+    // An update at a key reads the old value in a block of its own.
+    let keyed = printed("Keyed");
+    assert_eq!(keyed.matches("let old = ").count(), 2, "{keyed}");
 }
 
 #[test]
@@ -257,7 +319,14 @@ fn event(j: usize) -> Event {
         15 => Message::sets(l).unwrap(),
         16 => Message::lit(l).unwrap(),
         17 => Message::over(l).unwrap(),
-        _ => Message::nest(l).unwrap(),
+        18 => Message::nest(l).unwrap(),
+        19 => Message::place(l).unwrap(),
+        20 => Message::else_value(l).unwrap(),
+        21 => Message::split(l).unwrap(),
+        22 => Message::olds(l).unwrap(),
+        23 => Message::met(l).unwrap(),
+        24 => Message::tagged(l).unwrap(),
+        _ => Message::other(l).unwrap(),
     };
     Event::from(m)
 }
@@ -270,7 +339,7 @@ fn main() {
             }
         }
         s = step(s, Event::from(Message::count([0, 1, 2, 3][i / 16]).unwrap())).node();
-        for j in 0..76 {
+        for j in 0..104 {
             let o = step(s, event(j));
             let n = o.node();
             let busy = n.mode() == Mode::Busy;
@@ -335,6 +404,6 @@ fn step_computes_what_tla_rs_computes_for_every_node_and_event() {
         .map(str::to_owned)
         .collect();
     let want = expected();
-    assert_eq!(want.len(), 64 * 76);
+    assert_eq!(want.len(), 64 * 104);
     assert_eq!(lines, want);
 }

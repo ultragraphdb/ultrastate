@@ -1,8 +1,9 @@
 \* SPDX-License-Identifier: Apache-2.0
 ---- MODULE Lets ----
-(* LET definitions: each arm of Step one way of using them. A definition without parameters that
-   its IN body uses twice or more, one use evaluated whenever the body is, is computed once,
-   unless one other bound definition alone reads it. A definition with parameters called twice
+(* LET definitions: each arm of Step one way of using them. A definition without parameters is
+   computed once before its IN body, or before the branch of it that uses it twice or more, when
+   that evaluates it anyway or no fallback can run in it, unless one other bound definition
+   alone reads it. A definition with parameters called twice
    or more is a closure. *)
 EXTENDS Integers
 
@@ -11,12 +12,20 @@ Node == [q : SUBSET (0..3), n : 0..3, v : -8..40, mode : Mode]
 Message == [tag : {"Add"}, p : 0..3] \cup [tag : {"Count"}, n : 0..3]
              \cup [tag : {"Once", "Twice", "Branch", "Guard", "Quant", "Nested", "Pair",
                           "Closure", "Param", "Witness", "Hide", "Mode", "Fn", "Lazy",
-                          "Chain", "Sets", "Lit", "Over", "Nest"}, l : 0..3]
+                          "Chain", "Sets", "Lit", "Over", "Nest", "Place", "Else", "Split",
+                          "Olds", "Met", "Tagged", "Other"}, l : 0..3]
 Event == Message
 
 InitNode(p) == [q |-> {}, n |-> 0, v |-> 0, mode |-> "idle"]
 Quiet(s) == [node |-> s, out |-> <<>>]
 Send(s, m) == [node |-> s, out |-> <<m>>]
+
+\* A LET around the CASE of a function, each arm of which becomes a function: bound in the arm
+\* and in the OTHER that use it twice.
+Pick(s, e) ==
+  LET w == CHOOSE x \in 0..3 : x \in s.q \/ x = 3
+  IN  CASE e.tag = "Tagged" -> w + w
+        [] OTHER -> w * w
 
 Step(s, e) ==
   CASE e.tag = "Add" -> Quiet([s EXCEPT !.q = @ \cup {e.p}])
@@ -31,7 +40,7 @@ Step(s, e) ==
     [] e.tag = "Twice" ->
          LET a == s.n + e.l
          IN  Quiet([s EXCEPT !.v = a * a - a])
-    \* Uses in the branches of an IF alone: inlined.
+    \* Uses in the branches of an IF alone, of a sum, in which no fallback can run: bound.
     [] e.tag = "Branch" ->
          LET a == s.n + e.l
          IN  IF e.l > 1 THEN Quiet([s EXCEPT !.v = a]) ELSE Quiet([s EXCEPT !.v = a + 1])
@@ -39,7 +48,7 @@ Step(s, e) ==
     [] e.tag = "Guard" ->
          LET a == s.n + e.l
          IN  IF a > 3 THEN Quiet([s EXCEPT !.v = a]) ELSE Quiet(s)
-    \* Uses under a quantifier alone: inlined.
+    \* Uses under a quantifier alone, of a sum: bound outside its closure.
     [] e.tag = "Quant" ->
          LET a == s.n + e.l
          IN  Quiet([s EXCEPT !.v = IF \E x \in s.q : x + a = 4 \/ x = a THEN 1 ELSE 0])
@@ -61,7 +70,8 @@ Step(s, e) ==
     [] e.tag = "Param" ->
          LET f(y) == y + s.n
          IN  Quiet([s EXCEPT !.v = f(e.l) + f(1)])
-    \* Bound before the IF, the CHOOSE would run where it has no witness.
+    \* Bound before the IF, the CHOOSE would run where it has no witness; in the THEN, which the
+    \* guard leads to after it evaluated the CHOOSE, it is bound.
     [] e.tag = "Witness" ->
          LET w == CHOOSE x \in 0..3 : x \in s.q /\ x >= e.l
          IN  Quiet([s EXCEPT !.v = IF (\E x \in 0..3 : x \in s.q /\ x >= e.l) /\ w >= 1
@@ -110,6 +120,35 @@ Step(s, e) ==
     [] e.tag = "Nest" ->
          LET f(x) == x + 1
          IN  Quiet([s EXCEPT !.v = IF f(f(e.l)) > 3 THEN 1 ELSE 0])
+    \* A CHOOSE the THEN alone evaluates: bound there.
+    [] e.tag = "Place" ->
+         LET w == CHOOSE x \in 0..3 : x \in s.q /\ x >= e.l
+         IN  IF \E x \in 0..3 : x \in s.q /\ x >= e.l
+             THEN Quiet([s EXCEPT !.v = w + w]) ELSE Quiet(s)
+    \* A CHOOSE each branch of the ELSE uses once, and that a false condition evaluated: bound in
+    \* the ELSE.
+    [] e.tag = "Else" ->
+         LET w == CHOOSE x \in 0..3 : x \in s.q /\ x >= e.l
+         IN  IF ~ (\E x \in 0..3 : x \in s.q /\ x >= e.l) \/ w < 1
+             THEN Quiet(s)
+             ELSE IF s.n > 1 THEN Quiet([s EXCEPT !.v = w]) ELSE Quiet([s EXCEPT !.v = w + 1])
+    \* A CHOOSE with a witness in two of three branches, each of which uses it once: inlined.
+    [] e.tag = "Split" ->
+         LET w == CHOOSE x \in 0..3 : x \in s.q /\ x >= e.l
+             some == \E x \in 0..3 : x \in s.q /\ x >= e.l
+         IN  IF s.n > 1 /\ some THEN Quiet([s EXCEPT !.v = w])
+             ELSE IF some THEN Quiet([s EXCEPT !.v = w + 1]) ELSE Quiet(s)
+    \* A CHOOSE each branch of the THEN uses once, and that a true condition evaluated: bound in
+    \* the THEN.
+    [] e.tag = "Met" ->
+         LET w == CHOOSE x \in 0..3 : x \in s.q /\ x >= e.l
+         IN  IF (\E x \in 0..3 : x \in s.q /\ x >= e.l) /\ w >= 1
+             THEN IF s.n > 1 THEN Quiet([s EXCEPT !.v = w]) ELSE Quiet([s EXCEPT !.v = w + 1])
+             ELSE Quiet(s)
+    [] e.tag = "Tagged" -> Quiet([s EXCEPT !.v = Pick(s, e)])
+    [] e.tag = "Other" -> Quiet([s EXCEPT !.v = Pick(s, e)])
+    \* Two updates of one EXCEPT that read the old value.
+    [] e.tag = "Olds" -> Quiet([s EXCEPT !.n = (@ + e.l) % 4, !.v = @ + e.l])
 
 \* Not reached by Step: comments and parentheses around an IN body, and a LET in it.
 Shapes(k) ==
@@ -118,12 +157,13 @@ Shapes(k) ==
   IN  \* a line comment
       ((u + w) * (LET z == u IN z + z))
 
-\* Not reached by Step: a definition only a later one reads, a set a local holds, and a sum of
-\* literals printed at each use.
+\* Not reached by Step: a definition only a later one reads, a set a local holds, a sum of
+\* literals printed at each use, and two updates at a key, each of which reads the old value.
 Chain(k) ==
   LET a1 == k + 1
       b1 == a1 * 2
   IN  b1 + b1
+Keyed(k) == [[i \in 0..3 |-> k] EXCEPT ![0] = @ + 1, ![1] = @ + 2]
 Unbound(k) ==
   LET t == {k % 4}
       c == 1 + 2
@@ -135,8 +175,9 @@ Pow2 == <<1, 2, 4, 8>>
 Q(m) == {p \in 0..3 : (m \div Pow2[p + 1]) % 2 = 1}
 St(i) == [q |-> Q(i % 16), n |-> i \div 16, v |-> 0, mode |-> "idle"]
 Tags == <<"Once", "Twice", "Branch", "Guard", "Quant", "Nested", "Pair", "Closure", "Param",
-          "Witness", "Hide", "Mode", "Fn", "Lazy", "Chain", "Sets", "Lit", "Over", "Nest">>
+          "Witness", "Hide", "Mode", "Fn", "Lazy", "Chain", "Sets", "Lit", "Over", "Nest",
+          "Place", "Else", "Split", "Olds", "Met", "Tagged", "Other">>
 Ev(j) == [tag |-> Tags[(j \div 4) + 1], l |-> j % 4]
 Outcome(o) == <<o.node.q, o.node.n, o.node.v, o.node.mode = "busy", o.out # <<>>>>
-Expected == [k \in 0..4863 |-> Outcome(Step(St(k \div 76), Ev(k % 76)))]
+Expected == [k \in 0..6655 |-> Outcome(Step(St(k \div 104), Ev(k % 104)))]
 ====

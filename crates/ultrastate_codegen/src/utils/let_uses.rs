@@ -27,10 +27,11 @@ pub(crate) fn visit_calls(spec: &Spec, expr: &Expr, f: &mut impl FnMut(&Expr, bo
 }
 
 /// How many calls of `def` the printed `expr` makes, and whether one of them is evaluated
-/// whenever `expr` is.
-pub(crate) fn let_uses(spec: &Spec, expr: &Expr, def: DefId) -> (usize, bool) {
+/// whenever `expr` is. A call of a definition of `bound`, which a local or a closure holds,
+/// prints no body.
+pub(crate) fn let_uses(spec: &Spec, expr: &Expr, def: DefId, bound: &[DefId]) -> (usize, bool) {
     let mut count = (0, false);
-    visit_calls(spec, expr, &mut |call, sure| {
+    walk(spec, expr, true, &mut bound.to_vec(), &mut |call, sure| {
         if matches!(&call.kind, ExprKind::Call { def: d, .. } if *d == def) {
             count.0 += 1;
             count.1 |= sure;
@@ -39,8 +40,42 @@ pub(crate) fn let_uses(spec: &Spec, expr: &Expr, def: DefId) -> (usize, bool) {
     count
 }
 
+/// Whether `cond` evaluates `def` whenever its value is `value`: a true conjunction evaluates
+/// each conjunct, a false disjunction each disjunct, and a false implication both sides.
+pub(crate) fn evaluated_when(
+    spec: &Spec,
+    cond: &Expr,
+    value: bool,
+    def: DefId,
+    bound: &[DefId],
+) -> bool {
+    let given = |part: &Expr, holds: bool| evaluated_when(spec, part, holds, def, bound);
+    if let ExprKind::And(items) = &cond.kind
+        && value
+    {
+        return items.iter().any(|item| given(item, true));
+    }
+    if let ExprKind::Or(items) = &cond.kind
+        && !value
+    {
+        return items.iter().any(|item| given(item, false));
+    }
+    if let ExprKind::Builtin { op, args } = &cond.kind {
+        if *op == Builtin::Not {
+            return args.iter().any(|arg| given(arg, !value));
+        }
+        if *op == Builtin::Implies && !value {
+            return args
+                .iter()
+                .zip([true, false])
+                .any(|(arg, holds)| given(arg, holds));
+        }
+    }
+    let_uses(spec, cond, def, bound).1
+}
+
 /// Visits `expr`, evaluated whenever the root is when `sure`; `path` holds the `LET`
-/// definitions whose bodies the walk is in.
+/// definitions whose bodies the walk doesn't enter: those it is in, and those bound.
 fn walk(
     spec: &Spec,
     expr: &Expr,
@@ -150,7 +185,7 @@ fn except_parts<'e>(base: &'e Expr, updates: &'e [ExceptUpdate]) -> Vec<(&'e Exp
 }
 
 /// Visits the call `expr`: its arguments, and the body of a `LET` definition it calls unless
-/// the walk is already in that body.
+/// `path` holds it.
 fn call(
     spec: &Spec,
     expr: &Expr,

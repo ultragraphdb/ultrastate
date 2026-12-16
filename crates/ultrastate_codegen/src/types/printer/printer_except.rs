@@ -27,24 +27,28 @@ impl Printer<'_> {
         let (b, mut ty) = self.ex(ctx, base, env, None)?;
         let r = self.fresh("r");
         let mut code = format!("{{ let mut {r} = {}; ", bare(&b));
+        let mut olds = Vec::new();
         for update in updates {
-            let (line, updated) = self.update(ctx, &r, &ty, update, env)?;
+            let (line, updated) = self.update(ctx, (&r, &ty), update, &mut olds, env)?;
             code.push_str(&line);
             ty = updated;
         }
         code.push_str(&format!("{r} }}"));
-        self.release(&r);
+        for name in olds.iter().chain([&r]) {
+            self.release(name);
+        }
         Ok((code, ty))
     }
 
     /// The statement that applies `update` to the copy `r` of type `bt`, and the copy's type
-    /// after it.
+    /// after it. The local of `@` is added to `olds` when the rest of the block sees it: when
+    /// the value reads it outside an `if let`.
     fn update(
         &mut self,
         ctx: DefId,
-        r: &str,
-        bt: &RustType,
+        (r, bt): (&str, &RustType),
         update: &ExceptUpdate,
+        olds: &mut Vec<String>,
         env: &mut Env,
     ) -> Result<Printed, GenError> {
         let ty = self.path_ty(bt, &update.path)?;
@@ -92,7 +96,11 @@ impl Printer<'_> {
             String::new()
         };
         let closing = "} ".repeat(guards.len());
-        self.release(&old);
+        if read.is_empty() || !guards.is_empty() {
+            self.release(&old);
+        } else {
+            olds.push(old);
+        }
         for slot in &slots {
             self.release(slot);
         }

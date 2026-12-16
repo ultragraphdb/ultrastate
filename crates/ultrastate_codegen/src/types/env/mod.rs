@@ -83,9 +83,18 @@ impl Env {
         }
     }
 
-    /// Binds the `LET` definition `def` of the current frame to the local `name` of type `ty`.
-    pub(crate) fn bind_let(&mut self, def: DefId, name: String, ty: RustType) {
-        let _previous = self.lets.insert(def, (self.cur, name, ty));
+    /// Binds the `LET` definition `def` of frame `frame` to the local `name` of type `ty`.
+    pub(crate) fn bind_let(&mut self, (def, frame): (DefId, usize), name: String, ty: RustType) {
+        let _previous = self.lets.insert(def, (frame, name, ty));
+    }
+
+    /// The `LET` definitions a local or a closure holds.
+    pub(crate) fn held(&self) -> Vec<DefId> {
+        self.lets
+            .keys()
+            .chain(self.closures.keys())
+            .copied()
+            .collect()
     }
 
     /// The local and type bound to the `LET` definition `def` of frame `frame`.

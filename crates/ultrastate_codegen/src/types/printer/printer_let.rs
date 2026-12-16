@@ -10,13 +10,17 @@ use tla_tools_resolve::{DefBody, DefId, Expr};
 use super::{Printed, Printer};
 use crate::types::env::Env;
 use crate::utils::code::{bare, is_simple, is_untyped, use_count, uses};
-use crate::utils::let_uses::let_uses;
+use crate::utils::let_uses::{evaluated_when, let_uses};
 use crate::utils::names::snake;
+use crate::utils::total::is_total;
 use crate::{GenError, RustType};
 
 /// A `LET` definition bound before its `IN` body: the definition, the local, its value, and
 /// whether the value is a closure.
 pub(super) type Binding = (DefId, String, String, bool);
+
+/// The condition of the `IF` an expression is a branch of, and its value there.
+pub(super) type Taken<'e> = Option<(&'e Expr, bool)>;
 
 impl Printer<'_> {
     /// The `LET`s whose `IN` body `expr`, written in the definition `ctx`, is, outermost first,
@@ -31,44 +35,99 @@ impl Printer<'_> {
             .collect()
     }
 
-    /// `expr`, the `IN` body of the `LET`s `groups`, as `{ let q = <body>; <expr> }` for each
-    /// definition `q` bound once, in the order written, so that a later one reads an earlier one:
-    /// one without parameters as [`Printer::bind_let`] decides, one with parameters as a closure
-    /// as [`Printer::let_closure`] decides. A definition whose local the printed body reads once,
+    /// `expr`, a branch of an `IF` or a `CASE`: [`Printer::let_in`] for the `LET`s whose `IN`
+    /// body it is and those around it.
+    pub(super) fn branch(
+        &mut self,
+        ctx: DefId,
+        expr: &Expr,
+        taken: Taken<'_>,
+        env: &mut Env,
+        want: Option<&RustType>,
+    ) -> Result<Printed, GenError> {
+        let groups = self.in_body(ctx, expr);
+        self.let_in(ctx, expr, (&groups, taken), env, want)
+    }
+
+    /// `expr`, the `IN` body of the `LET`s `groups` or a branch in one, taken when `taken`
+    /// holds, as `{ let q = <body>; <expr> }` for each definition `q` bound once, in the order
+    /// written, so that a later one reads an earlier one: one without parameters, of `groups` or
+    /// of a `LET` around `expr`, as [`Printer::due`] decides, one of `groups` with parameters as
+    /// a closure as [`Printer::let_closure`] decides. A definition whose local the printed body reads once,
     /// in the value of another definition bound to a local, is printed there instead, and a
     /// closure called once is inlined: `expr` is printed again with them unbound.
     pub(crate) fn let_in(
         &mut self,
         ctx: DefId,
         expr: &Expr,
-        groups: &[usize],
+        (groups, taken): (&[usize], Taken<'_>),
         env: &mut Env,
         want: Option<&RustType>,
     ) -> Result<Printed, GenError> {
         self.entered.extend(groups);
+        let around = self.open.len();
+        let own: Vec<(DefId, usize)> = groups
+            .iter()
+            .flat_map(|g| self.lets.group(*g).iter().map(|def| (*def, env.cur)))
+            .collect();
+        let spec = self.spec();
+        let plain = |(def, _): &(DefId, usize)| spec.def(*def).params.is_empty();
+        self.open.extend(own.iter().copied().filter(plain));
         // The arms of a function's top-level CASE become functions of their own, which take no
-        // local of their caller; no use in an arm is evaluated whenever the CASE is anyway.
-        let printed = if self.top.is_some() {
+        // local of their caller; each arm binds the definitions it uses.
+        let defs: Vec<(DefId, usize)> = if self.top.is_some() {
+            Vec::new()
+        } else {
+            let outer = self.open.iter().take(around).copied();
+            outer
+                .chain(own)
+                .filter(|def| !plain(def) || self.due(expr, def.0, taken, env))
+                .collect()
+        };
+        let printed = if defs.is_empty() {
             self.ex(ctx, expr, env, want)
         } else {
-            let defs: Vec<DefId> = groups
-                .iter()
-                .flat_map(|g| self.lets.group(*g).to_vec())
-                .collect();
             self.let_in_bound(ctx, expr, &defs, env, want)
         };
+        self.open.truncate(around);
         for g in groups {
             let _left = self.entered.remove(g);
         }
         printed
     }
 
-    /// [`Printer::let_in`] for the definitions `defs`.
+    /// Whether the `LET` definition `def`, which has no parameters, is computed once before
+    /// `expr`, the `IN` body of its `LET` or a branch in it taken when `taken` holds.
+    ///
+    /// TLA+ evaluates a `LET` definition where it is used; a `let` before `expr` evaluates it
+    /// whenever `expr` is evaluated. A helper's fallback then may run where no use would have
+    /// evaluated the definition, and its `debug_assert!` fail: `witness` for a `CHOOSE` without a
+    /// witness under `IF \E ... THEN`. So `def` is due only when no local holds it, `expr` uses
+    /// it twice or more, and either no helper in it has a fallback (`is_total`) or one use is
+    /// evaluated whenever `expr` is, in `expr` (`let_uses`) or in the condition that led to it
+    /// (`evaluated_when`).
+    fn due(&self, expr: &Expr, def: DefId, taken: Taken<'_>, env: &Env) -> bool {
+        let held = env.held();
+        if held.contains(&def) {
+            return false;
+        }
+        let spec = self.spec();
+        let (count, sure) = let_uses(spec, expr, def, &held);
+        let evaluated =
+            |(cond, value): (&Expr, bool)| evaluated_when(spec, cond, value, def, &held);
+        let total = || match &spec.def(def).body {
+            DefBody::Expr(body) => is_total(self.model.module(), body),
+            DefBody::Function { .. } => false,
+        };
+        count >= 2 && (sure || taken.is_some_and(evaluated) || total())
+    }
+
+    /// [`Printer::let_in`] for the definitions `defs`, each with its frame.
     fn let_in_bound(
         &mut self,
         ctx: DefId,
         expr: &Expr,
-        defs: &[DefId],
+        defs: &[(DefId, usize)],
         env: &mut Env,
         want: Option<&RustType>,
     ) -> Result<Printed, GenError> {
@@ -89,9 +148,16 @@ impl Printer<'_> {
                     }
                     unbound.extend(once);
                 }
-                Err(error) if closures.is_empty() => return Err(error),
                 // A closure's types join those of its calls; inlined, each call has its own.
-                Err(_) => unbound.extend(closures),
+                Err(_) if !closures.is_empty() => unbound.extend(closures),
+                // Inlined, a definition takes the type each use expects.
+                Err(error) => {
+                    let before = unbound.len();
+                    unbound.extend(defs.iter().map(|(def, _)| *def));
+                    if unbound.len() == before {
+                        return Err(error);
+                    }
+                }
             }
             self.restore(&saved, env);
         }
@@ -103,22 +169,22 @@ impl Printer<'_> {
     pub(super) fn bind_and_print(
         &mut self,
         ctx: DefId,
-        (expr, defs, unbound): (&Expr, &[DefId], &HashSet<DefId>),
+        (expr, defs, unbound): (&Expr, &[(DefId, usize)], &HashSet<DefId>),
         closures: &mut Vec<DefId>,
         env: &mut Env,
         want: Option<&RustType>,
     ) -> Result<(String, RustType, Vec<Binding>), GenError> {
         let calls = self.closure_calls(ctx, (expr, defs, unbound), env, want);
         let mut lets: Vec<Binding> = Vec::new();
-        for def in defs.iter().filter(|d| !unbound.contains(*d)) {
+        for (def, frame) in defs.iter().filter(|(d, _)| !unbound.contains(d)) {
             if let Some(calls) = calls.get(def) {
                 if let Some((value, closure)) = self.let_closure(*def, calls, env) {
                     lets.push((*def, closure.name.clone(), value, true));
                     env.bind_closure(*def, closure);
                     closures.push(*def);
                 }
-            } else if let Some((name, value, ty)) = self.bind_let(expr, *def, env) {
-                env.bind_let(*def, name.clone(), ty);
+            } else if let Some((name, value, ty)) = self.bind_let(*def, *frame, env) {
+                env.bind_let((*def, *frame), name.clone(), ty);
                 lets.push((*def, name, value, false));
             }
         }
@@ -162,18 +228,12 @@ impl Printer<'_> {
             .collect()
     }
 
-    /// The local, value and type of the `LET` definition `def` computed once before `expr`, or
-    /// `None` to print its body at each use.
-    ///
-    /// TLA+ evaluates a `LET` definition where it is used; a `let` before `expr` evaluates it
-    /// whenever `expr` is evaluated. A helper's fallback then may run where no use would have
-    /// evaluated the definition, and its `debug_assert!` fail: `witness` for a `CHOOSE` without a
-    /// witness under `IF \E ... THEN`. So `def` is bound only when it has no parameters and
-    /// `expr` uses it twice or more, one use evaluated whenever `expr` is (`let_uses`).
+    /// The local, value and type of the `LET` definition `def` of frame `frame`, or `None` to
+    /// print its body at each use.
     fn bind_let(
         &mut self,
-        expr: &Expr,
         def: DefId,
+        frame: usize,
         env: &mut Env,
     ) -> Option<(String, String, RustType)> {
         let info = self.spec().def(def);
@@ -183,10 +243,6 @@ impl Printer<'_> {
         if !info.params.is_empty() {
             return None;
         }
-        let (count, sure) = let_uses(self.spec(), expr, def);
-        if count < 2 || !sure {
-            return None;
-        }
         let saved = (
             self.checkpoint(),
             self.used.clone(),
@@ -194,7 +250,7 @@ impl Printer<'_> {
             env.variant.clone(),
             env.fields.clone(),
         );
-        let _back = env.push(Some(saved.2));
+        let _back = env.push(Some(frame));
         let printed = self.ex(def, body, env, None);
         env.cur = saved.2;
         // A body that needs the type its use expects, as a string literal does, is printed at

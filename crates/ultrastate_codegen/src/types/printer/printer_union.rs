@@ -9,7 +9,7 @@ use tla_tools_resolve::{DefId, Expr};
 
 use super::{Printed, Printer};
 use crate::types::env::Env;
-use crate::utils::code::{bare, variant};
+use crate::utils::code::{bare, field as field_code, variant};
 use crate::utils::names::snake;
 use crate::{GenError, RustType, TypeVariant};
 
@@ -90,7 +90,7 @@ impl Printer<'_> {
                 .fields
                 .get(&key)
                 .ok_or("whose fields the match did not bind")?;
-            binds.push(format!("{}: {local}", snake(field.name())));
+            binds.push(field_code(&snake(field.name()), local));
         }
         Ok(variant(to, tag, &binds.join(", ")))
     }

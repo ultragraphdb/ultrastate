@@ -81,7 +81,7 @@ fn the_locals_of_an_except_take_no_name_of_a_called_function() {
         "let mut r_value = s;",
         "let old_value = i32::from(r_value.n);",
         "r_value.n = narrow(r(old_value));",
-        "*slot_value = narrow(slot(old(old_value)));",
+        "*slot_value = narrow(slot(old(old_value_2)));",
     ] {
         assert!(code.contains(part), "{part}\n{code}");
     }

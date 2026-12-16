@@ -83,9 +83,14 @@ the source alone, and no local, a constructor's parameters and the bindings of t
 them, SHALL take the name of a function it would hide. A local the printer adds, as a fold's
 accumulator, SHALL take no name that a variable of the specification in scope has. The generator
 SHALL print a helper only where the code calls it; a comment or a string literal calls none.
-A `LET` definition without parameters that its `IN` body uses twice or more SHALL be computed once
-before the body when one use is evaluated whenever the body is, unless one other definition
-computed once reads it once and nothing else does, and printed at each use otherwise. A `LET`
+A `LET` definition without parameters SHALL be computed once before the first of these that uses
+it twice or more and may compute it: its `IN` body, then each branch of an `IF` or `CASE` in that
+body, from the outside in. A body or branch may compute it when one use is evaluated whenever the
+body or branch is, when the condition that led to the branch evaluated it, or when no fallback can
+run in it: when it is made of reads, literals, comparisons, sums, products, connectives, set
+operations, `IF`s, the empty sequence and calls of definitions made of those. A definition that
+one other definition computed once reads once, and nothing else reads, SHALL be printed in that
+definition's value, and one computed nowhere at each use. A `LET`
 definition with parameters that the printed body calls twice or more SHALL be a closure defined
 before the body, whose parameters take the types its arguments join; it is inlined when called
 once, or when calls expect different result types.
@@ -95,6 +100,12 @@ the field bindings; a union whose variants all belong to the expected one conver
 `From`; a union that holds all the expected one's variants narrows through a function whose
 fallback T3 leaves unreachable. The generator SHALL refuse a matched tag the expected union lacks
 or holds with other fields, and two unions neither of which holds the other's variants.
+
+#### Scenario: A value only one branch may compute
+- **WHEN** a `LET` definition is a `CHOOSE` that has a witness only where an `IF`'s condition holds,
+  and its `THEN` uses the definition twice
+- **THEN** the `THEN` computes it once, the `ELSE` never does, and the step agrees with `tla-rs` with
+  debug assertions on
 
 #### Scenario: An event forwarded as a message
 - **WHEN** an arm whose `e.tag` is a message tag sends `e`, directly or through an operator

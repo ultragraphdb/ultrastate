@@ -135,6 +135,12 @@ fn the_outbox_is_the_sequence_node_out_declares() {
 }
 
 #[test]
+fn a_definition_whose_own_type_no_use_expects_is_inlined() {
+    let ping = function("step_ping");
+    assert!(!ping.contains("let one"), "{ping}");
+}
+
+#[test]
 fn sequence_operators_print_as_the_structs_operations() {
     let swap = function("step_swap");
     assert!(

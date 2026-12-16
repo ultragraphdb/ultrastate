@@ -8,8 +8,9 @@
 use std::collections::BTreeSet;
 
 use crate::utils::code::{
-    atomic, bare, calls, calls_or_maps, case_name, case_variant, constructor_name, free_name,
-    is_simple, is_untyped, paren, rename, unblock, use_count, uses, variant, without_literals,
+    atomic, bare, branch_body, calls, calls_or_maps, case_name, case_variant, constructor_name,
+    field, free_name, is_simple, is_untyped, paren, rename, unblock, use_count, uses, variant,
+    without_literals,
 };
 
 #[test]
@@ -181,4 +182,21 @@ fn a_free_name_is_the_stem_until_it_is_taken() {
 fn a_string_literal_holds_no_code() {
     let code = r#"f("at (1)"); g("a \" at(2)", "\\"); at(3)"#;
     assert_eq!(without_literals(code), r#"f(""); g("", ""); at(3)"#);
+}
+
+#[test]
+fn a_field_given_a_local_of_its_name_is_printed_once() {
+    assert_eq!(field("l", "l"), "l");
+    assert_eq!(field("l", "l_2"), "l: l_2");
+    assert_eq!(field("k", "narrow(k)"), "k: narrow(k)");
+}
+
+#[test]
+fn a_branch_drops_the_braces_of_a_block_of_locals_alone() {
+    assert_eq!(branch_body("{ let a = 1; a + a }"), "let a = 1; a + a");
+    assert_eq!(
+        branch_body("{ let mut r = s; r.n = 1; r }"),
+        "{ let mut r = s; r.n = 1; r }"
+    );
+    assert_eq!(branch_body("(a + b)"), "a + b");
 }
