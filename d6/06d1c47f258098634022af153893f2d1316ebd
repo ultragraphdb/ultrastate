@@ -1,0 +1,26 @@
+.github/workflows/conformance.yml
+  s_7fe132aa4b94e0::t_f0e22ed2b48d48 8-9,42,70
+conformance/README.md
+  s_7fe132aa4b94e0::t_f74f13f6bf5775 59
+  s_7fe132aa4b94e0::t_19d7697ed7bd20 32-33,45
+  s_7fe132aa4b94e0::t_2da90eba177fd5 55-58,76-77
+conformance/expected.tsv
+  s_7fe132aa4b94e0::t_19d7697ed7bd20 38
+  s_7fe132aa4b94e0::t_99fa244afc6a9b 35-37,39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d606d1c47f258098634022af153893f2d1316ebd",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
