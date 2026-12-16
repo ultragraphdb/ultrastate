@@ -1,0 +1,1 @@
+Bounded: Positive == C \in Nat /\ C > 0

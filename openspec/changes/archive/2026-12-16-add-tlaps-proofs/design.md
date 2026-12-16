@@ -39,7 +39,8 @@ exist yet; finding it is the main work of this change.
 
 **Non-Goals:**
 - **Proofs of the Rust.** A crate is generated from one model and checked against it within that
-  model's bounds. These proofs add no claim about a crate generated for another `N`.
+  model's bounds. These proofs alone add no claim about a crate. The change `agree-on-every-node`
+  shows when they carry over to one, in `docs/PROOF_TRANSFER.md`.
 - **Liveness:** no proof shows that a value is ever chosen.
 - **Multi-Paxos, Viewstamped Replication and Raft:** decided after the Synod (D7).
 - **Changes to a specification** to make a proof easier.
@@ -100,8 +101,8 @@ nothing here, so each would need an invariant and a proof of its own.
 only an Intel build for macOS. The 1.6.0 pre-release has an arm64 macOS build, but its files are
 rebuilt from the latest commit, so its download link pins nothing. The pinned commit must be one
 whose build is native on Apple Silicon. The gate records the commit and
-refuses another version. Task 1.1 settles how CI gets that version: a cached source build, or a
-stored copy of the build whose hash is recorded. The proofs are checked with the 1.6.0 pre-release
+refuses another version. CI builds that commit from source with `scripts/install-tlapm.sh` and caches
+the result. The proofs are checked with the 1.6.0 pre-release
 for arm64 macOS that reports commit `bfa23dc`; its archive `tlapm-1.6.0-pre-arm64-darwin.tar.gz` has
 the SHA-256 `2fb5718514bb7da8288d76043ddcbe88c3d745e6f8d6935e984f7406acccdd31`, and every program in
 it is arm64.
@@ -137,6 +138,15 @@ it is arm64.
 - **A proof can be read as covering the Rust.** → The README states the limit beside the claim,
   and the receipts keep their line that their run checks no proof.
 
+## Results
+
+- **Size:** 1,579 lines of proof modules, 1,524 obligations. The gate takes 4 to 6 minutes on 16 cores.
+- **Bugs found:** none. The specification was proved as it was, and no generated crate changed.
+- **What was hard:** the invariant. It must hold in every state and be strong enough to prove itself across each
+  step, while `tla-rs` can refute a clause but not show that it is inductive. The quorum argument was the smaller
+  part; most obligations are about messages that stay true while other priests move.
+- **Next (D7):** the other examples, see `openspec/notes/2026-12-16-next-examples.md`.
+
 ## Critical-thinking review
 
 | Element | Where it is met |
@@ -161,7 +171,7 @@ it is arm64.
 
 ## Open Questions
 
-- How CI gets the pinned `tlapm` (D8), settled by task 1.1.
+- How CI gets the pinned `tlapm` (D8): it builds it from source and caches the build.
 - Whether theorems can be cited through an `INSTANCE`: yes (task 1.3). `SynodProof` instantiates
   `VotingProof`, and the citation fails unless the instance's assumption is proved and cited.
 - Whether a receipt should later refer to the proofs. That would change the generator and the

@@ -48,6 +48,9 @@ help:
 	@echo '                     	first 300,000 states.'
 	@echo '    make conformance	Reruns the models of conformance/expected.tsv with tla-rs (TLA_RS names it)'
 	@echo '                     	and compares them with TLC'"'"'s recorded results.'
+	@echo '    make check-proofs	Checks every TLAPS proof of the examples anew (scripts/install-tlapm.sh'
+	@echo '                     	installs tlapm, TLA_RS names tla-rs), after refusing the broken ones'
+	@echo '                     	in conformance/fixtures/proofs.'
 	@echo '    make count   	Count LoC across the project.'
 	@echo '    make fix   		Fixes linting issues as reported by clippy.'
 	@echo '    make format   	Formats all code according to cargo fmt style.'
@@ -159,6 +162,10 @@ verify-receipt-raft:
 .PHONY: conformance
 conformance:
 	@scripts/conformance-gate.py
+
+.PHONY: check-proofs
+check-proofs:
+	@scripts/proof-gate.py
 
 .PHONY: count
 count:

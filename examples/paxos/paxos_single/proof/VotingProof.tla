@@ -216,10 +216,10 @@ LEMMA ChosenInit == Init => C!Init
 <1>. QED  BY <1>1, <1>2, <1>3 DEF Init, VotedFor
 
 LEMMA ChosenStep == Inv /\ Inv' /\ [Next]_<<votes, maxBal>> => [C!Next]_chosen
-<1>1. CASE UNCHANGED <<votes, maxBal>>
-  BY <1>1 DEF chosen, ChosenAt, VotedFor
 <1>0. Inv' => AtMostOneChosen'
   BY InvConsistent, PTL
+<1>1. CASE UNCHANGED <<votes, maxBal>>
+  BY <1>1 DEF chosen, ChosenAt, VotedFor
 <1>2. ASSUME Inv, Inv', Next PROVE [C!Next]_chosen
   <2>1. chosen \subseteq chosen'
     BY <1>2, ChosenStays DEF Inv

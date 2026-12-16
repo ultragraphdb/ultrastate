@@ -81,9 +81,11 @@ checking SHALL NOT need TLAPS.
 
 ### Requirement: Claims stated with their limits
 The README in `proof/` SHALL list each proved theorem, the constants it ranges over, its
-assumptions and what is trusted. It SHALL state that the proofs cover the specification, and that
-each generated crate is checked only within its model's bounds.
+assumptions and what is trusted. It SHALL state that the proofs are about the specification, and that
+they hold for a generated crate only once its check shows that `step` agrees with `Step` on every node
+and event at the crate's size.
 
 #### Scenario: A reader asks about a larger cluster
 - **WHEN** a reader looks up whether the Rust is proved for 5 priests
-- **THEN** the README says that the specification is, and that the crate is checked only for the model it was generated from
+- **THEN** the README says that it is if a crate generated for 5 priests passes its check, and points
+  to the argument

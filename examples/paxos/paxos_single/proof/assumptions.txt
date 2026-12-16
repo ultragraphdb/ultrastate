@@ -1,0 +1,8 @@
+# Every assumption the proofs rest on, and the module that states it. scripts/proof-gate.py compares
+# the list with the modules; VotingAssumptions and SynodAssumptions let tla-rs evaluate it.
+
+# The quorums of Voting. SynodMajorities proves it for majorities of priests.
+Voting: QuorumAssumption == /\ \A Q \in Quorum : Q \subseteq Acceptor /\ \A Q1, Q2 \in Quorum : Q1 \cap Q2 # {}
+
+# The constants of the Synod.
+SynodMajorities: Constants == /\ N \in Nat \ {0} /\ MaxBallot \in Nat /\ MaxDecree \in Nat /\ Buggy = FALSE

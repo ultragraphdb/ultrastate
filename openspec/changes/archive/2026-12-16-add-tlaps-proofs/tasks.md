@@ -4,25 +4,25 @@ specification or a generated crate stops the work for a decision.
 
 ## 1. TLAPS and what it can do here
 
-- [ ] 1.1 Install a chosen commit of `tlapm` locally and run the published `Voting_proof.tla` and `Paxos.tla`; record
+- [x] 1.1 Install a chosen commit of `tlapm` locally and run the published `Voting_proof.tla` and `Paxos.tla`; record
   the commit and the times; confirm that every bundled executable is arm64 and runs without Rosetta; settle how CI
-  gets the same version (D8). Open: how CI gets it; the rest is in D8
+  gets the same version (D8)
 - [x] 1.2 Confirm that `tlapm` reads `SynodPriest`, `SynodCluster` and the vendored modules unchanged
 - [x] 1.3 Test whether a theorem proved about `Voting` can be cited through `SynodCluster`'s `V == INSTANCE Voting`;
   if it cannot, record the fallback in the design
 - [x] 1.4 Prove one `Step` event end to end, `NextBallot`, to learn how the provers handle the `CASE` and the records
-- [ ] 1.5 Review of group 1; go on only if 1.2–1.4 leave a workable path
+- [x] 1.5 Review of group 1; go on only if 1.2–1.4 leave a workable path
 
 ## 2. The proof gate
 
-- [ ] 2.1 A script that runs the pinned `tlapm --strict` over every proof module, anew, under the watchdog, and a
+- [x] 2.1 A script that runs the pinned `tlapm --strict` over every proof module, anew, under the watchdog, and a
   `make` target for it
-- [ ] 2.2 The check for cited theorems that nothing proves
-- [ ] 2.3 The committed list of assumptions, its check, and their evaluation by `tla-rs` in the Synod model
-- [ ] 2.4 Fixtures the gate must refuse: an omitted step, a false theorem, a cited unproved theorem, an undeclared
+- [x] 2.2 The check for cited theorems that nothing proves
+- [x] 2.3 The committed list of assumptions, its check, and their evaluation by `tla-rs` in the Synod model
+- [x] 2.4 Fixtures the gate must refuse: an omitted step, a false theorem, a cited unproved theorem, an undeclared
   assumption, another `tlapm` version
-- [ ] 2.5 The CI job: nightly, and when a specification or a proof changes
-- [ ] 2.6 Review of group 2
+- [ ] 2.5 The CI job: nightly, and when a specification or a proof changes. Written; open until the first push that holds it, see "Next"
+- [x] 2.6 Review of group 2
 
 ## 3. Voting is safe
 
@@ -31,7 +31,7 @@ specification or a generated crate stops the work for a decision.
 - [x] 3.2 Prove that a safe value stays safe across every step (the missing `SafeAtMonotone`)
 - [x] 3.3 Prove that `Inv` holds initially and across every step, and so in every state
 - [x] 3.4 Prove that at most one value is chosen, and that `Voting` refines `Consensus`
-- [ ] 3.5 Review of group 3
+- [x] 3.5 Review of group 3
 
 ## 4. The Synod cluster refines Voting
 
@@ -43,12 +43,16 @@ specification or a generated crate stops the work for a decision.
   every event, not one for each event
 - [x] 4.5 Prove `Spec => VotingSpec`
 - [x] 4.6 Prove `OutcomeChosen` and `Consistent` in every state
-- [ ] 4.7 Review of group 4
+- [x] 4.7 Review of group 4
 
 ## 5. Claims and the next protocols
 
-- [ ] 5.1 `proof/README.md`: the theorems, their constants, the assumptions, what is trusted, and the limit to the
+- [x] 5.1 `proof/README.md`: the theorems, their constants, the assumptions, what is trusted, and the limit to the
   specification; a pointer from the example's README
-- [ ] 5.2 Record the proofs' size, checking time and what was hard; propose whether to prove Multi-Paxos, Viewstamped
-  Replication and Raft (D7), for the user to decide
-- [ ] 5.3 The final checks: the proof gate, `make check-generated`, and `make build` and `make test` without TLAPS
+- [x] 5.2 Record the proofs' size, checking time and what was hard, in the design. The user decided on D7: the other
+  examples come next, Multi-Paxos on hold for now
+- [x] 5.3 The final checks: the proof gate, `make check-generated`, and `make build` and `make test` without TLAPS
+
+## Next
+
+Multi-Paxos, Viewstamped Replication and Raft come next. `openspec/notes/2026-12-16-next-examples.md` says what carries over and what each needs.
