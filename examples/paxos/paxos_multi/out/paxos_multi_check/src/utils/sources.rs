@@ -5,15 +5,15 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 05:54:35 UTC
+// Generated:  2026-12-16 06:55:00 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
-// Inputs:     sha256 f1b297c094aae60faa23cc7ba2b18033f166e6b0fd63e805ba15fbd2d2ba6aad
-// Commit:     d7e03d915223 (for information)
+// Inputs:     sha256 37b161f1d9c68f01af1764eb24f8b911f40e477c782f591021d7f6c7d9eeddf2
+// Commit:     65ff988fd01a, uncommitted changes (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 // Obligations: checked, budget 700000000
-// Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
+// Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/config/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
 // Content:    sha256 d3d1906bbf0355948f03f5d8a084fb43e6b788a976da77a6ac451edddb7110b6
 
 //! What a receipt reads besides the checks: the headers of the generated crates, the SHA-256

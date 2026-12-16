@@ -45,10 +45,13 @@ Take(p, e) ==
   IN  /\ r.node # nodes[p] \/ ~ (Range(r.out) \subseteq net)
       /\ nodes' = [nodes EXCEPT ![p] = r.node]
       /\ net' = net \cup Range(r.out)
-      /\ votes' = IF r.node.prevBal = nodes[p].prevBal THEN votes
+      /\ votes' = IF /\ r.node.prevBal = nodes[p].prevBal
+                     /\ r.node.prevDec = nodes[p].prevDec
+                  THEN votes
                   ELSE [votes EXCEPT ![p] =
                           [k \in Number |->
-                             IF r.node.prevBal[k] # nodes[p].prevBal[k]
+                             IF \/ r.node.prevBal[k] # nodes[p].prevBal[k]
+                                \/ r.node.prevDec[k] # nodes[p].prevDec[k]
                              THEN votes[p][k] \cup {<<r.node.prevBal[k], r.node.prevDec[k]>>}
                              ELSE votes[p][k]]]
 
@@ -109,4 +112,11 @@ Ordering ==
          /\ s.maxVote[k].dec = NoDecree)
         => \A i \in Number, c \in Ballot, d \in Decree :
              (i >= k /\ c < s.lastTried /\ IsImportant(d)) => ~ ChosenIn(i, c, d)
+
+\* Section 3.2.1 within one ballot: a president proposes a new important
+\* decree under a number above that of every important decree he proposed
+\* before in this ballot, so above that of every one it passed.
+OrderingInBallot ==
+  [][\A p \in Legislator : \A k \in Proposed(nodes[p], nodes'[p]) :
+       \A i \in Number : IsImportant(nodes[p].decree[i]) => i < k]_vars
 =============================================================================

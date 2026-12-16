@@ -31,5 +31,8 @@ The budget is above the default of 200,000,000 because the obligations of `LastV
 It ignores `obligation_steps`, which repeats more than 10,000,000 evaluations; run that mode after
 a change to the specification or the generator.
 
-Status: the bug control, the receipt and the traceability table are task 9.1 of
+`make check-multi-paxos-ballots` generates, builds and checks crates with a ballot for each legislator, which are not
+committed: [`../spec/README.md`](../spec/README.md#the-models) says what they add.
+
+Status: no receipt is written yet; the bug control and the receipt are task 9.1 of
 [`add-tla-generation`](../../../../openspec/changes/add-tla-generation/tasks.md).

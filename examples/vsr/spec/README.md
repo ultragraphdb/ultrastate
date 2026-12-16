@@ -38,6 +38,17 @@ Each model is a module and a configuration of the same name. All have
   loses the view-number: see
   [why the view-number survives a crash](../paper/README.md#why-the-view-number-survives-a-crash).
 
+The repair is exercised within these limits:
+
+- In `MCVsrCluster`, replica 1 cannot recover once it has crashed in view 1: it
+  waits for a response of that view's primary, itself, and there is no later
+  view. Replica 2 can recover into view 1, the last one.
+- `MCVsrClusterViews` has a view change after a recovery, but one crash: with
+  `DiskView = FALSE` it passes too. The flaw needs crashes of two replicas.
+- No model has both. With views 0–2, crashes of replicas 1 and 2 and one
+  operation, the exploration had not ended after 70 s at 34 GB.
+- No replica crashes a second time.
+
 `FirstFaulty` and `LastFaulty` name the first and the last replica that may
 crash; none may when the first is the greater. They bound the state space, as
 do the one-entry logs wherever a replica crashes.

@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 05:54:35 UTC
+// Generated:  2026-12-16 06:55:00 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
-// Inputs:     sha256 f1b297c094aae60faa23cc7ba2b18033f166e6b0fd63e805ba15fbd2d2ba6aad
-// Commit:     d7e03d915223 (for information)
+// Inputs:     sha256 37b161f1d9c68f01af1764eb24f8b911f40e477c782f591021d7f6c7d9eeddf2
+// Commit:     65ff988fd01a, uncommitted changes (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 // Obligations: checked, budget 700000000
-// Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
-// Content:    sha256 2ff322a4754d6d4933113837bebc85df8064f020172d618db3e9cb20846f8564
+// Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/config/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
+// Content:    sha256 9bb1651981926819578e48a4120a55a79361fa621963b918f3ded7d1beecdf48
 
 //! The node, generated from `ParliamentLegislator.tla`: its types, `step` and `init_node`.
 //! `no_std`, no heap, no `unsafe`, and no implicit panic: a function is read through `at`, written
@@ -23,8 +23,8 @@
 //!
 //! The crate holds the cluster of `ParliamentCluster.tla` too: its state `ParliamentCluster`, the
 //! initial state `init`, the actions of a state, and the step `next`. The invariant `Consistent` is
-//! a method of the state. The checks decide `TypeOK`, `OutcomeChosen`, `Ordering`, which the crate
-//! does not.
+//! a method of the state. The checks decide `TypeOK`, `OutcomeChosen`, `Ordering`,
+//! `OrderingInBallot`, which the crate does not.
 #![no_std]
 #![forbid(unsafe_code)]
 #![deny(

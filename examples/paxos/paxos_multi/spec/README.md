@@ -8,7 +8,7 @@
   which loses, duplicates and reorders messages; a crash is the
   legislator's `Forget`. The history variable `votes` records every vote
   under every decree number. The claims are `TypeOK`, `Consistent`,
-  `OutcomeChosen`, `Ordering` and `OrderingAsStated`.
+  `OutcomeChosen`, `Ordering`, `OrderingInBallot` and `OrderingAsStated`.
 - [`config`](config): the models and their configurations.
 - `MCParliamentCluster.tla`: the model, with one instance of Lamport's
   `Voting` for each decree number (`V0`, `V1`), their refinement
@@ -30,16 +30,32 @@ decree) and decree numbers 0–1, except where the table says otherwise.
 
 | Config                             | Checks                                                    | Expected |
 |------------------------------------|-----------------------------------------------------------|----------|
-| `MCParliamentCluster.cfg`          | `TypeOK`, `Consistent`, `OutcomeChosen`, `Ordering`       | holds    |
+| `MCParliamentCluster.cfg`          | `TypeOK`, `Consistent`, `OutcomeChosen`, `Ordering`, `OrderingInBallot` | holds |
+| `MCParliamentClusterBallots.cfg`   | as `MCParliamentCluster.cfg`, with ballots 0–2, decrees 0–2 and decree number 0 | holds |
 | `MCParliamentClusterVoting0.cfg`   | `VotingInv0`; `VotingSpec0`                               | holds    |
 | `MCParliamentClusterVoting1.cfg`   | `VotingInv1`; `VotingSpec1`                               | holds    |
 | `MCParliamentClusterBuggy.cfg`     | as `MCParliamentCluster.cfg`, with `Buggy = TRUE`         | fails    |
 | `MCParliamentClusterOrdering.cfg`  | `OrderingAsStated`, with decrees 0–2                      | fails    |
 
-Two legislators own a ballot each, so two presidents can poll at once. The
-third only votes.
+With ballots 0–1, two legislators own a ballot each, so two presidents can
+poll at once, and the third only votes. A president then learns of votes of
+one ballot at most. `MCParliamentClusterBallots.cfg` gives the third
+legislator a ballot too: its president can learn of votes of two ballots and
+must take the greater (B3). A copy in which the last reply wins instead
+violates `Consistent` there and no claim in `MCParliamentCluster.cfg`.
+
+No model lets a legislator begin a second ballot, which takes ballots 0–3
+(the exploration passes 40 GB before it ends). So none tests that Try New
+Ballot blanks the slip of the ballot before, or that `LastVote` and `Voted`
+of an earlier ballot of the same president are refused: a copy without the
+blanking passes every model.
 
 ## Results
+
+`make check-multi-paxos-ballots` generates the crates of
+`MCParliamentClusterBallots.cfg` and explores every state: 12,122,963 states,
+`Consistent` holds, in 12 s on 16 threads, 2026-12-16. The crate does not
+translate the other claims, and `tla-rs` has not checked this model.
 
 Checked with `tla-rs` at commit `f1f6c66` on 8 workers, 2026-12-14, from `config/`:
 
