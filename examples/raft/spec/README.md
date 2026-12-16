@@ -64,6 +64,9 @@ tla-rs MCRaftClusterBuggy.tla -config MCRaftClusterBuggy.cfg --library .. --libr
 | `MCRaftCluster`      | no error                                 | 403,101         | 25    | 1 min 22 s | 524 MB      |
 | `MCRaftClusterBuggy` | `LeaderCompleteness` violated, 9 states  | 16,318          | 9     | 4 s        | 1.0 GB      |
 
+TLC checks `MCRaftClusterValues` with no error: 1,601,781 distinct states at depth 25, as many as the generated cluster
+reaches, in 24 min 49 s on one worker.
+
 In the counterexample, server 0 wins term 1 and takes a command. Server 1 times out into term 2 with an empty log.
 Server 2 accepts the entry, which commits it. A server that holds the entry then votes for server 1, against §5.4.1,
 and server 1 becomes leader of term 2 without the committed entry.

@@ -11,9 +11,39 @@ is written by hand:
     gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec \
         examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
 
-A crash keeps the replica's number, its nonce and its view-number. An implementation writes the
-view-number to disk whenever it grows, before it sends a message of the new view:
-[the paper's notes](../paper/README.md#why-the-view-number-survives-a-crash) give the reason.
+## What the calling program must write to disk
+
+A crash keeps the replica's number, its nonce and its view-number, and loses the rest. The crate does no
+I/O, so the program that calls `step` keeps them, by this rule:
+
+**After each `step`, compare `view()` and `nonce()` of the new node with the old one's. If either grew,
+write it to disk and wait until the write is durable (`fsync`), and only then send the messages of that
+step.**
+
+- **If it sends first,** a crash in between makes the replica forget a view it already promised to take
+  part in. The group can then lose a committed operation:
+  [the paper's notes](../paper/README.md#why-the-view-number-survives-a-crash) give the behaviour. No
+  check of these crates sees this mistake, since the model takes a step and its messages as one.
+- **The view-number** grows when the replica enters a later view, by a view change or a recovery. No
+  client operation changes it, so normal operation writes nothing.
+- **The nonce** grows at each recovery, in the step of the event `Crash`, and must never repeat.
+- **A replica that has lost this data** must not rejoin under its number.
+
+## Known limitations
+
+This is an example of the generator on the paper's protocol, not a production implementation.
+
+- **Fixed group.** The group has 3 replicas; none can be added, removed or replaced (§7 is out of scope).
+- **Small bounds.** The crate holds views 0–1 and a log of one entry. At a bound, the event changes nothing.
+- **Few crashes.** Only replicas 1 and 2 crash, once each. No model crashes a replica twice, or combines
+  crashes of two replicas with two view changes
+  ([the models](../spec/README.md#models)).
+- **State in memory.** A crashed replica's log survives only in the others. If a second replica crashes
+  before the first has recovered, neither can recover, and the group stops for good: a recovery needs the
+  answers of two replicas whose status is normal.
+- **No progress claims.** The checks cover safety alone, not that an operation commits or a view change ends.
+- **No client handling, state transfer or efficient recovery** (§2.3, §5).
+  [The paper's notes](../paper/README.md#sections-in-scope) list all that is left out.
 
 ## The checks
 
@@ -25,10 +55,10 @@ each with the verdict `pass`:
 | `alpha`            | Every value of each type of at most 2¹⁶ values                                | under 1 s |
 | `obligation_steps` | `step` against `Step` on the pairs the obligations admit                      | 2 s       |
 | `steps`            | `step` against `Step` on 10,150 distinct pairs, all the complete exploration of 18,182,118 states applies | 1 min 4 s |
+| `edges`            | The successors of all 18,182,118 reachable states                             | 14 min 27 s |
 
-`edges`, which compares the successors of every reachable state with the specification's, has not
-run to its end on these crates. `cargo test -p vsr_check` runs `alpha`, `obligation_steps`, and
-`steps` and `edges` on the first 1,000 states.
+`cargo test -p vsr_check` runs `alpha`, `obligation_steps`, and `steps` and `edges` on the first
+1,000 states.
 
 Crates of the other models are not committed. These targets generate, build and check them, except
 the first, which checks the committed crates:
@@ -40,5 +70,6 @@ the first, which checks the committed crates:
 
 [`../spec/README.md`](../spec/README.md) holds the results of each model.
 
-Status: no receipt is written yet. The receipts and the review of the traceability table are task
-9.2 of [`add-tla-generation`](../../../openspec/changes/add-tla-generation/tasks.md).
+[`vsr.receipt.md`](vsr.receipt.md) and [`vsr_log.receipt.md`](vsr_log.receipt.md) hold the verdict of
+every check and the hashes of what was checked. On 16 threads the first took 28 min 46 s and 11 GB of
+memory, nearly all of the time in `tla-rs` and `edges`; the second took 3 min 7 s and 1.2 GB.

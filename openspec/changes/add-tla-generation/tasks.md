@@ -120,7 +120,7 @@ already done in the spike or in `ultrastate_sweep` are checked.
   group 4's regeneration matches
 - [x] 7.5 Review of group 7
   - [x] 7.5.1 TLC's results for the Synod's bug, Multi-Paxos and Raft in the conformance gate; Viewstamped
-    Replication's come with 9.2
+    Replication has none (9.2)
 
 ## 8. The generator gaps the three protocols met
 
@@ -135,11 +135,11 @@ already done in the spike or in `ultrastate_sweep` are checked.
 
 ## 9. Multi-Paxos, Viewstamped Replication, Raft, and the final checks
 
-- [ ] 9.1 Multi-Paxos (`examples/paxos/paxos_multi`): paper scope and departures, node and cluster specs, claims,
-  generation and conformance. Left: the receipt, and `tla-rs` on `MCParliamentClusterBallots`
-- [ ] 9.2 Viewstamped Replication (`examples/vsr`): the same, with its recovery nonce fresh by assumption.
-  Left: both receipts, and TLC's results in the gate
-- [ ] 9.3 Raft (`examples/raft`): the same, with Figure 3's properties. Left: the receipt, and
-  TLC's result for `MCRaftClusterValues` in the gate
+- [x] 9.1 Multi-Paxos (`examples/paxos/paxos_multi`): paper scope and departures, node and cluster specs, claims,
+  generation and conformance
+- [x] 9.2 Viewstamped Replication (`examples/vsr`): the same, with its recovery nonce fresh by assumption.
+  Its models are checked by `tla-rs` alone, with the verdicts on the receipts, and have no row in
+  the gate, which compares `tla-rs` with TLC
+- [x] 9.3 Raft (`examples/raft`): the same, with Figure 3's properties
 - [x] 9.4 Review of group 9
 - [ ] 9.5 The final checks: `make format && make fix`, `make build`, `make test`

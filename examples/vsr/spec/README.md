@@ -84,10 +84,11 @@ tla-rs MCVsrClusterBuggy.tla -config MCVsrClusterBuggy.cfg --library .. --librar
 
 | Model               | Distinct states          | Depth | Time       | Peak memory | Result                                                   |
 |---------------------|-------------------------:|------:|-----------:|------------:|----------------------------------------------------------|
+| `MCVsrCluster`      | 18,182,118               | 41    | 13 min 5 s | not measured alone | every invariant holds; run by `make receipt-vsr` on 16 workers |
 | `MCVsrClusterLog`   | 1,381,978                | 30    | 1 min 20 s | 1.1 GB      | every invariant holds                                    |
 | `MCVsrClusterBuggy` | 312,498 when it stopped  | 12    | 37 s       | 0.3 GB      | `CommittedSurvives` violated by a behaviour of 12 states |
 
-`tla-rs` has not checked the other three to a verdict. On `MCVsrClusterPaper`
+`tla-rs` has not checked the other two to a verdict. On `MCVsrClusterPaper`
 it was stopped after 3 minutes and 1.2 million distinct states, before it
 reached a violation; the exploration above finds it.
 

@@ -34,5 +34,5 @@ a change to the specification or the generator.
 `make check-multi-paxos-ballots` generates, builds and checks crates with a ballot for each legislator, which are not
 committed: [`../spec/README.md`](../spec/README.md#the-models) says what they add.
 
-Status: no receipt is written yet; the bug control and the receipt are task 9.1 of
-[`add-tla-generation`](../../../../openspec/changes/add-tla-generation/tasks.md).
+[`paxos_multi.receipt.md`](paxos_multi.receipt.md) holds the verdict of every check and the hashes of what was checked;
+it took 37 min 32 s on 16 threads, 21 min 25 s of them for `obligation_steps`.

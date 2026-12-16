@@ -23,8 +23,6 @@ import argparse
 import spec_paths
 from example_crates import ROOT, build, generator_of, step, target_folder
 
-CAP_MB = 8000
-
 
 def main():
     parser = argparse.ArgumentParser(description="The receipt of an example.")
@@ -34,6 +32,7 @@ def main():
     parser.add_argument("--config", help="generate the crate too, from the configuration of this name")
     parser.add_argument("--seconds", type=int, default=3600)
     parser.add_argument("--threads", type=int)
+    parser.add_argument("--cap-mb", type=int, default=8000)
     parser.add_argument("--verify", action="store_true")
     args = parser.parse_args()
     generator = generator_of(parser)
@@ -56,7 +55,7 @@ def main():
         receipt.append(f"--threads={args.threads}")
     if args.verify:
         receipt.append("--verify")
-    step([ROOT / "scripts/watchdog.py", "--cap-mb", CAP_MB, "--seconds", args.seconds, "--",
+    step([ROOT / "scripts/watchdog.py", "--cap-mb", args.cap_mb, "--seconds", args.seconds, "--",
           *receipt])
 
 

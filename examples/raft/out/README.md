@@ -18,5 +18,5 @@ layout, the guarantees and the modes of the
 The first checks the committed crates; the others generate, build and check crates of their own, which are not
 committed. [`../spec/README.md`](../spec/README.md) holds the results of each model.
 
-Status: no receipt is written yet; it is part of task 9.3 of
-[`add-tla-generation`](../../../openspec/changes/add-tla-generation/tasks.md).
+[`raft.receipt.md`](raft.receipt.md) holds the verdict of every check and the hashes of what was checked; it took 4 min
+14 s on 16 threads.

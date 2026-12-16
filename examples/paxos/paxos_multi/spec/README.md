@@ -55,7 +55,9 @@ blanking passes every model.
 `make check-multi-paxos-ballots` generates the crates of
 `MCParliamentClusterBallots.cfg` and explores every state: 12,122,963 states,
 `Consistent` holds, in 12 s on 16 threads, 2026-12-16. The crate does not
-translate the other claims, and `tla-rs` has not checked this model.
+translate the other claims. `tla-rs` checks all of them on the same 12,122,963
+states: no error, depth 35, 80,568,043 states generated, in 14 min 58 s and
+9.6 GB on 16 workers.
 
 Checked with `tla-rs` at commit `f1f6c66` on 8 workers, 2026-12-14, from `config/`:
 
@@ -101,6 +103,7 @@ From `config/`, with `tla-rs` built at the commit above:
 
 ```sh
 tla-rs MCParliamentCluster.tla -config MCParliamentCluster.cfg --library .. --library ../lib -workers 8
+tla-rs MCParliamentClusterBallots.tla -config MCParliamentClusterBallots.cfg --library .. --library ../lib -workers 16
 tla-rs MCParliamentCluster.tla -config MCParliamentClusterVoting0.cfg --library .. --library ../lib -workers 8
 tla-rs MCParliamentCluster.tla -config MCParliamentClusterVoting1.cfg --library .. --library ../lib -workers 8
 tla-rs MCParliamentClusterBuggy.tla -config MCParliamentClusterBuggy.cfg --library .. --library ../lib -workers 8
@@ -108,7 +111,7 @@ tla-rs MCParliamentCluster.tla -config MCParliamentClusterOrdering.cfg --library
 ```
 
 Each run above went under a watchdog that ends it past 8,000 MB resident or
-1,800 s.
+1,800 s; for `MCParliamentClusterBallots.cfg`, past 40,000 MB or 7,200 s.
 
 ## Generation
 

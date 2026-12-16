@@ -4,11 +4,10 @@ Written by `paxos_single_check receipt` from the results of the checks it ran, a
 
 ## Model
 
-- Configuration: [`MCSynodCluster.cfg`](../spec/MCSynodCluster.cfg), root module `MCSynodCluster`
+- Configuration: `MCSynodCluster.cfg`, root module `MCSynodCluster`
 - Bounds: N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 - Invariants: `TypeOK`, `Consistent` and `OutcomeChosen`
 - Properties: `VotingSpec`
-- Reference: [`paper/README.md`](../paper/README.md) (`472ff5a46de561b9fc5855d3b7f10e6f0405e15d0f49913578476ceaffc9090a`), [`paper/TRACEABILITY.md`](../paper/TRACEABILITY.md) (`d1b6864f928f8e6f58eac1f7aa994c27a258203bff69e32c87a4094e31e748b8`), [`paper/lamport-paxos.pdf`](../paper/lamport-paxos.pdf) (`cd9544e9615bcd417a2c10063671cecca0b28ad4bc5db3f64467a83ecc7028d3`)
 
 ## Claims
 
@@ -62,15 +61,14 @@ None. `tla-rs` found no invariant or property violated, α no failure, and the o
 
 ## Sources
 
-The headers of the files of `paxos_single` and `paxos_single_check` record the generator, the parser, the source, the SHA-256 of the files the generator read, and the obligations, each value with the files that carry it:
+The headers of the files of `paxos_single` and `paxos_single_check` record the generator, the parser, the SHA-256 of the files the generator read, and the obligations, each value with the files that carry it:
 
 - Generator: `ultrastate_codegen 0.1.0 (gen)`: 116 files
 - Parser: `tla-rs f1f6c668965d`: 116 files
-- Source: `examples/paxos/paxos_single/spec/SynodPriest.tla`: 116 files
 - Inputs: `sha256 678ed0989fe3ff484990a865a77d2e6439fc2914a35d457492ea32a926c2b8b2`: 116 files
 - Obligations: `checked, budget 200000000`: 116 files
 
-The code below the headers, by the SHA-256 of the `Content:` lines of the 116 files in path order: `4d855b8046cc4005b48397b03a076b7e6977b82ece0cf92a06908b132b7b8322`.
+The code below the headers, by the SHA-256 of the `Content:` lines of the 116 files in path order: `64130af4e9b8dfc06abf1012ccbcfed6fc65c640be38a60dcad006a8ed1ab184`.
 
 The checks ran on `tla-rs` f1f6c668965d044d0e055e080f4ce932b3903b46, `ultrastate_tla`'s pin. The specification, by the SHA-256 of the configuration and of each module the model reads:
 
@@ -93,10 +91,10 @@ Not compared by `--verify`: it changes from run to run.
 
 - Threads: 16
 - alpha: 0.0 s
-- obligations: 0.4 s
-- obligation_steps: 1.3 s
-- control: 13.3 s
-- steps: 27.1 s
-- tla-rs: 456.4 s
-- edges: 194.4 s
-- Total: 692.8 s
+- obligations: 0.3 s
+- obligation_steps: 1.0 s
+- control: 12.6 s
+- steps: 26.8 s
+- tla-rs: 391.6 s
+- edges: 243.1 s
+- Total: 675.4 s
