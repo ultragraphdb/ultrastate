@@ -5,6 +5,7 @@
 
 mod value_domain_get;
 mod value_domain_kind;
+mod value_domain_other;
 
 use tla_tools_eval::Value;
 use tla_tools_value::Symbol;

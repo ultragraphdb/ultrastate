@@ -13,7 +13,9 @@ fn an_arm_admits_its_exact_represented_and_sampled_pairs() {
     assert_eq!((pairs.abstracted(), pairs.sampled()), (1_152, 40_000));
     assert_eq!(pairs.admitted(), 41_008);
     let exact = ArmPairs::new("Forget", 48, 0, 0, 40_000);
-    assert_eq!(exact.admitted(), 40_048);
+    assert_eq!((exact.refilled(), exact.admitted()), (0, 40_048));
+    let refilled = exact.with_refilled(48);
+    assert_eq!((refilled.refilled(), refilled.admitted()), (48, 40_096));
 }
 
 #[test]

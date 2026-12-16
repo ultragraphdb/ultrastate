@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:22 UTC
+// Generated:  2026-12-16 12:38:24 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 129f271a60d00bcaa00d5737f8bd59a53541901421e3c05526677c06fbc97143
+// Content:    sha256 52ef90c1df805532c7d3139a89662937b675b88f1f3f6623d3b6b62ad179df4b
 
 //! The type `CheckReport`.
 
@@ -106,7 +106,10 @@ impl CheckReport {
     /// pair admitted.
     #[must_use]
     pub fn of_obligations(args: &CheckArgs, steps: ObligationSteps, elapsed: Duration) -> Self {
-        let mut failures: Vec<String> = steps.failure().map(str::to_owned).into_iter().collect();
+        let mut failures: Vec<String> = (steps.reads().failure().into_iter())
+            .chain(steps.failure())
+            .map(str::to_owned)
+            .collect();
         if steps.checked() != steps.admitted() {
             failures.push(format!(
                 "{} pairs checked of the {} the obligations admit",

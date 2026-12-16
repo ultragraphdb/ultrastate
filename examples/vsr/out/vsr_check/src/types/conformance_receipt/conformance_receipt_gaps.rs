@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:22 UTC
+// Generated:  2026-12-16 12:38:24 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 c66addd7995e571118cef5f1c807270caecb3a1ebb4716bb3d5778c4b9530e80
+// Content:    sha256 baab985ed8c1997f77311eed20fd613fb2358e948457a44c4086d5a229bdb2c5
 
 //! What a receipt does not claim: the gaps the checks leave, and what they assume.
 
@@ -40,7 +40,12 @@ impl ConformanceReceipt {
             );
         }
         gaps.extend(self.model_gaps());
-        gaps.extend(self.pair_gaps());
+        gaps.push(
+            "The analyses of the fields each arm reads, of the specification in `ultrastate_tla` \
+             and of the core's source in `ultrastate_reads`, are trusted: *Step agreement on \
+             every pair* rests on them. The read-set checks test both on random nodes."
+                .to_owned(),
+        );
         let distinct = thousands(self.model_check.distinct().unwrap_or(0));
         gaps.push(format!(
             "Fingerprints are assumed not to collide on both sides at once: the exploration \
@@ -98,42 +103,6 @@ impl ConformanceReceipt {
                 types.join(", ")
             ));
         }
-        gaps
-    }
-
-    /// The gaps of step agreement on the obligations' pairs.
-    fn pair_gaps(&self) -> Vec<String> {
-        let arms = (self.obligation_steps.obligations())
-            .map(|s| s.arms().to_vec())
-            .unwrap_or_default();
-        let sampled: u64 = arms.iter().map(|a| a.sampled()).sum();
-        let mut gaps = vec![
-            format!(
-                "Agreement of `step` and `Step` on pairs neither reachable nor among the \
-                 obligations': of the read-set checks' pairs, {} random ones are compared.",
-                thousands(sampled)
-            ),
-            "That an arm's result depends only on the fields it reads: the obligations confirm \
-             it on random nodes, not on every node."
-                .to_owned(),
-        ];
-        let abstracted: Vec<&str> = (arms.iter())
-            .filter(|a| a.abstracted() > 0)
-            .map(|a| a.tag())
-            .collect();
-        gaps.push(if abstracted.is_empty() {
-            "Unrealized tuples of call values: none at these bounds, where the obligations \
-             abstract no arm's calls."
-                .to_owned()
-        } else {
-            format!(
-                "For the arms whose calls the obligations abstract, {}, the tuples of call values \
-                 no node gives: they have no pair. {} pairs stand for the {} of those checks.",
-                names(&abstracted),
-                thousands(arms.iter().map(|a| a.represented()).sum::<u64>()),
-                thousands(arms.iter().map(|a| a.abstracted()).sum::<u128>())
-            )
-        });
         gaps
     }
 }

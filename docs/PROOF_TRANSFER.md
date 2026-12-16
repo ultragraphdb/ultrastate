@@ -1,0 +1,353 @@
+# Why the proof about the specification holds for the Rust
+
+TLAPS proves that the TLA+ specification of single-decree Paxos is safe. This document shows why the
+generated Rust is then safe too: what exactly follows, from which facts, which check establishes each
+fact, and what remains trusted. It is written to be attacked. Each step names the check or the file to
+look at.
+
+## The claim
+
+Fix a crate that `gen` generated from [`SynodCluster`](../examples/paxos/paxos_single/spec/SynodCluster.tla)
+with `Buggy = FALSE` and some `N`, `MaxBallot` and `MaxDecree`, and whose checks `alpha` and
+`obligation_steps` pass.
+
+> **Theorem.** In every execution of `N` nodes that run this crate under the
+> [rules for the calling program](#what-the-calling-program-must-do), at every moment: all outcomes that
+> nodes then hold, or have reported so far, are the same, and each is a decree for which a majority voted
+> in one ballot.
+
+The messages may be lost, duplicated, delayed and reordered, and nodes may crash and restart.
+
+Two results make up the proof, and neither is enough alone:
+
+| | Says | For | Established by |
+|---|---|---|---|
+| **A** | The specification is safe | every `N`, `MaxBallot`, `MaxDecree` | [the TLAPS proof](../examples/paxos/paxos_single/proof) |
+| **B** | The Rust `step` computes the specification's `Step` | one crate, at its own constants | the crate's check, `obligation_steps` |
+
+**A** carries over to a crate because it holds for every size, the crate's among them. **B** must be
+checked for each crate. No one has proved `gen` correct, and nothing here assumes it is: `gen` may have
+errors, and the checks of each crate look for them. The source must be what `gen` wrote, not edited since.
+`scripts/check-generated.py` shows that by [generating it again](#repeating-it).
+
+## Notation
+
+- `Node` and `Event` are the specification's sets of nodes and events; `Step(t, e)` is a record of the
+  next node and the messages sent. [`SynodPriest.tla`](../examples/paxos/paxos_single/spec/SynodPriest.tla)
+  defines them.
+- `step(n, e)` is the generated function, on Rust values.
+- **α** maps a Rust value to the TLA+ value it stands for: a struct to a record, an array to a function,
+  a bit set to a set, an integer to itself. `decode` is its inverse.
+
+α of a Rust value that `decode` gives is the TLA+ value it was decoded from; the check tests this on every
+value it uses. Two Rust values could still have one α, if α left something out. So the check compares
+`step` with `Step` as Rust values: `step` must give exactly what `decode` gives for the result of `Step`.
+
+## The theorem, from four lemmas
+
+**Lemma 1 (start).** `init_node(p)` = `decode(InitNode(p))` for each node `p`.
+
+**Lemma 2 (step).** For *every* `t` in `Node`, reachable or not, and *every* `e` in `Event`:
+`step(decode(t), decode(e))` = `decode(Step(t, e))`.
+
+**Lemma 3 (types).** In every reachable state of `SynodCluster`, each node is in `Node` and each message
+sent is in `Message`.
+
+**Lemma 4 (restart).** Take an execution up to some moment, with crashes before it. There is an execution
+without crashes in which, at that moment, every node is the same, and every message that has left a node
+has been sent.
+
+*Proof of Lemma 4.* Take the first crash, of node `p`. The store then holds five fields of some node of `p`:
+by rule 1 it has held such fields since before `p`'s first step, and by rule 4 always five of one node. Let `n`
+be the latest node of `p` before the crash that has these fields. Delete the steps that `p` took after `n`, and
+let `p` take `Forget` in place of the crash.
+
+- *No one notices.* Suppose a message of a deleted step was handed over, be it to `p` itself. By rule 4, that
+  was before the crash, and the store then held the fields of the node that this step gave or of one after it.
+  Since stores follow the order of the steps, the store held such fields at the crash too. So `n` is not
+  before that step, and the step was not deleted. Hence no remaining step takes a message that only a deleted
+  step sent. By rule 6, no other process took steps as `p` meanwhile.
+- *`p` goes on the same.* By rule 5, the restarted node has the five stored fields of `n`, and the others as
+  `Forget` leaves them. That is the node that `step(n, Event::forget())` gives, since `Forget` changes
+  no stored field and gives each other field one value, whatever it was.
+- *No report is lost.* `p` reported no outcome that only a deleted step wrote, by rule 4 again.
+
+Repeat this for the next crash. ∎
+
+*Proof of the theorem.* By Lemma 4, take an execution without crashes. Nodes share nothing but messages, so
+it is equivalent to one in which they step one at a time. By induction on its steps, each node is
+`decode` of its node in a state that `SynodCluster` reaches, whose `net` holds every message sent so far.
+
+- *Start.* Lemma 1. No message has been sent, as in `Init`.
+- *Step.* Let node `p` take event `e`. By the induction hypothesis, `p`'s node is `decode(t)`, with `t` the
+  node of `p` in a state that `SynodCluster` reaches. By Lemma 3, `t` is in `Node`. The event is a local
+  one, in `LocalEvent`, or a message that was sent to `p`, in `Message` by Lemma 3. So Lemma 2 applies: the
+  new node and the messages sent are those of `Step`. This is the action `Take(p, e)` of `SynodCluster`, or,
+  if it changes no node and sends nothing new, a step in which the specification stutters.
+- *Loss, delay, duplication, reordering.* `net` only grows, and any message in it may be taken at any
+  time, again, or never.
+
+`SynodCluster` satisfies `Consistent` and `OutcomeChosen` in every state it reaches, by **A**. Both speak
+only of `outcome` and of votes cast, so they hold of the Rust nodes at that moment. An outcome reported
+earlier is still held: the step that wrote it was stored, so Lemma 4 keeps it, and no arm of `Step` changes
+an `outcome` that is not `NoDecree`. So `Consistent` compares it with those held now. ∎
+
+The variable `votes` of `SynodCluster` records each vote as it is cast. `Step` does not read it, so the
+Rust needs no counterpart.
+
+Lemma 3 is part of **A**: `TypeOK` is the first conjunct of the invariant `SynodInv`, which
+`SynodInvariantHolds` proves. This is what lets a check over *typed* nodes be enough. The check never has
+to know which nodes are reachable.
+
+Lemma 1 is a comparison of `N` values, which the check `alpha` makes. **Lemma 2 carries the weight.** It
+speaks of more nodes than any computer can visit: 7.5 × 10¹⁵ for 3 nodes, 50 ballots and 2 decrees. The
+rest of this document shows why finitely many comparisons decide it.
+
+## Lemma 2: why finitely many comparisons decide every node
+
+`Step` is a `CASE` with one arm for each kind of event, and `step` a `match` with the same arms. Fix an
+arm. The argument has three parts: what the arm can depend on, what it can do with the rest, and why two
+values for the rest are enough.
+
+### 1. Which fields an arm reads
+
+Two separate programs find the fields of the node that an arm reads:
+
+- `ReadAnalyzer` in [`ultrastate_tla`](../crates/ultrastate_tla), from the parsed specification;
+- [`ultrastate_reads`](../crates/ultrastate_reads), from the source of the generated crate.
+
+Both walk the arm's expression, enter each function it calls, and follow the node through variables.
+Both err on one side: an expression they do not recognize counts as a read of the *whole* node.
+
+A field is **read** when its value is used for anything: in a condition, an index or an argument, or as
+a value written to some field or message. Passing the node on is no read, and neither is leaving a field
+as it was. Copying `nextBal` into `prevBal` reads `nextBal`.
+
+The check fails unless each arm of `step` reads only fields that the same arm of `Step` reads. Call the
+latter `F`, and the other fields `U`. On both sides, then, every field of `U` is unread.
+
+### 2. What an arm can do with a field it does not read
+
+**Lemma 2a (shape).** Fix the event and the values of the fields in `F`. Then, on either side:
+
+1. the messages sent are fixed;
+2. each *part* of each field of `U` in the next node is either **kept**, the part of the node that the arm
+   was given, or a **constant**; which of the two, and which constant, is fixed.
+
+A *part* is a Boolean, an integer, a string, or a set, sequence or tagged union taken whole. A record, a
+tuple or a function is split into the parts of its components.
+
+*Proof.* Everything the arm computes, other than the node passed on, is computed from the event, constants
+and the fields of `F`, or the analysis would have recorded another read. That includes each condition, so
+the path through the arm is fixed, and so are the messages and each value written. The node passed on
+starts as the one given. It changes only by writes to a whole field, to an item of an array, or to a named
+field of such an item, at places and with values that are fixed. A part under no write is kept, and a part
+under one is a constant. ∎
+
+This proof reads the source as ordinary Rust. `ultrastate_reads` refuses a source in which that reading would
+be wrong:
+
+- **State beyond the arguments of a function**: a `static`, `unsafe` code, a foreign function, or the standard
+  library. What remains has no clock, no environment and no memory of earlier calls.
+- **Code that differs between builds**: an attribute such as `cfg`, or a macro other than `assert!` and
+  `debug_assert!`. Those two can only [panic](#overflow-and-panics).
+- **A name that means something else**: a trait, an import that renames or takes every name, two functions of one
+  name in a call, or an `==` that is not the derived one.
+- **A file that is compiled but not read**, or a field that α does not read.
+- **A getter or a conversion that changes a value.** A method with the name of a field must give that field,
+  `case()` the variant held, and `From` into `Event` the same variant and fields.
+- **Writing an item in an unknown way.** An item is written through one function, `at_mut`, whose text must be
+  exactly the one the analysis holds: it reads no item and moves none. A write inside a set, a sequence or a
+  union counts as a read of the whole node.
+
+### 3. Why two values for the unread fields are enough
+
+Fix the event and the values of `F` again. Take two nodes with these values, `t₀` and `t₁`, that differ in
+*every* part of every field of `U` that can take two values.
+
+**Lemma 2b (two fillings).** If `step` and `Step` agree on `t₀` and on `t₁`, they agree on every node with
+these values of `F`.
+
+*Proof.* By 2a the messages are fixed on both sides, so one agreement settles them. In the next node, a
+field of `F` is written with a fixed value or kept, and its value is fixed, so one agreement settles it
+too. Take a part `x` of a field of `U`. Each side keeps it or writes a constant:
+
+| `step` | `Step` | Agreement on `t₀` and `t₁` gives |
+|---|---|---|
+| keeps | keeps | the same on every node |
+| writes `c` | writes `d` | `c = d`, so the same on every node |
+| keeps | writes `d` | `t₀.x = d` and `t₁.x = d`, which is impossible: `t₀.x ≠ t₁.x` |
+| writes `c` | keeps | impossible in the same way |
+
+A part that can take one value only is the same on every node. ∎
+
+One filling would not do. A step that forgets to reset a field agrees with the specification on every node
+in which the field already has its reset value.
+
+### 4. The comparisons made
+
+For each arm, the check runs `step` and has `tla-rs` evaluate `Step` on
+
+> every value of the fields in `F` × every event of the arm × both fillings of `U`.
+
+By 2b this decides the arm, and all arms together decide Lemma 2. ∎
+
+`Node` is a full product of its fields' sets, so "every value of `F`" is a finite list that no
+reachability argument cuts short. The two fillings come from `ValueDomain::other`. Its values differ from
+the first filling's in every part that can take two values.
+
+### 5. An arm with too many values
+
+This applies only to arms that call operators of the specification. An arm without such calls is always
+compared as in section 4, and if it has too many values, the check does not pass.
+
+`StartPolling` reads the votes reported by every node. At 50 ballots these take 154³ = 3,652,264 values,
+too many for `tla-rs` to evaluate the whole arm on each, with each status and event. When an arm has more
+than a million combinations, the check divides the work:
+
+1. `tla-rs` evaluates the operators the arm calls, such as `MaxVoteDec(s)`, on **every** value of the
+   fields they read.
+2. Values on which all of these operators give the same results, and which agree on the fields the arm
+   also reads directly, form a **class**. The arm sees the called fields only through those results, so
+   `Step` does the same thing on a whole class. `tla-rs` evaluates the arm once for each class, each value
+   of the other fields read and each event. It evaluates it with both fillings, to learn which fields the
+   arm keeps.
+3. The Rust `step` runs on **every** value of the fields in `F`, every event and both fillings, and is
+   compared with the outcome of the value's class.
+
+Only evaluations of `Step` are saved. The Rust is never assumed to respect the classes, and no `step` on a
+value of `F` is skipped. An arm that keeps one part of a field and writes another cannot be recorded this
+way, and the check stops with an error.
+
+### Overflow and panics
+
+`step` computes with machine integers, the specification with unbounded ones. Every computation in `step`
+depends only on the event and on `F`, by 2a. So each that can ever happen did happen during the check,
+which compared its result. In a build with overflow checks or debug assertions, `step` may panic where the
+checked build went on. A panic inside `step` gives no node and no message. A program that stops then has
+crashed, which Lemma 4 covers. A program that catches the panic must keep the node it had.
+
+## Which check establishes what
+
+| Fact | Established by | Where |
+|---|---|---|
+| `Consistent`, `OutcomeChosen` and `TypeOK` hold in every reachable state, at any size | TLAPS, run by `make check-proofs` | [`SynodProof.tla`](../examples/paxos/paxos_single/proof/SynodProof.tla) |
+| The proof has no gap: every step checked, no assumption but those listed | `scripts/proof-gate.py` | [`assumptions.txt`](../examples/paxos/paxos_single/proof/assumptions.txt) |
+| The proof's assumptions hold of the crate's constants, and its `Step` is the one proved | by eye: `N ≥ 1`, naturals, `Buggy = FALSE`, and no definition that `SynodPriest` or `SynodCluster` uses is replaced (`X <- Y`) | the crate's configuration |
+| Lemma 1 | check `alpha`, for each `p` | `AlphaCheck::init_nodes` |
+| α of a decoded value is the value decoded | on every node, event and result compared | `obligation_steps/mod.rs`, `decode` |
+| α reads every field of every type, and each getter gives its field | check `obligation_steps`, from the source | `TYPE_FIELDS`, `CoreSource::parse` |
+| The source holds nothing that the analysis would misread, and no file is unread | check `obligation_steps` | `CoreSource::parse` |
+| An arm of `step` reads no field its arm of `Step` does not | check `obligation_steps` | `StepReads` |
+| The fields have the same names and places on both sides | check `obligation_steps` | `StepReads`, `fields_unlike` and `unnamed` |
+| Every event belongs to exactly one arm, and `Step` is defined on it | `ultrastate_tla`'s obligations, run by `gen` | `Obligations::check` |
+| Agreement on every value of `F`, every event, both fillings | check `obligation_steps` | `ObligationSteps::run`, `compare_classes` |
+
+The files named last are those of each check crate, such as
+[`paxos_single_check`](../examples/paxos/paxos_single/out/paxos_single_check/src).
+
+## What the calling program must do
+
+The theorem speaks of programs that keep these rules. `step` cannot enforce them.
+
+1. **Start** each node `p` at `init_node(p)`, with a different `p` for each node, `0 ≤ p < N`, and store that
+   node before its first step.
+2. **Change the state only through `step`**, one event at a time, and keep the node it returns.
+3. **Deliver only messages that were sent in this execution**, unaltered, and only to the node in their field
+   `to`. Loss, delay, duplication and reordering are allowed. Forged or corrupted messages are not, and
+   neither are those of another decision or of an earlier cluster. The messages do not say which decision they
+   belong to, so the program must.
+4. **Store first, and store whole.** Before a message is handed to anyone, the node itself included, and
+   before anyone is told or acts on an outcome, store `outcome`, `last_tried`, `prev_bal`, `prev_dec` and
+   `next_bal` where a crash cannot reach them. Store the five of one node together: after a crash, either all
+   are there or the five stored before. Store in the order of the steps. The node stored is the one `step`
+   gave with that message or outcome, or one that later steps made from it without a crash between. A message
+   whose node was not stored before a crash must never be handed over after it: store an outbox together with
+   the node, or empty it at a restart.
+5. **Restart from the last node stored**, never from an older one, with the other fields as
+   `Event::forget()` leaves them. A node that lost its stored fields must not return under its old number.
+6. **Run each node once.** At most one process runs as `p`. Before `p` starts again, the old process must have
+   stopped, or must no longer reach the store or any node.
+
+Local events need no care. The specification allows each of them at any time.
+
+Rule 4 is easy to break. A program that stores `prev_bal`, crashes, and has not yet stored `prev_dec`
+restarts with a vote for a decree that it never voted for. Its next `LastVote` reports that, and two nodes
+can then decide differently. A run of the committed crate shows it. The rule covers messages to oneself too:
+if one waits in a queue that survives the crash, it can report a state that the node has forgotten. The same
+holds for an outbox that is written apart from the node.
+
+Rule 6 is easy to break where a scheduler replaces nodes it takes for dead. On Kubernetes, deleting a pod by
+force while its machine is out of reach can leave the old process running, and a `StatefulSet` then starts
+a second one. Delete such a pod only once its machine is known to be off.
+
+## What is trusted
+
+An error in one of these could make the theorem false although every check passes.
+
+- **`tlapm` and its provers**, Z3, Zenon and Isabelle, for **A**.
+- **`tla-rs`**, which parses the specification and evaluates `Step` for **B**; and that it and `tlapm`
+  understand these modules alike. Its model checking is compared with that of TLC
+  [on 23 models](../conformance).
+- **The two analyses of reads.** They are programs, tested and reviewed but not proved. The check tests
+  both again on 20,000 random nodes for each arm: the arm must give the same result when the unread fields
+  are drawn anew, and `step` must agree with `Step` on both draws.
+- **α and `decode`.** They are generated with the crate. An α that dropped a field could hide an error
+  in it, which is why the fields of every type are compared by name with those in the source.
+- **The rest of the check crate**, and `ultrastate_tla`. A check crate that was changed by hand shows nothing.
+- **That the source is what `gen` wrote.** The checks look for the errors of a generator, not for Rust written
+  to deceive them.
+- **`Cargo.toml`** of the generated crate, which the check does not read. It must name no dependency, no build
+  script and no other root file than `src/lib.rs`. It is a dozen lines, to be read by eye.
+- **`rustc`** and the hardware. The check and the program are separate builds of the same source.
+- **This argument.** It is written for people, and no machine has checked it.
+
+## What does not follow
+
+- **That a decision is ever reached.** Only safety is proved.
+- **Anything about a crate that was not checked.** A crate for 5 nodes needs its own run. The proof in
+  TLAPS does not need to be repeated.
+- **The same for Multi-Paxos, Viewstamped Replication and Raft.** The check of Lemma 2 is the same for their
+  crates, but **A** is missing: their specifications are model-checked within bounds, not proved. Lemma 4
+  and the rules above are the Synod's too. [These examples come
+  next](../openspec/notes/2026-12-16-next-examples.md).
+- **That the specification is what you want.** [Its departures from the
+  paper](../examples/paxos/paxos_single/paper/README.md) are listed.
+
+## Attempts to break it
+
+A check that passes shows little until it has been seen to fail. These errors were planted by hand in a
+crate for 3 nodes, 50 ballots and 2 decrees, whose cluster has far too many states to explore. Unchanged,
+the crate passes in about 2 minutes on 14 threads: 24,395,542 pairs compared with `Step`, and 350,617,344
+more for `StartPolling`.
+
+| Planted in the Rust | Caught by |
+|---|---|
+| `NextBallot` goes wrong in one rare state, by reading fields it should not | the reads: "`NextBallot` of step reads last_tried, and that of Step does not". **Every pair compared agreed** |
+| `TryNewBallot` forgets to clear `quorum` | the second filling. The first agreed |
+| The greatest vote is wrong for one table of votes in 3,652,264 | the run over every value of `F`, and the reads. **Every other pair agreed** |
+| `LastVote` leaves one part of a vote as it was | the reads, and the first filling |
+
+The first and third show why both halves are needed. Without the analysis of reads, or without running
+`step` on every value, these two errors pass.
+
+`crates/ultrastate_codegen/tests/types/check_crate/check_crate_fixtures_pairs.rs` keeps such cases as
+tests, on smaller specifications.
+
+## Repeating it
+
+```sh
+# A: the proof about the specification, 4 to 6 minutes on 16 cores
+TLA_RS=/path/to/tla-rs make check-proofs
+
+# B: the committed crate against the specification, seconds
+cargo run --release -p paxos_single_check -- alpha
+cargo run --release -p paxos_single_check -- obligation_steps
+
+# The source is what gen writes. Without ULTRASTATE_GENERATOR, the script compares only hashes.
+cargo build --release -p ultrastate_codegen --bin gen
+ULTRASTATE_GENERATOR=target/release/gen scripts/check-generated.py examples/paxos/paxos_single
+```
+
+For another size, write a configuration with your `N`, `MaxBallot` and `MaxDecree`, generate the crate and
+its check crate from it, and run the same two checks on them.

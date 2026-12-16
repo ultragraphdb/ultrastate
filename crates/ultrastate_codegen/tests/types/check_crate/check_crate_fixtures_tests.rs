@@ -31,7 +31,7 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use alpha_counts::alpha_counts;
-use check_crate_fixtures_plants::{plant_tiny, plant_wide};
+use check_crate_fixtures_plants::{plant_class, plant_reads, plant_rest, plant_tiny, plant_wide};
 use check_workspace::{
     build, check, cluster_fixtures, generate, line, number, spec_scratch, succeeded, target,
     write_workspace,
@@ -51,6 +51,12 @@ use code_text::assert_code_contains;
 /// its `from` from its `to`. `wideskip` is `wide` with two bugs in its observers: step agreement
 /// skips each state's first action, and the successor sets skip each state with an odd number of
 /// actions. `widedecode` is `wide` with a bug in its inverse of α: a node's level -1 decodes as 0.
+/// `class`, of ClassCluster, has an arm whose call the obligations abstract; in `classbug` that
+/// arm is wrong on one value of the field it reads, for one event. Steps of `tinyread` and
+/// `tinywhole` agree with `tiny`'s, but `Bump` of `tinyread` also reads `me`, and that of
+/// `tinywhole` holds a construct the analysis of reads does not follow. In the check crate of
+/// `tinyfield`, the position of `me` shows `v`; α in that of `tinyhidden` does not read `out`.
+/// `Append` and `init_node` in `richrest` leave a value in a place a sequence does not use.
 /// The crates are generated from a copy of the cluster fixtures, `spec()`.
 fn workspace() -> &'static Path {
     &fixture_workspace().1
@@ -96,7 +102,11 @@ fn fixture_workspace() -> &'static (PathBuf, PathBuf) {
             "message",
             &["--multiple_out_files"],
         );
+        generate(&spec, &dir, "ClassCluster.cfg", "class", &[]);
         plant_tiny(&spec, &dir);
+        plant_reads(&spec, &dir);
+        plant_class(&spec, &dir);
+        plant_rest(&spec, &dir);
         plant_wide(&spec, &dir);
         write_workspace(
             &dir,
@@ -113,6 +123,13 @@ fn fixture_workspace() -> &'static (PathBuf, PathBuf) {
                 "tinydecode",
                 "wideskip",
                 "widedecode",
+                "class",
+                "classbug",
+                "tinyread",
+                "tinywhole",
+                "tinyfield",
+                "tinyhidden",
+                "richrest",
             ],
         );
         build(&dir);

@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:55:00 UTC
+// Generated:  2026-12-16 12:38:22 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
 // Inputs:     sha256 37b161f1d9c68f01af1764eb24f8b911f40e477c782f591021d7f6c7d9eeddf2
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     cca3046d43cf (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 // Obligations: checked, budget 700000000
 // Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/config/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
-// Content:    sha256 32a6ac6ed2ad4150b35966612b53f782cf4fe02f87239de0044c7b1f32b0e004
+// Content:    sha256 8d27d14a47e7c576af220e1d218d230963d6982158f2ee215d0e90325062345c
 
 //! The type `AlphaCheck`.
 
@@ -41,10 +41,11 @@ pub struct AlphaCheck {
 
 impl AlphaCheck {
     /// Compares α of `init(p)` with `InitNode(p)` by `tla-rs`'s equality for each node id `p`
-    /// of `ids`; a failure names `p` and both values.
+    /// of `ids`, and `init(p)` with the value `InitNode(p)` decodes to; a failure names `p` and
+    /// what differs.
     pub fn init_nodes<N, F>(&mut self, oracle: &Oracle, ids: Range<i32>, init: F)
     where
-        N: Alpha + Debug,
+        N: Alpha + Decode + PartialEq + Debug,
         F: Fn(i32) -> N,
     {
         for p in ids {
@@ -240,7 +241,7 @@ fn members(oracle: &Oracle, set: &str) -> Result<HashSet<ValueKey>, OracleError>
 
 /// `None` when α of `node` equals `InitNode(p)`; else the difference, naming `p`, the node and
 /// both values.
-fn init_node_differs<N: Alpha + Debug>(
+fn init_node_differs<N: Alpha + Decode + PartialEq + Debug>(
     oracle: &Oracle,
     p: i32,
     node: &N,
@@ -248,7 +249,11 @@ fn init_node_differs<N: Alpha + Debug>(
     let generated = node.alpha(oracle)?;
     let spec = oracle.init_node(&Value::Int(p))?;
     if ValueKey::new(generated.clone())? == ValueKey::new(spec.clone())? {
-        return Ok(None);
+        // What α leaves out, such as the places a sequence does not use, must not differ either.
+        let hidden = !matches!(N::decode(&spec), Ok(decoded) if decoded == *node);
+        return Ok(hidden.then(|| {
+            format!("init_node({p}) is not what InitNode({p}) decodes to\nnode: {node:?}")
+        }));
     }
     Ok(Some(format!(
         "α of init_node({p}) is not InitNode({p})\nnode: {node:?}\ngenerated: {generated}\ntla-rs: \

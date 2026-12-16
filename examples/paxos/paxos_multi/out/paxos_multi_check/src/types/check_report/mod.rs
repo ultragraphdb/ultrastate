@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:55:00 UTC
+// Generated:  2026-12-16 12:38:22 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
 // Inputs:     sha256 37b161f1d9c68f01af1764eb24f8b911f40e477c782f591021d7f6c7d9eeddf2
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     cca3046d43cf (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 // Obligations: checked, budget 700000000
 // Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/config/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
-// Content:    sha256 211e50491dbc62268f1de364ea244cbcd760d811420c55890a3ba642aa26e4c6
+// Content:    sha256 17cd51e24542b8c48ad4e86f4ef66ac10f5fd9c661295bce82ed262d65007992
 
 //! The type `CheckReport`.
 
@@ -108,7 +108,10 @@ impl CheckReport {
     /// pair admitted.
     #[must_use]
     pub fn of_obligations(args: &CheckArgs, steps: ObligationSteps, elapsed: Duration) -> Self {
-        let mut failures: Vec<String> = steps.failure().map(str::to_owned).into_iter().collect();
+        let mut failures: Vec<String> = (steps.reads().failure().into_iter())
+            .chain(steps.failure())
+            .map(str::to_owned)
+            .collect();
         if steps.checked() != steps.admitted() {
             failures.push(format!(
                 "{} pairs checked of the {} the obligations admit",

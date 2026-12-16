@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:20 UTC
+// Generated:  2026-12-16 12:54:10 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
 // Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     12e694ab7b8d (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 8b25dbb944ab7df0611ab9e5fbad971ca39470142bd6e8a9ca7b29553324bdbb
+// Content:    sha256 47f0c7da66e0902b59f2b64ef16563b3fecba00f8f177a331a8d2eab4f3f99b8
 
 //! The claims of a receipt, each with how it is established, and what it does not claim.
 
@@ -221,14 +221,41 @@ impl ConformanceReceipt {
                 "- **Step agreement on the obligations' pairs.** The generated `step` and `Step` \
                  agree on every pair of node and event the obligations admit, each decoded by \
                  α's inverse and given back by α. *Checked through `tla-rs`*: {} pairs, {} of \
-                 the arms' joint checks, {} representing abstracted calls, {} of the read-set \
-                 checks.",
+                 the arms' joint checks, {} of these again with the unread fields at other \
+                 values, {} representing abstracted calls, {} of the read-set checks.",
                 thousands(steps.checked()),
                 thousands(arms.iter().map(|a| a.exact()).sum::<u64>()),
+                thousands(arms.iter().map(|a| a.refilled()).sum::<u64>()),
                 thousands(arms.iter().map(|a| a.represented()).sum::<u64>()),
                 thousands(arms.iter().map(|a| a.sampled()).sum::<u64>())
             )?;
+            let classes: u64 = steps.classes().iter().sum();
+            let swept = if classes == 0 {
+                String::new()
+            } else {
+                format!(
+                    " An arm whose calls the obligations abstract is compared on every value of \
+                     the fields it reads: {} pairs.",
+                    thousands(classes)
+                )
+            };
+            writeln!(
+                f,
+                "- **Step agreement on every pair.** The generated `step` and `Step` agree on \
+                 every node of `Node`, reachable or not, and every event of `Event`. *Follows \
+                 from* *Step agreement on the obligations' pairs*, which hold every value of the \
+                 fields an arm reads, and from two analyses: `ultrastate_tla` finds the fields \
+                 each arm of `Step` reads, and `ultrastate_reads` finds in the core's source that \
+                 each of the {} arms of `step` reads no other.{swept} `docs/PROOF_TRANSFER.md` of \
+                 ultrastate gives the argument.",
+                steps.reads().arms().len()
+            )?;
         }
+        self.obligation_claims(f)
+    }
+
+    /// The claims of the obligations of each arm.
+    fn obligation_claims(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(
             f,
             "- **Obligations.** Every arm of `Step` evaluates, keeps the node in `Node`, and \

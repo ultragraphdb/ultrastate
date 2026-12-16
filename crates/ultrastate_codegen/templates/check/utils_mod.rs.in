@@ -1,5 +1,7 @@
 //! A run of one check, a receipt's file, and what a receipt reads besides the checks.
 
+pub(crate) mod core_files;
+pub(crate) mod node_fields;
 pub(crate) mod receipt;
 pub(crate) mod run;
 pub(crate) mod sources;

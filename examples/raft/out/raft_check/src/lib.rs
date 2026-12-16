@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:20 UTC
+// Generated:  2026-12-16 12:38:44 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
 // Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     12e694ab7b8d (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 bdb02d5256c427e64c8f93f1039a062fcb10522804625ce6bb6771ff5dbb9768
+// Content:    sha256 f6d99a9c38a196a280bcf8e937331d47ede93a46e48c7b1129f85b691dcf59d8
 
 //! The conformance checks of `raft`, generated from `RaftCluster.tla`: α of each type of the core
 //! to its `tla-rs` value and its inverse, the cluster as an `ultrastate_sweep` model, α checked
@@ -35,7 +35,7 @@ pub use errors::{CheckError, DecodeError};
 pub use traits::{Alpha, AlphaState, Decode};
 pub use types::{
     AlphaCheck, AlphaCount, CheckArgs, CheckMode, CheckReport, ConformanceReceipt, ControlRun,
-    EdgeCounts, ObligationSteps, RaftClusterModel, StepAgreement, SuccessorSets,
+    EdgeCounts, ObligationSteps, RaftClusterModel, StepAgreement, StepReads, SuccessorSets,
 };
 pub use utils::receipt::{verify_receipt, write_receipt};
 pub use utils::run::run;

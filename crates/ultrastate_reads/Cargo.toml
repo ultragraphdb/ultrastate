@@ -1,0 +1,20 @@
+[package]
+name = "ultrastate_reads"
+description = "Finds, in the Rust source of a generated core, the fields of the node each arm of `step` reads"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+publish = false
+autotests = false
+
+[dependencies]
+# The Rust parser. It shares no code with the generator, whose output this crate reads.
+syn = { version = "2", features = ["full", "visit", "extra-traits"] }
+
+[[test]]
+name = "ultrastate_reads_tests"
+path = "tests/mod.rs"
+
+[lints]
+workspace = true

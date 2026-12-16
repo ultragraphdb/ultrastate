@@ -86,17 +86,24 @@ fn obligations(f: &mut fmt::Formatter<'_>, steps: &ObligationSteps, elapsed: Dur
     let arms = steps.arms();
     writeln!(f, "pairs admitted: {}", steps.admitted())?;
     writeln!(f, "pairs exact: {}", arms.iter().map(|a| a.exact()).sum::<u64>())?;
+    writeln!(f, "pairs refilled: {}", arms.iter().map(|a| a.refilled()).sum::<u64>())?;
     writeln!(f, "pairs represented: {}", arms.iter().map(|a| a.represented()).sum::<u64>())?;
     writeln!(f, "pairs abstracted: {}", arms.iter().map(|a| a.abstracted()).sum::<u128>())?;
     writeln!(f, "pairs sampled: {}", arms.iter().map(|a| a.sampled()).sum::<u64>())?;
     writeln!(f, "pairs checked: {}", steps.checked())?;
     writeln!(f, "pairs agreeing: {}", steps.agreeing())?;
+    writeln!(f, "pairs of every class: {}", steps.classes().iter().sum::<u64>())?;
+    for reads in steps.reads().arms() {
+        let fields: Vec<&str> = reads.fields().iter().map(String::as_str).collect();
+        writeln!(f, "reads {}: {}", reads.tag(), fields.join(", "))?;
+    }
     for a in arms {
         writeln!(
             f,
-            "arm {}: exact {}, represented {}, abstracted {}, sampled {}",
+            "arm {}: exact {}, refilled {}, represented {}, abstracted {}, sampled {}",
             a.tag(),
             a.exact(),
+            a.refilled(),
             a.represented(),
             a.abstracted(),
             a.sampled()

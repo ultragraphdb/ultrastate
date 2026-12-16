@@ -94,3 +94,70 @@ pub(super) fn plant_wide(spec: &Path, dir: &Path) {
         "i32::decode(&x1)?.max(0))",
     );
 }
+
+/// Generates `tinyread`, `tinywhole`, `tinyfield` and `tinyhidden` from the cluster fixtures in
+/// `spec` into `dir`, each with its fault; the steps of all four agree with `Step`.
+pub(super) fn plant_reads(spec: &Path, dir: &Path) {
+    generate(spec, dir, "TinyCluster.cfg", "tinyread", &[]);
+    plant(
+        dir,
+        "tinyread/src/lib.rs",
+        "r.v = narrow(1);",
+        "r.v = narrow(if s.me > 1 { 0 } else { 1 });",
+    );
+    generate(spec, dir, "TinyCluster.cfg", "tinywhole", &[]);
+    plant(
+        dir,
+        "tinywhole/src/lib.rs",
+        "r.v = narrow(1);",
+        "for _ in ID {}\n            r.v = narrow(1);",
+    );
+    generate(spec, dir, "TinyCluster.cfg", "tinyfield", &[]);
+    plant(
+        dir,
+        "tinyfield_check/src/utils/node_fields.rs",
+        "0 => a.me() == b.me(),",
+        "0 => a.v() == b.v(),",
+    );
+    generate(spec, dir, "TinyCluster.cfg", "tinyhidden", &[]);
+    plant(
+        dir,
+        "tinyhidden_check/src/utils/node_fields.rs",
+        "(\"NodeOut\", &[\"node\", \"out\"])",
+        "(\"NodeOut\", &[\"node\"])",
+    );
+}
+
+/// Generates `richrest` from the cluster fixtures in `spec` into `dir`. `Append` of its sequences
+/// of integers leaves a value in the place after the last, and `init_node` starts with one, which α
+/// does not show.
+pub(super) fn plant_rest(spec: &Path, dir: &Path) {
+    let flags = ["--multiple_out_files"];
+    generate(spec, dir, "RichCluster.cfg", "richrest", &flags);
+    plant(
+        dir,
+        "richrest/src/types/int_seq2/mod.rs",
+        "q.len += 1;\n        }\n        q\n",
+        "q.len += 1;
+            if let Some(rest) = q.items.get_mut(usize::from(q.len)) {
+                *rest = narrow(1);
+            }\n        }\n        q\n",
+    );
+    plant(
+        dir,
+        "richrest/src/types/int_seq2/mod.rs",
+        "items: [Self::FILL; 2],\n    };",
+        "items: [Self::FILL, 1],\n    };",
+    );
+}
+
+/// Generates `classbug` from the cluster fixtures in `spec` into `dir`, with its bug.
+pub(super) fn plant_class(spec: &Path, dir: &Path) {
+    generate(spec, dir, "ClassCluster.cfg", "classbug", &[]);
+    plant(
+        dir,
+        "classbug/src/lib.rs",
+        "let top_value = top(s);",
+        "let top_value = if s.votes == [3, 1, 4, 1] && e_d == 73 { 5 } else { top(s) };",
+    );
+}

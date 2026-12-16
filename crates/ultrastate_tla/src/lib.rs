@@ -24,7 +24,8 @@
 //! keeps the node in `Node` and sends at most the outbox's capacity of messages in `Message`,
 //! over every type-admitted state and every event of its tag.
 //! [`Obligations::visit_pairs`] passes each pair of node and event the check evaluates an arm
-//! on, so that the generated `step` can be held to `Step` on them too.
+//! on, so that the generated `step` can be held to `Step` on them too, and
+//! [`Obligations::classes`] gives an abstracted arm on every value of the fields it reads.
 //!
 //! [`Oracle`] evaluates a cluster specification on [`Value`]s, for the checks that hold a
 //! generated core to it: `Step` and `InitNode` applied to values, the initial states and the
@@ -42,10 +43,10 @@ pub use errors::{LoadError, ObligationError, OracleError, SubsetError};
 /// `tla-rs`'s values, which the oracle takes and returns.
 pub use tla_tools_value::Value;
 pub use types::{
-    AdmittedPair, ArmPairs, ArmReport, ClusterShape, ClusterTypes, ClusterVariable, EnumType,
-    Field, FunctionType, IntDomain, Location, ModelCheck, ModelConstant, NodeTypes,
-    ObligationFailure, ObligationReport, ObligationSettings, ObligationSubject, Obligations,
-    OperatorReport, Oracle, PairKind, PairVisit, RecordType, Refusal, Replacement, Sentinel,
-    SeqType, SpecPaths, StateSetComparison, StepArm, SubsetCheck, TlaModel, TlaModule, TlaType,
-    UnionType, ValueKey, Variant, Violation,
+    AdmittedPair, ArmClasses, ArmPairs, ArmReport, ClassOutcome, ClusterShape, ClusterTypes,
+    ClusterVariable, EnumType, Field, FunctionType, IntDomain, Location, ModelCheck, ModelConstant,
+    NodeTypes, ObligationFailure, ObligationReport, ObligationSettings, ObligationSubject,
+    Obligations, OperatorReport, Oracle, PairKind, PairVisit, RecordType, Refusal, Replacement,
+    Sentinel, SeqType, SpecPaths, StateSetComparison, StepArm, SubsetCheck, TlaModel, TlaModule,
+    TlaType, UnionType, ValueKey, Variant, Violation,
 };

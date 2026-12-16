@@ -58,6 +58,10 @@ fn a_passing_fixture_writes_its_receipt_and_verify_accepts_it_at_other_threads()
          *compared by `tla-rs`*: 496 successors generated (496 distinct), 496 from `tla-rs` (496 \
          distinct).\n",
         "α's inverse gives each of the 96 reachable states back from its α",
+        "- **Step agreement on every pair.** The generated `step` and `Step` agree on every node of \
+         `Node`, reachable or not, and every event of `Event`. ",
+        "each of the 5 arms of `step` reads no other. `docs/PROOF_TRANSFER.md`",
+        "- The analyses of the fields each arm reads, ",
         "- **Bisimulation.** ",
         "## Disagreements\n\nNone.",
         "- That the checks catch a bug: no control was run.\n",

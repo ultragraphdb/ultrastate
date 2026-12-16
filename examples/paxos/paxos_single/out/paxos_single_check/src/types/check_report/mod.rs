@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:02 UTC
+// Generated:  2026-12-16 12:21:34 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_single/spec/SynodPriest.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/config/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 bfd4c7afa794d01c33b61e0450db318fda8d0e747e4fcf17045ccdd163cbc24c
+// Content:    sha256 4f75e20dd039716829e1ab9ad1b74a414e4090c58a2920f2c0371202c5f14073
 
 //! The type `CheckReport`.
 
@@ -106,7 +106,10 @@ impl CheckReport {
     /// pair admitted.
     #[must_use]
     pub fn of_obligations(args: &CheckArgs, steps: ObligationSteps, elapsed: Duration) -> Self {
-        let mut failures: Vec<String> = steps.failure().map(str::to_owned).into_iter().collect();
+        let mut failures: Vec<String> = (steps.reads().failure().into_iter())
+            .chain(steps.failure())
+            .map(str::to_owned)
+            .collect();
         if steps.checked() != steps.admitted() {
             failures.push(format!(
                 "{} pairs checked of the {} the obligations admit",

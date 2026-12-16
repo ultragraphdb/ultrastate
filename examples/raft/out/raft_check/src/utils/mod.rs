@@ -5,19 +5,21 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:20 UTC
+// Generated:  2026-12-16 12:38:44 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
 // Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     12e694ab7b8d (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 6889b38191e8db17c9deb546f78e660432cb0442bff079c2a9224403ea457ebe
+// Content:    sha256 9b528546d724fc710962d14c49c0ec3e147c285a3473ce6cb9f1ec45a819838c
 
 //! A run of one check, a receipt's file, and what a receipt reads besides the checks.
 
+pub(crate) mod core_files;
+pub(crate) mod node_fields;
 pub(crate) mod receipt;
 pub(crate) mod run;
 pub(crate) mod sources;

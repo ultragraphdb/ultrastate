@@ -579,6 +579,7 @@ dependencies = [
  "dashmap",
  "paxos_multi",
  "sha2",
+ "ultrastate_reads",
  "ultrastate_sweep",
  "ultrastate_tla",
 ]
@@ -594,6 +595,7 @@ dependencies = [
  "dashmap",
  "paxos_single",
  "sha2",
+ "ultrastate_reads",
  "ultrastate_sweep",
  "ultrastate_tla",
 ]
@@ -652,6 +654,7 @@ dependencies = [
  "dashmap",
  "raft",
  "sha2",
+ "ultrastate_reads",
  "ultrastate_sweep",
  "ultrastate_tla",
 ]
@@ -1063,6 +1066,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ultrastate_reads"
+version = "0.1.0"
+dependencies = [
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "ultrastate_statechart"
 version = "0.1.0"
 dependencies = [
@@ -1112,6 +1122,7 @@ version = "0.1.0"
 dependencies = [
  "dashmap",
  "sha2",
+ "ultrastate_reads",
  "ultrastate_sweep",
  "ultrastate_tla",
  "vsr",

@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:22 UTC
+// Generated:  2026-12-16 12:38:24 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 17b5ec94159913b4b3198cbb11c18ffab8c8c8f57267a2c56a450e27f3519166
+// Content:    sha256 16ca4b22ebe964ad788d9b01c0c8b760d8bf11090f5c84ca0b635f8b38ddd0b5
 
 //! The lines of a `CheckReport`: one `name: value` per line, in a fixed order.
 
@@ -114,6 +114,11 @@ fn obligations(
     )?;
     writeln!(
         f,
+        "pairs refilled: {}",
+        arms.iter().map(|a| a.refilled()).sum::<u64>()
+    )?;
+    writeln!(
+        f,
         "pairs represented: {}",
         arms.iter().map(|a| a.represented()).sum::<u64>()
     )?;
@@ -129,12 +134,22 @@ fn obligations(
     )?;
     writeln!(f, "pairs checked: {}", steps.checked())?;
     writeln!(f, "pairs agreeing: {}", steps.agreeing())?;
+    writeln!(
+        f,
+        "pairs of every class: {}",
+        steps.classes().iter().sum::<u64>()
+    )?;
+    for reads in steps.reads().arms() {
+        let fields: Vec<&str> = reads.fields().iter().map(String::as_str).collect();
+        writeln!(f, "reads {}: {}", reads.tag(), fields.join(", "))?;
+    }
     for a in arms {
         writeln!(
             f,
-            "arm {}: exact {}, represented {}, abstracted {}, sampled {}",
+            "arm {}: exact {}, refilled {}, represented {}, abstracted {}, sampled {}",
             a.tag(),
             a.exact(),
+            a.refilled(),
             a.represented(),
             a.abstracted(),
             a.sampled()

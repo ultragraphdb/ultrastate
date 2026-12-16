@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:02 UTC
+// Generated:  2026-12-16 12:21:34 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_single/spec/SynodPriest.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/config/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 8b3242f9290d9f366d2c15cfbb36935d06fda1afd61533bd6a175ca08896c3b6
+// Content:    sha256 efd8ad3872463c4cd06a8a6b155a8cf8edf77241c4fb8dcbeee410c29d21f0c4
 
 //! The types of the checks, one module each.
 
@@ -28,6 +28,7 @@ mod control_run;
 mod edge_counts;
 mod obligation_steps;
 mod step_agreement;
+mod step_reads;
 mod successor_sets;
 mod synod_cluster_model;
 
@@ -41,5 +42,6 @@ pub use control_run::ControlRun;
 pub use edge_counts::EdgeCounts;
 pub use obligation_steps::ObligationSteps;
 pub use step_agreement::StepAgreement;
+pub use step_reads::StepReads;
 pub use successor_sets::SuccessorSets;
 pub use synod_cluster_model::SynodClusterModel;

@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:55:00 UTC
+// Generated:  2026-12-16 12:38:22 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
 // Inputs:     sha256 37b161f1d9c68f01af1764eb24f8b911f40e477c782f591021d7f6c7d9eeddf2
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     cca3046d43cf (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 // Obligations: checked, budget 700000000
 // Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/config/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
-// Content:    sha256 7e3d1629e50b965807e9ae9b840f2a4d8673f7b6922f3691c68f6f29b7294b01
+// Content:    sha256 ff7229f8e6daf72fc88fdf6ebb5d727540b24947061873f0e9353310b5624aa4
 
 //! What a receipt does not claim: the gaps the checks leave, and what they assume.
 
@@ -41,7 +41,12 @@ impl ConformanceReceipt {
         }
         gaps.push("The definition that `Ballot <-[Voting] MCBallot` replaces, as the specification writes it: `tla-rs` follows the configuration's replacement. Only claims that `tla-rs` alone checks may read the definition; the generated core does not.".to_owned());
         gaps.extend(self.model_gaps());
-        gaps.extend(self.pair_gaps());
+        gaps.push(
+            "The analyses of the fields each arm reads, of the specification in `ultrastate_tla` \
+             and of the core's source in `ultrastate_reads`, are trusted: *Step agreement on \
+             every pair* rests on them. The read-set checks test both on random nodes."
+                .to_owned(),
+        );
         let distinct = thousands(self.model_check.distinct().unwrap_or(0));
         gaps.push(format!(
             "Fingerprints are assumed not to collide on both sides at once: the exploration \
@@ -99,42 +104,6 @@ impl ConformanceReceipt {
                 types.join(", ")
             ));
         }
-        gaps
-    }
-
-    /// The gaps of step agreement on the obligations' pairs.
-    fn pair_gaps(&self) -> Vec<String> {
-        let arms = (self.obligation_steps.obligations())
-            .map(|s| s.arms().to_vec())
-            .unwrap_or_default();
-        let sampled: u64 = arms.iter().map(|a| a.sampled()).sum();
-        let mut gaps = vec![
-            format!(
-                "Agreement of `step` and `Step` on pairs neither reachable nor among the \
-                 obligations': of the read-set checks' pairs, {} random ones are compared.",
-                thousands(sampled)
-            ),
-            "That an arm's result depends only on the fields it reads: the obligations confirm \
-             it on random nodes, not on every node."
-                .to_owned(),
-        ];
-        let abstracted: Vec<&str> = (arms.iter())
-            .filter(|a| a.abstracted() > 0)
-            .map(|a| a.tag())
-            .collect();
-        gaps.push(if abstracted.is_empty() {
-            "Unrealized tuples of call values: none at these bounds, where the obligations \
-             abstract no arm's calls."
-                .to_owned()
-        } else {
-            format!(
-                "For the arms whose calls the obligations abstract, {}, the tuples of call values \
-                 no node gives: they have no pair. {} pairs stand for the {} of those checks.",
-                names(&abstracted),
-                thousands(arms.iter().map(|a| a.represented()).sum::<u64>()),
-                thousands(arms.iter().map(|a| a.abstracted()).sum::<u128>())
-            )
-        });
         gaps
     }
 }

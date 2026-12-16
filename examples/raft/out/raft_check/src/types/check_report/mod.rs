@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:20 UTC
+// Generated:  2026-12-16 12:38:44 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
 // Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     12e694ab7b8d (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 a079e4a0a9ae61772a8c3bdd3bcf7c0c758bcea9e93e7f9cadb17d3e5abd3e54
+// Content:    sha256 1a679b0da7d4a71e429bef8f97d03a295ca68cc0656cf0a7f7050044346d8543
 
 //! The type `CheckReport`.
 
@@ -106,7 +106,10 @@ impl CheckReport {
     /// pair admitted.
     #[must_use]
     pub fn of_obligations(args: &CheckArgs, steps: ObligationSteps, elapsed: Duration) -> Self {
-        let mut failures: Vec<String> = steps.failure().map(str::to_owned).into_iter().collect();
+        let mut failures: Vec<String> = (steps.reads().failure().into_iter())
+            .chain(steps.failure())
+            .map(str::to_owned)
+            .collect();
         if steps.checked() != steps.admitted() {
             failures.push(format!(
                 "{} pairs checked of the {} the obligations admit",

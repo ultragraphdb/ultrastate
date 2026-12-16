@@ -23,7 +23,8 @@ cheap.
 3. **Generate.** `gen` first checks that every arm of `Step` is defined and stays within its types.
    Then it writes the node and the cluster as a Rust crate, and a second crate that checks the first.
 4. **Compare.** The check crate explores every reachable state of the generated cluster and compares
-   its next states with the specification's.
+   its next states with the specification's. It also checks that the Rust `step` gives what the
+   specification's `Step` gives on every node and event at the crate's size, reachable or not.
 5. **Break it on purpose.** A copy generated with a deliberate bug must fail the same checks.
 
 The results go into a receipt beside the crate: each claim with the check behind it, the bounds, the
@@ -67,7 +68,8 @@ assert_eq!(after.node().next_bal(), 1);
 ```
 
 The generated core is `no_std`, allocates nothing and forbids `unsafe`. It does no I/O: the calling
-program sends the messages `step` returns, and stores what must survive a crash.
+program sends the messages `step` returns, and stores what must survive a crash, under
+[rules that the safety of the whole depends on](docs/PROOF_TRANSFER.md#what-the-calling-program-must-do).
 
 ## What has been checked
 
@@ -84,6 +86,12 @@ In each of these states the generated code has exactly the specification's next 
 safety claims checked hold. Each example also has models with other bounds, such as Raft over two
 terms, with 48 million states; not every check runs on those.
 
+Single-decree Paxos also has a [machine-checked proof](examples/paxos/paxos_single/proof) that its
+specification never decides two different values, for any number of nodes, ballots and decrees.
+Because `step` agrees with the specification on every node and event, the proof holds for the generated
+Rust too, at each size whose check passes, even one too large to explore.
+[Why the proof carries over](docs/PROOF_TRANSFER.md) gives the argument and what it rests on.
+
 The method also reproduces a known flaw in a paper. Recovery in *Viewstamped Replication Revisited*,
 as published, can lose a committed operation, as
 [Michael et al. reported in 2017](examples/vsr/paper/README.md#why-the-view-number-survives-a-crash).
@@ -93,13 +101,18 @@ The exploration finds it, and the example's specification repairs it.
 
 - **The specification.** The checks show that the code does what the specification says, not that the
   specification says what you want.
-- **The bounds.** Nothing is shown beyond the model's number of nodes, terms, log entries and crashes.
-  This is exhaustive checking, not a proof.
+- **The bounds.** Nothing is shown about a crate beyond its own number of nodes, terms, log entries and
+  crashes. The safety of Multi-Paxos, Viewstamped Replication and Raft is checked exhaustively within
+  those bounds, not proved. That of single-decree Paxos is proved for every size, and that proof relies
+  on TLAPS, the TLA+ proof system.
 - **The tools.** `tla-rs` reads the specification and serves as the reference in the comparison, so an
   error in it could affect both sides. Its results are compared with those of TLC, the standard TLA+
   checker, [on 23 models](conformance); Viewstamped Replication is not among them. `rustc` is
   trusted too.
-- **The program around the core.** Networking, storage and timers are yours to write and test.
+- **The comparison.** Two programs find which fields of a node each step reads, in the specification and
+  in the Rust. They are tested, not proved.
+- **The program around the core.** Networking, storage and timers are yours to write and test, within
+  [the rules the proof assumes](docs/PROOF_TRANSFER.md#what-the-calling-program-must-do).
 
 ## Try it
 

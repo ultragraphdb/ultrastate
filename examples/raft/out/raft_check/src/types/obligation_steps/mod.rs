@@ -5,43 +5,52 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:20 UTC
+// Generated:  2026-12-16 12:38:44 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
 // Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     12e694ab7b8d (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 cec3790835a98f556a98c61a687dfad9823de10f3bd2cd775e57b710c3672dab
+// Content:    sha256 89a2d79bfaab09b91fbaa54e76594512d7b4ef7f684fab1e3eaaa86ab405080a
 
 //! The type `ObligationSteps`.
+
+mod obligation_steps_classes;
 
 use std::fmt::Debug;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use raft::{step, Event, Node};
+use raft::{step, Event, Node, NodeOut};
 use ultrastate_tla::{
     AdmittedPair, ArmPairs, ObligationSettings, Obligations, Oracle, OracleError, PairKind, Value,
     ValueKey,
 };
 
-use crate::{Alpha, CheckError, Decode};
+use crate::{Alpha, CheckError, Decode, StepReads};
+use obligation_steps_classes::compare_classes;
 
 /// Step agreement on the pairs the obligations admit: each pair of node and event on which
 /// `ultrastate_tla`'s obligations, with the settings of [`ObligationSteps::settings`], evaluate
 /// an arm of `Step` (`Obligations::visit_pairs`). Each pair is decoded into the core's `Node`
-/// and `Event`, α of the decoded values must give the pair back, and the generated `step` and
-/// `tla-rs`'s `Step` must agree through α on the next state and the outbox. The check stops at
-/// the first failure.
-/// No pair is kept.
+/// and `Event`, α of the decoded values must give the pair back, and the generated `step` must
+/// give the Rust value whose α is what `tla-rs`'s `Step` gives. An arm whose calls the
+/// obligations abstract is compared, besides, on every value of the fields it reads.
+///
+/// With [`StepReads`], the pairs decide agreement on every node of `Node` and every event of
+/// `Event`: docs/PROOF_TRANSFER.md gives the argument. The check stops at the first failure. No
+/// pair is kept.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ObligationSteps {
     arms: Vec<ArmPairs>,
     checked: u64,
     agreeing: u64,
     failure: Option<String>,
+    reads: StepReads,
+    /// The pairs of the abstracted arms compared on every value of the fields read, by arm.
+    classes: Vec<u64>,
 }
 
 impl ObligationSteps {
@@ -61,6 +70,7 @@ impl ObligationSteps {
     /// or an arm fits none of their checks.
     pub fn run(oracle: &Oracle, threads: usize) -> Result<Self, CheckError> {
         let obligations = Obligations::new(oracle.model(), Self::settings(threads))?;
+        let reads = StepReads::run(&obligations)?;
         let (checked, agreeing) = (AtomicU64::new(0), AtomicU64::new(0));
         let visit = obligations.visit_pairs(|pair| match compare(oracle, pair, &checked) {
             Ok(None) => {
@@ -69,11 +79,23 @@ impl ObligationSteps {
             }
             Ok(Some(failure)) | Err(failure) => Some(failure),
         })?;
+        let arms = visit.arms().to_vec();
+        let mut failure = visit.into_failure();
+        let mut classes = Vec::with_capacity(arms.len());
+        for index in 0..arms.len() {
+            if failure.is_none() {
+                let (compared, found) = compare_classes(&obligations, oracle, index)?;
+                classes.push(compared);
+                failure = found;
+            }
+        }
         Ok(Self {
-            arms: visit.arms().to_vec(),
+            arms,
             checked: checked.into_inner(),
             agreeing: agreeing.into_inner(),
-            failure: visit.into_failure(),
+            failure,
+            reads,
+            classes,
         })
     }
 
@@ -101,6 +123,19 @@ impl ObligationSteps {
         self.agreeing
     }
 
+    /// The reads of the core's arms against those of the specification's.
+    #[must_use]
+    pub fn reads(&self) -> &StepReads {
+        &self.reads
+    }
+
+    /// For each arm, in `Step`'s order, the pairs compared on every value of the fields it reads
+    /// when the obligations abstract its calls; 0 for any other arm.
+    #[must_use]
+    pub fn classes(&self) -> &[u64] {
+        &self.classes
+    }
+
     /// The first failure, if any: a disagreement, a pair that does not decode or that α does not
     /// give back, or an evaluation that failed.
     #[must_use]
@@ -125,14 +160,23 @@ fn compare(
     let event: Event = decode(oracle, pair.event()).map_err(named)?;
     let failed = |error: OracleError| named(format!("the oracle failed: {error}"));
     let spec = oracle.step(pair.node(), pair.event()).map_err(failed)?;
-    let generated = step(node, event).alpha(oracle).map_err(failed)?;
+    let expected: NodeOut = decode(oracle, &spec).map_err(named)?;
+    let given = step(node, event);
     let _: u64 = checked.fetch_add(1, Ordering::Relaxed);
-    if same(&generated, &spec).map_err(failed)? {
+    // As Rust values, so that nothing α leaves out, such as the places a sequence does not use,
+    // differs either.
+    if given == expected {
         return Ok(None);
     }
+    let generated = given.alpha(oracle).map_err(failed)?;
+    let hidden = if same(&generated, &spec).map_err(failed)? {
+        format!("\nα hides the difference: {given:?}\n  is not {expected:?}")
+    } else {
+        String::new()
+    };
     Ok(Some(format!(
         "step and Step disagree\n{}\nnode: {node:?}\n  as {}\nevent: {event:?}\n  as \
-         {}\ngenerated: {generated}\ntla-rs: {spec}",
+         {}\ngenerated: {generated}\ntla-rs: {spec}{hidden}",
         describe(pair),
         pair.node(),
         pair.event()
@@ -165,6 +209,7 @@ fn same(a: &Value, b: &Value) -> Result<bool, OracleError> {
 fn describe(pair: &AdmittedPair<'_>) -> String {
     let kind = match pair.kind() {
         PairKind::Exact => "exact",
+        PairKind::Refilled => "refilled",
         PairKind::Represented => "represented",
         PairKind::Sampled => "sampled",
     };

@@ -38,16 +38,18 @@ fn the_synod_priest_admits_each_pair_of_its_joint_checks_and_two_per_sample() {
     for (pairs, arm) in visit.arms().iter().zip(report.arms()) {
         assert_eq!(pairs.tag(), arm.tag());
         assert_eq!(u128::from(pairs.exact()), arm.joint());
+        assert_eq!(pairs.refilled(), pairs.exact());
         assert_eq!(
             (pairs.represented(), pairs.abstracted(), pairs.sampled()),
             (0, 0, 200)
         );
     }
-    assert_eq!(visit.admitted(), 53_419 + 14 * 200);
+    assert_eq!(visit.admitted(), 2 * 53_419 + 14 * 200);
     let seen = seen.into_inner().unwrap();
     for pairs in visit.arms() {
         let count = |kind| seen.get(&(pairs.tag().to_owned(), kind)).copied();
         assert_eq!(count(PairKind::Exact), Some(pairs.exact()));
+        assert_eq!(count(PairKind::Refilled), Some(pairs.refilled()));
         assert_eq!(count(PairKind::Sampled), Some(200));
         assert_eq!(count(PairKind::Represented), None);
     }
@@ -119,7 +121,7 @@ fn a_failure_among_the_samples_ends_the_visit_at_its_arm() {
         .unwrap();
     assert_eq!(visit.arms().len(), 1);
     assert_eq!(visit.failure(), Some(&first));
-    assert_eq!(visit.admitted(), visit.arms()[0].exact() + 200);
+    assert_eq!(visit.admitted(), 2 * visit.arms()[0].exact() + 200);
 }
 
 #[test]

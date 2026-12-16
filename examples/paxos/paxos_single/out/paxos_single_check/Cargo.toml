@@ -1,6 +1,6 @@
 # GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 #
-# Generated:  2026-12-16 06:46:02 UTC
+# Generated:  2026-12-16 12:21:34 UTC
 # Generator:  ultrastate_codegen 0.1.0 (gen)
 # Parser:     tla-rs f1f6c668965d
 # Source:     examples/paxos/paxos_single/spec/SynodPriest.tla
@@ -9,7 +9,7 @@
 # Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 # Obligations: checked, budget 200000000
 # Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/config/MCSynodCluster.cfg examples/paxos/paxos_single/out
-# Content:    sha256 6cc75229fbff415b765691c0305885b5c0c2801eaae5c1aed758827963767dd9
+# Content:    sha256 e9987b3b9c6299e91330488665d1c8dfde4a244df7e5e5dc386cf0a1024188ee
 
 [package]
 name = "paxos_single_check"
@@ -30,6 +30,7 @@ path = "tests/mod.rs"
 paxos_single = { path = "../paxos_single" }
 dashmap = "6.1"
 sha2 = "0.11"
+ultrastate_reads.workspace = true
 ultrastate_sweep.workspace = true
 ultrastate_tla.workspace = true
 

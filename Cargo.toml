@@ -6,6 +6,7 @@ members = [
     "crates/ultrastate_bench",
     "crates/ultrastate_sweep",
     "crates/ultrastate_tla",
+    "crates/ultrastate_reads",
     "crates/ultrastate_codegen",
     "examples/paxos/paxos_multi/out/paxos_multi",
     "examples/paxos/paxos_multi/out/paxos_multi_check",
@@ -29,6 +30,7 @@ license = "Apache-2.0"
 ultrastate_statechart = { path = "crates/ultrastate_statechart" }
 ultrastate_sweep = { path = "crates/ultrastate_sweep" }
 ultrastate_tla = { path = "crates/ultrastate_tla" }
+ultrastate_reads = { path = "crates/ultrastate_reads" }
 
 # bbcvc's tla-rs, pinned by commit: the TLA+ checker, front end and oracle (add-tla-generation,
 # D4 and D5). Only ultrastate_tla depends on it, and ultrastate_codegen on its resolved tree and

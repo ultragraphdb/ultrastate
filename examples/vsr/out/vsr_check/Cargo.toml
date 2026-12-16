@@ -1,6 +1,6 @@
 # GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 #
-# Generated:  2026-12-16 06:46:22 UTC
+# Generated:  2026-12-16 12:38:24 UTC
 # Generator:  ultrastate_codegen 0.1.0 (gen)
 # Parser:     tla-rs f1f6c668965d
 # Source:     examples/vsr/spec/VsrReplica.tla
@@ -9,7 +9,7 @@
 # Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 # Obligations: checked, budget 200000000
 # Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-# Content:    sha256 243458522ade553b08da518171b1f23c2d7eefad5afa9ace44dd5d4601b848df
+# Content:    sha256 64d156f75673a663bf676dfafd7739a0620e91edd2d77ebe513a028cf4d0654a
 
 [package]
 name = "vsr_check"
@@ -30,6 +30,7 @@ path = "tests/mod.rs"
 vsr = { path = "../vsr" }
 dashmap = "6.1"
 sha2 = "0.11"
+ultrastate_reads.workspace = true
 ultrastate_sweep.workspace = true
 ultrastate_tla.workspace = true
 

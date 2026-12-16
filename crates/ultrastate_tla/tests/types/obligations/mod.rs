@@ -14,6 +14,8 @@ mod obligations_arms_tests;
 #[cfg(test)]
 mod obligations_check_tests;
 #[cfg(test)]
+mod obligations_classes_tests;
+#[cfg(test)]
 mod obligations_joint_tests;
 #[cfg(test)]
 mod obligations_operator_tests;

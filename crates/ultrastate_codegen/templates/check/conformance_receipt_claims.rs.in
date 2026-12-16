@@ -179,14 +179,41 @@ impl ConformanceReceipt {
                 "- **Step agreement on the obligations' pairs.** The generated `step` and `Step` \
                  agree on every pair of node and event the obligations admit, each decoded by \
                  α's inverse and given back by α. *Checked through `tla-rs`*: {} pairs, {} of \
-                 the arms' joint checks, {} representing abstracted calls, {} of the read-set \
-                 checks.",
+                 the arms' joint checks, {} of these again with the unread fields at other \
+                 values, {} representing abstracted calls, {} of the read-set checks.",
                 thousands(steps.checked()),
                 thousands(arms.iter().map(|a| a.exact()).sum::<u64>()),
+                thousands(arms.iter().map(|a| a.refilled()).sum::<u64>()),
                 thousands(arms.iter().map(|a| a.represented()).sum::<u64>()),
                 thousands(arms.iter().map(|a| a.sampled()).sum::<u64>())
             )?;
+            let classes: u64 = steps.classes().iter().sum();
+            let swept = if classes == 0 {
+                String::new()
+            } else {
+                format!(
+                    " An arm whose calls the obligations abstract is compared on every value of \
+                     the fields it reads: {} pairs.",
+                    thousands(classes)
+                )
+            };
+            writeln!(
+                f,
+                "- **Step agreement on every pair.** The generated `step` and `Step` agree on \
+                 every node of `Node`, reachable or not, and every event of `Event`. *Follows \
+                 from* *Step agreement on the obligations' pairs*, which hold every value of the \
+                 fields an arm reads, and from two analyses: `ultrastate_tla` finds the fields \
+                 each arm of `Step` reads, and `ultrastate_reads` finds in the core's source that \
+                 each of the {} arms of `step` reads no other.{swept} `docs/PROOF_TRANSFER.md` of \
+                 ultrastate gives the argument.",
+                steps.reads().arms().len()
+            )?;
         }
+        self.obligation_claims(f)
+    }
+
+    /// The claims of the obligations of each arm.
+    fn obligation_claims(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(
             f,
             "- **Obligations.** Every arm of `Step` evaluates, keeps the node in `Node`, and \

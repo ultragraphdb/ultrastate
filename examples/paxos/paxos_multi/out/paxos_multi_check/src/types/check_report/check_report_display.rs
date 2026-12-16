@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:55:00 UTC
+// Generated:  2026-12-16 12:38:22 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
 // Inputs:     sha256 37b161f1d9c68f01af1764eb24f8b911f40e477c782f591021d7f6c7d9eeddf2
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     cca3046d43cf (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 // Obligations: checked, budget 700000000
 // Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/config/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
-// Content:    sha256 17b5ec94159913b4b3198cbb11c18ffab8c8c8f57267a2c56a450e27f3519166
+// Content:    sha256 16ca4b22ebe964ad788d9b01c0c8b760d8bf11090f5c84ca0b635f8b38ddd0b5
 
 //! The lines of a `CheckReport`: one `name: value` per line, in a fixed order.
 
@@ -114,6 +114,11 @@ fn obligations(
     )?;
     writeln!(
         f,
+        "pairs refilled: {}",
+        arms.iter().map(|a| a.refilled()).sum::<u64>()
+    )?;
+    writeln!(
+        f,
         "pairs represented: {}",
         arms.iter().map(|a| a.represented()).sum::<u64>()
     )?;
@@ -129,12 +134,22 @@ fn obligations(
     )?;
     writeln!(f, "pairs checked: {}", steps.checked())?;
     writeln!(f, "pairs agreeing: {}", steps.agreeing())?;
+    writeln!(
+        f,
+        "pairs of every class: {}",
+        steps.classes().iter().sum::<u64>()
+    )?;
+    for reads in steps.reads().arms() {
+        let fields: Vec<&str> = reads.fields().iter().map(String::as_str).collect();
+        writeln!(f, "reads {}: {}", reads.tag(), fields.join(", "))?;
+    }
     for a in arms {
         writeln!(
             f,
-            "arm {}: exact {}, represented {}, abstracted {}, sampled {}",
+            "arm {}: exact {}, refilled {}, represented {}, abstracted {}, sampled {}",
             a.tag(),
             a.exact(),
+            a.refilled(),
             a.represented(),
             a.abstracted(),
             a.sampled()

@@ -6,6 +6,7 @@
 mod obligations_abstract;
 mod obligations_arms;
 mod obligations_check;
+mod obligations_classes;
 mod obligations_joint;
 mod obligations_operator;
 mod obligations_pairs;
@@ -53,6 +54,7 @@ pub struct Obligations<'m> {
     admission: Admission,
     fields: Vec<(Symbol, ValueDomain)>,
     base: Vec<Value>,
+    others: Vec<Value>,
     step: DefId,
     arms: Vec<StepArm>,
     plans: Vec<ArmPlan>,
@@ -90,12 +92,13 @@ impl<'m> Obligations<'m> {
         let message = TlaType::Union(types.message().clone());
         let admission = Admission::new(model, &[&node, &event, &message]).map_err(types_error)?;
         let mut fields = Vec::new();
-        let mut base = Vec::new();
+        let (mut base, mut others) = (Vec::new(), Vec::new());
         for field in types.node().fields() {
             let domain = ValueDomain::of(field.ty(), &admission).map_err(types_error)?;
             let first = domain
                 .get(0)
                 .ok_or_else(|| types_error(format!("the field {} has no value", field.name())))?;
+            others.push(domain.other().unwrap_or_else(|| first.clone()));
             base.push(first);
             fields.push((Symbol::intern(field.name()), domain));
         }
@@ -110,6 +113,7 @@ impl<'m> Obligations<'m> {
             admission,
             fields,
             base,
+            others,
             step,
             arms,
             plans,
@@ -213,13 +217,24 @@ impl<'m> Obligations<'m> {
     /// `support` set to the mixed-radix digits of `index`, the first varying fastest, and every
     /// other field at its first value.
     fn node_of(&self, parts: &[(&[usize], u128)]) -> Result<Value, ObligationError> {
-        let mut values = self.base.clone();
+        self.values_of(&self.base, parts)
+            .map(|values| self.record(values))
+    }
+
+    /// The values `rest` of the fields, in `Node`'s order, but for those `parts` set, as
+    /// [`Obligations::node_of`] describes.
+    fn values_of(
+        &self,
+        rest: &[Value],
+        parts: &[(&[usize], u128)],
+    ) -> Result<Vec<Value>, ObligationError> {
+        let mut values = rest.to_vec();
         for &(support, index) in parts {
-            let mut rest = index;
+            let mut left = index;
             for &field in support {
                 let value = self.fields.get(field).and_then(|(_, domain)| {
-                    let value = domain.get(rest % domain.size())?;
-                    rest /= domain.size();
+                    let value = domain.get(left % domain.size())?;
+                    left /= domain.size();
                     Some(value)
                 });
                 match (value, values.get_mut(field)) {
@@ -228,7 +243,7 @@ impl<'m> Obligations<'m> {
                 }
             }
         }
-        Ok(self.record(values))
+        Ok(values)
     }
 
     /// The node whose fields have `values`, in `Node`'s order.

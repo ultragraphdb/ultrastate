@@ -5,8 +5,8 @@
 
 //! A workspace of the crates and check crates generated from a copy of the cluster fixtures or
 //! of a specification folder, built with cargo, and runs of the check binaries. The workspace
-//! takes the repository's lints and lock file and resolves `ultrastate_tla` and
-//! `ultrastate_sweep` by path; it builds offline into a target folder of its own, kept between
+//! takes the repository's lints and lock file and resolves `ultrastate_tla`, `ultrastate_reads`
+//! and `ultrastate_sweep` by path; it builds offline into a target folder of its own, kept between
 //! runs.
 
 #[path = "spec_scratch.rs"]
@@ -66,10 +66,11 @@ pub fn write_workspace(dir: &Path, names: &[&str]) {
         "[workspace]\nresolver = \"2\"\nmembers = [{}]\n\n[workspace.package]\nedition = \
          \"2021\"\nrust-version = \"1.90\"\nversion = \"0.1.0\"\n\n\
          [workspace.dependencies]\nultrastate_sweep = {{ path = \"{sweep}\" }}\nultrastate_tla = \
-         {{ path = \"{tla}\" }}\n\n{lints}",
+         {{ path = \"{tla}\" }}\nultrastate_reads = {{ path = \"{reads}\" }}\n\n{lints}",
         members.join(", "),
         sweep = crates.join("ultrastate_sweep").display(),
         tla = crates.join("ultrastate_tla").display(),
+        reads = crates.join("ultrastate_reads").display(),
     );
     std::fs::write(dir.join("Cargo.toml"), manifest).unwrap();
     let _bytes: u64 = std::fs::copy(repo().join("Cargo.lock"), dir.join("Cargo.lock")).unwrap();

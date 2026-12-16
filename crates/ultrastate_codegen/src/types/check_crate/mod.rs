@@ -10,6 +10,7 @@ mod check_crate_decode_root;
 mod check_crate_files;
 mod check_crate_model;
 mod check_crate_sizes;
+mod check_crate_sources;
 mod check_crate_structs;
 mod check_crate_values;
 mod check_crate_values_root;

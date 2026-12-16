@@ -6,6 +6,7 @@
 mod admitted_pair;
 mod arm_pairs;
 mod arm_report;
+mod class_outcome;
 mod cluster_shape;
 mod cluster_types;
 mod cluster_variable;
@@ -46,6 +47,7 @@ mod violation;
 pub(crate) mod abstract_outcome;
 pub(crate) mod admission;
 pub(crate) mod applied_operator;
+mod arm_classes;
 pub(crate) mod arm_evaluator;
 pub(crate) mod arm_plan;
 pub(crate) mod found;
@@ -58,8 +60,10 @@ pub(crate) mod sampler;
 pub(crate) mod value_domain;
 
 pub use admitted_pair::AdmittedPair;
+pub use arm_classes::ArmClasses;
 pub use arm_pairs::ArmPairs;
 pub use arm_report::ArmReport;
+pub use class_outcome::ClassOutcome;
 pub use cluster_shape::ClusterShape;
 pub use cluster_types::ClusterTypes;
 pub use cluster_variable::ClusterVariable;
