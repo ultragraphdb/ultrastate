@@ -32,7 +32,7 @@ fn alpha_agrees_with_init_node_and_is_injective() {
 
 /// `step` and `Step` agree on every pair of node and event the obligations admit, each checked.
 #[test]
-fn step_agrees_with_step_on_every_pair_the_obligations_admit() {
+__LONG__fn step_agrees_with_step_on_every_pair_the_obligations_admit() {
     let report = run_checks(&["obligation_steps"]);
     assert_eq!(report.mode(), CheckMode::ObligationSteps);
     let steps = report.obligations().unwrap();

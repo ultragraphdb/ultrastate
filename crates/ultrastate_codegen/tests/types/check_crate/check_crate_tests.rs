@@ -368,6 +368,22 @@ fn the_obligations_run_with_the_budget_given() {
 }
 
 #[test]
+fn a_test_that_repeats_more_than_ten_million_evaluations_is_ignored() {
+    let path = "tests/utils/run_tests.rs";
+    let name = "fn step_agrees_with_step_on_every_pair_the_obligations_admit() {";
+    let runs = format!("#[test]\n{name}");
+    assert!(printed(&check(), path).contains(&runs));
+    let at_most = printed(&check().with_evaluations(10_000_000), path);
+    assert_eq!(at_most, printed(&check(), path));
+    let above = printed(&check().with_evaluations(10_000_001), path);
+    let ignored = format!(
+        "#[test]\n#[ignore = \"repeats 10_000_001 evaluations: run the mode \
+         obligation_steps\"]\n{name}"
+    );
+    assert_eq!(above, at_most.replace(&runs, &ignored));
+}
+
+#[test]
 fn a_core_named_as_a_module_of_the_check_crate_is_imported_from_the_root() {
     let named = |core: &str| CheckCrate::new(generated(), synod_model(), core, CONFIG).unwrap();
     for core in ["types", "node", "message", "alpha", "conformance_receipt"] {

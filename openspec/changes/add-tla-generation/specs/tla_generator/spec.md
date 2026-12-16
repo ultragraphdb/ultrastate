@@ -234,6 +234,10 @@ crate to `<out>/<name>/` and name the package `<name>`; the name SHALL match `[a
 - **WHEN** the generator runs with `--check_crate` on a cluster
 - **THEN** it also writes the `std` package `<name>_check` to `<out>/<name>_check/`, with the same headers: α of each type and its inverse, every value of each type of at most 2¹⁶ values it can build, the cluster as an `ultrastate_sweep` model, the binary `<name>_check`, whose modes `plain`, `steps` and `edges` explore, check step agreement and compare successor sets, and whose modes `obligation_steps` and `alpha` check step agreement on the obligations' pairs and check α without exploring, and tests under `tests/` that run `alpha`, `obligation_steps`, and `steps` and `edges` on an exploration bounded at 1,000 states and, built with `--release`, on the complete exploration; on a root module that is not a cluster it writes nothing and says so
 
+#### Scenario: A long check of the obligations' pairs
+- **WHEN** the generator runs with `--check_crate` and the obligations' check runs more than 10,000,000 evaluations
+- **THEN** the check crate's test that runs `obligation_steps` is ignored by default, its reason names the count and the mode, and the mode itself still checks every pair
+
 ### Requirement: Deterministic output with provenance
 Each generated file SHALL open with the repository's license header and a header that states:
 - generated code, not to be edited;

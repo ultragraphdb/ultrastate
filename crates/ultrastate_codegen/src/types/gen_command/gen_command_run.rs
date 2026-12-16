@@ -55,10 +55,12 @@ impl GenCommand {
             )));
         }
         let checked = !self.skips_obligations();
-        if checked {
+        let evaluations = if checked {
             let settings = ObligationSettings::new().with_budget(self.obligation_budget());
-            let _report = Obligations::new(&model, settings)?.check()?;
-        }
+            Obligations::new(&model, settings)?.check()?.evaluations()
+        } else {
+            0
+        };
         let mut inputs = vec![canonical(self.config())?];
         for file in module_files(&model) {
             inputs.push(canonical(&file)?);
@@ -78,7 +80,7 @@ impl GenCommand {
             generated.set_type().to_owned(),
         );
         let check = match check_writer {
-            Some(to) => Some((self.check_files(&generated, &model, &to)?, to)),
+            Some(to) => Some((self.check_files(&generated, &model, &to, evaluations)?, to)),
             None => None,
         };
         let report = writer.write(&generated.crate_files(self.crate_name()), &provenance)?;
@@ -89,8 +91,8 @@ impl GenCommand {
         Ok(gen_report)
     }
 
-    /// The files of the check crate of `generated`, generated from `model`, which `writer`
-    /// writes, and the run's configuration, which its oracle loads, as a path from the check
+    /// The files of the check crate of `generated`, generated from `model` after an obligations'
+    /// check of `evaluations` evaluations, which `writer` writes, and the run's configuration, which its oracle loads, as a path from the check
     /// crate's folder.
     ///
     /// # Errors
@@ -101,11 +103,15 @@ impl GenCommand {
         generated: &GeneratedCrate,
         model: &TlaModel,
         writer: &CrateWriter,
+        evaluations: u64,
     ) -> Result<(Vec<GeneratedFile>, PathBuf), GenError> {
         let dir = canonical(self.out())?.join(writer.dir().file_name().unwrap_or_default());
         let config = relative(&dir, &canonical(self.config())?);
         let check = CheckCrate::new(generated, model, self.crate_name(), &config)?;
-        let files = check.with_budget(self.obligation_budget()).files();
+        let files = check
+            .with_budget(self.obligation_budget())
+            .with_evaluations(evaluations)
+            .files();
         Ok((files, PathBuf::from(config)))
     }
 }

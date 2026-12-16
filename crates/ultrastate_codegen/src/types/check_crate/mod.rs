@@ -34,6 +34,8 @@ pub struct CheckCrate<'g> {
     config: String,
     tla_types: BTreeMap<String, TlaType>,
     budget: u64,
+    /// The evaluations the obligations' check of the core ran; 0 when it did not run.
+    evaluations: u64,
     /// The definitions the configuration replaces, but the core's `NodeOut`.
     replacements: Vec<Replacement>,
     /// Whether the specification's text gives the outbox's capacity.
@@ -79,6 +81,7 @@ impl<'g> CheckCrate<'g> {
             config: config.to_owned(),
             tla_types,
             budget: ObligationSettings::new().budget(),
+            evaluations: 0,
             replacements: (model.replacements(cluster.claims()).into_iter())
                 .filter(|replaced| !(replaced.in_core() && replaced.name() == "NodeOut"))
                 .collect(),
@@ -91,6 +94,17 @@ impl<'g> CheckCrate<'g> {
     #[must_use]
     pub fn with_budget(self, budget: u64) -> Self {
         Self { budget, ..self }
+    }
+
+    /// This check crate, of a core whose obligations' check ran `evaluations` evaluations. Above
+    /// 10,000,000, `cargo test` ignores the test of step agreement on the obligations' pairs,
+    /// which repeats them; the check binary's mode `obligation_steps` runs it at any count.
+    #[must_use]
+    pub fn with_evaluations(self, evaluations: u64) -> Self {
+        Self {
+            evaluations,
+            ..self
+        }
     }
 
     /// The check crate's name and folder: the core's name with `_check`.
