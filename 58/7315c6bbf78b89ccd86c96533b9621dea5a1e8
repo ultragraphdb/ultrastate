@@ -1,0 +1,33 @@
+openspec/changes/add-tla-generation/specs/tla_conformance/spec.md
+  s_7fe132aa4b94e0::t_8f1b901d1a33ba 165-166,198-200
+  s_7fe132aa4b94e0::t_b5dd2bb1db48ff 201
+crates/ultrastate_codegen/src/types/check_crate/mod.rs
+  s_7fe132aa4b94e0::t_8f1b901d1a33ba 37,83
+crates/ultrastate_codegen/src/types/check_crate/check_crate_values.rs
+  s_7fe132aa4b94e0::t_8f1b901d1a33ba 121-122
+  s_7fe132aa4b94e0::t_bf751c38e11a8a 123-124
+examples/paxos/paxos_simple/out/paxos_single_check/src/types/conformance_receipt/conformance_receipt_gaps.rs
+  s_7fe132aa4b94e0::t_337ef0e04b56a8 8,15,40
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_receipt_text_tests.rs
+  s_7fe132aa4b94e0::t_965ee0cdc64d87 92,94-95
+  s_7fe132aa4b94e0::t_2e7e0d0e18bbef 6,8,54-91,93,96-101
+  s_7fe132aa4b94e0::t_0b27c5cbbfad12 102
+crates/ultrastate_codegen/src/types/check_crate/check_crate_files.rs
+  s_7fe132aa4b94e0::t_8f1b901d1a33ba 263-264,268-283
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "587315c6bbf78b89ccd86c96533b9621dea5a1e8",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
