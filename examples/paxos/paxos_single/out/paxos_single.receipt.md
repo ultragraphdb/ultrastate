@@ -66,7 +66,7 @@ The headers of the files of `paxos_single` and `paxos_single_check` record the g
 
 - Generator: `ultrastate_codegen 0.1.0 (gen)`: 116 files
 - Parser: `tla-rs f1f6c668965d`: 116 files
-- Source: `examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)`: 116 files
+- Source: `examples/paxos/paxos_single/spec/SynodPriest.tla (ultrastate 13ebacbf87e5, committed)`: 116 files
 - Obligations: `checked, budget 200000000`: 116 files
 
 The code below the headers, by the SHA-256 of the `Content:` lines of the 116 files in path order: `cd960107131dbbbe651e9a364aa85f8c15826a90e9d1d77bb13401e924e10f12`.
@@ -90,13 +90,13 @@ The checks ran on `tla-rs` f1f6c668965d044d0e055e080f4ce932b3903b46, `ultrastate
 
 Not compared by `--verify`: it changes from run to run.
 
-- Commit: `587315c6bbf7`
+- Commit: `02f9cf01ae90`
 - Threads: 16
 - alpha: 0.0 s
-- obligations: 0.4 s
-- obligation_steps: 1.4 s
-- control: 18.3 s
-- steps: 31.4 s
-- tla-rs: 539.0 s
-- edges: 327.8 s
-- Total: 918.3 s
+- obligations: 0.3 s
+- obligation_steps: 0.9 s
+- control: 12.7 s
+- steps: 27.7 s
+- tla-rs: 396.4 s
+- edges: 237.5 s
+- Total: 675.6 s

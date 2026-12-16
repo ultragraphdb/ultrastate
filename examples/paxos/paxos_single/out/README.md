@@ -61,7 +61,7 @@ what it does not claim, and the commits; a run with a failing check writes nothi
 `--verify` runs the same checks and fails unless the committed receipt agrees above its section
 "Run", which holds the threads and times:
 
-    make receipt-synod          # runs the bug control first; 16 minutes on 16 threads
+    make receipt-synod          # runs the bug control first; 11 minutes on 16 threads
     make verify-receipt-synod   # the nightly run of conformance.yml; 37 minutes on 4 threads
 
 Each push runs `make ci-synod`: a fresh generation compared with the committed crates, the bug
