@@ -1,6 +1,155 @@
 # ultrastate
 
-"There is an emerging idea that AI should use proof assistants like Rocq, Lean, or Isabelle/HOL to verify the software it writes. 
-The proof checker removes the need to trust the AI..."
+ultrastate generates the core of a protocol as Rust from a TLA+ specification, and checks that the
+generated code and the specification behave the same: in every state they can reach within the
+model's bounds, both have the same next states.
 
-[CertiRocq Project](https://zoep.github.io/blog/2026/12/04/certirocq-verified-compiler/)
+> There is an emerging idea that AI should use proof assistants like Rocq, Lean, or Isabelle/HOL to
+> verify the software it writes. The proof checker removes the need to trust the AI.
+>
+> — Zoe Paraskevopoulou, [The CertiRocq Verified Compiler](https://zoep.github.io/blog/2026/12/04/certirocq-verified-compiler/)
+
+ultrastate applies that idea with a model checker in place of a proof assistant. Whoever writes the
+specification, a person or an AI, a machine checks it. The Rust code is
+generated, then compared with the specification. The effort moves to the design, where a change is
+cheap.
+
+## How it works
+
+1. **Specify.** Write the protocol in TLA+: one operator, `Step`, that takes a node and an event and
+   gives the node's next state and the messages it sends, and a cluster of such nodes with a network.
+2. **Check the specification.** [`tla-rs`](https://github.com/bbcvc/tla-rs), a TLA+ model checker in
+   Rust, checks the protocol's claims in every reachable state.
+3. **Generate.** `gen` first checks that every arm of `Step` is defined and stays within its types.
+   Then it writes the node and the cluster as a Rust crate, and a second crate that checks the first.
+4. **Compare.** The check crate explores every reachable state of the generated cluster and compares
+   its next states with the specification's.
+5. **Break it on purpose.** A copy generated with a deliberate bug must fail the same checks.
+
+The results go into a receipt beside the crate: each claim with the check behind it, the bounds, the
+SHA-256 of the inputs, and what is *not* claimed. A run with a failing check writes no receipt.
+
+## What the code looks like
+
+An arm of single-decree Paxos in [TLA+](examples/paxos/paxos_single/spec/SynodPriest.tla):
+
+```tla
+[] e.tag = "NextBallot" ->
+     IF e.b >= s.nextBal THEN Quiet([s EXCEPT !.nextBal = e.b])
+     ELSE Quiet(s)
+```
+
+The Rust [generated from it](examples/paxos/paxos_single/out/paxos_single/src/step/next_ballot.rs):
+
+```rust
+pub(crate) fn step_next_ballot(s: Node, e_b: Int) -> NodeOut {
+    if e_b >= s.next_bal {
+        quiet({
+            let mut r = s;
+            r.next_bal = e_b;
+            r
+        })
+    } else {
+        quiet(s)
+    }
+}
+```
+
+A program calls it through `step`, a pure function:
+
+```rust
+use paxos_single::{init_node, step, Event};
+
+let priest = init_node(0);
+let event = Event::next_ballot(0, 1).expect("ballot 1 lies within the model's bounds");
+let after = step(priest, event);
+assert_eq!(after.node().next_bal(), 1);
+```
+
+The generated core is `no_std`, allocates nothing and forbids `unsafe`. It does no I/O: the calling
+program sends the messages `step` returns, and stores what must survive a crash.
+
+## What has been checked
+
+Four consensus protocols, each taken from its paper, with three nodes:
+
+| Example                                               | Bounds                                                        | Reachable states | Receipt |
+|-------------------------------------------------------|---------------------------------------------------------------|-----------------:|---------|
+| [Single-decree Paxos](examples/paxos/paxos_single)    | 2 ballots, 2 decrees                                          |        3,085,868 | [receipt](examples/paxos/paxos_single/out/paxos_single.receipt.md) |
+| [Multi-Paxos](examples/paxos/paxos_multi)             | 2 ballots, 2 decrees, 2 decree numbers                        |        3,058,495 | [receipt](examples/paxos/paxos_multi/out/paxos_multi.receipt.md) |
+| [Viewstamped Replication](examples/vsr)               | 2 views, a log of 1 entry, one crash of each of two replicas  |       18,182,118 | [receipt](examples/vsr/out/vsr.receipt.md) |
+| [Raft](examples/raft)                                 | 1 election term, logs of 2 entries, 1 command                 |          403,101 | [receipt](examples/raft/out/raft.receipt.md) |
+
+In each of these states the generated code has exactly the specification's next states, and the
+safety claims checked hold. Each example also has models with other bounds, such as Raft over two
+terms, with 48 million states; not every check runs on those.
+
+The method also reproduces a known flaw in a paper. Recovery in *Viewstamped Replication Revisited*,
+as published, can lose a committed operation, as
+[Michael et al. reported in 2017](examples/vsr/paper/README.md#why-the-view-number-survives-a-crash).
+The exploration finds it, and the example's specification repairs it.
+
+## What you still have to trust
+
+- **The specification.** The checks show that the code does what the specification says, not that the
+  specification says what you want.
+- **The bounds.** Nothing is shown beyond the model's number of nodes, terms, log entries and crashes.
+  This is exhaustive checking, not a proof.
+- **The tools.** `tla-rs` reads the specification and serves as the reference in the comparison, so an
+  error in it could affect both sides. Its results are compared with those of TLC, the standard TLA+
+  checker, [on 23 models](conformance); Viewstamped Replication is not among them. `rustc` is
+  trusted too.
+- **The program around the core.** Networking, storage and timers are yours to write and test.
+
+## Try it
+
+You need Rust 1.89 or later. The first build fetches `tla-rs` from GitHub.
+
+```sh
+# Explore every state of the generated Paxos cluster: 3,085,868 states, about a second on 16 threads
+cargo run --release -p paxos_single_check -- plain
+
+# Compare the next states of the first 100,000 states with the specification's
+cargo run --release -p paxos_single_check -- edges --max_states=100000
+```
+
+Generate the two Paxos crates yourself:
+
+```sh
+cargo build --release -p ultrastate_codegen
+mkdir -p target/try
+target/release/gen --multiple_out_files --check_crate --folder_out_name=paxos_single \
+    examples/paxos/paxos_single/spec \
+    examples/paxos/paxos_single/spec/config/MCSynodCluster.cfg \
+    target/try
+```
+
+To specify a protocol of your own, start from [the examples' method](examples/README.md) and the
+[subset of TLA+](openspec/specs/tla_core/spec.md) the generator accepts.
+
+## Status
+
+ultrastate is at version 0.1 and under active development. The example crates show the method. They are not
+production implementations: each accepts only values within its model's bounds, and leaves out parts
+of its protocol, such as changing the group's members. Each example lists what it leaves out in
+`paper/README.md`.
+
+## What is where
+
+| Path                                                     | Holds                                                                        |
+|----------------------------------------------------------|------------------------------------------------------------------------------|
+| [`crates/ultrastate_codegen`](crates/ultrastate_codegen) | The generator, `gen`                                                         |
+| [`crates/ultrastate_tla`](crates/ultrastate_tla)         | Reads specifications through `tla-rs`, and checks them before generation     |
+| [`crates/ultrastate_sweep`](crates/ultrastate_sweep)     | Explores every state of a model; a port of [stateright](https://github.com/stateright/stateright) |
+| [`crates/ultrastate_statechart`](crates/ultrastate_statechart) | Hierarchical state machines declared in Rust; independent of the generator |
+| [`examples`](examples)                                   | The four protocols: paper, specification, generated crates                   |
+| [`conformance`](conformance)                             | The models on which `tla-rs` is compared with TLC                            |
+| [`openspec/specs`](openspec/specs)                       | The requirements on all of the above                                         |
+
+[`RELATED_WORK.md`](RELATED_WORK.md) compares ultrastate with other ways from a specification to code.
+[`AGENTS.md`](AGENTS.md) holds the conventions for contributing, and `make` lists the targets.
+
+## License
+
+[Apache 2.0](LICENSE). Files ported from stateright also keep its
+[MIT notice](crates/ultrastate_sweep/LICENSE-stateright).

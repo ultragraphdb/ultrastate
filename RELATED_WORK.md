@@ -82,6 +82,35 @@ tool. ultrastate's check is of this kind.
 
 - [Validating High-Level Synthesis](https://cseweb.ucsd.edu/~lerner/papers/hls.pdf)
 
+## A compiler proved correct
+
+**CertiRocq** compiles programs written in the proof assistant Rocq to C. Since December 2026 a
+machine-checked proof covers every pass: if a well-typed program evaluates to a value, the generated C
+code returns the same value, unless the garbage collector runs out of memory and aborts. A second
+theorem connects it to the verified C compiler CompCert, down to assembly. The proof leaves out the
+step that reads the Rocq term, written in OCaml, and primitives replaced by C functions, such as
+machine integers.
+
+The proof holds for every program the theorem covers, so it needs no check of each output and has no
+bounds. ultrastate checks each generated crate instead, within the model's bounds, and trusts `rustc`.
+The two also start from different places:
+
+- **The source.** CertiRocq compiles a functional program that runs to a result. That the program is
+  right is a separate proof in Rocq. ultrastate starts from a TLA+ specification of a distributed
+  protocol, whose claims a model checker checks without a hand-written proof.
+- **The output.** CertiRocq's C code keeps its values in a garbage-collected heap, and the theorem
+  assumes that the collector meets its specification. ultrastate's core is one step of a node, and
+  allocates nothing.
+
+AI agents wrote much of CertiRocq's recent code and proofs. The author's account of three new compiler
+passes shows why the check matters: the agents' first versions were wrong, and the attempt to prove
+them produced the counterexamples. What remains to trust there is "the statement of the theorem, the
+semantics of the target code, and the proof checker". For ultrastate it is the specification, the
+bounds, `tla-rs` and `rustc`.
+
+- [The CertiRocq Verified Compiler, Zoe Paraskevopoulou, 2026](https://zoep.github.io/blog/2026/12/04/certirocq-verified-compiler/)
+- [CertiRocq repository](https://github.com/CertiRocq/certirocq)
+
 ## State counts compared with TLC
 
 **fmspec** translates its own intermediate language into TLA+ and compares its results with TLC's
@@ -102,4 +131,5 @@ ultrastate's.
 
 Like MongoDB's and Mocket's results, the equivalence holds within the bounds checked. Beyond them it
 rests on the generator translating each TLA+ construct correctly. That is an argument, not a proof.
-A proof would need the generator's rules verified, as Blech, Glesner and Leitner did for Statecharts.
+A proof would need the generator's rules verified, as Blech, Glesner and Leitner did for Statecharts
+and CertiRocq does for Rocq programs.
