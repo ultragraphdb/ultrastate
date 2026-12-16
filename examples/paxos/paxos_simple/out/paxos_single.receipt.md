@@ -23,7 +23,7 @@ Each claim holds within the bounds above.
 - **Claims of the generated cluster.** Through α, `TypeOK`, `Consistent` and `OutcomeChosen` hold in every reachable state of the generated cluster, and each of its behaviours satisfies `VotingSpec` (it refines `Voting`). *Follows from* the claims of the specification and *Bisimulation*. The exploration also checks `Consistent` on the generated cluster itself, as the core translates it: none violated.
 - **Step agreement on the reachable pairs.** The generated `step` and `Step` agree, through α on the next state and the outbox, on every distinct pair of node and event the exploration applies. *Explored by `ultrastate_sweep`* and *compared by `tla-rs`*: 86,256 pairs applied, 86,256 checked.
 - **Step agreement on the obligations' pairs.** The generated `step` and `Step` agree on every pair of node and event the obligations admit, each decoded by α's inverse and given back by α. *Checked through `tla-rs`*: 613,419 pairs, 53,419 of the arms' joint checks, 0 representing abstracted calls, 560,000 of the read-set checks.
-- **Obligations.** Every arm of `Step` evaluates, keeps the node in `Node`, and sends at most the outbox's capacity of messages, each in `Message`, on every type-admitted node and every event of its tag. *Checked by `ultrastate_tla`'s obligations* with their default settings, arm by arm:
+- **Obligations.** Every arm of `Step` evaluates, keeps the node in `Node`, and sends at most the outbox's capacity of messages, each in `Message`, on every type-admitted node and every event of its tag. *Checked by `ultrastate_tla`'s obligations* with their default settings and a budget of 200,000,000 evaluations a check, arm by arm:
   - `TryNewBallot`: 18 pairs jointly; its read set confirmed on 20,000 random nodes
   - `SendNextBallot`: 27 pairs jointly; its read set confirmed on 20,000 random nodes
   - `NextBallot`: 18 pairs jointly; its read set confirmed on 20,000 random nodes
@@ -47,6 +47,7 @@ None. `tla-rs` found no invariant or property violated, α no failure, and the o
 ## Not claimed
 
 - Anything outside the bounds: the model's constants at other values.
+- The definition that `Ballot <-[Voting] MCBallot` replaces, as the specification writes it: `tla-rs` follows the configuration's replacement. Only claims that `tla-rs` alone checks may read the definition; the generated core does not.
 - Liveness: no property of the model has a temporal part beyond its state predicates and actions.
 - Freedom from deadlock: the model does not check it.
 - A proof: this run checks no TLAPS proof.
@@ -66,9 +67,9 @@ The headers of the files of `paxos_single` and `paxos_single_check` record the g
 - Generator: `ultrastate_codegen 0.1.0 (gen)`: 116 files
 - Parser: `tla-rs f1f6c668965d`: 116 files
 - Source: `examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate 607914a273f0, committed)`: 116 files
-- Obligations: `checked`: 116 files
+- Obligations: `checked, budget 200000000`: 116 files
 
-The code below the headers, by the SHA-256 of the `Content:` lines of the 116 files in path order: `14eeefa39533a34be4b62391d01426da974f3076731e7ef99f96a958885e4883`.
+The code below the headers, by the SHA-256 of the `Content:` lines of the 116 files in path order: `cd960107131dbbbe651e9a364aa85f8c15826a90e9d1d77bb13401e924e10f12`.
 
 The checks ran on `tla-rs` f1f6c668965d044d0e055e080f4ce932b3903b46, `ultrastate_tla`'s pin. The specification, by the SHA-256 of the configuration and of each module the model reads:
 
@@ -89,13 +90,13 @@ The checks ran on `tla-rs` f1f6c668965d044d0e055e080f4ce932b3903b46, `ultrastate
 
 Not compared by `--verify`: it changes from run to run.
 
-- Commit: `6eb8b1d88552, with uncommitted changes`
+- Commit: `587315c6bbf7`
 - Threads: 16
 - alpha: 0.0 s
 - obligations: 0.4 s
-- obligation_steps: 1.1 s
-- control: 14.0 s
-- steps: 26.1 s
-- tla-rs: 448.7 s
-- edges: 236.9 s
-- Total: 727.2 s
+- obligation_steps: 1.4 s
+- control: 18.3 s
+- steps: 31.4 s
+- tla-rs: 539.0 s
+- edges: 327.8 s
+- Total: 918.3 s
