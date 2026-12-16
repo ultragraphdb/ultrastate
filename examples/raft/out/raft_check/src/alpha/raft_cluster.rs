@@ -5,20 +5,20 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 05:47:30 UTC
+// Generated:  2026-12-16 06:46:20 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
-// Inputs:     sha256 7a4bc257716eec3bf1da0e03e67465dc31589a402b74ebbb5426e540c65f7740
-// Commit:     6eb8b1d88552 (for information)
+// Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
+// Commit:     65ff988fd01a, uncommitted changes (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
-// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 5eae681ee6a6260d00d4f8f3f6a035ff8ce36a1a254950de640e80d8ce12a631
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
+// Content:    sha256 971239af0ef5e4c95fe19defa0c6c815f37ed76896a703bcbfcf3759cac16227
 
 //! α of `RaftCluster`, the state of `RaftCluster.tla`: α of `nodes`, `net`, `elected`,
-//! `committed`, `applied`, in the order the specification declares them, and whether α's inverse
-//! gives each back.
+//! `inherited`, `committed`, `applied`, in the order the specification declares them, and whether
+//! α's inverse gives each back.
 
 use std::sync::Arc;
 
@@ -33,19 +33,21 @@ impl AlphaState for RaftCluster {
             self.nodes().alpha(oracle)?,
             self.net().alpha(oracle)?,
             self.elected().alpha(oracle)?,
+            self.inherited().alpha(oracle)?,
             self.committed().alpha(oracle)?,
             self.applied().alpha(oracle)?,
         ]))
     }
 
     fn state_decoded_from(&self, state: &[Value]) -> Result<bool, DecodeError> {
-        let [v0, v1, v2, v3, v4] = state else {
+        let [v0, v1, v2, v3, v4, v5] = state else {
             return Ok(false);
         };
         Ok(self.nodes().decoded_from(v0)?
             && self.net().decoded_from(v1)?
             && self.elected().decoded_from(v2)?
-            && self.committed().decoded_from(v3)?
-            && self.applied().decoded_from(v4)?)
+            && self.inherited().decoded_from(v3)?
+            && self.committed().decoded_from(v4)?
+            && self.applied().decoded_from(v5)?)
     }
 }

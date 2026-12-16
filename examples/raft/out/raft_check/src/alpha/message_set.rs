@@ -5,18 +5,18 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 05:47:30 UTC
+// Generated:  2026-12-16 06:46:20 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
-// Inputs:     sha256 7a4bc257716eec3bf1da0e03e67465dc31589a402b74ebbb5426e540c65f7740
-// Commit:     6eb8b1d88552 (for information)
+// Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
+// Commit:     65ff988fd01a, uncommitted changes (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
-// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 6326314b1fb9160e37984c04964bb752aca2ce57958213663575cca15ff55315
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
+// Content:    sha256 5a08820bf73e95dd81b5358224565bd48289ba29896607d265d2fc2d8062b88f
 
-//! α of `MessageSet` (RaftCluster.tla:39): the set of its elements.
+//! α of `MessageSet` (RaftCluster.tla:66): the set of its elements.
 
 use raft::MessageSet;
 use ultrastate_tla::{Oracle, OracleError, Value};

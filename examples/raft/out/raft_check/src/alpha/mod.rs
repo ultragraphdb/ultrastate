@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 05:47:30 UTC
+// Generated:  2026-12-16 06:46:20 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
-// Inputs:     sha256 7a4bc257716eec3bf1da0e03e67465dc31589a402b74ebbb5426e540c65f7740
-// Commit:     6eb8b1d88552 (for information)
+// Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
+// Commit:     65ff988fd01a, uncommitted changes (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
-// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 6478f2246cb8028fa48c24d44c982497e57041187bafcecdc5aeeafaffb2e4e6
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
+// Content:    sha256 e7ccd67d42fb80744754e4ba4e8cb2637ee9e9ffa3cd420817ec813048a646fb
 
 //! α: each type of `raft` as its `tla-rs` value, one module per type, and α of the integers,
 //! Booleans, sets of integers, functions and sequences the types hold.
@@ -33,6 +33,7 @@ mod node;
 mod node_out;
 mod raft_cluster;
 mod role;
+mod term_index_term_value_set;
 mod term_server_set;
 
 use raft::{Int, Set};

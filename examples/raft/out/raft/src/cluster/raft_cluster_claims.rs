@@ -5,23 +5,23 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 05:47:30 UTC
+// Generated:  2026-12-16 06:46:20 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
-// Inputs:     sha256 7a4bc257716eec3bf1da0e03e67465dc31589a402b74ebbb5426e540c65f7740
-// Commit:     6eb8b1d88552 (for information)
+// Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
+// Commit:     65ff988fd01a, uncommitted changes (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
-// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 a5d149d67542e94142c44f305bf4de9d28cad0afcd4ad0892a51341ffa36e625
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
+// Content:    sha256 47090bedeff2c48843a0ab18e9c088ddf4818739ad460b25dbcd91e8882a9760
 
 //! The claims of `RaftCluster`.
 
 use crate::{at, narrow, Entry, RaftCluster, Role, MAX_LOG, SERVER};
 
 impl RaftCluster {
-    /// `ElectionSafety` (RaftCluster.tla:78).
+    /// `ElectionSafety` (RaftCluster.tla:108).
     #[must_use]
     pub fn election_safety(&self) -> bool {
         self.elected
@@ -29,7 +29,7 @@ impl RaftCluster {
             .all(|x| self.elected.iter().all(|y| !(x.0 == y.0) || (x.1 == y.1)))
     }
 
-    /// `LogMatching` (RaftCluster.tla:93).
+    /// `LogMatching` (RaftCluster.tla:123).
     #[must_use]
     pub fn log_matching(&self) -> bool {
         SERVER.iter().copied().all(|p| {
@@ -46,24 +46,37 @@ impl RaftCluster {
         })
     }
 
-    /// `LeaderCompleteness` (RaftCluster.tla:102).
+    /// `LeaderCompleteness` (RaftCluster.tla:134).
     #[must_use]
     pub fn leader_completeness(&self) -> bool {
         self.committed.iter().all(|c| {
-            SERVER.iter().copied().all(|p| {
-                !((at(&self.nodes, p).state == Role::Leader)
-                    && (i32::from(at(&self.nodes, p).current_term) > c.1))
-                    || ((c.0 <= at(&self.nodes, p).log.len())
-                        && (at(&self.nodes, p).log.item(c.0)
-                            == (Entry {
-                                term: narrow(c.2),
-                                val: narrow(c.3),
-                            })))
-            })
+            self.elected
+                .iter()
+                .all(|x| !(x.0 > c.1) || self.inherited.contains((x.0, c.0, c.2, c.3)))
+                && SERVER.iter().copied().all(|p| {
+                    !((at(&self.nodes, p).state == Role::Leader)
+                        && (i32::from(at(&self.nodes, p).current_term) > c.1))
+                        || ((c.0 <= at(&self.nodes, p).log.len())
+                            && (at(&self.nodes, p).log.item(c.0)
+                                == (Entry {
+                                    term: narrow(c.2),
+                                    val: narrow(c.3),
+                                })))
+                })
         })
     }
 
-    /// `StateMachineSafety` (RaftCluster.tla:109).
+    /// `AppliedCommitted` (RaftCluster.tla:145).
+    #[must_use]
+    pub fn applied_committed(&self) -> bool {
+        self.applied.iter().all(|a| {
+            self.committed
+                .iter()
+                .any(|c| (c.0 == a.0) && (c.2 == a.1) && (c.3 == a.2))
+        })
+    }
+
+    /// `StateMachineSafety` (RaftCluster.tla:149).
     #[must_use]
     pub fn state_machine_safety(&self) -> bool {
         self.applied.iter().all(|c| {

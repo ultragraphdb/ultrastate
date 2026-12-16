@@ -4,7 +4,7 @@
 \* SPDX-License-Identifier: Apache-2.0
 (***************************************************************************)
 (* The model of MCRaftCluster, loaded with MCRaftClusterBuggy.cfg, which   *)
-(* sets Buggy to TRUE: the bug control generates its server from it.       *)
+(* sets Buggy to TRUE over two terms: LeaderCompleteness must fail.        *)
 (***************************************************************************)
 EXTENDS MCRaftCluster
 =============================================================================

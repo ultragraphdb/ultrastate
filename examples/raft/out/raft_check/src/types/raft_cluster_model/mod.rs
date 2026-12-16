@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 05:47:30 UTC
+// Generated:  2026-12-16 06:46:20 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
-// Inputs:     sha256 7a4bc257716eec3bf1da0e03e67465dc31589a402b74ebbb5426e540c65f7740
-// Commit:     6eb8b1d88552 (for information)
+// Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
+// Commit:     65ff988fd01a, uncommitted changes (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
-// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 b149f57b9dcbb4b03386ad4f0bb5ba1d8fda3d32b5aa2acf6d5136dd937189fe
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
+// Content:    sha256 f21cee452ffb3c1a43c93b96dfc3927ece0208488ea756985aaee7cff5992090
 
 //! The type `RaftClusterModel`.
 
@@ -23,7 +23,7 @@ use ultrastate_sweep::{Model, Property};
 
 /// The cluster of `RaftCluster.tla` as an `ultrastate_sweep` model: `RaftCluster::init`, the
 /// actions of a state and `next`, with the invariants the core translates as properties:
-/// `ElectionSafety`, `LogMatching`, `LeaderCompleteness`, `StateMachineSafety`.
+/// `ElectionSafety`, `LogMatching`, `LeaderCompleteness`, `AppliedCommitted`, `StateMachineSafety`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub struct RaftClusterModel;
@@ -33,7 +33,14 @@ impl RaftClusterModel {
     pub const CONFIG: &'static str = "MCRaftCluster.cfg";
 
     /// The variables of `RaftCluster.tla`, in the order it declares them.
-    pub const VARIABLES: [&'static str; 5] = ["nodes", "net", "elected", "committed", "applied"];
+    pub const VARIABLES: [&'static str; 6] = [
+        "nodes",
+        "net",
+        "elected",
+        "inherited",
+        "committed",
+        "applied",
+    ];
 }
 
 impl Model for RaftClusterModel {
@@ -58,6 +65,9 @@ impl Model for RaftClusterModel {
             Property::always("LogMatching", |_, s: &RaftCluster| s.log_matching()),
             Property::always("LeaderCompleteness", |_, s: &RaftCluster| {
                 s.leader_completeness()
+            }),
+            Property::always("AppliedCommitted", |_, s: &RaftCluster| {
+                s.applied_committed()
             }),
             Property::always("StateMachineSafety", |_, s: &RaftCluster| {
                 s.state_machine_safety()

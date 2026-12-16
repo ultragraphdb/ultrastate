@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 05:47:30 UTC
+// Generated:  2026-12-16 06:46:20 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
-// Inputs:     sha256 7a4bc257716eec3bf1da0e03e67465dc31589a402b74ebbb5426e540c65f7740
-// Commit:     6eb8b1d88552 (for information)
+// Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
+// Commit:     65ff988fd01a, uncommitted changes (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
-// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 8925f59a57da35cbc9de55047719b97fd81823a20d5611cad01b25b5feac79cd
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
+// Content:    sha256 f8a89f8f2254725120b871f5217ca906f82b1e8da599e2015df72269cf78f14f
 
 //! The type `MessageSeq2`.
 
@@ -83,6 +83,16 @@ impl MessageSeq2 {
     /// The items, first to last.
     pub fn iter(&self) -> impl Iterator<Item = Message> + '_ {
         self.items.iter().take(usize::from(self.len)).copied()
+    }
+
+    /// `q[i]`. The obligations prove `i` in `1..=Len(q)`, so the fallback is never taken.
+    pub(crate) fn item(self, i: i32) -> Message {
+        let found = usize::try_from(i)
+            .ok()
+            .and_then(|i| i.checked_sub(1))
+            .and_then(|i| self.get(i));
+        debug_assert!(found.is_some(), "an index in 1..=Len(q) (T3)");
+        found.unwrap_or(Self::FILL)
     }
 
     /// `Append(q, x)`. The obligations prove `Len(q) < 2`, so the fallback, `q`

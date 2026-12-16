@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 05:47:30 UTC
+// Generated:  2026-12-16 06:46:20 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
-// Inputs:     sha256 7a4bc257716eec3bf1da0e03e67465dc31589a402b74ebbb5426e540c65f7740
-// Commit:     6eb8b1d88552 (for information)
+// Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
+// Commit:     65ff988fd01a, uncommitted changes (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
-// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 d55e46448f595505c2045c9e255f2f51eb11757d62a18a4dcdef5d27c74f1b76
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
+// Content:    sha256 5fc54b973cface91cefec70d9bef1809b8b68021526b0bf4120b4931d60f03bd
 
 //! The node, generated from `RaftServer.tla`: its types, `step` and `init_node`. `no_std`, no heap,
 //! no `unsafe`, and no implicit panic: a function is read through `at`, written through `at_mut`,
@@ -23,8 +23,8 @@
 //!
 //! The crate holds the cluster of `RaftCluster.tla` too: its state `RaftCluster`, the initial state
 //! `init`, the actions of a state, and the step `next`. The invariants `ElectionSafety`,
-//! `LogMatching`, `LeaderCompleteness`, `StateMachineSafety` are methods of the state. The checks
-//! decide `TypeOK`, `LeaderAppendOnly`, which the crate does not.
+//! `LogMatching`, `LeaderCompleteness`, `AppliedCommitted`, `StateMachineSafety` are methods of the
+//! state. The checks decide `TypeOK`, `LeaderAppendOnly`, which the crate does not.
 #![no_std]
 #![forbid(unsafe_code)]
 #![deny(
@@ -40,18 +40,19 @@ mod step;
 mod types;
 mod utils;
 pub use cluster::{
-    Action, IndexTermTermValueSet, IndexTermValueSet, MessageSet, RaftCluster, TermServerSet,
+    Action, IndexTermTermValueSet, IndexTermValueSet, MessageSet, RaftCluster,
+    TermIndexTermValueSet, TermServerSet,
 };
 pub use constants::{INDEX, LOCAL_EVENT, MAX_LOG, MAX_TERM, MAX_VALUE, N, NIL, SERVER};
 pub use operators::init_node;
 pub(crate) use operators::{
-    advance_commit, append_entries_response, follow, lead, matches, merge,
-    newly_applied_index_term_value_set, newly_committed_index_term_term_value_set, other, promote,
-    quiet, request_vote, send, up_to_date, update_term,
+    advance_commit, append_entries_response, follow, inherits_term_index_term_value_set, lead,
+    matches, merge, newly_applied_index_term_value_set, newly_committed_index_term_term_value_set,
+    other, promote, quiet, request_vote, send, up_to_date, update_term,
 };
 pub use step::step;
 pub use types::{
     Entry, EntrySeq1, EntrySeq2, Event, EventCase, Int, LocalEvent, LocalEventCase, Message,
     MessageCase, MessageSeq2, Node, NodeOut, Role, Set,
 };
-pub(crate) use utils::{at, at_mut, bit, card, digit, narrow, witness};
+pub(crate) use utils::{at, at_mut, bit, bits, card, digit, narrow, witness};

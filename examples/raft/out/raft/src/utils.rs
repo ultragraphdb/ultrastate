@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 05:47:30 UTC
+// Generated:  2026-12-16 06:46:20 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
-// Inputs:     sha256 7a4bc257716eec3bf1da0e03e67465dc31589a402b74ebbb5426e540c65f7740
-// Commit:     6eb8b1d88552 (for information)
+// Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
+// Commit:     65ff988fd01a, uncommitted changes (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
-// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 4d6daa671c5d4e7b2ebab1ac80315004801d39c2e67a6635f95aa30112076802
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
+// Content:    sha256 dc8eb297964f9b400b971e8530d375ce6bacaee40705a8135f09f31eee56a010
 
 //! The helpers the generated code calls.
 
@@ -34,6 +34,13 @@ pub(crate) fn bit(x: i32) -> Set {
     let b = u32::try_from(x).ok().and_then(|x| one.checked_shl(x));
     debug_assert!(b.is_some(), "an element in 0..8");
     b.unwrap_or(0)
+}
+
+/// The elements of `s`, least first.
+pub(crate) fn bits(s: Set) -> impl Iterator<Item = i32> {
+    (0..8u8)
+        .filter(move |&i| ((s >> i) & 1) == 1)
+        .map(i32::from)
 }
 
 /// `Cardinality(s)`.

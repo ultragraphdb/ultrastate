@@ -1,0 +1,46 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+//
+// GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
+//
+// Generated:  2026-12-16 06:46:20 UTC
+// Generator:  ultrastate_codegen 0.1.0 (gen)
+// Parser:     tla-rs f1f6c668965d
+// Source:     examples/raft/spec/RaftServer.tla
+// Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
+// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
+// Obligations: checked, budget 200000000
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
+// Content:    sha256 cdca8bb0ea7ce37ee97c7742089bf2fd86323e3f3c92b6db6e67ac2619bfd9d8
+
+//! The inverse of α of `TermIndexTermValueSet` (RaftCluster.tla:68): the set of its elements,
+//! through `TermIndexTermValueSet::try_from_elements`.
+
+use raft::TermIndexTermValueSet;
+use ultrastate_tla::Value;
+
+use super::{elements, tuple};
+use crate::{Decode, DecodeError};
+
+impl Decode for TermIndexTermValueSet {
+    fn decode(value: &Value) -> Result<Self, DecodeError> {
+        let elements = elements(value, "TermIndexTermValueSet")?
+            .iter()
+            .map(|x| -> Result<_, DecodeError> {
+                let [x0, x1, x2, x3] = tuple(x, "TermIndexTermValueSet")?;
+                Ok((
+                    i32::decode(&x0)?,
+                    i32::decode(&x1)?,
+                    i32::decode(&x2)?,
+                    i32::decode(&x3)?,
+                ))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        TermIndexTermValueSet::try_from_elements(elements).ok_or_else(|| {
+            DecodeError::new("TermIndexTermValueSet", value, "an element outside its set")
+        })
+    }
+}

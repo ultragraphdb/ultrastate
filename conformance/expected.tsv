@@ -40,4 +40,4 @@ SynodClusterBuggy	examples/paxos/paxos_single	MCSynodClusterBuggy.tla	MCSynodClu
 ParliamentCluster	examples/paxos/paxos_multi	MCParliamentCluster.tla	MCParliamentCluster.cfg	-	pass	-	3058495	21995972	36	-	scheduled	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
 ParliamentClusterBuggy	examples/paxos/paxos_multi	MCParliamentClusterBuggy.tla	MCParliamentClusterBuggy.cfg	-	invariant	Ordering	46106	274506	17	17	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
 RaftCluster	examples/raft	MCRaftCluster.tla	MCRaftCluster.cfg	-	pass	-	403101	3828559	25	-	scheduled	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
-RaftClusterBuggy	examples/raft	MCRaftClusterBuggy.tla	MCRaftClusterBuggy.cfg	-	invariant	LeaderCompleteness	46308	179920	10	10	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
+RaftClusterBuggy	examples/raft	MCRaftClusterBuggy.tla	MCRaftClusterBuggy.cfg	-	invariant	LeaderCompleteness	16318	59535	9	9	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16

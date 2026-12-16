@@ -21,18 +21,23 @@ keeps every entry.
 
 ## Claims to prove
 
-Figure 3's five properties, each a definition in [`../spec/RaftCluster.tla`](../spec/RaftCluster.tla):
+Figure 3's five properties and one that ties a server's `commitIndex` to them, each a definition in
+[`../spec/RaftCluster.tla`](../spec/RaftCluster.tla):
 
 | Where            | Claim                                                                                            | Definition           | Kind                                   |
 |------------------|--------------------------------------------------------------------------------------------------|----------------------|----------------------------------------|
 | Figure 3, §5.2   | Election Safety: at most one leader is elected in a given term                                   | `ElectionSafety`     | invariant over the history `elected`   |
 | Figure 3, §5.3   | Leader Append-Only: a leader never overwrites or deletes entries in its log                      | `LeaderAppendOnly`   | action property `[][...]_vars`         |
 | Figure 3, §5.3   | Log Matching: two logs with an entry of the same index and term are identical up to that index   | `LogMatching`        | invariant over the servers' logs       |
-| Figure 3, §5.4   | Leader Completeness: an entry committed in a term is in the log of every leader of a higher term | `LeaderCompleteness` | invariant over the history `committed` |
+| Figure 3, §5.4   | Leader Completeness: an entry committed in a term is in the log of every leader of a higher term | `LeaderCompleteness` | invariant over the histories `committed`, `elected` and `inherited` |
+| §5.3, §5.4.2     | A server applies only committed entries                                                          | `AppliedCommitted`   | invariant over the histories `applied` and `committed` |
 | Figure 3, §5.4.3 | State Machine Safety: no two servers apply different entries at the same index                  | `StateMachineSafety` | invariant over the history `applied`   |
 
-A leader commits an entry (§5.3), so `committed` records the leader's commits, with its term. Every server applies the
-entries it commits, a follower those a leader's `leaderCommit` reports, so `applied` records every server's.
+An entry is committed once the leader of its term has replicated it on a majority, and every entry before it with it
+(§5.3). `committed` records it in that step, the one in which the last server of the majority acknowledges it, whether
+or not the leader ever takes the acknowledgement. `inherited` records the log each leader has at its election, so
+`LeaderCompleteness` also covers a leader that has stepped down or crashed since. `applied` records the entries every
+server's `commitIndex` passes.
 
 ## State kept across a crash
 
@@ -54,7 +59,8 @@ steps to the correct model's 3,828,559, and both reach the same 403,101 states.
 Figure 8's hazard, a leader that commits an entry of an earlier term by counting replicas (§5.4.2), is the other bug of
 the paper's kind. It breaks a Figure 3 property only in a fourth term: an entry of term 1 committed in term 3 is lost
 when the server holding term 2's entry wins term 4. Those bounds lie past what the checker can explore, so the election
-restriction is the bug checked.
+restriction is the deliberate bug. `AppliedCommitted` sees the hazard in two terms: a copy of the server without the
+rule violates it in `MCRaftClusterTerms1`, and no other claim.
 
 ## Departures from the paper
 
@@ -73,15 +79,19 @@ with its reason. A departure not listed here is a defect of the model.
 | Raft retries an RPC that fails (§5.5) | The network keeps every message sent; delivering one again is the retry | The cluster's network loses, duplicates and reorders messages |
 | Election timeout and heartbeat timing | A nondeterministic local event, `Timeout`, which a follower or candidate takes at any time | Safety must not depend on timing (§5.6). Any time includes every time a timer allows |
 | On conversion to candidate: increment `currentTerm`, vote for self, reset the election timer, send RequestVote to all other servers | One step, `Timeout`, which sends a RequestVote to each other server. No timer | The paper issues the RPCs in parallel. A message never delivered is a lost one |
-| RequestVote: a reply to every request | A vote refused at the candidate's own term sends no response; a vote granted, or refused because the request's term is older, does | The refusal could change nothing: its receiver ignores a refused vote, and its term is at least the request's, which the response carries. Leaving it out cuts the same model from 42,489 states to 5,205; the servers and the histories take the same 1,083 values |
+| RequestVote: a reply to every request | A vote refused at the candidate's own term sends no response; a vote granted, or refused because the request's term is older, does | The refusal could change nothing: its receiver ignores a refused vote, and its term is at least the request's, which the response carries. Leaving it out cuts the same model from 42,489 states to 5,205 |
+| Last log index and term of an empty log; `prevLogTerm` of the first entry: not given | 0 for each. `prevLogIndex = 0` passes the consistency check | Terms of entries start at 1, so 0 orders an empty log before every other. Nothing precedes the first entry, so nothing can conflict |
 | AppendEntries: `leaderCommit` is the leader's `commitIndex` | The smaller of `commitIndex` and the index of the request's last entry | The receiver uses only `min(leaderCommit, index of last new entry)` (rule 5), so its behaviour is the same; the network holds fewer distinct requests. Ongaro's TLA+ specification [31] sends the same |
-| Leaders: send AppendEntries to each server that lags; heartbeats during idle periods; an initial empty AppendEntries upon election | No event of its own. A leader sends AppendEntries to each other server in every step that changes its state: its election (the initial heartbeat), a client's command, and an AppendEntries response. Each carries the entry at `nextIndex[p]` if the log holds one, else none. A heartbeat repeated later is the same message delivered again | A request sent later is the request sent now and delayed by the network, so the servers' behaviours are the same. The network then holds fewer distinct histories: with 3 servers, 1 term and logs of 1 entry the model has 42,489 states instead of 103,515, and the servers and the histories take the same 1,083 values in both |
+| Leaders: send AppendEntries to each server that lags; heartbeats during idle periods; an initial empty AppendEntries upon election | No event of its own. A leader sends AppendEntries to each other server in every step that changes its state: its election (the initial heartbeat), a client's command, and an AppendEntries response. Each carries the entry at `nextIndex[p]` if the log holds one, else none. A heartbeat repeated later is the same message delivered again | A request sent later is the request sent now and delayed by the network, so the servers' behaviours are the same, but for the next row. The network then holds fewer distinct histories: with 3 servers, 1 term and logs of 1 entry the model has 42,489 states instead of 103,515 |
+| A heartbeat carries no entries, to a server that lags too (§5.2) | Not modeled: a request to a server that lags carries its next entry. Ongaro's TLA+ specification [31] does the same | The empty request does less than the one modeled: it raises `commitIndex` at most to `prevLogIndex`, up to which the logs agree, and leaves the log alone. A server that lags comes to know of a commit without the next entry only through an empty request sent before the leader had that entry |
 | `entries[]`: empty for a heartbeat, "may send more than one for efficiency" | At most one entry, `BSeq(Entry, 1)` | One entry per request replicates any log; more is an optimization |
 | Candidates: "if votes received from majority of servers: become leader" | Checked in the step that counts a vote, and in `Timeout` for a cluster of one server | A rule that "triggers independently" fires in the step that enables it; a later separate step adds states and no behaviour |
 | Leaders: "if there exists an N such that N > commitIndex, a majority of matchIndex[i] ≥ N, and log[N].term == currentTerm: set commitIndex = N" | Checked in the step that appends a command and in the step that takes a successful AppendEntries response; `commitIndex` becomes the greatest such N; the leader counts itself | Only these two steps change `log` or `matchIndex[]` on a leader. The greatest N commits every smaller one |
-| Receiver rule 5: "if leaderCommit > commitIndex, set commitIndex = min(leaderCommit, index of last new entry)" | `commitIndex` becomes the larger of itself and that minimum | Figure 2 has `commitIndex` increase monotonically; a stale AppendEntries with a small `prevLogIndex` would lower it under the literal rule |
+| Receiver rule 5: "if leaderCommit > commitIndex, set commitIndex = min(leaderCommit, index of last new entry)" | `commitIndex` becomes the larger of itself and that minimum. Without entries, the index of the last new entry is `prevLogIndex` | Figure 2 has `commitIndex` increase monotonically; a stale AppendEntries with a small `prevLogIndex` would lower it under the literal rule |
 | On success: update `nextIndex` and `matchIndex` for the follower | `nextIndex[p]` becomes the response's `matchIndex` + 1; `matchIndex[p]` the larger of itself and the response's | Figure 2 has `matchIndex` increase monotonically; a response delivered late must not lower it |
-| On failure: decrement `nextIndex` and retry | `nextIndex[p]` decreases by one, not below 1; the retry is the AppendEntries the leader sends in the same step | `nextIndex` starts at 1 |
+| On failure: decrement `nextIndex` and retry | `nextIndex[p]` decreases by one, not below 1, on every failure that carries the leader's term, one for a request of an older term or one delivered twice too; the retry is the AppendEntries the leader sends in the same step. A failure carries `matchIndex` 0, which no step reads | `nextIndex` starts at 1. It only selects the entry to send: a needless decrement costs messages, and the consistency check still guards the log |
+| A response of an earlier term: not stated | Changes nothing | It answers a request of a term the server no longer leads or stands in |
+| A follower redirects a client to the leader (§5.1) | A server that is not leader drops a command; `leaderId` serves only as the address of the response | Client interaction (§8) is out of scope |
 | `lastApplied` and the state machine | Not modeled: a server applies an entry when it commits it, and the history `applied` records each | The claims concern which entries are applied, not when |
 | The votes a candidate received | `votesGranted`, a set of servers, volatile | Figure 2 counts the votes without naming a variable |
 | `nextIndex[]` and `matchIndex[]`: "reinitialized after election" | Also reset, with `votesGranted`, when the server becomes follower (a newer term, AppendEntries from the current leader, a restart); `votesGranted` is also reset on election | They are read only in the role that sets them; the reset keeps a past role's state out of the state space |
@@ -89,4 +99,4 @@ with its reason. A departure not listed here is a defect of the model.
 | Leaders respond to the client after the entry is applied | No reply. A client's command is the local event `ClientRequest` | Client interaction (§8) is out of scope |
 | Persistent state is updated on stable storage before responding | A step's new state and its messages are one atomic step | A crash between them is a crash before the step |
 | A crashed server stops; it restarts later | A crash is the event `Restart`; a server that has crashed and not yet restarted is one that takes no event | The cluster may withhold events from a server for any time |
-| Figure 3's histories: "elected", "committed in a given term", "applied" | Three history variables of the cluster: `elected`, each `<<term, server>>` that became leader; `committed`, each `<<index, term, entry's term, command>>` a leader committed; `applied`, each `<<index, entry's term, command>>` a server applied | A server keeps none of them; the properties speak of all three |
+| Figure 3's histories: "elected", "committed in a given term", "applied" | Four history variables of the cluster: `elected`, each `<<term, server>>` that became leader; `inherited`, each `<<leader's term, index, entry's term, command>>` in a leader's log at its election; `committed`, each `<<index, term, entry's term, command>>` committed in that term; `applied`, each `<<index, entry's term, command>>` a server applied | A server keeps none of them; the properties speak of them |
