@@ -1,0 +1,85 @@
+# Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License").
+# SPDX-License-Identifier: Apache-2.0
+"""Tests of scripts/examples.sh in a copy whose programs only record how they are called:
+
+    python3 -m unittest discover -s scripts/tests -p '*_tests.py'
+"""
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+STUB = """#!/bin/sh
+echo "$(basename "$0") $*" >> "$CALLS"
+echo "test result: ok. ${PASSED:-3} passed"
+"""
+PROGRAMS = ("watchdog.py", "check-generated.py", "example-explore.py", "example-receipt.py")
+
+
+class Examples(unittest.TestCase):
+    """What each command line runs."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = pathlib.Path(folder.name)
+        (self.root / "scripts").mkdir()
+        (self.root / "bin").mkdir()
+        shutil.copy(ROOT / "scripts/examples.sh", self.root / "scripts")
+        for stub in [self.root / "bin/cargo", *(self.root / "scripts" / p for p in PROGRAMS)]:
+            stub.write_text(STUB, encoding="utf-8")
+            stub.chmod(0o755)
+
+    def run_script(self, *args, **env):
+        """The exit code of the script on `args`, and the calls it made."""
+        calls = self.root / "calls"
+        calls.write_text("", encoding="utf-8")
+        base = {k: v for k, v in os.environ.items() if k not in ("THREADS", "CARGO_TARGET_DIR")}
+        path = f"{self.root / 'bin'}:{base['PATH']}"
+        run = subprocess.run([self.root / "scripts/examples.sh", *args], capture_output=True,
+                             env={**base, "PATH": path, "CALLS": str(calls), **env})
+        return run.returncode, calls.read_text(encoding="utf-8").splitlines()
+
+    def test_every_target_of_the_makefile_runs(self):
+        lines = re.findall(r"^\t@scripts/examples\.sh (.+)$",
+                           (ROOT / "makefile").read_text(encoding="utf-8"), re.MULTILINE)
+        self.assertGreater(len(lines), 10)
+        for line in lines:
+            with self.subTest(line):
+                code, calls = self.run_script(*line.split())
+                self.assertEqual(code, 0)
+                self.assertTrue(calls)
+
+    def test_a_receipt_is_verified_only_with_the_flag_before_its_name(self):
+        for name in ("synod", "synod-larger", "multi-paxos", "vsr", "vsr-log", "raft"):
+            with self.subTest(name):
+                code, calls = self.run_script("receipt", "--verify", name)
+                self.assertEqual((code, calls[-1].endswith(" --verify")), (0, True))
+                code, calls = self.run_script("receipt", name)
+                self.assertEqual((code, "--verify" in calls[-1]), (0, False))
+                self.assertEqual(self.run_script("receipt", name, "--verify"), (2, []))
+
+    def test_refuses_what_it_does_not_know(self):
+        for args in ([], ["ci"], ["ci", "x"], ["check", "x"], ["receipt"], ["receipt", "x"],
+                     ["receipt", "--verify"], ["ci", "raft", "x"], ["check", "synod", "x"],
+                     ["modes", "raft"]):
+            with self.subTest(args):
+                self.assertEqual(self.run_script(*args), (2, []))
+
+    def test_passes_the_threads_on(self):
+        _, calls = self.run_script("check", "raft-terms", THREADS="3")
+        self.assertTrue(calls[-1].endswith(" --threads=3"), calls)
+
+    def test_the_bug_control_fails_when_its_tests_did_not_run(self):
+        code, _ = self.run_script("check", "synod-bug", PASSED="0")
+        self.assertEqual(code, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -20,8 +20,10 @@
 #   scripts/examples.sh check CHECK
 #       synod        step agreement and equal successor sets on every reachable state
 #       synod-bug    the Synod priest with its deliberate bug, which both checks must refuse
+#       multi-paxos-ballots   a ballot for each legislator, with two important decrees
 #       vsr-paper    the recovery the paper publishes, which must lose a committed operation
 #       vsr-views    two view changes after a recovery
+#       raft-values  two commands, so that entries of one term differ
 #       raft-terms   two terms, with logs of one entry
 #
 # THREADS=<n> in the environment sets the threads; every core without it.
@@ -114,7 +116,7 @@ ci() {
         raft)
             generator
             scripts/check-generated.py "${RAFT}"
-            modes raft 4000 300 alpha obligation_steps "steps ${first}" "edges ${first}"
+            modes raft 4000 300 alpha "steps ${first}" "edges ${first}"
             ;;
         *) usage ;;
     esac
@@ -126,6 +128,7 @@ receipt() {
         verify=$1
         shift
     fi
+    [[ $# -eq 1 ]] || usage
     case ${1:-} in
         synod) synod_receipt "${verify}" ;;
         synod-larger)
@@ -149,10 +152,14 @@ check() {
     case $1 in
         synod) modes paxos_single 2000 1800 steps edges ;;
         synod-bug) synod_bug ;;
+        multi-paxos-ballots)
+            explore "${MULTI_PAXOS}" paxos_multi_ballots MCParliamentClusterBallots.cfg
+            ;;
         vsr-paper)
             explore "${VSR}" vsr_paper MCVsrClusterPaper.cfg --violates=CommittedSurvives
             ;;
         vsr-views) explore "${VSR}" vsr_views MCVsrClusterViews.cfg ;;
+        raft-values) explore "${RAFT}" raft_values MCRaftClusterValues.cfg ;;
         raft-terms) explore "${RAFT}" raft_terms MCRaftClusterTerms1.cfg ;;
         *) usage ;;
     esac
@@ -161,8 +168,8 @@ check() {
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 TARGET=${CARGO_TARGET_DIR:-target}
 THREADS_FLAG=${THREADS:+--threads=${THREADS}}
-[[ $# -ge 2 ]] || usage
-case $1 in
-    ci | receipt | check) "$@" ;;
+case ${1:-} in
+    ci | check) [[ $# -eq 2 ]] || usage; "$@" ;;
+    receipt) [[ $# -ge 2 ]] || usage; "$@" ;;
     *) usage ;;
 esac

@@ -30,6 +30,7 @@ help:
 	@echo '    make verify-receipt-synod-larger	The same runs; fails unless that receipt agrees above "Run".'
 	@echo '    make receipt-multi-paxos	The same checks on the Multi-Paxos crates; writes out/paxos_multi.receipt.md.'
 	@echo '    make verify-receipt-multi-paxos	The same runs; fails unless that receipt agrees above "Run".'
+	@echo '    make check-multi-paxos-ballots	Explores Multi-Paxos with a ballot for each legislator.'
 	@echo '    make receipt-vsr	The same checks on the Viewstamped Replication crates; writes out/vsr.receipt.md.'
 	@echo '    make verify-receipt-vsr	The same runs; fails unless that receipt agrees above "Run".'
 	@echo '    make receipt-vsr-log	The same checks, without a bug control, on crates generated with a'
@@ -40,6 +41,7 @@ help:
 	@echo '    make check-vsr-views	Explores Viewstamped Replication over two view changes after a recovery.'
 	@echo '    make receipt-raft	The same checks on the Raft crates; writes out/raft.receipt.md.'
 	@echo '    make verify-receipt-raft	The same runs; fails unless that receipt agrees above "Run".'
+	@echo '    make check-raft-values	Explores Raft with two commands.'
 	@echo '    make check-raft-terms	Explores Raft over two terms, with logs of one entry.'
 	@echo '    make ci-multi-paxos, ci-vsr, ci-raft	The example as each push runs it (ci.yml): its crates'
 	@echo '                     	checked, alpha, and step agreement and equal successor sets on the'
@@ -86,6 +88,10 @@ check-synod:
 check-synod-bug:
 	@scripts/examples.sh check synod-bug
 
+.PHONY: check-multi-paxos-ballots
+check-multi-paxos-ballots:
+	@scripts/examples.sh check multi-paxos-ballots
+
 .PHONY: check-vsr-paper
 check-vsr-paper:
 	@scripts/examples.sh check vsr-paper
@@ -93,6 +99,10 @@ check-vsr-paper:
 .PHONY: check-vsr-views
 check-vsr-views:
 	@scripts/examples.sh check vsr-views
+
+.PHONY: check-raft-values
+check-raft-values:
+	@scripts/examples.sh check raft-values
 
 .PHONY: check-raft-terms
 check-raft-terms:

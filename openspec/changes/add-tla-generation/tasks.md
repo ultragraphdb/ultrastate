@@ -136,8 +136,10 @@ already done in the spike or in `ultrastate_sweep` are checked.
 ## 9. Multi-Paxos, Viewstamped Replication, Raft, and the final checks
 
 - [ ] 9.1 Multi-Paxos (`examples/paxos/paxos_multi`): paper scope and departures, node and cluster specs, claims,
-  generation and conformance
-- [ ] 9.2 Viewstamped Replication (`examples/vsr`): the same, with its recovery nonce fresh by assumption
-- [ ] 9.3 Raft (`examples/raft`): the same, with Figure 3's properties
-- [ ] 9.4 Review of group 9
+  generation and conformance. Left: the receipt, and `tla-rs` on `MCParliamentClusterBallots`
+- [ ] 9.2 Viewstamped Replication (`examples/vsr`): the same, with its recovery nonce fresh by assumption.
+  Left: both receipts, and TLC's results in the gate
+- [ ] 9.3 Raft (`examples/raft`): the same, with Figure 3's properties. Left: the receipt, and
+  TLC's result for `MCRaftClusterValues` in the gate
+- [x] 9.4 Review of group 9
 - [ ] 9.5 The final checks: `make format && make fix`, `make build`, `make test`

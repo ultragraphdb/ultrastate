@@ -84,11 +84,13 @@ jobs:
         target:
           - verify-receipt-synod-larger
           - verify-receipt-multi-paxos
+          - check-multi-paxos-ballots
           - verify-receipt-vsr
           - verify-receipt-vsr-log
           - check-vsr-paper
           - check-vsr-views
           - verify-receipt-raft
+          - check-raft-values
           - check-raft-terms
     runs-on: ubuntu-latest
     timeout-minutes: 330
