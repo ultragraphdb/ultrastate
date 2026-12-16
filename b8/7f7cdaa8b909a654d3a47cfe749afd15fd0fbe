@@ -1,0 +1,58 @@
+openspec/changes/archive/2026-12-16-add-tla-generation/design.md
+  s_7fe132aa4b94e0::t_dbb98392f88826 265-266
+openspec/changes/archive/2026-12-16-add-core-generation/tasks.md
+  s_7fe132aa4b94e0::t_3bfb9b543a50d1 1-165
+openspec/specs/protocol_examples/spec.md
+  s_7fe132aa4b94e0::t_3bfb9b543a50d1 4-6
+  s_7fe132aa4b94e0::t_dbb98392f88826 1-3,7-64
+openspec/changes/archive/2026-12-16-add-tla-generation/proposal.md
+  s_7fe132aa4b94e0::t_dbb98392f88826 63-65
+openspec/specs/tla_core/spec.md
+  s_7fe132aa4b94e0::t_dbb98392f88826 1-3,8-104
+  s_7fe132aa4b94e0::t_3bfb9b543a50d1 4-7
+openspec/specs/ultrastate_sweep/spec.md
+  s_7fe132aa4b94e0::t_3bfb9b543a50d1 4-6
+  s_7fe132aa4b94e0::t_dbb98392f88826 1-3,7-148
+examples/README.md
+  s_7fe132aa4b94e0::t_3bfb9b543a50d1 36
+openspec/specs/tla_obligations/spec.md
+  s_7fe132aa4b94e0::t_3bfb9b543a50d1 4-6
+  s_7fe132aa4b94e0::t_dbb98392f88826 1-3,7-83
+openspec/specs/tla_conformance/spec.md
+  s_7fe132aa4b94e0::t_3bfb9b543a50d1 4-6
+  s_7fe132aa4b94e0::t_dbb98392f88826 1-3,7-218
+openspec/changes/archive/2026-12-16-add-core-generation/design.md
+  s_7fe132aa4b94e0::t_3bfb9b543a50d1 1-881
+openspec/changes/archive/2026-12-16-add-tla-generation/specs/ultrastate_sweep/spec.md
+  s_7fe132aa4b94e0::t_dbb98392f88826 3-45
+openspec/changes/archive/2026-12-16-add-tla-generation/tasks.md
+  s_7fe132aa4b94e0::t_dbb98392f88826 1-145
+openspec/specs/tla_generator/spec.md
+  s_7fe132aa4b94e0::t_dbb98392f88826 1-3,7-369
+  s_7fe132aa4b94e0::t_3bfb9b543a50d1 4-6
+openspec/notes/2026-12-11-design.md
+  s_7fe132aa4b94e0::t_3bfb9b543a50d1 4,8
+openspec/changes/archive/2026-12-16-add-tla-generation/carried-over.md
+  s_7fe132aa4b94e0::t_dbb98392f88826 1-253
+openspec/changes/archive/2026-12-16-add-core-generation/proposal.md
+  s_7fe132aa4b94e0::t_3bfb9b543a50d1 1-142
+openspec/specs/tla_toolchain/spec.md
+  s_7fe132aa4b94e0::t_dbb98392f88826 1-3,7-60
+  s_7fe132aa4b94e0::t_3bfb9b543a50d1 4-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b87f7cdaa8b909a654d3a47cfe749afd15fd0fbe",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
