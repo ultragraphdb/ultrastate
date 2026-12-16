@@ -1,0 +1,24 @@
+openspec/notes/2026-12-16-next-examples.md
+  s_7fe132aa4b94e0::t_8f054f5530fb16 35,37-38
+  s_7fe132aa4b94e0::t_6b2cb0089f89db 1-30,32-34,39
+  s_7fe132aa4b94e0::t_77bd5658f3bf12 36
+  s_7fe132aa4b94e0::t_d6b9ce17dce736 31
+openspec/specs/tla_generator/spec.md
+  s_7fe132aa4b94e0::t_f427b57758b976 53-67,142-143,147-166,169-170
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c11202f4d3d5899436d86b52542838d958cf941a",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
