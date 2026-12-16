@@ -6,11 +6,11 @@ specification or a generated crate stops the work for a decision.
 
 - [ ] 1.1 Install a chosen commit of `tlapm` locally and run the published `Voting_proof.tla` and `Paxos.tla`; record
   the commit and the times; confirm that every bundled executable is arm64 and runs without Rosetta; settle how CI
-  gets the same version (D8)
-- [ ] 1.2 Confirm that `tlapm` reads `SynodPriest`, `SynodCluster` and the vendored modules unchanged
-- [ ] 1.3 Test whether a theorem proved about `Voting` can be cited through `SynodCluster`'s `V == INSTANCE Voting`;
+  gets the same version (D8). Open: how CI gets it; the rest is in D8
+- [x] 1.2 Confirm that `tlapm` reads `SynodPriest`, `SynodCluster` and the vendored modules unchanged
+- [x] 1.3 Test whether a theorem proved about `Voting` can be cited through `SynodCluster`'s `V == INSTANCE Voting`;
   if it cannot, record the fallback in the design
-- [ ] 1.4 Prove one `Step` event end to end, `NextBallot`, to learn how the provers handle the `CASE` and the records
+- [x] 1.4 Prove one `Step` event end to end, `NextBallot`, to learn how the provers handle the `CASE` and the records
 - [ ] 1.5 Review of group 1; go on only if 1.2–1.4 leave a workable path
 
 ## 2. The proof gate
@@ -26,22 +26,23 @@ specification or a generated crate stops the work for a decision.
 
 ## 3. Voting is safe
 
-- [ ] 3.1 Port `AllSafeAtZero`, `ChoosableThm` and `ShowsSafety` from `Voting_proof.tla` into `proof/VotingProof.tla`,
+- [x] 3.1 Port `AllSafeAtZero`, `ChoosableThm` and `ShowsSafety` from `Voting_proof.tla` into `proof/VotingProof.tla`,
   with their source and license
-- [ ] 3.2 Prove that a safe value stays safe across every step (the missing `SafeAtMonotone`)
-- [ ] 3.3 Prove that `Inv` holds initially and across every step, and so in every state
-- [ ] 3.4 Prove that at most one value is chosen, and that `Voting` refines `Consensus`
+- [x] 3.2 Prove that a safe value stays safe across every step (the missing `SafeAtMonotone`)
+- [x] 3.3 Prove that `Inv` holds initially and across every step, and so in every state
+- [x] 3.4 Prove that at most one value is chosen, and that `Voting` refines `Consensus`
 - [ ] 3.5 Review of group 3
 
 ## 4. The Synod cluster refines Voting
 
-- [ ] 4.1 Write the cluster's candidate invariant and check it with `tla-rs` on the Synod model's reachable states;
+- [x] 4.1 Write the cluster's candidate invariant and check it with `tla-rs` on the Synod model's reachable states;
   check that the model with `Buggy = TRUE` violates it
-- [ ] 4.2 Prove the assumptions of `Voting` for majorities of `N` priests
-- [ ] 4.3 Prove the invariant initially, and for the local events, one lemma each
-- [ ] 4.4 Prove the invariant for the received messages, one lemma each
-- [ ] 4.5 Prove `Spec => VotingSpec`
-- [ ] 4.6 Prove `OutcomeChosen` and `Consistent` in every state
+- [x] 4.2 Prove the assumptions of `Voting` for majorities of `N` priests
+- [x] 4.3 Prove the invariant initially, and for the local events
+- [x] 4.4 Prove the invariant for the received messages. One lemma for each part of the invariant, which covers
+  every event, not one for each event
+- [x] 4.5 Prove `Spec => VotingSpec`
+- [x] 4.6 Prove `OutcomeChosen` and `Consistent` in every state
 - [ ] 4.7 Review of group 4
 
 ## 5. Claims and the next protocols

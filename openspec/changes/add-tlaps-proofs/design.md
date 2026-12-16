@@ -101,7 +101,10 @@ only an Intel build for macOS. The 1.6.0 pre-release has an arm64 macOS build, b
 rebuilt from the latest commit, so its download link pins nothing. The pinned commit must be one
 whose build is native on Apple Silicon. The gate records the commit and
 refuses another version. Task 1.1 settles how CI gets that version: a cached source build, or a
-stored copy of the build whose hash is recorded.
+stored copy of the build whose hash is recorded. The proofs are checked with the 1.6.0 pre-release
+for arm64 macOS that reports commit `bfa23dc`; its archive `tlapm-1.6.0-pre-arm64-darwin.tar.gz` has
+the SHA-256 `2fb5718514bb7da8288d76043ddcbe88c3d745e6f8d6935e984f7406acccdd31`, and every program in
+it is arm64.
 
 ## What is established, and how
 
@@ -159,6 +162,7 @@ stored copy of the build whose hash is recorded.
 ## Open Questions
 
 - How CI gets the pinned `tlapm` (D8), settled by task 1.1.
-- Whether theorems can be cited through an `INSTANCE`, settled by task 1.3.
+- Whether theorems can be cited through an `INSTANCE`: yes (task 1.3). `SynodProof` instantiates
+  `VotingProof`, and the citation fails unless the instance's assumption is proved and cited.
 - Whether a receipt should later refer to the proofs. That would change the generator and the
   Synod's committed files, so it is left out here.
