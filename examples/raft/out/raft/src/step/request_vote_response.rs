@@ -1,0 +1,41 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+//
+// GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
+//
+// Generated:  2026-12-16 05:47:30 UTC
+// Generator:  ultrastate_codegen 0.1.0 (gen)
+// Parser:     tla-rs f1f6c668965d
+// Source:     examples/raft/spec/RaftServer.tla
+// Inputs:     sha256 7a4bc257716eec3bf1da0e03e67465dc31589a402b74ebbb5426e540c65f7740
+// Commit:     6eb8b1d88552 (for information)
+// Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
+// Obligations: checked, budget 200000000
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/MCRaftCluster.cfg examples/raft/out
+// Content:    sha256 bae6f3c2b29b46c7ed76a150d1c80754b2de284339d124a11952420345f24c67
+
+//! The arm of `step` for the event `RequestVoteResponse`.
+
+use crate::{bit, lead, promote, quiet, update_term, Int, Node, NodeOut, Role};
+
+/// From the arm `e.tag = "RequestVoteResponse"` of `Step` (RaftServer.tla:186).
+pub(crate) fn step_request_vote_response(
+    s: Node,
+    e_from: Int,
+    e_term: Int,
+    e_vote_granted: bool,
+) -> NodeOut {
+    let u = update_term(s, i32::from(e_term));
+    if (u.state == Role::Candidate) && (e_term == u.current_term) && e_vote_granted {
+        lead(promote({
+            let mut r = u;
+            let old = r.votes_granted;
+            r.votes_granted = old | bit(i32::from(e_from));
+            r
+        }))
+    } else {
+        quiet(u)
+    }
+}

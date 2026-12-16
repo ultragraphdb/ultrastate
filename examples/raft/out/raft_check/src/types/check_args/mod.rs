@@ -1,0 +1,193 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+//
+// GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
+//
+// Generated:  2026-12-16 05:47:30 UTC
+// Generator:  ultrastate_codegen 0.1.0 (gen)
+// Parser:     tla-rs f1f6c668965d
+// Source:     examples/raft/spec/RaftServer.tla
+// Inputs:     sha256 7a4bc257716eec3bf1da0e03e67465dc31589a402b74ebbb5426e540c65f7740
+// Commit:     6eb8b1d88552 (for information)
+// Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
+// Obligations: checked, budget 200000000
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/MCRaftCluster.cfg examples/raft/out
+// Content:    sha256 23710b0da9146169a7236135e9f50d80b90c4bba95ab345394ca5987a69ef4f2
+
+//! The type `CheckArgs`.
+
+use std::path::{Path, PathBuf};
+
+use ultrastate_tla::SpecPaths;
+
+use crate::{CheckError, CheckMode, RaftClusterModel};
+
+/// A run of the checks, as its command line gives it: the mode, the threads, the bound on the
+/// states visited, and the model configuration; for a receipt, the file it goes to, the
+/// control's check binary, and whether the receipt is compared rather than written.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CheckArgs {
+    mode: CheckMode,
+    threads: usize,
+    max_states: Option<usize>,
+    config: PathBuf,
+    receipt: Option<PathBuf>,
+    control: Option<PathBuf>,
+    verify: bool,
+}
+
+impl CheckArgs {
+    /// How the checks are called.
+    pub const USAGE: &'static str = "usage: raft_check <plain|steps|edges|obligation_steps|alpha> \
+[--threads=<n>] [--max_states=<n>] [--config=<model config>]\n       raft_check receipt \
+[--threads=<n>] [--config=<model config>] [--receipt=<file>] [--control=<check binary>] [--verify]";
+
+    /// The run `args` describe: the mode, then the flags in any order. Without `--threads` the
+    /// run takes every core; without `--config`, the configuration the crate was generated
+    /// from, in the folder of the models the nearest `config.path` above the crate names. A
+    /// receipt goes to `<core>.receipt.md` beside the crate's folder without `--receipt`.
+    ///
+    /// # Errors
+    /// [`CheckError::Usage`] for a missing or unknown mode, an unknown argument, a count that
+    /// is not a positive number, `--max_states` with `receipt`, or `--receipt`, `--control` or
+    /// `--verify` with another mode, or no `--config` and no `config.path` above the crate;
+    /// [`CheckError::Load`] when that file cannot be used.
+    pub fn parse(args: &[String]) -> Result<Self, CheckError> {
+        let mut words = args.iter();
+        let name = words.next().ok_or_else(|| usage("no mode given"))?;
+        let mode =
+            CheckMode::named(name).ok_or_else(|| usage(&format!("an unknown mode {name}")))?;
+        let mut parsed = Self {
+            mode,
+            threads: std::thread::available_parallelism().map_or(1, std::num::NonZeroUsize::get),
+            max_states: None,
+            config: PathBuf::new(),
+            receipt: None,
+            control: None,
+            verify: false,
+        };
+        for word in words {
+            parsed.flag(word)?;
+        }
+        let receipt = mode == CheckMode::Receipt;
+        if receipt && parsed.max_states.is_some() {
+            return Err(usage(
+                "a receipt explores every reachable state: no --max_states",
+            ));
+        }
+        if !receipt && (parsed.receipt.is_some() || parsed.control.is_some() || parsed.verify) {
+            return Err(usage(
+                "--receipt, --control and --verify go with the mode receipt",
+            ));
+        }
+        if receipt && parsed.receipt.is_none() {
+            let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../raft.receipt.md");
+            parsed.receipt = Some(file);
+        }
+        if parsed.config.as_os_str().is_empty() {
+            parsed.config = default_config()?;
+        }
+        Ok(parsed)
+    }
+
+    /// Reads the flag `word` into the run.
+    fn flag(&mut self, word: &str) -> Result<(), CheckError> {
+        if let Some(digits) = word.strip_prefix("--threads=") {
+            self.threads = count(word, digits)?;
+        } else if let Some(digits) = word.strip_prefix("--max_states=") {
+            self.max_states = Some(count(word, digits)?);
+        } else if let Some(path) = word.strip_prefix("--config=") {
+            self.config = PathBuf::from(path);
+        } else if let Some(path) = word.strip_prefix("--receipt=") {
+            self.receipt = Some(PathBuf::from(path));
+        } else if let Some(path) = word.strip_prefix("--control=") {
+            self.control = Some(PathBuf::from(path));
+        } else if word == "--verify" {
+            self.verify = true;
+        } else {
+            return Err(usage(&format!("an unknown argument {word}")));
+        }
+        Ok(())
+    }
+
+    /// The run of `mode` with these threads and this model, on every reachable state, without
+    /// a receipt: one of the checks a receipt runs.
+    #[must_use]
+    pub fn with_mode(&self, mode: CheckMode) -> Self {
+        Self {
+            mode,
+            max_states: None,
+            receipt: None,
+            control: None,
+            verify: false,
+            ..self.clone()
+        }
+    }
+
+    /// What the run checks.
+    #[must_use]
+    pub fn mode(&self) -> CheckMode {
+        self.mode
+    }
+
+    /// The threads the exploration or the check of the obligations' pairs runs on.
+    #[must_use]
+    pub fn threads(&self) -> usize {
+        self.threads
+    }
+
+    /// The most states the exploration visits, if bounded.
+    #[must_use]
+    pub fn max_states(&self) -> Option<usize> {
+        self.max_states
+    }
+
+    /// The model configuration the oracle loads.
+    #[must_use]
+    pub fn config(&self) -> &Path {
+        &self.config
+    }
+
+    /// The file of the receipt; `None` for another mode.
+    #[must_use]
+    pub fn receipt(&self) -> Option<&Path> {
+        self.receipt.as_deref()
+    }
+
+    /// The check binary of the receipt's control, if any.
+    #[must_use]
+    pub fn control(&self) -> Option<&Path> {
+        self.control.as_deref()
+    }
+
+    /// Whether the receipt is compared with the file rather than written to it.
+    #[must_use]
+    pub fn verify(&self) -> bool {
+        self.verify
+    }
+}
+
+/// The configuration the crate was generated from, in the folder of the models the nearest
+/// `config.path` above the crate names.
+fn default_config() -> Result<PathBuf, CheckError> {
+    let paths = SpecPaths::find(Path::new(env!("CARGO_MANIFEST_DIR")))?;
+    paths
+        .map(|paths| paths.config().join(RaftClusterModel::CONFIG))
+        .ok_or_else(|| usage("no config.path above the crate: name the model with --config"))
+}
+
+/// The usage error `message`.
+fn usage(message: &str) -> CheckError {
+    CheckError::Usage(message.to_owned())
+}
+
+/// The positive count `digits` of the argument `word`.
+fn count(word: &str, digits: &str) -> Result<usize, CheckError> {
+    digits
+        .parse()
+        .ok()
+        .filter(|n| *n > 0)
+        .ok_or_else(|| usage(&format!("{word}: a positive number")))
+}

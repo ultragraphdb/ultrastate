@@ -14,6 +14,8 @@ members = [
     "examples/paxos/paxos_single/scripted",
     "examples/vsr/out/vsr",
     "examples/vsr/out/vsr_check",
+    "examples/raft/out/raft",
+    "examples/raft/out/raft_check",
 ]
 
 [workspace.package]

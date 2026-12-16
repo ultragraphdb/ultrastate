@@ -1,0 +1,37 @@
+# GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
+#
+# Generated:  2026-12-16 05:47:30 UTC
+# Generator:  ultrastate_codegen 0.1.0 (gen)
+# Parser:     tla-rs f1f6c668965d
+# Source:     examples/raft/spec/RaftServer.tla
+# Inputs:     sha256 7a4bc257716eec3bf1da0e03e67465dc31589a402b74ebbb5426e540c65f7740
+# Commit:     6eb8b1d88552 (for information)
+# Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
+# Obligations: checked, budget 200000000
+# Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/MCRaftCluster.cfg examples/raft/out
+# Content:    sha256 2a63c912568a58a8d7f2cc191ffd78dee74eadf6b3b5edac25292b4fde6baeb7
+
+[package]
+name = "raft_check"
+description = "The conformance checks of raft, generated from RaftCluster.tla: alpha, the cluster as an ultrastate_sweep model, step agreement and successor sets against tla-rs"
+edition.workspace = true
+# tla-rs needs 1.90.
+rust-version = "1.90"
+version.workspace = true
+license = "Apache-2.0"
+publish = false
+autotests = false
+
+[[test]]
+name = "raft_check_tests"
+path = "tests/mod.rs"
+
+[dependencies]
+raft = { path = "../raft" }
+dashmap = "6.1"
+sha2 = "0.11"
+ultrastate_sweep.workspace = true
+ultrastate_tla.workspace = true
+
+[lints]
+workspace = true

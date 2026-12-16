@@ -642,6 +642,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
 
 [[package]]
+name = "raft"
+version = "0.1.0"
+
+[[package]]
+name = "raft_check"
+version = "0.1.0"
+dependencies = [
+ "dashmap",
+ "raft",
+ "sha2",
+ "ultrastate_sweep",
+ "ultrastate_tla",
+]
+
+[[package]]
 name = "rand"
 version = "0.10.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
