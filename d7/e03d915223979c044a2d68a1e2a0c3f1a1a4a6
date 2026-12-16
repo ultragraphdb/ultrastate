@@ -1,0 +1,28 @@
+examples/paxos/paxos_multi/paper/README.md
+  s_7fe132aa4b94e0::t_15471a7fbb3601 14,24,43-44,53-55,78,85-91
+examples/paxos/paxos_multi/paper/TRACEABILITY.md
+  s_7fe132aa4b94e0::t_d8f5edeb1f211b 1-4,6-43,45-85,90,106-113,161-177,179-189,191-201,203-206
+  s_7fe132aa4b94e0::t_4ff9ac0f3a3d06 5,44,86-89,91-105,114-160,178,190,202
+examples/paxos/paxos_multi/spec/README.md
+  s_7fe132aa4b94e0::t_15471a7fbb3601 98-103
+examples/paxos/paxos_multi/spec/ParliamentCluster.tla
+  s_7fe132aa4b94e0::t_15471a7fbb3601 66
+examples/paxos/paxos_multi/spec/MCParliamentCluster.tla
+  s_7fe132aa4b94e0::t_15471a7fbb3601 32-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d7e03d915223979c044a2d68a1e2a0c3f1a1a4a6",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
