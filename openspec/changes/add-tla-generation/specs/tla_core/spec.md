@@ -16,7 +16,7 @@ A domain that needs "none" SHALL declare a sentinel beside it, such as `NoBallot
 `OptBallot == Ballot \cup {NoBallot}`.
 
 #### Scenario: The Synod priest's type
-- **WHEN** the subset checker reads `examples/paxos/paxos_simple/spec/SynodPriest.tla`
+- **WHEN** the subset checker reads `examples/paxos/paxos_single/spec/SynodPriest.tla`
 - **THEN** it accepts `Node` and reports each field with its domain and bounds
 
 #### Scenario: An unbounded field

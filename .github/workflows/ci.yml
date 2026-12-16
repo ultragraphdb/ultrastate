@@ -78,6 +78,23 @@ jobs:
           RUSTFLAGS="${RUSTFLAGS} --cfg ultrastate_explore" cargo test \
             -p ultrastate_statechart --test ultrastate_statechart_tests --target-dir target/explore -- types::cover
 
+  synod:
+    name: Single-decree Paxos
+    # The example's default run, within ten minutes: its crates regenerated and compared, the bug
+    # control, step agreement on every pair, and the scripted runs. The successor sets of every
+    # reachable state take 17 minutes here, so this run compares the first 300,000 states, and the
+    # nightly run of conformance.yml all of them.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          rustup toolchain install "${RUST_VERSION}" --profile minimal --component rustfmt
+          rustup default "${RUST_VERSION}"
+      - name: The Synod example
+        run: make ci-synod
+
   mutants:
     name: Mutation testing (${{ matrix.shard }})
     # cargo-mutants over the lines a pull request changes in what is

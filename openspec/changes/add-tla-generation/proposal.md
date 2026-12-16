@@ -40,7 +40,7 @@ spec matched the spec's cluster: the same state graph on all 3,085,868 states, e
 - **`ultrastate_sweep`:**
   - built: `eventually` violations on cycles, and deterministic BFS depth;
   - to build: fairness, and a report when no fair behaviour exists.
-- **The examples:** single-decree Paxos first (`examples/paxos/paxos_simple`), then Multi-Paxos,
+- **The examples:** single-decree Paxos first (`examples/paxos/paxos_single`), then Multi-Paxos,
   Viewstamped Replication and Raft, each with `paper/`, `spec/` and `out/`.
 - **Supersedes `add-core-generation`.** Its Lean pipeline is already removed; what carries over is
   in `carried-over.md`.
@@ -74,7 +74,7 @@ machines declared in Rust.
   - `ultrastate_tla`: front end, subset checker, obligations and oracle over `tla-rs`;
   - `ultrastate_codegen`: the generator and its `gen` binary.
 
-  Together they replace the spike in `spike/`.
+  Together they replace the spike that tested the design.
 - **Generated crates** under `examples/**/out/<name>/`, workspace members, each with a second
   crate that holds the generated cluster and its checks.
 - **Dependencies:** `tla-rs` as a git dependency pinned to `f1f6c668965d`; `sha2` and `regex` in

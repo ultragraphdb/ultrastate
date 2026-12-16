@@ -46,7 +46,8 @@ counts and a verdict:
 
     cargo run --release -p paxos_single_check -- edges --threads=8 [--max_states=<n>]
 
-`cargo test -p paxos_single_check` runs `alpha` and `obligation_steps`.
+`cargo test -p paxos_single_check` runs `alpha`, `obligation_steps`, and `steps` and `edges` on
+the first 1,000 states; with `--release`, also on every reachable state.
 
 `steps` fails unless step agreement was shown every action the exploration offered, and `edges`
 unless it compared every state the exploration visited and decoding α of each gave it back.
@@ -60,8 +61,12 @@ what it does not claim, and the commits; a run with a failing check writes nothi
 `--verify` runs the same checks and fails unless the committed receipt agrees above its section
 "Run", which holds the threads and times:
 
-    make receipt-synod          # runs the bug control first; about N minutes
-    make verify-receipt-synod   # the nightly conformance run
+    make receipt-synod          # runs the bug control first; 16 minutes on 16 threads
+    make verify-receipt-synod   # the nightly run of conformance.yml; 37 minutes on 4 threads
+
+Each push runs `make ci-synod`: a fresh generation compared with the committed crates, the bug
+control, `alpha`, `obligation_steps`, `steps`, `edges` on the first 300,000 states, and the
+scripted runs.
 
 The scripted runs of the paper's scenarios are not generated: they live in
 [`../scripted`](../scripted), the crate `paxos_single_scripted`, which drives `paxos_single`'s
@@ -69,5 +74,5 @@ cluster through `actions` and `next` and checks each step through `paxos_single_
 
 Status: `gen`, the generator binary of
 [`crates/ultrastate_codegen`](../../../../crates/ultrastate_codegen), writes both crates, and
-`make check-generated` confirms that the committed crates are its output. The review is task 5.9
-of [`add-tla-generation`](../../../../openspec/changes/add-tla-generation/tasks.md).
+`make check-generated`, with `ULTRASTATE_GENERATOR` naming it, confirms that the committed crates
+are its output.

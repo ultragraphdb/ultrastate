@@ -12,7 +12,7 @@ Each protocol SHALL be an example under `examples/`, followed from the publicati
 A departure not listed SHALL be a defect of the model.
 
 #### Scenario: Single-decree Paxos
-- **WHEN** `examples/paxos/paxos_simple` is complete
+- **WHEN** `examples/paxos/paxos_single` is complete
 - **THEN** its `paper/README.md` lists the sections in scope, the claims and every departure; its `spec/` checks from the repository alone; and its `out/paxos_single/` crate passes the conformance checks
 
 ### Requirement: The paper's claims checked

@@ -9,6 +9,8 @@ Cargo.toml carries the generated-code header.
     scripts/check-generated.py      # check every generated file against the hash in its
                                     # header; regenerate and compare too if
                                     # ULTRASTATE_GENERATOR names the generator binary
+    scripts/check-generated.py examples/paxos/paxos_single
+                                    # the same for the crates below these folders alone
 
 The hash check needs nothing but Python. A file whose code no longer matches the SHA-256 on its
 `Content:` line was edited by hand, and a file under src/ or tests/ without the header was not
@@ -21,7 +23,7 @@ specification, the model or the generator changed and nobody regenerated. One co
 and its check crate (`--check_crate`); a crate it writes that is not committed is a problem too.
 Without ULTRASTATE_GENERATOR it is skipped, and the script says so.
 
-Exits 1 if any check fails.
+Exits 1 if any check fails, or if a folder named holds no generated crate.
 """
 import hashlib
 import os
@@ -69,10 +71,14 @@ def recorded_hash(header):
     return value.removeprefix("sha256").strip() if value else None
 
 
-def generated_crates():
-    """Each generated crate's folder, from its Cargo.toml's header."""
+def generated_crates(folders=()):
+    """Each generated crate's folder, from its Cargo.toml's header: those below `folders`, paths
+    from the repository's root, or every one without them."""
+    below = [(ROOT / folder).resolve() for folder in folders]
     crates = []
     for manifest in sorted(ROOT.glob("examples/**/out/*/Cargo.toml")):
+        if below and not any(folder in manifest.parents for folder in below):
+            continue
         if MARK in manifest.read_text(encoding="utf-8"):
             crates.append(manifest.parent)
     return crates
@@ -134,8 +140,8 @@ def check_regenerated(command, crates, generator):
     """Problems found by running `command`, recorded by each of `crates`, into a temporary folder:
     by crate, and for a crate the command writes that none of `crates` is, by its name."""
     args = command.split()
-    # gen is ultrastate_codegen's binary; gen2, the spike's, wrote the crates before it.
-    if args[0] not in ("gen", "gen2"):
+    # gen is ultrastate_codegen's binary.
+    if args[0] != "gen":
         return {crate: [f"Cargo.toml: a command for {args[0]}, not gen"] for crate in crates}
     # The last argument is the out folder; each crate lands in <out>/<name>. The temporary folder
     # sits beside it, so that the paths a check crate records from its folder to the model's
@@ -155,7 +161,12 @@ def check_regenerated(command, crates, generator):
 
 
 def main():
-    crates = generated_crates()
+    folders = sys.argv[1:]
+    empty = [folder for folder in folders if not generated_crates([folder])]
+    if empty:
+        print(f"no generated crates under {', '.join(empty)}")
+        return 1
+    crates = generated_crates(folders)
     if not crates:
         print("no generated crates under examples/")
         return 0

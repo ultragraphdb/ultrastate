@@ -5,7 +5,7 @@ already done in the spike or in `ultrastate_sweep` are checked.
 
 ## 0. Done before this change
 
-- [x] 0.1 The Synod priest, cluster and model in `examples/paxos/paxos_simple/spec/`, with Lamport's `Voting` refined
+- [x] 0.1 The Synod priest, cluster and model in `examples/paxos/paxos_single/spec/`, with Lamport's `Voting` refined
   and the library modules vendored; `tla-rs` checks 3,085,868 states from the repository alone
 - [x] 0.2 `tla-rs` measured against TLC on 15 models; chosen as checker, front end and oracle (D2–D5)
 - [x] 0.3 Spike: obligations over the fields each arm reads, with operators abstracted by their results
@@ -116,7 +116,7 @@ already done in the spike or in `ultrastate_sweep` are checked.
 - [ ] 7.2 CI job for the example: generation, `make check-generated` with `gen`, step agreement, successor sets, the
   bug control and the scripted runs within ten minutes
 - [ ] 7.3 The scheduled run at larger bounds, with the bounds and results on the receipt
-- [ ] 7.4 Update `examples/paxos/paxos_simple/out/README.md`, the design note's status, and retire `spike/` once
+- [ ] 7.4 Update `examples/paxos/paxos_single/out/README.md`, the design note's status, and retire `spike/` once
   group 4's regeneration matches
 - [ ] 7.5 Review of group 7
 

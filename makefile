@@ -12,6 +12,9 @@ help:
 	@echo '    make build   	Builds the code base incrementally (fast) for dev.'
 	@echo '    make check-generated	Checks the generated crates against their hashes; also regenerates'
 	@echo '                     	and compares them if ULTRASTATE_GENERATOR names the generator.'
+	@echo '    make ci-synod	The Synod example as each push runs it (ci.yml): its crates regenerated and'
+	@echo '                     	compared, the bug control, alpha, step agreement on every pair, equal'
+	@echo '                     	successor sets on the first 300,000 states, and the scripted runs.'
 	@echo '    make check-synod	Builds the Synod check crate in release and runs step agreement and equal'
 	@echo '                     	successor sets on every reachable state of the cluster (minutes);'
 	@echo '                     	THREADS=<n> sets the threads, every core without it.'
@@ -39,6 +42,19 @@ build:
 .PHONY: check-generated
 check-generated:
 	@scripts/check-generated.py
+
+.PHONY: ci-synod
+ci-synod: check-synod-bug
+	@cargo build --release -p ultrastate_codegen --bin gen
+	@ULTRASTATE_GENERATOR="$${CARGO_TARGET_DIR:-target}/release/gen" \
+		scripts/check-generated.py examples/paxos/paxos_single
+	@cargo build --release -p paxos_single_check
+	@for mode in alpha obligation_steps steps "edges --max_states=300000"; do \
+		scripts/watchdog.py --cap-mb 2000 --seconds 300 -- \
+			cargo run --release -q -p paxos_single_check -- $$mode \
+			$(if $(THREADS),--threads=$(THREADS)) || exit 1; \
+	done
+	@cargo test --release -p paxos_single_scripted
 
 .PHONY: check-synod
 check-synod:

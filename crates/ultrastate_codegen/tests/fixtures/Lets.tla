@@ -90,7 +90,7 @@ Step(s, e) ==
     [] e.tag = "Fn" ->
          LET a == s.n + e.l
              g(x, y) == x * y + a
-         IN  Quiet([s EXCEPT !.v = (g(e.l, 2) + g(s.n, 1)) % 20
+         IN  Quiet([s EXCEPT !.v = ((g(e.l, 2) + g(s.n, 1)) % 20)
                                    + (IF \E z \in s.q : g(z, 1) > 3 THEN 1 ELSE 0)])
     \* A closure called in the branches of an IF alone, whose first parameter its body does not
     \* read: the CHOOSE, without a witness on some nodes, is never evaluated.

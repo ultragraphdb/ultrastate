@@ -182,7 +182,7 @@ Each example keeps the folders `paper/` and `out/`. A `spec/` folder
 replaces `proof/`.
 
 Material:
-- **`examples/paxos/paxos_simple/paper/README.md`:** the sections in scope, the claims,
+- **`examples/paxos/paxos_single/paper/README.md`:** the sections in scope, the claims,
   the state kept across a crash, the deliberate bug, and the fifteen
   departures the Synod node needed (bounded ballots; `owner(b) = b mod n`;
   −∞ and BLANK as "none"; the history variable 𝓑 left to the cluster; every
