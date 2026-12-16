@@ -1,0 +1,41 @@
+examples/paxos/paxos_single/out/paxos_single_larger.receipt.md
+  s_7fe132aa4b94e0::t_0d07cde70a2637 1-103
+.gitignore
+  s_7fe132aa4b94e0::t_9470c62ba807db 31-32
+scripts/example_crates.py
+  s_7fe132aa4b94e0::t_abc2ab4a65013b 1-76
+scripts/example-receipt.py
+  s_7fe132aa4b94e0::t_abc2ab4a65013b 9,12-14,23,25,32,38-42,44-45,49-53
+  s_7fe132aa4b94e0::t_9470c62ba807db 1-8,10-11,15-22,24,26-31,33-37,43,46-48,54-63
+openspec/changes/add-tla-generation/tasks.md
+  s_7fe132aa4b94e0::t_f9e5462ee699c4 116,119,121
+  s_7fe132aa4b94e0::t_2da90eba177fd5 118,122-123
+openspec/changes/add-tla-generation/design.md
+  s_7fe132aa4b94e0::t_9470c62ba807db 175
+makefile
+  s_7fe132aa4b94e0::t_8d94dc40f39662 93,97,103,111
+  s_7fe132aa4b94e0::t_9470c62ba807db 31-32,94,99-102,109-110,112-115
+  s_7fe132aa4b94e0::t_4acf736d728731 116
+scripts/tests/example_crates_tests.py
+  s_7fe132aa4b94e0::t_8d94dc40f39662 1-96
+scripts/example-explore.py
+  s_7fe132aa4b94e0::t_abc2ab4a65013b 1-70
+examples/paxos/paxos_single/out/paxos_single.receipt.md
+  s_7fe132aa4b94e0::t_9cb48bcfc3f5b1 63,65,69-70,73,96-102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d3f27beea1e2226ab4d59e62930b6a5fb219ad3c",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
