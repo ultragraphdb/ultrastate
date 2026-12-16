@@ -1,0 +1,44 @@
+examples/paxos/paxos_single/spec/MCSynodClusterLarger.cfg
+  s_7fe132aa4b94e0::t_20f26a9be8ef05 1-10
+examples/paxos/paxos_single/spec/MCSynodClusterLargerBuggy.tla
+  s_7fe132aa4b94e0::t_20f26a9be8ef05 1-11
+.github/workflows/conformance.yml
+  s_7fe132aa4b94e0::t_bb7c6360f9c14f 11-12,75-88
+.gitignore
+  s_7fe132aa4b94e0::t_20f26a9be8ef05 30-32
+examples/paxos/paxos_single/spec/MCSynodClusterLarger.tla
+  s_7fe132aa4b94e0::t_20f26a9be8ef05 1-10
+examples/paxos/paxos_single/spec/MCSynodClusterLargerBuggy.cfg
+  s_7fe132aa4b94e0::t_20f26a9be8ef05 1-10
+scripts/tests/larger_receipt_tests.py
+  s_7fe132aa4b94e0::t_20f26a9be8ef05 1-63
+makefile
+  s_7fe132aa4b94e0::t_20f26a9be8ef05 28-30,91-101
+  s_7fe132aa4b94e0::t_0ad7c53aa915b0 102
+scripts/larger-receipt.py
+  s_7fe132aa4b94e0::t_20f26a9be8ef05 1-93
+examples/paxos/paxos_single/out/README.md
+  s_7fe132aa4b94e0::t_aead701264a8b9 71-76
+examples/paxos/paxos_single/spec/README.md
+  s_7fe132aa4b94e0::t_9d923356e73d57 17-20
+openspec/changes/add-tla-generation/design.md
+  s_7fe132aa4b94e0::t_3d9562cad5763b 176-193
+openspec/changes/add-tla-generation/specs/protocol_examples/spec.md
+  s_7fe132aa4b94e0::t_190aad2021fe4f 52-56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "064baaa0c8d6d5b11c00f7df2c92525a0ec75140",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
