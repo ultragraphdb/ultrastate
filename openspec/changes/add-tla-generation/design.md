@@ -173,6 +173,24 @@ sequences of different capacities, an operator that reads a state variable, and 
 than a bound's. Each spec's README lists its restatements. Every construct the printer leaves out
 is one the conformance checks need not catch.
 
+**D21 The scheduled run takes a third decree.** A core holds its model's constants, so larger
+bounds take crates of their own: `scripts/larger-receipt.py` generates them and their bug control
+into a folder git ignores, and runs every check of a receipt on them. Only the receipt is
+committed, `out/<name>_larger.receipt.md`. The Synod's reachable states, explored by the generated
+code alone on 2026-12-16 (an Apple M3 Max, at most 20 GB):
+
+| Priests | Ballots | Decrees | States | Time |
+|---|---|---|---|---|
+| 3 | 0–1 | 0–1 | 3,085,868 | 0.8 s |
+| 3 | 0–1 | 0–2 | 5,152,404 | 1.4 s |
+| 4 | 0–1 | 0 | 35,880,356 | 16 s |
+| 4 | 0–1 | 0–1 | 76,227,164 | 43 s |
+| 3 | 0–2 | 0 | past 20 GB | – |
+| 3 | 0–2 | 0–1 | past 20 GB | – |
+
+`tla-rs`'s side of the successor sets sets the limit: about 3,100 states a second on a GitHub
+runner, so half an hour for the third decree and seven for a fourth priest.
+
 ## What is proved, by construction, checked, and trusted
 
 | Claim | Status | How |
@@ -256,8 +274,5 @@ is one the conformance checks need not catch.
   Viewstamped Replication and Raft.
 - **Generator directives (D11):** which defaults need overriding first; this is decided by the
   first example that needs one.
-- **Bounds checked by equivalence:** the successor-set check costs `tla-rs`'s full cluster
-  exploration. Beyond that, the bounds rest on step agreement plus compiled exploration alone.
-  How much larger should scheduled runs go?
 - **`tla-rs`'s deadlock check:** it was not among the measurements. It joins the gate before any
   example relies on it.

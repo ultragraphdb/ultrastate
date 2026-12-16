@@ -68,6 +68,12 @@ Each push runs `make ci-synod`: a fresh generation compared with the committed c
 control, `alpha`, `obligation_steps`, `steps`, `edges` on the first 300,000 states, and the
 scripted runs.
 
+[`paxos_single_larger.receipt.md`](paxos_single_larger.receipt.md) is the receipt of crates
+generated with a third decree, from
+[`../spec/MCSynodClusterLarger.cfg`](../spec/MCSynodClusterLarger.cfg). Those crates are not
+committed: `make receipt-synod-larger` generates them and their bug control, runs the same checks
+and writes the receipt, and the nightly run verifies it.
+
 The scripted runs of the paper's scenarios are not generated: they live in
 [`../scripted`](../scripted), the crate `paxos_single_scripted`, which drives `paxos_single`'s
 cluster through `actions` and `next` and checks each step through `paxos_single_check`'s α.

@@ -25,6 +25,9 @@ help:
 	@echo '                     	cluster spec, alpha, the obligations, step agreement, equal successor sets)'
 	@echo '                     	and writes out/paxos_single.receipt.md if all pass; THREADS=<n> as above.'
 	@echo '    make verify-receipt-synod	The same runs; fails unless the committed receipt agrees above "Run".'
+	@echo '    make receipt-synod-larger	The same checks on crates generated with a third decree; writes'
+	@echo '                     	out/paxos_single_larger.receipt.md if all pass.'
+	@echo '    make verify-receipt-synod-larger	The same runs; fails unless that receipt agrees above "Run".'
 	@echo '    make conformance	Reruns the models of conformance/expected.tsv with tla-rs (TLA_RS names it)'
 	@echo '                     	and compares them with TLC'"'"'s recorded results.'
 	@echo '    make count   	Count LoC across the project.'
@@ -84,6 +87,18 @@ receipt-synod: check-synod-bug
 .PHONY: verify-receipt-synod
 verify-receipt-synod:
 	@$(MAKE) --no-print-directory receipt-synod VERIFY=1
+
+.PHONY: receipt-synod-larger
+receipt-synod-larger:
+	@cargo build --release -p ultrastate_codegen --bin gen
+	@ULTRASTATE_GENERATOR="$${CARGO_TARGET_DIR:-target}/release/gen" \
+		scripts/larger-receipt.py examples/paxos/paxos_single paxos_single_larger \
+		MCSynodClusterLarger.cfg MCSynodClusterLargerBuggy.cfg \
+		$(if $(THREADS),--threads=$(THREADS)) $(if $(VERIFY),--verify)
+
+.PHONY: verify-receipt-synod-larger
+verify-receipt-synod-larger:
+	@$(MAKE) --no-print-directory receipt-synod-larger VERIFY=1
 
 .PHONY: conformance
 conformance:

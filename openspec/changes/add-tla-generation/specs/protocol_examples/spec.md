@@ -49,4 +49,8 @@ minutes. Larger bounds SHALL run on a schedule.
 
 #### Scenario: Single-decree Paxos in CI
 - **WHEN** the example's default run executes on CI
-- **THEN** generation, step agreement and the successor-set check finish within ten minutes
+- **THEN** generation, step agreement on every reachable pair and the successor-set check on the first 300,000 states finish within ten minutes
+
+#### Scenario: Single-decree Paxos on the schedule
+- **WHEN** the nightly run executes
+- **THEN** it reproduces the committed receipt, with the successor sets of every reachable state compared, and the receipt of the crates generated with decrees 0–2, each with its bug control
