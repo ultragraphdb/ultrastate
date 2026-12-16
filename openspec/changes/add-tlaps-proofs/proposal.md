@@ -36,7 +36,7 @@ None. The generator, the conformance checks and the receipts keep their requirem
 
 ## Impact
 
-- **New files:** `examples/paxos/paxos_simple/proof/` with its modules and README; the gate in
+- **New files:** `examples/paxos/paxos_single/proof/` with its modules and README; the gate in
   `scripts/`, with its tests and fixtures; a `make` target.
 - **Dependencies:** `tlapm` and the provers it bundles, for the gate only. No JVM.
 - **CI:** a job of its own, run nightly and when a specification or a proof changes.

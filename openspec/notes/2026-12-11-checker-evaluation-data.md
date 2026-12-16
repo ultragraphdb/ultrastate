@@ -245,7 +245,7 @@ bbcvc tla-rs w8: n=15 median speedup 12.8x (min 0.7, max 68.0); median mem ratio
 
 ## The Synod cluster
 
-`examples/paxos/paxos_simple/spec/MCSynodCluster.tla` with `N = 3`, `MaxDecree = 1`, `Buggy = FALSE`, 8 workers, the same
+`examples/paxos/paxos_single/spec/MCSynodCluster.tla` with `N = 3`, `MaxDecree = 1`, `Buggy = FALSE`, 8 workers, the same
 machine. Library modules: TLAPS library (tlapm `451dd89`), CommunityModules `Functions` and `Folds` (`debd73d`),
 Lamport's `Voting` and `Consensus` (tlaplus/Examples `efba04f`). tlx `e5efd88` with `-tlc -fpmem 1024 -maxmem 4096`
 unless stated; `tla-rs` `f1f6c66`. Memory is the process group's resident size, sampled every 2 s.

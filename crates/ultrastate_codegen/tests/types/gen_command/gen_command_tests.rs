@@ -142,7 +142,7 @@ fn refuses_other_than_three_paths() {
 #[test]
 fn replays_from_the_repository_root() {
     let top = std::fs::canonicalize(repo()).unwrap();
-    let spec = repo().join("examples/paxos/paxos_simple/spec");
+    let spec = repo().join("examples/paxos/paxos_single/spec");
     let args = [
         "--multiple_out_files".to_owned(),
         "--folder_out_name=p".to_owned(),
@@ -153,8 +153,8 @@ fn replays_from_the_repository_root() {
     let command = GenCommand::parse(&args).unwrap();
     assert_eq!(
         command.command_line(&top),
-        "gen --multiple_out_files --folder_out_name=p examples/paxos/paxos_simple/spec \
-         examples/paxos/paxos_simple/spec/MCSynodCluster.cfg /nowhere/out"
+        "gen --multiple_out_files --folder_out_name=p examples/paxos/paxos_single/spec \
+         examples/paxos/paxos_single/spec/MCSynodCluster.cfg /nowhere/out"
     );
 }
 

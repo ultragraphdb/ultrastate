@@ -5,7 +5,7 @@ come from the code generators of avionics (SCADE KCG, Vélus, Simulink Embedded 
 NASA's Power of Ten, from the Safety-Critical Rust Coding Guidelines, and from this repository's
 `ULTRA_STYLE.md`, `TIGER_STYLE.md` and `AGENTS.md`. The second generator spike (`gen2`) follows
 them; its output for the Synod priest is the crate `paxos_single` in
-`examples/paxos/paxos_simple/out/paxos_single`, and the measurements below are of that crate.
+`examples/paxos/paxos_single/out/paxos_single`, and the measurements below are of that crate.
 
 ## What qualified generators do
 

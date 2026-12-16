@@ -13,7 +13,7 @@ use ultrastate_tla::{Location, Obligations, Refusal, SubsetCheck, TlaModel, TlaM
 
 /// The folder of the single-decree Synod specification.
 pub fn synod_spec() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/paxos/paxos_simple/spec")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/paxos/paxos_single/spec")
 }
 
 /// The fixture module or configuration `file`.

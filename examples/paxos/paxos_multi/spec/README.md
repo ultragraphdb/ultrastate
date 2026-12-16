@@ -19,7 +19,7 @@
   `MCParliamentClusterBuggy.cfg`, which sets `Buggy = TRUE`.
 - [`lib`](lib): the modules imported. `BoundedSeq` is
   `crates/ultrastate_tla/tla/BoundedSeq.tla`, unchanged; the others are
-  copies of [`../../paxos_simple/spec/lib`](../../paxos_simple/spec/lib),
+  copies of [`../../paxos_single/spec/lib`](../../paxos_single/spec/lib),
   whose README gives their sources.
 
 ## The models

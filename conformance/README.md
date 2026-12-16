@@ -68,4 +68,4 @@ unchanged; `TCommitDeadlock.cfg` is the one file added.
 
 The models are under the MIT License of tlaplus/Examples,
 [`licenses/tlaplus-Examples.md`](licenses/tlaplus-Examples.md). The Synod cluster is this
-repository's, in `examples/paxos/paxos_simple/spec/`, with its own `lib/`.
+repository's, in `examples/paxos/paxos_single/spec/`, with its own `lib/`.

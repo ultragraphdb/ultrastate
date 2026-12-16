@@ -22,7 +22,7 @@ pub fn repo() -> PathBuf {
 
 /// The folder of the single-decree Synod specification.
 pub fn synod_spec() -> PathBuf {
-    repo().join("examples/paxos/paxos_simple/spec")
+    repo().join("examples/paxos/paxos_single/spec")
 }
 
 /// The copy of the Synod specification folder this process loads its model from, made once in
@@ -57,7 +57,7 @@ pub fn synod_out(name: &str) -> PathBuf {
 
 /// The committed crate `paxos_single`.
 pub fn committed_crate() -> PathBuf {
-    repo().join("examples/paxos/paxos_simple/out/paxos_single")
+    repo().join("examples/paxos/paxos_single/out/paxos_single")
 }
 
 /// The fixture `file`.

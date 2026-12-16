@@ -54,7 +54,7 @@ fn file(path: &str) -> &'static str {
 
 #[test]
 fn equals_the_committed_check_crate_below_every_header() {
-    let committed = bodies(&repo().join("examples/paxos/paxos_simple/out/paxos_single_check"));
+    let committed = bodies(&repo().join("examples/paxos/paxos_single/out/paxos_single_check"));
     let paths =
         |files: &[(PathBuf, String)]| files.iter().map(|(p, _)| p.clone()).collect::<Vec<_>>();
     assert_eq!(paths(written()), paths(&committed));

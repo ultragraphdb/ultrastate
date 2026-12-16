@@ -8,7 +8,7 @@
 | Section   | Content                                                                                       |
 |-----------|-----------------------------------------------------------------------------------------------|
 | §1.2      | Requirements: consistency of the ledgers                                                      |
-| §2.1–§2.4 | The single-decree Synod protocol each decree number runs, as in [`../../paxos_simple`](../../paxos_simple) |
+| §2.1–§2.4 | The single-decree Synod protocol each decree number runs, as in [`../../paxos_single`](../../paxos_single) |
 | §3.1      | The multi-decree Parliament: one ballot's first two steps serve every decree number; `NextBallot(b, n)`; the olive-day decree |
 | §3.2      | The ordering of decrees (§3.2.1) and the exchange behind closed doors (§3.2.2)                 |
 
@@ -52,7 +52,7 @@ the back-to-back run of the generated code must fail at the first step that show
 ## Departures from the paper
 
 Every place where the model differs from the paper, with its reason. A departure not listed here is a defect of the
-model. The Synod departures of [`../../paxos_simple/paper`](../../paxos_simple/paper/README.md) carry over where they
+model. The Synod departures of [`../../paxos_single/paper`](../../paxos_single/paper/README.md) carry over where they
 apply; this table repeats them.
 
 | Paper | Model | Reason |

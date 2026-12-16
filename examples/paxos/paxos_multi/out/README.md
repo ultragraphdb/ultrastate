@@ -5,7 +5,7 @@
 [`../spec/MCParliamentCluster.cfg`](../spec/MCParliamentCluster.cfg) (3 legislators, ballots 0–1,
 decrees 0–1, decree numbers 0–1). [`paxos_multi_check`](paxos_multi_check), generated with it,
 holds its checks against the specification. Both have the layout, the guarantees and the modes of
-the [single-decree crates](../../paxos_simple/out/README.md), and no line of either is written by
+the [single-decree crates](../../paxos_single/out/README.md), and no line of either is written by
 hand:
 
     gen --multiple_out_files --obligation_budget=700000000 --check_crate \

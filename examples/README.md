@@ -10,7 +10,7 @@ Rust:
 
 | Example                                    | Publication                                                                                                    |
 |--------------------------------------------|----------------------------------------------------------------------------------------------------------------|
-| [`paxos/paxos_simple`](paxos/paxos_simple) | Leslie Lamport, *The Part-Time Parliament*, ACM TOCS 16(2), 1998: the single-decree Synod protocol (§2, A1–A2) |
+| [`paxos/paxos_single`](paxos/paxos_single) | Leslie Lamport, *The Part-Time Parliament*, ACM TOCS 16(2), 1998: the single-decree Synod protocol (§2, A1–A2) |
 | [`paxos/paxos_multi`](paxos/paxos_multi)   | Leslie Lamport, *The Part-Time Parliament*, ACM TOCS 16(2), 1998: the multi-decree Parliament (§3)             |
 | [`raft`](raft)                             | Diego Ongaro and John Ousterhout, *In Search of an Understandable Consensus Algorithm*, extended version, 2014 |
 | [`vsr`](vsr)                               | Barbara Liskov and James Cowling, *Viewstamped Replication Revisited*, MIT CSAIL, 2012                         |

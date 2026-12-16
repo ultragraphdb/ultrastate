@@ -13,6 +13,6 @@ From the publication to generated Rust:
 The Parliament agrees on a sequence of decrees, one Synod instance for each
 decree number, under a president who runs the first phase once for all of
 them. The single-decree Synod protocol it builds on is the example
-[`../paxos_simple`](../paxos_simple).
+[`../paxos_single`](../paxos_single).
 
 [`../../README.md`](../../README.md) states the method.

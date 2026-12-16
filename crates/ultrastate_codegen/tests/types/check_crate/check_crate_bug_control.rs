@@ -26,7 +26,7 @@ const NAME: &str = "paxos_bug";
 fn control() -> &'static (PathBuf, PathBuf) {
     static DIRS: OnceLock<(PathBuf, PathBuf)> = OnceLock::new();
     DIRS.get_or_init(|| {
-        let synod = repo().join("examples/paxos/paxos_simple/spec");
+        let synod = repo().join("examples/paxos/paxos_single/spec");
         let (spec, dir) = spec_scratch("synod_bug_control", &synod);
         let bug = "MCSynodClusterBuggy.cfg";
         generate(&spec, &dir, bug, NAME, &["--multiple_out_files"]);

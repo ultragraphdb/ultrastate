@@ -96,7 +96,7 @@ pub fn fixture_model(name: &str) -> TlaModel {
 /// text of `edits` replaced once, in a folder of its own for `case`.
 pub fn synod(case: &str, edits: &[(&str, &str)], n: u32, ballot: u32, decree: u32) -> TlaModel {
     let spec = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../examples/paxos/paxos_simple/spec/SynodPriest.tla");
+        .join("../../examples/paxos/paxos_single/spec/SynodPriest.tla");
     let mut text = std::fs::read_to_string(spec).unwrap();
     for (from, to) in edits {
         assert_eq!(text.matches(from).count(), 1, "{from}");

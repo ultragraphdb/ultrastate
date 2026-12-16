@@ -96,7 +96,7 @@ fn collect_names_the_source_from_the_repository_root() {
     .header();
     assert!(
         header.contains(
-            "// Source:     examples/paxos/paxos_simple/spec/SynodPriest.tla (ultrastate "
+            "// Source:     examples/paxos/paxos_single/spec/SynodPriest.tla (ultrastate "
         ),
         "{header}"
     );
