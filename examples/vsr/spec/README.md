@@ -8,47 +8,79 @@
   duplicates and reorders messages; a crash is the replica's `Crash` event.
   The history variable `committed` records each position's first committed
   operation and its view. The claims are invariants.
-- `MCVsrCluster.tla` and `.cfg`: the model checked, with 3 replicas, views
-  0–1, a log of one entry, operations 0–1, and one crash of replica 0.
-- `MCVsrClusterLog.tla` and `.cfg`: the same with a log of two entries and no
-  crash, so the claims see a prefix longer than one.
-- `MCVsrClusterBuggy.tla` and `.cfg`: the model of `MCVsrCluster` with
-  `Buggy = TRUE`, where a recovering replica takes part in a view change.
 - [`lib`](lib): `BoundedSeq.tla`, copied unchanged from
   `crates/ultrastate_tla/tla/BoundedSeq.tla`.
 
 [`../paper/README.md`](../paper/README.md) lists the claims and every
 departure from the paper.
 
+## Models
+
+Each model is a module and a configuration of the same name. All have
+`N = 3`, `MaxOp = 1` and `MaxNonce = 1`, so a replica crashes at most once.
+
+| Model               | Views | Log | Replicas that may crash | `DiskView` | `Buggy` | Must    |
+|---------------------|-------|-----|-------------------------|------------|---------|---------|
+| `MCVsrCluster`      | 0–1   | 1   | 1 and 2                 | `TRUE`     | `FALSE` | pass    |
+| `MCVsrClusterLog`   | 0–1   | 2   | none                    | `TRUE`     | `FALSE` | pass    |
+| `MCVsrClusterViews` | 0–2   | 1   | 0                       | `TRUE`     | `FALSE` | pass    |
+| `MCVsrClusterBuggy` | 0–1   | 1   | 1 and 2                 | `TRUE`     | `TRUE`  | fail    |
+| `MCVsrClusterPaper` | 0–1   | 1   | 1 and 2                 | `FALSE`    | `FALSE` | fail    |
+
+- `MCVsrCluster` is the model the committed crates are generated from.
+- `MCVsrClusterLog` lets the claims see a prefix longer than one.
+- `MCVsrClusterViews` lets a recovered replica take part in a later view
+  change, and the largest `v'` select the log.
+- `MCVsrClusterBuggy` is the bug control: a recovering replica takes part in a
+  view change.
+- `MCVsrClusterPaper` is recovery as the paper publishes it, where a crash
+  loses the view-number: see
+  [why the view-number survives a crash](../paper/README.md#why-the-view-number-survives-a-crash).
+
+`FirstFaulty` and `LastFaulty` name the first and the last replica that may
+crash; none may when the first is the greater. They bound the state space, as
+do the one-entry logs wherever a replica crashes.
+
 ## Results
 
-Checked with `tla-rs` at commit `f1f6c66`, 8 workers, on 2026-12-16, while
-other checks shared the machine:
+Each run checks `TypeOK`, `CommitInLog`, `CommittedAgree`, `CommittedKept` and
+`CommittedSurvives`, except that the exploration of the generated cluster
+leaves out `TypeOK`.
+
+### The generated cluster
+
+The crates `gen` writes for each model, explored to the last state by the mode
+`plain` of their check binary, with 10 threads on a 16-core Apple Silicon
+machine, 2026-12-16:
+
+| Model               | States      | Time   | Peak memory | Result                                                                            |
+|---------------------|------------:|-------:|------------:|-----------------------------------------------------------------------------------|
+| `MCVsrCluster`      | 18,182,118  | 17 s   | 1.2 GB      | every claim holds                                                                 |
+| `MCVsrClusterLog`   | 1,381,978   | 1 s    | 0.2 GB      | every claim holds                                                                 |
+| `MCVsrClusterViews` | 115,291,260 | 53 s   | 6.8 GB      | every claim holds                                                                 |
+| `MCVsrClusterBuggy` | 117,409,340 | 2 min 13 s | 6.0 GB  | `CommitInLog`, `CommittedAgree`, `CommittedKept` and `CommittedSurvives` violated |
+| `MCVsrClusterPaper` | 60,273,512  | 1 min 12 s | 2.5 GB  | the same four violated                                                            |
+
+### The specification
+
+Model-checked with `tla-rs` at commit `f1f6c66`, 2026-12-16:
 
 ```sh
-tla-rs MCVsrCluster.tla -config MCVsrCluster.cfg --library lib -workers 8
 tla-rs MCVsrClusterLog.tla -config MCVsrClusterLog.cfg --library lib -workers 8
-tla-rs MCVsrClusterBuggy.tla -config MCVsrClusterBuggy.cfg --library lib -workers 8
+tla-rs MCVsrClusterBuggy.tla -config MCVsrClusterBuggy.cfg --library lib -workers 1
 ```
 
-| Model               | Bounds                                     | Distinct states | Depth | Time     | Peak memory | Result                                             |
-|---------------------|--------------------------------------------|-----------------|-------|----------|-------------|----------------------------------------------------|
-| `MCVsrCluster`      | log 1, replica 0 crashes once              | 456,584         | 30    | 33 s     | 343 MB      | every invariant holds                              |
-| `MCVsrClusterLog`   | log 2, no crash                            | 1,381,978       | 30    | 1 min 47 s | 1.12 GB   | every invariant holds                              |
-| `MCVsrClusterBuggy` | as `MCVsrCluster`, `Buggy = TRUE`          | 88,623 when it stopped | 12 | 20 s | 163 MB      | `CommittedSurvives` violated by a behaviour of 12 states |
+| Model               | Distinct states          | Depth | Time       | Peak memory | Result                                                   |
+|---------------------|-------------------------:|------:|-----------:|------------:|----------------------------------------------------------|
+| `MCVsrClusterLog`   | 1,381,978                | 30    | 1 min 20 s | 1.1 GB      | every invariant holds                                    |
+| `MCVsrClusterBuggy` | 312,498 when it stopped  | 12    | 37 s       | 0.3 GB      | `CommittedSurvives` violated by a behaviour of 12 states |
 
-The common bounds are `N = 3`, `MaxView = 1`, `MaxOp = 1` and `MaxNonce = 1`.
-Each run holds `TypeOK`, `CommitInLog`, `CommittedAgree`, `CommittedKept` and
-`CommittedSurvives`.
+`tla-rs` has not checked the other three to a verdict. On `MCVsrClusterPaper`
+it was stopped after 3 minutes and 1.2 million distinct states, before it
+reached a violation; the exploration above finds it.
 
-## Bounds
+## The outbox
 
-With every replica able to crash once and a log of one entry, the check
-passed 3 million distinct states without finishing, and a log of two entries
-with one crash passed 2.2 million. `Faulty` names the replicas that may
-crash, so the crash runs finish within a minute.
-
-The outbox holds `N - 1` messages. `tla-rs` computes every constant
-definition when it starts, as TLC does, and at these bounds
-`NodeOut == [node : Node, out : BSeq(Message, N)]` holds about 1,500³
-sequences: the run exhausted 8 GB before it computed the initial state.
+The outbox holds `N - 1` messages. `tla-rs` computes every constant definition
+when it starts, as TLC does, and `BSeq(Message, N)` would hold a sequence for
+each triple of the 495 messages of `MCVsrCluster`: 121 million.
