@@ -1,0 +1,27 @@
+makefile
+  s_7fe132aa4b94e0::t_46257908506f62 41-46,141-142,145-146
+  s_7fe132aa4b94e0::t_a2f448609938c2 66-79,83,87-91,93-99,102-103,107,111,115,119,123,127,131,135,139,143,147
+.github/workflows/conformance.yml
+  s_7fe132aa4b94e0::t_2e833bcca64a94 12-14,78-79,81-92,94,101-102
+.github/workflows/ci.yml
+  s_7fe132aa4b94e0::t_2e833bcca64a94 98-117
+scripts/examples.sh
+  s_7fe132aa4b94e0::t_a2f448609938c2 1-9,13-168
+  s_7fe132aa4b94e0::t_8f9b0a9dcc87a3 10-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "add272f3d24a9d629ee698734f49493605464f6b",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
