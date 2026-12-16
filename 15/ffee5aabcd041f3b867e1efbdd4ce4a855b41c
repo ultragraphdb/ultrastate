@@ -1,0 +1,293 @@
+examples/raft/out/raft_check/src/types/step_agreement/pairs.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-36
+examples/raft/out/raft_check/src/values/role.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-34
+examples/raft/out/raft_check/src/decode/event.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-141
+examples/raft/out/raft_check/src/values/combine.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-98
+examples/raft/out/raft/src/step/request_vote.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-68
+examples/raft/out/raft_check/src/values/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-72
+examples/raft/out/raft_check/tests/utils/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-20
+examples/raft/out/raft_check/src/alpha/entry_seq2.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-34
+examples/raft/out/raft_check/src/values/event.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-121
+examples/raft/out/raft_check/src/errors/decode_error/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-62
+examples/raft/out/raft/src/types/message/message_case.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-80
+examples/raft/out/raft_check/src/decode/node_out.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-33
+examples/raft/out/raft_check/src/decode/message_set.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-37
+examples/raft/out/raft/Cargo.toml
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-24
+examples/raft/out/raft_check/src/errors/check_error/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-62
+examples/raft/out/raft_check/src/types/check_args/mod.rs
+  s_7fe132aa4b94e0::t_423db30a4adba8 17,49-50
+  s_7fe132aa4b94e0::t_b39a75c9581785 23-24,55-56,66,88-90,170-178
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-16,18-22,25-48,51-54,57-65,67-87,91-169,179-193
+examples/raft/out/raft_check/src/types/edge_counts/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-79
+examples/raft/out/raft_check/src/errors/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-25
+examples/raft/out/raft_check/src/types/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-45
+examples/raft/out/raft_check/src/alpha/message_set.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-34
+examples/raft/out/raft_check/src/traits/decode.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-48
+examples/raft/out/raft_check/src/types/successor_sets/successor_sets_observer.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-31
+examples/raft/out/raft/src/step/restart.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-30
+examples/raft/out/raft/src/cluster/message_set.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-114
+examples/raft/paper/TRACEABILITY.md
+  s_7fe132aa4b94e0::t_90c661aed8a033 10
+  s_7fe132aa4b94e0::t_dca58a3748910a 246-247
+  s_7fe132aa4b94e0::t_f154d0c8864433 245,275-277
+  s_7fe132aa4b94e0::t_9a3009c92948ac 1-9,11-112,132-223,225-236,239-244,248-274
+  s_7fe132aa4b94e0::t_6526fdcfe38fac 113-131,224,237-238
+examples/raft/out/raft/src/step/append_entries_response.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-62
+examples/raft/out/raft/src/cluster/index_term_term_value_set.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-146
+examples/raft/out/raft_check/src/alpha/local_event.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-52
+examples/raft/out/raft_check/src/traits/alpha.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-32
+examples/raft/out/raft/src/constants.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-49
+examples/raft/out/raft/src/types/entry_seq2/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-109
+examples/raft/out/raft_check/src/types/check_mode/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-67
+examples/raft/out/raft_check/src/decode/entry.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-33
+examples/raft/out/raft_check/src/values/index_term_term_value_set.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-47
+Cargo.toml
+  s_7fe132aa4b94e0::t_8f9b0a9dcc87a3 17-18
+examples/raft/out/raft_check/src/alpha/index_term_term_value_set.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-41
+examples/raft/out/raft/src/cluster/index_term_value_set.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-143
+examples/raft/out/raft_check/src/types/alpha_count/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-93
+examples/raft/out/raft_check/src/types/step_agreement/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-135
+examples/raft/out/raft/src/step/timeout.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-44
+examples/raft/out/raft/src/types/entry_seq1/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-104
+examples/raft/out/raft_check/src/errors/check_error/check_error_display.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-44
+examples/raft/out/raft/src/types/event/event_debug.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-27
+examples/raft/out/raft_check/src/alpha/term_server_set.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-36
+examples/raft/out/raft/src/types/event/event_case.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-89
+examples/raft/out/raft/src/cluster/raft_cluster_actions.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-47
+examples/raft/out/raft_check/src/types/check_report/check_report_display.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-144
+examples/raft/out/raft/src/cluster/raft_cluster_claims.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-75
+examples/raft/out/raft/src/types/message_seq2/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-105
+examples/raft/out/raft/src/types/local_event/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-59
+examples/raft/out/raft_check/src/decode/entry_seq1.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-42
+examples/raft/out/raft_check/src/types/conformance_receipt/conformance_receipt_claims.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-315
+examples/raft/out/raft/src/cluster/raft_cluster_next.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-71
+examples/raft/out/raft/src/operators.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-269
+examples/raft/out/raft_check/src/alpha/node.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-40
+examples/raft/out/raft_check/src/traits/alpha_state.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-42
+examples/raft/out/raft_check/src/types/conformance_receipt/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-16,18-34,37-187
+  s_7fe132aa4b94e0::t_c666717ddf67ea 17,35-36
+examples/raft/out/raft_check/src/types/control_run/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-146
+examples/raft/out/raft/src/types/local_event/local_event_case.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-36
+examples/raft/out/raft_check/src/decode/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-218
+examples/raft/out/raft/src/cluster/action.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-50
+examples/raft/out/raft_check/src/types/obligation_steps/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-172
+examples/raft/out/raft_check/src/alpha/message.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-143
+examples/raft/out/raft_check/src/values/term_server_set.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-43
+examples/raft/out/raft/src/types/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-44
+examples/raft/out/raft_check/Cargo.toml
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-37
+examples/raft/out/raft_check/src/values/entry_seq2.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-39
+examples/raft/out/raft/src/types/local_event/local_event_debug.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-27
+examples/raft/out/raft/src/step/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-82
+examples/raft/out/raft/src/utils.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-73
+examples/raft/out/raft_check/src/types/successor_sets/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-183
+examples/raft/out/raft_check/src/traits/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-27
+examples/raft/out/raft/src/cluster/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-93
+examples/raft/out/raft_check/src/types/check_report/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-274
+examples/raft/out/raft_check/src/decode/entry_seq2.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-42
+examples/raft/out/raft/src/types/message/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-142
+examples/raft/out/raft/src/types/event/event_from.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-94
+examples/raft/out/raft/src/types/role.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-30
+examples/raft/out/raft_check/tests/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-22
+examples/raft/out/raft/src/types/event/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-164
+examples/raft/out/raft_check/src/types/conformance_receipt/conformance_receipt_run.rs
+  s_7fe132aa4b94e0::t_b39a75c9581785 36
+  s_7fe132aa4b94e0::t_ee627e6e6f57a0 17,25,28
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-16,18-24,26-27,29-35,37-167
+examples/raft/out/raft_check/src/main.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-104
+examples/raft/out/raft_check/src/decode/role.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-36
+examples/raft/out/raft/src/types/node/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-141
+examples/raft/out/raft_check/src/decode/node.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-57
+examples/raft/out/raft_check/tests/utils/run_tests.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-123
+examples/raft/out/raft/src/step/request_vote_response.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-41
+examples/raft/out/raft_check/src/decode/index_term_term_value_set.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-46
+examples/raft/out/raft_check/src/types/conformance_receipt/conformance_receipt_gaps.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-139
+examples/raft/out/raft/src/types/int.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-23
+examples/raft/out/raft_check/src/decode/term_server_set.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-40
+examples/raft/out/raft_check/src/utils/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-23
+examples/raft/out/raft_check/src/alpha/entry.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-33
+examples/raft/out/raft_check/src/types/successor_sets/edges.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-32
+examples/raft/out/raft/src/types/message/message_debug.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-27
+examples/raft/out/raft_check/src/lib.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-41
+examples/raft/out/raft_check/src/decode/index_term_value_set.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-41
+examples/raft/out/raft_check/src/alpha/raft_cluster.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-51
+examples/raft/out/raft_check/src/types/step_agreement/step_agreement_observer.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-42
+examples/raft/out/raft_check/src/decode/message_seq2.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-42
+examples/raft/out/raft/src/types/set.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-22
+examples/raft/out/raft_check/src/decode/message.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-123
+examples/raft/out/raft_check/src/types/alpha_count/alpha_count_display.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-39
+examples/raft/out/raft_check/src/alpha/node_out.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-33
+examples/raft/out/raft_check/src/utils/sources.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-16,18,21-22,24-104
+  s_7fe132aa4b94e0::t_b39a75c9581785 23
+  s_7fe132aa4b94e0::t_ee627e6e6f57a0 17,19-20
+examples/raft/out/raft/src/cluster/term_server_set.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-133
+examples/raft/out/raft_check/src/alpha/index_term_value_set.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-40
+examples/raft/out/raft/src/types/message/message_index.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-243
+examples/raft/out/raft_check/src/alpha/role.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-34
+examples/raft/out/raft_check/src/utils/receipt.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-65
+examples/raft/out/raft/src/types/entry/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-57
+examples/raft/out/raft_check/src/values/index_term_value_set.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-45
+examples/raft/out/raft_check/src/alpha/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-96
+examples/raft/out/raft_check/src/decode/local_event.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-60
+examples/raft/out/raft_check/src/values/entry.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-42
+examples/raft/out/raft/src/lib.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-57
+examples/raft/out/raft/src/types/node_out/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-51
+examples/raft/out/raft_check/src/types/conformance_receipt/conformance_receipt_display.rs
+  s_7fe132aa4b94e0::t_b39a75c9581785 30,59,101
+  s_7fe132aa4b94e0::t_ee627e6e6f57a0 17,52,70
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-16,18-29,31-51,53-58,60-69,71-100,102-162
+examples/raft/out/raft_check/src/alpha/event.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-164
+examples/raft/out/raft_check/src/types/alpha_check/mod.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-257
+examples/raft/out/raft/src/step/append_entries.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-85
+examples/raft/out/raft_check/src/values/entry_seq1.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-39
+examples/raft/out/raft_check/src/values/message.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-101
+examples/raft/out/raft_check/src/utils/run.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-115
+examples/raft/out/raft_check/src/alpha/entry_seq1.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-34
+examples/raft/out/raft_check/src/values/local_event.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-55
+examples/raft/out/raft/src/step/client_request.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-38
+examples/raft/out/raft_check/src/alpha/message_seq2.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-34
+examples/raft/out/raft_check/src/errors/decode_error/decode_error_display.rs
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-35
+examples/raft/out/raft_check/src/types/raft_cluster_model/mod.rs
+  s_7fe132aa4b94e0::t_b39a75c9581785 17,32-33
+  s_7fe132aa4b94e0::t_ab2016c357e394 1-16,18-31,34-67
+Cargo.lock
+  s_7fe132aa4b94e0::t_e24c2b990bbe7d 644-658
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "15ffee5aabcd041f3b867e1efbdd4ce4a855b41c",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
