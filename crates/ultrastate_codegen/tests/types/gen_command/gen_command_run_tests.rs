@@ -142,3 +142,39 @@ fn writes_the_default_paths_once_and_follows_them() {
     assert!(!run(&moved).contains("config.path"));
     assert_eq!(std::fs::read_to_string(&file).unwrap(), edited);
 }
+
+/// The folder that holds the specification may also be the models' or the out folder: the file
+/// names it `.`, and the next run reads it.
+#[test]
+fn names_the_folder_of_the_paths_file_by_a_dot() {
+    let (spec, dir) = spec_scratch("gen_dot_paths", &fixture("nodes"));
+    let folder = dir.parent().unwrap();
+    let cfg = folder.join("MCPlain.cfg");
+    let _bytes = std::fs::copy(spec.join("Plain.cfg"), &cfg).unwrap();
+    let root = "---- MODULE MCPlain ----\nEXTENDS Plain\n====\n";
+    std::fs::write(folder.join("MCPlain.tla"), root).unwrap();
+    let paths = [&*spec, &*cfg, folder].map(|path| path.to_str().unwrap());
+    for _ in 0..2 {
+        let output = run_gen(&[&["--folder_out_name=plain"][..], &paths[..]].concat());
+        assert!(output.status.success(), "{}", stderr(&output));
+    }
+    let written = std::fs::read_to_string(folder.join("config.path")).unwrap();
+    assert!(
+        written.ends_with("\nspec = spec\nconfig = .\nlib = spec/lib\npaper = paper\nout = .\n"),
+        "{written}"
+    );
+}
+
+/// No file is written for an out folder elsewhere, whose crates would not find it.
+#[test]
+fn writes_no_paths_for_an_out_folder_elsewhere() {
+    let (spec, _) = spec_scratch("gen_paths_elsewhere", &fixture("nodes"));
+    let (_, out) = spec_scratch("gen_paths_elsewhere_out", &fixture("nodes"));
+    let cfg = spec.join("Plain.cfg");
+    let paths = [&*spec, &*cfg, &*out].map(|path| path.to_str().unwrap());
+    let output = run_gen(&[&["--folder_out_name=plain"][..], &paths[..]].concat());
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert!(!stderr(&output).contains("config.path"));
+    assert!(!spec.parent().unwrap().join("config.path").exists());
+    assert!(!out.parent().unwrap().join("config.path").exists());
+}

@@ -6,6 +6,7 @@
 
     python3 -m unittest discover -s scripts/tests -p '*_tests.py'
 """
+import importlib.util
 import os
 import pathlib
 import subprocess
@@ -60,6 +61,28 @@ class Folders(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("hashes and regeneration match", out)
         self.assertNotIn("paxos_single_check", out)
+
+
+class Regeneration(unittest.TestCase):
+    """What a run with a generator compares."""
+
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("check_generated",
+                                                      ROOT / "scripts/check-generated.py")
+        self.module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.module)
+
+    def test_a_crate_below_no_paths_file_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            crate = pathlib.Path(tmp) / "out" / "core"
+            crate.mkdir(parents=True)
+            problems = self.module.check_regenerated("gen spec M.cfg out", [crate], "unused")
+        self.assertEqual(problems, {crate: ["Cargo.toml: no config.path above the crate"]})
+
+    def test_the_command_of_another_program_is_a_problem(self):
+        crate = pathlib.Path("core")
+        problems = self.module.check_regenerated("cp a b", [crate], "unused")
+        self.assertEqual(problems, {crate: ["Cargo.toml: a command for cp, not gen"]})
 
 
 if __name__ == "__main__":

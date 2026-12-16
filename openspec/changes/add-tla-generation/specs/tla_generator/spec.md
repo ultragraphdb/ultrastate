@@ -278,7 +278,9 @@ folder: `spec`, `config` (the models), `lib`, `paper` and `out`. The loader, the
 check crates and the scripts SHALL read it when they run, from the nearest folder above that holds
 one. No code below a header and no receipt SHALL hold a path to one of these folders; a check crate
 SHALL name its configuration by file name. The generator SHALL write the file beside the spec
-folder when the out folder has none at or above it, and SHALL NOT change an existing one.
+folder when the out folder has none at or above it, the spec folder holds a module, and the models
+and the out folder lie below the folder that holds the spec folder. It SHALL NOT change an existing
+one.
 
 #### Scenario: A folder moves
 - **WHEN** the models move to another folder and the line `config` of `config.path` names it

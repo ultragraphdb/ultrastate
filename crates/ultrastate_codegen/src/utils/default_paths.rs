@@ -33,7 +33,11 @@ pub(crate) fn write_default_paths(
     if !below || !holds_a_module(spec) || SpecPaths::find(out)?.is_some() {
         return Ok(None);
     }
-    let from = |to: &Path| relative(folder, to);
+    // The file refuses an empty path: its own folder is `.`.
+    let from = |to: &Path| match relative(folder, to) {
+        path if path.is_empty() => ".".to_owned(),
+        path => path,
+    };
     let file = folder.join(SpecPaths::FILE);
     let text = format!(
         "# The folders of this specification, each from this file's folder. Programs read them \

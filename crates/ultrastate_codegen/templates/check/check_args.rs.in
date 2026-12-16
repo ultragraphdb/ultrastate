@@ -33,7 +33,7 @@ impl CheckArgs {
     ///
     /// # Errors
     /// [`CheckError::Usage`] for a missing or unknown mode, an unknown argument, a count that
-    /// is not a positive number, `--max_states` with `receipt`, or `--receipt`, `--control` or
+    /// is not a positive number, a flag without its file, `--max_states` with `receipt`, or `--receipt`, `--control` or
     /// `--verify` with another mode, or no `--config` and no `config.path` above the crate;
     /// [`CheckError::Load`] when that file cannot be used.
     pub fn parse(args: &[String]) -> Result<Self, CheckError> {
@@ -77,11 +77,11 @@ impl CheckArgs {
         } else if let Some(digits) = word.strip_prefix("--max_states=") {
             self.max_states = Some(count(word, digits)?);
         } else if let Some(path) = word.strip_prefix("--config=") {
-            self.config = PathBuf::from(path);
+            self.config = file(word, path)?;
         } else if let Some(path) = word.strip_prefix("--receipt=") {
-            self.receipt = Some(PathBuf::from(path));
+            self.receipt = Some(file(word, path)?);
         } else if let Some(path) = word.strip_prefix("--control=") {
-            self.control = Some(PathBuf::from(path));
+            self.control = Some(file(word, path)?);
         } else if word == "--verify" {
             self.verify = true;
         } else {
@@ -159,6 +159,14 @@ fn default_config() -> Result<PathBuf, CheckError> {
 /// The usage error `message`.
 fn usage(message: &str) -> CheckError {
     CheckError::Usage(message.to_owned())
+}
+
+/// The file `path` of the argument `word`.
+fn file(word: &str, path: &str) -> Result<PathBuf, CheckError> {
+    if path.is_empty() {
+        return Err(usage(&format!("{word}: a file")));
+    }
+    Ok(PathBuf::from(path))
 }
 
 /// The positive count `digits` of the argument `word`.

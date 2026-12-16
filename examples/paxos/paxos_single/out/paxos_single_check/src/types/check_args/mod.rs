@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 03:47:57 UTC
+// Generated:  2026-12-16 06:46:02 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_single/spec/SynodPriest.tla
 // Inputs:     sha256 678ed0989fe3ff484990a865a77d2e6439fc2914a35d457492ea32a926c2b8b2
-// Commit:     13ebacbf87e5 (for information)
+// Commit:     65ff988fd01a (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
-// Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 9f974b502a9bb5906eb9ccc8a1e8760afe92464c4c840cd9905dd67ab50446bc
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/config/MCSynodCluster.cfg examples/paxos/paxos_single/out
+// Content:    sha256 75a50a53d28bf12559b6563a5706b7a2dc02d38eb070f87cc818aebe454f14f2
 
 //! The type `CheckArgs`.
 
@@ -52,7 +52,7 @@ impl CheckArgs {
     ///
     /// # Errors
     /// [`CheckError::Usage`] for a missing or unknown mode, an unknown argument, a count that
-    /// is not a positive number, `--max_states` with `receipt`, or `--receipt`, `--control` or
+    /// is not a positive number, a flag without its file, `--max_states` with `receipt`, or `--receipt`, `--control` or
     /// `--verify` with another mode, or no `--config` and no `config.path` above the crate;
     /// [`CheckError::Load`] when that file cannot be used.
     pub fn parse(args: &[String]) -> Result<Self, CheckError> {
@@ -100,11 +100,11 @@ impl CheckArgs {
         } else if let Some(digits) = word.strip_prefix("--max_states=") {
             self.max_states = Some(count(word, digits)?);
         } else if let Some(path) = word.strip_prefix("--config=") {
-            self.config = PathBuf::from(path);
+            self.config = file(word, path)?;
         } else if let Some(path) = word.strip_prefix("--receipt=") {
-            self.receipt = Some(PathBuf::from(path));
+            self.receipt = Some(file(word, path)?);
         } else if let Some(path) = word.strip_prefix("--control=") {
-            self.control = Some(PathBuf::from(path));
+            self.control = Some(file(word, path)?);
         } else if word == "--verify" {
             self.verify = true;
         } else {
@@ -182,6 +182,14 @@ fn default_config() -> Result<PathBuf, CheckError> {
 /// The usage error `message`.
 fn usage(message: &str) -> CheckError {
     CheckError::Usage(message.to_owned())
+}
+
+/// The file `path` of the argument `word`.
+fn file(word: &str, path: &str) -> Result<PathBuf, CheckError> {
+    if path.is_empty() {
+        return Err(usage(&format!("{word}: a file")));
+    }
+    Ok(PathBuf::from(path))
 }
 
 /// The positive count `digits` of the argument `word`.

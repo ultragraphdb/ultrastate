@@ -19,7 +19,7 @@ def read(folder):
     `<name> = <path>`, or a name is unknown, given twice or missing."""
     file = pathlib.Path(folder) / FILE
     found = {}
-    for line in map(str.strip, file.read_text(encoding="utf-8").splitlines()):
+    for line in map(str.strip, file.read_text(encoding="utf-8").split("\n")):
         if not line or line.startswith("#"):
             continue
         name, _, path = (part.strip() for part in line.partition("="))

@@ -40,6 +40,10 @@ class SpecPaths(unittest.TestCase):
         self.write(WHOLE)
         self.assertEqual(spec_paths.find(self.folder / "a/b"), spec_paths.read(self.folder))
 
+    def test_only_a_newline_ends_a_line(self):
+        self.write("# a\x0cb\u2028c\n" + WHOLE)
+        self.assertEqual(spec_paths.read(self.folder)["spec"], self.folder / "s")
+
     def test_a_line_that_names_no_folder_is_refused(self):
         for text, reason in [
                 (WHOLE + "spec\n", "`spec` is not `<name> = <path>`"),

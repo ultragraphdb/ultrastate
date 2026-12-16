@@ -212,6 +212,9 @@ fn a_wrong_command_line_is_refused() {
         &["sideways"],
         &["plain", "--threads=0"],
         &["plain", "--x"],
+        &["plain", "--config="],
+        &["receipt", "--receipt="],
+        &["receipt", "--control="],
     ] {
         let _dir = workspace();
         let output = check("tiny", args);

@@ -6,19 +6,12 @@
 use tla_tools_resolve::{Bound, DefId, Expr, ExprKind, Pattern};
 
 use super::{Printed, Printer};
+use crate::types::bound_element::BoundElement;
 use crate::types::const_value::ConstValue;
 use crate::types::env::Env;
 use crate::utils::code::{bare, uses};
 use crate::utils::tidy::regex;
-use crate::{GenError, IntRange, RustType, SetElement};
-
-/// What a quantifier binds a local to.
-enum Element {
-    /// A value of this type.
-    One(RustType),
-    /// A tuple whose items lie in these ranges, read as `x[i]`.
-    Tuple(Vec<IntRange>),
-}
+use crate::{GenError, RustType, SetElement};
 
 impl Printer<'_> {
     /// `\A` or `\E` over bounded sets, as `all` or `any`.
@@ -62,7 +55,7 @@ impl Printer<'_> {
             Some(found) => found,
             None => {
                 let found = self.iter_of(ctx, &bound.set, env)?;
-                (found.code, Element::One(RustType::Int(found.range)))
+                (found.code, BoundElement::One(RustType::Int(found.range)))
             }
         };
         let count = match &bound.pattern {
@@ -73,8 +66,8 @@ impl Printer<'_> {
         let slots = self.slots(ctx, expr, &bound.pattern)?;
         for (slot, name) in slots.iter().zip(&names) {
             match &element {
-                Element::One(ty) => env.bind(*slot, name.clone(), ty.clone()),
-                Element::Tuple(ranges) => env.bind_tuple(*slot, name.clone(), ranges.clone()),
+                BoundElement::One(ty) => env.bind(*slot, name.clone(), ty.clone()),
+                BoundElement::Tuple(ranges) => env.bind_tuple(*slot, name.clone(), ranges.clone()),
             }
         }
         let (mut code, _) = self.nested(ctx, expr, inner_bounds, body, env, method)?;
@@ -93,7 +86,7 @@ impl Printer<'_> {
         ctx: DefId,
         set: &Expr,
         env: &mut Env,
-    ) -> Result<Option<(String, Element)>, GenError> {
+    ) -> Result<Option<(String, BoundElement)>, GenError> {
         if !matches!(set.kind, ExprKind::Var(_)) {
             return Ok(None);
         }
@@ -102,8 +95,8 @@ impl Printer<'_> {
             return Ok(None);
         };
         let element = match self.table.set_element(&name)? {
-            SetElement::Union(union) => Element::One(RustType::union(union)),
-            SetElement::Tuple(ranges) => Element::Tuple(ranges.clone()),
+            SetElement::Union(union) => BoundElement::One(RustType::union(union)),
+            SetElement::Tuple(ranges) => BoundElement::Tuple(ranges.clone()),
         };
         Ok(Some((format!("{code}.iter()"), element)))
     }
