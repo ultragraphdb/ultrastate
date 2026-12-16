@@ -1,0 +1,539 @@
+examples/vsr/out/vsr_check/src/values/commitment.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-42
+examples/vsr/out/vsr_check/src/alpha/vsr_cluster.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-46
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr/src/types/local_event/local_event_debug.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-27
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/spec/MCVsrClusterViews.cfg
+  s_7fe132aa4b94e0::t_3f00adabe23b0d 1-13
+examples/vsr/out/vsr_check/tests/mod.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-22
+examples/vsr/out/vsr_check/Cargo.toml
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-2,4-6,10-37
+  s_7fe132aa4b94e0::t_0d07cde70a2637 3,7
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 8-9
+examples/vsr/out/vsr/src/cluster/vsr_cluster_actions.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-51
+examples/vsr/spec/VsrReplica.tla
+  s_7fe132aa4b94e0::t_efe4cc660fe592 263-264
+  s_7fe132aa4b94e0::t_3f00adabe23b0d 17-20,29-31,51-52,246-247
+  s_7fe132aa4b94e0::t_01a48a1f6ac734 245
+examples/vsr/out/vsr_check/src/decode/int_seq1.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-42
+examples/vsr/out/vsr_check/src/types/check_report/mod.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-274
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr/src/cluster/vsr_cluster_claims.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-79
+examples/vsr/out/vsr/src/step/prepare_ok.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-22,24-46
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,23
+examples/vsr/out/vsr_check/src/utils/mod.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-23
+examples/vsr/out/vsr_check/src/types/mod.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-45
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr/src/cluster/mod.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-73
+examples/vsr/out/vsr_check/tests/utils/mod.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-20
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr_check/src/decode/message_seq2.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-42
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/types/check_mode/mod.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-67
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/utils/sources.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-164
+examples/vsr/out/vsr_check/src/types/successor_sets/mod.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-183
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr/src/types/message/mod.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,27
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-26,28-172
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr/src/step/mod.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,49
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-48,50-99
+examples/vsr/out/vsr/src/step/client_request.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-25,27-49
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,26
+examples/vsr/out/vsr/src/cluster/message_set.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-114
+examples/vsr/out/vsr_check/src/decode/status.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-36
+examples/vsr/spec/MCVsrClusterPaper.tla
+  s_7fe132aa4b94e0::t_3f00adabe23b0d 1-11
+examples/vsr/out/vsr/src/cluster/vsr_cluster_next.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-50
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr_check/src/main.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-104
+examples/vsr/out/vsr_check/src/alpha/mod.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-93
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr_check/src/types/conformance_receipt/conformance_receipt_claims.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-315
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr/src/types/message/message_case.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-22,24-27,29,31,33,35,37-40,42,44,46,48-51,53,55,57-60,62,64,66-69,71,73,75,77,79,81-84,86,88,90,92-95,97,99,101-104,106,108,110,112,114,116-118
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,23,28,30,32,34,36,41,43,45,47,52,54,56,61,63,65,70,72,74,76,78,80,85,87,89,91,96,98,100,105,107,109,111,113,115
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/alpha/commitment_seq1.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-34
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr_check/src/types/alpha_check/mod.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-257
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/errors/decode_error/mod.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-62
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr_check/src/values/status.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-34
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/spec/MCVsrClusterLog.cfg
+  s_7fe132aa4b94e0::t_3f00adabe23b0d 7-9
+examples/vsr/out/vsr/src/types/int.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-23
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/errors/mod.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-25
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr/src/step/do_view_change.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-25,27-90
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,26
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/types/step_agreement/pairs.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-36
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/types/successor_sets/successor_sets_observer.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-31
+examples/vsr/out/vsr_check/src/types/conformance_receipt/conformance_receipt_gaps.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-139
+examples/vsr/out/vsr_check/src/alpha/commitment.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-33
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr_check/src/types/check_args/mod.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-178
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr_check/src/errors/check_error/mod.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-62
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/spec/MCVsrCluster.tla
+  s_7fe132aa4b94e0::t_3f00adabe23b0d 1,7-8
+examples/vsr/out/vsr/src/lib.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-43,46-57
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,44-45
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/traits/mod.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-27
+examples/vsr/out/vsr_check/src/values/message.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-151
+examples/vsr/out/vsr_check/src/decode/event.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-166
+examples/vsr/out/vsr_check/src/values/int_seq1.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-39
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/decode/node_out.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-33
+examples/vsr/out/vsr/src/types/status.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,21
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-20,22-30
+examples/vsr/out/vsr_check/src/decode/node.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-73
+examples/vsr/out/vsr_check/src/types/alpha_count/alpha_count_display.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-39
+examples/vsr/out/vsr_check/src/values/mod.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-65
+examples/vsr/out/vsr/src/types/local_event/mod.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-25,27-71
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,26
+examples/vsr/out/vsr/src/cluster/commitment_seq1.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-114
+examples/vsr/out/vsr_check/src/types/edge_counts/mod.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-79
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr/src/types/int_seq1/mod.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-22,24-111
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,23
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr/src/constants.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,23,26,29,32,35,38-39,41-44,47,50,53,56,59,62
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-22,24-25,27-28,30-31,33-34,36-37,40,45-46,48-49,51-52,54-55,57-58,60-61,63-70
+examples/vsr/paper/TRACEABILITY.md
+  s_7fe132aa4b94e0::t_4dafe3837d0240 11-12,18,22-24,26,28-33,35-36,38-41,43-45,47-55,57-59,61-65,68,71-74,79-82,89-111,118-173,181,183-190,192-196,212-218,221,223-225,227-228
+  s_7fe132aa4b94e0::t_f55c2cd7439b33 1-10,13-17,19-21,25,27,34,37,42,46,56,60,66-67,69-70,75-78,112-117,174-180,182,191,197-211,219-220,222
+  s_7fe132aa4b94e0::t_24e605db597333 83-88,226
+Cargo.toml
+  s_7fe132aa4b94e0::t_7f842ac25cf61e 15-16
+examples/vsr/out/vsr/Cargo.toml
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 8-9
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-2,4-6,10-24
+  s_7fe132aa4b94e0::t_0d07cde70a2637 3,7
+examples/vsr/out/vsr_check/src/errors/check_error/check_error_display.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-44
+examples/vsr/out/vsr_check/src/values/combine.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-81
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr/src/types/message/message_index.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-304
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr/src/types/event/mod.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-26,28-206
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,27
+examples/vsr/out/vsr/src/cluster/commitment.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-57
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/lib.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-41
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr/src/step/start_view.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,26
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-25,27-63
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/values/local_event.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-67
+examples/vsr/out/vsr_check/src/utils/run.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-115
+examples/vsr/out/vsr/src/step/send_commit.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,25
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-24,26-41
+examples/vsr/out/vsr_check/src/traits/alpha_state.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-42
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr/src/step/commit.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-22,24-35
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,23
+examples/vsr/out/vsr_check/src/values/commitment_seq1.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-39
+examples/vsr/out/vsr_check/src/decode/commitment_seq1.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-42
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr_check/src/types/conformance_receipt/conformance_receipt_run.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-169
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/decode/commitment.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-34
+makefile
+  s_7fe132aa4b94e0::t_8d94dc40f39662 33-40,125-154
+  s_7fe132aa4b94e0::t_2cec65bee96a1f 155
+examples/vsr/out/vsr/src/types/event/event_from.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-62
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr/src/types/set.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-22
+examples/vsr/out/vsr_check/src/traits/decode.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-48
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr_check/src/types/successor_sets/edges.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-32
+examples/vsr/out/vsr_check/tests/utils/run_tests.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-122
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr/src/types/event/event_case.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-22,24-27,29-40,42,44,46,48,50-53,55,57,59,61-64,66,68,70-73,75,77,79-82,84,86,88,90,92,94-97,99,101,103,105-108,110,112,114-117,119,121,123,125,127,129-131
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,23,28,41,43,45,47,49,54,56,58,60,65,67,69,74,76,78,83,85,87,89,91,93,98,100,102,104,109,111,113,118,120,122,124,126,128
+examples/vsr/spec/MCVsrClusterViews.tla
+  s_7fe132aa4b94e0::t_3f00adabe23b0d 1-10
+examples/vsr/out/vsr_check/src/alpha/message.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-153
+examples/vsr/out/vsr_check/src/decode/local_event.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-74
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/errors/decode_error/decode_error_display.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-35
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr/src/step/crash.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-22,24-25,27,32-36,39-56
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,23,26,28-31,37
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12,17,38
+examples/vsr/out/vsr_check/src/types/conformance_receipt/conformance_receipt_display.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-175
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr_check/src/decode/mod.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-208
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr/src/step/send_do_view_change.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,23
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-22,24-30
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/types/alpha_count/mod.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-93
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr/src/step/start_view_change.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,23
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-22,24-44
+examples/vsr/out/vsr/src/types/mod.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-40
+examples/vsr/out/vsr/src/types/event/event_debug.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-27
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/decode/message_set.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-37
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr_check/src/types/vsr_cluster_model/mod.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-65
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr_check/src/values/event.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-183
+examples/vsr/out/vsr/src/types/message/message_debug.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-27
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/spec/MCVsrCluster.cfg
+  s_7fe132aa4b94e0::t_3f00adabe23b0d 7-9
+examples/vsr/out/vsr_check/src/alpha/local_event.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-64
+examples/vsr/paper/README.md
+  s_7fe132aa4b94e0::t_efe4cc660fe592 59-61,99,110,114
+  s_7fe132aa4b94e0::t_9c82487e9807ac 35-58,62-65,78,81-82,108-109,111-113,115-116
+examples/vsr/out/vsr/src/operators.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-25,27-30,32-35,37-40,42-48,50-57,59-66,68-74,76-86,88-91,93-96,98-101,103-117,119-128,130-142,144-154,156-166,168-199
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,26,31,36,41,49,58,67,75,87,92,97,102,118,129,143,155,167
+examples/vsr/out/vsr/src/utils.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-81
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr_check/src/decode/message.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-130
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/alpha/node_out.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-33
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+examples/vsr/out/vsr/src/types/node_out/mod.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-22,24-25,27,29-39,41-45,47-51
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,23,26,28,40,46
+examples/vsr/out/vsr_check/src/types/check_report/check_report_display.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-144
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr/src/step/timeout.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,23
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-22,24-33
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/types/obligation_steps/mod.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-172
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr_check/src/types/step_agreement/mod.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-135
+examples/vsr/out/vsr/src/step/recovery.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-25,27-52
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,26
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/types/step_agreement/step_agreement_observer.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-42
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/spec/MCVsrClusterPaper.cfg
+  s_7fe132aa4b94e0::t_3f00adabe23b0d 1-13
+examples/vsr/spec/MCVsrClusterBuggy.cfg
+  s_7fe132aa4b94e0::t_3f00adabe23b0d 7-9
+examples/vsr/out/vsr/src/cluster/action.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-50
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr/src/step/prepare.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-25,27-50
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,26
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/alpha/node.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-48
+examples/vsr/out/vsr_check/src/alpha/message_set.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-34
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr_check/src/types/conformance_receipt/mod.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-188
+examples/vsr/out/vsr_check/src/alpha/int_seq1.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-34
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+examples/vsr/out/vsr_check/src/alpha/event.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-184
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/traits/alpha.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-32
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+examples/vsr/out/vsr/src/types/node/mod.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,23,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,124,130,136,142,148,154,160,166,172,178,184,190,196,202,208,214,220
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-22,24-25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59-123,125-129,131-135,137-141,143-147,149-153,155-159,161-165,167-171,173-177,179-183,185-189,191-195,197-201,203-207,209-213,215-219,221-225
+examples/vsr/out/vsr/src/types/local_event/local_event_case.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,23,29
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-22,24-28,30-40
+examples/vsr/out/vsr_check/src/utils/receipt.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-65
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/alpha/status.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-34
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr/src/types/message_seq2/mod.rs
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-22,24-105
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,23
+examples/vsr/out/vsr_check/src/types/control_run/mod.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-146
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+examples/vsr/out/vsr_check/src/alpha/message_seq2.rs
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,17,19
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18,20-34
+examples/vsr/out/vsr/src/step/recovery_response.rs
+  s_7fe132aa4b94e0::t_276199ce2f75a0 1-7,9-11,15-16,18-21,23-24,26-33,35-84
+  s_7fe132aa4b94e0::t_ee11c7cb52e7f4 13-14,25
+  s_7fe132aa4b94e0::t_0d07cde70a2637 8,12,17,22,34
+Cargo.lock
+  s_7fe132aa4b94e0::t_55df582a369ae5 1090-1104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6d2bcacc692bd24a74a95fdb4fc96c60a6a0c02c",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
