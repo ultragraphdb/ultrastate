@@ -28,5 +28,5 @@ __pycache__/
 # Replay folders that make check-generated leaves beside an out folder when interrupted.
 .check-generated-*/
 
-# The workspaces scripts/larger-receipt.py generates and builds.
-/examples/**/.larger/
+# The workspaces scripts/example-receipt.py generates and builds.
+/examples/**/.receipt/

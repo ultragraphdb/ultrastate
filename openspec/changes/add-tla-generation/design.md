@@ -172,7 +172,7 @@ than a bound's. Each spec's README lists its restatements. Every construct the p
 is one the conformance checks need not catch.
 
 **D21 The scheduled run takes a third decree.** A core holds its model's constants, so larger
-bounds take crates of their own: `scripts/larger-receipt.py` generates them and their bug control
+bounds take crates of their own: `scripts/example-receipt.py` generates them and their bug control
 into a folder git ignores, and runs every check of a receipt on them. Only the receipt is
 committed, `out/<name>_larger.receipt.md`. The Synod's reachable states, explored by the generated
 code alone on 2026-12-16 (an Apple M3 Max, at most 20 GB):

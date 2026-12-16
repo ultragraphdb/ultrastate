@@ -60,16 +60,17 @@ None. `tla-rs` found no invariant or property violated, α no failure, and the o
 - `tla-rs`, as checker and as oracle, and rustc are trusted. The conformance gate (`make conformance`) holds `tla-rs` to TLC's recorded results, outside this run.
 - That the checks catch bugs other than the control's.
 
-## Commits
+## Sources
 
-The headers of the files of `paxos_single` and `paxos_single_check` record the generator, the parser, the source and its commit, and the obligations, each value with the files that carry it:
+The headers of the files of `paxos_single` and `paxos_single_check` record the generator, the parser, the source, the SHA-256 of the files the generator read, and the obligations, each value with the files that carry it:
 
 - Generator: `ultrastate_codegen 0.1.0 (gen)`: 116 files
 - Parser: `tla-rs f1f6c668965d`: 116 files
-- Source: `examples/paxos/paxos_single/spec/SynodPriest.tla (ultrastate 13ebacbf87e5, committed)`: 116 files
+- Source: `examples/paxos/paxos_single/spec/SynodPriest.tla`: 116 files
+- Inputs: `sha256 678ed0989fe3ff484990a865a77d2e6439fc2914a35d457492ea32a926c2b8b2`: 116 files
 - Obligations: `checked, budget 200000000`: 116 files
 
-The code below the headers, by the SHA-256 of the `Content:` lines of the 116 files in path order: `cd960107131dbbbe651e9a364aa85f8c15826a90e9d1d77bb13401e924e10f12`.
+The code below the headers, by the SHA-256 of the `Content:` lines of the 116 files in path order: `4d855b8046cc4005b48397b03a076b7e6977b82ece0cf92a06908b132b7b8322`.
 
 The checks ran on `tla-rs` f1f6c668965d044d0e055e080f4ce932b3903b46, `ultrastate_tla`'s pin. The specification, by the SHA-256 of the configuration and of each module the model reads:
 
@@ -90,13 +91,12 @@ The checks ran on `tla-rs` f1f6c668965d044d0e055e080f4ce932b3903b46, `ultrastate
 
 Not compared by `--verify`: it changes from run to run.
 
-- Commit: `02f9cf01ae90`
 - Threads: 16
 - alpha: 0.0 s
-- obligations: 0.3 s
-- obligation_steps: 0.9 s
-- control: 12.7 s
-- steps: 27.7 s
-- tla-rs: 396.4 s
-- edges: 237.5 s
-- Total: 675.6 s
+- obligations: 0.4 s
+- obligation_steps: 1.3 s
+- control: 13.3 s
+- steps: 27.1 s
+- tla-rs: 456.4 s
+- edges: 194.4 s
+- Total: 692.8 s

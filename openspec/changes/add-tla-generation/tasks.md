@@ -113,12 +113,14 @@ already done in the spike or in `ultrastate_sweep` are checked.
 
 - [x] 7.1 The paper's traceability table: each section in scope to its spec definitions and generated items, and each
   claim to its section, in both directions
-- [ ] 7.2 CI job for the example: generation, `make check-generated` with `gen`, step agreement, successor sets, the
+- [x] 7.2 CI job for the example: generation, `make check-generated` with `gen`, step agreement, successor sets, the
   bug control and the scripted runs within ten minutes
-- [ ] 7.3 The scheduled run at larger bounds, with the bounds and results on the receipt
-- [ ] 7.4 Update `examples/paxos/paxos_single/out/README.md`, the design note's status, and retire `spike/` once
+- [x] 7.3 The scheduled run at larger bounds, with the bounds and results on the receipt
+- [x] 7.4 Update `examples/paxos/paxos_single/out/README.md`, the design note's status, and retire `spike/` once
   group 4's regeneration matches
-- [ ] 7.5 Review of group 7
+- [x] 7.5 Review of group 7
+  - [x] 7.5.1 TLC's results for the Synod's bug, Multi-Paxos and Raft in the conformance gate; Viewstamped
+    Replication's come with 9.2
 
 ## 8. The generator gaps the three protocols met
 
