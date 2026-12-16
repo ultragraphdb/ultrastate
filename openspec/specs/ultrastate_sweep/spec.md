@@ -1,4 +1,52 @@
-## ADDED Requirements
+# ultrastate_sweep Specification
+
+## Purpose
+`ultrastate_sweep` explores the states of a model, or of a world of real code, to the end or to a named bound,
+and checks safety and liveness on the way.
+
+## Requirements
+### Requirement: A run is exhaustive or names its bound
+The crate `ultrastate_sweep` SHALL be the explorer of every generated exploration. A run of a model
+SHALL be complete only when every state reachable within the model's boundary has been visited.
+Otherwise its outcome SHALL fail and name the bound that ended it: the number of states, the depth
+or the time. A run SHALL NOT end because each property has a discovery. Its receipt SHALL count the
+distinct states visited, the events offered, the steps taken and the greatest depth.
+
+States are merged by a 64-bit fingerprint, and of two states with one fingerprint only the first is
+visited. The run does not detect such a collision, so the documentation SHALL say so.
+
+#### Scenario: Every property has an example early
+- **WHEN** a model has only `sometimes` properties and each has an example before the frontier is empty
+- **THEN** the run continues until every state within the boundary is visited, and reports its counts
+
+#### Scenario: A bound ends the run
+- **WHEN** a run reaches its limit of states, depth or time with states left unvisited
+- **THEN** its outcome fails and names that bound, with the counts so far
+
+#### Scenario: A bound that cuts nothing off
+- **WHEN** the limit of states equals the number of reachable states, or the limit of depth equals the greatest depth
+- **THEN** the run is complete
+
+### Requirement: A world of real code explored in place
+The crate SHALL also explore a world of real code that is stepped in place and asks every random
+decision of a chooser. The walk SHALL try every answer to every decision within the declared
+bounds, or fail and name the bound that ended it. It SHALL merge states by a digest that leaves out
+what only records history, and audit the first merge at each digest: the earlier list of answers is
+replayed on a fresh world, which must reach the same digest and be the same compared whole. A
+broken property SHALL be reported with the shortest list of answers found, which replays as an
+ordinary test.
+
+#### Scenario: A failure replays
+- **WHEN** the walk finds a broken property
+- **THEN** replaying the reported answers on a fresh world breaks the same property
+
+#### Scenario: A field missing from the digest
+- **WHEN** two different states reach one digest because the digest leaves out a field that matters
+- **THEN** the audit fails the run, rather than merging them
+
+#### Scenario: A world that is not deterministic
+- **WHEN** a step depends on something outside the world, so that a replayed list of answers does not run as before
+- **THEN** the audit fails the run as nondeterministic
 
 ### Requirement: Eventually is checked on cycles
 After a search ends, a violation of an `eventually P` property SHALL be reported when either:
@@ -97,3 +145,4 @@ so that a run with an observer explores and keeps what a run without one does.
 #### Scenario: Each state shown once
 - **WHEN** a model of 25 states is explored with an observer on one thread and on three
 - **THEN** the observer is shown each of the 25 states once, with the actions the model offers there, and as many actions in all as the run has events
+

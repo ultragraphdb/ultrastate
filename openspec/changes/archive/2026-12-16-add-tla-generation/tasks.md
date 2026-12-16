@@ -142,4 +142,4 @@ already done in the spike or in `ultrastate_sweep` are checked.
   the gate, which compares `tla-rs` with TLC
 - [x] 9.3 Raft (`examples/raft`): the same, with Figure 3's properties
 - [x] 9.4 Review of group 9
-- [ ] 9.5 The final checks: `make format && make fix`, `make build`, `make test`
+- [x] 9.5 The final checks: `make format && make fix`, `make build`, `make test`

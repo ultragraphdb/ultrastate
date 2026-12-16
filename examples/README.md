@@ -33,7 +33,7 @@ files by name and SHA-256, and none of `paper/`, so a move leaves it valid. The 
    and is listed here. A departure not listed is a defect of the model.
 3. **Specify and check.** The specification, the folder that holds it, and
    how its claims are checked are designed in the change
-   `openspec/changes/add-tla-generation/`.
+   `openspec/changes/archive/2026-12-16-add-tla-generation/`.
 4. **Generate and check** (`out/`). The core is generated as safe Rust,
    explored with `ultrastate_sweep` within declared bounds, and every
    explored step is checked against the specification. A deliberate bug of

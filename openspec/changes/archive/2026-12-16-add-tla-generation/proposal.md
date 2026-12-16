@@ -60,9 +60,9 @@ spec matched the spec's cluster: the same state graph on all 3,085,868 states, e
   model per process, and the vendored library modules.
 - `protocol_examples`: each protocol followed from its paper through its specs to its generated
   crate, with departures listed and the paper's claims checked.
-- `ultrastate_sweep`: the explorer's liveness checking (`eventually` on cycles, fairness, no fair
-  behaviour) and the determinism of its BFS depth. The superseded `add-core-generation` held the
-  explorer's other requirements and was never archived, so no main spec exists yet.
+- `ultrastate_sweep`: the explorer's exhaustiveness, its walk over a world of real code, its
+  liveness checking (`eventually` on cycles, fairness, no fair behaviour) and the determinism of its
+  BFS depth. The first two come from the superseded `add-core-generation`, without Lean.
 
 ### Modified Capabilities
 None. `ultrastate_statechart` is unchanged: generated cores are flat, and statecharts stay for

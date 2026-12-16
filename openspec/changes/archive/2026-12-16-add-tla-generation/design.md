@@ -262,8 +262,8 @@ seven for two.
 2. The header's `Generator:` line changes from `generate-spike 0.0.0 (gen2)` to the crate's name
    and version. That rewrites every header once, while `make check-generated` confirms the code is
    unchanged.
-3. `add-core-generation` stays superseded and is not archived. Its unarchived `ultrastate_sweep`
-   delta is replaced by this change's `ultrastate_sweep` spec.
+3. `add-core-generation` is archived without syncing its specs, which require Lean. This change's
+   `ultrastate_sweep` spec holds what stays true of the explorer.
 4. Rollback: the generated crates are committed, so removing the generator crates leaves them
    building, only unregenerable.
 
