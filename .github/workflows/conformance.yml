@@ -5,7 +5,8 @@
 
 # The conformance gate (conformance/README.md): the pinned tla-rs against TLC's recorded results.
 # A push or pull request runs the `ci` tier within three minutes; the nightly run and a manual
-# run add the `scheduled` models (PaxosCommit, the Synod cluster) and `make verify-receipt-synod`:
+# run add the `scheduled` models (PaxosCommit, the Synod, Multi-Paxos and Raft clusters) and
+# `make verify-receipt-synod`:
 # the bug control, which step agreement and the successor sets must both fail, then every check
 # of the Synod receipt, the generated cluster against tla-rs on every reachable state among them,
 # and a comparison with the committed receipt. Beside it, the job `larger` does the same for the
@@ -38,7 +39,7 @@ jobs:
   gate:
     name: Conformance gate
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
       - name: Cached tla-rs
@@ -66,7 +67,7 @@ jobs:
         run: TLA_RS="${HOME}/.cargo/bin/tla-rs" scripts/conformance-gate.py --tier ci
       - name: Gate, all models
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        timeout-minutes: 75
+        timeout-minutes: 150
         run: TLA_RS="${HOME}/.cargo/bin/tla-rs" scripts/conformance-gate.py --tier all
       - name: Synod bug control and receipt, verified
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

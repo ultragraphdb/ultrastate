@@ -29,6 +29,8 @@ TLC's, as TLC prints them:
 - **Depth** counts states: the initial state is depth 1. `tla-rs` counts the same way, and the gate
   compares the two directly. `ultrastate_sweep` counts transitions, one fewer (58 against 59 on the
   Synod cluster).
+- **At several workers** TLC can report a greater depth: 26 for `RaftCluster` at six, 25 at one. The
+  state counts are the same, and the row records the depth at one worker.
 - **A dash** marks a figure TLC did not report, which the gate does not compare. TLC 2.19 names no
   property in a temporal violation and prints no depth after one (RTHourClock); `tla-rs` names
   `ErrorTemporal` and prints depth 2.
@@ -40,6 +42,7 @@ TLC's, as TLC prints them:
 | The 15 evaluated models | TLC 2.19 (`tla2tools.jar` v1.7.4, rev `5a47802`) on Temurin 21, at one worker, 2026-12-11; from `openspec/notes/2026-12-11-checker-evaluation-data.md` |
 | `TCommitDeadlock` | TLC 2.19 on OpenJDK 27.0.1.1, at one worker, 2026-12-13 |
 | `SynodCluster` | TLC 2.19 on OpenJDK 27.0.1.1, at 8 workers, 2026-12-13: 122 s, peak 5,722 MB |
+| `SynodClusterBuggy`, `ParliamentCluster`, `ParliamentClusterBuggy`, `RaftCluster`, `RaftClusterBuggy` | TLC 2026.12.16 (rev `7c00e6c`) on OpenJDK 27.0.1.1, 2026-12-16: `ParliamentCluster` at 6 workers (201 s), the others at one (`RaftCluster` 194 s) |
 
 `TCommitDeadlock` checks deadlock: it is `TCommit.cfg` with `CHECK_DEADLOCK TRUE`, and TCommit stops
 once every resource manager has decided. Ten of the 15 evaluated models check deadlock too, since
@@ -49,8 +52,11 @@ TLC checks it unless a configuration turns it off; none of them deadlocks.
 
 The `ci` rows run on every push, within three minutes on a 4-core runner. The `scheduled` rows
 run nightly with the rest: PaxosCommit (1.3 million states; `tla-rs` took 93 s at one worker and
-26 s at eight in the evaluation) and the Synod cluster (3.1 million states; 7 min 38 s at eight).
-The `ci` rows took 20 s at four workers on a 16-core Apple Silicon machine, self-tests included.
+26 s at eight in the evaluation), the Synod cluster (3.1 million states; 7 min 38 s at eight),
+Multi-Paxos (3.1 million) and Raft (0.4 million). The Synod at larger bounds has no row: the job that
+verifies its receipt runs `tla-rs` on it, and TLC finds the same 5,152,404 distinct states, 26,025,479
+generated, at depth 59.
+The `ci` rows took 36 s on a 16-core Apple Silicon machine, self-tests included.
 
 ## The models
 
@@ -67,5 +73,5 @@ unchanged; `TCommitDeadlock.cfg` is the one file added.
 | `Functions`, `Folds` | [tlaplus/CommunityModules](https://github.com/tlaplus/CommunityModules), `modules/` | `debd73dfc00836b85ce6691ca6a1273c4308f68c` | MIT, [`licenses/CommunityModules.txt`](licenses/CommunityModules.txt) |
 
 The models are under the MIT License of tlaplus/Examples,
-[`licenses/tlaplus-Examples.md`](licenses/tlaplus-Examples.md). The Synod cluster is this
-repository's, in `examples/paxos/paxos_single/spec/`, with its own `lib/`.
+[`licenses/tlaplus-Examples.md`](licenses/tlaplus-Examples.md). The Synod, Multi-Paxos and Raft
+models are this repository's, each in its example's `spec/` folder with its own `lib/`.
