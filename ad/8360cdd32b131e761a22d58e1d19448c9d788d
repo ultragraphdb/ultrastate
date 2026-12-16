@@ -1,0 +1,251 @@
+examples/paxos/paxos_multi/out/README.md
+  s_7fe132aa4b94e0::t_1f9353020e230a 3-9,11-35
+examples/paxos/paxos_multi/README.md
+  s_7fe132aa4b94e0::t_1f9353020e230a 9-11
+Cargo.toml
+  s_7fe132aa4b94e0::t_43ea2b8fa7086b 10-11
+Cargo.lock
+  s_7fe132aa4b94e0::t_aa1a5a15ab15db 571-585
+examples/paxos/paxos_multi/out/paxos_multi/Cargo.toml
+  s_7fe132aa4b94e0::t_2d11729908d7fb 1-22
+examples/paxos/paxos_multi/out/paxos_multi/src/cluster/action.rs
+  s_7fe132aa4b94e0::t_51060a9aa97295 1-48
+examples/paxos/paxos_multi/out/paxos_multi/src/cluster/ballot_decree_set.rs
+  s_7fe132aa4b94e0::t_a5ebb41fb1d5ce 1-131
+examples/paxos/paxos_multi/out/paxos_multi/src/cluster/message_set.rs
+  s_7fe132aa4b94e0::t_bfbbf7449d90e0 1-112
+examples/paxos/paxos_multi/out/paxos_multi/src/cluster/mod.rs
+  s_7fe132aa4b94e0::t_22fe33f7256e38 1-69
+examples/paxos/paxos_multi/out/paxos_multi/src/cluster/parliament_cluster_actions.rs
+  s_7fe132aa4b94e0::t_3206184297c22b 1-46
+examples/paxos/paxos_multi/out/paxos_multi/src/cluster/parliament_cluster_claims.rs
+  s_7fe132aa4b94e0::t_5d2eae972f049f 1-36
+examples/paxos/paxos_multi/out/paxos_multi/src/cluster/parliament_cluster_next.rs
+  s_7fe132aa4b94e0::t_40af3d1b22f03a 1-63
+examples/paxos/paxos_multi/out/paxos_multi/src/constants.rs
+  s_7fe132aa4b94e0::t_98eef65239f0d1 1-57
+examples/paxos/paxos_multi/out/paxos_multi/src/lib.rs
+  s_7fe132aa4b94e0::t_8bed736b5af9c3 1-54
+examples/paxos/paxos_multi/out/paxos_multi/src/operators.rs
+  s_7fe132aa4b94e0::t_42bac9bb914843 1-131
+examples/paxos/paxos_multi/out/paxos_multi/src/step/begin_ballot.rs
+  s_7fe132aa4b94e0::t_c79ffeb739ea68 1-50
+examples/paxos/paxos_multi/out/paxos_multi/src/step/forget.rs
+  s_7fe132aa4b94e0::t_d2af2dee2140de 1-24
+examples/paxos/paxos_multi/out/paxos_multi/src/step/last_vote.rs
+  s_7fe132aa4b94e0::t_31b0a69bb67246 1-65
+examples/paxos/paxos_multi/out/paxos_multi/src/step/mod.rs
+  s_7fe132aa4b94e0::t_f715ea37e63c8b 1-69
+examples/paxos/paxos_multi/out/paxos_multi/src/step/next_ballot.rs
+  s_7fe132aa4b94e0::t_0175c206524949 1-43
+examples/paxos/paxos_multi/out/paxos_multi/src/step/propose.rs
+  s_7fe132aa4b94e0::t_067611285f9e62 1-95
+examples/paxos/paxos_multi/out/paxos_multi/src/step/success.rs
+  s_7fe132aa4b94e0::t_2691473ba6a63b 1-34
+examples/paxos/paxos_multi/out/paxos_multi/src/step/try_new_ballot.rs
+  s_7fe132aa4b94e0::t_fdb524b422c244 1-45
+examples/paxos/paxos_multi/out/paxos_multi/src/step/voted.rs
+  s_7fe132aa4b94e0::t_e5672b9c3c4345 1-61
+examples/paxos/paxos_multi/out/paxos_multi/src/types/event/event_case.rs
+  s_7fe132aa4b94e0::t_7b3f5fcf71b97b 1-94
+examples/paxos/paxos_multi/out/paxos_multi/src/types/event/event_debug.rs
+  s_7fe132aa4b94e0::t_aaaedab8966789 1-25
+examples/paxos/paxos_multi/out/paxos_multi/src/types/event/event_from.rs
+  s_7fe132aa4b94e0::t_1d55e42d5ae01e 1-61
+examples/paxos/paxos_multi/out/paxos_multi/src/types/event/mod.rs
+  s_7fe132aa4b94e0::t_f56bc0012091a9 1-152
+examples/paxos/paxos_multi/out/paxos_multi/src/types/int.rs
+  s_7fe132aa4b94e0::t_8162402544bf88 1-21
+examples/paxos/paxos_multi/out/paxos_multi/src/types/local_event/local_event_case.rs
+  s_7fe132aa4b94e0::t_113373601dc5e9 1-39
+examples/paxos/paxos_multi/out/paxos_multi/src/types/local_event/local_event_debug.rs
+  s_7fe132aa4b94e0::t_85a40e2bef4c3c 1-25
+examples/paxos/paxos_multi/out/paxos_multi/src/types/local_event/mod.rs
+  s_7fe132aa4b94e0::t_fa8a905d3fcf15 1-64
+examples/paxos/paxos_multi/out/paxos_multi/src/types/message/message_case.rs
+  s_7fe132aa4b94e0::t_036bf32adcc6f1 1-80
+examples/paxos/paxos_multi/out/paxos_multi/src/types/message/message_debug.rs
+  s_7fe132aa4b94e0::t_6374ba9e2ec825 1-25
+examples/paxos/paxos_multi/out/paxos_multi/src/types/message/message_index.rs
+  s_7fe132aa4b94e0::t_67962243c53ce6 1-206
+examples/paxos/paxos_multi/out/paxos_multi/src/types/message/mod.rs
+  s_7fe132aa4b94e0::t_0b324edaff155b 1-123
+examples/paxos/paxos_multi/out/paxos_multi/src/types/message_seq3/mod.rs
+  s_7fe132aa4b94e0::t_155c873361a987 1-97
+examples/paxos/paxos_multi/out/paxos_multi/src/types/mod.rs
+  s_7fe132aa4b94e0::t_d559f7fda0b809 1-38
+examples/paxos/paxos_multi/out/paxos_multi/src/types/node/mod.rs
+  s_7fe132aa4b94e0::t_30c8ff59448e1e 1-176
+examples/paxos/paxos_multi/out/paxos_multi/src/types/node_out/mod.rs
+  s_7fe132aa4b94e0::t_570ba58f6402e7 1-49
+examples/paxos/paxos_multi/out/paxos_multi/src/types/set.rs
+  s_7fe132aa4b94e0::t_4bfbd2b3302dbf 1-20
+examples/paxos/paxos_multi/out/paxos_multi/src/types/status.rs
+  s_7fe132aa4b94e0::t_81ec85e25ae27f 1-28
+examples/paxos/paxos_multi/out/paxos_multi/src/types/vote/mod.rs
+  s_7fe132aa4b94e0::t_ca4ca37f1063cf 1-55
+examples/paxos/paxos_multi/out/paxos_multi/src/utils.rs
+  s_7fe132aa4b94e0::t_cb334bd4146fd2 1-104
+examples/paxos/paxos_multi/out/paxos_multi_check/Cargo.toml
+  s_7fe132aa4b94e0::t_9e3c28365b29da 1-35
+examples/paxos/paxos_multi/out/paxos_multi_check/src/alpha/ballot_decree_set.rs
+  s_7fe132aa4b94e0::t_802dc13040e245 1-34
+examples/paxos/paxos_multi/out/paxos_multi_check/src/alpha/event.rs
+  s_7fe132aa4b94e0::t_dece0f2368f234 1-131
+examples/paxos/paxos_multi/out/paxos_multi_check/src/alpha/local_event.rs
+  s_7fe132aa4b94e0::t_5977e60daa79a2 1-54
+examples/paxos/paxos_multi/out/paxos_multi_check/src/alpha/message.rs
+  s_7fe132aa4b94e0::t_7f659216305c5d 1-106
+examples/paxos/paxos_multi/out/paxos_multi_check/src/alpha/message_seq3.rs
+  s_7fe132aa4b94e0::t_d2de5b644c8b18 1-32
+examples/paxos/paxos_multi/out/paxos_multi_check/src/alpha/message_set.rs
+  s_7fe132aa4b94e0::t_495385ac6146c4 1-32
+examples/paxos/paxos_multi/out/paxos_multi_check/src/alpha/mod.rs
+  s_7fe132aa4b94e0::t_2d58e53c186b80 1-90
+examples/paxos/paxos_multi/out/paxos_multi_check/src/alpha/node.rs
+  s_7fe132aa4b94e0::t_03350c49abbb39 1-41
+examples/paxos/paxos_multi/out/paxos_multi_check/src/alpha/node_out.rs
+  s_7fe132aa4b94e0::t_7bedf6e437f1dc 1-31
+examples/paxos/paxos_multi/out/paxos_multi_check/src/alpha/parliament_cluster.rs
+  s_7fe132aa4b94e0::t_70c51476bac71c 1-44
+examples/paxos/paxos_multi/out/paxos_multi_check/src/alpha/status.rs
+  s_7fe132aa4b94e0::t_dba086007302ff 1-32
+examples/paxos/paxos_multi/out/paxos_multi_check/src/alpha/vote.rs
+  s_7fe132aa4b94e0::t_13b8d5eb097fd5 1-31
+examples/paxos/paxos_multi/out/paxos_multi_check/src/decode/ballot_decree_set.rs
+  s_7fe132aa4b94e0::t_c020867d3f62a8 1-38
+examples/paxos/paxos_multi/out/paxos_multi_check/src/decode/event.rs
+  s_7fe132aa4b94e0::t_9d6a2ebc29fc0f 1-113
+examples/paxos/paxos_multi/out/paxos_multi_check/src/decode/local_event.rs
+  s_7fe132aa4b94e0::t_db427d66799f9a 1-59
+examples/paxos/paxos_multi/out/paxos_multi_check/src/decode/message.rs
+  s_7fe132aa4b94e0::t_f0c8b1e8582f24 1-90
+examples/paxos/paxos_multi/out/paxos_multi_check/src/decode/message_seq3.rs
+  s_7fe132aa4b94e0::t_f02122c49b01ab 1-40
+examples/paxos/paxos_multi/out/paxos_multi_check/src/decode/message_set.rs
+  s_7fe132aa4b94e0::t_01c0213619a981 1-35
+examples/paxos/paxos_multi/out/paxos_multi_check/src/decode/mod.rs
+  s_7fe132aa4b94e0::t_5be9eb4cb33623 1-212
+examples/paxos/paxos_multi/out/paxos_multi_check/src/decode/node.rs
+  s_7fe132aa4b94e0::t_a19d5e87385080 1-61
+examples/paxos/paxos_multi/out/paxos_multi_check/src/decode/node_out.rs
+  s_7fe132aa4b94e0::t_2331d5ada2bf31 1-32
+examples/paxos/paxos_multi/out/paxos_multi_check/src/decode/status.rs
+  s_7fe132aa4b94e0::t_9396b255edcf90 1-34
+examples/paxos/paxos_multi/out/paxos_multi_check/src/decode/vote.rs
+  s_7fe132aa4b94e0::t_f000f69f5bb684 1-31
+examples/paxos/paxos_multi/out/paxos_multi_check/src/errors/check_error/check_error_display.rs
+  s_7fe132aa4b94e0::t_a1cbb768108177 1-42
+examples/paxos/paxos_multi/out/paxos_multi_check/src/errors/check_error/mod.rs
+  s_7fe132aa4b94e0::t_22839b04e3bcc3 1-60
+examples/paxos/paxos_multi/out/paxos_multi_check/src/errors/decode_error/decode_error_display.rs
+  s_7fe132aa4b94e0::t_5eac319bbecbc5 1-33
+examples/paxos/paxos_multi/out/paxos_multi_check/src/errors/decode_error/mod.rs
+  s_7fe132aa4b94e0::t_76054eb36c5e99 1-60
+examples/paxos/paxos_multi/out/paxos_multi_check/src/errors/mod.rs
+  s_7fe132aa4b94e0::t_164865c370f2e0 1-23
+examples/paxos/paxos_multi/out/paxos_multi_check/src/lib.rs
+  s_7fe132aa4b94e0::t_4df5ce1fed631d 1-40
+examples/paxos/paxos_multi/out/paxos_multi_check/src/main.rs
+  s_7fe132aa4b94e0::t_c917748acb3853 1-102
+examples/paxos/paxos_multi/out/paxos_multi_check/src/traits/alpha.rs
+  s_7fe132aa4b94e0::t_3b6d7ca1f2cea6 1-30
+examples/paxos/paxos_multi/out/paxos_multi_check/src/traits/alpha_state.rs
+  s_7fe132aa4b94e0::t_7da075f39a7a25 1-40
+examples/paxos/paxos_multi/out/paxos_multi_check/src/traits/decode.rs
+  s_7fe132aa4b94e0::t_00d8ade88c591d 1-46
+examples/paxos/paxos_multi/out/paxos_multi_check/src/traits/mod.rs
+  s_7fe132aa4b94e0::t_3f4cee367e9a4f 1-25
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/alpha_check/mod.rs
+  s_7fe132aa4b94e0::t_3a9a5a666f1275 1-255
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/alpha_count/alpha_count_display.rs
+  s_7fe132aa4b94e0::t_1f1f82da990e0a 1-37
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/alpha_count/mod.rs
+  s_7fe132aa4b94e0::t_813dcdcf1a7d7e 1-91
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/check_args/mod.rs
+  s_7fe132aa4b94e0::t_846890cd7582ec 1-177
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/check_mode/mod.rs
+  s_7fe132aa4b94e0::t_b1e24ee52f428b 1-65
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/check_report/check_report_display.rs
+  s_7fe132aa4b94e0::t_f2f6f7e47f4376 1-142
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/check_report/mod.rs
+  s_7fe132aa4b94e0::t_7c617764d3dc7d 1-274
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/conformance_receipt/conformance_receipt_claims.rs
+  s_7fe132aa4b94e0::t_bfc10e902db61c 1-313
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/conformance_receipt/conformance_receipt_display.rs
+  s_7fe132aa4b94e0::t_5ba28c689d624b 1-175
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/conformance_receipt/conformance_receipt_gaps.rs
+  s_7fe132aa4b94e0::t_a8a872df037d62 1-138
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/conformance_receipt/conformance_receipt_run.rs
+  s_7fe132aa4b94e0::t_069cebc8771a75 1-168
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/conformance_receipt/mod.rs
+  s_7fe132aa4b94e0::t_aa6c1f20c91321 1-187
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/control_run/mod.rs
+  s_7fe132aa4b94e0::t_8c3dabc63e4a81 1-144
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/edge_counts/mod.rs
+  s_7fe132aa4b94e0::t_4309069cd38b6f 1-77
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/mod.rs
+  s_7fe132aa4b94e0::t_d970eee3d25aa5 1-43
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/obligation_steps/mod.rs
+  s_7fe132aa4b94e0::t_203144f51c7179 1-170
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/parliament_cluster_model/mod.rs
+  s_7fe132aa4b94e0::t_9f833013b0d111 1-63
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/step_agreement/mod.rs
+  s_7fe132aa4b94e0::t_69a3c5bd94e729 1-133
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/step_agreement/pairs.rs
+  s_7fe132aa4b94e0::t_22faa3f59e6744 1-34
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/step_agreement/step_agreement_observer.rs
+  s_7fe132aa4b94e0::t_965d014fc50486 1-40
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/successor_sets/edges.rs
+  s_7fe132aa4b94e0::t_f8d918c0d65b8a 1-30
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/successor_sets/mod.rs
+  s_7fe132aa4b94e0::t_2b18bbe65da47d 1-181
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/successor_sets/successor_sets_observer.rs
+  s_7fe132aa4b94e0::t_67b5d7be58f86a 1-29
+examples/paxos/paxos_multi/out/paxos_multi_check/src/utils/mod.rs
+  s_7fe132aa4b94e0::t_d10e550e0e34b2 1-21
+examples/paxos/paxos_multi/out/paxos_multi_check/src/utils/receipt.rs
+  s_7fe132aa4b94e0::t_a68bfff6c04056 1-63
+examples/paxos/paxos_multi/out/paxos_multi_check/src/utils/run.rs
+  s_7fe132aa4b94e0::t_cb5ceaf15ef227 1-115
+examples/paxos/paxos_multi/out/paxos_multi_check/src/utils/sources.rs
+  s_7fe132aa4b94e0::t_48defb30e8a9d0 1-193
+examples/paxos/paxos_multi/out/paxos_multi_check/src/values/ballot_decree_set.rs
+  s_7fe132aa4b94e0::t_e156b8ffef12ef 1-41
+examples/paxos/paxos_multi/out/paxos_multi_check/src/values/combine.rs
+  s_7fe132aa4b94e0::t_44681c951fd419 1-75
+examples/paxos/paxos_multi/out/paxos_multi_check/src/values/event.rs
+  s_7fe132aa4b94e0::t_f9e17666495827 1-128
+examples/paxos/paxos_multi/out/paxos_multi_check/src/values/local_event.rs
+  s_7fe132aa4b94e0::t_a2a5b4dbbe0ac1 1-57
+examples/paxos/paxos_multi/out/paxos_multi_check/src/values/message.rs
+  s_7fe132aa4b94e0::t_d357c17f274e27 1-104
+examples/paxos/paxos_multi/out/paxos_multi_check/src/values/mod.rs
+  s_7fe132aa4b94e0::t_2821763af5266a 1-80
+examples/paxos/paxos_multi/out/paxos_multi_check/src/values/status.rs
+  s_7fe132aa4b94e0::t_c04997c534d71f 1-32
+examples/paxos/paxos_multi/out/paxos_multi_check/src/values/vote.rs
+  s_7fe132aa4b94e0::t_d5dee5e0dc977d 1-40
+examples/paxos/paxos_multi/out/paxos_multi_check/tests/mod.rs
+  s_7fe132aa4b94e0::t_f6acf942b704d8 1-20
+examples/paxos/paxos_multi/out/paxos_multi_check/tests/utils/mod.rs
+  s_7fe132aa4b94e0::t_aeaeff17869d6b 1-18
+examples/paxos/paxos_multi/out/paxos_multi_check/tests/utils/run_tests.rs
+  s_7fe132aa4b94e0::t_f3d60f80bb902c 1-121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ad8360cdd32b131e761a22d58e1d19448c9d788d",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
