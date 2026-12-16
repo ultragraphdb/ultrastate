@@ -30,6 +30,14 @@ help:
 	@echo '    make verify-receipt-synod-larger	The same runs; fails unless that receipt agrees above "Run".'
 	@echo '    make receipt-multi-paxos	The same checks on the Multi-Paxos crates; writes out/paxos_multi.receipt.md.'
 	@echo '    make verify-receipt-multi-paxos	The same runs; fails unless that receipt agrees above "Run".'
+	@echo '    make receipt-vsr	The same checks on the Viewstamped Replication crates; writes out/vsr.receipt.md.'
+	@echo '    make verify-receipt-vsr	The same runs; fails unless that receipt agrees above "Run".'
+	@echo '    make receipt-vsr-log	The same checks, without a bug control, on crates generated with a'
+	@echo '                     	log of two entries; writes out/vsr_log.receipt.md.'
+	@echo '    make verify-receipt-vsr-log	The same runs; fails unless that receipt agrees above "Run".'
+	@echo '    make check-vsr-paper	Explores Viewstamped Replication with the recovery the paper publishes;'
+	@echo '                     	fails unless a committed operation is lost.'
+	@echo '    make check-vsr-views	Explores Viewstamped Replication over two view changes after a recovery.'
 	@echo '    make conformance	Reruns the models of conformance/expected.tsv with tla-rs (TLA_RS names it)'
 	@echo '                     	and compares them with TLC'"'"'s recorded results.'
 	@echo '    make count   	Count LoC across the project.'
@@ -113,6 +121,37 @@ receipt-multi-paxos:
 .PHONY: verify-receipt-multi-paxos
 verify-receipt-multi-paxos:
 	@$(MAKE) --no-print-directory receipt-multi-paxos VERIFY=1
+
+.PHONY: receipt-vsr
+receipt-vsr:
+	$(call receipt,examples/vsr,vsr,--control=MCVsrClusterBuggy.cfg --seconds=9000)
+
+.PHONY: verify-receipt-vsr
+verify-receipt-vsr:
+	@$(MAKE) --no-print-directory receipt-vsr VERIFY=1
+
+.PHONY: receipt-vsr-log
+receipt-vsr-log:
+	$(call receipt,examples/vsr,vsr_log,--config=MCVsrClusterLog.cfg)
+
+.PHONY: verify-receipt-vsr-log
+verify-receipt-vsr-log:
+	@$(MAKE) --no-print-directory receipt-vsr-log VERIFY=1
+
+# Every state of a further model of an example: $(call explore,folder,name,config,flags).
+define explore
+	@cargo build --release -p ultrastate_codegen --bin gen
+	@ULTRASTATE_GENERATOR="$${CARGO_TARGET_DIR:-target}/release/gen" \
+		scripts/example-explore.py $(1) $(2) $(3) $(4) $(if $(THREADS),--threads=$(THREADS))
+endef
+
+.PHONY: check-vsr-paper
+check-vsr-paper:
+	$(call explore,examples/vsr,vsr_paper,MCVsrClusterPaper.cfg,--violates=CommittedSurvives)
+
+.PHONY: check-vsr-views
+check-vsr-views:
+	$(call explore,examples/vsr,vsr_views,MCVsrClusterViews.cfg)
 
 .PHONY: conformance
 conformance:

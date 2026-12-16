@@ -14,9 +14,10 @@
 (* crash) carries the choices the paper leaves free. An event whose action *)
 (* is not enabled changes nothing.                                         *)
 (*                                                                         *)
-(* The op-number is Len(log). A crash keeps the replica's identity and its *)
-(* nonce counter, the clock the paper reads a nonce from; it loses all     *)
-(* else. ../paper/README.md lists every departure from the paper.          *)
+(* The op-number is Len(log). A crash keeps the replica's identity, its    *)
+(* nonce counter, the clock the paper reads a nonce from, and, with        *)
+(* DiskView, its view-number; it loses all else. ../paper/README.md lists  *)
+(* every departure from the paper.                                         *)
 (***************************************************************************)
 EXTENDS Integers, FiniteSets, Sequences, BoundedSeq
 
@@ -25,7 +26,9 @@ CONSTANTS N,         \* the number of replicas, 2f + 1
           MaxLog,    \* the log's capacity
           MaxOp,     \* the largest operation
           MaxNonce,  \* the largest nonce: the number of recoveries of a replica
-          Faulty,    \* the replicas that may crash: 0 to Faulty - 1
+          FirstFaulty, LastFaulty, \* the replicas that may crash, in between
+          DiskView,  \* TRUE: the view-number survives a crash;
+                     \* FALSE: section 4.3 as published, which loses operations
           Buggy      \* TRUE: a recovering replica takes part in a view change
 
 Replica == 0..(N - 1)
@@ -45,7 +48,8 @@ Status == {"normal", "viewChange", "recovering"}
 Node == [me : Replica,
          \* kept across a crash: the clock a recovery reads its nonce from
          nonce : OptNonce,
-         \* Figure 2, lost in a crash; the op-number is Len(log)
+         \* Figure 2, lost in a crash, the view but with DiskView; the
+         \* op-number is Len(log)
          view : View, status : Status, log : Log, commit : OpNum,
          \* the latest view in which the status was normal (v' of DoViewChange)
          lastNormal : View,
@@ -238,8 +242,9 @@ Step(s, e) ==
                   ELSE Quiet(b)
          ELSE Quiet(s)
     [] e.tag = "Crash" ->
-         IF s.nonce < MaxNonce /\ s.me < Faulty
-         THEN [node |-> [Settled(s) EXCEPT !.nonce = @ + 1, !.view = 0,
+         IF s.nonce < MaxNonce /\ FirstFaulty <= s.me /\ s.me <= LastFaulty
+         THEN [node |-> [Settled(s) EXCEPT !.nonce = @ + 1,
+                                           !.view = IF DiskView THEN @ ELSE 0,
                                            !.status = "recovering", !.log = <<>>,
                                            !.commit = 0, !.lastNormal = 0],
                out |-> [t \in 1..(N - 1) |->
@@ -255,7 +260,8 @@ Step(s, e) ==
                        j |-> s.me])
          ELSE Quiet(s)
     [] e.tag = "RecoveryResponse" ->
-         IF s.status = "recovering" /\ e.x = s.nonce /\ e.j \notin s.recFrom
+         \* A response from a view before the replica's own does not count.
+         IF s.status = "recovering" /\ e.x = s.nonce /\ e.v >= s.view
          \* Section 4.3, step 3: the latest view among the responses, and the
          \* log and commit-number of that view's primary once its response,
          \* the one whose k is not NoCommit, arrives.
