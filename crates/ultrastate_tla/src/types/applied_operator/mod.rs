@@ -3,10 +3,14 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+mod bound_operator;
+
 use tla_tools_eval::{Evaluator, Frames, SpecExpr, Value};
 use tla_tools_resolve::DefBody;
 
 use crate::{OracleError, TlaModel};
+
+pub(crate) use bound_operator::BoundOperator;
 
 /// A module-level operator applied to values: its body evaluated in a frame of the operator
 /// whose first slots hold the arguments, in order. `tla-rs` binds a call's arguments the same
@@ -96,8 +100,32 @@ impl AppliedOperator {
             .fold(self.frames.clone(), |frames, (slot, arg)| {
                 self.evaluator.bind(&frames, slot, arg.clone())
             });
+        self.value_in(&frames, args)
+    }
+
+    /// The operator of two parameters with the first bound to `first`.
+    ///
+    /// # Errors
+    /// [`OracleError::Arity`] when the operator takes another number of parameters.
+    pub(crate) fn bound(&self, first: &Value) -> Result<BoundOperator<'_>, OracleError> {
+        if self.arity != 2 {
+            return Err(OracleError::Arity {
+                definition: self.name.clone(),
+                expected: self.arity,
+                found: 2,
+            });
+        }
+        Ok(BoundOperator {
+            operator: self,
+            frames: self.evaluator.bind(&self.frames, 0, first.clone()),
+            first: first.clone(),
+        })
+    }
+
+    /// The operator's value in `frames`, which bind `args`.
+    fn value_in(&self, frames: &Frames, args: &[Value]) -> Result<Value, OracleError> {
         self.evaluator
-            .eval_in(&frames, &self.body, None, None)
+            .eval_in(frames, &self.body, None, None)
             .map_err(|error| OracleError::Evaluation {
                 definition: self.name.clone(),
                 arguments: args.iter().map(ToString::to_string).collect(),

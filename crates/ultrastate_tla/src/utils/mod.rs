@@ -5,6 +5,7 @@
 
 pub(crate) mod agreement;
 pub(crate) mod bounded_seq;
+pub(crate) mod call_through_constant;
 pub(crate) mod except_guard;
 pub(crate) mod frame_reads;
 pub(crate) mod intersection;
@@ -15,6 +16,7 @@ pub(crate) mod rewrite;
 pub(crate) mod search;
 pub(crate) mod standard;
 pub(crate) mod step_capacity;
+pub(crate) mod symbols;
 pub(crate) mod tree;
 pub(crate) mod typer;
 pub(crate) mod unbound_read;

@@ -4,11 +4,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use tla_tools_eval::Value;
-use tla_tools_value::Symbol;
 
 use super::{Obligations, internal};
 use crate::types::arm_evaluator::ArmEvaluator;
 use crate::types::arm_plan::ArmPlan;
+use crate::utils::symbols::symbol;
 use crate::{ObligationError, ObligationFailure, ObligationSubject, StepArm, Violation};
 
 impl Obligations<'_> {
@@ -22,8 +22,8 @@ impl Obligations<'_> {
         let two_fields = matches!(&value, Value::Func(record) if record.keys.len() == 2);
         let (true, Ok(node), Ok(Value::Tuple(messages))) = (
             two_fields,
-            value.field(Symbol::intern("node")),
-            value.field(Symbol::intern("out")),
+            value.field(symbol("node")),
+            value.field(symbol("out")),
         ) else {
             return Some(Violation::NotAStepResult(value.to_string()));
         };

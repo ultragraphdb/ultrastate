@@ -58,8 +58,8 @@ pub(super) fn plant_tiny(spec: &Path, dir: &Path) {
     plant(
         dir,
         "tinyalpha_check/src/alpha/local_event.rs",
-        "(\"tag\", Value::str(\"Crash\"))",
-        "(\"tag\", Value::str(\"Crush\"))",
+        "(\"tag\", oracle.string(\"Crash\"))",
+        "(\"tag\", oracle.string(\"Crush\"))",
     );
     generate(spec, dir, "TinyCluster.cfg", "tinydecode", &[]);
     plant(
@@ -159,5 +159,31 @@ pub(super) fn plant_class(spec: &Path, dir: &Path) {
         "classbug/src/lib.rs",
         "let top_value = top(s);",
         "let top_value = if s.votes == [3, 1, 4, 1] && e_d == 73 { 5 } else { top(s) };",
+    );
+}
+
+/// Generates `mixedsearch`, `mixedcount` and `mixedreach` from the cluster fixtures in `spec` into
+/// `dir`, each with a fault in the successor sets a receipt compares in `tla-rs`'s search.
+pub(super) fn plant_search(spec: &Path, dir: &Path) {
+    generate(spec, dir, "MixedCluster.cfg", "mixedsearch", &[]);
+    plant(
+        dir,
+        "mixedsearch_check/src/types/conformance_receipt/conformance_receipt_run.rs",
+        "sets.searched(state, successors);",
+        "if successors.len() % 2 == 0 {\n            sets.searched(state, successors);\n        }",
+    );
+    generate(spec, dir, "MixedCluster.cfg", "mixedcount", &[]);
+    plant(
+        dir,
+        "mixedcount_check/src/types/successor_sets/mod.rs",
+        "let found = [\n            1,",
+        "let found = [\n            2,",
+    );
+    generate(spec, dir, "MixedCluster.cfg", "mixedreach", &[]);
+    plant(
+        dir,
+        "mixedreach_check/src/types/successor_sets/successor_sets_search.rs",
+        ".hash_one(state)",
+        ".hash_one((state, std::time::Instant::now()))",
     );
 }

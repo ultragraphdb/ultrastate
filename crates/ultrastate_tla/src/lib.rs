@@ -33,7 +33,8 @@
 //! states with those. [`ValueKey`] makes a value a hash key under `tla-rs`'s equality.
 //!
 //! [`ModelCheck`] is `tla-rs`'s model check of a model, as TLC checks it: the invariants on
-//! every reachable state and the properties the configuration names.
+//! every reachable state and the properties the configuration names. It can show each state it
+//! expands, with its successors, to an observer, which then need not compute them again.
 
 mod errors;
 mod types;
@@ -45,8 +46,8 @@ pub use tla_tools_value::Value;
 pub use types::{
     AdmittedPair, ArmClasses, ArmPairs, ArmReport, ClassOutcome, ClusterShape, ClusterTypes,
     ClusterVariable, EnumType, Field, FunctionType, IntDomain, Location, ModelCheck, ModelConstant,
-    NodeTypes, ObligationFailure, ObligationReport, ObligationSettings, ObligationSubject,
-    Obligations, OperatorReport, Oracle, PairKind, PairVisit, RecordType, Refusal, Replacement,
-    Sentinel, SeqType, SpecPaths, StateSetComparison, StepArm, SubsetCheck, TlaModel, TlaModule,
-    TlaType, UnionType, ValueKey, Variant, Violation,
+    NodeSteps, NodeTypes, ObligationFailure, ObligationReport, ObligationSettings,
+    ObligationSubject, Obligations, OperatorReport, Oracle, PairKind, PairVisit, RecordType,
+    Refusal, Replacement, Sentinel, SeqType, SpecPaths, StateSetComparison, StepArm, SubsetCheck,
+    TlaModel, TlaModule, TlaType, UnionType, ValueKey, Variant, Violation,
 };

@@ -4,25 +4,38 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use tla_tools_eval::Value;
-use tla_tools_eval::value::Symbol;
 
 use super::Oracle;
 use crate::OracleError;
+use crate::utils::symbols::symbol;
 
 /// Constructors of the values that sort their parts: records, sets and functions. They are
 /// methods of the oracle so that every value is built after the model has set `tla-rs`'s order
-/// of strings. Integers, booleans, strings and tuples are `Value::Int`, `Value::Bool`,
-/// `Value::str` and `Value::tuple`.
+/// of strings. Integers, booleans and tuples are `Value::Int`, `Value::Bool` and
+/// `Value::tuple`.
 impl Oracle {
     /// The record `[name |-> value, ...]`.
     #[must_use]
-    pub fn record(&self, fields: Vec<(&str, Value)>) -> Value {
+    pub fn record(&self, fields: Vec<(&'static str, Value)>) -> Value {
         Value::record(
             fields
                 .into_iter()
-                .map(|(name, value)| (Symbol::intern(name), value))
+                .map(|(name, value)| (symbol(name), value))
                 .collect(),
         )
+    }
+
+    /// The string `text`.
+    #[must_use]
+    pub fn string(&self, text: &'static str) -> Value {
+        Value::Str(symbol(text))
+    }
+
+    /// Whether `a` and `b` are equal by `tla-rs`'s equality. Values `tla-rs` cannot compare, as
+    /// an integer and a string, are unequal.
+    #[must_use]
+    pub fn equal(&self, a: &Value, b: &Value) -> bool {
+        a.equals(b).unwrap_or(false)
     }
 
     /// The set of `elements`.

@@ -13,6 +13,9 @@ use crate::types::sampler::Sampler;
 use crate::utils::search::search;
 use crate::{AdmittedPair, ArmPairs, ObligationError, PairKind, PairVisit};
 
+/// The most events of an arm a visit builds at once, for all its nodes.
+const SHARED_EVENTS: u128 = 1 << 16;
+
 /// What a search over pairs found: a failure of the visitor, or an inconsistency of the check.
 type Stop<F> = Result<F, ObligationError>;
 
@@ -50,9 +53,33 @@ impl Obligations<'_> {
         F: Send,
         V: Fn(&AdmittedPair<'_>) -> Option<F> + Sync,
     {
+        self.visit_pairs_by(|| (), |(), pair| visit(pair))
+    }
+
+    /// The visit of [`Obligations::visit_pairs`], with a value of `worker` for `visit` to keep
+    /// what it works out from pair to pair: each thread makes its own for each arm and kind.
+    ///
+    /// Except among random nodes, a thread passes all the pairs of a node in a row, with one
+    /// [`Value`] for the node, and an arm's event is one [`Value`] for all its nodes, unless the
+    /// arm has more than 2^16 events.
+    ///
+    /// # Errors
+    /// The errors of [`Obligations::visit_pairs`].
+    pub fn visit_pairs_by<W, F, I, V>(
+        &self,
+        worker: I,
+        visit: V,
+    ) -> Result<PairVisit<F>, ObligationError>
+    where
+        W: Send,
+        F: Send,
+        I: Fn() -> W + Sync,
+        V: Fn(&mut W, &AdmittedPair<'_>) -> Option<F> + Sync,
+    {
+        let visitor = (worker, visit);
         let mut arms = Vec::with_capacity(self.arms.len());
         for index in 0..self.arms.len() {
-            let (pairs, failure) = self.visit_arm(index, &visit)?;
+            let (pairs, failure) = self.visit_arm(index, &visitor)?;
             arms.push(pairs);
             if failure.is_some() {
                 return Ok(PairVisit::new(arms, failure));
@@ -62,14 +89,16 @@ impl Obligations<'_> {
     }
 
     /// The pairs of arm `index`, passed to `visit`, and the first failure it returned.
-    fn visit_arm<F, V>(
+    fn visit_arm<W, F, I, V>(
         &self,
         index: usize,
-        visit: &V,
+        visit: &(I, V),
     ) -> Result<(ArmPairs, Option<F>), ObligationError>
     where
+        W: Send,
         F: Send,
-        V: Fn(&AdmittedPair<'_>) -> Option<F> + Sync,
+        I: Fn() -> W + Sync,
+        V: Fn(&mut W, &AdmittedPair<'_>) -> Option<F> + Sync,
     {
         let (arm, plan) = self.arm(index)?;
         if plan.events.size() == 0 {
@@ -173,42 +202,49 @@ impl Obligations<'_> {
 
     /// Passes `visit` the pairs of arm `index` of the kind `kind`: each of the `count` nodes
     /// `node` gives by index, times every event of the arm's tag.
-    fn visit_nodes<F, V, N>(
+    fn visit_nodes<W, F, I, V, N>(
         &self,
         index: usize,
         kind: PairKind,
         count: u64,
         node: N,
-        visit: &V,
+        (worker, visit): &(I, V),
     ) -> Result<Option<F>, ObligationError>
     where
+        W: Send,
         F: Send,
-        V: Fn(&AdmittedPair<'_>) -> Option<F> + Sync,
+        I: Fn() -> W + Sync,
+        V: Fn(&mut W, &AdmittedPair<'_>) -> Option<F> + Sync,
         N: Fn(u128) -> Result<Value, ObligationError> + Sync,
     {
         let (arm, plan) = self.arm(index)?;
+        let size = plan.events.size();
+        let missing = |at: u128| internal(format!("the arm {} has no event {at}", arm.tag()));
+        let event_at = |at: u128| plan.events.get(at).ok_or_else(|| missing(at));
+        let shared: Vec<Value> = if size <= SHARED_EVENTS {
+            (0..size).map(event_at).collect::<Result<_, _>>()?
+        } else {
+            Vec::new()
+        };
         let found = search(
             count,
             self.settings.threads(),
-            || (),
-            |(), at| -> Option<Stop<F>> {
+            worker,
+            |worker, at| -> Option<Stop<F>> {
                 let node = match node(u128::from(at)) {
                     Ok(node) => node,
                     Err(error) => return Some(Err(error)),
                 };
-                for event in 0..plan.events.size() {
-                    let Some(event) = plan.events.get(event) else {
-                        return Some(Err(internal(format!(
-                            "the arm {} has no event {event}",
-                            arm.tag()
-                        ))));
-                    };
-                    if let Some(failure) = visit(&AdmittedPair::new(arm.tag(), kind, &node, &event))
-                    {
-                        return Some(Ok(failure));
-                    }
+                let mut pair = |event: &Value| {
+                    visit(worker, &AdmittedPair::new(arm.tag(), kind, &node, event))
+                };
+                if size <= SHARED_EVENTS {
+                    return shared.iter().find_map(pair).map(Ok);
                 }
-                None
+                (0..size).find_map(|position| match event_at(position) {
+                    Ok(event) => pair(&event).map(Ok),
+                    Err(error) => Some(Err(error)),
+                })
             },
         );
         found.failure.map(|(_, stop)| stop).transpose()
@@ -217,25 +253,31 @@ impl Obligations<'_> {
     /// Passes `visit` the pairs of the check of arm `index`'s read set: for each sample, its
     /// whole node and the copy with the fields the arm does not read drawn again, each with the
     /// sample's event.
-    fn visit_samples<F, V>(&self, index: usize, visit: &V) -> Result<Option<F>, ObligationError>
+    fn visit_samples<W, F, I, V>(
+        &self,
+        index: usize,
+        (worker, visit): &(I, V),
+    ) -> Result<Option<F>, ObligationError>
     where
+        W: Send,
         F: Send,
-        V: Fn(&AdmittedPair<'_>) -> Option<F> + Sync,
+        I: Fn() -> W + Sync,
+        V: Fn(&mut W, &AdmittedPair<'_>) -> Option<F> + Sync,
     {
         let (arm, plan) = self.arm(index)?;
         let (samples, seed) = (self.settings.samples(), self.settings.seed());
         let found = search(
             samples,
             self.settings.threads(),
-            || (),
-            |(), at| -> Option<Stop<F>> {
+            worker,
+            |worker, at| -> Option<Stop<F>> {
                 let (full, other, event) = match self.sample_values(plan, Sampler::new(seed, at)) {
                     Ok(drawn) => drawn,
                     Err(error) => return Some(Err(error)),
                 };
                 for node in [self.record(full), self.record(other)] {
                     let pair = AdmittedPair::new(arm.tag(), PairKind::Sampled, &node, &event);
-                    if let Some(failure) = visit(&pair) {
+                    if let Some(failure) = visit(worker, &pair) {
                         return Some(Ok(failure));
                     }
                 }

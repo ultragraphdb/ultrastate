@@ -31,7 +31,9 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use alpha_counts::alpha_counts;
-use check_crate_fixtures_plants::{plant_class, plant_reads, plant_rest, plant_tiny, plant_wide};
+use check_crate_fixtures_plants::{
+    plant_class, plant_reads, plant_rest, plant_search, plant_tiny, plant_wide,
+};
 use check_workspace::{
     build, check, cluster_fixtures, generate, line, number, spec_scratch, succeeded, target,
     write_workspace,
@@ -108,10 +110,14 @@ fn fixture_workspace() -> &'static (PathBuf, PathBuf) {
         plant_class(&spec, &dir);
         plant_rest(&spec, &dir);
         plant_wide(&spec, &dir);
+        plant_search(&spec, &dir);
         write_workspace(
             &dir,
             &[
                 "tiny",
+                "mixedsearch",
+                "mixedcount",
+                "mixedreach",
                 "wide",
                 "mixed",
                 "rich",

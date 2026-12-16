@@ -20,6 +20,8 @@ mod int_domain_tests;
 #[cfg(test)]
 mod model_check;
 #[cfg(test)]
+mod node_steps;
+#[cfg(test)]
 mod node_types_tests;
 #[cfg(test)]
 mod obligation_failure;

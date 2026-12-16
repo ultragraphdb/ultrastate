@@ -54,9 +54,11 @@ fn a_passing_fixture_writes_its_receipt_and_verify_accepts_it_at_other_threads()
          cluster specification. *Model-checked by `tla-rs`* on its ",
         "*Model-checked by `tla-rs`* on its 96 distinct states (497 generated, depth 8 \
          counting the initial state as 1).\n",
-        "*Explored by `ultrastate_sweep`* on all 96 reachable states (496 steps, depth 7) and \
-         *compared by `tla-rs`*: 496 successors generated (496 distinct), 496 from `tla-rs` (496 \
-         distinct).\n",
+        "*Compared in `tla-rs`'s own search*, on each state it expands: 496 successors generated \
+         (496 distinct), 496 from `tla-rs` (496 distinct), on all 96 states, as many as \
+         `ultrastate_sweep` explores of the generated cluster (496 steps, depth 7). For the \
+         successors, `tla-rs` computes `Step` once on each of its 108 distinct pairs of node and \
+         event.\n",
         "α's inverse gives each of the 96 reachable states back from its α",
         "- **Step agreement on every pair.** The generated `step` and `Step` agree on every node of \
          `Node`, reachable or not, and every event of `Event`. ",
@@ -226,14 +228,14 @@ fn a_specification_that_explores_other_steps_than_next_fails_the_receipt() {
          module MixedCluster /\\ line 12, col 12 to line 12, col 19 of module MixedCluster and \
          the next-state relation line 9, col 18 to line 9, col 52 of module MixedProbe, not \
          `Init` and `Next`, which the other checks evaluate\n",
-        "failure: tla-rs took 304 steps, and `Next` gave 496 successors on the states compared\n",
+        // The generated cluster steps by Next.
+        "failure: edges: the successors of MixedCluster {",
+        "\n  only the generated cluster has <<",
     ] {
         assert!(err.contains(failure), "{failure} in\n{err}");
     }
-    assert!(
-        !err.contains("distinct states, the generated cluster"),
-        "{err}"
-    );
+    assert!(!err.contains("only tla-rs has"), "{err}");
+    assert_eq!(err.matches("failure: ").count(), 2, "{err}");
     assert!(!file.exists());
 }
 
@@ -263,4 +265,48 @@ fn verify_without_a_receipt_cannot_run() {
         err.contains(&format!("the receipt {}: ", file.display())),
         "{err}"
     );
+}
+
+/// The successor sets compared in `tla-rs`'s search fail the receipt on a wrong step and a wrong
+/// initial state of the core, and on faults of their own: states left out, states counted twice,
+/// and states kept under one key.
+#[test]
+fn a_fault_in_the_core_or_in_the_search_fails_the_successor_sets_of_the_receipt() {
+    for (name, failures) in [
+        (
+            "tinybug",
+            &[
+                "failure: edges: the successors of TinyCluster {",
+                "\n  only the generated cluster has <<(0 :> [v |-> 1, acked |-> TRUE, me |-> 0]",
+                "\n  only tla-rs has <<(0 :> [v |-> 1, acked |-> FALSE, me |-> 0]",
+            ][..],
+        ),
+        ("tinyinit", &["failure: edges: the initial states differ"]),
+        (
+            "mixedsearch",
+            &["failure: edges: no generated state reached is <<"],
+        ),
+        (
+            "mixedcount",
+            &[
+                "failure: the exploration reached 96 states, and the successors of 192 were compared",
+            ],
+        ),
+        (
+            "mixedreach",
+            &[
+                "failure: edges: the state MixedCluster {",
+                "shares its fingerprint with another state",
+            ],
+        ),
+    ] {
+        let file = receipt_file(&format!("receipt_{name}"));
+        let output = receipt(name, &file, &["--threads=2"]);
+        let (out, err) = printed(&output);
+        assert_eq!(output.status.code(), Some(1), "{name}: {out}\n{err}");
+        for failure in failures {
+            assert!(err.contains(failure), "{failure} in\n{err}");
+        }
+        assert!(!file.exists());
+    }
 }

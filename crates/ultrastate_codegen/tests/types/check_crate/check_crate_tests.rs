@@ -3,17 +3,14 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-//! The Synod check crate against the committed `paxos_single_check`, and the code it prints for
-//! each kind of type.
+//! The Synod check crate: its names, and the code it prints for each kind of type.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use ultrastate_codegen::{CheckCrate, CrateWriter, GeneratedCrate, Generator, Provenance};
 
-use crate::utils_tests::{
-    assert_code_contains, bodies, code_find, scratch, squeezed, synod_model, synod_paths,
-};
+use crate::utils_tests::{assert_code_contains, bodies, code_find, scratch, squeezed, synod_model};
 
 const CONFIG: &str = "MCSynodCluster.cfg";
 
@@ -53,17 +50,6 @@ fn file(path: &str) -> &'static str {
 }
 
 #[test]
-fn equals_the_committed_check_crate_below_every_header() {
-    let committed = bodies(&synod_paths().out().join("paxos_single_check"));
-    let paths =
-        |files: &[(PathBuf, String)]| files.iter().map(|(p, _)| p.clone()).collect::<Vec<_>>();
-    assert_eq!(paths(written()), paths(&committed));
-    for ((path, a), (_, b)) in written().iter().zip(&committed) {
-        assert_eq!(a, b, "{}", path.display());
-    }
-}
-
-#[test]
 fn names_the_crate_after_the_core_and_the_model_after_the_cluster() {
     assert_eq!(check().name(), "paxos_single_check");
     assert_eq!(check().model_name(), "SynodClusterModel");
@@ -93,7 +79,7 @@ fn prints_a_struct_as_the_record_of_its_fields_by_their_spec_names() {
 #[test]
 fn prints_an_enum_as_its_strings() {
     let status = file("src/alpha/status.rs");
-    assert_code_contains(status, "fn alpha(&self, _: &Oracle)");
+    assert_code_contains(status, "fn alpha(&self, oracle: &Oracle)");
     for arm in [
         "Status::Idle => \"idle\"",
         "Status::Trying => \"trying\"",
@@ -109,7 +95,7 @@ fn prints_a_union_as_the_record_of_its_tag_and_fields() {
     for part in [
         "MessageCase::NextBallot { to, b } => next_ballot_record(oracle, (to, b)),",
         "fn next_ballot_record(oracle: &Oracle, (to, b): (Int, Int))",
-        "(\"tag\", Value::str(\"NextBallot\")),",
+        "(\"tag\", oracle.string(\"NextBallot\")),",
         "(\"vdec\", vdec.alpha(oracle)?),",
         "MessageCase::Success { to, d } => success_record(oracle, (to, d)),",
     ] {

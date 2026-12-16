@@ -90,7 +90,7 @@ pub fn ints(values: &[i32]) -> Value {
 }
 
 /// The event or message `[tag |-> tag, field |-> value, ...]`.
-pub fn event(tag: &str, fields: &[(&str, i32)]) -> Value {
+pub fn event(tag: &str, fields: &[(&'static str, i32)]) -> Value {
     let mut all = vec![("tag", Value::str(tag))];
     all.extend(
         fields

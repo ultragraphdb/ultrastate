@@ -14,6 +14,8 @@ use tla_tools_resolve::DefId;
 use crate::types::applied_operator::AppliedOperator;
 use crate::{OracleError, TlaModel};
 
+pub(crate) use oracle_step::expect_in;
+
 /// `tla-rs`'s evaluation of a cluster specification, which the generated core is held to:
 /// `Step` and `InitNode` applied to values, the initial states under `Init`, and the successors
 /// of a state under `Next`. The model is one whose root module defines all four, with `Node`
@@ -31,12 +33,12 @@ use crate::{OracleError, TlaModel};
 /// and records by an order of strings the load sets.
 pub struct Oracle {
     model: TlaModel,
-    step: AppliedOperator,
+    pub(crate) step: AppliedOperator,
     init_node: AppliedOperator,
     init: DefId,
     next: DefId,
-    node: Value,
-    event: Value,
+    pub(crate) node: Value,
+    pub(crate) event: Value,
     variables: Vec<String>,
 }
 

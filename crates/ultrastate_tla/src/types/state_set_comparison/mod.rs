@@ -30,23 +30,26 @@ impl StateSetComparison {
     /// # Errors
     /// [`OracleError::Value`] when `tla-rs` cannot fingerprint a state.
     pub fn new(generated: &[Arc<[Value]>], spec: &[Arc<[Value]>]) -> Result<Self, OracleError> {
-        let (generated_keys, generated_order) = keyed(generated)?;
-        let (spec_keys, spec_order) = keyed(spec)?;
-        let missing = |order: &[(ValueKey, &Arc<[Value]>)], other: &HashSet<ValueKey>| {
-            order
-                .iter()
-                .filter(|(key, _)| !other.contains(key))
-                .map(|(_, state)| Arc::clone(state))
-                .collect()
+        let keys = |states: &[Arc<[Value]>]| {
+            (states.iter().map(ValueKey::of_state)).collect::<Result<Vec<_>, _>>()
         };
-        Ok(Self {
+        Ok(Self::of_keys(&keys(generated)?, &keys(spec)?))
+    }
+
+    /// The comparison of the states whose keys `ValueKey::of_state` gives as `generated` with
+    /// those it gives as `spec`.
+    #[must_use]
+    pub fn of_keys(generated: &[ValueKey], spec: &[ValueKey]) -> Self {
+        let (generated_keys, generated_order) = distinct(generated);
+        let (spec_keys, spec_order) = distinct(spec);
+        Self {
             generated: generated.len(),
             generated_distinct: generated_keys.len(),
             spec: spec.len(),
             spec_distinct: spec_keys.len(),
             only_generated: missing(&generated_order, &spec_keys),
             only_spec: missing(&spec_order, &generated_keys),
-        })
+        }
     }
 
     /// Whether the two sets are equal.
@@ -92,22 +95,31 @@ impl StateSetComparison {
     }
 }
 
-/// The keys of a side's states, and each distinct state with its key in the order first given.
-type Keyed<'s> = (HashSet<ValueKey>, Vec<(ValueKey, &'s Arc<[Value]>)>);
-
-/// The keys of `states`, and each distinct state with its key in the order first given.
+/// The distinct keys of `keys`, as a set and in the order first given.
 #[expect(
     clippy::mutable_key_type,
     reason = "a ValueKey hashes by a fingerprint fixed when it is built"
 )]
-fn keyed(states: &[Arc<[Value]>]) -> Result<Keyed<'_>, OracleError> {
-    let mut keys = HashSet::new();
-    let mut order = Vec::new();
-    for state in states {
-        let key = ValueKey::new(Value::tuple(state.to_vec()))?;
-        if keys.insert(key.clone()) {
-            order.push((key, state));
-        }
-    }
-    Ok((keys, order))
+fn distinct(keys: &[ValueKey]) -> (HashSet<&ValueKey>, Vec<&ValueKey>) {
+    let mut set = HashSet::with_capacity(keys.len());
+    let order = keys.iter().filter(|key| set.insert(*key)).collect();
+    (set, order)
+}
+
+/// The states of `order` whose keys `other` lacks.
+#[expect(
+    clippy::mutable_key_type,
+    reason = "a ValueKey hashes by a fingerprint fixed when it is built"
+)]
+fn missing(order: &[&ValueKey], other: &HashSet<&ValueKey>) -> Vec<Arc<[Value]>> {
+    (order.iter())
+        .filter(|key| !other.contains(*key))
+        .map(|key| {
+            if let Value::Tuple(state) = key.value() {
+                Arc::clone(state)
+            } else {
+                Arc::from([key.value().clone()])
+            }
+        })
+        .collect()
 }

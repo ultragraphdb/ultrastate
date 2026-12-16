@@ -7,6 +7,7 @@ mod value_key_eq;
 mod value_key_hash;
 
 use std::hash::{DefaultHasher, Hasher};
+use std::sync::Arc;
 
 use tla_tools_eval::Value;
 
@@ -44,6 +45,14 @@ impl ValueKey {
             value,
             fingerprint: hasher.finish(),
         })
+    }
+
+    /// The key of the state `state`, as the tuple of its variables' values.
+    ///
+    /// # Errors
+    /// [`OracleError::Value`] when `tla-rs` cannot fingerprint a value.
+    pub fn of_state(state: &Arc<[Value]>) -> Result<Self, OracleError> {
+        Self::new(Value::Tuple(Arc::clone(state)))
     }
 
     /// The value.

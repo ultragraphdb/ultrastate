@@ -3,8 +3,10 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+mod model_check_observed;
+
 use tla_tools_checker::plan::{Plan, plan};
-use tla_tools_checker::{Options, Outcome, Status, check};
+use tla_tools_checker::{Options, Outcome, Status, Successors, check};
 use tla_tools_eval::Evaluator;
 use tla_tools_resolve::{DefBody, DefId, ExprKind, Spec};
 use tla_tools_value::Symbol;
@@ -35,6 +37,7 @@ pub struct ModelCheck {
     init: Vec<String>,
     next: Option<String>,
     oracle_relations: bool,
+    steps_computed: Option<usize>,
 }
 
 impl ModelCheck {
@@ -42,18 +45,26 @@ impl ModelCheck {
     /// model has temporal parts to check.
     #[must_use]
     pub fn run(model: &TlaModel, workers: usize) -> Self {
+        Self::searched(model, workers, Evaluator::clone)
+    }
+
+    /// The check of `model` on `workers` threads whose search takes its states from what
+    /// `successors` makes of `tla-rs`'s evaluator.
+    fn searched<S>(
+        model: &TlaModel,
+        workers: usize,
+        successors: impl FnOnce(&Evaluator) -> S,
+    ) -> Self
+    where
+        S: Successors + Sync,
+    {
         let config = model.config();
         let options = Options {
             workers: workers.max(1),
             variable_order: model.variable_order().map(<[String]>::to_vec),
             ..Options::default()
         };
-        let outcome = check(
-            model.module().spec().clone(),
-            config,
-            &options,
-            Evaluator::clone,
-        );
+        let outcome = check(model.module().spec().clone(), config, &options, successors);
         let mut checked = Self::of(&outcome);
         (checked.init, checked.next, checked.oracle_relations) = explored(model);
         checked.invariants = (config.invariants.iter())
@@ -110,6 +121,7 @@ impl ModelCheck {
             init: Vec::new(),
             next: None,
             oracle_relations: false,
+            steps_computed: None,
         }
     }
 

@@ -117,6 +117,15 @@ step once for each disjunct of its guard that holds. Decoding α of each state c
 inverse SHALL give the state back; otherwise the run SHALL fail and name the state. The run SHALL
 fail unless it compared every state the exploration visited.
 
+A receipt's run SHALL compare the sets in `tla-rs`'s own search, on each state it expands, with the
+successors that search computed. The generated state compared SHALL be an initial state of the
+generated cluster or a generated successor of a state compared before, and its α SHALL equal the
+state expanded. The run SHALL fail when the search expands a state that no generated state maps
+to, when two generated states share a fingerprint, or when the states compared are not as many as
+`ultrastate_sweep` explores. For the successors, the search MAY take `Step`'s result from an
+earlier evaluation by `tla-rs` on an equal node and event, and from nothing else; the invariants
+and properties SHALL be evaluated on the specification as written.
+
 #### Scenario: The Synod cluster
 - **WHEN** the successor sets are compared on the Synod cluster
 - **THEN** all 3,085,868 reachable states agree, with 15,662,381 edges on each side, 14,692,913 of
@@ -125,6 +134,10 @@ fail unless it compared every state the exploration visited.
 #### Scenario: A run that compared fewer states than it visited
 - **WHEN** the observer passes over some states
 - **THEN** the run fails, naming the states compared and those the exploration visited
+
+#### Scenario: A state of the search that no generated state maps to
+- **WHEN** the generated successors of some states are not kept
+- **THEN** the receipt's run fails on the first state expanded without a generated state, naming it
 
 #### Scenario: A state the inverse of α does not give back
 - **WHEN** decoding α of a reachable state gives another state

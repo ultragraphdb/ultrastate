@@ -68,7 +68,7 @@ pub fn run(args: &CheckArgs) -> Result<CheckReport, CheckError> {
 }
 
 /// The oracle of the model `args.config()` names, whose variables are the cluster's.
-fn oracle(args: &CheckArgs) -> Result<Oracle, CheckError> {
+pub(crate) fn oracle(args: &CheckArgs) -> Result<Oracle, CheckError> {
     let oracle = Oracle::new(&TlaModel::load(args.config())?)?;
     if oracle.variables() != __MODEL__::VARIABLES {
         return Err(CheckError::Variables {

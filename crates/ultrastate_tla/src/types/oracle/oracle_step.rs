@@ -75,7 +75,7 @@ impl Oracle {
 }
 
 /// `Ok` when `value` is in `set`, the value of the definition `name`.
-fn expect_in(set: &Value, name: &str, value: &Value) -> Result<(), OracleError> {
+pub(crate) fn expect_in(set: &Value, name: &str, value: &Value) -> Result<(), OracleError> {
     match set.contains(value) {
         Ok(true) => Ok(()),
         Ok(false) => Err(OracleError::Outside {

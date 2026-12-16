@@ -63,3 +63,25 @@ fn a_function_over_one_to_n_is_a_tuple() {
     ];
     assert!(matches!(oracle.function(keys), Err(OracleError::Value(_))));
 }
+
+#[test]
+fn a_string_is_the_string_of_its_text_however_often_it_is_asked_for() {
+    let oracle = synod_oracle();
+    for _ in 0..3 {
+        for text in ["idle", "idl", "idle_", ""] {
+            assert!(same(&oracle.string(text), &Value::str(text)), "{text}");
+        }
+    }
+    // Two slices at one address differ by their length.
+    let text = "lastTried";
+    assert_eq!(oracle.string(&text[..4]).to_string(), "\"last\"");
+    assert_eq!(oracle.string(text).to_string(), "\"lastTried\"");
+}
+
+#[test]
+fn values_tla_rs_cannot_compare_are_unequal() {
+    let oracle = synod_oracle();
+    assert!(oracle.equal(&Value::Int(1), &Value::Int(1)));
+    assert!(!oracle.equal(&Value::Int(1), &Value::Int(2)));
+    assert!(!oracle.equal(&Value::Int(1), &Value::str("a")));
+}

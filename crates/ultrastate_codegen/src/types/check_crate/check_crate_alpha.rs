@@ -93,7 +93,7 @@ impl CheckCrate<'_> {
         let oracle = "oracle".to_owned();
         let (oracle, body, fns) = match def.kind() {
             TypeKind::Struct(fields) => (oracle, struct_body(fields), String::new()),
-            TypeKind::Enum(values) => ("_".to_owned(), enum_body(name, values), String::new()),
+            TypeKind::Enum(values) => (oracle, enum_body(name, values), String::new()),
             TypeKind::Union(variants) => {
                 let free = oracle_name(variants);
                 let (body, fns) = union_body(name, variants, &free);
@@ -229,7 +229,7 @@ fn enum_body(name: &str, values: &[String]) -> String {
         .iter()
         .map(|v| format!("            {name}::{} => \"{v}\",\n", variant_name(v)))
         .collect();
-    format!("        Ok(Value::str(match self {{\n{arms}        }}))\n")
+    format!("        Ok(oracle.string(match self {{\n{arms}        }}))\n")
 }
 
 /// The body of α of the union `name` of `variants`, which binds each variant's fields, read
@@ -265,7 +265,7 @@ fn union_body(name: &str, variants: &[TypeVariant], oracle: &str) -> (String, St
         fns.push_str(&format!(
             "\n/// The record of the variant `{tag}`.\nfn {function}({oracle}: &Oracle{params}) -> \
              Result<Value, OracleError> {{\n    Ok({oracle}.record(vec![\n        (\"tag\", \
-             Value::str(\"{tag}\")),\n{entries}    ]))\n}}\n",
+             {oracle}.string(\"{tag}\")),\n{entries}    ]))\n}}\n",
             tag = v.tag()
         ));
     }

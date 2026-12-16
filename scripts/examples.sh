@@ -140,7 +140,7 @@ receipt() {
                 --control=MCParliamentClusterBuggy.cfg
             ;;
         vsr)
-            receipt_of "${verify}" "${VSR}" vsr --seconds=14400 --cap-mb=40000 \
+            receipt_of "${verify}" "${VSR}" vsr --seconds=14400 --cap-mb=16000 \
                 --control=MCVsrClusterBuggy.cfg
             ;;
         vsr-log) receipt_of "${verify}" "${VSR}" vsr_log --config=MCVsrClusterLog.cfg ;;

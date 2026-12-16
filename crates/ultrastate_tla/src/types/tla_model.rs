@@ -115,6 +115,14 @@ impl TlaModel {
         Evaluator::new(spec, self.bindings.clone()).with_overrides(self.overrides.clone())
     }
 
+    /// An evaluator over `spec`, as [`TlaModel::evaluator_over`], which declares one constant
+    /// more than the model, the last, bound to `value`.
+    pub(crate) fn evaluator_with(&self, spec: Arc<Spec>, value: Value) -> Evaluator {
+        let mut bindings = self.bindings.clone();
+        bindings.push(ConstBinding::Value(value));
+        Evaluator::new(spec, bindings).with_overrides(self.overrides.clone())
+    }
+
     /// The constants and the values the configuration gives them, in declaration order.
     #[must_use]
     pub fn constants(&self) -> &[ModelConstant] {

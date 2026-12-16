@@ -153,7 +153,7 @@ fn oracle() -> &'static Oracle {
 }
 
 /// The record of `fields`, tagged `tag`.
-fn tagged(tag: &str, fields: Vec<(&str, Value)>) -> Value {
+fn tagged(tag: &str, fields: Vec<(&'static str, Value)>) -> Value {
     let mut all = vec![("tag", Value::str(tag))];
     all.extend(fields);
     oracle().record(all)

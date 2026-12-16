@@ -140,3 +140,49 @@ fn an_arm_whose_tag_has_no_event_admits_no_pair() {
         },
     );
 }
+
+/// A thread passes a node's pairs in a row with one value for the node, and every node the same
+/// values of the arm's events: a worker that remembers both by address sees each once.
+#[test]
+fn a_worker_sees_each_node_once_and_each_event_of_an_arm_once() {
+    let address = |value: &Value| {
+        let Value::Func(record) = value else {
+            panic!("{value} is not a record")
+        };
+        std::sync::Arc::as_ptr(record).addr()
+    };
+    let obligations = Obligations::new(synod_model(), settings().with_threads(3)).unwrap();
+    let events: Mutex<BTreeMap<String, BTreeMap<String, Value>>> = Mutex::default();
+    let nodes = Mutex::new(0_u64);
+    let visit = obligations
+        .visit_pairs_by(
+            || None::<Value>,
+            |last, pair| {
+                if pair.kind() == PairKind::Sampled {
+                    return None;
+                }
+                if last.as_ref().map(address) != Some(address(pair.node())) {
+                    *last = Some(pair.node().clone());
+                    *nodes.lock().unwrap() += 1;
+                }
+                let key = format!("{} {:?}", pair.arm(), pair.kind());
+                let mut seen = events.lock().unwrap();
+                let known = seen.entry(key).or_default();
+                let event = known
+                    .entry(pair.event().to_string())
+                    .or_insert_with(|| pair.event().clone());
+                (address(event) != address(pair.event())).then(|| pair.event().to_string())
+            },
+        )
+        .unwrap();
+    assert_eq!(visit.failure(), None);
+    let events = events.into_inner().unwrap();
+    let expected: u64 = (visit.arms().iter())
+        .flat_map(|arm| [("Exact", arm.exact()), ("Refilled", arm.refilled())].map(|k| (arm, k)))
+        .map(|(arm, (kind, pairs))| {
+            let per_node = events[&format!("{} {kind}", arm.tag())].len();
+            pairs / u64::try_from(per_node).unwrap()
+        })
+        .sum();
+    assert_eq!(nodes.into_inner().unwrap(), expected);
+}
