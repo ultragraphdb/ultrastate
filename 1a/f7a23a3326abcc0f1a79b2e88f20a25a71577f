@@ -1,0 +1,25 @@
+README.md
+  s_7fe132aa4b94e0::t_1a69b2ec2d4678 3-5,7-12,14-99,102-131,133-155
+  s_7fe132aa4b94e0::t_cd3f5174ecf15d 100-101
+  s_7fe132aa4b94e0::t_a66232216b75ef 13
+  s_7fe132aa4b94e0::t_da186866ca0397 132
+RELATED_WORK.md
+  s_7fe132aa4b94e0::t_32e46a453f530e 90-92
+  s_7fe132aa4b94e0::t_1a69b2ec2d4678 85-89,93-113,134-135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1af7a23a3326abcc0f1a79b2e88f20a25a71577f",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
