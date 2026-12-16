@@ -1,0 +1,168 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License").
+# SPDX-License-Identifier: Apache-2.0
+
+# The checks of the generated examples.
+#
+#   scripts/examples.sh ci EXAMPLE
+#       The example as each push runs it, within ten minutes: its crates checked, alpha, and step
+#       agreement and equal successor sets on the first 300,000 states (the Synod's step
+#       agreement on every state).
+#       EXAMPLE: synod, multi-paxos, vsr, raft
+#
+#   scripts/examples.sh receipt [--verify] RECEIPT
+#       Runs every check of a receipt and writes it if all pass; with --verify, fails unless the
+#       committed receipt agrees above its section "Run".
+#       RECEIPT: synod, synod-larger, multi-paxos, vsr, vsr-log, raft
+#
+#   scripts/examples.sh check CHECK
+#       synod        step agreement and equal successor sets on every reachable state
+#       synod-bug    the Synod priest with its deliberate bug, which both checks must refuse
+#       vsr-paper    the recovery the paper publishes, which must lose a committed operation
+#       vsr-views    two view changes after a recovery
+#       raft-terms   two terms, with logs of one entry
+#
+# THREADS=<n> in the environment sets the threads; every core without it.
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
+SYNOD=examples/paxos/paxos_single
+MULTI_PAXOS=examples/paxos/paxos_multi
+VSR=examples/vsr
+RAFT=examples/raft
+
+usage() {
+    sed -n '/^#   scripts/,/^# THREADS/s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" >&2
+    exit 2
+}
+
+# Builds the generator and names it for the scripts called after it.
+generator() {
+    cargo build --release -p ultrastate_codegen --bin gen
+    export ULTRASTATE_GENERATOR="${TARGET}/release/gen"
+}
+
+# modes CRATE CAP_MB SECONDS MODE...: the check binary of CRATE in each mode, under the watchdog.
+modes() {
+    local crate=$1 cap=$2 seconds=$3 mode
+    shift 3
+    cargo build --release -p "${crate}_check"
+    for mode in "$@"; do
+        # A mode may carry a flag of its own, so it is split into words.
+        # shellcheck disable=SC2086
+        scripts/watchdog.py --cap-mb "${cap}" --seconds "${seconds}" -- \
+            cargo run --release -q -p "${crate}_check" -- ${mode} ${THREADS_FLAG}
+    done
+}
+
+# explore FOLDER NAME CONFIG [FLAG...]: every state of a further model of an example.
+explore() {
+    generator
+    scripts/example-explore.py "$@" ${THREADS_FLAG}
+}
+
+# receipt_of VERIFY FOLDER NAME [FLAG...]: the receipt of an example with its bug control.
+receipt_of() {
+    local verify=$1
+    shift
+    generator
+    scripts/example-receipt.py "$@" ${THREADS_FLAG} ${verify}
+}
+
+synod_bug() {
+    local out
+    out=$(cargo test --release -p ultrastate_codegen --test check_crate_fixtures_tests \
+        check_crate_bug_control 2>&1) || { echo "${out}"; return 1; }
+    echo "${out}"
+    # A renamed test would leave the filter with nothing to run.
+    grep -q '^test result: ok\. 3 passed' <<<"${out}"
+}
+
+synod_receipt() {
+    synod_bug
+    cargo build --release -p paxos_single_check
+    scripts/watchdog.py --cap-mb 8000 --seconds 3600 -- \
+        cargo run --release -q -p paxos_single_check -- receipt \
+        --control="${TARGET}/tmp/check_crates_target/release/paxos_bug_check" \
+        ${THREADS_FLAG} $1
+}
+
+ci() {
+    local first="--max_states=300000"
+    case $1 in
+        synod)
+            synod_bug
+            generator
+            scripts/check-generated.py "${SYNOD}"
+            modes paxos_single 2000 300 alpha obligation_steps steps "edges ${first}"
+            cargo test --release -p paxos_single_scripted
+            ;;
+        multi-paxos)
+            # Its obligations take too long for each push: the crates are held to their hashes.
+            scripts/check-generated.py "${MULTI_PAXOS}"
+            modes paxos_multi 4000 300 alpha "steps ${first}" "edges ${first}"
+            ;;
+        vsr)
+            generator
+            scripts/check-generated.py "${VSR}"
+            modes vsr 4000 300 alpha obligation_steps "steps ${first}" "edges ${first}"
+            ;;
+        raft)
+            generator
+            scripts/check-generated.py "${RAFT}"
+            modes raft 4000 300 alpha obligation_steps "steps ${first}" "edges ${first}"
+            ;;
+        *) usage ;;
+    esac
+}
+
+receipt() {
+    local verify=""
+    if [[ $1 == --verify ]]; then
+        verify=$1
+        shift
+    fi
+    case ${1:-} in
+        synod) synod_receipt "${verify}" ;;
+        synod-larger)
+            receipt_of "${verify}" "${SYNOD}" paxos_single_larger --seconds=9000 \
+                --control=MCSynodClusterLargerBuggy.cfg --config=MCSynodClusterLarger.cfg
+            ;;
+        multi-paxos)
+            receipt_of "${verify}" "${MULTI_PAXOS}" paxos_multi --seconds=9000 \
+                --control=MCParliamentClusterBuggy.cfg
+            ;;
+        vsr)
+            receipt_of "${verify}" "${VSR}" vsr --seconds=9000 --control=MCVsrClusterBuggy.cfg
+            ;;
+        vsr-log) receipt_of "${verify}" "${VSR}" vsr_log --config=MCVsrClusterLog.cfg ;;
+        raft) receipt_of "${verify}" "${RAFT}" raft --control=MCRaftClusterBuggy1.cfg ;;
+        *) usage ;;
+    esac
+}
+
+check() {
+    case $1 in
+        synod) modes paxos_single 2000 1800 steps edges ;;
+        synod-bug) synod_bug ;;
+        vsr-paper)
+            explore "${VSR}" vsr_paper MCVsrClusterPaper.cfg --violates=CommittedSurvives
+            ;;
+        vsr-views) explore "${VSR}" vsr_views MCVsrClusterViews.cfg ;;
+        raft-terms) explore "${RAFT}" raft_terms MCRaftClusterTerms1.cfg ;;
+        *) usage ;;
+    esac
+}
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+TARGET=${CARGO_TARGET_DIR:-target}
+THREADS_FLAG=${THREADS:+--threads=${THREADS}}
+[[ $# -ge 2 ]] || usage
+case $1 in
+    ci | receipt | check) "$@" ;;
+    *) usage ;;
+esac

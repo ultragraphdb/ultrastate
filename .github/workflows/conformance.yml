@@ -9,8 +9,9 @@
 # `make verify-receipt-synod`:
 # the bug control, which step agreement and the successor sets must both fail, then every check
 # of the Synod receipt, the generated cluster against tla-rs on every reachable state among them,
-# and a comparison with the committed receipt. Beside it, the job `larger` does the same for the
-# Synod at larger bounds, a third decree, with crates it generates.
+# and a comparison with the committed receipt. Beside it, the job `examples` runs one target of
+# the makefile each for the Synod at larger bounds and for the receipts and the further models of
+# Multi-Paxos, Viewstamped Replication and Raft.
 
 name: Conformance
 
@@ -74,16 +75,28 @@ jobs:
         timeout-minutes: 120
         run: make verify-receipt-synod
 
-  larger:
-    name: The Synod at larger bounds
+  examples:
+    name: ${{ matrix.target }}
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - verify-receipt-synod-larger
+          - verify-receipt-multi-paxos
+          - verify-receipt-vsr
+          - verify-receipt-vsr-log
+          - check-vsr-paper
+          - check-vsr-views
+          - verify-receipt-raft
+          - check-raft-terms
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
       - name: Toolchain
         run: |
           rustup toolchain install "${RUST_VERSION}" --profile minimal --component rustfmt
           rustup default "${RUST_VERSION}"
-      - name: Bug control and receipt, verified
-        run: make verify-receipt-synod-larger
+      - name: ${{ matrix.target }}
+        run: make ${{ matrix.target }}

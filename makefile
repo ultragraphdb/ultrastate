@@ -38,6 +38,12 @@ help:
 	@echo '    make check-vsr-paper	Explores Viewstamped Replication with the recovery the paper publishes;'
 	@echo '                     	fails unless a committed operation is lost.'
 	@echo '    make check-vsr-views	Explores Viewstamped Replication over two view changes after a recovery.'
+	@echo '    make receipt-raft	The same checks on the Raft crates; writes out/raft.receipt.md.'
+	@echo '    make verify-receipt-raft	The same runs; fails unless that receipt agrees above "Run".'
+	@echo '    make check-raft-terms	Explores Raft over two terms, with logs of one entry.'
+	@echo '    make ci-multi-paxos, ci-vsr, ci-raft	The example as each push runs it (ci.yml): its crates'
+	@echo '                     	checked, alpha, and step agreement and equal successor sets on the'
+	@echo '                     	first 300,000 states.'
 	@echo '    make conformance	Reruns the models of conformance/expected.tsv with tla-rs (TLA_RS names it)'
 	@echo '                     	and compares them with TLC'"'"'s recorded results.'
 	@echo '    make count   	Count LoC across the project.'
@@ -57,101 +63,88 @@ check-generated:
 	@scripts/check-generated.py
 
 .PHONY: ci-synod
-ci-synod: check-synod-bug
-	@cargo build --release -p ultrastate_codegen --bin gen
-	@ULTRASTATE_GENERATOR="$${CARGO_TARGET_DIR:-target}/release/gen" \
-		scripts/check-generated.py examples/paxos/paxos_single
-	@cargo build --release -p paxos_single_check
-	@for mode in alpha obligation_steps steps "edges --max_states=300000"; do \
-		scripts/watchdog.py --cap-mb 2000 --seconds 300 -- \
-			cargo run --release -q -p paxos_single_check -- $$mode \
-			$(if $(THREADS),--threads=$(THREADS)) || exit 1; \
-	done
-	@cargo test --release -p paxos_single_scripted
+ci-synod:
+	@scripts/examples.sh ci synod
+
+.PHONY: ci-multi-paxos
+ci-multi-paxos:
+	@scripts/examples.sh ci multi-paxos
+
+.PHONY: ci-vsr
+ci-vsr:
+	@scripts/examples.sh ci vsr
+
+.PHONY: ci-raft
+ci-raft:
+	@scripts/examples.sh ci raft
 
 .PHONY: check-synod
 check-synod:
-	@cargo build --release -p paxos_single_check
-	@for mode in steps edges; do \
-		scripts/watchdog.py --cap-mb 2000 --seconds 1800 -- \
-			cargo run --release -q -p paxos_single_check -- "$$mode" \
-			$(if $(THREADS),--threads=$(THREADS)) || exit 1; \
-	done
+	@scripts/examples.sh check synod
 
 .PHONY: check-synod-bug
 check-synod-bug:
-	@out=$$(cargo test --release -p ultrastate_codegen --test check_crate_fixtures_tests \
-		check_crate_bug_control 2>&1); status=$$?; echo "$$out"; \
-	[ $$status -eq 0 ] && echo "$$out" | grep -q '^test result: ok\. 3 passed'
-
-# The check binary of the bug control, which `check-synod-bug` builds.
-SYNOD_CONTROL = $${CARGO_TARGET_DIR:-target}/tmp/check_crates_target/release/paxos_bug_check
-
-.PHONY: receipt-synod
-receipt-synod: check-synod-bug
-	@cargo build --release -p paxos_single_check
-	@scripts/watchdog.py --cap-mb 8000 --seconds 3600 -- \
-		cargo run --release -q -p paxos_single_check -- receipt --control="$(SYNOD_CONTROL)" \
-		$(if $(THREADS),--threads=$(THREADS)) $(if $(VERIFY),--verify)
-
-.PHONY: verify-receipt-synod
-verify-receipt-synod:
-	@$(MAKE) --no-print-directory receipt-synod VERIFY=1
-
-# The receipt of an example: $(call receipt,folder,name,flags).
-define receipt
-	@cargo build --release -p ultrastate_codegen --bin gen
-	@ULTRASTATE_GENERATOR="$${CARGO_TARGET_DIR:-target}/release/gen" \
-		scripts/example-receipt.py $(1) $(2) $(3) \
-		$(if $(THREADS),--threads=$(THREADS)) $(if $(VERIFY),--verify)
-endef
-
-.PHONY: receipt-synod-larger
-receipt-synod-larger:
-	$(call receipt,examples/paxos/paxos_single,paxos_single_larger,--control=MCSynodClusterLargerBuggy.cfg --config=MCSynodClusterLarger.cfg --seconds=9000)
-
-.PHONY: verify-receipt-synod-larger
-verify-receipt-synod-larger:
-	@$(MAKE) --no-print-directory receipt-synod-larger VERIFY=1
-
-.PHONY: receipt-multi-paxos
-receipt-multi-paxos:
-	$(call receipt,examples/paxos/paxos_multi,paxos_multi,--control=MCParliamentClusterBuggy.cfg --seconds=9000)
-
-.PHONY: verify-receipt-multi-paxos
-verify-receipt-multi-paxos:
-	@$(MAKE) --no-print-directory receipt-multi-paxos VERIFY=1
-
-.PHONY: receipt-vsr
-receipt-vsr:
-	$(call receipt,examples/vsr,vsr,--control=MCVsrClusterBuggy.cfg --seconds=9000)
-
-.PHONY: verify-receipt-vsr
-verify-receipt-vsr:
-	@$(MAKE) --no-print-directory receipt-vsr VERIFY=1
-
-.PHONY: receipt-vsr-log
-receipt-vsr-log:
-	$(call receipt,examples/vsr,vsr_log,--config=MCVsrClusterLog.cfg)
-
-.PHONY: verify-receipt-vsr-log
-verify-receipt-vsr-log:
-	@$(MAKE) --no-print-directory receipt-vsr-log VERIFY=1
-
-# Every state of a further model of an example: $(call explore,folder,name,config,flags).
-define explore
-	@cargo build --release -p ultrastate_codegen --bin gen
-	@ULTRASTATE_GENERATOR="$${CARGO_TARGET_DIR:-target}/release/gen" \
-		scripts/example-explore.py $(1) $(2) $(3) $(4) $(if $(THREADS),--threads=$(THREADS))
-endef
+	@scripts/examples.sh check synod-bug
 
 .PHONY: check-vsr-paper
 check-vsr-paper:
-	$(call explore,examples/vsr,vsr_paper,MCVsrClusterPaper.cfg,--violates=CommittedSurvives)
+	@scripts/examples.sh check vsr-paper
 
 .PHONY: check-vsr-views
 check-vsr-views:
-	$(call explore,examples/vsr,vsr_views,MCVsrClusterViews.cfg)
+	@scripts/examples.sh check vsr-views
+
+.PHONY: check-raft-terms
+check-raft-terms:
+	@scripts/examples.sh check raft-terms
+
+.PHONY: receipt-synod
+receipt-synod:
+	@scripts/examples.sh receipt synod
+
+.PHONY: verify-receipt-synod
+verify-receipt-synod:
+	@scripts/examples.sh receipt --verify synod
+
+.PHONY: receipt-synod-larger
+receipt-synod-larger:
+	@scripts/examples.sh receipt synod-larger
+
+.PHONY: verify-receipt-synod-larger
+verify-receipt-synod-larger:
+	@scripts/examples.sh receipt --verify synod-larger
+
+.PHONY: receipt-multi-paxos
+receipt-multi-paxos:
+	@scripts/examples.sh receipt multi-paxos
+
+.PHONY: verify-receipt-multi-paxos
+verify-receipt-multi-paxos:
+	@scripts/examples.sh receipt --verify multi-paxos
+
+.PHONY: receipt-vsr
+receipt-vsr:
+	@scripts/examples.sh receipt vsr
+
+.PHONY: verify-receipt-vsr
+verify-receipt-vsr:
+	@scripts/examples.sh receipt --verify vsr
+
+.PHONY: receipt-vsr-log
+receipt-vsr-log:
+	@scripts/examples.sh receipt vsr-log
+
+.PHONY: verify-receipt-vsr-log
+verify-receipt-vsr-log:
+	@scripts/examples.sh receipt --verify vsr-log
+
+.PHONY: receipt-raft
+receipt-raft:
+	@scripts/examples.sh receipt raft
+
+.PHONY: verify-receipt-raft
+verify-receipt-raft:
+	@scripts/examples.sh receipt --verify raft
 
 .PHONY: conformance
 conformance:

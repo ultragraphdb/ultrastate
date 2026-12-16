@@ -95,6 +95,26 @@ jobs:
       - name: The Synod example
         run: make ci-synod
 
+  examples:
+    name: ${{ matrix.example }}
+    # The default run of each further example: its crates checked, alpha, and step agreement and
+    # the successor sets on the first 300,000 states. The nightly run of conformance.yml covers
+    # every reachable state.
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [multi-paxos, vsr, raft]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          rustup toolchain install "${RUST_VERSION}" --profile minimal --component rustfmt
+          rustup default "${RUST_VERSION}"
+      - name: The example
+        run: make ci-${{ matrix.example }}
+
   mutants:
     name: Mutation testing (${{ matrix.shard }})
     # cargo-mutants over the lines a pull request changes in what is
