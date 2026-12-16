@@ -1,0 +1,22 @@
+# GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
+#
+# Generated:  2026-12-16 02:36:13 UTC
+# Generator:  ultrastate_codegen 0.1.0 (gen)
+# Parser:     tla-rs f1f6c668965d
+# Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla (ultrastate 8ff7e12dc89a, committed)
+# Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
+# Obligations: checked, budget 700000000
+# Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
+# Content:    sha256 78d68f69fa63cf6fd679d09b45b10a6358e550cfc1a02c6547fb303e0882b296
+
+[package]
+name = "paxos_multi"
+description = "The node, generated from ParliamentLegislator.tla: no_std, no heap, no unsafe"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license = "Apache-2.0"
+publish = false
+
+[lints]
+workspace = true

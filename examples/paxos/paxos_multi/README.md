@@ -6,9 +6,9 @@ From the publication to generated Rust:
    and every departure from the paper.
 2. [`spec`](spec): the TLA+ specification of a legislator and of the
    cluster, and the models checked.
-3. [`out`](out): the Rust crate `ultrastate_example_paxos_multi`, which
-   will hold the generated core, its traceability table, its receipt and its
-   back-to-back tests.
+3. [`out`](out): the Rust crate [`paxos_multi`](out/paxos_multi), the
+   legislator and the cluster generated from the specification, and the crate
+   of their checks against it, [`paxos_multi_check`](out/paxos_multi_check).
 
 The Parliament agrees on a sequence of decrees, one Synod instance for each
 decree number, under a president who runs the first phase once for all of

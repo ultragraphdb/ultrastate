@@ -1,0 +1,123 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+//
+// GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
+//
+// Generated:  2026-12-16 02:36:13 UTC
+// Generator:  ultrastate_codegen 0.1.0 (gen)
+// Parser:     tla-rs f1f6c668965d
+// Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla (ultrastate 8ff7e12dc89a, committed)
+// Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
+// Obligations: checked, budget 700000000
+// Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
+// Content:    sha256 5e90d1986b22737e7401d56f9a64547ed42564890ebd77052d7dc5c53d0531a0
+
+//! The type `Message`.
+
+mod message_case;
+mod message_debug;
+mod message_index;
+use crate::{narrow, Int, Set, Vote};
+pub use message_case::MessageCase;
+
+/// `Message` (ParliamentLegislator.tla:61): a value of one of its variants, built by the checked
+/// constructor of its tag and read through `case`.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct Message(pub(crate) MessageCase);
+
+impl Message {
+    /// The variant `NextBallot` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn next_ballot(to: i32, b: i32, n: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to) && (0..=1).contains(&b) && (-1..=1).contains(&n);
+        if !valid {
+            return None;
+        }
+        Some(Self(MessageCase::NextBallot {
+            to: narrow(to),
+            b: narrow(b),
+            n: narrow(n),
+        }))
+    }
+
+    /// The variant `LastVote` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn last_vote(to: i32, b: i32, pst: i32, vote: [Vote; 2], known: [Int; 2]) -> Option<Self> {
+        let valid = (0..=2).contains(&to)
+            && (0..=1).contains(&b)
+            && (0..=2).contains(&pst)
+            && known
+                .iter()
+                .all(|&item0| (-1..=1).contains(&i32::from(item0)));
+        if !valid {
+            return None;
+        }
+        Some(Self(MessageCase::LastVote {
+            to: narrow(to),
+            b: narrow(b),
+            pst: narrow(pst),
+            vote,
+            known,
+        }))
+    }
+
+    /// The variant `BeginBallot` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn begin_ballot(to: i32, b: i32, q: Set, num: i32, d: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to)
+            && (0..=1).contains(&b)
+            && (q & !7) == 0
+            && (0..=1).contains(&num)
+            && (0..=1).contains(&d);
+        if !valid {
+            return None;
+        }
+        Some(Self(MessageCase::BeginBallot {
+            to: narrow(to),
+            b: narrow(b),
+            q,
+            num: narrow(num),
+            d: narrow(d),
+        }))
+    }
+
+    /// The variant `Voted` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn voted(to: i32, b: i32, num: i32, pst: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to)
+            && (0..=1).contains(&b)
+            && (0..=1).contains(&num)
+            && (0..=2).contains(&pst);
+        if !valid {
+            return None;
+        }
+        Some(Self(MessageCase::Voted {
+            to: narrow(to),
+            b: narrow(b),
+            num: narrow(num),
+            pst: narrow(pst),
+        }))
+    }
+
+    /// The variant `Success` of these field values; `None` when one lies outside its set.
+    #[must_use]
+    pub fn success(to: i32, num: i32, d: i32) -> Option<Self> {
+        let valid = (0..=2).contains(&to) && (0..=1).contains(&num) && (0..=1).contains(&d);
+        if !valid {
+            return None;
+        }
+        Some(Self(MessageCase::Success {
+            to: narrow(to),
+            num: narrow(num),
+            d: narrow(d),
+        }))
+    }
+
+    /// The variant and its fields.
+    #[must_use]
+    pub fn case(self) -> MessageCase {
+        self.0
+    }
+}

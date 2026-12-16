@@ -569,6 +569,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "paxos_multi"
+version = "0.1.0"
+
+[[package]]
+name = "paxos_multi_check"
+version = "0.1.0"
+dependencies = [
+ "dashmap",
+ "paxos_multi",
+ "sha2",
+ "ultrastate_sweep",
+ "ultrastate_tla",
+]
+
+[[package]]
 name = "paxos_single"
 version = "0.1.0"
 
