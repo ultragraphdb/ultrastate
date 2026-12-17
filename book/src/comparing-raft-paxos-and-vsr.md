@@ -53,8 +53,7 @@ In all three, yes. A server may try to lead at any time, so it may also try beca
 different preparations:
 
 - **Raft** has to prepare the new leader. The others refuse to vote for a list that is worse than theirs. So server 0
-  first brings server 1 up to date. This is the handover from the [Raft chapter](raft.md), and the only one of the three
-  for which we have a specification, `raft_transfer`.
+  first brings server 1 up to date. This is the handover from the [Raft chapter](raft.md).
 - **Multi-Paxos** can take any server, because a new leader asks for what it lacks. But ask yourself how much that is.
   The paper tells of a legislator who came back from a vacation and was made president at once: "Parliamentary activity
   came to a halt while Ωκι, who was a slow writer, laboriously copied six months worth of decrees to bring his ledger up
@@ -97,7 +96,10 @@ disk isn't up to date". Its advice is to make sure that this does not happen, wi
 different places. So the question behind the missing disk is not how fast your disk is. It is **whether your servers can
 fail together.**
 
-You can also take the turns of VSR and keep the list on the disk all the same. TigerBeetle does.
+Do not blame the turns or the letters for this. It is the price of not waiting for the disk, and Raft or Multi-Paxos
+would pay it too if you took their disks away. The other way round, the paper says that a replica which records its
+state on the disk before it sends anything can rejoin as soon as it has read it. TigerBeetle does this, and keeps its
+list on the disk.
 
 ## A server loses its disk
 
@@ -165,7 +167,7 @@ take different ways:
   reading the law". This is always right, and always slow. The paper goes on to faster ways that promise less.
 - **Raft** asks a majority whether the leader still leads.
 - **VSR** uses a clock. The others promise the leader not to start a new round for a while, and for that long it may
-  answer alone. This is the fastest of the three, and the only one that can go wrong when a clock does.
+  answer alone. This is the fastest way, and it relies on the clocks. Raft's paper names it as an alternative.
 
 ## The years go by
 
@@ -190,20 +192,18 @@ replace a server, there is no answer to a lost disk either.
 
 ## What each of them is missing
 
-Here is the year at a glance. *Checked* means that one of our examples specifies it, with claims, a proof and a
-generated crate. *Paper* means that only a paper describes it, and so far nothing in this book has checked that.
+Here is the year at a glance. The table shows what the authors of each protocol give you:
 
 | | Multi-Paxos | Raft | VSR |
 |---|---|---|---|
-| A new leader after a failure | checked | checked | checked |
-| A server that comes back | checked | checked | checked, with our repair |
-| A handover on purpose | safe, not described | checked; dissertation | safe, not described |
-| A request sent twice | not mentioned | checked | paper |
-| Safe reads | paper | checked | paper, with clocks |
-| A list that grows | paper | paper | paper |
-| Replacing a server | paper | paper | paper |
-| A lost disk | mentioned, not solved | dissertation: replace the server | paper: replace the server |
-| That a leader is ever found | not claimed | not claimed | not claimed |
+| Choosing a new leader | left open | random waiting and votes | a fixed order |
+| A server that comes back | reads its disk | reads its disk | asks the others; needs our repair |
+| A handover on purpose | not described, but safe | in the dissertation | not described, but safe |
+| A request sent twice | not mentioned | a table of customers | a table of customers |
+| Safe reads | on the list, or faster and weaker | ask a majority, or a clock | a clock |
+| A list that grows | a law book | a snapshot | a checkpoint |
+| Replacing a server | on the list, three lines later | both groups agree | a new epoch |
+| A lost disk | mentioned, not solved | in the dissertation: replace the server | replace the server |
 
 The papers leave out different things, and for different reasons:
 
@@ -215,11 +215,24 @@ The papers leave out different things, and for different reasons:
 - **The paper on VSR is missing the check.** It covers more than the other two, from repeated requests to new servers.
   But it argues its case in what it calls "an informal discussion", and at one point the discussion was wrong.
 
-And why do *our* examples leave out so much? Not because it is unimportant. Each addition multiplies the number of
-states, and you have seen that the models are at their limit already. So we began with the part on which everything else
-rests. The three small specifications beside Raft show how to go on: wherever an addition does not touch the list, it
-can stand beside the core, and the core stays as it was proved. Snapshots and new servers do touch it. They have to go
-inside, and the proof has to be done again.
+## What we have checked is another matter
+
+Do not confuse that table with the state of our examples. For all three protocols, we have specified and proved the same
+core: a new leader takes over, servers crash and come back, and no decided line is ever lost or changed.
+
+For Raft, we went on and added repeated requests, safe reads and the handover. Not because Raft is better suited to it,
+and not because the others need it less. The report we followed was about programs built on Raft, and we wanted to show
+how a specification catches such bugs. The same three additions can be written for Multi-Paxos and VSR. One of them
+hardly needs any change: the rules of `raft_sessions` would hold for any protocol that gives every server the same lines
+in the same order. And for VSR, a fourth is waiting: the list on the disk, which our example does not have.
+
+So if something is missing from an example, that tells you how far *we* have come, and nothing about the protocol.
+
+Some gaps are the same in all three examples. None of them shortens its list or replaces a server, and none claims that
+a leader is ever found. That is not because it is unimportant. Each addition multiplies the number of states, and you
+have seen that the models are at their limit already. So we began with the part on which everything else rests. Where an
+addition does not touch the list, it can stand beside the core, and the core stays as it was proved. Shorter lists and
+new servers do touch it. They have to go inside, and the proof has to be done again.
 
 ## Which one do we take?
 
@@ -231,13 +244,19 @@ Back to the director. You can now answer her with questions of your own:
 - **Do you want to choose who leads?** Raft and Multi-Paxos let you. In VSR, it is always the next in turn.
 - **Should one slow line hold up the others?** In Multi-Paxos, line 6 can be decided while line 5 is still under way. In
   Raft and VSR, the lines are confirmed in order.
-- **How much do you want to build yourself?** Of our examples, Raft has come furthest, with reads, repeated requests and
-  the handover.
 
-For the theater, with three servers in one basement, we would take Raft. But whichever you take, none of the three is
-ready for the box office as it stands here. Before the first real sale, you need an answer to a list that grows, to a
-server that has to be replaced, and to a disk that is lost. Write them into the specification first, and ask for each
-one what must never become false.
+Notice which question is not on this list: how much of it we have already specified. That can change with every new
+example. The questions above are about the protocols, and they stay.
+
+For the theater, with three servers in one basement, the first question settles the most: the list belongs on the disk.
+After that, all three can do the job: Multi-Paxos, Raft, and VSR with its list on the disk, as TigerBeetle runs it. For
+the last one, our example would need that addition first. The rest is a matter of what you prefer. Do you want to choose
+the leader, or never have to think about who is next? Do you want to decide lines independently, or in one simple order?
+There is no winner, and the director will have to live with that.
+
+Whichever she takes, none of the three is ready for the box office as it stands here. Before the first real sale, you
+need an answer to a list that grows, to a server that has to be replaced, and to a disk that is lost. Write them into
+the specification first, and ask for each one what must never become false.
 
 What remains when you take away all the differences is little: a list, a round number, and majorities that share a
 server. And one thing that no version could do without: **a server must remember what it has promised.** Look at the bad
