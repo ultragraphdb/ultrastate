@@ -2,6 +2,7 @@
 
 use std::fmt;
 
+use crate::utils::sources::REFUSED_SHA256;
 use crate::CheckError;
 
 impl fmt::Display for CheckError {
@@ -16,6 +17,11 @@ impl fmt::Display for CheckError {
                 "the model's variables are {}, the generated cluster's {}",
                 found.join(", "),
                 expected.join(", ")
+            ),
+            Self::Refused { file, found } => write!(
+                f,
+                "the checks of this crate refuse the errors of the list {REFUSED_SHA256}, and {file} \
+                 is {found}: generate the crate again"
             ),
         }
     }

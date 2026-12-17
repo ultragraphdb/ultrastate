@@ -26,6 +26,7 @@
 #       vsr-views    two view changes after a recovery
 #       raft-values  two commands, so that entries of one term differ
 #       raft-terms   two terms, with logs of one entry
+#       The five from multi-paxos-ballots on write out/<name>.exploration.md if they pass.
 #
 # THREADS=<n> in the environment sets the threads; every core without it.
 
@@ -92,6 +93,7 @@ synod_receipt() {
     scripts/watchdog.py --cap-mb 8000 --seconds 3600 -- \
         cargo run --release -q -p paxos_single_check -- receipt \
         --control="${TARGET}/tmp/check_crates_target/release/paxos_bug_check" \
+        --refused=conformance/refused/checks.txt \
         ${THREADS_FLAG} $1
 }
 
@@ -112,7 +114,7 @@ ci() {
             cargo test --release -p paxos_single_scripted
             ;;
         multi-paxos)
-            # Its obligations take too long for each push: the crates are held to their hashes.
+            generator
             scripts/check-generated.py "${MULTI_PAXOS}"
             modes paxos_multi 4000 300 alpha "steps ${first}" "edges ${first}"
             ;;
@@ -170,14 +172,15 @@ check() {
         synod) modes paxos_single 2000 1800 steps edges ;;
         synod-bug) synod_bug ;;
         multi-paxos-ballots)
-            explore "${MULTI_PAXOS}" paxos_multi_ballots MCParliamentClusterBallots.cfg
+            explore "${MULTI_PAXOS}" paxos_multi_ballots MCParliamentClusterBallots.cfg --record
             ;;
         vsr-paper)
-            explore "${VSR}" vsr_paper MCVsrClusterPaper.cfg --violates=CommittedSurvives
+            explore "${VSR}" vsr_paper MCVsrClusterPaper.cfg --violates=CommittedSurvives \
+                --record
             ;;
-        vsr-views) explore "${VSR}" vsr_views MCVsrClusterViews.cfg ;;
-        raft-values) explore "${RAFT}" raft_values MCRaftClusterValues.cfg ;;
-        raft-terms) explore "${RAFT}" raft_terms MCRaftClusterTerms1.cfg ;;
+        vsr-views) explore "${VSR}" vsr_views MCVsrClusterViews.cfg --record ;;
+        raft-values) explore "${RAFT}" raft_values MCRaftClusterValues.cfg --record ;;
+        raft-terms) explore "${RAFT}" raft_terms MCRaftClusterTerms1.cfg --record ;;
         *) usage ;;
     esac
 }

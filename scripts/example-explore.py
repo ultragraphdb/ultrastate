@@ -6,7 +6,7 @@
 """Explore every state of a core generated from a further configuration of an example.
 
     ULTRASTATE_GENERATOR=target/release/gen scripts/example-explore.py \\
-        examples/vsr vsr_views MCVsrClusterViews.cfg [--violates=<claim>] \\
+        examples/vsr vsr_views MCVsrClusterViews.cfg [--violates=<claim>] [--record] \\
         [--seconds=N] [--threads=N] [--cap-mb=N]
 
 This serves a model too large for tla-rs. The generator checks the obligations; the check binary
@@ -16,13 +16,20 @@ then compares `step` with `Step` on every pair the obligations admit and on thos
 With `--violates` the model is one that must fail: the script skips the obligations and the
 comparisons, and fails unless the exploration is complete and reports the claim violated.
 
+With `--record` a run that passes writes `out/<name>.exploration.md`, whose text
+scripts/exploration_record.py gives. It writes nothing and fails when a file it would name changed
+during the run, or when the generator was built with another list of refused errors than the
+checkout's.
+
 Exits with the status of the first step that fails.
 """
 import argparse
-import subprocess
 import sys
 
-from example_crates import ROOT, build, generator_of, step
+import exploration_record as record
+import receipts
+import spec_paths
+from example_crates import ROOT, build, generator_of, output_of
 
 STEPS = [["obligation_steps"], ["steps", "--max_states=300000"]]
 
@@ -30,10 +37,37 @@ STEPS = [["obligation_steps"], ["steps", "--max_states=300000"]]
 def violated(output):
     """The claims the report `output` of a complete exploration names as violated; none for an
     exploration that did not complete."""
-    lines = dict(line.split(": ", 1) for line in output.splitlines() if ": " in line)
+    lines = record.report(output)
     if lines.get("ended") != "complete":
         return []
     return [claim for claim in lines.get("violated", "none").split(", ") if claim != "none"]
+
+
+def depends(args, core=None):
+    """What the file of the run depends on, as the checkout holds it, with the core in the folder
+    `core` if given; ends the script when that cannot be told."""
+    try:
+        return record.depends(spec_paths.read(ROOT / args.example), args.config, core)
+    except (OSError, ValueError) as error:
+        sys.exit(f"no exploration file for {args.name}: {error}")
+
+
+def explore(args, run):
+    """Runs the modes of the check binary that the command `run` starts, and returns the report of
+    each; ends the script when one fails."""
+    reports = {}
+    threads = [f"--threads={args.threads}"] if args.threads else []
+    for mode in [["plain"]] if args.violates else STEPS + [["plain"]]:
+        status, output = output_of([*run, *mode, *threads])
+        if status != 0 and not args.violates:
+            sys.exit(status)
+        reports[mode[0]] = record.report(output)
+    if args.violates:
+        if args.violates not in violated(output):
+            sys.exit(f"the model {args.config} must violate {args.violates}, and the run above "
+                     "does not report it")
+        print(f"{args.config} violates {args.violates}, as it must")
+    return reports
 
 
 def main():
@@ -42,28 +76,35 @@ def main():
     parser.add_argument("name", help="the name of the crate to generate")
     parser.add_argument("config", help="its configuration, by file name")
     parser.add_argument("--violates", help="a claim the exploration must find violated")
+    parser.add_argument("--record", action="store_true", help="write out/<name>.exploration.md")
     parser.add_argument("--seconds", type=int, default=1800)
     parser.add_argument("--threads", type=int)
     parser.add_argument("--cap-mb", type=int, default=14000)
     args = parser.parse_args()
     generator = generator_of(parser)
 
+    read = depends(args) if args.record else None
     flags = ["--skip_obligations"] if args.violates else []
     release = build(generator, args.example, [(args.name, args.config, flags)])
-    run = [ROOT / "scripts/watchdog.py", "--cap-mb", args.cap_mb, "--seconds", args.seconds, "--",
-           release / f"{args.name}_check"]
-    threads = [f"--threads={args.threads}"] if args.threads else []
-    if not args.violates:
-        for mode in STEPS + [["plain"]]:
-            step([*run, *mode, *threads])
+    core = ROOT / args.example / ".receipt" / args.name
+    check_crate = core.with_name(f"{args.name}_check")
+    if args.record:
+        named = depends(args, core)
+        if (receipts.ERRORS, receipts.CHECKS, record.refused_of(check_crate)) not in named:
+            sys.exit(f"no exploration file for {args.name}: the generator was built with another "
+                     f"{receipts.CHECKS}")
+    reports = explore(args, [ROOT / "scripts/watchdog.py", "--cap-mb", args.cap_mb, "--seconds",
+                             args.seconds, "--", release / f"{args.name}_check"])
+    if not args.record:
         return
-    done = subprocess.run([str(part) for part in [*run, "plain", *threads]], check=False,
-                          stdout=subprocess.PIPE, text=True)
-    print(done.stdout, end="")
-    if args.violates not in violated(done.stdout):
-        sys.exit(f"the model {args.config} must violate {args.violates}, and the run above does "
-                 "not report it")
-    print(f"{args.config} violates {args.violates}, as it must")
+    if [thing for thing in named if thing[0] != receipts.CORE] != read \
+            or depends(args, core) != named:
+        sys.exit(f"no exploration file for {args.name}: a file it names changed during the run")
+    file = spec_paths.read(ROOT / args.example)["out"] / f"{args.name}.exploration.md"
+    receipts.write(file, record.text_of(args.name, args.config, named, record.bounds_of(core),
+                                        record.claims_of(check_crate), reports,
+                                        args.violates))
+    print(f"exploration: written to {file}")
 
 
 if __name__ == "__main__":

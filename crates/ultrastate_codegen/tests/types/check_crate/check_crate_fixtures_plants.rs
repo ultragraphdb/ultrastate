@@ -3,187 +3,284 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-//! The fixture check crates with bugs planted in their generated code, which the checks must
-//! catch.
+//! The fixture check crates with errors planted in their generated code, which the checks must
+//! refuse.
 
 use std::path::Path;
 
 use super::check_workspace::generate;
 
-/// `path` in `dir` with its first `from` replaced by `to`, which must occur.
-fn plant(dir: &Path, path: &str, from: &str, to: &str) {
-    let file = dir.join(path);
-    let text = std::fs::read_to_string(&file).unwrap();
-    let bug = text.replacen(from, to, 1);
-    assert_ne!(bug, text, "{from} in {path}");
-    std::fs::write(&file, bug).unwrap();
+/// An error in the text of a generated file: the crate it is planted in, the file below the
+/// workspace, the text it replaces and its own, and each check that refuses it, as the list
+/// `conformance/refused/checks.txt` names it, with a part of the failure the check reports.
+pub(super) struct Plant {
+    pub(super) error: &'static str,
+    pub(super) name: &'static str,
+    path: &'static str,
+    from: &'static str,
+    to: &'static str,
+    pub(super) refused: &'static [(&'static str, &'static str)],
 }
 
-/// Generates `tinybug`, `tinyinit`, `tinyalpha` and `tinydecode` from the cluster fixtures in
-/// `spec` into `dir`, each with its bugs.
-pub(super) fn plant_tiny(spec: &Path, dir: &Path) {
-    generate(spec, dir, "TinyCluster.cfg", "tinybug", &[]);
-    plant(
-        dir,
-        "tinybug/src/lib.rs",
-        "r.v = narrow(1);",
-        "r.v = narrow(1);\n            r.acked = !r.acked;",
-    );
-    plant(
-        dir,
-        "tinybug/src/lib.rs",
-        "(0..=1).contains(&v)",
-        "(0..=2).contains(&v)",
-    );
-    generate(spec, dir, "TinyCluster.cfg", "tinyinit", &[]);
-    plant(
-        dir,
-        "tinyinit/src/lib.rs",
-        "nodes: ID.map(init_node),",
-        "nodes: ID.map(|p| init_node(1 - p)),",
-    );
-    generate(spec, dir, "TinyCluster.cfg", "tinyalpha", &[]);
-    plant(
-        dir,
-        "tinyalpha_check/src/alpha/message.rs",
-        "(\"from\", from.alpha(oracle)?)",
-        "(\"from\", Value::Int(0))",
-    );
-    plant(
-        dir,
-        "tinyalpha_check/src/alpha/node.rs",
-        "(\"me\", self.me().alpha(oracle)?)",
-        "(\"me\", Value::Int(0))",
-    );
-    plant(
-        dir,
-        "tinyalpha_check/src/alpha/local_event.rs",
-        "(\"tag\", oracle.string(\"Crash\"))",
-        "(\"tag\", oracle.string(\"Crush\"))",
-    );
-    generate(spec, dir, "TinyCluster.cfg", "tinydecode", &[]);
-    plant(
-        dir,
-        "tinydecode_check/src/decode/event.rs",
-        "[\"tag\", \"to\", \"from\", \"v\"]",
-        "[\"tag\", \"to\", \"to\", \"v\"]",
-    );
-}
+/// The crates the errors are planted in: the name, the configuration of the cluster fixtures it
+/// is generated from, and the generator's flags.
+pub(super) const PLANTED: [(&str, &str, &[&str]); 15] = [
+    ("tinybug", "TinyCluster.cfg", &[]),
+    ("tinyinit", "TinyCluster.cfg", &[]),
+    ("tinyalpha", "TinyCluster.cfg", &[]),
+    ("tinydecode", "TinyCluster.cfg", &[]),
+    ("wideskip", "WideCluster.cfg", &[]),
+    ("widedecode", "WideCluster.cfg", &[]),
+    ("tinyread", "TinyCluster.cfg", &[]),
+    ("tinywhole", "TinyCluster.cfg", &[]),
+    ("tinyfield", "TinyCluster.cfg", &[]),
+    ("tinyhidden", "TinyCluster.cfg", &[]),
+    ("richrest", "RichCluster.cfg", &["--multiple_out_files"]),
+    ("classbug", "ClassCluster.cfg", &[]),
+    ("mixedsearch", "MixedCluster.cfg", &[]),
+    ("mixedcount", "MixedCluster.cfg", &[]),
+    ("mixedreach", "MixedCluster.cfg", &[]),
+];
 
-/// Generates `wideskip` and `widedecode` from the cluster fixtures in `spec` into `dir`, each
-/// with its bugs.
-pub(super) fn plant_wide(spec: &Path, dir: &Path) {
-    generate(spec, dir, "WideCluster.cfg", "wideskip", &[]);
-    plant(
-        dir,
-        "wideskip_check/src/types/step_agreement/step_agreement_observer.rs",
-        "for action in actions {",
-        "for action in actions.iter().skip(1) {",
-    );
-    plant(
-        dir,
-        "wideskip_check/src/types/successor_sets/successor_sets_observer.rs",
-        "self.check(state, actions);",
-        "if actions.len() % 2 == 0 {\n            self.check(state, actions);\n        }",
-    );
-    generate(spec, dir, "WideCluster.cfg", "widedecode", &[]);
-    plant(
-        dir,
-        "widedecode_check/src/decode/node.rs",
-        "i32::decode(&x1)?)",
-        "i32::decode(&x1)?.max(0))",
-    );
-}
-
-/// Generates `tinyread`, `tinywhole`, `tinyfield` and `tinyhidden` from the cluster fixtures in
-/// `spec` into `dir`, each with its fault; the steps of all four agree with `Step`.
-pub(super) fn plant_reads(spec: &Path, dir: &Path) {
-    generate(spec, dir, "TinyCluster.cfg", "tinyread", &[]);
-    plant(
-        dir,
-        "tinyread/src/lib.rs",
-        "r.v = narrow(1);",
-        "r.v = narrow(if s.me > 1 { 0 } else { 1 });",
-    );
-    generate(spec, dir, "TinyCluster.cfg", "tinywhole", &[]);
-    plant(
-        dir,
-        "tinywhole/src/lib.rs",
-        "r.v = narrow(1);",
-        "for _ in ID {}\n            r.v = narrow(1);",
-    );
-    generate(spec, dir, "TinyCluster.cfg", "tinyfield", &[]);
-    plant(
-        dir,
-        "tinyfield_check/src/utils/node_fields.rs",
-        "0 => a.me() == b.me(),",
-        "0 => a.v() == b.v(),",
-    );
-    generate(spec, dir, "TinyCluster.cfg", "tinyhidden", &[]);
-    plant(
-        dir,
-        "tinyhidden_check/src/utils/node_fields.rs",
-        "(\"NodeOut\", &[\"node\", \"out\"])",
-        "(\"NodeOut\", &[\"node\"])",
-    );
-}
-
-/// Generates `richrest` from the cluster fixtures in `spec` into `dir`. `Append` of its sequences
-/// of integers leaves a value in the place after the last, and `init_node` starts with one, which α
-/// does not show.
-pub(super) fn plant_rest(spec: &Path, dir: &Path) {
-    let flags = ["--multiple_out_files"];
-    generate(spec, dir, "RichCluster.cfg", "richrest", &flags);
-    plant(
-        dir,
-        "richrest/src/types/int_seq2/mod.rs",
-        "q.len += 1;\n        }\n        q\n",
-        "q.len += 1;
+/// The errors. `tinybug`'s `Bump` flips `acked` from the count 0. The steps of `tinyread`,
+/// `tinywhole`, `tinyfield` and `tinyhidden` agree with `Step`. In `richrest` the places past a
+/// sequence's end are what α does not show.
+pub(super) const PLANTS: [Plant; 20] = [
+    Plant {
+        error: "a step that changes a field Step leaves as it was",
+        name: "tinybug",
+        path: "tinybug/src/lib.rs",
+        from: "r.v = narrow(1);",
+        to: "r.v = narrow(1);\n            r.acked = !r.acked;",
+        refused: &[
+            ("steps", "failure: step and Step disagree"),
+            ("edges", "failure: the successors of TinyCluster {"),
+            (
+                "obligation_steps",
+                "failure: step and Step disagree\n  arm: Bump (exact)",
+            ),
+            ("receipt", "failure: edges: the successors of TinyCluster {"),
+        ],
+    },
+    Plant {
+        error: "a constructor that admits a value outside its type",
+        name: "tinybug",
+        path: "tinybug/src/lib.rs",
+        from: "(0..=1).contains(&v)",
+        to: "(0..=2).contains(&v)",
+        refused: &[(
+            "alpha",
+            "failure: Node: 12 values enumerated, of the 8 of its type",
+        )],
+    },
+    Plant {
+        error: "initial states in which the nodes hold each other's id",
+        name: "tinyinit",
+        path: "tinyinit/src/lib.rs",
+        from: "nodes: ID.map(init_node),",
+        to: "nodes: ID.map(|p| init_node(1 - p)),",
+        refused: &[
+            ("edges", "failure: the initial states differ"),
+            ("receipt", "failure: edges: the initial states differ"),
+        ],
+    },
+    Plant {
+        error: "an α that maps two messages to one",
+        name: "tinyalpha",
+        path: "tinyalpha_check/src/alpha/message.rs",
+        from: "(\"from\", from.alpha(oracle)?)",
+        to: "(\"from\", Value::Int(0))",
+        refused: &[("alpha", "failure: α maps two values of Message to one")],
+    },
+    Plant {
+        error: "an α that maps two nodes to one",
+        name: "tinyalpha",
+        path: "tinyalpha_check/src/alpha/node.rs",
+        from: "(\"me\", self.me().alpha(oracle)?)",
+        to: "(\"me\", Value::Int(0))",
+        refused: &[
+            ("alpha", "failure: α of init_node(1) is not InitNode(1)"),
+            (
+                "obligation_steps",
+                "failure: decode is not the inverse of α",
+            ),
+        ],
+    },
+    Plant {
+        error: "an α whose value lies outside the TLA+ set of its type",
+        name: "tinyalpha",
+        path: "tinyalpha_check/src/alpha/local_event.rs",
+        from: "(\"tag\", oracle.string(\"Crash\"))",
+        to: "(\"tag\", oracle.string(\"Crush\"))",
+        refused: &[(
+            "alpha",
+            "failure: α of the LocalEvent Crash is [tag |-> \"Crush\"], which is not in LocalEvent",
+        )],
+    },
+    Plant {
+        error: "a decoder of events that is not the inverse of α",
+        name: "tinydecode",
+        path: "tinydecode_check/src/decode/event.rs",
+        from: "[\"tag\", \"to\", \"from\", \"v\"]",
+        to: "[\"tag\", \"to\", \"to\", \"v\"]",
+        refused: &[
+            (
+                "alpha",
+                "failure: decoding α of the Event Push { to: 0, from: 1, v: 0 } gives",
+            ),
+            (
+                "obligation_steps",
+                "failure: decode is not the inverse of α",
+            ),
+        ],
+    },
+    Plant {
+        error: "a comparison of steps that leaves out an action of each state",
+        name: "wideskip",
+        path: "wideskip_check/src/types/step_agreement/step_agreement_observer.rs",
+        from: "for action in actions {",
+        to: "for action in actions.iter().skip(1) {",
+        refused: &[("steps", " actions shown to step agreement of the ")],
+    },
+    Plant {
+        error: "a comparison of successors that leaves out states",
+        name: "wideskip",
+        path: "wideskip_check/src/types/successor_sets/successor_sets_observer.rs",
+        from: "self.check(state, actions);",
+        to: "if actions.len() % 2 == 0 {\n            self.check(state, actions);\n        }",
+        refused: &[(
+            "edges",
+            " states compared of the 1835 the exploration visited",
+        )],
+    },
+    Plant {
+        error: "a decoder of states that is not the inverse of α",
+        name: "widedecode",
+        path: "widedecode_check/src/decode/node.rs",
+        from: "i32::decode(&x1)?)",
+        to: "i32::decode(&x1)?.max(0))",
+        refused: &[(
+            "edges",
+            "failure: decoding α of the state WideCluster { nodes: [Node { me: 0, lvl: -1 }",
+        )],
+    },
+    Plant {
+        error: "an arm of step that reads a field its arm of Step does not read",
+        name: "tinyread",
+        path: "tinyread/src/lib.rs",
+        from: "r.v = narrow(1);",
+        to: "r.v = narrow(if s.me > 1 { 0 } else { 1 });",
+        refused: &[(
+            "obligation_steps",
+            "failure: the arm Bump of step reads me, and that of Step does not",
+        )],
+    },
+    Plant {
+        error: "an arm of step whose reads the analysis cannot follow",
+        name: "tinywhole",
+        path: "tinywhole/src/lib.rs",
+        from: "r.v = narrow(1);",
+        to: "for _ in ID {}\n            r.v = narrow(1);",
+        refused: &[(
+            "obligation_steps",
+            "failure: the arm Bump of step may read every field: an expression is not followed",
+        )],
+    },
+    Plant {
+        error: "a field of the node taken for another",
+        name: "tinyfield",
+        path: "tinyfield_check/src/utils/node_fields.rs",
+        from: "0 => a.me() == b.me(),",
+        to: "0 => a.v() == b.v(),",
+        refused: &[(
+            "obligation_steps",
+            "failure: the field me of Node is [] in the core",
+        )],
+    },
+    Plant {
+        error: "a field of a type that α does not read",
+        name: "tinyhidden",
+        path: "tinyhidden_check/src/utils/node_fields.rs",
+        from: "(\"NodeOut\", &[\"node\", \"out\"])",
+        to: "(\"NodeOut\", &[\"node\"])",
+        refused: &[(
+            "obligation_steps",
+            "failure: the fields of NodeOut are not those α reads",
+        )],
+    },
+    Plant {
+        error: "a step that leaves a value where α does not show it",
+        name: "richrest",
+        path: "richrest/src/types/int_seq2/mod.rs",
+        from: "q.len += 1;\n        }\n        q\n",
+        to: "q.len += 1;
             if let Some(rest) = q.items.get_mut(usize::from(q.len)) {
                 *rest = narrow(1);
             }\n        }\n        q\n",
-    );
-    plant(
-        dir,
-        "richrest/src/types/int_seq2/mod.rs",
-        "items: [Self::FILL; 2],\n    };",
-        "items: [Self::FILL, 1],\n    };",
-    );
-}
+        refused: &[("obligation_steps", "\n  α hides the difference: NodeOut { ")],
+    },
+    Plant {
+        error: "an initial node that holds a value where α does not show it",
+        name: "richrest",
+        path: "richrest/src/types/int_seq2/mod.rs",
+        from: "items: [Self::FILL; 2],\n    };",
+        to: "items: [Self::FILL, 1],\n    };",
+        refused: &[(
+            "alpha",
+            "init_node(0) is not what InitNode(0) decodes to\n  node: Node { ",
+        )],
+    },
+    Plant {
+        error: "a step wrong on one value of the fields an abstracted arm reads",
+        name: "classbug",
+        path: "classbug/src/lib.rs",
+        from: "let top_value = top(s);",
+        to: "let top_value = if s.votes == [3, 1, 4, 1] && e_d == 73 { 5 } else { top(s) };",
+        refused: &[("obligation_steps", "failure: step and Step disagree\n")],
+    },
+    Plant {
+        error: "a comparison in the search of tla-rs that leaves out states",
+        name: "mixedsearch",
+        path: "mixedsearch_check/src/types/conformance_receipt/conformance_receipt_run.rs",
+        from: "sets.searched(state, successors);",
+        to: "if successors.len() % 2 == 0 {\n            sets.searched(state, successors);\n        }",
+        refused: &[(
+            "receipt",
+            "failure: edges: no generated state reached is <<",
+        )],
+    },
+    Plant {
+        error: "a comparison in the search of tla-rs that counts states twice",
+        name: "mixedcount",
+        path: "mixedcount_check/src/types/successor_sets/mod.rs",
+        from: "let found = [\n            1,",
+        to: "let found = [\n            2,",
+        refused: &[(
+            "receipt",
+            "failure: the exploration reached 96 states, and the successors of 192 were compared",
+        )],
+    },
+    Plant {
+        error: "two states kept under one fingerprint",
+        name: "mixedreach",
+        path: "mixedreach_check/src/types/successor_sets/successor_sets_search.rs",
+        from: ".hash_one(state)",
+        to: ".hash_one((state, std::time::Instant::now()))",
+        refused: &[("receipt", "failure: edges: the state MixedCluster {")],
+    },
+];
 
-/// Generates `classbug` from the cluster fixtures in `spec` into `dir`, with its bug.
-pub(super) fn plant_class(spec: &Path, dir: &Path) {
-    generate(spec, dir, "ClassCluster.cfg", "classbug", &[]);
-    plant(
-        dir,
-        "classbug/src/lib.rs",
-        "let top_value = top(s);",
-        "let top_value = if s.votes == [3, 1, 4, 1] && e_d == 73 { 5 } else { top(s) };",
-    );
-}
-
-/// Generates `mixedsearch`, `mixedcount` and `mixedreach` from the cluster fixtures in `spec` into
-/// `dir`, each with a fault in the successor sets a receipt compares in `tla-rs`'s search.
-pub(super) fn plant_search(spec: &Path, dir: &Path) {
-    generate(spec, dir, "MixedCluster.cfg", "mixedsearch", &[]);
-    plant(
-        dir,
-        "mixedsearch_check/src/types/conformance_receipt/conformance_receipt_run.rs",
-        "sets.searched(state, successors);",
-        "if successors.len() % 2 == 0 {\n            sets.searched(state, successors);\n        }",
-    );
-    generate(spec, dir, "MixedCluster.cfg", "mixedcount", &[]);
-    plant(
-        dir,
-        "mixedcount_check/src/types/successor_sets/mod.rs",
-        "let found = [\n            1,",
-        "let found = [\n            2,",
-    );
-    generate(spec, dir, "MixedCluster.cfg", "mixedreach", &[]);
-    plant(
-        dir,
-        "mixedreach_check/src/types/successor_sets/successor_sets_search.rs",
-        ".hash_one(state)",
-        ".hash_one((state, std::time::Instant::now()))",
-    );
+/// Generates the crates of `PLANTED` from the cluster fixtures in `spec` into `dir`, each with
+/// its errors; the text an error replaces must occur.
+pub(super) fn plant_all(spec: &Path, dir: &Path) {
+    for (name, config, flags) in PLANTED {
+        generate(spec, dir, config, name, flags);
+    }
+    for plant in &PLANTS {
+        let file = dir.join(plant.path);
+        let text = std::fs::read_to_string(&file).unwrap();
+        let wrong = text.replacen(plant.from, plant.to, 1);
+        assert_ne!(wrong, text, "{} in {}", plant.from, plant.path);
+        std::fs::write(&file, wrong).unwrap();
+    }
 }

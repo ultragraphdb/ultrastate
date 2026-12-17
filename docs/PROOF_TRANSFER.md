@@ -30,8 +30,8 @@ Two results make up the proof, and neither is enough alone:
 
 **A** carries over to a crate because it holds for every size, the crate's among them. **B** must be
 checked for each crate. No one has proved `gen` correct, and nothing here assumes it is: `gen` may have
-errors, and the checks of each crate look for them. The source must be what `gen` wrote, not edited since.
-`scripts/check-generated.py` shows that by [generating it again](#repeating-it).
+errors, and the checks of each crate look for them. The source must be what `gen` wrote, not edited since:
+[what shows that](#what-binds-the-claims-to-the-files).
 
 ## Notation
 
@@ -236,18 +236,52 @@ crashed, which Lemma 4 covers. A program that catches the panic must keep the no
 |---|---|---|
 | `Consistent`, `OutcomeChosen` and `TypeOK` hold in every reachable state, at any size | TLAPS, run by `make check-proofs` | [`SynodProof.tla`](../examples/paxos/paxos_single/proof/SynodProof.tla) |
 | The proof has no gap: every step checked, no assumption but those listed | `scripts/proof-gate.py` | [`assumptions.txt`](../examples/paxos/paxos_single/proof/assumptions.txt) |
-| The proof's assumptions hold of the crate's constants, and its `Step` is the one proved | by eye: `N ≥ 1`, naturals, `Buggy = FALSE`, and no definition that `SynodPriest` or `SynodCluster` uses is replaced (`X <- Y`) | the crate's configuration |
+| The crate's specification is the one proved | `make check-receipts`: the same SHA-256 of each shared module | the crate's receipt and the proof's record |
+| The proof's assumptions hold of the crate's constants, and the crate's `Step` is the one proved | by eye: `N ≥ 1`, naturals, `Buggy = FALSE`, and no definition that `SynodPriest` or `SynodCluster` uses is replaced (`X <- Y`) | the report of `make check-receipts`; the crate's configuration |
 | Lemma 1 | check `alpha`, for each `p` | `AlphaCheck::init_nodes` |
 | α of a decoded value is the value decoded | on every node, event and result compared | `obligation_steps/mod.rs`, `decode` |
 | α reads every field of every type, and each getter gives its field | check `obligation_steps`, from the source | `TYPE_FIELDS`, `CoreSource::parse` |
 | The source holds nothing that the analysis would misread, and no file is unread | check `obligation_steps` | `CoreSource::parse` |
 | An arm of `step` reads no field its arm of `Step` does not | check `obligation_steps` | `StepReads` |
 | The fields have the same names and places on both sides | check `obligation_steps` | `StepReads`, `fields_unlike` and `unnamed` |
-| Every event belongs to exactly one arm, and `Step` is defined on it | `ultrastate_tla`'s obligations, run by `gen` | `Obligations::check` |
+| Every event belongs to exactly one arm, and `Step` is defined on it | `ultrastate_tla`'s obligations, run by `gen` and again for each receipt | `Obligations::check` |
 | Agreement on every value of `F`, every event, both fillings | check `obligation_steps` | `ObligationSteps::run`, `compare_classes` |
 
 The files named last are those of each check crate, such as
 [`paxos_single_check`](../examples/paxos/paxos_single/out/paxos_single_check/src).
+
+## What binds the claims to the files
+
+`make check-receipts` shows that the committed files are those that were checked and proved. It compares hashes
+and runs no check.
+
+**The source.** The header of each generated file holds the SHA-256 of the code below it, so
+`scripts/check-generated.py` finds an edit by hand. Given the generator, the script also generates each crate
+again and compares:
+
+| The fresh crate has | Then |
+|---|---|
+| the same inputs and the same code | the source is what this `gen` writes |
+| other inputs | the specification or the model changed since, and the script fails |
+| the same inputs and other code | the crate lags behind the generator; the script names the files and passes |
+
+For a crate that lags, only the hashes in the headers show that nobody edited it, and whoever edits a file can
+compute its hash again. To learn more, generate the crate again and run its checks. A lagging crate keeps its
+guarantee: its receipt names the SHA-256 of the core, and rests on checks of that committed code, not on the
+generator.
+
+**The proof.** The record of a proof, `proof/proof.receipt.md`, names the SHA-256 of each file of the proof and of
+each module of the specification it reaches. A crate's receipt names the SHA-256 of each module its model reads.
+`make check-receipts` calls a crate proved only if both are current and name the same SHA-256 for each module they
+share. Hashes cannot show that the crate's constants meet the proof's assumptions. The report prints the two side by
+side, and you compare them.
+
+**The receipts.** The last line of each receipt and record holds the SHA-256 of the text above it. This finds an edit
+by hand, a bad merge and a truncated file. It does not find someone who edits the text and computes the hash again, as
+anyone can. Running the checks again does.
+
+Receipts are not signed. Whether to sign them is each organization's own decision: who holds the keys, which machines
+may sign, and who verifies. Each receipt is one file and can be signed as it is.
 
 ## What the calling program must do
 
@@ -336,8 +370,10 @@ An error in one of these could make the theorem false although every check passe
 - **α and `decode`.** They are generated with the crate. An α that dropped a field could hide an error
   in it, which is why the fields of every type are compared by name with those in the source.
 - **The rest of the check crate**, and `ultrastate_tla`. A check crate that was changed by hand shows nothing.
-- **That the source is what `gen` wrote.** The checks look for the errors of a generator, not for Rust written
-  to deceive them.
+- **That the source is what `gen` wrote**, where a crate [lags behind the generator](#what-binds-the-claims-to-the-files).
+  The checks look for the errors of a generator, not for Rust written to deceive them.
+- **That a passing run wrote each receipt and record**, unless you run the checks again. A proof's record names the
+  `tla-rs` that the repository pins, not the one that ran: `tla-rs --version` names no commit.
 - **`Cargo.toml`** of the generated crate, which the check does not read. It must name no dependency, no build
   script and no other root file than `src/lib.rs`. It is a dozen lines, to be read by eye.
 - **`rustc`** and the hardware. The check and the program are separate builds of the same source.
@@ -376,14 +412,18 @@ tests, on smaller specifications.
 ## Repeating it
 
 ```sh
-# A: the proofs about the specifications of all four examples, about 14 minutes on 16 cores
-TLA_RS=/path/to/tla-rs make check-proofs
+# What is current: compares hashes, runs no check
+make check-receipts
+
+# A: the proofs about the specifications of all four examples, about 14 minutes on 16 cores.
+# Without --all, as in make check-proofs, only those without a current record.
+TLA_RS=/path/to/tla-rs scripts/proof-gate.py --all
 
 # B: the committed crate against the specification, seconds
 cargo run --release -p paxos_single_check -- alpha
 cargo run --release -p paxos_single_check -- obligation_steps
 
-# The source is what gen writes. Without ULTRASTATE_GENERATOR, the script compares only hashes.
+# The source is what gen writes. Without ULTRASTATE_GENERATOR, the script checks only the hashes in the headers.
 cargo build --release -p ultrastate_codegen --bin gen
 ULTRASTATE_GENERATOR=target/release/gen scripts/check-generated.py examples/paxos/paxos_single
 ```

@@ -9,7 +9,7 @@ use tla_tools_resolve::{DefBody, DefId, Expr, ExprKind};
 use ultrastate_tla::{LoadError, ModelConstant, TlaModel};
 
 use crate::utils_tests::process::{fixture_model, in_own_process};
-use crate::utils_tests::synod_model;
+use crate::utils_tests::{fixture, synod_model};
 
 #[test]
 fn the_model_binds_the_constants_of_its_configuration() {
@@ -154,7 +154,7 @@ fn an_expression_of_a_nested_definition_that_reads_a_frame_around_it_is_an_error
 }
 
 #[test]
-fn another_configuration_is_refused_once_a_model_is_held() {
+pub fn another_configuration_is_refused_once_a_model_is_held() {
     let _held = synod_model();
     let Err(error) = TlaModel::load(Path::new("/nonexistent/Missing.cfg")) else {
         panic!("loaded")
@@ -164,6 +164,32 @@ fn another_configuration_is_refused_once_a_model_is_held() {
     };
     assert!(held.ends_with("MCSynodCluster.cfg"));
     assert_eq!(requested, "/nonexistent/Missing.cfg");
+}
+
+#[test]
+pub fn a_model_whose_files_changed_is_refused_once_it_is_held() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "a_model_whose_files_changed_is_refused_once_it_is_held",
+        || {
+            let folder = Path::new(env!("CARGO_TARGET_TMPDIR"))
+                .join(format!("changed_model_{}", std::process::id()));
+            std::fs::create_dir_all(&folder).unwrap();
+            for file in ["Counter.tla", "Counter.cfg"] {
+                let _bytes = std::fs::copy(fixture(file), folder.join(file)).unwrap();
+            }
+            let config = folder.join("Counter.cfg");
+            let _held = TlaModel::load(&config).unwrap();
+            let module = folder.join("Counter.tla");
+            let text = std::fs::read_to_string(&module).unwrap();
+            std::fs::write(&module, text.replace("====", "Other == 1\n====")).unwrap();
+            let Err(error) = TlaModel::load(&config) else {
+                panic!("a changed model loaded")
+            };
+            std::fs::remove_dir_all(&folder).unwrap();
+            assert!(matches!(&error, LoadError::Changed(_)), "{error}");
+        },
+    );
 }
 
 #[test]

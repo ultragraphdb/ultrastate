@@ -18,6 +18,7 @@ mod check_crate_fixtures_edges;
 mod check_crate_fixtures_pairs;
 mod check_crate_fixtures_plants;
 mod check_crate_fixtures_receipt;
+mod check_crate_fixtures_refused;
 #[path = "../../utils_tests/check_workspace.rs"]
 mod check_workspace;
 #[expect(
@@ -31,35 +32,19 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use alpha_counts::alpha_counts;
-use check_crate_fixtures_plants::{
-    plant_class, plant_reads, plant_rest, plant_search, plant_tiny, plant_wide,
-};
+use check_crate_fixtures_plants::{PLANTED, plant_all};
 use check_workspace::{
     build, check, cluster_fixtures, generate, line, number, spec_scratch, succeeded, target,
     write_workspace,
 };
 use code_text::assert_code_contains;
 
-/// The workspace of `tiny`, `wide`, `mixed`, `rich`, `dense`, `message`, `tinybug`, `tinyinit`,
-/// `tinyalpha`, `tinydecode`, `wideskip` and `widedecode`, generated and built once. `mixed` holds the shapes
-/// of values the others do not; `rich` sends messages whose fields are not integers;
-/// `dense` shares sequence structs between sequences of different items; `message`, of SetsCluster
-/// and named as a module of its check crate, builds sets wider than those it stores.
-/// `tinybug` is `tiny` with two bugs in its generated core: from the count 0, `Bump` also flips
-/// `acked`, and `Node::try_new` admits a `v` of 2. `tinyinit` is `tiny` with a bug in its generated
-/// core: `TinyCluster::init` starts each node with the other's id. `tinyalpha` is `tiny` with three bugs in its
-/// α: a message's `from` is always 0, a node's `me` is always 0, and the local event `Crash` is
-/// tagged `Crush`. `tinydecode` is `tiny` with a bug in its inverse of α: an event `Push` takes
-/// its `from` from its `to`. `wideskip` is `wide` with two bugs in its observers: step agreement
-/// skips each state's first action, and the successor sets skip each state with an odd number of
-/// actions. `widedecode` is `wide` with a bug in its inverse of α: a node's level -1 decodes as 0.
-/// `class`, of ClassCluster, has an arm whose call the obligations abstract; in `classbug` that
-/// arm is wrong on one value of the field it reads, for one event. Steps of `tinyread` and
-/// `tinywhole` agree with `tiny`'s, but `Bump` of `tinyread` also reads `me`, and that of
-/// `tinywhole` holds a construct the analysis of reads does not follow. In the check crate of
-/// `tinyfield`, the position of `me` shows `v`; α in that of `tinyhidden` does not read `out`.
-/// `Append` and `init_node` in `richrest` leave a value in a place a sequence does not use.
-/// The crates are generated from a copy of the cluster fixtures, `spec()`.
+/// The workspace of `tiny`, `wide`, `mixed`, `rich`, `dense`, `message`, `class` and the crates
+/// with planted errors, generated and built once. `mixed` holds the shapes of values the others do
+/// not; `rich` sends messages whose fields are not integers; `dense` shares sequence structs
+/// between sequences of different items; `message`, of SetsCluster and named as a module of its
+/// check crate, builds sets wider than those it stores; `class` has an arm whose call the
+/// obligations abstract. The crates are generated from a copy of the cluster fixtures, `spec()`.
 fn workspace() -> &'static Path {
     &fixture_workspace().1
 }
@@ -105,39 +90,10 @@ fn fixture_workspace() -> &'static (PathBuf, PathBuf) {
             &["--multiple_out_files"],
         );
         generate(&spec, &dir, "ClassCluster.cfg", "class", &[]);
-        plant_tiny(&spec, &dir);
-        plant_reads(&spec, &dir);
-        plant_class(&spec, &dir);
-        plant_rest(&spec, &dir);
-        plant_wide(&spec, &dir);
-        plant_search(&spec, &dir);
-        write_workspace(
-            &dir,
-            &[
-                "tiny",
-                "mixedsearch",
-                "mixedcount",
-                "mixedreach",
-                "wide",
-                "mixed",
-                "rich",
-                "dense",
-                "message",
-                "tinybug",
-                "tinyinit",
-                "tinyalpha",
-                "tinydecode",
-                "wideskip",
-                "widedecode",
-                "class",
-                "classbug",
-                "tinyread",
-                "tinywhole",
-                "tinyfield",
-                "tinyhidden",
-                "richrest",
-            ],
-        );
+        plant_all(&spec, &dir);
+        let planted = PLANTED.map(|(name, _, _)| name);
+        let sound = ["tiny", "wide", "mixed", "rich", "dense", "message", "class"];
+        write_workspace(&dir, &[&sound[..], &planted].concat());
         build(&dir);
         (spec, dir)
     })
@@ -238,6 +194,7 @@ fn a_wrong_command_line_is_refused() {
         &["plain", "--config="],
         &["receipt", "--receipt="],
         &["receipt", "--control="],
+        &["receipt", "--refused="],
     ] {
         let _dir = workspace();
         let output = check("tiny", args);

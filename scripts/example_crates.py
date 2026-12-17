@@ -48,6 +48,14 @@ def step(command, **options):
         sys.exit(status)
 
 
+def output_of(command):
+    """The status of `command` and its standard output, which it prints after the command ends."""
+    done = subprocess.run([str(part) for part in command], check=False, stdout=subprocess.PIPE,
+                          text=True)
+    print(done.stdout, end="", flush=True)
+    return done.returncode, done.stdout
+
+
 def generator_of(parser):
     """The generator `ULTRASTATE_GENERATOR` names; without one, `parser` ends the script."""
     generator = os.environ.get("ULTRASTATE_GENERATOR")

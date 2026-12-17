@@ -28,7 +28,12 @@ cheap.
 5. **Break it on purpose.** A copy generated with a deliberate bug must fail the same checks.
 
 The results go into a receipt beside the crate: each claim with the check behind it, the bounds, the
-SHA-256 of the inputs, and what is *not* claimed. A run with a failing check writes no receipt.
+SHA-256 of the specification's files and of the generated core, and what is *not* claimed. A run with a
+failing check writes no receipt.
+
+A receipt names the SHA-256 of each file of the specification, comments included. After any change to a
+file, even to a comment, generate the crates again and run the checks again: `make check-receipts` names
+the receipts and the commands.
 
 ## What the code looks like
 
@@ -164,7 +169,7 @@ of its protocol, such as changing the group's members. Each example lists what i
 | [`crates/ultrastate_statechart`](crates/ultrastate_statechart) | Hierarchical state machines declared in Rust; independent of the generator |
 | [`examples`](examples)                                   | The four protocols: paper, specification, generated crates; and the book's example |
 | [`book`](book)                                           | The book, for `mdbook serve book`                                            |
-| [`conformance`](conformance)                             | The models on which `tla-rs` is compared with TLC                            |
+| [`conformance`](conformance)                             | The models on which `tla-rs` is compared with TLC; the errors the checks must refuse |
 | [`openspec/specs`](openspec/specs)                       | The requirements on all of the above                                         |
 
 [`RELATED_WORK.md`](RELATED_WORK.md) compares UltraState with other ways from a specification to code.

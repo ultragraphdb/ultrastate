@@ -20,4 +20,4 @@ mod checker_fairness_tests;
 #[cfg(test)]
 mod checker_report_tests;
 #[cfg(test)]
-mod checker_tests;
+pub mod checker_tests;

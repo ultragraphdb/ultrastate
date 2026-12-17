@@ -4,8 +4,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #[cfg(test)]
-mod core_source_guard_tests;
+pub mod core_source_guard_tests;
 #[cfg(test)]
-mod core_source_shapes_tests;
+pub mod core_source_shapes_tests;
 #[cfg(test)]
-mod core_source_tests;
+pub mod core_source_tests;

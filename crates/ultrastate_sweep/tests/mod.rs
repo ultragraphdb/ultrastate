@@ -19,6 +19,8 @@ mod examples;
 #[cfg(test)]
 mod extensions;
 #[cfg(test)]
+mod refused_errors_tests;
+#[cfg(test)]
 mod traits;
 #[cfg(test)]
 mod types;

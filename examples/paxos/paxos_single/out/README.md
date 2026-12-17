@@ -47,8 +47,8 @@ counts and a verdict:
 
     cargo run --release -p paxos_single_check -- edges --threads=8 [--max_states=<n>]
 
-`cargo test -p paxos_single_check` runs `alpha`, `obligation_steps`, and `steps` and `edges` on
-the first 1,000 states; with `--release`, also on every reachable state.
+`cargo test -p paxos_single_check` runs `alpha`, and `steps` and `edges` on the first 1,000 states;
+with `--release`, also on every reachable state. It ignores `obligation_steps`: run that mode.
 
 `steps` fails unless step agreement was shown every action the exploration offered, and `edges`
 unless it compared every state the exploration visited and decoding α of each gave it back.
@@ -59,12 +59,17 @@ the cluster spec with its invariants and `VotingSpec`, `alpha`, the obligations,
 `obligation_steps`, `steps` on every reachable state, the successor sets of `edges`, compared in
 `tla-rs`'s own search, and the bug control. The receipt
 names each claim with the check behind it and its bounds, the counts, the disagreements (none),
-what it does not claim, and the SHA-256 of its sources; a run with a failing check writes nothing and exits 1.
+what it does not claim, and what its claims depend on: the SHA-256 of the configuration, of each module, of the
+core and of [the list of errors the checks refuse](../../../../conformance/README.md#the-errors-the-checks-refuse),
+and `tla-rs`'s version. A run with a failing check writes nothing and exits 1.
 `--verify` runs the same checks and fails unless the committed receipt agrees above its section
-"Run", which holds the threads and times:
+"Run", which holds the threads, the times and the SHA-256 of the check crate:
 
     make receipt-synod          # runs the bug control first; 8 minutes on 16 threads
-    make verify-receipt-synod   # the nightly run of conformance.yml
+    make verify-receipt-synod   # the same runs, compared with the committed receipt
+    make check-receipts         # runs no check: compares the hashes in every receipt with the files
+
+Each push runs `make check-receipts`. The nightly run writes a receipt again only when it is stale.
 
 Each push runs `make ci-synod`: a fresh generation compared with the committed crates, the bug
 control, `alpha`, `obligation_steps`, `steps`, `edges` on the first 300,000 states, and the
@@ -74,7 +79,7 @@ scripted runs.
 generated with a third decree, from
 [`../spec/config/MCSynodClusterLarger.cfg`](../spec/config/MCSynodClusterLarger.cfg). Those crates are not
 committed: `make receipt-synod-larger` generates them and their bug control, runs the same checks
-and writes the receipt, and the nightly run verifies it.
+and writes the receipt.
 
 The scripted runs of the paper's scenarios are not generated: they live in
 [`../scripted`](../scripted), the crate `paxos_single_scripted`, which drives `paxos_single`'s
@@ -82,5 +87,5 @@ cluster through `actions` and `next` and checks each step through `paxos_single_
 
 Status: `gen`, the generator binary of
 [`crates/ultrastate_codegen`](../../../../crates/ultrastate_codegen), writes both crates, and
-`make check-generated`, with `ULTRASTATE_GENERATOR` naming it, confirms that the committed crates
-are its output.
+`make check-generated`, with `ULTRASTATE_GENERATOR` naming it, generates them again and compares. It
+fails if the specification changed since, and names a crate that only lags behind the generator.

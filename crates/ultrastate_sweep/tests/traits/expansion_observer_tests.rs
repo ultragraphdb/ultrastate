@@ -9,7 +9,7 @@
 use crate::utils_tests::grid::{Grid, Move};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
-use ultrastate_sweep::{ExpansionObserver, Model, NoObserver};
+use ultrastate_sweep::{Bound, ExpansionObserver, Model, NoObserver, SweepError};
 
 /// The states a run expanded, each with the times it was expanded and the actions it offered.
 type Seen = Arc<Mutex<HashMap<(u8, u8), (usize, Vec<Move>)>>>;
@@ -52,6 +52,33 @@ fn each_state_is_expanded_once_with_its_actions() {
         }
         let offered: usize = seen.values().map(|(_, actions)| actions.len()).sum();
         assert_eq!(offered, receipt.events());
+    }
+}
+
+#[test]
+pub fn a_run_that_shows_its_observer_only_some_of_the_states_fails() {
+    for bound in 1..=9 {
+        let (observer, seen) = recorder();
+        let checker = Grid { side: 2 }
+            .checker()
+            .max_states(bound)
+            .observer(observer)
+            .spawn_bfs()
+            .join();
+        let seen = seen.lock().unwrap();
+        let offered: usize = seen.values().map(|(_, actions)| actions.len()).sum();
+        assert!(seen.len() <= bound, "bound {bound}");
+        match checker.outcome() {
+            Ok(receipt) => {
+                assert_eq!((bound, seen.len(), offered), (9, 9, 27));
+                assert_eq!((receipt.states(), receipt.events()), (9, 27));
+            }
+            Err(SweepError::Bounded {
+                bound: Bound::States(named),
+                ..
+            }) => assert!(named == bound && bound < 9, "bound {bound}"),
+            other => panic!("bound {bound}: {other:?}"),
+        }
     }
 }
 

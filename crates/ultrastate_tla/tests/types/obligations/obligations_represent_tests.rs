@@ -91,7 +91,7 @@ fn an_arm_whose_abstraction_fails_is_visited_as_its_joint_check() {
 }
 
 #[test]
-fn an_arm_that_fits_no_check_fails_the_visit_as_it_fails_the_check() {
+pub fn an_arm_that_fits_no_check_fails_the_visit_as_it_fails_the_check() {
     let _peak_mb = in_own_process(
         module_path!(),
         "an_arm_that_fits_no_check_fails_the_visit_as_it_fails_the_check",

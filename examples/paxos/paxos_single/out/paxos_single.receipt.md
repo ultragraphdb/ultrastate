@@ -1,6 +1,6 @@
 # Receipt of `paxos_single`
 
-Written by `paxos_single_check receipt` from the results of the checks it ran, all of which passed; a run with a failing check writes no receipt. `paxos_single_check receipt --verify` runs the checks again and fails unless everything above the section "Run" is unchanged.
+Written by `paxos_single_check receipt` from the results of the checks it ran, all of which passed; a run with a failing check writes no receipt. `paxos_single_check receipt --verify` runs the checks again and fails unless everything above the section "Run" is unchanged. The last line holds the SHA-256 of every byte above that line.
 
 ## Model
 
@@ -60,34 +60,35 @@ None. `tla-rs` found no invariant or property violated, α no failure, and the o
 
 ## Sources
 
-The headers of the files of `paxos_single` and `paxos_single_check` record the generator, the parser, the SHA-256 of the files the generator read, and the obligations, each value with the files that carry it:
+The claims depend on the specification, the core and the errors the checks refuse, each by its SHA-256, and on `tla-rs`, by its commit. `make check-receipts` of ultrastate compares them with the files in the checkout:
 
+- Configuration `MCSynodCluster.cfg`: `2111a4dfa7921b7d74ddaad69b61f7586092243b37b5ef6009ebf007a8c4b326`
+- Module `MCSynodCluster.tla`: `ae62178c2e199eb33c38554e356bcbf307c9072f61561281d609b9221f5c081f`
+- Module `SynodCluster.tla`: `e4f598565228b6761bca6a1fa87069e6761d85485c295209ac5e1be72c845ad3`
+- Module `SynodPriest.tla`: `7c9a5fa565e23fc55d508e5cfa3e26d456d3ef62172f1c82146c4a7ac1f84832`
+- Module `Voting.tla`: `636453a0291c87ba29d5fa768aef77e6bb58fdab22a088250224a93cdf1138d9`
+- Module `TLAPS.tla`: `168d7c1606062b35451f465c464f1d3cf609e4ca75b45f07c698cc748b2d1540`
+- Module `Consensus.tla`: `c5c181338db9d7489da158daaead6e8ed47b91ca5802f64ecab02dfd379f8e21`
+- Module `FiniteSetTheorems.tla`: `484bf0f9ab6a69ef45f7282f7f92dcf1e6ae139e44117b0d5a4427635818e773`
+- Module `Functions.tla`: `b54ff63b7c76c327525c17c188d5f9f5e53d92f3fd701f5e2ba54f0f54391063`
+- Module `Folds.tla`: `aa59063fd600bb640b2ae24dc85ef770277ef5bf7955092b76b8b471790086da`
+- Module `WellFoundedInduction.tla`: `6f2f274c2e987d1edcf004d8e37b053f1f82b912e66d6a51bae0af8012ddcbec`
+- Module `NaturalsInduction.tla`: `08f52420cdaaf11292ed366782b5ce5b596bb7cbe789526a1cfd8806dbf98624`
+- Core `paxos_single`: `700271589a85f177d0aed768ddd28149c34c419b73a84f4717cd828f339eb719`
+- Version `tla-rs`: `f1f6c668965d044d0e055e080f4ce932b3903b46`
+- Refused errors `conformance/refused/checks.txt`: `fa7d01b6ac4c811ae0aa4244b6eddfa13e4c8ec2407c159d9063af8a44f0b147`
+
+A file of the specification counts whole, comments included. The core counts by the code of its 45 files below their headers: its SHA-256 is that of one line `<sha256>  <path>` for each, in the order of the paths.
+
+## Run
+
+For information: `--verify` does not compare it.
+
+- Check crate: `paxos_single_check`, 77 files, SHA-256 `b6930c03c8f3a60efda90f1384861302f0796d562614af5d7702e0bf48cc7dd3`
 - Generator: `ultrastate_codegen 0.1.0 (gen)`: 122 files
 - Parser: `tla-rs f1f6c668965d`: 122 files
 - Inputs: `sha256 678ed0989fe3ff484990a865a77d2e6439fc2914a35d457492ea32a926c2b8b2`: 122 files
 - Obligations: `checked, budget 200000000`: 122 files
-
-The code below the headers, by the SHA-256 of the `Content:` lines of the 122 files in path order: `81bdbff197584e3ef9f2561e35edc582479986650a66b05a651e9977e5ff1b6f`.
-
-The checks ran on `tla-rs` f1f6c668965d044d0e055e080f4ce932b3903b46, `ultrastate_tla`'s pin. The specification, by the SHA-256 of the configuration and of each module the model reads:
-
-- `MCSynodCluster.cfg`: `2111a4dfa7921b7d74ddaad69b61f7586092243b37b5ef6009ebf007a8c4b326`
-- `MCSynodCluster`: `ae62178c2e199eb33c38554e356bcbf307c9072f61561281d609b9221f5c081f`
-- `SynodCluster`: `e4f598565228b6761bca6a1fa87069e6761d85485c295209ac5e1be72c845ad3`
-- `SynodPriest`: `7c9a5fa565e23fc55d508e5cfa3e26d456d3ef62172f1c82146c4a7ac1f84832`
-- `Voting`: `636453a0291c87ba29d5fa768aef77e6bb58fdab22a088250224a93cdf1138d9`
-- `TLAPS`: `168d7c1606062b35451f465c464f1d3cf609e4ca75b45f07c698cc748b2d1540`
-- `Consensus`: `c5c181338db9d7489da158daaead6e8ed47b91ca5802f64ecab02dfd379f8e21`
-- `FiniteSetTheorems`: `484bf0f9ab6a69ef45f7282f7f92dcf1e6ae139e44117b0d5a4427635818e773`
-- `Functions`: `b54ff63b7c76c327525c17c188d5f9f5e53d92f3fd701f5e2ba54f0f54391063`
-- `Folds`: `aa59063fd600bb640b2ae24dc85ef770277ef5bf7955092b76b8b471790086da`
-- `WellFoundedInduction`: `6f2f274c2e987d1edcf004d8e37b053f1f82b912e66d6a51bae0af8012ddcbec`
-- `NaturalsInduction`: `08f52420cdaaf11292ed366782b5ce5b596bb7cbe789526a1cfd8806dbf98624`
-
-## Run
-
-Not compared by `--verify`: it changes from run to run.
-
 - Threads: 16
 - alpha: 0.0 s
 - obligations: 0.4 s
@@ -96,3 +97,5 @@ Not compared by `--verify`: it changes from run to run.
 - steps: 26.9 s
 - tla-rs and edges: 360.4 s
 - Total: 400.4 s
+
+Content: a1259cd53c10d8242675a8776fc2db830e3f426296be349f8dd8d3ab97e74ddf

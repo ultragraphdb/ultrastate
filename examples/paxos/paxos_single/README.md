@@ -30,6 +30,13 @@ reached is not proved. The check covers each crate at the size it was generated
 for. [`PROOF_TRANSFER.md`](../../../docs/PROOF_TRANSFER.md) gives the argument
 and lists what it trusts.
 
+## When a file changes
+
+A receipt names the SHA-256 of each file of the specification, comments
+included. After any change to a file, even to a comment, generate the crates
+again and run the checks again: `make check-receipts` names the receipts and
+the commands.
+
 ## See also
 
 The multi-decree Parliament, Multi-Paxos, is the example

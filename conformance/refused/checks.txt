@@ -1,0 +1,163 @@
+# The errors that the checks of a receipt must refuse (scripts/receipts.py, CHECKS).
+#
+# Tab-separated; blank lines and lines that start with `#` are skipped.
+#
+# crate  the crate whose tests plant the error
+# check  the check that refuses it
+# error  the error
+#
+# The tests of each crate hold its lines to the errors they plant. A check that is corrected to refuse
+# what it accepted before gains a line here, and every receipt is then stale.
+
+ultrastate_reads	the core's source	a file that does not parse
+ultrastate_reads	the core's source	a static, in a module or in a function
+ultrastate_reads	the core's source	a foreign function
+ultrastate_reads	the core's source	an item that a macro gives, or a file that one includes
+ultrastate_reads	the core's source	a trait, an extern crate or a union
+ultrastate_reads	the core's source	an attribute the generator does not print, such as cfg or path
+ultrastate_reads	the core's source	an import that renames an item or takes every name
+ultrastate_reads	the core's source	an import from the standard library
+ultrastate_reads	the core's source	an equality written by hand in place of the derived one
+ultrastate_reads	the core's source	a conversion into a type other than Event
+ultrastate_reads	the core's source	unsafe code
+ultrastate_reads	the core's source	a macro other than an assertion in an expression
+ultrastate_reads	the core's source	a module whose file is not among those read
+ultrastate_reads	the core's source	a core that links the standard library
+ultrastate_reads	the core's source	two types of one name
+ultrastate_reads	the core's source	a core without one Node of named fields
+ultrastate_reads	the core's source	a method with the name of a field that gives another value
+ultrastate_reads	the core's source	an event whose case is not the variant it holds
+ultrastate_reads	the core's source	a conversion into Event that changes the variant or a field
+ultrastate_reads	the core's source	a getter that reads two fields, takes an argument or runs several statements
+ultrastate_reads	the core's source	a core without a step, or with two
+ultrastate_reads	the core's source	a step that is not one match of its event
+ultrastate_reads	the core's source	an arm of step with a guard
+ultrastate_reads	the core's source	an arm of step that names no variant
+ultrastate_reads	the fields an arm of the Rust step reads	a field read in a condition, a match or a guard
+ultrastate_reads	the fields an arm of the Rust step reads	a field read in a message
+ultrastate_reads	the fields an arm of the Rust step reads	a field copied into another, or taken apart
+ultrastate_reads	the fields an arm of the Rust step reads	a field given in place of the step's result
+ultrastate_reads	the fields an arm of the Rust step reads	a field read after a block that uses the node's name for another value
+ultrastate_reads	the fields an arm of the Rust step reads	a field read by a function the arm calls
+ultrastate_reads	the fields an arm of the Rust step reads	a field read in an argument of a constructor or in a closure
+ultrastate_reads	the fields an arm of the Rust step reads	a field read in an assertion
+ultrastate_reads	the fields an arm of the Rust step reads	a field read for the key or the value of an item written, or the item itself
+ultrastate_reads	the fields an arm of the Rust step reads	a copy of a field written in part
+ultrastate_reads	the fields an arm of the Rust step reads	the whole node compared, sent or passed to a method
+ultrastate_reads	the fields an arm of the Rust step reads	a call of a function that the core does not define exactly once
+ultrastate_reads	the fields an arm of the Rust step reads	a function that calls itself
+ultrastate_reads	the fields an arm of the Rust step reads	a call whose arguments do not each have a named parameter
+ultrastate_reads	the fields an arm of the Rust step reads	a call of a closure or a variable
+ultrastate_reads	the fields an arm of the Rust step reads	an assertion whose message formats the node
+ultrastate_reads	the fields an arm of the Rust step reads	a construct the analysis does not follow, such as a loop, a return or a struct update
+ultrastate_reads	the fields an arm of the Rust step reads	a write to anything but a field of the node or an item of one
+ultrastate_reads	the fields an arm of the Rust step reads	an item written through any function but the one known
+ultrastate_reads	the fields an arm of the Rust step reads	an item written that is not one of a field of the node
+
+ultrastate_codegen	steps	a step that changes a field Step leaves as it was
+ultrastate_codegen	edges	a step that changes a field Step leaves as it was
+ultrastate_codegen	obligation_steps	a step that changes a field Step leaves as it was
+ultrastate_codegen	receipt	a step that changes a field Step leaves as it was
+ultrastate_codegen	alpha	a constructor that admits a value outside its type
+ultrastate_codegen	edges	initial states in which the nodes hold each other's id
+ultrastate_codegen	receipt	initial states in which the nodes hold each other's id
+ultrastate_codegen	alpha	an α that maps two messages to one
+ultrastate_codegen	alpha	an α that maps two nodes to one
+ultrastate_codegen	obligation_steps	an α that maps two nodes to one
+ultrastate_codegen	alpha	an α whose value lies outside the TLA+ set of its type
+ultrastate_codegen	alpha	a decoder of events that is not the inverse of α
+ultrastate_codegen	obligation_steps	a decoder of events that is not the inverse of α
+ultrastate_codegen	steps	a comparison of steps that leaves out an action of each state
+ultrastate_codegen	edges	a comparison of successors that leaves out states
+ultrastate_codegen	edges	a decoder of states that is not the inverse of α
+ultrastate_codegen	obligation_steps	an arm of step that reads a field its arm of Step does not read
+ultrastate_codegen	obligation_steps	an arm of step whose reads the analysis cannot follow
+ultrastate_codegen	obligation_steps	a field of the node taken for another
+ultrastate_codegen	obligation_steps	a field of a type that α does not read
+ultrastate_codegen	obligation_steps	a step that leaves a value where α does not show it
+ultrastate_codegen	alpha	an initial node that holds a value where α does not show it
+ultrastate_codegen	obligation_steps	a step wrong on one value of the fields an abstracted arm reads
+ultrastate_codegen	receipt	a comparison in the search of tla-rs that leaves out states
+ultrastate_codegen	receipt	a comparison in the search of tla-rs that counts states twice
+ultrastate_codegen	receipt	two states kept under one fingerprint
+ultrastate_codegen	edges	a specification whose Next does not evaluate
+ultrastate_codegen	edges	a specification whose Init does not evaluate
+ultrastate_codegen	receipt	a specification that violates an invariant
+ultrastate_codegen	receipt	a specification that steps by another relation than Next
+ultrastate_codegen	receipt	a bug control that the checks accept
+ultrastate_codegen	steps	a priest who votes below the ballot he promised
+ultrastate_codegen	edges	a priest who votes below the ballot he promised
+
+ultrastate_tla	loading the model	a second model in a process that holds one
+ultrastate_tla	loading the model	a model whose files changed since the process first loaded it
+ultrastate_tla	the constructs of the specification	an operator whose value its arguments do not decide, such as RandomElement
+ultrastate_tla	the constructs of the specification	a BSeq defined otherwise than in the library's module
+ultrastate_tla	the constructs of the specification	a BSeq that the configuration replaces
+ultrastate_tla	the obligations	a tag of Event that no arm tests
+ultrastate_tla	the obligations	a tag that two arms test
+ultrastate_tla	the obligations	an arm for a tag that Event does not hold
+ultrastate_tla	the obligations	an arm that tests no tag
+ultrastate_tla	the obligations	an OTHER arm
+ultrastate_tla	the obligations	an arm that gives a node outside Node
+ultrastate_tla	the obligations	an arm that gives a record with a field too many, or close to a sentinel and unlike it
+ultrastate_tla	the obligations	an arm that gives a sequence past its capacity, or with an item outside its set
+ultrastate_tla	the obligations	an arm that sends more messages than the outbox holds
+ultrastate_tla	the obligations	an arm that sends more messages than NodeOut holds before the configuration replaces it
+ultrastate_tla	the obligations	an arm that sends a message outside Message
+ultrastate_tla	the obligations	an arm whose value is not a record of a node and messages
+ultrastate_tla	the obligations	an arm whose value holds another field beside the node and the messages
+ultrastate_tla	the obligations	an arm that updates a function or a sequence at a key outside its domain
+ultrastate_tla	the obligations	the Synod without a guard, which fails only on nodes that no run reaches
+ultrastate_tla	the obligations	the Synod whose greatest vote is not defined where no vote was reported
+ultrastate_tla	the obligations	the Synod with a decree past the greatest vote, its calls abstracted
+ultrastate_tla	the obligations	an arm that fails on the last combination of its calls' results alone
+ultrastate_tla	the obligations	a failure with the calls abstracted that the budget leaves unconfirmed
+ultrastate_tla	the obligations	an operator that does not evaluate, called by an arm past the budget
+ultrastate_tla	the obligations	an arm with more pairs than the budget
+ultrastate_tla	the obligations	an operator with more results than the limit, called by an arm past the budget
+ultrastate_tla	the fields an arm of Step reads	a field that an arm reads and its read set leaves out
+ultrastate_tla	the fields an arm of Step reads	an arm whose result the fields it reads do not decide
+ultrastate_tla	the fields an arm of Step reads	an operator whose value the fields it reads do not decide
+ultrastate_tla	the fields an arm of Step reads	an operator that reads the event or a bound variable, taken to read the node alone
+ultrastate_tla	the fields an arm of Step reads	a field read by the operator that the configuration puts in place of another
+ultrastate_tla	the fields an arm of Step reads	a field read in a function that a LET defines
+ultrastate_tla	the fields an arm of Step reads	a field updated from its old value, or copied into another
+ultrastate_tla	the fields an arm of Step reads	a field updated in a part whose other parts decide whether the node stays in Node
+ultrastate_tla	the fields an arm of Step reads	the whole node placed in a field, a record or a tuple
+ultrastate_tla	the pairs of node and event	a pair on which the comparison fails
+ultrastate_tla	the pairs of node and event	a random pair on which the comparison fails
+ultrastate_tla	the pairs of node and event	a node of an abstracted arm on which the comparison fails
+ultrastate_tla	the pairs of node and event	an arm past the budget, whose pairs cannot all be visited
+ultrastate_tla	the pairs of node and event	an abstracted arm that keeps a part of a field alone
+ultrastate_tla	the model check	an invariant that a reachable state violates
+ultrastate_tla	the model check	a property []P whose P a reachable state violates
+ultrastate_tla	the model check	a property whose state predicate an initial state violates
+ultrastate_tla	the model check	a property whose action a step violates
+ultrastate_tla	the model check	a property whose temporal part a behaviour violates
+ultrastate_tla	the model check	a deadlock, where the model checks for it
+ultrastate_tla	the model check	a step that does not evaluate in a reachable state
+ultrastate_tla	the model check	a search whose steps are not those of Next
+ultrastate_tla	the model check	a search whose initial states are not those of Init alone
+ultrastate_tla	the model check	a search that merges states by a view
+ultrastate_tla	the model check	a search that merges states by a symmetry
+ultrastate_tla	the model check	a property with a part of the model's own, taken for the refinement of another module
+ultrastate_tla	the oracle	a successor that Next does not give, in place of one it gives
+ultrastate_tla	the oracle	a missing successor
+ultrastate_tla	the oracle	an initial state that Init does not give
+ultrastate_tla	the oracle	a state without one of the variables
+ultrastate_tla	the oracle	a node outside Node
+ultrastate_tla	the oracle	an event outside Event
+ultrastate_tla	the oracle	a node or an event outside its set, where one node takes several events
+ultrastate_tla	the oracle	a state on which Next does not evaluate
+ultrastate_tla	the oracle	an Init or an InitNode that does not evaluate
+ultrastate_tla	the oracle	a definition that the configuration replaces, applied as it is written
+ultrastate_tla	the oracle	two values of kinds that cannot be compared, taken as equal
+ultrastate_tla	the oracle	two unequal values with one key
+
+ultrastate_sweep	the exploration	a reachable state that violates a property required of every state
+ultrastate_sweep	the exploration	a run that its bound on the states ends
+ultrastate_sweep	the exploration	a run that shows its observer only some of the states
+ultrastate_sweep	the exploration	a panic in the model
+ultrastate_sweep	the exploration	a panic on one of several threads
+ultrastate_sweep	the exploration	a violation whose recorded path starts at no initial state
+ultrastate_sweep	the exploration	a violation whose recorded path leads to another state

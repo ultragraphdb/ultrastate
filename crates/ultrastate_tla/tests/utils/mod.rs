@@ -9,14 +9,14 @@
 #[cfg(test)]
 mod agreement_tests;
 #[cfg(test)]
-mod bounded_seq_tests;
+pub mod bounded_seq_tests;
 #[cfg(test)]
-mod except_guard_tests;
+pub mod except_guard_tests;
 #[cfg(test)]
 mod rewrite_tests;
 #[cfg(test)]
 mod search_tests;
 #[cfg(test)]
-mod step_capacity_tests;
+pub mod step_capacity_tests;
 #[cfg(test)]
 mod unbound_read_tests;

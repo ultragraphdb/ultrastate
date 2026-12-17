@@ -4,11 +4,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #[cfg(test)]
-mod arm_walk_calls_tests;
+pub mod arm_walk_calls_tests;
 #[cfg(test)]
-mod arm_walk_places_tests;
+pub mod arm_walk_places_tests;
 #[cfg(test)]
-mod arm_walk_values_tests;
+pub mod arm_walk_values_tests;
 
 use ultrastate_reads::CoreSource;
 

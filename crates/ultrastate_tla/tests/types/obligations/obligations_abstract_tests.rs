@@ -45,7 +45,7 @@ fn a_spurious_failure_of_the_abstraction_is_refuted_jointly() {
 }
 
 #[test]
-fn an_abstracted_failure_is_reported_only_once_the_joint_check_reproduces_it() {
+pub fn an_abstracted_failure_is_reported_only_once_the_joint_check_reproduces_it() {
     let _peak_mb = in_own_process(
         module_path!(),
         "an_abstracted_failure_is_reported_only_once_the_joint_check_reproduces_it",
@@ -89,7 +89,7 @@ fn an_abstracted_failure_is_reported_only_once_the_joint_check_reproduces_it() {
 }
 
 #[test]
-fn the_last_combination_of_results_is_checked() {
+pub fn the_last_combination_of_results_is_checked() {
     let _peak_mb = in_own_process(
         module_path!(),
         "the_last_combination_of_results_is_checked",
@@ -119,7 +119,7 @@ fn the_last_combination_of_results_is_checked() {
 }
 
 #[test]
-fn a_decree_past_max_vote_dec_fails_and_the_abstraction_confirms_it() {
+pub fn a_decree_past_max_vote_dec_fails_and_the_abstraction_confirms_it() {
     let _peak_mb = in_own_process(
         module_path!(),
         "a_decree_past_max_vote_dec_fails_and_the_abstraction_confirms_it",

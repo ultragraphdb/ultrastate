@@ -4,8 +4,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #[cfg(test)]
-mod read_analyzer_except_tests;
+pub mod read_analyzer_except_tests;
 #[cfg(test)]
-mod read_analyzer_tests;
+pub mod read_analyzer_tests;
 #[cfg(test)]
-mod read_analyzer_values_tests;
+pub mod read_analyzer_values_tests;

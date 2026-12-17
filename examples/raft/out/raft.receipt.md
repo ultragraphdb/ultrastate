@@ -1,6 +1,6 @@
 # Receipt of `raft`
 
-Written by `raft_check receipt` from the results of the checks it ran, all of which passed; a run with a failing check writes no receipt. `raft_check receipt --verify` runs the checks again and fails unless everything above the section "Run" is unchanged.
+Written by `raft_check receipt` from the results of the checks it ran, all of which passed; a run with a failing check writes no receipt. `raft_check receipt --verify` runs the checks again and fails unless everything above the section "Run" is unchanged. The last line holds the SHA-256 of every byte above that line.
 
 ## Model
 
@@ -52,27 +52,28 @@ None. `tla-rs` found no invariant or property violated, α no failure, and the o
 
 ## Sources
 
-The headers of the files of `raft` and `raft_check` record the generator, the parser, the SHA-256 of the files the generator read, and the obligations, each value with the files that carry it:
+The claims depend on the specification, the core and the errors the checks refuse, each by its SHA-256, and on `tla-rs`, by its commit. `make check-receipts` of ultrastate compares them with the files in the checkout:
 
+- Configuration `MCRaftCluster.cfg`: `cc6f1b3166f913d7692df870123945e5f55535d3c03b220719d1ef4d88920774`
+- Module `MCRaftCluster.tla`: `a33866cdbce6bc27a4d65de2f3f67e252ed6e7ab074eb8081d99e899ec0fa41f`
+- Module `RaftCluster.tla`: `ded8866c1bf07af0f20158b01d8c0e1cdd4d630eee84de6e935f88141881e3a4`
+- Module `RaftServer.tla`: `6982af0d53a4cdedc440cdb464a46664eb018e6ca9d4445eeb19e0bc199cec36`
+- Module `BoundedSeq.tla`: `3147ada1b02c5c034ace11a1317f39d411e446cbe13e7365ad71b60e16ba8f34`
+- Core `raft`: `0dac4886daac55abf14a1f45d85be403906a9be9cf26f4cbac745ef40e2abaae`
+- Version `tla-rs`: `f1f6c668965d044d0e055e080f4ce932b3903b46`
+- Refused errors `conformance/refused/checks.txt`: `fa7d01b6ac4c811ae0aa4244b6eddfa13e4c8ec2407c159d9063af8a44f0b147`
+
+A file of the specification counts whole, comments included. The core counts by the code of its 44 files below their headers: its SHA-256 is that of one line `<sha256>  <path>` for each, in the order of the paths.
+
+## Run
+
+For information: `--verify` does not compare it.
+
+- Check crate: `raft_check`, 94 files, SHA-256 `c0b0321b46c5d66ce9731f01e271010bc434e081e2eb29a28171e720af87eb1d`
 - Generator: `ultrastate_codegen 0.1.0 (gen)`: 138 files
 - Parser: `tla-rs f1f6c668965d`: 138 files
 - Inputs: `sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10`: 138 files
 - Obligations: `checked, budget 200000000`: 138 files
-
-The code below the headers, by the SHA-256 of the `Content:` lines of the 138 files in path order: `8210a44c9325e6b269fd41de08c2266ed7b1816effb3d9d402786fda72fe81e0`.
-
-The checks ran on `tla-rs` f1f6c668965d044d0e055e080f4ce932b3903b46, `ultrastate_tla`'s pin. The specification, by the SHA-256 of the configuration and of each module the model reads:
-
-- `MCRaftCluster.cfg`: `cc6f1b3166f913d7692df870123945e5f55535d3c03b220719d1ef4d88920774`
-- `MCRaftCluster`: `a33866cdbce6bc27a4d65de2f3f67e252ed6e7ab074eb8081d99e899ec0fa41f`
-- `RaftCluster`: `ded8866c1bf07af0f20158b01d8c0e1cdd4d630eee84de6e935f88141881e3a4`
-- `RaftServer`: `6982af0d53a4cdedc440cdb464a46664eb018e6ca9d4445eeb19e0bc199cec36`
-- `BoundedSeq`: `3147ada1b02c5c034ace11a1317f39d411e446cbe13e7365ad71b60e16ba8f34`
-
-## Run
-
-Not compared by `--verify`: it changes from run to run.
-
 - Threads: 16
 - alpha: 0.0 s
 - obligations: 19.9 s
@@ -81,3 +82,5 @@ Not compared by `--verify`: it changes from run to run.
 - steps: 0.9 s
 - tla-rs and edges: 28.3 s
 - Total: 92.8 s
+
+Content: 26d3abd66c7ce94328b39658c561f1b20a0ac38206b0a74f0cea36a80e6e9675

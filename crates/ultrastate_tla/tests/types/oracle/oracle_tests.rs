@@ -59,7 +59,7 @@ fn threads_agree_with_one_thread() {
 }
 
 #[test]
-fn definitions_that_cannot_be_applied_are_refused() {
+pub fn definitions_that_cannot_be_applied_are_refused() {
     let _peak_mb = in_own_process(
         module_path!(),
         "definitions_that_cannot_be_applied_are_refused",
@@ -80,7 +80,7 @@ fn definitions_that_cannot_be_applied_are_refused() {
 }
 
 #[test]
-fn a_counter_steps_and_fails_where_its_spec_fails() {
+pub fn a_counter_steps_and_fails_where_its_spec_fails() {
     let _peak_mb = in_own_process(
         module_path!(),
         "a_counter_steps_and_fails_where_its_spec_fails",

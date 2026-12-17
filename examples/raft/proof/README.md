@@ -67,10 +67,16 @@ Each extends the one above it.
 
 ```sh
 scripts/install-tlapm.sh                     # once: builds tlapm; needs opam with OCaml 5
-TLA_RS=/path/to/tla-rs make check-proofs     # the proofs of every example
+TLA_RS=/path/to/tla-rs make check-proofs     # every proof without a current record
 ```
 
 [`scripts/proof-gate.py`](../../../scripts/proof-gate.py) checks every obligation from an empty cache, with
 one pinned commit of `tlapm`. It refuses a citation of a theorem without a checked proof, and an
-assumption that `assumptions.txt` does not list. GitHub runs it each night, and when a specification or
-a proof changes. Building, generating and testing need no TLAPS.
+assumption that `assumptions.txt` does not list.
+
+A proof that passes gets a record, `proof.receipt.md`. It names the SHA-256 of each module and configuration here,
+of `assumptions.txt`, of each module of the specification the proof reaches and of
+[the list of errors the gate refuses](../../../conformance/README.md#the-errors-the-checks-refuse), and the
+versions of `tlapm` and `tla-rs`. `make check-receipts` compares it with the files, on each push too. The nightly
+run proves an example again only when its record is stale; `scripts/proof-gate.py --all` proves every one. All
+else, `make check-receipts` included, needs no TLAPS.

@@ -75,7 +75,7 @@ fn the_outcomes_of_start_polling_are_steps_on_every_node_and_event() {
 }
 
 #[test]
-fn the_failure_is_at_the_least_node_whatever_the_threads() {
+pub fn the_failure_is_at_the_least_node_whatever_the_threads() {
     let found = [1, 8].map(|threads| {
         let settings = abstracted().with_threads(threads);
         let obligations = Obligations::new(synod_model(), settings).unwrap();
@@ -154,7 +154,7 @@ fn an_outcome_marks_each_field_kept_and_holds_each_field_written() {
 }
 
 #[test]
-fn an_arm_that_keeps_a_part_of_a_field_has_no_classes() {
+pub fn an_arm_that_keeps_a_part_of_a_field_has_no_classes() {
     let _peak_mb = in_own_process(
         module_path!(),
         "an_arm_that_keeps_a_part_of_a_field_has_no_classes",

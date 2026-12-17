@@ -8,4 +8,4 @@ mod subset_check_tags_tests;
 #[cfg(test)]
 mod subset_check_tests;
 #[cfg(test)]
-mod subset_check_walk_tests;
+pub mod subset_check_walk_tests;

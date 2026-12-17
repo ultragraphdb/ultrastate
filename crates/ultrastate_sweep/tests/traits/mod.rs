@@ -8,7 +8,7 @@
 #[cfg(test)]
 mod actor;
 #[cfg(test)]
-mod expansion_observer_tests;
+pub mod expansion_observer_tests;
 #[cfg(test)]
 mod model_tests;
 #[cfg(test)]

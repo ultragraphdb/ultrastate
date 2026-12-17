@@ -108,7 +108,7 @@ fn polling_takes_the_decree_of_the_greatest_reported_vote() {
 }
 
 #[test]
-fn an_event_outside_event_is_refused() {
+pub fn an_event_outside_event_is_refused() {
     let oracle = synod_oracle();
     let node = Priest::initial(0).value();
     // Step would evaluate on this one: 7 > -1 and Owner(7) = 1.
@@ -125,7 +125,7 @@ fn an_event_outside_event_is_refused() {
 }
 
 #[test]
-fn a_node_outside_node_is_refused() {
+pub fn a_node_outside_node_is_refused() {
     let node = Priest {
         me: 5,
         ..Priest::initial(0)

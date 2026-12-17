@@ -4,6 +4,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #[cfg(test)]
-mod arm_walk;
+pub mod arm_walk;
 #[cfg(test)]
-mod core_source;
+pub mod core_source;

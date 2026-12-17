@@ -104,7 +104,7 @@ fn a_state_of_the_wrong_width_is_refused() {
 }
 
 #[test]
-fn a_malformed_state_names_next_and_the_state() {
+pub fn a_malformed_state_names_next_and_the_state() {
     let mut state = initial();
     state[0] = Value::Int(5);
     let error = synod_oracle().successors(&state).unwrap_err();

@@ -40,7 +40,7 @@ fn every_arm_of_the_synod_priest_passes() {
 }
 
 #[test]
-fn an_arm_whose_reads_do_not_decide_its_result_fails_the_check() {
+pub fn an_arm_whose_reads_do_not_decide_its_result_fails_the_check() {
     let _peak_mb = in_own_process(
         module_path!(),
         "an_arm_whose_reads_do_not_decide_its_result_fails_the_check",
@@ -122,7 +122,7 @@ fn an_arm_whose_tag_has_no_event_holds_at_once() {
 }
 
 #[test]
-fn an_arm_that_fits_no_check_names_its_products() {
+pub fn an_arm_that_fits_no_check_names_its_products() {
     let _peak_mb = in_own_process(
         module_path!(),
         "an_arm_that_fits_no_check_names_its_products",
@@ -153,7 +153,7 @@ fn an_arm_that_fits_no_check_names_its_products() {
 }
 
 #[test]
-fn an_operator_past_the_result_limit_is_not_abstracted() {
+pub fn an_operator_past_the_result_limit_is_not_abstracted() {
     let _peak_mb = in_own_process(
         module_path!(),
         "an_operator_past_the_result_limit_is_not_abstracted",

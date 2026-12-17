@@ -9,6 +9,7 @@
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
 use ultrastate_tla::{ObligationError, ObligationFailure, SpecPaths, TlaModel};
@@ -92,6 +93,16 @@ pub fn fixture_model(name: &str) -> TlaModel {
     TlaModel::load(&config).unwrap()
 }
 
+/// Writes `text` to `file` by renaming a whole file into its place: a case that runs twice at
+/// once writes the same text, and neither run reads a part of it.
+pub fn write_whole(file: &Path, text: impl AsRef<[u8]>) {
+    static WRITTEN: AtomicU32 = AtomicU32::new(0);
+    let written = WRITTEN.fetch_add(1, Ordering::Relaxed);
+    let part = file.with_extension(format!("{}_{written}", std::process::id()));
+    std::fs::write(&part, text).unwrap();
+    std::fs::rename(&part, file).unwrap();
+}
+
 /// The Synod priest at `n` priests, ballots `0..=ballot` and decrees `0..=decree`, with each
 /// text of `edits` replaced once, in a folder of its own for `case`.
 pub fn synod(case: &str, edits: &[(&str, &str)], n: u32, ballot: u32, decree: u32) -> TlaModel {
@@ -106,13 +117,13 @@ pub fn synod(case: &str, edits: &[(&str, &str)], n: u32, ballot: u32, decree: u3
         .join("obligations")
         .join(case);
     std::fs::create_dir_all(&folder).unwrap();
-    std::fs::write(folder.join("SynodPriest.tla"), text).unwrap();
+    write_whole(&folder.join("SynodPriest.tla"), text);
     let root = "---- MODULE SynodModel ----\nEXTENDS SynodPriest\n====\n";
-    std::fs::write(folder.join("SynodModel.tla"), root).unwrap();
+    write_whole(&folder.join("SynodModel.tla"), root);
     let config = format!(
         "CONSTANTS\n  N = {n}\n  MaxBallot = {ballot}\n  MaxDecree = {decree}\n  Buggy = FALSE\n"
     );
-    std::fs::write(folder.join("SynodModel.cfg"), config).unwrap();
+    write_whole(&folder.join("SynodModel.cfg"), config);
     TlaModel::load(&folder.join("SynodModel.cfg")).unwrap()
 }
 

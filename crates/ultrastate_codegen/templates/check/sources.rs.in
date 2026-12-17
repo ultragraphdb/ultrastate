@@ -1,10 +1,15 @@
-//! What a receipt reads besides the checks: the headers of the generated crates, the SHA-256
-//! of a text, and numbers grouped by thousands.
+//! What a receipt reads besides the checks: the headers and the code of the generated crates, the
+//! SHA-256 of a text, and numbers grouped by thousands.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
+
+/// The SHA-256 of the list of the errors the checks refuse, `conformance/refused/checks.txt` of
+/// ultrastate, as the generator held it.
+pub(crate) const REFUSED_SHA256: &str =
+    "__REFUSED__";
 
 /// Each distinct value of the header line `key:` in the generated files of the crate folders
 /// `crates` (`Cargo.toml` and every file below `src/` and `tests/`), with the files that carry
@@ -20,16 +25,6 @@ pub fn header_values(crates: &[PathBuf], key: &str) -> Vec<(String, usize)> {
     values.into_iter().collect()
 }
 
-/// The value of the header line `Content:` of each generated file of the crate folders
-/// `crates`, in path order.
-#[must_use]
-pub fn content_values(crates: &[PathBuf]) -> Vec<String> {
-    (crates.iter())
-        .flat_map(|dir| crate_files(dir))
-        .filter_map(|file| header_value(&file, "Content"))
-        .collect()
-}
-
 /// The value of the header line `key:` of the file `file`, if its header has one.
 fn header_value(file: &Path, key: &str) -> Option<String> {
     let text = std::fs::read_to_string(file).unwrap_or_default();
@@ -42,7 +37,7 @@ fn header_value(file: &Path, key: &str) -> Option<String> {
 }
 
 /// The crate folder's `Cargo.toml` and every file below its `src/` and `tests/`, in path order.
-fn crate_files(dir: &Path) -> Vec<PathBuf> {
+pub(crate) fn crate_files(dir: &Path) -> Vec<PathBuf> {
     let mut files = vec![dir.join("Cargo.toml")];
     for folder in ["src", "tests"] {
         below(&dir.join(folder), &mut files);
@@ -60,6 +55,25 @@ fn below(path: &Path, out: &mut Vec<PathBuf>) {
     } else if path.is_file() {
         out.push(path.to_path_buf());
     }
+}
+
+/// The code of the generated file `text` below its header, which is the leading comment lines and
+/// the blank lines after them.
+pub(crate) fn code(text: &str) -> String {
+    let comment = |l: &&str| matches!(*l, "//" | "#") || l.starts_with("// ") || l.starts_with("# ");
+    let body: Vec<&str> = text
+        .lines()
+        .skip_while(comment)
+        .skip_while(|l| l.is_empty())
+        .collect();
+    body.join("\n") + "\n"
+}
+
+/// The SHA-256 of one line `<sha256>  <path>` for each path and SHA-256 of `files`, in the order of
+/// the paths.
+pub(crate) fn digest(files: &BTreeMap<String, String>) -> String {
+    let lines: String = files.iter().map(|(path, hash)| format!("{hash}  {path}\n")).collect();
+    sha256(lines.as_bytes())
 }
 
 /// The SHA-256 of `bytes`, in hexadecimal.

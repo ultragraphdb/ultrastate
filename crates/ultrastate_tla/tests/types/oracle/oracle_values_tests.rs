@@ -79,7 +79,7 @@ fn a_string_is_the_string_of_its_text_however_often_it_is_asked_for() {
 }
 
 #[test]
-fn values_tla_rs_cannot_compare_are_unequal() {
+pub fn values_tla_rs_cannot_compare_are_unequal() {
     let oracle = synod_oracle();
     assert!(oracle.equal(&Value::Int(1), &Value::Int(1)));
     assert!(!oracle.equal(&Value::Int(1), &Value::Int(2)));

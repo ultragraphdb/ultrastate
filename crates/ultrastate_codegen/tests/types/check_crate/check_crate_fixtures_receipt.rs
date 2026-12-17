@@ -10,14 +10,18 @@
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
-use super::check_workspace::{check, scratch, target};
+use sha2::Digest;
+
+use super::check_workspace::{check, refused_list, scratch, target};
 use super::{spec, workspace};
 
-/// The run of `name`'s check binary in mode `receipt` with `args`, writing to `file`.
+/// The run of `name`'s check binary in mode `receipt` with the repository's list of refused errors
+/// and `args`, writing to `file`.
 fn receipt(name: &str, file: &Path, args: &[&str]) -> Output {
     let _dir = workspace();
     let to = format!("--receipt={}", file.display());
-    let mut all = vec!["receipt", to.as_str()];
+    let list = format!("--refused={}", refused_list().display());
+    let mut all = vec!["receipt", to.as_str(), list.as_str()];
     all.extend(args);
     check(name, &all)
 }
@@ -28,6 +32,14 @@ fn printed(output: &Output) -> (String, String) {
         String::from_utf8_lossy(&output.stdout).into_owned(),
         String::from_utf8_lossy(&output.stderr).into_owned(),
     )
+}
+
+/// The failures of `name`'s receipt, written to the scratch folder `case`, and the exit code.
+pub(super) fn receipt_of(name: &str, case: &str) -> (String, Option<i32>) {
+    let file = receipt_file(case);
+    let output = receipt(name, &file, &["--threads=2"]);
+    assert!(!file.exists());
+    (printed(&output).1, output.status.code())
 }
 
 /// The file of a receipt in the scratch folder `case`.
@@ -67,12 +79,12 @@ fn a_passing_fixture_writes_its_receipt_and_verify_accepts_it_at_other_threads()
         "- **Bisimulation.** ",
         "## Disagreements\n\nNone.",
         "- That the checks catch a bug: no control was run.\n",
+        "- Configuration `MixedCluster.cfg`: `",
+        "- Module `MixedNode.tla`: `",
+        "## Run\n\nFor information: `--verify` does not compare it.\n\n- Check crate: `mixed_check`, ",
         "- Generator: `ultrastate_codegen 0.1.0 (gen)`: ",
         "- Inputs: `sha256 ",
-        "- `MixedCluster.cfg`: `",
-        "- `MixedNode`: `",
-        "\nThe code below the headers, by the SHA-256 of the `Content:` lines of the ",
-        "## Run\n\nNot compared by `--verify`: it changes from run to run.\n\n- Threads: 1\n",
+        "\n- Threads: 1\n",
     ] {
         assert!(text.contains(part), "{part} in\n{text}");
     }
@@ -124,6 +136,84 @@ fn a_receipt_names_the_obligations_budget_and_each_replaced_definition() {
     );
 }
 
+/// The receipt `text` with the SHA-256 of what stands above its last line.
+fn resealed(text: &str) -> String {
+    let (above, _) = text.split_at(text.rfind("Content: ").unwrap());
+    format!("{above}Content: {}\n", sha256(above))
+}
+
+/// The SHA-256 of `text`, in hexadecimal.
+fn sha256(text: &str) -> String {
+    let digest = sha2::Sha256::digest(text.as_bytes());
+    digest.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+/// The SHA-256 a receipt names the crate in `dir` by.
+fn crate_sha256(dir: &Path, files: &[&str]) -> String {
+    let lines: String = (files.iter())
+        .map(|path| {
+            let text = std::fs::read_to_string(dir.join(path)).unwrap();
+            // The first blank line ends the header.
+            let (_, code) = text.split_once("\n\n").unwrap();
+            format!("{}  {path}\n", sha256(code))
+        })
+        .collect();
+    sha256(&lines)
+}
+
+#[test]
+fn a_receipt_names_the_specification_the_core_and_the_list_by_content_and_seals_its_text() {
+    let file = receipt_file("receipt_sources");
+    let output = receipt("mixed", &file, &["--threads=2"]);
+    assert_eq!(output.status.code(), Some(0), "{:?}", printed(&output));
+    let text = std::fs::read_to_string(&file).unwrap();
+    assert_eq!(resealed(&text), text);
+    let read = |path: &Path| std::fs::read_to_string(path).unwrap();
+    let core = crate_sha256(&workspace().join("mixed"), &["Cargo.toml", "src/lib.rs"]);
+    let list = sha256(&read(&refused_list()));
+    let mut names = vec![
+        format!("- Core `mixed`: `{core}`\n- Version `tla-rs`: `"),
+        format!("- Refused errors `conformance/refused/checks.txt`: `{list}`\n"),
+    ];
+    for (kind, name) in [
+        ("Configuration", "MixedCluster.cfg"),
+        ("Module", "MixedCluster.tla"),
+        ("Module", "MixedNode.tla"),
+    ] {
+        let digest = sha256(&read(&spec().join(name)));
+        names.push(format!("- {kind} `{name}`: `{digest}`\n"));
+    }
+    let (above, run) = text.split_once("\n## Run\n").unwrap();
+    for name in names {
+        assert!(above.contains(&name), "{name} in\n{above}");
+    }
+    for word in ["Check crate", "Generator", "Inputs"] {
+        assert!(!above.contains(&format!("- {word}")), "{word} in\n{above}");
+        assert!(run.contains(&format!("- {word}")), "{word} in\n{run}");
+    }
+}
+
+#[test]
+fn a_receipt_needs_the_list_its_crate_was_generated_with() {
+    let file = receipt_file("receipt_list");
+    let other = file.with_file_name("checks.txt");
+    std::fs::write(&other, "ultrastate_codegen\tsteps\tanother error\n").unwrap();
+    let to = format!("--receipt={}", file.display());
+    let _dir = workspace();
+    for verify in [&[][..], &["--verify"]] {
+        let without = check("mixed", &[&["receipt", to.as_str()], verify].concat());
+        assert_eq!(without.status.code(), Some(2), "{:?}", printed(&without));
+        assert!(printed(&without).1.contains("--refused="));
+        let list = format!("--refused={}", other.display());
+        let wrong = check("mixed", &[&["receipt", &to, &list], verify].concat());
+        assert_eq!(wrong.status.code(), Some(2), "{:?}", printed(&wrong));
+        let (out, err) = printed(&wrong);
+        assert!(err.contains("generate the crate again"), "{err}");
+        assert_eq!(out, "", "a check ran");
+        assert!(!file.exists());
+    }
+}
+
 #[test]
 fn verify_refuses_a_receipt_that_differs_above_the_run_and_ignores_the_run() {
     let file = receipt_file("receipt_verify");
@@ -132,6 +222,15 @@ fn verify_refuses_a_receipt_that_differs_above_the_run_and_ignores_the_run() {
     let text = std::fs::read_to_string(&file).unwrap();
     let timed = text.replace("- Threads: 2", "- Threads: 64");
     std::fs::write(&file, &timed).unwrap();
+    let edited = receipt("mixed", &file, &["--threads=2", "--verify"]);
+    assert_eq!(edited.status.code(), Some(1), "{:?}", printed(&edited));
+    let why = "the file was edited: its last line is not the SHA-256 of its text\n";
+    assert!(
+        printed(&edited).1.starts_with(why),
+        "{:?}",
+        printed(&edited)
+    );
+    std::fs::write(&file, resealed(&timed)).unwrap();
     let timed_verify = receipt("mixed", &file, &["--threads=2", "--verify"]);
     assert_eq!(
         timed_verify.status.code(),
@@ -158,7 +257,7 @@ fn verify_refuses_a_receipt_that_differs_above_the_run_and_ignores_the_run() {
 }
 
 #[test]
-fn a_failing_check_writes_no_receipt_and_names_the_failure() {
+pub(super) fn a_failing_check_writes_no_receipt_and_names_the_failure() {
     let file = receipt_file("receipt_failing");
     std::fs::write(&file, "kept\n").unwrap();
     let output = receipt("wide", &file, &["--threads=2"]);
@@ -173,7 +272,7 @@ fn a_failing_check_writes_no_receipt_and_names_the_failure() {
 }
 
 #[test]
-fn a_control_the_checks_do_not_catch_fails_the_receipt() {
+pub(super) fn a_control_the_checks_do_not_catch_fails_the_receipt() {
     let file = receipt_file("receipt_control");
     let control = target().join("debug/mixed_check");
     let flag = format!("--control={}", control.display());
@@ -198,6 +297,7 @@ fn the_receipt_flags_go_with_the_mode_receipt_alone() {
         &["plain", "--receipt=x.md"][..],
         &["steps", "--verify"],
         &["edges", "--control=x"],
+        &["alpha", "--refused=x"],
         &["receipt", "--max_states=10"],
     ] {
         let output = check("mixed", args);
@@ -213,7 +313,7 @@ fn config_flag(cfg: &str) -> String {
 }
 
 #[test]
-fn a_specification_that_explores_other_steps_than_next_fails_the_receipt() {
+pub(super) fn a_specification_that_explores_other_steps_than_next_fails_the_receipt() {
     let file = receipt_file("receipt_probe");
     let output = receipt(
         "mixed",

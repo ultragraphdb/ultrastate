@@ -17,7 +17,7 @@ const FORGET_ONE_VOTE: (&str, &str) = (
 );
 
 #[test]
-fn a_field_updated_in_part_below_a_sentinel_record_is_read() {
+pub fn a_field_updated_in_part_below_a_sentinel_record_is_read() {
     let _peak_mb = in_own_process(
         module_path!(),
         "a_field_updated_in_part_below_a_sentinel_record_is_read",
@@ -41,7 +41,7 @@ fn a_field_updated_in_part_below_a_sentinel_record_is_read() {
 }
 
 #[test]
-fn an_operator_the_configuration_replaces_is_read_through_its_replacement() {
+pub fn an_operator_the_configuration_replaces_is_read_through_its_replacement() {
     let _peak_mb = in_own_process(
         module_path!(),
         "an_operator_the_configuration_replaces_is_read_through_its_replacement",

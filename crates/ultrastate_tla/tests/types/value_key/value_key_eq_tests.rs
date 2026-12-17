@@ -23,7 +23,7 @@ fn equal(a: &Value, b: &Value) -> bool {
     clippy::mutable_key_type,
     reason = "a ValueKey hashes by a fingerprint fixed when it is built"
 )]
-fn keys_are_equal_exactly_when_values_are() {
+pub fn keys_are_equal_exactly_when_values_are() {
     let states = reachable(60);
     let mut sample: Vec<Value> = pairs(&states, 400)
         .into_iter()

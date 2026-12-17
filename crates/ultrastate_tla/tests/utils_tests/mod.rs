@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 pub mod process;
+#[path = "../../../ultrastate_reads/tests/utils_tests/refused_errors.rs"]
+pub mod refused_errors;
 pub mod synod_values;
 
 use std::path::PathBuf;

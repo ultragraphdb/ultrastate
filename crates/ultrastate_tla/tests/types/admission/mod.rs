@@ -4,4 +4,4 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #[cfg(test)]
-mod admission_records_tests;
+pub mod admission_records_tests;

@@ -1,6 +1,6 @@
 # Receipt of `vsr_log`
 
-Written by `vsr_log_check receipt` from the results of the checks it ran, all of which passed; a run with a failing check writes no receipt. `vsr_log_check receipt --verify` runs the checks again and fails unless everything above the section "Run" is unchanged.
+Written by `vsr_log_check receipt` from the results of the checks it ran, all of which passed; a run with a failing check writes no receipt. `vsr_log_check receipt --verify` runs the checks again and fails unless everything above the section "Run" is unchanged. The last line holds the SHA-256 of every byte above that line.
 
 ## Model
 
@@ -56,28 +56,29 @@ None. `tla-rs` found no invariant or property violated, α no failure, and the o
 
 ## Sources
 
-The headers of the files of `vsr_log` and `vsr_log_check` record the generator, the parser, the SHA-256 of the files the generator read, and the obligations, each value with the files that carry it:
+The claims depend on the specification, the core and the errors the checks refuse, each by its SHA-256, and on `tla-rs`, by its commit. `make check-receipts` of ultrastate compares them with the files in the checkout:
 
+- Configuration `MCVsrClusterLog.cfg`: `fa9d7966f7c3d14a0dee8094b301740d8e22a4d847958b3f5fe3b23e099f4271`
+- Module `MCVsrClusterLog.tla`: `92d0bfc706035ba5bc5f21057789b2e12cc49dabab42074d5dfff72abb9258bb`
+- Module `MCVsrCluster.tla`: `196ecee0a367cbd082c910641cbdf09153414b2b41a6151e9d2489beafd2502c`
+- Module `VsrCluster.tla`: `0e5b3cb5c74561767d5437f0672fc659d340b74157fa7c8b3d95604fb5f38bd4`
+- Module `VsrReplica.tla`: `5422806085cb1a9a6a1178f14822fb5f384851d83dc928e1c8d18e3b4fe95e76`
+- Module `BoundedSeq.tla`: `3147ada1b02c5c034ace11a1317f39d411e446cbe13e7365ad71b60e16ba8f34`
+- Core `vsr_log`: `dccd5e4056bcda0c1384439815b9dd9265f2e8ae76b6776c46b13949798d3fc4`
+- Version `tla-rs`: `f1f6c668965d044d0e055e080f4ce932b3903b46`
+- Refused errors `conformance/refused/checks.txt`: `fa7d01b6ac4c811ae0aa4244b6eddfa13e4c8ec2407c159d9063af8a44f0b147`
+
+A file of the specification counts whole, comments included. The core counts by the code of its 46 files below their headers: its SHA-256 is that of one line `<sha256>  <path>` for each, in the order of the paths.
+
+## Run
+
+For information: `--verify` does not compare it.
+
+- Check crate: `vsr_log_check`, 82 files, SHA-256 `4db2d55cca29e323e594d5452d69cd0a4b7cda66d500e5a763833e3b6557722a`
 - Generator: `ultrastate_codegen 0.1.0 (gen)`: 128 files
 - Parser: `tla-rs f1f6c668965d`: 128 files
 - Inputs: `sha256 7ad7e87cb374590f04cdf46484e72bce9041626e2bc95c4bd72a22fdf4b2513d`: 128 files
 - Obligations: `checked, budget 200000000`: 128 files
-
-The code below the headers, by the SHA-256 of the `Content:` lines of the 128 files in path order: `d153ff87343f2c39f3e4f02b46e11d7590424019530eb163a592a9fc65b7fef4`.
-
-The checks ran on `tla-rs` f1f6c668965d044d0e055e080f4ce932b3903b46, `ultrastate_tla`'s pin. The specification, by the SHA-256 of the configuration and of each module the model reads:
-
-- `MCVsrClusterLog.cfg`: `fa9d7966f7c3d14a0dee8094b301740d8e22a4d847958b3f5fe3b23e099f4271`
-- `MCVsrClusterLog`: `92d0bfc706035ba5bc5f21057789b2e12cc49dabab42074d5dfff72abb9258bb`
-- `MCVsrCluster`: `196ecee0a367cbd082c910641cbdf09153414b2b41a6151e9d2489beafd2502c`
-- `VsrCluster`: `0e5b3cb5c74561767d5437f0672fc659d340b74157fa7c8b3d95604fb5f38bd4`
-- `VsrReplica`: `5422806085cb1a9a6a1178f14822fb5f384851d83dc928e1c8d18e3b4fe95e76`
-- `BoundedSeq`: `3147ada1b02c5c034ace11a1317f39d411e446cbe13e7365ad71b60e16ba8f34`
-
-## Run
-
-Not compared by `--verify`: it changes from run to run.
-
 - Threads: 16
 - alpha: 0.0 s
 - obligations: 13.0 s
@@ -85,3 +86,5 @@ Not compared by `--verify`: it changes from run to run.
 - steps: 4.3 s
 - tla-rs and edges: 42.3 s
 - Total: 133.1 s
+
+Content: 00c0145577be9f25d69aed1ef030547f88277afcccdf8afbab181c8bbda600be

@@ -30,6 +30,6 @@ mod shortest_tests;
 #[cfg(test)]
 mod side_by_side_tests;
 #[cfg(test)]
-mod sweep_exhaustive_tests;
+pub mod sweep_exhaustive_tests;
 #[cfg(test)]
-mod sweep_tests;
+pub mod sweep_tests;

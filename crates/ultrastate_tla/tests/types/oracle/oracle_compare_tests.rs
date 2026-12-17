@@ -60,7 +60,7 @@ fn the_initial_successors_agree_with_repeats_counted() {
 
 /// As many states on each side, but one differs: the comparison names it on each side.
 #[test]
-fn a_different_successor_of_the_same_count_disagrees_and_names_both_sides() {
+pub fn a_different_successor_of_the_same_count_disagrees_and_names_both_sides() {
     let oracle = synod_oracle();
     let generated = [tried(0), initial()];
     let c = oracle.compare_successors(&initial(), &generated).unwrap();
@@ -83,7 +83,7 @@ fn a_different_successor_of_the_same_count_disagrees_and_names_both_sides() {
 }
 
 #[test]
-fn a_missing_successor_is_named_on_the_spec_side_only() {
+pub fn a_missing_successor_is_named_on_the_spec_side_only() {
     let c = synod_oracle()
         .compare_successors(&initial(), &[tried(0)])
         .unwrap();
@@ -93,7 +93,7 @@ fn a_missing_successor_is_named_on_the_spec_side_only() {
 }
 
 #[test]
-fn the_initial_state_agrees_and_another_does_not() {
+pub fn the_initial_state_agrees_and_another_does_not() {
     let oracle = synod_oracle();
     let agreed = oracle.compare_init(&[initial()]).unwrap();
     assert!(agreed.agrees());
@@ -107,7 +107,7 @@ fn the_initial_state_agrees_and_another_does_not() {
 }
 
 #[test]
-fn a_state_of_the_wrong_width_is_refused() {
+pub fn a_state_of_the_wrong_width_is_refused() {
     let state = initial();
     let error = synod_oracle()
         .compare_successors(&state[..2], &[])

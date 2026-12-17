@@ -22,23 +22,40 @@ fn assert_refused(cases: &[(&str, &str)]) {
     }
 }
 
+const NOT_KNOWN: &str = "an item not known";
+
 #[test]
-fn an_item_is_of_a_known_kind() {
-    let not_known = "an item not known";
+pub fn a_static_is_refused_in_a_module_and_in_a_function() {
     assert_refused(&[
-        ("static COUNT: u8 = 0;", not_known),
-        ("fn f() { static COUNT: u8 = 0; }", not_known),
-        ("extern \"C\" { fn f(); }", not_known),
-        ("macro_rules! m { () => {} }", not_known),
-        ("include!(\"other.rs\");", not_known),
-        ("trait Places { fn get_mut(&mut self); }", not_known),
-        ("extern crate std;", not_known),
-        ("union Bits { a: u8 }", not_known),
+        ("static COUNT: u8 = 0;", NOT_KNOWN),
+        ("fn f() { static COUNT: u8 = 0; }", NOT_KNOWN),
     ]);
 }
 
 #[test]
-fn an_attribute_is_known() {
+pub fn a_foreign_function_is_refused() {
+    assert_refused(&[("extern \"C\" { fn f(); }", NOT_KNOWN)]);
+}
+
+#[test]
+pub fn an_item_a_macro_gives_is_refused() {
+    assert_refused(&[
+        ("macro_rules! m { () => {} }", NOT_KNOWN),
+        ("include!(\"other.rs\");", NOT_KNOWN),
+    ]);
+}
+
+#[test]
+pub fn a_trait_an_extern_crate_and_a_union_are_refused() {
+    assert_refused(&[
+        ("trait Places { fn get_mut(&mut self); }", NOT_KNOWN),
+        ("extern crate std;", NOT_KNOWN),
+        ("union Bits { a: u8 }", NOT_KNOWN),
+    ]);
+}
+
+#[test]
+pub fn an_attribute_is_known() {
     assert_refused(&[
         ("#[cfg(test)] fn f() {}", "the attribute cfg"),
         ("#[cfg(test)] use crate::f;", "the attribute cfg"),
@@ -51,43 +68,50 @@ fn an_attribute_is_known() {
 }
 
 #[test]
-fn an_import_names_an_item_of_the_core() {
+pub fn an_import_names_an_item_of_the_core() {
     let unnamed = "an import that names no item";
     assert_refused(&[
         ("use crate::{f as g};", unnamed),
         ("use crate::f as g;", unnamed),
         ("use crate::operators::*;", unnamed),
         ("use crate::{a::b, c};", unnamed),
-        (
-            "use core::mem::swap;",
-            "an import from the standard library",
-        ),
     ]);
     assert_eq!(refused("use crate::operators::{f, g};"), None);
 }
 
 #[test]
-fn equality_is_the_derived_one() {
-    let not_known = "an item not known";
-    assert_refused(&[
-        ("impl PartialEq for A {}", not_known),
-        ("impl From<u8> for A {}", not_known),
-    ]);
-    assert_eq!(refused("impl From<A> for Event {}"), None);
+pub fn an_import_from_the_standard_library_is_refused() {
+    assert_refused(&[(
+        "use core::mem::swap;",
+        "an import from the standard library",
+    )]);
+}
+
+#[test]
+pub fn equality_is_the_derived_one() {
+    assert_refused(&[("impl PartialEq for A {}", NOT_KNOWN)]);
     assert_eq!(refused("impl core::fmt::Debug for A {}"), None);
 }
 
 #[test]
-fn an_expression_is_safe_and_calls_no_other_macro() {
-    assert_refused(&[
-        ("fn f() { unsafe { g() } }", "unsafe code"),
-        ("const A: bool = cfg!(debug_assertions);", "the macro cfg"),
-    ]);
+pub fn a_conversion_is_one_into_event() {
+    assert_refused(&[("impl From<u8> for A {}", NOT_KNOWN)]);
+    assert_eq!(refused("impl From<A> for Event {}"), None);
+}
+
+#[test]
+pub fn unsafe_code_is_refused() {
+    assert_refused(&[("fn f() { unsafe { g() } }", "unsafe code")]);
+}
+
+#[test]
+pub fn a_macro_is_an_assertion() {
+    assert_refused(&[("const A: bool = cfg!(debug_assertions);", "the macro cfg")]);
     assert_eq!(refused("fn f() { debug_assert!(a); }"), None);
 }
 
 #[test]
-fn a_module_has_its_file_among_those_given() {
+pub fn a_module_has_its_file_among_those_given() {
     let parse = |files: &[(&str, &str)]| CoreSource::parse(files).err().map(|e| e.to_string());
     let root = "#![no_std] mod a; struct Node { x: u8 }";
     let lost = Some("src/lib.rs holds the module a of no file given".to_owned());
@@ -108,7 +132,7 @@ fn a_module_has_its_file_among_those_given() {
 }
 
 #[test]
-fn the_root_file_is_without_the_standard_library() {
+pub fn the_root_file_is_without_the_standard_library() {
     let node = "struct Node { a: u8 }";
     let error = CoreSource::parse(&[("src/lib.rs", node)]).err().unwrap();
     assert_eq!(error.to_string(), "src/lib.rs holds the standard library");

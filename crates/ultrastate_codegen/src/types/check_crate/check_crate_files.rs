@@ -8,11 +8,12 @@ use std::path::Path;
 
 use super::CheckCrate;
 use crate::GeneratedFile;
+use crate::utils::files::sha256;
 use crate::utils::wrap::inner_doc;
 
 /// The files of a check crate that do not depend on the specification but through the names
 /// they substitute, by path below `src/`. The texts are in `templates/check/`.
-const TEMPLATES: [(&str, &str); 39] = [
+const TEMPLATES: [(&str, &str); 41] = [
     (
         "main.rs",
         include_str!("../../../templates/check/main.rs.in"),
@@ -122,6 +123,14 @@ const TEMPLATES: [(&str, &str); 39] = [
         include_str!("../../../templates/check/obligation_steps_worker.rs.in"),
     ),
     (
+        "types/receipt_sources/mod.rs",
+        include_str!("../../../templates/check/receipt_sources.rs.in"),
+    ),
+    (
+        "types/receipt_sources/receipt_sources_display.rs",
+        include_str!("../../../templates/check/receipt_sources_display.rs.in"),
+    ),
+    (
         "types/step_reads/mod.rs",
         include_str!("../../../templates/check/step_reads.rs.in"),
     ),
@@ -183,6 +192,9 @@ const CAPACITY: [&str; 2] = [
                  and the obligations check every step's outbox against it.",
 ];
 
+/// The errors the checks of a receipt refuse, which the tests plant.
+const REFUSED: &str = include_str!("../../../../../conformance/refused/checks.txt");
+
 /// The tests of a check crate, by path below `tests/`. The texts are in `templates/check/`.
 const TEST_TEMPLATES: [(&str, &str); 3] = [
     (
@@ -198,9 +210,6 @@ const TEST_TEMPLATES: [(&str, &str); 3] = [
         include_str!("../../../templates/check/run_tests.rs.in"),
     ),
 ];
-
-/// The most evaluations of the obligations' check that the check crate's tests repeat by default.
-const MOST_REPEATED: u64 = 10_000_000;
 
 impl CheckCrate<'_> {
     /// The crate: its manifest and every file below `src/` and `tests/`. Each body lacks the
@@ -262,8 +271,8 @@ impl CheckCrate<'_> {
     /// `text` with the names of this crate, its core and the cluster in place of `__CHECK__`,
     /// `__CORE__`, `__MODEL__`, `__CLUSTER__` and `__NODES__`, and the obligations' budget, as
     /// `200_000_000`, in place of `__BUDGET__`; `__CAPACITY__` and `__REPLACED__` give way to what
-    /// the receipt says of the definitions the configuration replaces, `__LONG__` to the
-    /// attribute that ignores a long test, and `__REF__` to how a function takes a `Node`.
+    /// the receipt says of the definitions the configuration replaces, `__REFUSED__` to the SHA-256
+    /// of the list of refused errors, and `__REF__` to how a function takes a `Node`.
     fn substitute(&self, text: &str) -> String {
         let [written, replaced] = CAPACITY;
         let capacity = if self.capacity_written {
@@ -273,7 +282,7 @@ impl CheckCrate<'_> {
         };
         text.replace("__CAPACITY__", capacity)
             .replace("__REPLACED__", &self.replaced())
-            .replace("__LONG__", &self.long())
+            .replace("__REFUSED__", &sha256(REFUSED))
             .replace("__CHECK__", &self.name())
             .replace("__CORE__", &self.core)
             .replace("__MODEL__", &self.model_name())
@@ -281,18 +290,6 @@ impl CheckCrate<'_> {
             .replace("__NODES__", self.cluster.nodes())
             .replace("__BUDGET__", &grouped(self.budget))
             .replace("__REF__", self.node_ref())
-    }
-
-    /// The attribute that ignores the test on the obligations' pairs when their check ran more
-    /// than `MOST_REPEATED` evaluations; empty otherwise.
-    fn long(&self) -> String {
-        if self.evaluations <= MOST_REPEATED {
-            return String::new();
-        }
-        format!(
-            "#[ignore = \"repeats {} evaluations: run the mode obligation_steps\"]\n",
-            grouped(self.evaluations)
-        )
     }
 
     /// The statements that add to the receipt's gaps each definition but the core's `NodeOut`
@@ -358,7 +355,8 @@ impl CheckCrate<'_> {
              mod values;\n\npub use errors::{{CheckError, DecodeError}};\npub use \
              traits::{{Alpha, AlphaState, Decode}};\npub use types::{{AlphaCheck, AlphaCount, \
              CheckArgs, CheckMode, CheckReport, ConformanceReceipt, ControlRun, EdgeCounts, \
-             ObligationSteps, StepAgreement, StepReads, SuccessorSets, {model}}};\npub use \
+             ObligationSteps, ReceiptSources, StepAgreement, StepReads, SuccessorSets, \
+             {model}}};\npub use \
              utils::receipt::{{verify_receipt, write_receipt}};\npub use utils::run::run;\n",
             model = self.model_name()
         )
@@ -376,6 +374,7 @@ impl CheckCrate<'_> {
             ("control_run", "ControlRun".to_owned()),
             ("edge_counts", "EdgeCounts".to_owned()),
             ("obligation_steps", "ObligationSteps".to_owned()),
+            ("receipt_sources", "ReceiptSources".to_owned()),
             ("step_agreement", "StepAgreement".to_owned()),
             ("step_reads", "StepReads".to_owned()),
             ("successor_sets", "SuccessorSets".to_owned()),

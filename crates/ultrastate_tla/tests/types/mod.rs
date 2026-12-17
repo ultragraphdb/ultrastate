@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #[cfg(test)]
-mod admission;
+pub mod admission;
 #[cfg(test)]
 mod admitted_pair;
 #[cfg(test)]
@@ -18,9 +18,9 @@ mod cluster_types_tests;
 #[cfg(test)]
 mod int_domain_tests;
 #[cfg(test)]
-mod model_check;
+pub mod model_check;
 #[cfg(test)]
-mod node_steps;
+pub mod node_steps;
 #[cfg(test)]
 mod node_types_tests;
 #[cfg(test)]
@@ -32,17 +32,17 @@ mod obligation_settings;
 #[cfg(test)]
 mod obligation_subject;
 #[cfg(test)]
-mod obligations;
+pub mod obligations;
 #[cfg(test)]
 mod operator_report;
 #[cfg(test)]
-mod oracle;
+pub mod oracle;
 #[cfg(test)]
 mod pair_visit;
 #[cfg(test)]
-mod read_analyzer;
+pub mod read_analyzer;
 #[cfg(test)]
-mod read_set;
+pub mod read_set;
 #[cfg(test)]
 mod refusal;
 #[cfg(test)]
@@ -52,9 +52,9 @@ mod spec_paths;
 #[cfg(test)]
 mod step_arm;
 #[cfg(test)]
-mod subset_check;
+pub mod subset_check;
 #[cfg(test)]
-mod tla_model_tests;
+pub mod tla_model_tests;
 #[cfg(test)]
 mod tla_module_tests;
 #[cfg(test)]
@@ -62,6 +62,6 @@ mod tla_type;
 #[cfg(test)]
 mod value_domain;
 #[cfg(test)]
-mod value_key;
+pub mod value_key;
 #[cfg(test)]
 mod violation;

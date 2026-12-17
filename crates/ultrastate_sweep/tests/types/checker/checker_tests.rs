@@ -31,7 +31,7 @@ fn a_dropped_run_stops() {
 }
 
 #[test]
-fn a_panic_in_the_model_fails_the_outcome() {
+pub fn a_panic_in_the_model_fails_the_outcome() {
     for checker in [
         Panicker.checker().threads(2).spawn_bfs().join(),
         Panicker.checker().threads(2).spawn_dfs().join(),
@@ -56,7 +56,7 @@ fn the_model_is_the_one_checked() {
 }
 
 #[test]
-fn discoveries_are_named_and_classified() {
+pub fn discoveries_are_named_and_classified() {
     let checker = DGraph::with_properties(vec![
         Property::always("below 2", |_, s| *s < 2),
         Property::sometimes("is 1", |_, s| *s == 1),
@@ -120,7 +120,7 @@ impl Model for Shifting {
 }
 
 #[test]
-fn a_path_that_does_not_replay_fails_the_outcome() {
+pub fn a_path_that_does_not_replay_fails_the_outcome() {
     let checker = Shifting(AtomicUsize::new(0)).checker().spawn_bfs().join();
     assert!(matches!(checker.outcome(), Err(SweepError::Replay { .. })));
     assert_eq!(checker.discovery("is 2"), None);

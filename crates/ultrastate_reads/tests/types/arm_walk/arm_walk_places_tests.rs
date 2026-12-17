@@ -19,7 +19,7 @@ fn an_item_or_its_field_is_written_without_a_read() {
 }
 
 #[test]
-fn the_index_the_value_and_the_item_are_read_where_used() {
+pub fn the_index_the_value_and_the_item_are_read_where_used() {
     assert_eq!(
         reads(&place("at_mut(&mut r.votes, s.me)", "*slot = s.bal;")),
         "bal me"
@@ -30,7 +30,7 @@ fn the_index_the_value_and_the_item_are_read_where_used() {
 }
 
 #[test]
-fn a_copy_of_a_field_is_read_when_written_in_part() {
+pub fn a_copy_of_a_field_is_read_when_written_in_part() {
     let body = "{ let mut a = s.votes; if let Some(p) = at_mut(&mut a, 1) { *p = x; } quiet(s) }";
     assert_eq!(reads(body), "votes");
     let other = "{ let mut a = x; if let Some(p) = at_mut(&mut a, 1) { *p = x; } quiet(s) }";
@@ -38,7 +38,7 @@ fn a_copy_of_a_field_is_read_when_written_in_part() {
 }
 
 #[test]
-fn a_write_that_is_not_to_a_place_reads_the_whole_node() {
+pub fn a_write_that_is_not_to_a_place_reads_the_whole_node() {
     let unknown = "! an assignment is not followed";
     assert_eq!(reads("{ let mut r = s; r = x; quiet(r) }"), unknown);
     assert_eq!(
@@ -54,7 +54,7 @@ fn a_write_that_is_not_to_a_place_reads_the_whole_node() {
 }
 
 #[test]
-fn only_the_one_function_known_gives_a_place() {
+pub fn only_the_one_function_known_gives_a_place() {
     let function = |name: &str, bound: &str, body: &str| {
         format!(
             "/// A place.
@@ -82,7 +82,7 @@ fn only_the_one_function_known_gives_a_place() {
 }
 
 #[test]
-fn a_place_is_bound_by_some_of_a_field_of_the_node() {
+pub fn a_place_is_bound_by_some_of_a_field_of_the_node() {
     let unknown = "! an expression is not followed";
     for at in [
         "at_mut(&mut s.votes.got, x)",

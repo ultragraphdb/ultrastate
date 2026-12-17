@@ -23,7 +23,7 @@ fn the_steps_of_a_node_are_the_oracles_steps() {
 }
 
 #[test]
-fn a_node_or_event_outside_its_set_is_an_error() {
+pub fn a_node_or_event_outside_its_set_is_an_error() {
     let oracle = synod_oracle();
     let outside = Priest {
         last_tried: 7,

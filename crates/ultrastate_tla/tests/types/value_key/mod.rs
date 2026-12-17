@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #[cfg(test)]
-mod value_key_eq_tests;
+pub mod value_key_eq_tests;
 #[cfg(test)]
 mod value_key_hash_tests;
 #[cfg(test)]

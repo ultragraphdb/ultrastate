@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Rerun the models of conformance/expected.tsv with tla-rs and compare each result with TLC's.
 
-    TLA_RS=/path/to/tla-rs scripts/conformance-gate.py [--tier ci|all] [--only ID ...]
+    TLA_RS=/path/to/tla-rs scripts/conformance-gate.py [--tier ci|all | --all | --only ID ...]
                                                        [--cap-mb 4000] [--workers auto]
 
 TLA_RS names the tla-rs binary; without it, `tla-rs` is looked up on PATH. Each model runs on
@@ -20,21 +20,30 @@ Before the models, two self-tests must fail as required, or the gate fails:
 - the fixture conformance/fixtures/wrong-count.tsv records a wrong distinct count, and the gate
   must refuse it, naming the model and the count;
 - PaxosCommit runs under a 64 MB cap, and the watchdog must end it, naming the cap and the peak.
+conformance/refused/gate.txt must list the errors of these self-tests, and no others.
 
-The table itself must be well formed: every row records a verdict and both counts, and names a
-tier, `ci` or `scheduled`; the fixture holds at least one row. The tla-rs commit CI installs
-(TLA_RS_REV in .github/workflows/conformance.yml) must equal the workspace's pin in Cargo.toml.
-`tla-rs --version` names no commit, so a local run gates whatever binary TLA_RS names.
+The table itself must be well formed: every row has an id of its own, records a verdict and both
+counts, and names a tier, `ci` or `scheduled`; the fixture holds at least one row. The tla-rs
+commit CI installs (TLA_RS_REV in .github/workflows/conformance.yml) must equal the workspace's pin
+in Cargo.toml. `tla-rs --version` names no commit, so a local run gates whatever binary TLA_RS
+names.
 
-`--tier ci` selects the models for every push; the default `all` adds the scheduled ones.
-`--only` selects models by id, whatever their tier. Each run's output is kept in
-target/conformance/<id>.log, the self-tests' in self-test-<id>.log.
+The gate checks the `ci` rows and the scheduled rows without a current entry in
+conformance/scheduled.receipt.md (scripts/scheduled_models.py), and names the rows it skips.
+`--tier ci` selects the `ci` rows alone, `--all` every row, and `--only` rows by id, whatever their
+tier. Each run's output is kept in target/conformance/<id>.log, the self-tests' in
+self-test-<id>.log.
 
-Exits 1 if a self-test passes, the table is malformed, the pins disagree, or any model differs
-from its record or ends past its cap.
+After the models, the gate writes the receipt, also when a model failed: an entry for each scheduled
+row that passed, and for each current one it did not check. A row whose files changed during the run
+gets none, and the gate fails. The receipt stays as it is
+- when a self-test, the table, the list or the pins fail;
+- with `--tier ci`, and with `--only` when no scheduled row ran or an entry would be lost.
+
+Exits 1 if a self-test passes, the list or the table is wrong, the pins disagree, or any model
+differs from its record, ends past its cap or changes during the run.
 """
 import argparse
-import csv
 import os
 import pathlib
 import re
@@ -45,19 +54,25 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "scripts"))
-import spec_paths  # noqa: E402
+import receipts  # noqa: E402
+import scheduled_models  # noqa: E402
 import watchdog  # noqa: E402
+from scheduled_models import NOT_RECORDED, folders, load  # noqa: E402
 
-TABLE = ROOT / "conformance" / "expected.tsv"
+TABLE = ROOT / scheduled_models.TABLE
 CARGO = ROOT / "Cargo.toml"
 WORKFLOW = ROOT / ".github" / "workflows" / "conformance.yml"
 FIXTURE = ROOT / "conformance" / "fixtures" / "wrong-count.tsv"
 LOGS = ROOT / "target" / "conformance"
 FIELDS = ("verdict", "property", "distinct", "generated", "depth", "trace")
-NOT_RECORDED = "-"
 ALWAYS_RECORDED = ("verdict", "distinct", "generated")
 TIERS = ("ci", "scheduled")
 SELF_TEST_MODEL, SELF_TEST_CAP_MB = "PaxosCommit", 64
+# The self-tests, each with the error it plants, as conformance/refused/gate.txt lists them.
+SELF_TESTS = (
+    ("wrong-count", "a row records a count of distinct states that the model does not have"),
+    ("memory-cap", "a model takes more memory than its cap"),
+)
 
 PASS_LINE = "Model checking completed. No error has been found."
 VIOLATIONS = (
@@ -72,26 +87,33 @@ DEPTH = re.compile(r"^The depth of the complete state graph search is (\d+)\.")
 STATE = re.compile(r"^State (\d+):")
 
 
-def load(path):
-    """The rows of a results table, as dicts keyed by its header."""
-    with open(path, newline="") as f:
-        lines = [line for line in f if not line.startswith("#")]
-    return list(csv.DictReader(lines, delimiter="\t"))
-
-
 def validate(rows, path):
-    """One sentence per malformed row of a results table: a verdict or count left as a dash, or
-    an unknown tier. A table without rows is malformed too."""
+    """One sentence per malformed row of a results table: a verdict or count left as a dash, an
+    unknown tier, or the id of an earlier row. A table without rows is malformed too."""
     name = path.relative_to(ROOT)
     if not rows:
         return [f"{name}: no rows"]
-    out = []
+    out, seen = [], set()
     for row in rows:
+        if row["id"] in seen:
+            out.append(f"{name}: {row['id']}: more than one row")
+        seen.add(row["id"])
         out += [f"{name}: {row['id']}: {field} is not recorded" for field in ALWAYS_RECORDED
                 if row[field] in (NOT_RECORDED, "", None)]
         if row["tier"] not in TIERS:
             out.append(f"{name}: {row['id']}: tier {row['tier']} is none of {', '.join(TIERS)}")
     return out
+
+
+def listed():
+    """One sentence for each error that the list of refused errors or the self-tests lack."""
+    if not (ROOT / receipts.GATE).is_file():
+        return [f"{receipts.GATE} does not exist"]
+    lines = receipts.refused(receipts.GATE, ROOT)
+    return ([f"{receipts.GATE} does not list: {': '.join(test)}" for test in SELF_TESTS
+             if test not in lines]
+            + [f"no self-test plants the error of {receipts.GATE}: {': '.join(line)}"
+               for line in lines if line not in SELF_TESTS])
 
 
 def pins(cargo_text, workflow_text):
@@ -142,17 +164,6 @@ def differences(row, found):
             got = "not reported" if actual is None else f"is {actual}"
             out.append(f"{row['id']}: {field} {got}, TLC recorded {expected}")
     return out
-
-
-def folders(row):
-    """The folder of the row's model, and the folders its modules resolve from besides. A row whose
-    folder holds a `config.path` takes them from that file."""
-    folder = ROOT / row["dir"]
-    if (folder / spec_paths.FILE).is_file():
-        paths = spec_paths.read(folder)
-        return paths["config"], [paths["spec"], paths["lib"]]
-    library = row["library"]
-    return folder, [] if library == NOT_RECORDED else [ROOT / library]
 
 
 def check(tla_rs, row, cap_mb, workers, seconds, log_name=None):
@@ -213,10 +224,61 @@ def self_tests(tla_rs, table, workers):
     return failures
 
 
+def select(table, args, stale):
+    """The rows to check, and the scheduled rows left out because their entry is current. `stale`
+    holds the ids of the scheduled rows without one."""
+    if args.only:
+        return [row for row in table if row["id"] in args.only], []
+    if args.all:
+        return table, []
+    ci = [row for row in table if row["tier"] == "ci"]
+    if args.tier == "ci":
+        return ci, []
+    current = [row for row in table if row["tier"] != "ci" and row["id"] not in stale]
+    return [row for row in table if row not in current], current
+
+
+def write_receipt(before, stale, checked, passed, only):
+    """Writes the receipt of the scheduled models, with an entry for each row of `passed` and for
+    each one neither in `stale` nor in `checked`; returns one sentence for each entry left out
+    because its files changed since `before`, the checkout at the start of the run. All arguments
+    but `before` and `only` are ids. With `only`, a receipt that would lose an entry stays."""
+    try:
+        after = scheduled_models.Checkout(ROOT)
+    except (OSError, ValueError) as error:
+        return [f"{scheduled_models.FILE}: not written: {error}"]
+    if after.top != before.top:
+        return [f"{scheduled_models.FILE}: not written, the pin of tla-rs or {receipts.GATE} "
+                "changed during the run"]
+    wanted = [name for name in before.rows
+              if name in passed or name not in stale and name not in checked]
+    held = [name for name in wanted
+            if name in before.entries and before.entries[name] == after.entries.get(name)]
+    failures = [f"{name}: no entry: " + (before.unread.get(name) or after.unread.get(name)
+                                         or "its files changed during the run")
+                for name in wanted if name not in held]
+    file = ROOT / scheduled_models.FILE
+    old = file.read_bytes().decode("utf-8", errors="replace") if file.is_file() else None
+    lost = set(scheduled_models.split(old or "")[1]) - set(held)
+    if only and lost:
+        print(f"{scheduled_models.FILE}: not written, it would lose {', '.join(sorted(lost))}")
+        return failures
+    new = scheduled_models.text_of(before, held)
+    if receipts.sealed(new) != old and (held or old is not None):
+        receipts.write(file, new)
+        print(f"{scheduled_models.FILE}: written, {len(held)} of {len(before.rows)} scheduled "
+              "models have an entry")
+    return failures
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--tier", choices=("ci", "all"), default="all")
-    parser.add_argument("--only", nargs="+", metavar="ID", help="run only these models")
+    which = parser.add_mutually_exclusive_group()
+    which.add_argument("--tier", choices=("ci", "all"), default="all",
+                       help="ci: the rows of every push; all, the default: also the scheduled rows "
+                            "without a current entry in the receipt")
+    which.add_argument("--all", action="store_true", help="every row, current or not")
+    which.add_argument("--only", nargs="+", metavar="ID", help="run only these models")
     parser.add_argument("--cap-mb", type=int, default=4000, help="memory cap of each run")
     parser.add_argument("--seconds", type=float, default=3600, help="wall time cap of each run")
     parser.add_argument("--workers", default="auto", help="tla-rs workers for a model that passes")
@@ -231,31 +293,47 @@ def main():
     with open(LOGS / "version.log", "w") as out:
         watchdog.run([tla_rs, "--version"], 100, 60, stdout=out, stderr=subprocess.STDOUT)
     version = (LOGS / "version.log").read_text(errors="replace").strip()
-    print(f"conformance gate: {tla_rs} ({version}), cap {args.cap_mb:,} MB, tier {args.tier}")
+    rows_of = "every row" if args.all else "chosen rows" if args.only else f"tier {args.tier}"
+    print(f"conformance gate: {tla_rs} ({version}), cap {args.cap_mb:,} MB, {rows_of}")
 
+    # Read before the table, so that the receipt names no row that the gate did not hold tla-rs to.
+    try:
+        before = scheduled_models.Checkout(ROOT)
+    except ValueError as error:
+        sys.exit(f"conformance gate: {error}")
+    _, _, stale = scheduled_models.compare(ROOT, before)
     table = load(TABLE)
-    failures = validate(table, TABLE) + pins(CARGO.read_text(), WORKFLOW.read_text())
+    failures = validate(table, TABLE) + pins(CARGO.read_text(), WORKFLOW.read_text()) + listed()
     failures += self_tests(tla_rs, table, args.workers)
-    rows = [row for row in table
-            if (row["id"] in args.only if args.only else args.tier == "all" or row["tier"] == "ci")]
-    if args.only and len(rows) != len(args.only):
+    if args.only:
         known = {row["id"] for row in table}
         failures += [f"{name}: not in {TABLE.relative_to(ROOT)}" for name in args.only
                      if name not in known]
+    trusted = not failures
 
+    rows, current = select(table, args, stale)
+    for row in current:
+        print(f"skip  {row['id']:17} its entry in {scheduled_models.FILE} is current")
+    passed = set()
     for row in rows:
         failed, found, outcome = check(tla_rs, row, args.cap_mb, args.workers, args.seconds)
         mark = "FAIL" if failed else "ok"
         print(f"{mark:4}  {row['id']:17} {describe(found):60} "
               f"{outcome.wall_s:7.2f} s {outcome.peak_mb:7.0f} MB", flush=True)
         failures += failed
+        if not failed:
+            passed.add(row["id"])
+    checked = {row["id"] for row in rows}
+    if trusted and (checked & set(before.rows) if args.only else args.tier != "ci"):
+        failures += write_receipt(before, stale, checked, passed, args.only)
 
     if failures:
         print(f"\nconformance gate failed ({len(failures)}); outputs in {LOGS.relative_to(ROOT)}:")
         for line in failures:
             print(f"  {line}")
         sys.exit(1)
-    print(f"\nconformance gate passed: {len(rows)} models agree with TLC's records")
+    print(f"\nconformance gate passed: {len(rows)} models agree with TLC's records"
+          + (f", {len(current)} skipped" if current else ""))
 
 
 if __name__ == "__main__":

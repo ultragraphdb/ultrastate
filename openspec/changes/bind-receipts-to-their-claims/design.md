@@ -209,10 +209,10 @@ run a long exploration before pushing. Where the list of errors changed, the nig
 committed crate until someone generates its check crate again (D2); it fails and says so.
 
 **The nightly run commits nothing.** Its workflows may only read the repository. It offers each new receipt for download
-and names it in the run's summary, and a person commits it. Until then it also keeps the receipt in GitHub's cache,
-under the hash of what the receipt depends on, so the next night finds it there and does not run the check again. A
-receipt from the cache passes the same comparison as a committed one. A failed check writes no receipt, so it runs, and
-fails, each night until someone fixes it.
+and names it in the run's summary, and a person commits it. Until then it also keeps the receipt in GitHub's cache, in
+one entry with the others not yet committed, so the next night finds it there and does not run the check again. The
+entry's key is the run's id and decides nothing: a receipt from the cache passes the same comparison as a committed one,
+and a stale one is ignored. A failed check writes no receipt, so it runs, and fails, each night until someone fixes it.
 
 *Alternative:* let the workflow commit. It would need to write to `main`, where only pull requests go.
 

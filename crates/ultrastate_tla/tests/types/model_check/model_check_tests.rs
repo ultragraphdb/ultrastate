@@ -98,7 +98,7 @@ fn a_temporal_property_is_left_to_liveness_checking_under_fairness() {
 }
 
 #[test]
-fn a_property_of_an_instances_definitions_names_the_module_it_refines() {
+pub fn a_property_of_an_instances_definitions_names_the_module_it_refines() {
     let _peak_mb = in_own_process(
         module_path!(),
         "a_property_of_an_instances_definitions_names_the_module_it_refines",
@@ -124,7 +124,7 @@ fn a_property_of_an_instances_definitions_names_the_module_it_refines() {
 }
 
 #[test]
-fn a_specification_other_than_init_and_next_is_named_and_flagged() {
+pub fn a_specification_other_than_init_and_next_is_named_and_flagged() {
     let _peak_mb = in_own_process(
         module_path!(),
         "a_specification_other_than_init_and_next_is_named_and_flagged",
@@ -152,6 +152,47 @@ fn init_and_next_named_in_the_configuration_are_the_oracles() {
                 (&["Init".to_owned()][..], Some("Next"))
             );
             assert!(check.explores_init_and_next());
+        },
+    );
+}
+
+/// The search of the fixture `name` passes, and is not that of `Init` and `Next`.
+fn explores_another(name: &str) {
+    let check = checked(name, 1);
+    assert!(check.passes(), "{check:?}");
+    assert_eq!(check.next(), Some("Next"));
+    assert!(!check.explores_init_and_next());
+}
+
+#[test]
+pub fn an_initial_predicate_other_than_init_is_flagged() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "an_initial_predicate_other_than_init_is_flagged",
+        || {
+            explores_another("ClimbNarrow");
+        },
+    );
+}
+
+#[test]
+pub fn a_search_that_merges_states_by_a_view_is_flagged() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "a_search_that_merges_states_by_a_view_is_flagged",
+        || {
+            explores_another("ClimbView");
+        },
+    );
+}
+
+#[test]
+pub fn a_search_that_merges_states_by_a_symmetry_is_flagged() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "a_search_that_merges_states_by_a_symmetry_is_flagged",
+        || {
+            explores_another("ClimbSymmetry");
         },
     );
 }

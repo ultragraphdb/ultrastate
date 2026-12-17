@@ -14,12 +14,14 @@ deliberate bug, without its obligations. The receipt is the committed crate's, `
 `--config` it is that of a core the script generates too, from that configuration.
 
 The check binary's mode `receipt` then writes `out/<name>.receipt.md`, or with `--verify` fails
-unless the committed one agrees. It runs under the watchdog for at most `--seconds`.
+unless the committed one agrees. It is given the list of the errors the checks refuse,
+`conformance/refused/checks.txt`, and runs under the watchdog for at most `--seconds`.
 
 Exits with the status of the first step that fails.
 """
 import argparse
 
+import receipts
 import spec_paths
 from example_crates import ROOT, build, generator_of, step, target_folder
 
@@ -48,7 +50,8 @@ def main():
 
     release = generated if args.config else target_folder() / "release"
     receipt = [release / f"{args.name}_check", "receipt",
-               f"--receipt={spec_paths.read(ROOT / args.example)['out'] / args.name}.receipt.md"]
+               f"--receipt={spec_paths.read(ROOT / args.example)['out'] / args.name}.receipt.md",
+               f"--refused={ROOT / receipts.CHECKS}"]
     if args.control:
         receipt.append(f"--control={generated / f'{bug}_check'}")
     if args.threads:

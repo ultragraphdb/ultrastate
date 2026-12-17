@@ -156,6 +156,14 @@ class DifferencesTests(unittest.TestCase):
             "conformance/expected.tsv: M: tier CI is none of ci, scheduled",
         ])
 
+    def test_two_rows_of_one_id_are_named(self):
+        rows = [dict(row(), tier="ci"), dict(row(), tier="ci")]
+        self.assertEqual(gate.validate(rows, gate.TABLE),
+                         ["conformance/expected.tsv: M: more than one row"])
+
+    def test_the_committed_list_is_that_of_the_self_tests(self):
+        self.assertEqual(gate.listed(), [])
+
     def test_the_committed_pins_agree(self):
         self.assertEqual(gate.pins(gate.CARGO.read_text(), gate.WORKFLOW.read_text()), [])
 

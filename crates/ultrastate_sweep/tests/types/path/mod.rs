@@ -6,6 +6,6 @@
 //! Tests of `path`.
 
 #[cfg(test)]
-mod path_replay_tests;
+pub mod path_replay_tests;
 #[cfg(test)]
 mod path_tests;

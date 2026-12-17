@@ -32,6 +32,11 @@ pub fn succeeded(output: &Output, what: &str) {
     );
 }
 
+/// The list of the errors the checks refuse.
+pub fn refused_list() -> PathBuf {
+    repo().join("conformance/refused/checks.txt")
+}
+
 /// The cluster fixtures.
 pub fn cluster_fixtures() -> PathBuf {
     repo().join("crates/ultrastate_codegen/tests/fixtures/clusters")

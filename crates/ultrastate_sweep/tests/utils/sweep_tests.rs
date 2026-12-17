@@ -280,7 +280,7 @@ fn several_threads_visit_the_same_states() {
 }
 
 #[test]
-fn a_panic_on_a_thread_that_shares_the_frontier_ends_the_run() {
+pub fn a_panic_on_a_thread_that_shares_the_frontier_ends_the_run() {
     // Every thread but the first panics at its first visit, which it makes
     // only once the first shares its frontier. The threads left must stop,
     // or the first would wait for ever on the thread that panicked.

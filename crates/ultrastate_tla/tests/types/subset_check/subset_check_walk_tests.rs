@@ -72,7 +72,7 @@ fn a_substitution_is_refused_where_the_instance_writes_it() {
 }
 
 #[test]
-fn impure_and_unbounded_standard_operators_are_refused_by_name() {
+pub fn impure_and_unbounded_standard_operators_are_refused_by_name() {
     let impure = |name: &str| {
         format!("the standard operator {name}, which is not a pure, deterministic function")
     };

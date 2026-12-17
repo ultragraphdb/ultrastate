@@ -8,11 +8,15 @@
 
 The reports are excerpts of tlapm's output. The gate's own self-tests run tlapm.
 """
+import contextlib
 import importlib.util
+import io
 import pathlib
 import sys
 import tempfile
+import types
 import unittest
+from unittest import mock
 
 sys.dont_write_bytecode = True
 SCRIPTS = pathlib.Path(__file__).resolve().parent.parent
@@ -20,6 +24,7 @@ spec = importlib.util.spec_from_file_location("proof_gate", SCRIPTS / "proof-gat
 gate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gate)
 text = gate.tla_text
+records = gate.proof_records
 
 OMITTED = '''Omitted proof at File "./M.tla", line 3, characters 3-9
 File "./M.tla", line 1, character 1 to line 7, character 4:
@@ -189,6 +194,209 @@ class GateTests(unittest.TestCase):
         found = gate.examples()
         self.assertEqual(gate.left_out(found), [])
         self.assertIn("SynodProof.tla is not checked", " ".join(gate.left_out([])))
+
+
+class RunTests(unittest.TestCase):
+    """What a run of the gate proves and records, in a checkout of two examples, with the prover,
+    tla-rs and the search for both replaced."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = pathlib.Path(folder.name)
+        self.write("Cargo.toml", 'tla-tools-x = { git = "g", rev = "abc1" }\n')
+        self.write("scripts/proof-gate.py", f'TLAPM_REV = "{gate.TLAPM_REV}"\n')
+        self.write("conformance/refused/proofs.txt", "bad\tan error\n")
+        self.module("conformance/fixtures/proofs/bad/Bad.tla")
+        for name in ("a", "b"):
+            self.write(f"examples/{name}/config.path", "spec = spec\nconfig = spec/config\n"
+                       "lib = spec/lib\npaper = paper\nout = out\n")
+            self.module(f"examples/{name}/spec/S.tla", "EXTENDS Naturals, L")
+            self.module(f"examples/{name}/spec/lib/L.tla")
+            self.module(f"examples/{name}/proof/P.tla", "EXTENDS S, TLAPS")
+            self.module(f"examples/{name}/proof/Q.tla")
+        self.proved, self.failing, self.during = [], set(), lambda: None
+        self.refuses = True
+        self.find_tools = mock.Mock(return_value=("tlapm", "tla-rs", {"TLAPS", "Naturals"}))
+        fixtures = self.root / "conformance/fixtures/proofs"
+        patch = mock.patch.multiple(
+            gate, ROOT=self.root, EXAMPLES=self.root / "examples", FIXTURES=fixtures,
+            WORK=self.root / "target", REFUSALS={"bad": "refused"}, find_tools=self.find_tools,
+            prove=self.prove, evaluate_assumptions=lambda *_: [])
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def write(self, path, body):
+        (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / path).write_text(body, encoding="utf-8")
+
+    def module(self, path, body=""):
+        self.write(path, f"---- MODULE {pathlib.Path(path).stem} ----\n{body}\n====\n")
+
+    def prove(self, _tlapm, proofs, module, _args):
+        outcome = types.SimpleNamespace(wall_s=1.0, peak_mb=1.0)
+        if proofs.name == "fixture bad":
+            return (["Bad: refused"] if self.refuses else []), 1, outcome
+        self.proved.append(f"{proofs.name}/{module}")
+        self.during()
+        failed = [f"{module}: no"] if f"{proofs.name}/{module}" in self.failing else []
+        return failed, {"P": 1200, "Q": 34}[module], outcome
+
+    def run_gate(self, *options):
+        """The exit status of the gate and its output; `self.proved` holds what it proved."""
+        self.proved.clear()
+        out = io.StringIO()
+        with mock.patch.object(sys, "argv", ["proof-gate.py", "--jobs", "1", *options]), \
+                contextlib.redirect_stdout(out):
+            try:
+                gate.main()
+            except SystemExit as end:
+                return end.code, out.getvalue()
+        return 0, out.getvalue()
+
+    def record(self, name):
+        return self.root / "examples" / name / "proof/proof.receipt.md"
+
+    def status(self, name):
+        return records.compare(self.root / "examples" / name, self.root)
+
+    def proved_examples(self):
+        return sorted({name.split("/")[0] for name in self.proved})
+
+    def test_a_passing_run_writes_a_current_record_of_each_example(self):
+        self.assertEqual(self.run_gate()[0], 0)
+        self.assertEqual(sorted(self.proved), ["a/P", "a/Q", "b/P", "b/Q"])
+        self.assertEqual([self.status(name) for name in "ab"], [("current", [])] * 2)
+        body = self.record("a").read_text(encoding="utf-8")
+        self.assertEqual([(kind, name) for kind, name, _ in gate.receipts.named(body)],
+                         [("Proof", "P.tla"), ("Proof", "Q.tla"), ("Module", "L.tla"),
+                          ("Module", "S.tla"), ("Version", "tlapm"), ("Version", "tla-rs"),
+                          ("Refused errors", "conformance/refused/proofs.txt")])
+        for row in ("| `P` | 1,200 |", "| `Q` | 34 |", "| Total | 1,234 |"):
+            self.assertIn(row, body)
+
+    def test_a_second_proof_gives_the_same_record(self):
+        self.run_gate()
+        first = self.record("a").read_bytes()
+        self.run_gate("--all")
+        self.assertEqual(self.record("a").read_bytes(), first)
+
+    def test_a_failing_example_keeps_its_record_and_the_other_gets_one(self):
+        self.run_gate()
+        old = self.record("a").read_bytes()
+        self.record("b").unlink()
+        self.module("examples/a/spec/S.tla", "EXTENDS Naturals, L\nNew == 1")
+        self.failing = {"a/Q"}
+        code, out = self.run_gate()
+        self.assertEqual(code, 1)
+        self.assertIn("a: Q: no", out)
+        self.assertEqual(self.record("a").read_bytes(), old)
+        self.assertEqual(self.status("b")[0], "current")
+
+    def test_a_first_proof_that_fails_leaves_no_record(self):
+        self.failing = {"a/P"}
+        self.assertEqual(self.run_gate()[0], 1)
+        self.assertFalse(self.record("a").exists())
+
+    def test_only_what_is_not_current_is_proved(self):
+        self.run_gate()
+        self.module("examples/b/proof/Q.tla", "\\* a comment")
+        code, out = self.run_gate()
+        self.assertEqual((code, self.proved_examples()), (0, ["b"]))
+        self.assertIn("a: the record is current", out)
+        self.assertIn("b: Proof `Q.tla` differs", out)
+        self.record("a").unlink()
+        self.run_gate()
+        self.assertEqual(self.proved_examples(), ["a"])
+
+    def test_an_edited_record_is_written_again(self):
+        self.run_gate()
+        body = self.record("a").read_text(encoding="utf-8")
+        self.record("a").write_text(body.replace("1,200", "1,201"), encoding="utf-8")
+        self.run_gate("--recorded")
+        self.assertEqual(self.proved_examples(), ["a"])
+        self.assertEqual(self.record("a").read_text(encoding="utf-8"), body)
+
+    def test_with_nothing_to_prove_the_gate_still_tests_itself(self):
+        self.run_gate()
+        code, out = self.run_gate()
+        self.assertEqual((code, self.proved), (0, []))
+        self.assertIn("self-test: refused: fixture bad: Bad: refused", out)
+        self.refuses = False
+        self.assertEqual(self.run_gate()[0], 1)
+
+    def test_all_proves_every_example(self):
+        self.run_gate()
+        self.assertEqual(self.run_gate("--all")[0], 0)
+        self.assertEqual(self.proved_examples(), ["a", "b"])
+
+    def test_recorded_leaves_out_an_example_without_a_record(self):
+        self.run_gate()
+        self.record("a").unlink()
+        self.module("examples/b/spec/S.tla")
+        code, out = self.run_gate("--recorded")
+        self.assertEqual((code, self.proved_examples()), (0, ["b"]))
+        self.assertIn("a: no record, left out", out)
+        self.assertIn("self-test: refused", out)
+        self.assertFalse(self.record("a").exists())
+
+    def test_recorded_with_nothing_stale_needs_no_tool(self):
+        self.run_gate()
+        self.record("a").unlink()
+        self.find_tools.reset_mock()
+        code, out = self.run_gate("--recorded")
+        self.assertEqual((code, self.proved), (0, []))
+        self.assertNotIn("self-test", out)
+        self.find_tools.assert_not_called()
+
+    def test_all_and_recorded_exclude_each_other(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(self.run_gate("--all", "--recorded")[0], 2)
+
+    def test_no_record_after_a_failed_self_test(self):
+        self.refuses = False
+        code, out = self.run_gate()
+        self.assertEqual(code, 1)
+        self.assertIn("self-test: bad was not refused", out)
+        self.assertFalse(self.record("a").exists())
+
+    def test_the_gate_fails_when_the_list_differs_from_its_cases(self):
+        self.write("conformance/refused/proofs.txt", "bad\tan error\nother\tan error\n")
+        code, out = self.run_gate()
+        self.assertEqual(code, 1)
+        self.assertIn("self-test: other is not in the fixtures", out)
+        self.assertFalse(self.record("a").exists())
+
+    def test_no_record_of_files_that_change_while_the_gate_runs(self):
+        changes = {
+            "Proof `P.tla`": lambda: self.module("examples/a/proof/P.tla", "EXTENDS S\nA == 1"),
+            "Proof `R.tla`": lambda: self.module("examples/a/proof/R.tla"),
+            "Module `L.tla`": lambda: self.module("examples/a/spec/lib/L.tla", "A == 1"),
+            "Refused errors `conformance/refused/proofs.txt`":
+                lambda: self.write("conformance/refused/proofs.txt", "bad\tother words\n")}
+        for what, change in changes.items():
+            with self.subTest(what):
+                self.during = change
+                code, out = self.run_gate("--all")
+                self.assertEqual(code, 1)
+                self.assertIn(f"a: no record: changed while the gate ran: {what}", out)
+                self.assertFalse(self.record("a").exists())
+                self.during = lambda: None
+                (self.root / "examples/a/proof/R.tla").unlink(missing_ok=True)
+
+    def test_an_example_with_a_module_left_out_gets_no_record(self):
+        self.module("examples/a/proof/more/R.tla")
+        code, out = self.run_gate()
+        self.assertEqual(code, 1)
+        self.assertIn("examples/a/proof/more/R.tla is not checked", out)
+        self.assertFalse(self.record("a").exists())
+        self.assertEqual(self.status("b")[0], "current")
+
+
+class ListTests(unittest.TestCase):
+    def test_the_list_the_fixtures_and_the_gate_hold_the_same_cases(self):
+        folders = {folder.name for folder in gate.FIXTURES.iterdir() if folder.name != "spec"}
+        self.assertEqual(records.case_problems(gate.REFUSALS, folders), [])
 
 
 if __name__ == "__main__":

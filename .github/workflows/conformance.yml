@@ -3,15 +3,20 @@
 # Licensed under the Apache License, Version 2.0 (the "License").
 # SPDX-License-Identifier: Apache-2.0
 
-# The conformance gate (conformance/README.md): the pinned tla-rs against TLC's recorded results.
-# A push or pull request runs the `ci` tier within three minutes; the nightly run and a manual
-# run add the `scheduled` models (PaxosCommit, the Synod, Multi-Paxos and Raft clusters) and
-# `make verify-receipt-synod`:
-# the bug control, which step agreement and the successor sets must both fail, then every check
-# of the Synod receipt, the generated cluster against tla-rs on every reachable state among them,
-# and a comparison with the committed receipt. Beside it, the job `examples` runs one target of
-# the makefile each for the Synod at larger bounds and for the receipts and the further models of
-# Multi-Paxos, Viewstamped Replication and Raft.
+# The conformance gate and the receipts (conformance/README.md).
+#
+# A push or pull request runs the job `gate`: the tests of the scripts, and the pinned tla-rs
+# against TLC's recorded results on the models of the `ci` tier, within three minutes.
+#
+# The nightly run and a manual run start with the job `compare`. It compares every receipt that
+# conformance/receipts.tsv lists with the files the receipt names (scripts/check-receipts.py) and
+# passes on the make targets that write the stale and missing ones. The job `receipts` runs each of
+# them. If nothing is stale, the run ends after the comparison. A manual run with `everything` runs a
+# target for every receipt, the verifying one where the receipt is current.
+#
+# The run commits nothing. It offers each new receipt as an artifact, at its path in the repository,
+# and names it in the summary. The job `keep` caches the new receipts for the next night, which
+# takes over those that are current by the same comparison.
 
 name: Conformance
 
@@ -22,6 +27,11 @@ on:
   schedule:
     - cron: "23 3 * * *"
   workflow_dispatch:
+    inputs:
+      everything:
+        description: Run the checks of every receipt, current or not
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -35,12 +45,17 @@ env:
   RUST_VERSION: "1.100.0"
   # The commit the gate certifies. Change it only together with a passing gate.
   TLA_RS_REV: f1f6c668965d044d0e055e080f4ce932b3903b46
+  # The receipts of earlier runs, and those a job of this run wrote, at their paths in the
+  # repository.
+  KEPT: target/kept-receipts
+  NEW: target/new-receipts
 
 jobs:
   gate:
     name: Conformance gate
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Cached tla-rs
@@ -50,9 +65,7 @@ jobs:
           path: ~/.cargo/bin/tla-rs
           key: tla-rs-${{ runner.os }}-${{ env.TLA_RS_REV }}-${{ env.RUST_VERSION }}
       - name: Toolchain
-        if: >-
-          steps.cache.outputs.cache-hit != 'true' || github.event_name == 'schedule' ||
-          github.event_name == 'workflow_dispatch'
+        if: steps.cache.outputs.cache-hit != 'true'
         run: |
           rustup toolchain install "${RUST_VERSION}" --profile minimal --component rustfmt
           rustup default "${RUST_VERSION}"
@@ -60,46 +73,126 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         # The tla-tools package provides the tla-rs binary.
         run: cargo install --locked --git https://github.com/bbcvc/tla-rs --rev "${TLA_RS_REV}" tla-tools
-      - name: Tests of the watchdog and the gate
+      - name: Tests of the scripts
         run: TLA_RS="${HOME}/.cargo/bin/tla-rs" python3 -m unittest discover -s scripts/tests -p '*_tests.py' -v
       - name: Gate, ci tier
-        if: github.event_name == 'push' || github.event_name == 'pull_request'
         timeout-minutes: 3
         run: TLA_RS="${HOME}/.cargo/bin/tla-rs" scripts/conformance-gate.py --tier ci
-      - name: Gate, all models
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        timeout-minutes: 150
-        run: TLA_RS="${HOME}/.cargo/bin/tla-rs" scripts/conformance-gate.py --tier all
-      - name: Synod bug control and receipt, verified
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        timeout-minutes: 120
-        run: make verify-receipt-synod
 
-  examples:
-    name: ${{ matrix.target }}
+  compare:
+    name: What is stale
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      targets: ${{ steps.compare.outputs.targets }}
+      kept: ${{ steps.kept.outputs.cache-matched-key }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Receipts of earlier runs
+        id: kept
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.KEPT }}
+          key: receipts-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: receipts-
+      - name: Compare
+        id: compare
+        env:
+          WHICH: ${{ inputs.everything && 'all' || 'stale' }}
+        run: |
+          targets=$(scripts/check-receipts.py --adopt "${KEPT}" --targets "${WHICH}")
+          echo "targets=${targets}" >> "${GITHUB_OUTPUT}"
+          {
+            echo "To run:"
+            jq -r 'if . == [] then "- nothing" else .[] | "- `make \(.target)` for `\(.file)`" end' \
+              <<< "${targets}"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+  receipts:
+    name: ${{ matrix.target }}
+    needs: compare
+    if: needs.compare.outputs.targets != '[]'
     strategy:
       fail-fast: false
       matrix:
-        target:
-          - verify-receipt-election
-          - verify-receipt-synod-larger
-          - verify-receipt-multi-paxos
-          - check-multi-paxos-ballots
-          - verify-receipt-vsr
-          - verify-receipt-vsr-log
-          - check-vsr-paper
-          - check-vsr-views
-          - verify-receipt-raft
-          - check-raft-values
-          - check-raft-terms
+        include: ${{ fromJSON(needs.compare.outputs.targets) }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
+      - name: Receipts of earlier runs
+        if: needs.compare.outputs.kept != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.KEPT }}
+          key: ${{ needs.compare.outputs.kept }}
+      - name: Take over the current ones
+        # In the index, so that the step `New receipts` finds what the target writes.
+        run: |
+          scripts/check-receipts.py --adopt "${KEPT}" --targets stale
+          git add -- examples conformance
+      - name: Cached tla-rs
+        id: tla-rs
+        if: matrix.target == 'conformance' || matrix.target == 'conformance-all'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/tla-rs
+          key: tla-rs-${{ runner.os }}-${{ env.TLA_RS_REV }}-${{ env.RUST_VERSION }}
       - name: Toolchain
+        if: steps.tla-rs.outputs.cache-hit != 'true'
         run: |
           rustup toolchain install "${RUST_VERSION}" --profile minimal --component rustfmt
           rustup default "${RUST_VERSION}"
+      - name: tla-rs at the pinned commit
+        if: >-
+          (matrix.target == 'conformance' || matrix.target == 'conformance-all') &&
+          steps.tla-rs.outputs.cache-hit != 'true'
+        run: cargo install --locked --git https://github.com/bbcvc/tla-rs --rev "${TLA_RS_REV}" tla-tools
       - name: ${{ matrix.target }}
-        run: make ${{ matrix.target }}
+        run: TLA_RS="${HOME}/.cargo/bin/tla-rs" make ${{ matrix.target }}
+      - name: New receipts
+        # Also after a failure: the gate writes its receipt when only some models failed.
+        id: new
+        if: always()
+        run: |
+          git ls-files --modified --others --exclude-standard -- '*.receipt.md' '*.exploration.md' |
+            while read -r file; do
+              mkdir -p "${NEW}/$(dirname "${file}")"
+              cp "${file}" "${NEW}/${file}"
+              echo "- new: \`${file}\`, in the artifact \`${{ matrix.name }}\`; to be committed" \
+                >> "${GITHUB_STEP_SUMMARY}"
+              echo "written=true" >> "${GITHUB_OUTPUT}"
+            done
+      - name: Offer them
+        if: always() && steps.new.outputs.written == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ env.NEW }}
+          overwrite: true
+
+  keep:
+    name: Keep the new receipts
+    needs: [compare, receipts]
+    if: always() && needs.receipts.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Receipts of earlier runs
+        if: needs.compare.outputs.kept != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.KEPT }}
+          key: ${{ needs.compare.outputs.kept }}
+      - name: Receipts of this run
+        uses: actions/download-artifact@v4
+        with:
+          path: ${{ env.KEPT }}
+          merge-multiple: true
+      - name: Keep them
+        if: hashFiles(format('{0}/**', env.KEPT)) != ''
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.KEPT }}
+          key: receipts-${{ github.run_id }}-${{ github.run_attempt }}

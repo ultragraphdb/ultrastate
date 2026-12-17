@@ -1,0 +1,11 @@
+# The errors that the conformance gate must refuse (scripts/receipts.py, GATE).
+#
+# Tab-separated; blank lines and lines that start with `#` are skipped.
+#
+# test   the self-test of scripts/conformance-gate.py that plants the error
+# error  the error
+#
+# The gate fails unless these lines are those of its SELF_TESTS. After a change here no entry of
+# conformance/scheduled.receipt.md is current.
+wrong-count	a row records a count of distinct states that the model does not have
+memory-cap	a model takes more memory than its cap

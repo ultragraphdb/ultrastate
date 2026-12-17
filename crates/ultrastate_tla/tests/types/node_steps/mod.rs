@@ -4,4 +4,4 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #[cfg(test)]
-mod node_steps_tests;
+pub mod node_steps_tests;

@@ -8,4 +8,8 @@
 #[cfg(test)]
 mod errors;
 #[cfg(test)]
+mod refused_errors_tests;
+#[cfg(test)]
 mod types;
+#[cfg(test)]
+mod utils_tests;

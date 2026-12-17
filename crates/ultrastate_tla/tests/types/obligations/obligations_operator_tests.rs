@@ -39,7 +39,7 @@ fn get_failed(failure: &ObligationFailure, arm: &str) {
 }
 
 #[test]
-fn an_operator_that_reads_more_of_steps_frame_than_s_is_not_abstracted() {
+pub fn an_operator_that_reads_more_of_steps_frame_than_s_is_not_abstracted() {
     let _peak_mb = in_own_process(
         module_path!(),
         "an_operator_that_reads_more_of_steps_frame_than_s_is_not_abstracted",
@@ -78,7 +78,7 @@ fn an_operator_failure_the_joint_check_refutes_is_spurious() {
 }
 
 #[test]
-fn an_operator_failure_past_the_budget_is_confirmed_on_its_node_or_left_unconfirmed() {
+pub fn an_operator_failure_past_the_budget_is_confirmed_on_its_node_or_left_unconfirmed() {
     let _peak_mb = in_own_process(
         module_path!(),
         "an_operator_failure_past_the_budget_is_confirmed_on_its_node_or_left_unconfirmed",
@@ -105,7 +105,7 @@ fn an_operator_failure_past_the_budget_is_confirmed_on_its_node_or_left_unconfir
 }
 
 #[test]
-fn max_vote_dec_without_its_no_ballot_case_fails_in_start_polling() {
+pub fn max_vote_dec_without_its_no_ballot_case_fails_in_start_polling() {
     let _peak_mb = in_own_process(
         module_path!(),
         "max_vote_dec_without_its_no_ballot_case_fails_in_start_polling",

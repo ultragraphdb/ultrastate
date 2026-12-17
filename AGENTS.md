@@ -12,6 +12,7 @@ defines the following commands:
 
 * `make build`: Builds the entire mono-repo
 * `make test`: Tests the entire mono-repo (Slow)
+* `make check-receipts`: Compares each receipt and proof record with the files it names (Fast; runs no check)
 * `make fix`: Fixes linting issues as reported by `clippy`, and fails on any left, as CI does.
 * `make format`: Formats all code according to the `cargo fmt` style.
 
@@ -58,6 +59,17 @@ Use @docs/ParamedicEditing.md as editing guide for clarity.
 
 You aim for close to one hundred percent test coverage of all added or edited code files.
 The only exception is if, for some reason, some code is impossible to reach. Then you skip testing that dead code.
+
+### Closing a hole in a check
+
+When a check accepts an error it should refuse:
+
+1. Plant the error in a test and see it pass the check.
+2. Correct the check until it refuses the error.
+3. List the error in `conformance/refused/`: `checks.txt` for the checks behind a receipt, `proofs.txt` for the
+   proof gate, `gate.txt` for the conformance gate.
+
+A receipt names the SHA-256 of its list, so the new line makes stale every receipt that the weaker check wrote.
 
 ### Mutation testing
 

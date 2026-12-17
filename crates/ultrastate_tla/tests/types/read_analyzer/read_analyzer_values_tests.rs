@@ -12,7 +12,7 @@ use crate::utils_tests::process::{fixture_model, in_own_process};
 use crate::utils_tests::reads;
 
 #[test]
-fn s_placed_in_a_value_the_arm_reads_is_read_whole() {
+pub fn s_placed_in_a_value_the_arm_reads_is_read_whole() {
     let _peak_mb = in_own_process(
         module_path!(),
         "s_placed_in_a_value_the_arm_reads_is_read_whole",

@@ -17,8 +17,9 @@
   fail.
 - `MCSynodClusterLarger.tla` and `.cfg`: the same model with a third
   decree, 5,152,404 states, and `MCSynodClusterLargerBuggy.tla` and
-  `.cfg`, its bug control. The nightly run checks crates generated from
-  them (`make verify-receipt-synod-larger`).
+  `.cfg`, its bug control. `make receipt-synod-larger` checks crates
+  generated from them and writes their receipt; the nightly run does so
+  when that receipt is stale.
 - [`lib`](lib): the modules imported, with their sources.
 
 Checked with `tla-rs` at commit `f1f6c66`, from `config/`:

@@ -38,6 +38,9 @@ pub mod ping_pong;
 #[cfg(test)]
 pub mod program_world;
 #[cfg(test)]
+#[path = "../../../ultrastate_reads/tests/utils_tests/refused_errors.rs"]
+pub mod refused_errors;
+#[cfg(test)]
 pub mod tiny_graph;
 #[cfg(test)]
 pub mod toy_world;

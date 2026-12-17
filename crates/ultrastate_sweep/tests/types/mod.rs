@@ -16,7 +16,7 @@ mod arena_world;
 #[cfg(test)]
 mod bounds;
 #[cfg(test)]
-mod checker;
+pub mod checker;
 #[cfg(test)]
 mod chooser;
 #[cfg(test)]
@@ -38,7 +38,7 @@ mod network;
 #[cfg(test)]
 mod orl_actor;
 #[cfg(test)]
-mod path;
+pub mod path;
 #[cfg(test)]
 mod prng;
 #[cfg(test)]

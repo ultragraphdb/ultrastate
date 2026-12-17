@@ -10,7 +10,7 @@ use std::path::Path;
 
 use ultrastate_tla::{NodeTypes, Refusal, Replacement, TlaModel};
 
-use crate::utils_tests::process::in_own_process;
+use crate::utils_tests::process::{in_own_process, write_whole};
 
 /// A node specification whose outbox's capacity, `Cap + Spare`, stands behind `StepOut` and
 /// `Outs`, and the definitions the configurations put in their place.
@@ -43,10 +43,11 @@ fn model(name: &str, config: &str) -> TlaModel {
         .join(name);
     let canonical = Path::new(env!("CARGO_MANIFEST_DIR")).join("tla/BoundedSeq.tla");
     std::fs::create_dir_all(folder.join("lib")).unwrap();
-    let _copied = std::fs::copy(canonical, folder.join("lib/BoundedSeq.tla")).unwrap();
-    std::fs::write(folder.join("Case.tla"), SPEC).unwrap();
+    let library = std::fs::read(canonical).unwrap();
+    write_whole(&folder.join("lib/BoundedSeq.tla"), library);
+    write_whole(&folder.join("Case.tla"), SPEC);
     let file = folder.join("Case.cfg");
-    std::fs::write(&file, format!("CONSTANT More = 2\n{config}")).unwrap();
+    write_whole(&file, format!("CONSTANT More = 2\n{config}"));
     TlaModel::load(&file).unwrap()
 }
 
@@ -107,7 +108,7 @@ fn a_replaced_number_gives_the_capacity() {
 }
 
 #[test]
-fn a_replaced_bseq_is_refused_where_a_type_applies_it() {
+pub fn a_replaced_bseq_is_refused_where_a_type_applies_it() {
     let name = "a_replaced_bseq_is_refused_where_a_type_applies_it";
     let _peak_mb = in_own_process(module_path!(), name, || {
         let model = model(name, "CONSTANT BSeq <- MCBSeq\n");

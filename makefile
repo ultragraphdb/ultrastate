@@ -12,6 +12,8 @@ help:
 	@echo '    make build   	Builds the code base incrementally (fast) for dev.'
 	@echo '    make check-generated	Checks the generated crates against their hashes; also regenerates'
 	@echo '                     	and compares them if ULTRASTATE_GENERATOR names the generator.'
+	@echo '    make check-receipts	Compares every receipt and proof record with the files it names; prints'
+	@echo '                     	what differs and the target that writes it again. Runs no check.'
 	@echo '    make ci-election	The election of the book as each push runs it: its crates regenerated and'
 	@echo '                     	compared, every check on every state, and check-election-bug.'
 	@echo '    make check-election-bug	Explores the election whose nodes forget their vote in a crash; fails'
@@ -37,27 +39,36 @@ help:
 	@echo '    make verify-receipt-synod-larger	The same runs; fails unless that receipt agrees above "Run".'
 	@echo '    make receipt-multi-paxos	The same checks on the Multi-Paxos crates; writes out/paxos_multi.receipt.md.'
 	@echo '    make verify-receipt-multi-paxos	The same runs; fails unless that receipt agrees above "Run".'
-	@echo '    make check-multi-paxos-ballots	Explores Multi-Paxos with a ballot for each legislator.'
+	@echo '    make check-multi-paxos-ballots	Explores Multi-Paxos with a ballot for each legislator;'
+	@echo '                     	writes out/paxos_multi_ballots.exploration.md if it passes.'
 	@echo '    make receipt-vsr	The same checks on the Viewstamped Replication crates; writes out/vsr.receipt.md.'
 	@echo '    make verify-receipt-vsr	The same runs; fails unless that receipt agrees above "Run".'
 	@echo '    make receipt-vsr-log	The same checks, without a bug control, on crates generated with a'
 	@echo '                     	log of two entries; writes out/vsr_log.receipt.md.'
 	@echo '    make verify-receipt-vsr-log	The same runs; fails unless that receipt agrees above "Run".'
 	@echo '    make check-vsr-paper	Explores Viewstamped Replication with the recovery the paper publishes;'
-	@echo '                     	fails unless a committed operation is lost.'
-	@echo '    make check-vsr-views	Explores Viewstamped Replication over two view changes after a recovery.'
+	@echo '                     	writes out/vsr_paper.exploration.md if a committed operation is lost, and'
+	@echo '                     	fails otherwise.'
+	@echo '    make check-vsr-views	Explores Viewstamped Replication over two view changes after a recovery;'
+	@echo '                     	writes out/vsr_views.exploration.md if it passes.'
 	@echo '    make receipt-raft	The same checks on the Raft crates; writes out/raft.receipt.md.'
 	@echo '    make verify-receipt-raft	The same runs; fails unless that receipt agrees above "Run".'
-	@echo '    make check-raft-values	Explores Raft with two commands.'
-	@echo '    make check-raft-terms	Explores Raft over two terms, with logs of one entry.'
+	@echo '    make check-raft-values	Explores Raft with two commands; writes out/raft_values.exploration.md'
+	@echo '                     	if it passes.'
+	@echo '    make check-raft-terms	Explores Raft over two terms, with logs of one entry; writes'
+	@echo '                     	out/raft_terms.exploration.md if it passes.'
 	@echo '    make ci-multi-paxos, ci-vsr, ci-raft	The example as each push runs it (ci.yml): its crates'
 	@echo '                     	checked, alpha, and step agreement and equal successor sets on the'
 	@echo '                     	first 300,000 states.'
-	@echo '    make conformance	Reruns the models of conformance/expected.tsv with tla-rs (TLA_RS names it)'
-	@echo '                     	and compares them with TLC'"'"'s recorded results.'
-	@echo '    make check-proofs	Checks every TLAPS proof of the examples anew (scripts/install-tlapm.sh'
-	@echo '                     	installs tlapm, TLA_RS names tla-rs), after refusing the broken ones'
-	@echo '                     	in conformance/fixtures/proofs.'
+	@echo '    make conformance	Runs models of conformance/expected.tsv with tla-rs (TLA_RS names it) and'
+	@echo '                     	compares them with TLC'"'"'s recorded results: the ci ones, and the scheduled'
+	@echo '                     	ones without a current entry in conformance/scheduled.receipt.md, which'
+	@echo '                     	it writes.'
+	@echo '    make conformance-all	The same on every model.'
+	@echo '    make check-proofs	Checks the TLAPS proofs of the examples whose record, proof/proof.receipt.md,'
+	@echo '                     	is missing or not current, and writes it (scripts/install-tlapm.sh installs'
+	@echo '                     	tlapm, TLA_RS names tla-rs), after refusing the broken ones in'
+	@echo '                     	conformance/fixtures/proofs. scripts/proof-gate.py --all checks every one.'
 	@echo '    make count   	Count LoC across the project.'
 	@echo '    make fix   		Fixes linting issues as reported by clippy; fails on any left, as CI does.'
 	@echo '    make format   	Formats all code according to cargo fmt style.'
@@ -73,6 +84,10 @@ build:
 .PHONY: check-generated
 check-generated:
 	@scripts/check-generated.py
+
+.PHONY: check-receipts
+check-receipts:
+	@scripts/check-receipts.py
 
 .PHONY: ci-election
 ci-election:
@@ -185,6 +200,10 @@ verify-receipt-raft:
 .PHONY: conformance
 conformance:
 	@scripts/conformance-gate.py
+
+.PHONY: conformance-all
+conformance-all:
+	@scripts/conformance-gate.py --all
 
 .PHONY: check-proofs
 check-proofs:

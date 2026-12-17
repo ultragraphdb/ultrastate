@@ -1,6 +1,6 @@
 # Receipt of `election`
 
-Written by `election_check receipt` from the results of the checks it ran, all of which passed; a run with a failing check writes no receipt. `election_check receipt --verify` runs the checks again and fails unless everything above the section "Run" is unchanged.
+Written by `election_check receipt` from the results of the checks it ran, all of which passed; a run with a failing check writes no receipt. `election_check receipt --verify` runs the checks again and fails unless everything above the section "Run" is unchanged. The last line holds the SHA-256 of every byte above that line.
 
 ## Model
 
@@ -49,26 +49,27 @@ None. `tla-rs` found no invariant or property violated, α no failure, and the o
 
 ## Sources
 
-The headers of the files of `election` and `election_check` record the generator, the parser, the SHA-256 of the files the generator read, and the obligations, each value with the files that carry it:
+The claims depend on the specification, the core and the errors the checks refuse, each by its SHA-256, and on `tla-rs`, by its commit. `make check-receipts` of ultrastate compares them with the files in the checkout:
 
+- Configuration `MCElectionCluster.cfg`: `e2d86e9e07f0a908d4ff2a5f1ad8037c2767d867caff2890ad2eded5b582f258`
+- Module `MCElectionCluster.tla`: `b8a3dfffbb292478c3a0625daaf62bcecdb7d112e31b955c994f8ae276f24158`
+- Module `ElectionCluster.tla`: `46e5880d6e87d4d0bed0374c8d17911c07b0601efce31b230d314a90e50be016`
+- Module `ElectionNode.tla`: `b998b45457a2190b942b0e8dca5036ed0bb253e0136ceadb5bfdc9c2e821301b`
+- Core `election`: `b9f4b0f343b670348f240dc362d5e52c063525e056c508c672180c0ec6d8e7bf`
+- Version `tla-rs`: `f1f6c668965d044d0e055e080f4ce932b3903b46`
+- Refused errors `conformance/refused/checks.txt`: `fa7d01b6ac4c811ae0aa4244b6eddfa13e4c8ec2407c159d9063af8a44f0b147`
+
+A file of the specification counts whole, comments included. The core counts by the code of its 33 files below their headers: its SHA-256 is that of one line `<sha256>  <path>` for each, in the order of the paths.
+
+## Run
+
+For information: `--verify` does not compare it.
+
+- Check crate: `election_check`, 70 files, SHA-256 `c1f439ae83cb8a2d45aced2492d3184d63a3e73bb9d8d175e6aabd1bcfe72f89`
 - Generator: `ultrastate_codegen 0.1.0 (gen)`: 103 files
 - Parser: `tla-rs f1f6c668965d`: 103 files
 - Inputs: `sha256 9908d3f5801c1bde6f39e6ac73654a72a5e995f7344113d825398074bbf07aaf`: 103 files
 - Obligations: `checked, budget 200000000`: 103 files
-
-The code below the headers, by the SHA-256 of the `Content:` lines of the 103 files in path order: `b308a07a880f7845f7bcb0a77f009b3d3acabfd0ebbeb28cfc20067df96cf778`.
-
-The checks ran on `tla-rs` f1f6c668965d044d0e055e080f4ce932b3903b46, `ultrastate_tla`'s pin. The specification, by the SHA-256 of the configuration and of each module the model reads:
-
-- `MCElectionCluster.cfg`: `e2d86e9e07f0a908d4ff2a5f1ad8037c2767d867caff2890ad2eded5b582f258`
-- `MCElectionCluster`: `b8a3dfffbb292478c3a0625daaf62bcecdb7d112e31b955c994f8ae276f24158`
-- `ElectionCluster`: `46e5880d6e87d4d0bed0374c8d17911c07b0601efce31b230d314a90e50be016`
-- `ElectionNode`: `b998b45457a2190b942b0e8dca5036ed0bb253e0136ceadb5bfdc9c2e821301b`
-
-## Run
-
-Not compared by `--verify`: it changes from run to run.
-
 - Threads: 16
 - alpha: 0.0 s
 - obligations: 0.1 s
@@ -77,3 +78,5 @@ Not compared by `--verify`: it changes from run to run.
 - steps: 0.0 s
 - tla-rs and edges: 0.4 s
 - Total: 3.7 s
+
+Content: 05ebafb6913028f28e67f411b09e4a95af24fca911a7cd8ffd8b1e9eea7a9ec1

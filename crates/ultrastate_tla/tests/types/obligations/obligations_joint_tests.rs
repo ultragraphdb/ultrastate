@@ -15,7 +15,7 @@ const NO_GUARD: (&str, &str) = (
 );
 
 #[test]
-fn a_missing_guard_fails_on_a_node_the_cluster_never_reaches() {
+pub fn a_missing_guard_fails_on_a_node_the_cluster_never_reaches() {
     let _peak_mb = in_own_process(
         module_path!(),
         "a_missing_guard_fails_on_a_node_the_cluster_never_reaches",

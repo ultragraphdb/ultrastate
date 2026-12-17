@@ -75,7 +75,7 @@ fn each_state_is_shown_once_with_the_oracles_successors_in_order() {
 }
 
 #[test]
-fn a_step_that_does_not_evaluate_fails_the_observed_check_as_the_plain_one() {
+pub fn a_step_that_does_not_evaluate_fails_the_observed_check_as_the_plain_one() {
     let _peak_mb = in_own_process(
         module_path!(),
         "a_step_that_does_not_evaluate_fails_the_observed_check_as_the_plain_one",
@@ -113,7 +113,7 @@ fn a_model_without_step_is_observed_with_nothing_shared() {
 }
 
 #[test]
-fn a_violated_invariant_fails_the_observed_check() {
+pub fn a_violated_invariant_fails_the_observed_check() {
     let _peak_mb = in_own_process(
         module_path!(),
         "a_violated_invariant_fails_the_observed_check",
@@ -122,6 +122,74 @@ fn a_violated_invariant_fails_the_observed_check() {
             assert_eq!(check.status(), "invariant-violation");
             assert_eq!(check.violation(), Some("Low"));
             assert!(!shown.is_empty());
+        },
+    );
+}
+
+/// The observed check of the fixture `name`, which ends with `status`, naming `violation`.
+fn fails(name: &str, status: &str, violation: Option<&str>) -> ModelCheck {
+    let (check, _) = observed(&model(name), 2);
+    assert!(!check.passes(), "{check:?}");
+    assert_eq!((check.status(), check.violation()), (status, violation));
+    check
+}
+
+#[test]
+pub fn a_violated_property_of_every_state_fails_the_observed_check() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "a_violated_property_of_every_state_fails_the_observed_check",
+        || {
+            let check = fails("ClimbHigh", "invariant-violation", Some("AlwaysLow"));
+            assert_eq!(check.state_properties(), ["AlwaysLow"]);
+        },
+    );
+}
+
+#[test]
+pub fn a_violated_action_property_fails_the_observed_check() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "a_violated_action_property_fails_the_observed_check",
+        || {
+            let check = fails("ClimbSkips", "liveness-violation", Some("Skips"));
+            assert_eq!(check.action_properties(), ["Skips"]);
+        },
+    );
+}
+
+#[test]
+pub fn a_violated_property_of_the_initial_states_fails_the_observed_check() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "a_violated_property_of_the_initial_states_fails_the_observed_check",
+        || {
+            let check = fails("ClimbStart", "liveness-violation", Some("StartsAtOne"));
+            assert_eq!(check.initial_predicates(), ["StartsAtOne"]);
+        },
+    );
+}
+
+#[test]
+pub fn a_violated_temporal_property_fails_the_observed_check() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "a_violated_temporal_property_fails_the_observed_check",
+        || {
+            let check = fails("ClimbWaits", "liveness-violation", None);
+            assert_eq!(check.temporal_properties(), ["Reaches"]);
+        },
+    );
+}
+
+#[test]
+pub fn a_deadlock_fails_the_observed_check() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "a_deadlock_fails_the_observed_check",
+        || {
+            let check = fails("ClimbStops", "deadlock", None);
+            assert!(check.checks_deadlock());
         },
     );
 }

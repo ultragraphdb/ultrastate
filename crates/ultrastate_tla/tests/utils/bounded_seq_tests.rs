@@ -9,6 +9,8 @@ use std::path::{Path, PathBuf};
 
 use ultrastate_tla::{Refusal, SubsetCheck, TlaModule};
 
+use crate::utils_tests::process::write_whole;
+
 /// The canonical module.
 fn canonical() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tla/BoundedSeq.tla")
@@ -27,7 +29,7 @@ fn refusals(case: &str, bseq: &str, cap: &str) -> Vec<Refusal> {
          Step(s, e) == CASE e.tag = \"M\" -> [node |-> s, out |-> <<>>]\n====\n"
     );
     let root = folder.join("Case.tla");
-    std::fs::write(&root, text).unwrap();
+    write_whole(&root, text);
     let module = TlaModule::read(&root).unwrap();
     let check = SubsetCheck::node(&module);
     check
@@ -58,7 +60,7 @@ fn the_canonical_definition_is_recognized_whatever_its_names_and_layout() {
 }
 
 #[test]
-fn any_other_definition_of_bseq_is_refused() {
+pub fn any_other_definition_of_bseq_is_refused() {
     let others = [
         (
             "from_one",

@@ -57,8 +57,8 @@ each with the verdict `pass`:
 | `steps`            | `step` against `Step` on 10,150 distinct pairs, all the complete exploration of 18,182,118 states applies | 1 min 4 s |
 | `edges`            | The successors of all 18,182,118 reachable states                             | 14 min 27 s |
 
-`cargo test -p vsr_check` runs `alpha`, `obligation_steps`, and `steps` and `edges` on the first
-1,000 states.
+`cargo test -p vsr_check` runs `alpha`, and `steps` and `edges` on the first 1,000 states. It ignores
+`obligation_steps`: run that mode.
 
 Crates of the other models are not committed. These targets generate, build and check them, except
 the first, which checks the committed crates:
@@ -67,6 +67,8 @@ the first, which checks the committed crates:
     make receipt-vsr-log   # the same checks with a log of two entries; writes vsr_log.receipt.md
     make check-vsr-paper   # the published recovery; fails unless CommittedSurvives is violated
     make check-vsr-views   # two view changes, with a crash of replica 0
+
+The last two write their results to `vsr_paper.exploration.md` and `vsr_views.exploration.md`.
 
 [`../spec/README.md`](../spec/README.md) holds the results of each model.
 

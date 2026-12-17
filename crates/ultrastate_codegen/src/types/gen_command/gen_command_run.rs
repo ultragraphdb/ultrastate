@@ -59,12 +59,10 @@ impl GenCommand {
             )));
         }
         let checked = !self.skips_obligations();
-        let evaluations = if checked {
+        if checked {
             let settings = ObligationSettings::new().with_budget(self.obligation_budget());
-            Obligations::new(&model, settings)?.check()?.evaluations()
-        } else {
-            0
-        };
+            let _report = Obligations::new(&model, settings)?.check()?;
+        }
         let mut inputs = vec![config];
         for file in module_files(&model) {
             inputs.push(canonical(&file)?);
@@ -84,7 +82,7 @@ impl GenCommand {
             generated.set_type().to_owned(),
         );
         let check = match check_writer {
-            Some(to) => Some((self.check_files(&generated, &model, evaluations)?, to)),
+            Some(to) => Some((self.check_files(&generated, &model)?, to)),
             None => None,
         };
         let report = writer.write(&generated.crate_files(self.crate_name()), &provenance)?;
@@ -95,8 +93,8 @@ impl GenCommand {
         Ok(gen_report)
     }
 
-    /// The files of the check crate of `generated`, generated from `model` after an obligations'
-    /// check of `evaluations` evaluations. Its oracle loads the run's configuration, by file name.
+    /// The files of the check crate of `generated`, generated from `model`. Its oracle loads
+    /// the run's configuration, by file name.
     ///
     /// # Errors
     /// [`GenError::Unsupported`] when `generated` holds no cluster.
@@ -104,15 +102,11 @@ impl GenCommand {
         &self,
         generated: &GeneratedCrate,
         model: &TlaModel,
-        evaluations: u64,
     ) -> Result<Vec<GeneratedFile>, GenError> {
         let config = self.config().file_name().unwrap_or_default();
         let config = config.to_string_lossy();
         let check = CheckCrate::new(generated, model, self.crate_name(), &config)?;
-        Ok(check
-            .with_budget(self.obligation_budget())
-            .with_evaluations(evaluations)
-            .files())
+        Ok(check.with_budget(self.obligation_budget()).files())
     }
 }
 

@@ -10,7 +10,7 @@ use ultrastate_tla::{ObligationSettings, Obligations, Violation};
 use crate::utils_tests::process::{failure, fixture_model, in_own_process};
 
 #[test]
-fn records_functions_and_sentinels_are_admitted_exactly() {
+pub fn records_functions_and_sentinels_are_admitted_exactly() {
     let _peak_mb = in_own_process(
         module_path!(),
         "records_functions_and_sentinels_are_admitted_exactly",

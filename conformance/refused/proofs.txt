@@ -1,0 +1,19 @@
+# The errors that scripts/proof-gate.py must refuse (scripts/receipts.py, PROOFS).
+#
+# Tab-separated; blank lines and lines that start with `#` are skipped.
+#
+# case   the folder in conformance/fixtures/proofs that plants the error
+# error  the error
+#
+# The gate fails unless this list, the folders and its own cases agree and it refuses each case. A gate
+# that is corrected to refuse what it accepted before gains a line here, and every proof record is then
+# stale.
+false-assumption	a listed assumption that tla-rs evaluates to false
+false-theorem	a theorem that is false
+missing-proof	a theorem without a proof
+omitted-step	a proof step whose proof is omitted
+open-instance	a theorem cited from an instance for which its assumption does not hold
+shadowed-library	a module of the specification named like one of TLAPS's library, with a false theorem
+unevaluated-assumption	a listed assumption that no model evaluates
+undeclared-assumption	an assumption that assumptions.txt does not list
+unproved-citation	a citation of a theorem that the specification states without a proof

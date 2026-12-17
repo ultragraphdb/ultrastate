@@ -8,6 +8,7 @@
 
 use ultrastate_tla::{ObligationError, ObligationSettings, Obligations};
 
+use crate::utils_tests::process::{fixture_model, in_own_process};
 use crate::utils_tests::{reads, synod_model};
 
 fn synod() -> Obligations<'static> {
@@ -26,7 +27,7 @@ fn reads_are_complete_on_twenty_thousand_random_nodes_per_arm() {
 }
 
 #[test]
-fn a_read_removed_by_hand_is_detected() {
+pub fn a_read_removed_by_hand_is_detected() {
     let obligations = synod();
     let removed = [
         ("SendNextBallot", "lastTried"),
@@ -47,6 +48,26 @@ fn a_read_removed_by_hand_is_detected() {
         assert_eq!(arm, tag);
         assert!(event.contains(&format!("\"{tag}\"")));
     }
+}
+
+#[test]
+pub fn an_operator_whose_reads_do_not_decide_its_value_fails_the_check() {
+    let _peak_mb = in_own_process(
+        module_path!(),
+        "an_operator_whose_reads_do_not_decide_its_value_fails_the_check",
+        || {
+            let model = fixture_model("ImpureCall");
+            let obligations = Obligations::new(&model, ObligationSettings::new()).unwrap();
+            // The arm gives one result whatever the call's value is: only the check of the call
+            // on its own sees the value change.
+            let Err(ObligationError::OperatorReadsIncomplete { operator, arm, .. }) =
+                obligations.check()
+            else {
+                panic!("ImpureCall holds")
+            };
+            assert_eq!((operator.as_str(), arm.as_str()), ("Get", "Go"));
+        },
+    );
 }
 
 #[test]

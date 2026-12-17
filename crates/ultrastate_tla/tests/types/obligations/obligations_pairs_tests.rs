@@ -89,7 +89,7 @@ fn the_sampled_pairs_are_the_read_checks_nodes_and_their_copies() {
 }
 
 #[test]
-fn the_first_failure_is_the_least_pair_whatever_the_threads() {
+pub fn the_first_failure_is_the_least_pair_whatever_the_threads() {
     let failures = [1, 8].map(|threads| {
         let obligations =
             Obligations::new(synod_model(), settings().with_threads(threads)).unwrap();
@@ -113,7 +113,7 @@ fn the_first_failure_is_the_least_pair_whatever_the_threads() {
 }
 
 #[test]
-fn a_failure_among_the_samples_ends_the_visit_at_its_arm() {
+pub fn a_failure_among_the_samples_ends_the_visit_at_its_arm() {
     let obligations = Obligations::new(synod_model(), settings()).unwrap();
     let first = obligations.arms()[0].tag().to_owned();
     let visit = obligations

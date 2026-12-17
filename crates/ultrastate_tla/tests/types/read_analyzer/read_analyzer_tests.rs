@@ -11,7 +11,7 @@ use crate::utils_tests::process::{fixture_model, in_own_process};
 use crate::utils_tests::reads;
 
 #[test]
-fn calls_are_followed_into_operators_and_function_definitions() {
+pub fn calls_are_followed_into_operators_and_function_definitions() {
     let _peak_mb = in_own_process(
         module_path!(),
         "calls_are_followed_into_operators_and_function_definitions",

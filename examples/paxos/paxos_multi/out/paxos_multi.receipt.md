@@ -1,6 +1,6 @@
 # Receipt of `paxos_multi`
 
-Written by `paxos_multi_check receipt` from the results of the checks it ran, all of which passed; a run with a failing check writes no receipt. `paxos_multi_check receipt --verify` runs the checks again and fails unless everything above the section "Run" is unchanged.
+Written by `paxos_multi_check receipt` from the results of the checks it ran, all of which passed; a run with a failing check writes no receipt. `paxos_multi_check receipt --verify` runs the checks again and fails unless everything above the section "Run" is unchanged. The last line holds the SHA-256 of every byte above that line.
 
 ## Model
 
@@ -55,35 +55,36 @@ None. `tla-rs` found no invariant or property violated, α no failure, and the o
 
 ## Sources
 
-The headers of the files of `paxos_multi` and `paxos_multi_check` record the generator, the parser, the SHA-256 of the files the generator read, and the obligations, each value with the files that carry it:
+The claims depend on the specification, the core and the errors the checks refuse, each by its SHA-256, and on `tla-rs`, by its commit. `make check-receipts` of ultrastate compares them with the files in the checkout:
 
+- Configuration `MCParliamentCluster.cfg`: `7871dfb533b27e87546c06eb8588c10c68ad449c80ed8d2f4a5603038c714b6a`
+- Module `MCParliamentCluster.tla`: `0318a14c8221cc505ebaa2594bd240d6b7df9f928f9380f8a6259742677cf186`
+- Module `ParliamentCluster.tla`: `55d6e2ef23cacf5bb3588c73e81281dfaa624297d3fa7cb2b362b0e374dd134d`
+- Module `ParliamentLegislator.tla`: `8126cf8f0eb106bbdd5297ec37149a7b0ec30745f3fdbfefd28c8dd2fe19d319`
+- Module `BoundedSeq.tla`: `3147ada1b02c5c034ace11a1317f39d411e446cbe13e7365ad71b60e16ba8f34`
+- Module `Voting.tla`: `636453a0291c87ba29d5fa768aef77e6bb58fdab22a088250224a93cdf1138d9`
+- Module `TLAPS.tla`: `168d7c1606062b35451f465c464f1d3cf609e4ca75b45f07c698cc748b2d1540`
+- Module `Consensus.tla`: `c5c181338db9d7489da158daaead6e8ed47b91ca5802f64ecab02dfd379f8e21`
+- Module `FiniteSetTheorems.tla`: `484bf0f9ab6a69ef45f7282f7f92dcf1e6ae139e44117b0d5a4427635818e773`
+- Module `Functions.tla`: `b54ff63b7c76c327525c17c188d5f9f5e53d92f3fd701f5e2ba54f0f54391063`
+- Module `Folds.tla`: `aa59063fd600bb640b2ae24dc85ef770277ef5bf7955092b76b8b471790086da`
+- Module `WellFoundedInduction.tla`: `6f2f274c2e987d1edcf004d8e37b053f1f82b912e66d6a51bae0af8012ddcbec`
+- Module `NaturalsInduction.tla`: `08f52420cdaaf11292ed366782b5ce5b596bb7cbe789526a1cfd8806dbf98624`
+- Core `paxos_multi`: `0a8217354082836d40d8f512650b897440de19cd6e81848827cfe17b408f3e09`
+- Version `tla-rs`: `f1f6c668965d044d0e055e080f4ce932b3903b46`
+- Refused errors `conformance/refused/checks.txt`: `fa7d01b6ac4c811ae0aa4244b6eddfa13e4c8ec2407c159d9063af8a44f0b147`
+
+A file of the specification counts whole, comments included. The core counts by the code of its 40 files below their headers: its SHA-256 is that of one line `<sha256>  <path>` for each, in the order of the paths.
+
+## Run
+
+For information: `--verify` does not compare it.
+
+- Check crate: `paxos_multi_check`, 79 files, SHA-256 `1cb8e2ee31ef72c5333172fa3a35e7e0a8caebd192b44d597b778f20a5d78eb4`
 - Generator: `ultrastate_codegen 0.1.0 (gen)`: 119 files
 - Parser: `tla-rs f1f6c668965d`: 119 files
 - Inputs: `sha256 37b161f1d9c68f01af1764eb24f8b911f40e477c782f591021d7f6c7d9eeddf2`: 119 files
 - Obligations: `checked, budget 700000000`: 119 files
-
-The code below the headers, by the SHA-256 of the `Content:` lines of the 119 files in path order: `4d56ec11ead212584f4b2cc0128d348bcb95630668d07bba63af9afaa29f2ba0`.
-
-The checks ran on `tla-rs` f1f6c668965d044d0e055e080f4ce932b3903b46, `ultrastate_tla`'s pin. The specification, by the SHA-256 of the configuration and of each module the model reads:
-
-- `MCParliamentCluster.cfg`: `7871dfb533b27e87546c06eb8588c10c68ad449c80ed8d2f4a5603038c714b6a`
-- `MCParliamentCluster`: `0318a14c8221cc505ebaa2594bd240d6b7df9f928f9380f8a6259742677cf186`
-- `ParliamentCluster`: `55d6e2ef23cacf5bb3588c73e81281dfaa624297d3fa7cb2b362b0e374dd134d`
-- `ParliamentLegislator`: `8126cf8f0eb106bbdd5297ec37149a7b0ec30745f3fdbfefd28c8dd2fe19d319`
-- `BoundedSeq`: `3147ada1b02c5c034ace11a1317f39d411e446cbe13e7365ad71b60e16ba8f34`
-- `Voting`: `636453a0291c87ba29d5fa768aef77e6bb58fdab22a088250224a93cdf1138d9`
-- `TLAPS`: `168d7c1606062b35451f465c464f1d3cf609e4ca75b45f07c698cc748b2d1540`
-- `Consensus`: `c5c181338db9d7489da158daaead6e8ed47b91ca5802f64ecab02dfd379f8e21`
-- `FiniteSetTheorems`: `484bf0f9ab6a69ef45f7282f7f92dcf1e6ae139e44117b0d5a4427635818e773`
-- `Functions`: `b54ff63b7c76c327525c17c188d5f9f5e53d92f3fd701f5e2ba54f0f54391063`
-- `Folds`: `aa59063fd600bb640b2ae24dc85ef770277ef5bf7955092b76b8b471790086da`
-- `WellFoundedInduction`: `6f2f274c2e987d1edcf004d8e37b053f1f82b912e66d6a51bae0af8012ddcbec`
-- `NaturalsInduction`: `08f52420cdaaf11292ed366782b5ce5b596bb7cbe789526a1cfd8806dbf98624`
-
-## Run
-
-Not compared by `--verify`: it changes from run to run.
-
 - Threads: 16
 - alpha: 0.1 s
 - obligations: 794.1 s
@@ -92,3 +93,5 @@ Not compared by `--verify`: it changes from run to run.
 - steps: 12.9 s
 - tla-rs and edges: 200.2 s
 - Total: 1472.0 s
+
+Content: df4b56e7d108eab08a74b75e0fddbe2e6030d198848111707109b8858d72204d

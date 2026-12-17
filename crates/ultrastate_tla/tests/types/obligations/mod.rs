@@ -8,26 +8,26 @@
 //! holds.
 
 #[cfg(test)]
-mod obligations_abstract_tests;
+pub mod obligations_abstract_tests;
 #[cfg(test)]
-mod obligations_arms_tests;
+pub mod obligations_arms_tests;
 #[cfg(test)]
-mod obligations_check_tests;
+pub mod obligations_check_tests;
 #[cfg(test)]
-mod obligations_classes_tests;
+pub mod obligations_classes_tests;
 #[cfg(test)]
-mod obligations_joint_tests;
+pub mod obligations_joint_tests;
 #[cfg(test)]
-mod obligations_operator_tests;
+pub mod obligations_operator_tests;
 #[cfg(test)]
-mod obligations_pairs_tests;
+pub mod obligations_pairs_tests;
 #[cfg(test)]
-mod obligations_reads_tests;
+pub mod obligations_reads_tests;
 #[cfg(test)]
-mod obligations_represent_tests;
+pub mod obligations_represent_tests;
 #[cfg(test)]
 mod obligations_sample_tests;
 #[cfg(test)]
 mod obligations_tests;
 #[cfg(test)]
-mod obligations_verdict_tests;
+pub mod obligations_verdict_tests;

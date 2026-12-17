@@ -23,6 +23,13 @@ pub enum CheckError {
         /// The model's variables.
         found: Vec<String>,
     },
+    /// The list of the errors the checks refuse is not the one this crate was generated with.
+    Refused {
+        /// The list given.
+        file: String,
+        /// Its SHA-256.
+        found: String,
+    },
 }
 
 impl From<LoadError> for CheckError {

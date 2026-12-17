@@ -4,12 +4,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #[cfg(test)]
-mod oracle_compare_tests;
+pub mod oracle_compare_tests;
 #[cfg(test)]
-mod oracle_next_tests;
+pub mod oracle_next_tests;
 #[cfg(test)]
-mod oracle_step_tests;
+pub mod oracle_step_tests;
 #[cfg(test)]
-mod oracle_tests;
+pub mod oracle_tests;
 #[cfg(test)]
-mod oracle_values_tests;
+pub mod oracle_values_tests;

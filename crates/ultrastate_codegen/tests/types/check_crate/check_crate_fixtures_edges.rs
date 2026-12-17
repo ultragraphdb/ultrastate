@@ -77,7 +77,7 @@ fn a_bug_in_the_generated_init_fails_the_successor_sets_at_the_initial_states() 
 /// tiny held to a copy of its cluster whose `Next` selects a field no message has: the oracle
 /// fails on the first state with a message, and the run fails, naming the state.
 #[test]
-fn a_state_the_oracle_cannot_evaluate_next_on_fails_the_successor_sets() {
+pub(super) fn a_state_the_oracle_cannot_evaluate_next_on_fails_the_successor_sets() {
     let printed = edges_against_broken_tiny("check_oracle_error", "m.to = p", "m.nope = p");
     let failure = line(&printed, "failure");
     assert!(
@@ -91,7 +91,7 @@ fn a_state_the_oracle_cannot_evaluate_next_on_fails_the_successor_sets() {
 /// tiny held to a copy of its cluster whose `Init` selects a field no node has: the oracle fails
 /// on the initial states, the run fails naming them, and no successor is compared after.
 #[test]
-fn initial_states_the_oracle_cannot_evaluate_fail_the_successor_sets() {
+pub(super) fn initial_states_the_oracle_cannot_evaluate_fail_the_successor_sets() {
     let printed = edges_against_broken_tiny(
         "check_oracle_init_error",
         "|-> InitNode(p)]",

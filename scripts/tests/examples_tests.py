@@ -17,6 +17,9 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 STUB = """#!/bin/sh
 echo "$(basename "$0") $*" >> "$CALLS"
+if [ "$(basename "$0")" = check-generated.py ]; then
+    echo "with the generator ${ULTRASTATE_GENERATOR:-none}" >> "$CALLS"
+fi
 echo "test result: ok. ${PASSED:-3} passed"
 """
 PROGRAMS = ("watchdog.py", "check-generated.py", "example-explore.py", "example-receipt.py")
@@ -64,6 +67,29 @@ class Examples(unittest.TestCase):
                 code, calls = self.run_script("receipt", name)
                 self.assertEqual((code, "--verify" in calls[-1]), (0, False))
                 self.assertEqual(self.run_script("receipt", name, "--verify"), (2, []))
+
+    def test_the_synods_receipt_is_given_the_list_of_refused_errors(self):
+        for args in (["synod"], ["--verify", "synod"]):
+            _, calls = self.run_script("receipt", *args)
+            self.assertIn(" --refused=conformance/refused/checks.txt", calls[-1])
+
+    def test_the_nightly_explorations_are_recorded_and_the_elections_is_not(self):
+        for name in ("multi-paxos-ballots", "vsr-paper", "vsr-views", "raft-values", "raft-terms",
+                     "election-bug"):
+            with self.subTest(name):
+                _, calls = self.run_script("check", name)
+                self.assertTrue(calls[-1].startswith("example-explore.py "), calls)
+                self.assertEqual(" --record" in calls[-1], name != "election-bug")
+
+    def test_every_example_is_compared_with_a_fresh_generation(self):
+        for name in ("election", "synod", "multi-paxos", "vsr", "raft"):
+            with self.subTest(name):
+                _, calls = self.run_script("ci", name)
+                compared = [i for i, call in enumerate(calls) if call.startswith("check-generated")]
+                self.assertEqual(len(compared), 1)
+                self.assertIn("cargo build --release -p ultrastate_codegen --bin gen",
+                              calls[:compared[0]])
+                self.assertEqual(calls[compared[0] + 1], "with the generator target/release/gen")
 
     def test_refuses_what_it_does_not_know(self):
         for args in ([], ["ci"], ["ci", "x"], ["check", "x"], ["receipt"], ["receipt", "x"],

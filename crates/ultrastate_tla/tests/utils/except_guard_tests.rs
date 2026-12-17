@@ -22,7 +22,7 @@ fn fails(o: &Obligations<'_>, tag: &str, want: impl Fn(&str, &str) -> bool) {
 }
 
 #[test]
-fn an_except_outside_the_domain_fails_the_arm() {
+pub fn an_except_outside_the_domain_fails_the_arm() {
     let _peak_mb = in_own_process(
         module_path!(),
         "an_except_outside_the_domain_fails_the_arm",

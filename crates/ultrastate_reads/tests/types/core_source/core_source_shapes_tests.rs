@@ -38,13 +38,13 @@ fn the_fields_of_every_struct_and_variant_are_known() {
 }
 
 #[test]
-fn two_types_of_one_name_are_refused() {
+pub fn two_types_of_one_name_are_refused() {
     assert!(refused("struct Out;").unwrap().contains("two types Out"));
     assert!(refused("enum Out {}").unwrap().contains("two types Out"));
 }
 
 #[test]
-fn a_method_with_the_name_of_a_field_gives_the_field() {
+pub fn a_method_with_the_name_of_a_field_gives_the_field() {
     let faithful = [
         "impl Out { fn node(&self) -> Node { self.node } }",
         "impl Out { fn node(&self) -> &Node { &self.node } }",
@@ -84,14 +84,18 @@ fn a_method_with_the_name_of_a_field_gives_the_field() {
             "impl Out { fn len(&self) -> i32 { -i32::from(self.len) } }",
             "Out::len",
         ),
-        (
-            "impl Event { fn case(self) -> EventCase { EventCase::Idle } }",
-            "Event::case",
-        ),
     ];
     for (text, name) in unfaithful {
         assert_unfaithful(text, name);
     }
+}
+
+#[test]
+pub fn the_case_of_an_event_is_the_one_it_holds() {
+    assert_unfaithful(
+        "impl Event { fn case(self) -> EventCase { EventCase::Idle } }",
+        "Event::case",
+    );
 }
 
 /// The conversion of a `Note` into an `Event` by `body`.
@@ -100,7 +104,7 @@ fn conversion(body: &str) -> String {
 }
 
 #[test]
-fn a_conversion_keeps_the_variant_and_every_field() {
+pub fn a_conversion_keeps_the_variant_and_every_field() {
     let set = "Note(NoteCase::Set { x, y })";
     let idle = "Note(NoteCase::Idle) => Event(EventCase::Idle)";
     let kept = format!("match n {{ {set} => {{ Event(EventCase::Set {{ x, y }}) }} {idle} }}");

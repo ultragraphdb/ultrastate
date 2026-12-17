@@ -18,9 +18,16 @@ fn a_node_passed_on_is_not_read() {
     assert_eq!(reads("match x { 0 => quiet(s), _ => quiet(s) }"), "");
 }
 
+/// Each arm of `arms` reads the fields beside it.
+fn assert_reads(arms: &[(&str, &str)]) {
+    for (body, fields) in arms {
+        assert_eq!(reads(body), *fields, "{body}");
+    }
+}
+
 #[test]
-fn each_use_of_a_field_is_a_read() {
-    for (body, fields) in [
+pub fn a_condition_reads_the_fields_it_tests() {
+    assert_reads(&[
         ("if s.me == x { quiet(s) } else { quiet(s) }", "me"),
         ("if !(s.me == x) { quiet(s) } else { quiet(s) }", "me"),
         ("match s.status { 0 => quiet(s), _ => quiet(s) }", "status"),
@@ -28,6 +35,14 @@ fn each_use_of_a_field_is_a_read() {
             "match x { y if s.bal == y => quiet(s), _ => quiet(s) }",
             "bal",
         ),
+        ("{ if s.me == 0 { x; } quiet(s) }", "me"),
+        ("{ if let Some(y) = s.log.last() { y; } quiet(s) }", "log"),
+    ]);
+}
+
+#[test]
+pub fn a_message_reads_the_fields_it_holds() {
+    assert_reads(&[
         (
             "Out { node: s, out: s.log.item(i32::from(s.bal)) }",
             "bal log",
@@ -46,10 +61,6 @@ fn each_use_of_a_field_is_a_read() {
             "votes",
         ),
         ("Out { node: s, out: s.votes.got.deep }", "votes"),
-        ("{ let Slot { got, .. } = s.votes; quiet(s) }", "votes"),
-        ("{ let mut r = s; r.bal = s.me; quiet(r) }", "me"),
-        ("{ if s.me == 0 { x; } quiet(s) }", "me"),
-        ("{ if let Some(y) = s.log.last() { y; } quiet(s) }", "log"),
         (
             "Out { node: s, out: if x == 0 { s.me } else { s.bal } }",
             "bal me",
@@ -58,9 +69,15 @@ fn each_use_of_a_field_is_a_read() {
             "Out { node: s, out: match x { 0 => s.me, 1 | 2 => s.bal, 3..=4 => s.status } }",
             "bal me status",
         ),
-    ] {
-        assert_eq!(reads(body), fields, "{body}");
-    }
+    ]);
+}
+
+#[test]
+pub fn a_field_copied_into_another_or_taken_apart_is_read() {
+    assert_reads(&[
+        ("{ let mut r = s; r.bal = s.me; quiet(r) }", "me"),
+        ("{ let Slot { got, .. } = s.votes; quiet(s) }", "votes"),
+    ]);
 }
 
 #[test]
@@ -70,12 +87,12 @@ fn a_field_bound_or_written_and_not_used_is_not_read() {
 }
 
 #[test]
-fn an_arm_that_gives_a_field_reads_it() {
+pub fn an_arm_that_gives_a_field_reads_it() {
     assert_eq!(reads("s.bal"), "bal");
 }
 
 #[test]
-fn an_inner_variable_hides_an_outer_one_only_in_its_block() {
+pub fn an_inner_variable_hides_an_outer_one_only_in_its_block() {
     assert_eq!(
         reads("{ let b = { let s = x; s.bal }; Out { node: s, out: b } }"),
         ""
@@ -91,7 +108,7 @@ fn an_inner_variable_hides_an_outer_one_only_in_its_block() {
 }
 
 #[test]
-fn the_whole_node_used_is_read_whole() {
+pub fn the_whole_node_used_is_read_whole() {
     for body in [
         "if s == x { quiet(x) } else { quiet(x) }",
         "Out { node: s, out: Some(s) }",
@@ -109,7 +126,7 @@ fn the_whole_node_used_is_read_whole() {
 }
 
 #[test]
-fn a_construct_not_followed_reads_the_whole_node() {
+pub fn a_construct_not_followed_reads_the_whole_node() {
     for (body, what) in [
         (
             "{ let mut k = 0; k += s.me; quiet(s) }",

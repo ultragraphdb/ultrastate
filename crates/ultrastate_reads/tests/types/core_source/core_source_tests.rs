@@ -17,13 +17,13 @@ fn shape(text: &str) -> String {
 }
 
 #[test]
-fn a_file_that_does_not_parse_is_named() {
+pub fn a_file_that_does_not_parse_is_named() {
     let error = parse("fn step(").err().unwrap();
     assert!(error.to_string().starts_with("step.rs does not parse: "));
 }
 
 #[test]
-fn the_core_has_one_node_with_named_fields() {
+pub fn the_core_has_one_node_with_named_fields() {
     assert_eq!(parse("").unwrap().fields(), ["a", "b"]);
     let error = |text| {
         CoreSource::parse(&[("a.rs", text)])
@@ -43,12 +43,16 @@ fn the_core_has_one_node_with_named_fields() {
 }
 
 #[test]
-fn step_is_one_match_of_its_event() {
+pub fn the_core_has_one_step() {
     assert_eq!(shape(""), "step is missing");
     assert_eq!(
         shape("fn step(s: Node, e: E) {} fn step(s: Node, e: E) {}"),
         "step is missing"
     );
+}
+
+#[test]
+pub fn step_is_one_match_of_its_event() {
     assert_eq!(
         shape("fn step((s, t): Node, e: E) -> O { match e {} }"),
         "step has a parameter that is a pattern"
@@ -65,10 +69,18 @@ fn step_is_one_match_of_its_event() {
         shape("fn step(s: Node, e: E) -> O { match s.a { E::A => s } }"),
         "step does not match its event"
     );
+}
+
+#[test]
+pub fn an_arm_of_step_has_no_guard() {
     assert_eq!(
         shape("fn step(s: Node, e: E) -> O { match e { E::A if s.a == 0 => s } }"),
         "step has an arm with a guard"
     );
+}
+
+#[test]
+pub fn an_arm_of_step_names_its_variant() {
     for pat in ["_", "x", "Event(x)", "E::A | _"] {
         assert_eq!(
             shape(&format!(
@@ -96,7 +108,7 @@ fn every_form_of_variant_names_an_arm() {
 }
 
 #[test]
-fn a_getter_is_a_method_of_node_with_one_expression() {
+pub fn a_getter_is_a_method_of_node_with_one_expression() {
     let source = parse(
         "impl Node {
             const ZERO: u8 = 0;

@@ -128,7 +128,7 @@ impl Model for Drifting {
 }
 
 #[test]
-fn a_discovery_that_replays_to_another_state_fails_the_run() {
+pub fn a_discovery_that_replays_to_another_state_fails_the_run() {
     let checker = Drifting::default().checker().spawn_bfs().join();
     assert!(checker.discovery("is 1").is_none());
     match checker.outcome() {

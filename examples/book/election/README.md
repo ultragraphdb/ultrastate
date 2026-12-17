@@ -51,6 +51,10 @@ make ci-election                                 # runs every check, and the bug
 make receipt-election                            # runs the checks and a bug control; writes the receipt
 ```
 
+A receipt names the SHA-256 of each file of the specification, comments included. After any change to a
+file, even to a comment, generate the crates again and run the checks again: `make check-receipts` names
+the receipts and the commands.
+
 ## Running the election
 
 `election_node <node> <folder>` runs one node on this machine, under Linux or macOS. Two of the three nodes are

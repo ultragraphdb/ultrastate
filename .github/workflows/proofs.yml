@@ -3,9 +3,23 @@
 # Licensed under the Apache License, Version 2.0 (the "License").
 # SPDX-License-Identifier: Apache-2.0
 
-# The proof gate (scripts/proof-gate.py): every TLAPS proof of the examples, checked from an
-# empty cache. It runs each night, and on a push or pull request that changes a specification, a
-# proof or the gate. tlapm is built from source at the commit the gate pins, and cached.
+# The proof gate (scripts/proof-gate.py): the TLAPS proofs of the examples, each with a record of the
+# files it was checked with.
+#
+# A push or pull request that changes the gate or what it consists of runs its self-tests, the broken
+# proofs of conformance/fixtures/proofs that it must refuse, and checks each proof without a current
+# record.
+#
+# The nightly run and a manual run first compare the records with the files they name
+# (scripts/check-receipts.py) and end there if none is stale. Otherwise the gate checks the proofs
+# whose record is stale. It leaves out a proof without a record. A manual run with `everything` checks
+# every proof.
+#
+# The run commits nothing. It offers the new records as an artifact, at their paths in the repository,
+# and names them in the summary. A nightly or manual run also caches them for the next night, which
+# takes over those that are current by the same comparison.
+#
+# tlapm is built from source at the commit the gate pins, and cached.
 
 name: Proofs
 
@@ -13,31 +27,36 @@ on:
   push:
     branches: [main]
     paths:
-      - "examples/**/spec/**"
-      - "examples/**/proof/**"
-      - "examples/**/config.path"
       - "conformance/fixtures/proofs/**"
+      - "conformance/refused/proofs.txt"
       - "scripts/proof-gate.py"
-      - "scripts/tla_text.py"
+      - "scripts/proof_records.py"
+      - "scripts/receipts.py"
       - "scripts/spec_paths.py"
+      - "scripts/tla_text.py"
       - "scripts/watchdog.py"
       - "scripts/install-tlapm.sh"
       - ".github/workflows/proofs.yml"
   pull_request:
     paths:
-      - "examples/**/spec/**"
-      - "examples/**/proof/**"
-      - "examples/**/config.path"
       - "conformance/fixtures/proofs/**"
+      - "conformance/refused/proofs.txt"
       - "scripts/proof-gate.py"
-      - "scripts/tla_text.py"
+      - "scripts/proof_records.py"
+      - "scripts/receipts.py"
       - "scripts/spec_paths.py"
+      - "scripts/tla_text.py"
       - "scripts/watchdog.py"
       - "scripts/install-tlapm.sh"
       - ".github/workflows/proofs.yml"
   schedule:
     - cron: "53 2 * * *"
   workflow_dispatch:
+    inputs:
+      everything:
+        description: Check every proof, its record current or not
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -49,14 +68,68 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   RUST_VERSION: "1.100.0"
+  # The records of earlier runs, and those this run wrote, at their paths in the repository.
+  KEPT: target/kept-receipts
+  NEW: target/new-receipts
 
 jobs:
+  compare:
+    name: What is stale
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      run: ${{ steps.compare.outputs.run }}
+      flags: ${{ steps.compare.outputs.flags }}
+      kept: ${{ steps.kept.outputs.cache-matched-key }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Records of earlier runs
+        id: kept
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.KEPT }}
+          key: proof-records-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: proof-records-
+      - name: Compare
+        id: compare
+        env:
+          EVENT: ${{ github.event_name }}
+          EVERYTHING: ${{ inputs.everything }}
+        run: |
+          run=true flags=
+          if [[ ${EVENT} == schedule || ${EVENT} == workflow_dispatch ]]; then
+            stale=$(scripts/check-receipts.py --adopt "${KEPT}" --targets proofs)
+            flags=--recorded
+            if [[ ${EVERYTHING} == true ]]; then
+              flags=--all
+            elif [[ ${stale} == "[]" ]]; then
+              run=false
+              echo "No recorded proof is stale." >> "${GITHUB_STEP_SUMMARY}"
+            fi
+          fi
+          printf 'run=%s\nflags=%s\n' "${run}" "${flags}" >> "${GITHUB_OUTPUT}"
+
   proofs:
     name: Proof gate
+    needs: compare
+    if: needs.compare.outputs.run == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: Records of earlier runs
+        if: needs.compare.outputs.kept != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.KEPT }}
+          key: ${{ needs.compare.outputs.kept }}
+      - name: Take over the current ones
+        # In the index, so that the step `New receipts` finds what the gate writes.
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          scripts/check-receipts.py --adopt "${KEPT}" --targets proofs
+          git add -- examples
       - name: Pinned commits
         id: pins
         run: |
@@ -94,7 +167,40 @@ jobs:
           sudo apt-get install --yes time
           scripts/install-tlapm.sh
       - name: Proof gate
-        run: TLA_RS="${HOME}/.cargo/bin/tla-rs" make check-proofs
+        run: TLA_RS="${HOME}/.cargo/bin/tla-rs" scripts/proof-gate.py ${{ needs.compare.outputs.flags }}
+      - name: New receipts
+        # Also after a failure: the gate writes the record of each proof that passed.
+        id: new
+        if: always()
+        run: |
+          git ls-files --modified --others --exclude-standard -- '*.receipt.md' '*.exploration.md' |
+            while read -r file; do
+              mkdir -p "${NEW}/$(dirname "${file}")"
+              cp "${file}" "${NEW}/${file}"
+              echo "- new: \`${file}\`, in the artifact \`proof-records\`; to be committed" \
+                >> "${GITHUB_STEP_SUMMARY}"
+              echo "written=true" >> "${GITHUB_OUTPUT}"
+            done
+      - name: Offer them
+        if: always() && steps.new.outputs.written == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-records
+          path: ${{ env.NEW }}
+          overwrite: true
+      - name: Add them to those of earlier runs
+        if: always() && steps.new.outputs.written == 'true'
+        run: |
+          mkdir -p "${KEPT}"
+          cp -R "${NEW}/." "${KEPT}/"
+      - name: Keep them
+        if: >-
+          always() && steps.new.outputs.written == 'true' &&
+          (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.KEPT }}
+          key: proof-records-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Reports
         if: failure()
         uses: actions/upload-artifact@v4

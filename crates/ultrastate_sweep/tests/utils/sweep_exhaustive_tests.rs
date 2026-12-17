@@ -104,7 +104,7 @@ fn a_join_of_two_paths_is_one_state_and_two_steps() {
 }
 
 #[test]
-fn the_state_bound_ends_a_run_naming_it() {
+pub fn the_state_bound_ends_a_run_naming_it() {
     for checker in [
         Unbounded.checker().max_states(100).spawn_bfs().join(),
         Unbounded.checker().max_states(100).spawn_dfs().join(),

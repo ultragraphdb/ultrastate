@@ -14,7 +14,7 @@ use crate::utils_tests::reads;
 pub const ALL: [&str; 7] = ["f", "r", "v", "t", "g", "x", "y"];
 
 #[test]
-fn a_field_updated_in_part_is_read_unless_its_type_admits_it_part_by_part() {
+pub fn a_field_updated_in_part_is_read_unless_its_type_admits_it_part_by_part() {
     let _peak_mb = in_own_process(
         module_path!(),
         "a_field_updated_in_part_is_read_unless_its_type_admits_it_part_by_part",

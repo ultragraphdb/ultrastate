@@ -34,7 +34,7 @@ fn step_shape(what: &str, location: Option<Location>) -> ObligationError {
 }
 
 #[test]
-fn a_tag_without_an_arm_is_named_where_event_declares_it() {
+pub fn a_tag_without_an_arm_is_named_where_event_declares_it() {
     let expected = ObligationError::TagMissing {
         tag: "Stop".to_owned(),
         location: Location::new("ObligationBase", 7, 10),
@@ -47,7 +47,7 @@ fn a_tag_without_an_arm_is_named_where_event_declares_it() {
 }
 
 #[test]
-fn a_tag_two_arms_test_is_named_at_the_second() {
+pub fn a_tag_two_arms_test_is_named_at_the_second() {
     let expected = ObligationError::TagRepeated {
         tag: "Go".to_owned(),
         location: Location::new("TagRepeated", 6, 20),
@@ -60,7 +60,7 @@ fn a_tag_two_arms_test_is_named_at_the_second() {
 }
 
 #[test]
-fn a_tag_outside_event_is_named_at_its_arm() {
+pub fn a_tag_outside_event_is_named_at_its_arm() {
     let expected = ObligationError::TagOutsideEvent {
         tag: "Jump".to_owned(),
         location: Location::new("TagOutsideEvent", 7, 20),
@@ -73,7 +73,7 @@ fn a_tag_outside_event_is_named_at_its_arm() {
 }
 
 #[test]
-fn an_arm_that_tests_no_literal_tag_is_named_with_its_place() {
+pub fn an_arm_that_tests_no_literal_tag_is_named_with_its_place() {
     // Arm 1 writes the literal first, which counts as a tag.
     let location = Location::new("ArmWithoutTag", 6, 20);
     let expected = ObligationError::ArmWithoutTag { arm: 2, location };
@@ -85,7 +85,7 @@ fn an_arm_that_tests_no_literal_tag_is_named_with_its_place() {
 }
 
 #[test]
-fn an_other_arm_counts_as_an_arm_without_a_tag() {
+pub fn an_other_arm_counts_as_an_arm_without_a_tag() {
     let location = Location::new("OtherArm", 7, 29);
     let expected = ObligationError::ArmWithoutTag { arm: 4, location };
     refused(
