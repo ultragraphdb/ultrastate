@@ -14,7 +14,7 @@
 
 # Protocols From Papers
 
-- [Reaching a Decision: Single-Decree Paxos]()
+- [Reaching a Decision: Single-Decree Paxos](single-decree-paxos.md)
 - [Deciding Again and Again: Multi-Paxos]()
 - [When the Paper Is Wrong: Viewstamped Replication]()
 - [Keeping a Log: Raft]()
