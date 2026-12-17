@@ -1,6 +1,6 @@
-# ultrastate
+# UltraState
 
-ultrastate generates the core of a protocol as Rust from a TLA+ specification, and checks that the
+UltraState generates the core of a protocol as Rust from a TLA+ specification, and checks that the
 generated code and the specification behave the same: in every state they can reach within the
 model's bounds, both have the same next states.
 
@@ -9,7 +9,7 @@ model's bounds, both have the same next states.
 >
 > — Zoe Paraskevopoulou, [The CertiRocq Verified Compiler](https://zoep.github.io/blog/2026/12/04/certirocq-verified-compiler/)
 
-ultrastate applies that idea with a model checker in place of a proof assistant. Whoever writes the
+UltraState applies that idea with a model checker in place of a proof assistant. Whoever writes the
 specification, a person or an AI, a machine checks it. The Rust code is
 generated, then compared with the specification. The effort moves to the design, where a change is
 cheap.
@@ -142,7 +142,7 @@ To specify a protocol of your own, start from [the examples' method](examples/RE
 
 ## Status
 
-ultrastate is at version 0.1 and under active development. The example crates show the method. They are not
+UltraState is at version 0.1 and under active development. The example crates show the method. They are not
 production implementations: each accepts only values within its model's bounds, and leaves out parts
 of its protocol, such as changing the group's members. Each example lists what it leaves out in
 `paper/README.md`.
@@ -155,11 +155,12 @@ of its protocol, such as changing the group's members. Each example lists what i
 | [`crates/ultrastate_tla`](crates/ultrastate_tla)         | Reads specifications through `tla-rs`, and checks them before generation     |
 | [`crates/ultrastate_sweep`](crates/ultrastate_sweep)     | Explores every state of a model; a port of [stateright](https://github.com/stateright/stateright) |
 | [`crates/ultrastate_statechart`](crates/ultrastate_statechart) | Hierarchical state machines declared in Rust; independent of the generator |
-| [`examples`](examples)                                   | The four protocols: paper, specification, generated crates                   |
+| [`examples`](examples)                                   | The four protocols: paper, specification, generated crates; and the book's example |
+| [`book`](book)                                           | The book, for `mdbook serve book`                                            |
 | [`conformance`](conformance)                             | The models on which `tla-rs` is compared with TLC                            |
 | [`openspec/specs`](openspec/specs)                       | The requirements on all of the above                                         |
 
-[`RELATED_WORK.md`](RELATED_WORK.md) compares ultrastate with other ways from a specification to code.
+[`RELATED_WORK.md`](RELATED_WORK.md) compares UltraState with other ways from a specification to code.
 [`AGENTS.md`](AGENTS.md) holds the conventions for contributing, and `make` lists the targets.
 
 ## License

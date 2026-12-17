@@ -1,6 +1,6 @@
 # Related work
 
-ultrastate generates the core of a protocol as Rust from a TLA+ specification. It then holds the
+UltraState generates the core of a protocol as Rust from a TLA+ specification. It then holds the
 generated code to the specification within the model's bounds. For every reachable state, the
 generated code and the specification must have the same set of successor states, compared through an
 injective map α from Rust values to TLA+ values. That makes α a bisimulation between the two
@@ -78,7 +78,7 @@ preserves behaviour, with bisimulation as the equivalence. They prove the genera
 
 **Kundu, Lerner and Gupta** validate each run of a high-level synthesis tool: they infer a
 bisimulation relation between the tool's input and output. They check the tool's output, not the
-tool. ultrastate's check is of this kind.
+tool. UltraState's check is of this kind.
 
 - [Validating High-Level Synthesis](https://cseweb.ucsd.edu/~lerner/papers/hls.pdf)
 
@@ -92,20 +92,20 @@ step that reads the Rocq term, written in OCaml, and primitives replaced by C fu
 machine integers.
 
 The proof holds for every program the theorem covers, so it needs no check of each output and has no
-bounds. ultrastate checks each generated crate instead, within the model's bounds, and trusts `rustc`.
+bounds. UltraState checks each generated crate instead, within the model's bounds, and trusts `rustc`.
 The two also start from different places:
 
 - **The source.** CertiRocq compiles a functional program that runs to a result. That the program is
-  right is a separate proof in Rocq. ultrastate starts from a TLA+ specification of a distributed
+  right is a separate proof in Rocq. UltraState starts from a TLA+ specification of a distributed
   protocol, whose claims a model checker checks without a hand-written proof.
 - **The output.** CertiRocq's C code keeps its values in a garbage-collected heap, and the theorem
-  assumes that the collector meets its specification. ultrastate's core is one step of a node, and
+  assumes that the collector meets its specification. UltraState's core is one step of a node, and
   allocates nothing.
 
 AI agents wrote much of CertiRocq's recent code and proofs. The author's account of three new compiler
 passes shows why the check matters: the agents' first versions were wrong, and the attempt to prove
 them produced the counterexamples. What remains to trust there is "the statement of the theorem, the
-semantics of the target code, and the proof checker". For ultrastate it is the specification, the
+semantics of the target code, and the proof checker". For UltraState it is the specification, the
 bounds, `tla-rs` and `rustc`.
 
 - [The CertiRocq Verified Compiler, Zoe Paraskevopoulou, 2026](https://zoep.github.io/blog/2026/12/04/certirocq-verified-compiler/)
@@ -115,11 +115,11 @@ bounds, `tla-rs` and `rustc`.
 
 **fmspec** translates its own intermediate language into TLA+ and compares its results with TLC's
 dump of every reachable state. The translation goes from the tool to TLA+, the reverse of
-ultrastate's.
+UltraState's.
 
 - [fmspec pull request #7](https://github.com/takahashim/fmspec/pull/7)
 
-## What ultrastate adds, and what it leaves open
+## What UltraState adds, and what it leaves open
 
 - **Generated, not hand-written.** The code comes from the specification, so it stays as close to
   the model as model-based testing needs.

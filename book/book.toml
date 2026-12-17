@@ -1,0 +1,15 @@
+[book]
+title = "From Specification to verified Rust With UltraState"
+authors = ["Marvin Hansen"]
+language = "en"
+src = "src"
+
+[build]
+# Under the workspace's target folder, which git ignores.
+build-dir = "../target/book"
+# A chapter in SUMMARY.md without its file fails the build.
+create-missing = false
+
+[output.html]
+git-repository-url = "https://github.com/ultragraphdb/ultrastate"
+edit-url-template = "https://github.com/ultragraphdb/ultrastate/edit/main/book/{path}"
