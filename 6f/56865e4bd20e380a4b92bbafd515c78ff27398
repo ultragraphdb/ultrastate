@@ -1,0 +1,149 @@
+examples/paxos/paxos_multi/out/README.md
+  s_7fe132aa4b94e0::t_62f127fa148772 21,28,38-39
+examples/paxos/paxos_single/out/README.md
+  s_7fe132aa4b94e0::t_8dec0a93fe9bf5 59-60,66-67
+examples/raft/out/README.md
+  s_7fe132aa4b94e0::t_302ffdd3a6f5ac 21-22
+examples/vsr/out/README.md
+  s_7fe132aa4b94e0::t_282cee32282dba 74-76
+examples/vsr/out/vsr.receipt.md
+  s_7fe132aa4b94e0::t_001086b6b1d799 18,23-24,43,52,62-65,67,83-88
+examples/paxos/paxos_multi/out/paxos_multi.receipt.md
+  s_7fe132aa4b94e0::t_56f773018e2186 19,24-25,39,50,60-63,65,89-94
+examples/paxos/paxos_multi/out/paxos_multi_check/src/alpha/event.rs
+  s_7fe132aa4b94e0::t_b34d1c9a8a44b2 8,13,17,52,60,68,74,87,102,117,128
+examples/paxos/paxos_multi/out/paxos_multi_check/src/alpha/local_event.rs
+  s_7fe132aa4b94e0::t_6752f0c49e8555 8,13,17,39,47,55
+examples/paxos/paxos_multi/out/paxos_multi_check/src/alpha/message.rs
+  s_7fe132aa4b94e0::t_29812d22ea1fba 8,13,17,49,62,77,92,103
+examples/paxos/paxos_multi/out/paxos_multi_check/src/alpha/status.rs
+  s_7fe132aa4b94e0::t_5de2aefd094bc5 8,13,17,27-28
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/check_report/mod.rs
+  s_7fe132aa4b94e0::t_658169a5b0c7aa 8,17,36-37,140-166
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/conformance_receipt/conformance_receipt_claims.rs
+  s_7fe132aa4b94e0::t_0221452cba14fe 8,17,96,114-118,122-125
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/conformance_receipt/conformance_receipt_run.rs
+  s_7fe132aa4b94e0::t_1598bad7a80ce4 8,13,17,28,32,43-45,73,128-155
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/conformance_receipt/mod.rs
+  s_7fe132aa4b94e0::t_ae05c67180063f 8,13,17,95,103-108,110-113,124,126,130-138,142,144,146
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/obligation_steps/mod.rs
+  s_7fe132aa4b94e0::t_ee3a138bd3d9d3 8,17,22,34,41-43,78-81,83-90,183,206
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/obligation_steps/pair_worker.rs
+  s_7fe132aa4b94e0::t_f09b073ec90cce 1-128
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/successor_sets/edges.rs
+  s_7fe132aa4b94e0::t_25e8b0de06940c 8,13,17,24-25,29-30,35-43
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/successor_sets/mod.rs
+  s_7fe132aa4b94e0::t_2cdba283821dcf 8,13,17,23,29,31,40-41,60,116,118-130,132,139-164,175-176,178-180
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/successor_sets/successor_sets_search.rs
+  s_7fe132aa4b94e0::t_0145d5caf68d4e 1-117
+examples/paxos/paxos_multi/out/paxos_multi_check/src/utils/run.rs
+  s_7fe132aa4b94e0::t_d32cebc0e11faf 8,13,17,92
+examples/paxos/paxos_single/out/paxos_single.receipt.md
+  s_7fe132aa4b94e0::t_0b619dd1597c45 19,24-25,45,55,65-68,70,93-98
+examples/paxos/paxos_single/out/paxos_single_check/src/alpha/event.rs
+  s_7fe132aa4b94e0::t_f817f48949abdc 8,17,56,64,72,80,88,96,101,106,111,117,129,141,151,161
+examples/paxos/paxos_single/out/paxos_single_check/src/alpha/local_event.rs
+  s_7fe132aa4b94e0::t_354aba7e17a8d1 8,17,45,53,61,69,77,85,90,95,100
+examples/paxos/paxos_single/out/paxos_single_check/src/alpha/message.rs
+  s_7fe132aa4b94e0::t_cf952ddc2675f8 8,17,47,59,71,81,91
+examples/paxos/paxos_single/out/paxos_single_check/src/alpha/status.rs
+  s_7fe132aa4b94e0::t_e17f4c90694e4b 8,17,27-28
+examples/paxos/paxos_single/out/paxos_single_check/src/types/check_report/mod.rs
+  s_7fe132aa4b94e0::t_3a45f5ce8733a0 8,17,34-35,138-164
+examples/paxos/paxos_single/out/paxos_single_check/src/types/conformance_receipt/conformance_receipt_claims.rs
+  s_7fe132aa4b94e0::t_8393cef5217922 8,17,96,114-118,122-125
+examples/paxos/paxos_single/out/paxos_single_check/src/types/conformance_receipt/conformance_receipt_run.rs
+  s_7fe132aa4b94e0::t_91bb3c0675c12c 8,17,28,31,43-45,73,128-155
+examples/paxos/paxos_single/out/paxos_single_check/src/types/conformance_receipt/mod.rs
+  s_7fe132aa4b94e0::t_952351fc58c0be 8,17,95,103-108,110-113,124,126,130-138,142,144,146
+examples/paxos/paxos_single/out/paxos_single_check/src/types/obligation_steps/mod.rs
+  s_7fe132aa4b94e0::t_01755c891d2166 8,17,22,34,41-43,78-81,83-90,183,206
+examples/paxos/paxos_single/out/paxos_single_check/src/types/obligation_steps/pair_worker.rs
+  s_7fe132aa4b94e0::t_d55fa552abe7b5 1-128
+examples/paxos/paxos_single/out/paxos_single_check/src/types/successor_sets/edges.rs
+  s_7fe132aa4b94e0::t_aba852e6562d53 8,17,24-25,29-30,35-43
+examples/paxos/paxos_single/out/paxos_single_check/src/types/successor_sets/mod.rs
+  s_7fe132aa4b94e0::t_f831ee2daf627a 8,17,23,29,31,40-41,60,116,118-129,131,138-163,174-175,177-179
+examples/paxos/paxos_single/out/paxos_single_check/src/types/successor_sets/successor_sets_search.rs
+  s_7fe132aa4b94e0::t_d910db2a32e0c5 1-117
+examples/paxos/paxos_single/out/paxos_single_check/src/utils/run.rs
+  s_7fe132aa4b94e0::t_03d30dbd441264 8,17,92
+examples/paxos/paxos_single/out/paxos_single_larger.receipt.md
+  s_7fe132aa4b94e0::t_55b9c62eb4fb54 19,24-25,45,55,65-68,70,94-99
+examples/raft/out/raft.receipt.md
+  s_7fe132aa4b94e0::t_85bd584e7c2259 19,24-25,38,47,57-60,62,78-80,82-83
+examples/raft/out/raft_check/src/alpha/event.rs
+  s_7fe132aa4b94e0::t_91ab6777308c5e 8,13,17,81,86,92,103,118,140,157
+examples/raft/out/raft_check/src/alpha/local_event.rs
+  s_7fe132aa4b94e0::t_c9b62128e7a24f 8,13,17,38,43,49
+examples/raft/out/raft_check/src/alpha/message.rs
+  s_7fe132aa4b94e0::t_eb99a071777b41 8,13,17,82,97,119,136
+examples/raft/out/raft_check/src/alpha/role.rs
+  s_7fe132aa4b94e0::t_8a4f0b9dc6b44e 8,13,17,27-28
+examples/raft/out/raft_check/src/types/check_report/mod.rs
+  s_7fe132aa4b94e0::t_62eb20e9a681ef 8,17,34-35,138-164
+examples/raft/out/raft_check/src/types/conformance_receipt/conformance_receipt_claims.rs
+  s_7fe132aa4b94e0::t_444b2357cd4989 8,17,96,114-118,122-125
+examples/raft/out/raft_check/src/types/conformance_receipt/conformance_receipt_run.rs
+  s_7fe132aa4b94e0::t_abfd375e5117ef 8,13,17,28,32,43-45,73,128-155
+examples/raft/out/raft_check/src/types/conformance_receipt/mod.rs
+  s_7fe132aa4b94e0::t_574540e5685636 8,13,17,95,103-108,110-113,124,126,130-138,142,144,146
+examples/raft/out/raft_check/src/types/obligation_steps/mod.rs
+  s_7fe132aa4b94e0::t_14ebc842fcef4e 8,17,22,34,41-43,78-81,83-90,183,206
+examples/raft/out/raft_check/src/types/obligation_steps/pair_worker.rs
+  s_7fe132aa4b94e0::t_1e213578c4b33b 1-128
+examples/raft/out/raft_check/src/types/successor_sets/edges.rs
+  s_7fe132aa4b94e0::t_4d671776139e1f 8,13,17,24-25,29-30,35-43
+examples/raft/out/raft_check/src/types/successor_sets/mod.rs
+  s_7fe132aa4b94e0::t_78a2bc56b26b9a 8,13,17,23,29,31,40-41,60,116,118-129,131,138-163,174-175,177-179
+examples/raft/out/raft_check/src/types/successor_sets/successor_sets_search.rs
+  s_7fe132aa4b94e0::t_5b9bc6fb948d4e 1-117
+examples/raft/out/raft_check/src/utils/run.rs
+  s_7fe132aa4b94e0::t_a6ca7fa1a0e49f 8,13,17,92
+examples/vsr/out/vsr_check/src/alpha/event.rs
+  s_7fe132aa4b94e0::t_2fb03911fc530e 8,17,53,60,65,70,75,84,99,110,123,136,152,163,176
+examples/vsr/out/vsr_check/src/alpha/local_event.rs
+  s_7fe132aa4b94e0::t_dec79d57201859 8,17,41,48,53,58,63
+examples/vsr/out/vsr_check/src/alpha/message.rs
+  s_7fe132aa4b94e0::t_cf6c207d7f54e3 8,17,53,68,79,92,105,121,132,145
+examples/vsr/out/vsr_check/src/alpha/status.rs
+  s_7fe132aa4b94e0::t_fca89df29814ec 8,17,27-28
+examples/vsr/out/vsr_check/src/types/check_report/mod.rs
+  s_7fe132aa4b94e0::t_5f2dfcae319013 8,17,34-35,138-164
+examples/vsr/out/vsr_check/src/types/conformance_receipt/conformance_receipt_claims.rs
+  s_7fe132aa4b94e0::t_ede945ed517a5f 8,17,96,114-118,122-125
+examples/vsr/out/vsr_check/src/types/conformance_receipt/conformance_receipt_run.rs
+  s_7fe132aa4b94e0::t_d0bcec50b506f0 8,17,28,31,43-45,73,128-155
+examples/vsr/out/vsr_check/src/types/conformance_receipt/mod.rs
+  s_7fe132aa4b94e0::t_32c85a192997ed 8,17,95,103-108,110-113,124,126,130-138,142,144,146
+examples/vsr/out/vsr_check/src/types/obligation_steps/mod.rs
+  s_7fe132aa4b94e0::t_eddad33635842f 8,17,22,34,41-43,78-81,83-90,183,206
+examples/vsr/out/vsr_check/src/types/obligation_steps/pair_worker.rs
+  s_7fe132aa4b94e0::t_3d0a79661dd414 1-128
+examples/vsr/out/vsr_check/src/types/successor_sets/edges.rs
+  s_7fe132aa4b94e0::t_63ab093fad6312 8,17,24,26,29-30,35-43
+examples/vsr/out/vsr_check/src/types/successor_sets/mod.rs
+  s_7fe132aa4b94e0::t_2f8afeef5378f3 8,17,23,29-30,40-41,60,116,118-129,131,138-163,174-175,177-179
+examples/vsr/out/vsr_check/src/types/successor_sets/successor_sets_search.rs
+  s_7fe132aa4b94e0::t_c785055114c0e0 1-117
+examples/vsr/out/vsr_check/src/utils/run.rs
+  s_7fe132aa4b94e0::t_7a9f9a1b74f999 8,17,92
+examples/vsr/out/vsr_log.receipt.md
+  s_7fe132aa4b94e0::t_9785dab1161600 18,23-24,42,51,61-64,66,83-87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6f56865e4bd20e380a4b92bbafd515c78ff27398",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
