@@ -1,0 +1,21 @@
+openspec/notes/2026-12-16-production-vsr-recovery.md
+  s_ce6e3c551dabc7::t_e3d394154e9520 21-22,32,37,40-42,108-111,115-123,130-132,136-143,153-159,163-170,172,177-178,180,184-185,286,343-345,354-355
+  s_ce6e3c551dabc7::t_fd4a756f362137 45-47,102-105,124-129,133-135,144-148,171,173-175,182-183,186-187,189-190
+  s_ce6e3c551dabc7::t_df61c52abb4397 176
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8f832770fc8557bc0e80870d6060e61944c0f8fa",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
