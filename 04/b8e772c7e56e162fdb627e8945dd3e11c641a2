@@ -1,0 +1,1073 @@
+examples/raft/raft_sessions/out/raft_sessions_check/src/utils/node_fields.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-54
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_sessions/out/raft_sessions_check/src/values/message.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-48
+examples/raft/raft_sessions/out/raft_sessions_check/src/decode/message.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-42
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/spec/config/MCRaftTransferClusterControl.tla
+  s_ce6e3c551dabc7::t_9a447e43279ec4 6-8
+  s_ce6e3c551dabc7::t_f834ab97c65375 1-5,9-11
+examples/raft/raft_sessions/README.md
+  s_ce6e3c551dabc7::t_c4ee20d115369d 3-4,7-8,15-17,24-25,33-47
+  s_ce6e3c551dabc7::t_87b4b882032ced 1-2,5-6,9-14,18-23,26-32,48-55
+examples/raft/raft_reads/out/raft_reads_check/src/decode/message_seq2.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-42
+examples/raft/raft_sessions/config.path
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7
+examples/raft/raft_reads/out/raft_reads_check/src/types/alpha_check/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-262
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/conformance_receipt/conformance_receipt_run.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-156
+examples/raft/raft_transfer/spec/config/MCRaftTransferCluster.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-10
+examples/raft/raft_reads/out/raft_reads_check/src/alpha/event.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-93
+examples/raft/raft_reads/out/raft_reads_check/src/types/step_agreement/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-135
+examples/raft/raft_transfer/spec/RaftTransferCluster.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-69
+examples/raft/raft_reads/out/raft_reads_check/src/types/conformance_receipt/conformance_receipt_claims.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-345
+examples/raft/raft_reads/proof/RaftReadsFreshInvariant.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-238
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/successor_sets/successor_sets_observer.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-36
+examples/raft/raft_reads/out/raft_reads_check/src/types/check_mode/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-67
+examples/raft/raft_sessions/out/raft_sessions_check/src/alpha/event.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-70
+examples/raft/raft_sessions/proof/RaftSessionsAssumptions.cfg
+  s_ce6e3c551dabc7::t_13d4272675caef 1-9
+examples/raft/raft_transfer/out/raft_transfer/src/cluster/raft_transfer_cluster_actions.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-44
+examples/raft/raft_sessions/out/raft_sessions_check/src/decode/command.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-34
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/out/raft_reads/src/types/local_event/local_event_case.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-38
+examples/raft/raft_reads/out/raft_reads_check/src/types/successor_sets/successor_sets_search.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-117
+examples/raft/raft_reads/spec/config/MCRaftReadsClusterBuggy.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-10
+examples/raft/raft_transfer/out/raft_transfer_check/src/errors/decode_error/decode_error_display.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-35
+examples/raft/raft_sessions/out/raft_sessions_check/src/alpha/message_set.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-34
+examples/raft/raft_transfer/spec/config/MCRaftTransferClusterControl.cfg
+  s_ce6e3c551dabc7::t_f834ab97c65375 1-7
+examples/raft/raft_transfer/spec/RaftTransfer.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-72
+examples/raft/raft_sessions/out/raft_sessions_check/tests/utils/run_tests.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-123
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/out/raft_reads_check/src/decode/node_out.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-33
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/check_report/check_report_display.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-159
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/out/raft_reads/src/cluster/raft_reads_cluster_next.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-77
+scripts/tests/examples_tests.py
+  s_ce6e3c551dabc7::t_a44e5ba247c00b 63-64,79,96-106
+  s_ce6e3c551dabc7::t_bc15efc5c1a0b8 107
+examples/raft/raft_sessions/out/raft_sessions/src/cluster/command_seq2.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-107
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_sessions/out/raft_sessions_check/src/decode/node_out.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-33
+examples/raft/raft_transfer/out/raft_transfer_check/tests/utils/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-20
+examples/raft/raft_reads/out/raft_reads_check/src/utils/core_files.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-160
+examples/raft/raft_reads/out/raft_reads/src/types/event/event_debug.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-27
+examples/raft/raft_transfer/out/raft_transfer_check/src/utils/run.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-117
+examples/raft/raft_reads/out/raft_reads/src/step/raft.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-43
+openspec/changes/extend-raft/design.md
+  s_ce6e3c551dabc7::t_626afaa721c5fe 1-30
+examples/raft/raft_transfer/out/raft_transfer_check/src/utils/receipt.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-84
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/conformance_receipt/conformance_receipt_gaps.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-108
+examples/raft/raft_sessions/out/raft_sessions/src/types/local_event/local_event_case.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-41
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/out/raft_reads_check/src/values/message_seq2.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-39
+examples/raft/raft_sessions/spec/config/MCRaftSessionsClusterLog.cfg
+  s_ce6e3c551dabc7::t_13d4272675caef 1-9
+examples/raft/raft_reads/out/raft_reads_check/tests/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-22
+examples/raft/raft_reads/out/raft_reads_check/src/alpha/server_term_read_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-40
+examples/raft/raft_reads/spec/RaftReadsFresh.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-88
+examples/raft/raft_transfer/out/raft_transfer/src/constants.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-67
+examples/raft/raft_sessions/out/raft_sessions_check/src/values/combine.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-88
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/out/raft_transfer/Cargo.toml
+  s_ce6e3c551dabc7::t_13d4272675caef 1-24
+examples/raft/raft_transfer/out/raft_transfer_check/src/alpha/term_server_server_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-40
+examples/raft/raft_reads/out/raft_reads_check/src/alpha/server_term_read_server_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-41
+examples/raft/raft_sessions/out/raft_sessions_check/tests/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-22
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_sessions/out/raft_sessions_check/tests/utils/mod.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-20
+examples/raft/raft_transfer/out/raft_transfer_check/src/traits/alpha_state.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-42
+.github/workflows/ci.yml
+  s_ce6e3c551dabc7::t_a44e5ba247c00b 109
+examples/raft/raft_transfer/out/raft_transfer/src/types/node_out/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-52
+examples/raft/raft_reads/config.path
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7
+examples/raft/raft_sessions/out/raft_sessions/src/types/event/event_from.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-43
+examples/raft/raft_sessions/out/raft_sessions_check/src/values/mod.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-73
+examples/raft/raft_transfer/out/raft_transfer_check/src/decode/node_out.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-33
+examples/raft/raft_sessions/out/raft_sessions_check/src/decode/command_seq2.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-42
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+conformance/receipts.tsv
+  s_ce6e3c551dabc7::t_a44e5ba247c00b 10-15
+  s_ce6e3c551dabc7::t_9a447e43279ec4 7-9
+examples/raft/raft_reads/proof/RaftReadsAssumptions.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-6,8,10-16
+  s_ce6e3c551dabc7::t_9a447e43279ec4 7,9
+examples/raft/raft_sessions/out/raft_sessions/src/operators.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-45
+examples/raft/raft_sessions/out/raft_sessions_check/src/alpha/message.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-45
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/out/raft_transfer_check/src/errors/check_error/check_error_display.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-48
+examples/raft/raft_transfer/out/README.md
+  s_ce6e3c551dabc7::t_87b4b882032ced 1-2,9-14,17
+  s_ce6e3c551dabc7::t_c4ee20d115369d 3-8,15-16,18-19
+examples/raft/raft_transfer/spec/config/MCRaftTransferClusterServers.cfg
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7
+examples/raft/raft_transfer/out/raft_transfer_check/src/alpha/message_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-34
+examples/raft/raft_sessions/out/raft_sessions_check/src/lib.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-43
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/step_reads/mod.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-169
+examples/raft/raft_reads/out/raft_reads_check/src/values/combine.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-69
+examples/raft/raft_reads/spec/config/MCRaftReadsFreshBuggy.cfg
+  s_ce6e3c551dabc7::t_13d4272675caef 1-9
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/raft_sessions_cluster_model/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-66
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_sessions/out/raft_sessions_check/src/utils/receipt.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-84
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/README.md
+  s_ce6e3c551dabc7::t_c4ee20d115369d 3-5,8-9,16-18,25-26,28-31,35-52
+  s_ce6e3c551dabc7::t_87b4b882032ced 1-2,6-7,10-15,19-24,27,32-34,53-60
+examples/raft/raft_sessions/out/raft_sessions_check/src/decode/mod.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-196
+examples/raft/raft_transfer/proof/RaftTransferConstants.tla
+  s_ce6e3c551dabc7::t_9a447e43279ec4 1-16
+examples/raft/raft_transfer/out/raft_transfer/src/types/event/event_case.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-54
+examples/raft/raft_sessions/out/raft_sessions_check/src/utils/core_files.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-155
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/out/raft_reads_check/src/decode/message_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-37
+examples/raft/raft_reads/proof/assumptions.txt
+  s_ce6e3c551dabc7::t_9a447e43279ec4 5
+  s_ce6e3c551dabc7::t_13d4272675caef 1-4
+examples/raft/raft_transfer/out/raft_transfer/src/step/timeout_now.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-34
+examples/raft/raft_sessions/out/raft_sessions/src/types/set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-22
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/out/raft_reads/src/lib.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-53
+examples/README.md
+  s_ce6e3c551dabc7::t_c4ee20d115369d 26-29,54
+examples/raft/raft_reads/out/raft_reads_check/src/errors/check_error/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-69
+examples/raft/raft_sessions/out/raft_sessions_check/src/alpha/command_seq2.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-34
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/README.md
+  s_ce6e3c551dabc7::t_c4ee20d115369d 39,47-48
+  s_ce6e3c551dabc7::t_87b4b882032ced 3-38,40-46,49
+examples/raft/raft_sessions/out/raft_sessions_check/src/utils/mod.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-25
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/conformance_receipt/mod.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-183
+examples/raft/raft_sessions/out/raft_sessions/src/types/message/message_index.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-83
+examples/raft/raft_reads/out/raft_reads_check/src/alpha/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-91
+examples/raft/raft_sessions/out/raft_sessions/src/types/message/message_case.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-35
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_sessions/spec/lib/BoundedSeq.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-14
+examples/raft/raft_reads/spec/README.md
+  s_ce6e3c551dabc7::t_87b4b882032ced 1-2,9-24,27-35
+  s_ce6e3c551dabc7::t_c4ee20d115369d 3-8,25-26
+examples/raft/raft_sessions/out/raft_sessions_check/src/traits/decode.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-48
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/step_reads/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-169
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/receipt_sources/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-113
+examples/raft/raft_reads/out/raft_reads/src/types/local_event/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-62
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/control_run/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-146
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/out/raft_transfer/src/cluster/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-82
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/edge_counts/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-79
+examples/raft/raft_sessions/out/raft_sessions_check/src/values/command.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-42
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/proof/RaftTransferAssumptions.tla
+  s_ce6e3c551dabc7::t_9a447e43279ec4 7,9
+  s_ce6e3c551dabc7::t_13d4272675caef 1-6,8,10-13
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/obligation_steps/pair_worker.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-128
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/out/raft_transfer_check/src/utils/sources.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-122
+examples/raft/raft_transfer/out/raft_transfer/src/cluster/action.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-50
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/check_report/check_report_display.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-159
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/receipt_sources/mod.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-113
+examples/raft/raft_transfer/out/raft_transfer_check/src/decode/message.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-42
+examples/raft/raft_reads/spec/lib/BoundedSeq.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-14
+examples/raft/raft_reads/out/raft_reads_check/src/types/control_run/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-146
+examples/raft/raft_transfer/out/raft_transfer_check/src/alpha/node.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-36
+examples/raft/raft_reads/out/raft_reads_check/src/decode/message.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-60
+examples/raft/raft_reads/out/raft_reads/src/types/message/message_index.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-100
+examples/raft/raft_sessions/out/raft_sessions/src/cluster/command.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-57
+examples/raft/raft_reads/out/raft_reads/src/step/answer.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-35
+examples/raft/raft_reads/out/raft_reads_check/src/errors/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-25
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/alpha_count/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-93
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/out/raft_transfer_check/src/errors/decode_error/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-62
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/alpha_count/alpha_count_display.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-39
+examples/raft/raft_reads/out/raft_reads_check/tests/utils/run_tests.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-123
+examples/raft/raft_sessions/out/raft_sessions_check/src/alpha/node.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-35
+examples/raft/raft_transfer/out/raft_transfer_servers.exploration.md
+  s_ce6e3c551dabc7::t_6b0a535235a704 1-48
+examples/raft/raft_reads/out/raft_reads/src/types/node_out/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-51
+examples/raft/raft_transfer/out/raft_transfer/src/step/raft.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-37
+examples/raft/raft_reads/out/raft_reads_check/src/types/successor_sets/edges.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-44
+conformance/README.md
+  s_ce6e3c551dabc7::t_62c003ce87d5f0 56-60
+  s_ce6e3c551dabc7::t_c4ee20d115369d 47
+examples/raft/raft_sessions/out/raft_sessions_check/src/traits/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-27
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_core/proof/README.md
+  s_ce6e3c551dabc7::t_c4ee20d115369d 29-31,68-69
+  s_ce6e3c551dabc7::t_9a447e43279ec4 1-28,32-67,70-87
+examples/raft/raft_reads/out/raft_reads_check/src/types/alpha_count/alpha_count_display.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-39
+examples/raft/raft_reads/out/raft_reads_check/src/traits/alpha_state.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-42
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-49
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_sessions/out/raft_sessions_check/src/traits/alpha_state.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-42
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/spec/README.md
+  s_ce6e3c551dabc7::t_c4ee20d115369d 3-6,20-21
+  s_ce6e3c551dabc7::t_87b4b882032ced 1-2,7-19,22-30
+examples/raft/raft_reads/out/raft_reads_check/src/decode/server_term_read_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-41
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/conformance_receipt/conformance_receipt_display.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-126
+examples/raft/raft_reads/out/raft_reads_check/src/values/node.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-53
+examples/raft/raft_transfer/out/raft_transfer_check/src/alpha/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-90
+examples/raft/raft_reads/out/raft_reads_check/src/types/alpha_count/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-93
+examples/raft/raft_sessions/proof/assumptions.txt
+  s_ce6e3c551dabc7::t_13d4272675caef 1-4
+  s_ce6e3c551dabc7::t_9a447e43279ec4 5
+examples/raft/raft_reads/out/raft_reads.receipt.md
+  s_ce6e3c551dabc7::t_f834ab97c65375 1-83
+openspec/changes/extend-raft/.openspec.yaml
+  s_ce6e3c551dabc7::t_626afaa721c5fe 1-2
+examples/raft/raft_reads/out/raft_reads_check/src/decode/server_term_read_server_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-50
+examples/raft/raft_transfer/out/raft_transfer_check/src/values/local_event.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-73
+examples/raft/raft_sessions/out/raft_sessions_check/src/alpha/node_out.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-33
+examples/raft/raft_transfer/out/raft_transfer/src/types/message/message_debug.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-27
+examples/raft/raft_sessions/out/raft_sessions/src/types/node_out/mod.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-52
+examples/raft/raft_reads/out/raft_reads_check/src/types/conformance_receipt/conformance_receipt_gaps.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-108
+examples/raft/raft_reads/out/raft_reads_check/Cargo.toml
+  s_ce6e3c551dabc7::t_13d4272675caef 1-37
+examples/raft/raft_sessions/out/raft_sessions/src/types/event/event_debug.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-27
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_sessions/out/raft_sessions_check/src/errors/decode_error/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-62
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/out/raft_transfer/src/cluster/message_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-114
+examples/raft/raft_transfer/out/raft_transfer_check/tests/utils/run_tests.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-123
+examples/raft/raft_transfer/out/raft_transfer_check/Cargo.toml
+  s_ce6e3c551dabc7::t_13d4272675caef 1-37
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/obligation_steps/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-223
+examples/raft/raft_reads/out/raft_reads_check/src/types/receipt_sources/receipt_sources_display.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-80
+examples/raft/raft_sessions/proof/RaftSessionsConstants.tla
+  s_ce6e3c551dabc7::t_9a447e43279ec4 1-18
+examples/raft/raft_reads/out/raft_reads_check/src/alpha/message_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-34
+examples/raft/raft_sessions/out/raft_sessions_check/src/values/command_seq2.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-39
+examples/raft/raft_transfer/out/raft_transfer/src/types/local_event/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-86
+examples/raft/raft_transfer/out/raft_transfer_check/src/alpha/event.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-81
+examples/raft/raft_sessions/out/raft_sessions/src/types/message/message_debug.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-27
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/out/raft_reads/src/step/ask.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-54
+examples/raft/raft_reads/out/raft_reads/src/types/node/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-116
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/check_report/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-307
+examples/raft/raft_sessions/spec/config/MCRaftSessionsClusterControl.cfg
+  s_ce6e3c551dabc7::t_f834ab97c65375 1-9
+examples/raft/raft_reads/out/raft_reads_check/src/lib.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-43
+examples/raft/raft_reads/out/raft_reads_check/src/errors/check_error/check_error_display.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-48
+examples/raft/raft_transfer/out/raft_transfer_check/src/values/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-72
+examples/raft/raft_sessions/out/raft_sessions/src/cluster/mod.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-100
+examples/raft/raft_transfer/out/raft_transfer_check/src/decode/local_event.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-76
+examples/raft/raft_sessions/out/raft_sessions_check/src/main.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-106
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/proof/README.md
+  s_ce6e3c551dabc7::t_87b4b882032ced 1-2,5-11,14,17-19,22-29
+  s_ce6e3c551dabc7::t_c4ee20d115369d 3-4,12-13,15-16,20-21,30-32
+examples/raft/raft_sessions/out/raft_sessions_check/src/utils/run.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-117
+examples/raft/raft_sessions/out/raft_sessions/src/cluster/raft_sessions_cluster_next.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12,17,53-56
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-16,18-52,57-100
+examples/raft/raft_sessions/out/raft_sessions/src/cluster/message_set.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-114
+examples/raft/raft_reads/out/raft_reads/src/cluster/raft_reads_cluster_claims.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-55
+examples/raft/raft_sessions/spec/RaftSessions.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-69
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/receipt_sources/receipt_sources_display.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-80
+examples/raft/raft_transfer/out/raft_transfer_check/src/values/combine.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-72
+examples/raft/raft_reads/out/raft_reads_check/src/values/server_term_read_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-45
+examples/raft/raft_sessions/out/raft_sessions_check/src/alpha/local_event.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-56
+examples/raft/raft_reads/spec/config/MCRaftReadsFresh.cfg
+  s_ce6e3c551dabc7::t_13d4272675caef 1-9
+examples/raft/raft_transfer/spec/config/MCRaftTransferCluster.cfg
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7
+examples/raft/raft_reads/out/raft_reads/src/types/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-36
+examples/raft/raft_sessions/out/raft_sessions_check/src/errors/check_error/check_error_display.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-48
+examples/raft/raft_reads/proof/RaftReadsMajorities.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-8,10-210
+  s_ce6e3c551dabc7::t_9a447e43279ec4 9
+examples/raft/raft_reads/out/README.md
+  s_ce6e3c551dabc7::t_c4ee20d115369d 3-7,14-15,17-18
+  s_ce6e3c551dabc7::t_87b4b882032ced 1-2,8-13,16
+examples/raft/raft_transfer/out/raft_transfer_check/src/lib.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-43
+examples/raft/raft_reads/proof/RaftReadsFreshProof.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-323
+examples/raft/raft_sessions/out/raft_sessions_check/src/decode/event.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-65
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_core/spec/lib/README.md
+  s_ce6e3c551dabc7::t_c4ee20d115369d 1-8
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/obligation_steps/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-223
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/step_agreement/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-135
+examples/raft/raft_reads/out/raft_reads_check/src/types/successor_sets/successor_sets_observer.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-31
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-49
+examples/raft/raft_transfer/out/raft_transfer/src/types/set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-22
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/successor_sets/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-215
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/out/raft_reads_check/src/traits/alpha.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-32
+examples/raft/raft_sessions/spec/config/MCRaftSessionsClusterLog.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-10
+examples/raft/raft_transfer/out/raft_transfer/src/types/local_event/local_event_debug.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-27
+examples/raft/raft_sessions/out/raft_sessions_check/src/values/node.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-47
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/out/raft_reads_check/src/types/conformance_receipt/conformance_receipt_run.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-156
+examples/raft/raft_reads/out/raft_reads_check/src/utils/run.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-115
+examples/raft/raft_reads/spec/config/MCRaftReadsCluster.cfg
+  s_ce6e3c551dabc7::t_13d4272675caef 1-9
+examples/raft/raft_transfer/out/raft_transfer_check/src/traits/decode.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-48
+conformance/expected.tsv
+  s_ce6e3c551dabc7::t_9a447e43279ec4 42-44
+  s_ce6e3c551dabc7::t_a44e5ba247c00b 45-52
+examples/raft/raft_reads/out/raft_reads_check/src/alpha/raft_reads_cluster.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-51
+examples/raft/raft_reads/out/raft_reads/src/operators.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-78
+examples/raft/raft_sessions/out/raft_sessions_check/src/decode/node.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-38
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/proof/RaftTransferProof.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-8,10-150
+  s_ce6e3c551dabc7::t_9a447e43279ec4 9
+docs/PROOF_TRANSFER.md
+  s_ce6e3c551dabc7::t_c4ee20d115369d 359-381,389,441
+  s_ce6e3c551dabc7::t_9a447e43279ec4 328
+examples/raft/raft_transfer/out/raft_transfer_check/src/traits/alpha.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-32
+examples/raft/raft_transfer/proof/assumptions.txt
+  s_ce6e3c551dabc7::t_13d4272675caef 1-4
+  s_ce6e3c551dabc7::t_9a447e43279ec4 5
+examples/raft/raft_reads/spec/config/MCRaftReadsClusterTerms.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-10
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/obligation_steps/obligation_steps_classes.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-94
+examples/raft/raft_sessions/out/raft_sessions_check/src/utils/sources.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-122
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/out/raft_transfer/src/step/holds.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-36
+examples/raft/raft_reads/out/raft_reads_check/src/types/raft_reads_cluster_model/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-69
+Cargo.toml
+  s_ce6e3c551dabc7::t_9a447e43279ec4 11,20-21
+  s_ce6e3c551dabc7::t_13d4272675caef 22-27
+examples/raft/raft_sessions/out/raft_sessions/src/types/message/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-56
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/out/raft_transfer/src/types/message/message_index.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-54
+examples/raft/raft_sessions/spec/RaftSessionsCluster.tla
+  s_ce6e3c551dabc7::t_f834ab97c65375 55
+  s_ce6e3c551dabc7::t_13d4272675caef 1-54,56-84
+examples/raft/raft_sessions/spec/config/MCRaftSessionsCluster.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-10
+examples/raft/raft_transfer/out/raft_transfer_check/tests/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-22
+examples/raft/raft_transfer/out/raft_transfer/src/types/message/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-51
+examples/raft/raft_reads/out/raft_reads_check/src/alpha/node.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-38
+examples/raft/raft_reads/out/raft_reads_check/src/values/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-61
+examples/raft/raft_reads/out/raft_reads_check/src/decode/node.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-45
+examples/raft/raft_sessions/out/raft_sessions/src/step/apply.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-49
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+makefile
+  s_ce6e3c551dabc7::t_a44e5ba247c00b 60-67,119-122,155-166,223-245
+  s_ce6e3c551dabc7::t_ce5c6a68b48bd6 246
+examples/raft/raft_sessions/out/raft_sessions_log.exploration.md
+  s_ce6e3c551dabc7::t_6b0a535235a704 1-32,34-35,37-48
+  s_ce6e3c551dabc7::t_d65fc09a01ec40 33
+  s_ce6e3c551dabc7::t_75961e7e864ee2 36
+  s_ce6e3c551dabc7::t_ff6180c709f3f9 49
+examples/raft/raft_core/paper/README.md
+  s_ce6e3c551dabc7::t_c4ee20d115369d 1-103
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/step_agreement/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-135
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+openspec/changes/extend-raft/specs/protocol_examples/spec.md
+  s_ce6e3c551dabc7::t_626afaa721c5fe 1-18
+examples/raft/raft_reads/spec/config/MCRaftReadsFreshBuggy.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-9
+examples/raft/raft_sessions/spec/config/MCRaftSessionsCluster.cfg
+  s_ce6e3c551dabc7::t_13d4272675caef 1-9
+examples/raft/raft_sessions/out/raft_sessions_check/src/values/node_out.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-43
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/step_agreement/pairs.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-36
+examples/raft/raft_sessions/out/raft_sessions/src/types/int.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-23
+examples/raft/raft_reads/out/raft_reads/src/cluster/raft_reads_cluster_actions.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-46
+openspec/changes/bind-receipts-to-their-claims/specs/protocol_examples/spec.md
+  s_ce6e3c551dabc7::t_9a447e43279ec4 18
+examples/raft/raft_sessions/out/raft_sessions_check/src/decode/message_set.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-37
+examples/raft/raft_reads/proof/README.md
+  s_ce6e3c551dabc7::t_87b4b882032ced 1-2,5-12,15-16,19-21,25-35
+  s_ce6e3c551dabc7::t_c4ee20d115369d 3-4,13-14,17-18,22-24,36-38
+README.md
+  s_ce6e3c551dabc7::t_c4ee20d115369d 88,99,107-115,131
+examples/raft/raft_transfer/out/raft_transfer/src/types/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-34
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/check_args/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-222
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/out/raft_reads_check/src/types/step_reads/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-169
+examples/raft/raft_reads/out/raft_reads/src/cluster/server_term_read_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-134
+examples/raft/raft_transfer/out/raft_transfer/src/types/node/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-84
+openspec/changes/extend-raft/proposal.md
+  s_ce6e3c551dabc7::t_626afaa721c5fe 1-31
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/conformance_receipt/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-183
+examples/raft/raft_sessions/proof/RaftSessionsAssumptions.tla
+  s_ce6e3c551dabc7::t_9a447e43279ec4 7,9
+  s_ce6e3c551dabc7::t_13d4272675caef 1-6,8,10-13
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/raft_transfer_cluster_model/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-69
+examples/raft/raft_sessions/out/raft_sessions/src/lib.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-52
+examples/raft/raft_reads/out/raft_reads_check/src/decode/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-204
+examples/raft/raft_reads/out/raft_reads/src/types/message/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-74
+examples/raft/raft_sessions/spec/README.md
+  s_ce6e3c551dabc7::t_87b4b882032ced 1-2,7-20,23-31
+  s_ce6e3c551dabc7::t_c4ee20d115369d 3-6,21-22
+examples/raft/raft_reads/spec/config/MCRaftReadsClusterTerms.cfg
+  s_ce6e3c551dabc7::t_13d4272675caef 1-9
+examples/raft/raft_reads/out/raft_reads/src/types/message/message_case.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-48
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/alpha_check/mod.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-262
+examples/raft/raft_reads/out/raft_reads/src/step/restart.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-26
+examples/raft/raft_reads/out/raft_reads_check/src/types/conformance_receipt/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-183
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/step_agreement/pairs.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-36
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/out/raft_reads/src/cluster/server_term_read_server_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-141
+examples/raft/raft_reads/proof/RaftReadsAssumptions.cfg
+  s_ce6e3c551dabc7::t_13d4272675caef 1-9
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/step_agreement/step_agreement_observer.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-47
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/step_agreement/step_agreement_observer.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-47
+examples/raft/raft_transfer/paper/README.md
+  s_ce6e3c551dabc7::t_c4ee20d115369d 3-6,23-24,32-34,45
+  s_ce6e3c551dabc7::t_87b4b882032ced 1-2,7-22,25-31,35-44,46-47
+examples/raft/raft_transfer/out/raft_transfer_check/src/utils/core_files.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-163
+examples/raft/raft_sessions/out/raft_sessions_check/src/decode/local_event.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-61
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/out/raft_transfer_check/src/values/message_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-36
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/receipt_sources/receipt_sources_display.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-80
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/out/raft_reads_check/tests/utils/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-20
+examples/raft/raft_reads/spec/config/MCRaftReadsCluster.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-9
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/successor_sets/successor_sets_observer.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-36
+examples/raft/raft_sessions/out/raft_sessions/Cargo.toml
+  s_ce6e3c551dabc7::t_13d4272675caef 1-2,4-6,8-24
+  s_ce6e3c551dabc7::t_f834ab97c65375 3,7
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/check_mode/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-67
+examples/raft/raft_reads/out/raft_reads/src/cluster/action.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-50
+examples/raft/raft_sessions/out/raft_sessions/src/step/restart.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-26
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/successor_sets/successor_sets_search.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-117
+examples/raft/raft_reads/out/raft_reads_check/src/traits/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-27
+examples/raft/raft_sessions/out/raft_sessions/src/step/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-47
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/successor_sets/edges.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-44
+examples/raft/raft_sessions/out/raft_sessions/src/types/local_event/local_event_debug.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-27
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_sessions/out/raft_sessions_check/src/errors/check_error/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-69
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/out/raft_reads_check/src/alpha/node_out.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-33
+examples/raft/raft_sessions/out/raft_sessions/src/types/mod.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-34
+examples/raft/raft_transfer/out/raft_transfer_check/src/main.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-106
+examples/raft/raft_transfer/spec/config/MCRaftTransferClusterServers.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-10
+examples/raft/raft_reads/out/raft_reads/src/types/event/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-99
+examples/raft/raft_reads/out/raft_reads_check/src/errors/decode_error/decode_error_display.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-35
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/successor_sets/edges.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-44
+examples/raft/raft_sessions/out/raft_sessions/src/step/ship.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-33
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_sessions/out/raft_sessions_check/Cargo.toml
+  s_ce6e3c551dabc7::t_13d4272675caef 1-2,4-6,8-37
+  s_ce6e3c551dabc7::t_f834ab97c65375 3,7
+examples/raft/raft_sessions/out/raft_sessions/src/types/event/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-85
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_sessions/out/raft_sessions/src/cluster/action.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-50
+examples/raft/raft_transfer/out/raft_transfer_check/src/values/event.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-83
+examples/raft/raft_sessions/out/raft_sessions_check/src/errors/mod.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-25
+examples/raft/raft_sessions/spec/config/MCRaftSessionsClusterBuggy.cfg
+  s_ce6e3c551dabc7::t_13d4272675caef 1-9
+examples/raft/raft_reads/out/raft_reads_check/src/types/receipt_sources/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-113
+examples/raft/raft_reads/out/raft_reads_check/src/types/check_report/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-305
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/check_report/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-307
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/alpha_count/alpha_count_display.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-39
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/out/raft_transfer/src/step/abort.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-30
+examples/raft/raft_transfer/out/raft_transfer/src/types/int.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-23
+examples/raft/raft_transfer/spec/config/MCRaftTransferClusterBuggy.cfg
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/conformance_receipt/conformance_receipt_display.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-126
+examples/raft/raft_transfer/out/raft_transfer.receipt.md
+  s_ce6e3c551dabc7::t_f834ab97c65375 1-83
+examples/raft/raft_transfer/out/raft_transfer_check/src/alpha/node_out.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-33
+examples/raft/raft_transfer/out/raft_transfer_check/src/values/term_server_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-43
+examples/raft/raft_reads/out/raft_reads_check/src/utils/node_fields.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-68
+examples/raft/raft_reads/out/raft_reads/src/cluster/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-91
+examples/raft/raft_reads/proof/RaftReadsConstants.tla
+  s_ce6e3c551dabc7::t_9a447e43279ec4 1-18
+examples/raft/raft_reads/out/raft_reads_check/src/types/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-49
+examples/raft/raft_transfer/out/raft_transfer/src/cluster/term_server_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-133
+examples/raft/raft_reads/out/raft_reads_check/src/types/obligation_steps/pair_worker.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-128
+examples/raft/raft_sessions/out/raft_sessions/src/types/event/event_case.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-49
+examples/raft/raft_transfer/out/raft_transfer_check/src/decode/event.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-80
+examples/raft/raft_transfer/out/raft_transfer_check/src/alpha/term_server_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-36
+examples/raft/raft_reads/out/raft_reads/src/types/message/message_debug.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-27
+examples/raft/raft_reads/spec/config/MCRaftReadsClusterControl.cfg
+  s_ce6e3c551dabc7::t_f834ab97c65375 1-9
+examples/raft/raft_transfer/out/raft_transfer/src/step/restart.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-26
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/obligation_steps/pair_worker.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-128
+examples/raft/raft_reads/out/raft_reads_check/src/types/step_agreement/step_agreement_observer.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-42
+examples/raft/raft_sessions/out/raft_sessions_check/src/traits/alpha.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-32
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/out/raft_reads_check/src/decode/local_event.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-60
+examples/raft/raft_reads/out/raft_reads_check/src/types/obligation_steps/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-223
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/edge_counts/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-79
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/out/raft_transfer/src/cluster/term_server_server_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-134
+examples/raft/raft_sessions/paper/README.md
+  s_ce6e3c551dabc7::t_87b4b882032ced 1-2,7-24,27-29,32-34,38-51
+  s_ce6e3c551dabc7::t_c4ee20d115369d 3-6,25-26,30-31,35-37
+examples/raft/raft_transfer/out/raft_transfer/src/types/local_event/local_event_case.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-48
+examples/raft/raft_reads/out/raft_reads_check/src/main.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-106
+examples/raft/raft_sessions/out/raft_sessions_check/src/alpha/command.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-33
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/out/raft_reads/Cargo.toml
+  s_ce6e3c551dabc7::t_13d4272675caef 1-24
+examples/raft/raft_transfer/out/raft_transfer_check/src/alpha/message.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-41
+examples/raft/raft_transfer/out/raft_transfer_check/src/values/message.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-45
+examples/raft/raft_reads/out/raft_reads_check/src/types/edge_counts/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-79
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/successor_sets/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-215
+scripts/examples.sh
+  s_ce6e3c551dabc7::t_f834ab97c65375 182,186,190
+  s_ce6e3c551dabc7::t_a44e5ba247c00b 13-14,19-20,31-34,47-49,139-147,180-181,183-185,187-189,191,213-222
+  s_ce6e3c551dabc7::t_9a447e43279ec4 46
+examples/raft/raft_transfer/out/raft_transfer_check/src/decode/node.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-40
+examples/raft/raft_transfer/out/raft_transfer_check/src/utils/node_fields.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-63
+examples/raft/raft_reads/out/raft_reads_check/src/decode/event.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-82
+examples/raft/raft_core/out/README.md
+  s_ce6e3c551dabc7::t_9a447e43279ec4 1-8,11-23
+  s_ce6e3c551dabc7::t_c4ee20d115369d 9-10
+examples/raft/raft_transfer/out/raft_transfer/src/utils.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-52
+examples/raft/raft_transfer/out/raft_transfer_check/src/traits/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-27
+examples/raft/raft_sessions/out/raft_sessions/src/step/snapshot.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-36
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/out/raft_transfer_check/src/decode/term_server_server_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-41
+examples/raft/raft_reads/spec/RaftReadsCluster.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-72
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/conformance_receipt/conformance_receipt_run.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-156
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/successor_sets/successor_sets_search.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-117
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_sessions/out/raft_sessions/src/types/node/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-79
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_sessions/out/raft_sessions_check/src/alpha/mod.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-90
+examples/raft/raft_transfer/out/raft_transfer_check/src/utils/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-25
+examples/raft/raft_transfer/out/raft_transfer_check/src/decode/message_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-37
+examples/raft/raft_reads/spec/config/MCRaftReadsFresh.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-9
+examples/raft/raft_reads/out/raft_reads_terms.exploration.md
+  s_ce6e3c551dabc7::t_6b0a535235a704 1-49
+examples/raft/raft_reads/spec/RaftReads.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-91
+examples/raft/raft_reads/out/raft_reads_check/src/types/step_agreement/pairs.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-36
+examples/raft/raft_reads/out/raft_reads_check/src/types/obligation_steps/obligation_steps_classes.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-94
+examples/raft/raft_reads/out/raft_reads/src/utils.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-66
+examples/raft/raft_transfer/out/raft_transfer/src/types/event/event_debug.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-27
+examples/raft/raft_reads/paper/README.md
+  s_ce6e3c551dabc7::t_c4ee20d115369d 3-6,25-27
+  s_ce6e3c551dabc7::t_87b4b882032ced 1-2,7-24,28-50
+examples/raft/raft_transfer/out/raft_transfer/src/lib.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-50
+examples/raft/raft_transfer/out/raft_transfer/src/cluster/raft_transfer_cluster_claims.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-45
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/control_run/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-146
+examples/raft/raft_sessions/out/raft_sessions/src/constants.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-60
+examples/raft/raft_transfer/out/raft_transfer_check/src/decode/term_server_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-40
+examples/raft/raft_reads/out/raft_reads_check/src/values/message.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-63
+examples/raft/raft_transfer/out/raft_transfer_check/src/errors/check_error/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-69
+examples/raft/raft_sessions/proof/README.md
+  s_ce6e3c551dabc7::t_87b4b882032ced 1-2,5-12,15,18-31
+  s_ce6e3c551dabc7::t_c4ee20d115369d 3-4,13-14,16-17,32-34
+examples/raft/raft_reads/out/raft_reads/src/types/event/event_case.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-59
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/conformance_receipt/conformance_receipt_claims.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-345
+examples/raft/raft_reads/out/raft_reads_check/src/errors/decode_error/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-62
+examples/raft/raft_reads/out/raft_reads_check/src/types/successor_sets/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-214
+examples/raft/raft_transfer/out/raft_transfer_check/src/values/node.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-48
+examples/raft/raft_sessions/out/raft_sessions/src/cluster/raft_sessions_cluster_actions.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-16,18-23,25-44
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12,17,24
+examples/raft/raft_reads/out/raft_reads_check/src/utils/sources.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-122
+examples/raft/raft_sessions/out/raft_sessions_check/src/errors/decode_error/decode_error_display.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-35
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/conformance_receipt/conformance_receipt_gaps.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-108
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/README.md
+  s_ce6e3c551dabc7::t_87b4b882032ced 1-2,11-16,20-25,28,31-33,36,39,48-55
+  s_ce6e3c551dabc7::t_c4ee20d115369d 3-10,17-19,26-27,29-30,34-35,37-38,40-47
+examples/raft/raft_sessions/out/README.md
+  s_ce6e3c551dabc7::t_c4ee20d115369d 3-8,15-16,18-19
+  s_ce6e3c551dabc7::t_87b4b882032ced 1-2,9-14,17
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/obligation_steps/obligation_steps_classes.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-94
+examples/raft/raft_reads/out/raft_reads_check/src/values/event.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-85
+examples/raft/raft_reads/out/raft_reads_check/src/types/check_args/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-222
+examples/raft/raft_reads/out/raft_reads/src/step/check.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-38
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/conformance_receipt/conformance_receipt_claims.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-345
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_sessions/proof/RaftSessionsProof.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-8,10-285,295-297,299-303,309-310,313-351
+  s_ce6e3c551dabc7::t_9a447e43279ec4 9
+  s_ce6e3c551dabc7::t_61220e7b7a2c07 286-294,298,304-308,311-312
+examples/raft/raft_sessions/out/raft_sessions_check/src/types/check_mode/mod.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-67
+examples/raft/raft_transfer/out/raft_transfer/src/cluster/raft_transfer_cluster_next.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-70
+examples/raft/raft_reads/out/raft_reads/src/types/int.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-23
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/alpha_check/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-262
+examples/raft/raft_sessions/out/raft_sessions/src/types/local_event/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-66
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_transfer/out/raft_transfer_check/src/errors/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-25
+examples/raft/raft_reads/out/raft_reads_check/src/utils/receipt.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-84
+examples/raft/raft_sessions/out/raft_sessions/src/utils.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-68
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/out/raft_reads/src/constants.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-52
+examples/raft/raft_reads/out/raft_reads/src/step/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-56
+examples/raft/raft_reads/out/raft_reads_check/src/alpha/message.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-71
+examples/raft/raft_sessions/spec/config/MCRaftSessionsClusterBuggy.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-10
+examples/raft/raft_reads/out/raft_reads/src/cluster/message_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-114
+examples/raft/raft_transfer/config.path
+  s_ce6e3c551dabc7::t_13d4272675caef 1-4,6-7
+  s_ce6e3c551dabc7::t_a44e5ba247c00b 5
+examples/raft/raft_sessions/spec/config/MCRaftSessionsClusterControl.tla
+  s_ce6e3c551dabc7::t_f834ab97c65375 1-5,9-11
+  s_ce6e3c551dabc7::t_61220e7b7a2c07 6-8
+examples/raft/raft_core/README.md
+  s_ce6e3c551dabc7::t_c4ee20d115369d 1-4
+  s_ce6e3c551dabc7::t_9a447e43279ec4 5-39
+examples/raft/raft_reads/out/raft_reads_check/src/types/check_report/check_report_display.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-159
+openspec/changes/extend-raft/tasks.md
+  s_ce6e3c551dabc7::t_626afaa721c5fe 1-23
+examples/raft/raft_reads/out/raft_reads_check/src/utils/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-25
+examples/raft/raft_reads/out/raft_reads/src/types/event/event_from.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-62
+examples/raft/raft_sessions/out/raft_sessions_check/src/values/local_event.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-59
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+examples/raft/raft_reads/spec/config/MCRaftReadsClusterBuggy.cfg
+  s_ce6e3c551dabc7::t_13d4272675caef 1-9
+examples/raft/raft_transfer/out/raft_transfer_check/src/alpha/raft_transfer_cluster.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-49
+examples/raft/raft_transfer/out/raft_transfer_check/src/values/node_out.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-43
+examples/raft/raft_reads/spec/config/MCRaftReadsClusterControl.tla
+  s_ce6e3c551dabc7::t_f834ab97c65375 1-5,9-11
+  s_ce6e3c551dabc7::t_9a447e43279ec4 6-8
+examples/raft/raft_transfer/out/raft_transfer/src/types/message/message_case.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-33
+examples/raft/raft_transfer/out/raft_transfer/src/types/event/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-100
+examples/raft/raft_reads/out/raft_reads_check/src/values/local_event.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-57
+examples/raft/raft_transfer/out/raft_transfer/src/operators.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-46
+examples/raft/raft_transfer/out/raft_transfer_check/src/alpha/local_event.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-71
+scripts/tests/spec_paths_tests.py
+  s_ce6e3c551dabc7::t_6b0a535235a704 62
+openspec/changes/extend-raft/specs/tla_proofs/spec.md
+  s_ce6e3c551dabc7::t_626afaa721c5fe 1-20
+examples/raft/raft_transfer/proof/RaftTransferAssumptions.cfg
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7
+examples/raft/raft_reads/out/raft_reads/src/types/set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-22
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/alpha_count/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-93
+examples/raft/raft_reads/out/raft_reads/src/types/message_seq2/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-104
+examples/raft/raft_sessions/out/raft_sessions_check/src/values/event.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-72
+examples/raft/raft_transfer/out/raft_transfer/src/step/transfer.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-34
+examples/raft/raft_reads/out/raft_reads_check/src/alpha/message_seq2.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-34
+examples/raft/raft_reads/out/raft_reads_check/src/traits/decode.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-48
+examples/raft/raft_transfer/spec/config/MCRaftTransferClusterBuggy.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-10
+examples/raft/raft_transfer/out/raft_transfer_check/src/types/check_args/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-222
+examples/raft/raft_reads/out/raft_reads_check/src/alpha/local_event.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-53
+examples/raft/raft_transfer/out/raft_transfer/src/step/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-49
+examples/raft/raft_reads/out/raft_reads_check/src/types/conformance_receipt/conformance_receipt_display.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-126
+examples/raft/raft_sessions/out/raft_sessions_check/src/alpha/raft_sessions_cluster.rs
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-53
+examples/raft/raft_reads/proof/RaftReadsProof.tla
+  s_ce6e3c551dabc7::t_13d4272675caef 1-166
+examples/raft/raft_transfer/out/raft_transfer_check/src/values/term_server_server_set.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-45
+examples/raft/raft_reads/out/raft_reads/src/types/local_event/local_event_debug.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-27
+examples/raft/raft_sessions/out/raft_sessions/src/cluster/raft_sessions_cluster_claims.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-7,9-11,13-16,18-23,25-32,34-38,40-53
+  s_ce6e3c551dabc7::t_f834ab97c65375 8,12,17,24,33,39
+examples/raft/raft_transfer/out/raft_transfer_check/src/decode/mod.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-203
+examples/raft/raft_transfer/out/raft_transfer/src/types/event/event_from.rs
+  s_ce6e3c551dabc7::t_13d4272675caef 1-47
+examples/raft/raft_core/proof/RaftPromises.tla
+  s_ce6e3c551dabc7::t_584cc1e2d753a2 1-218
+examples/raft/raft_core/proof/RaftReports.tla
+  s_ce6e3c551dabc7::t_6f2133eb7b31dd 1-233
+Cargo.lock
+  s_ce6e3c551dabc7::t_8bfa4c2dc3f956 685-732
+examples/raft/raft_sessions/out/raft_sessions.receipt.md
+  s_ce6e3c551dabc7::t_51f64d0ce8356d 1-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "04b8e772c7e56e162fdb627e8945dd3e11c641a2",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
