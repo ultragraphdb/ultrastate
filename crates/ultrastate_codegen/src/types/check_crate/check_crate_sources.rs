@@ -66,6 +66,15 @@ impl CheckCrate<'_> {
         entries
     }
 
+    /// How a function takes a `Node`: by value if it may fit in eight bytes, else by reference, `&`.
+    pub(super) fn node_ref(&self) -> &'static str {
+        if self.generated.has_small_node() {
+            ""
+        } else {
+            "&"
+        }
+    }
+
     /// The file of the fields of `Node`: their names and their equality, by position; and of the
     /// fields of every type.
     fn node_fields(&self) -> String {
@@ -93,9 +102,10 @@ impl CheckCrate<'_> {
              [(&str, &str); {n}] = [\n{names}];\n\n/// Each struct and \
              variant α reads, with the names of the fields it reads.\npub(crate) const TYPE_FIELDS: \
              [(&str, &[&str]); {count}] = [\n{entries}];\n\n/// Whether `a` and `b` have the same value in the \
-             field at the position `field`; false past the last.\npub(crate) fn same_field(a: &Node, b: \
-             &Node, field: usize) -> bool {{\n    match field {{\n{arms}        _ => false,\n    }}\n}}\n",
+             field at the position `field`; false past the last.\npub(crate) fn same_field(a: {by}Node, b: \
+             {by}Node, field: usize) -> bool {{\n    match field {{\n{arms}        _ => false,\n    }}\n}}\n",
             core = self.core,
+            by = self.node_ref(),
             n = fields.len(),
             count = types.len(),
             entries = types.concat()

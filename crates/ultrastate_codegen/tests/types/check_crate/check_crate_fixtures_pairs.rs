@@ -6,7 +6,7 @@
 //! The fixture check crates on the pairs the obligations admit, and their inverses of α.
 
 use super::check_workspace::{line, number};
-use super::{counts, report, workspace};
+use super::{assert_code_contains, counts, report, workspace};
 
 /// Each fixture's pairs the obligations admit: those of the joint checks, as many again with
 /// the fields not read at other values, and two for each of the 20,000 random nodes per arm with
@@ -174,4 +174,49 @@ fn a_difference_that_alpha_does_not_show_fails_alpha_and_the_obligations_pairs()
     ] {
         assert!(printed.contains(part), "{part} in\n{printed}");
     }
+}
+
+/// The text of the generated file `path` of the fixture crate `name`.
+fn source(name: &str, path: &str) -> String {
+    std::fs::read_to_string(workspace().join(name).join("src").join(path)).unwrap()
+}
+
+/// tiny's node takes three bytes, so `clippy::trivially_copy_pass_by_ref` asks for it by value.
+#[test]
+fn a_small_node_is_passed_by_value() {
+    assert_code_contains(
+        &source("tiny_check", "utils/node_fields.rs"),
+        "fn same_field(a: Node, b: Node, field: usize)",
+    );
+    assert_code_contains(
+        &source("tiny_check", "types/step_reads/mod.rs"),
+        "!same_field(a, b, field)",
+    );
+    assert_code_contains(
+        &source(
+            "tiny_check",
+            "types/obligation_steps/obligation_steps_classes.rs",
+        ),
+        "same_field(generated.node(), from, field)",
+    );
+}
+
+/// rich's node takes at least ten bytes.
+#[test]
+fn a_large_node_is_passed_by_reference() {
+    assert_code_contains(
+        &source("rich_check", "utils/node_fields.rs"),
+        "fn same_field(a: &Node, b: &Node, field: usize)",
+    );
+    assert_code_contains(
+        &source("rich_check", "types/step_reads/mod.rs"),
+        "!same_field(&a, &b, field)",
+    );
+    assert_code_contains(
+        &source(
+            "rich_check",
+            "types/obligation_steps/obligation_steps_classes.rs",
+        ),
+        "same_field(&generated.node(), &from, field)",
+    );
 }

@@ -44,7 +44,7 @@ pub(super) fn compare_classes(
             let agrees = generated.out() == outcome.out()
                 && (0..NODE_FIELDS.len()).zip(class.kept()).all(|(field, kept)| {
                     let from = if *kept { node } else { outcome.node() };
-                    same_field(&generated.node(), &from, field)
+                    same_field(__REF__generated.node(), __REF__from, field)
                 });
             if !agrees {
                 return Some(format!(

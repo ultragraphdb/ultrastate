@@ -40,6 +40,13 @@ impl TypeTable {
         }
     }
 
+    /// Whether a `Node` may fit in eight bytes. Such a node has at most eight scalars, so at most
+    /// 64 bytes.
+    pub(crate) fn node_may_be_small(&self) -> bool {
+        self.struct_fields("Node")
+            .is_ok_and(|fields| self.fields_bounds(fields).0 <= 8)
+    }
+
     /// Bounds on the bytes a value of `ty` takes: at least one per scalar but a bitset struct's
     /// words, and at most eight per scalar, padding included, or eight per word.
     pub(super) fn byte_bounds(&self, ty: &RustType) -> (u128, u128) {

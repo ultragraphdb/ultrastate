@@ -67,7 +67,7 @@ fn fields_unlike(obligations: &Obligations<'_>) -> Result<Option<String>, CheckE
             return Ok(Some(format!("two nodes unlike in the field {name} do not decode")));
         };
         let unlike: Vec<usize> = (0..NODE_FIELDS.len())
-            .filter(|&field| !same_field(&a, &b, field))
+            .filter(|&field| !same_field(__REF__a, __REF__b, field))
             .collect();
         let one_value = first.to_string() == second.to_string();
         if unlike != [at] && !(one_value && unlike.is_empty()) {

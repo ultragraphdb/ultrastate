@@ -30,6 +30,7 @@ pub struct GeneratedCrate {
     domains: BTreeMap<String, Vec<i64>>,
     cluster: Option<GeneratedCluster>,
     defs: Vec<TypeDef>,
+    small_node: bool,
     omitted: Vec<String>,
 }
 
@@ -54,6 +55,8 @@ pub(crate) struct CrateItems {
     pub cluster: Option<GeneratedCluster>,
     /// The definitions of the types, the cluster's included.
     pub defs: Vec<TypeDef>,
+    /// Whether a `Node` may fit in eight bytes.
+    pub small_node: bool,
     /// What the crate leaves out and why, a sentence each.
     pub omitted: Vec<String>,
 }
@@ -82,6 +85,7 @@ impl GeneratedCrate {
             domains: items.values.2,
             cluster: items.cluster,
             defs: items.defs,
+            small_node: items.small_node,
             omitted: items.omitted,
         }
     }
@@ -140,6 +144,12 @@ impl GeneratedCrate {
     #[must_use]
     pub fn domains(&self) -> &BTreeMap<String, Vec<i64>> {
         &self.domains
+    }
+
+    /// Whether a `Node` may fit in eight bytes: a function then takes it by value, as
+    /// `clippy::trivially_copy_pass_by_ref` asks.
+    pub(crate) fn has_small_node(&self) -> bool {
+        self.small_node
     }
 
     /// The constants by name, with their code.

@@ -262,8 +262,8 @@ impl CheckCrate<'_> {
     /// `text` with the names of this crate, its core and the cluster in place of `__CHECK__`,
     /// `__CORE__`, `__MODEL__`, `__CLUSTER__` and `__NODES__`, and the obligations' budget, as
     /// `200_000_000`, in place of `__BUDGET__`; `__CAPACITY__` and `__REPLACED__` give way to what
-    /// the receipt says of the definitions the configuration replaces, and `__LONG__` to the
-    /// attribute that ignores a long test.
+    /// the receipt says of the definitions the configuration replaces, `__LONG__` to the
+    /// attribute that ignores a long test, and `__REF__` to how a function takes a `Node`.
     fn substitute(&self, text: &str) -> String {
         let [written, replaced] = CAPACITY;
         let capacity = if self.capacity_written {
@@ -280,6 +280,7 @@ impl CheckCrate<'_> {
             .replace("__CLUSTER__", self.cluster.name())
             .replace("__NODES__", self.cluster.nodes())
             .replace("__BUDGET__", &grouped(self.budget))
+            .replace("__REF__", self.node_ref())
     }
 
     /// The attribute that ignores the test on the obligations' pairs when their check ran more

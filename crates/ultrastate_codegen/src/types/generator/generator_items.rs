@@ -105,6 +105,7 @@ pub(super) fn items(
         cluster: None,
         omitted: Vec::new(),
         defs: printer.table().defs().to_vec(),
+        small_node: printer.table().node_may_be_small(),
     })
 }
 
