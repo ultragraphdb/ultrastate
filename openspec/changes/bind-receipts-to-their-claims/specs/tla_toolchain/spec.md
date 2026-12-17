@@ -3,7 +3,8 @@
 ### Requirement: A receipt for the scheduled models
 The gate SHALL write `conformance/scheduled.receipt.md` with an entry for each scheduled model that passed: the SHA-256
 of its row in `expected.tsv` and of each file the model reads, the `tla-rs` version and the SHA-256 of
-`conformance/refused/gate.txt`. Its last line SHALL hold the SHA-256 of every byte above that line.
+`conformance/refused/gate.txt`. Its last line SHALL hold the SHA-256 of every byte above that line. It SHALL say that
+the `tla-rs` version is the one the repository pins, which the gate does not read from the binary.
 
 An entry is current when the receipt's own SHA-256 matches, each hash is that of the file in the checkout, and the
 `tla-rs` version is the pinned one. The nightly run SHALL check the scheduled models without a current entry, and no others.

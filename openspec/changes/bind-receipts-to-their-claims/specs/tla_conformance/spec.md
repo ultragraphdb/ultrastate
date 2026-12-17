@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: A receipt is current by content
-A receipt is current when:
+A receipt SHALL count as current only when:
 - its last line holds the SHA-256 of every byte above that line;
 - the configuration and each module it names have the SHA-256 it names;
 - the committed core has the SHA-256 it names;
@@ -54,14 +54,20 @@ A receipt whose own SHA-256 differs or is missing SHALL be reported as edited, w
 - **THEN** every receipt is not current until its checks run again
 
 ### Requirement: The errors the checks refuse are listed
-`conformance/refused/checks.txt` SHALL name each error that the tests plant and the checks must refuse, with the check
-that refuses it. The tests SHALL fail on a planted error the list does not name, on a name without a planted error,
-and on an error its check does not refuse.
+`conformance/refused/checks.txt` SHALL name each error that the tests plant and that a check a receipt rests on must
+refuse, with that check and the crate whose tests plant it. These checks are:
+- those of the check crates, the bug control included, in `ultrastate_codegen`;
+- the reading of the core's source, in `ultrastate_reads`;
+- the obligations and the model check, in `ultrastate_tla`;
+- the exploration, in `ultrastate_sweep`.
+
+The tests of each crate SHALL fail on a planted error the list does not name, on a name of theirs without a planted
+error, and on an error its check does not refuse.
 
 A correction that makes a check refuse what it accepted before SHALL plant and list that error.
 
-Each check crate SHALL hold the SHA-256 of the list it was generated with, and SHALL write no receipt when the list in
-the checkout has another.
+Each check crate SHALL hold the SHA-256 of the list its generator was built with. A receipt run SHALL be given the list
+of the checkout, and SHALL neither write nor verify a receipt without it or when its SHA-256 is another.
 
 #### Scenario: A lint fix
 - **WHEN** the code of a check changes and it refuses the same errors
@@ -71,9 +77,18 @@ the checkout has another.
 - **WHEN** a change lets a listed error pass
 - **THEN** a test fails and names the error
 
+#### Scenario: A hole in the obligations
+- **WHEN** the obligations of `ultrastate_tla` are corrected to refuse a specification they accepted, and it is planted
+  and listed
+- **THEN** every receipt is not current until its checks run again
+
 #### Scenario: A check crate older than the list
 - **WHEN** the list gained an error after a check crate was generated
 - **THEN** the check crate writes no receipt, and says to generate it again
+
+#### Scenario: A check crate outside the examples
+- **WHEN** a check crate in a scratch folder runs a receipt and is given the repository's list
+- **THEN** it compares that list, wherever the crate lies
 
 ## MODIFIED Requirements
 

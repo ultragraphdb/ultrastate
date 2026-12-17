@@ -8,14 +8,17 @@ A proof gate that passes for an example SHALL write `proof/proof.receipt.md`, wh
 - the modules checked and the number of obligations proved;
 - in its last line, the SHA-256 of every byte above that line.
 
+It SHALL say that the `tla-rs` version is the one the repository pins, which the gate does not read from the binary.
+
 A gate that fails for an example SHALL leave its record as it was. The record SHALL name no commit of this
 repository.
 
 The record is current when its own SHA-256 matches, each file it names has the hash it names, the list included,
 `proof/` holds no other such file, and the two versions are those the repository pins. The gate SHALL prove only the
-examples whose record is missing or not current; with `--all` it SHALL prove every one.
+examples whose record is missing or not current; with `--all` it SHALL prove every one, and with `--recorded` only
+those whose record exists and is not current.
 
-The nightly run SHALL prove the examples whose record exists and is not current, and no others.
+The nightly run SHALL pass `--recorded`.
 
 `conformance/refused/proofs.txt` SHALL name each case the gate must refuse. The gate SHALL fail when the list and the
 cases differ, or when it accepts one of them.
@@ -40,6 +43,10 @@ cases differ, or when it accepts one of them.
 #### Scenario: One proof among several
 - **WHEN** the gate runs and only Multi-Paxos's proof has no current record
 - **THEN** the gate proves Multi-Paxos's and reports the other three as current
+
+#### Scenario: A night with a proof in progress
+- **WHEN** the nightly run starts, and the only proof without a current record has no record
+- **THEN** the run proves nothing
 
 ### Requirement: A proof is optional
 An example MAY have no proof. `make check-receipts` SHALL report:

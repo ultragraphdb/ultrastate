@@ -45,6 +45,10 @@ Without the binary it SHALL report the regeneration as skipped.
 - **WHEN** `MaxDecree` is changed in `MCSynodCluster.cfg` and the crate is not regenerated
 - **THEN** `make check-generated` with the generator fails and names the files that differ
 
+#### Scenario: A comment nobody regenerated for
+- **WHEN** only a comment of `SynodPriest.tla` changes and the crate is not regenerated
+- **THEN** `make check-generated` with the generator fails and names the crate, whether or not its code differs
+
 #### Scenario: A generator change nobody regenerated for
 - **WHEN** the generator writes other code for a committed crate whose inputs did not change
 - **THEN** `make check-generated` with the generator passes, and names the crate and the files that lag
