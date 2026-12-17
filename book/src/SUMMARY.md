@@ -17,7 +17,7 @@
 - [Why Agreement Is Hard](why-agreement-is-hard.md)
 - [Reaching a Decision: Single-Decree Paxos](single-decree-paxos.md)
 - [Deciding Again and Again: Multi-Paxos](multi-paxos.md)
-- [When the Paper Is Wrong: Viewstamped Replication]()
+- [When the Paper Is Wrong: Viewstamped Replication](viewstamped-replication.md)
 - [Keeping a Log: Raft]()
 
 # How Far the Guarantee Reaches
