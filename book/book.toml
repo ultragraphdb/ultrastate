@@ -11,5 +11,7 @@ build-dir = "../target/book"
 create-missing = false
 
 [output.html]
+# The path of https://ultragraphdb.github.io/ultrastate/, for the links of the page "not found".
+site-url = "/ultrastate/"
 git-repository-url = "https://github.com/ultragraphdb/ultrastate"
 edit-url-template = "https://github.com/ultragraphdb/ultrastate/edit/main/book/{path}"

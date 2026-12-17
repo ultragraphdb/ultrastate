@@ -14,6 +14,9 @@ specification, a person or an AI, a machine checks it. The Rust code is
 generated, then compared with the specification. The effort moves to the design, where a change is
 cheap.
 
+**[Read the book](https://ultragraphdb.github.io/ultrastate/):** *From Specification to verified Rust
+With UltraState*. It is for Rust programmers and assumes no knowledge of TLA+.
+
 ## How it works
 
 1. **Specify.** Write the protocol in TLA+: one operator, `Step`, that takes a node and an event and
@@ -177,7 +180,7 @@ of its protocol, such as changing the group's members. Each example lists what i
 | [`crates/ultrastate_sweep`](crates/ultrastate_sweep)     | Explores every state of a model; a port of [stateright](https://github.com/stateright/stateright) |
 | [`crates/ultrastate_statechart`](crates/ultrastate_statechart) | Hierarchical state machines declared in Rust; independent of the generator |
 | [`examples`](examples)                                   | The four protocols: paper, specification, generated crates; and the book's example |
-| [`book`](book)                                           | The book, for `mdbook serve book`                                            |
+| [`book`](book)                                           | [The book](https://ultragraphdb.github.io/ultrastate/); `mdbook serve book` shows it locally |
 | [`conformance`](conformance)                             | The models on which `tla-rs` is compared with TLC; the errors the checks must refuse |
 | [`openspec/specs`](openspec/specs)                       | The requirements on all of the above                                         |
 

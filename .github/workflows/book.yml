@@ -1,0 +1,70 @@
+# Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License").
+# SPDX-License-Identifier: Apache-2.0
+
+# Builds the book and publishes it at https://ultragraphdb.github.io/ultrastate/. A pull request
+# builds it and publishes nothing. The repository's setting Pages > Source must be "GitHub Actions".
+
+name: Book
+
+on:
+  push:
+    branches: [main]
+    paths: ["book/**", ".github/workflows/book.yml"]
+  pull_request:
+    paths: ["book/**", ".github/workflows/book.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time for each branch; a run that is publishing is not cancelled.
+concurrency:
+  group: book-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Raise the version and the SHA-256 of its archive together.
+  MDBOOK_VERSION: "0.5.4"
+  MDBOOK_SHA256: 5222beabd3e37dc5be0d18ff99b79058469354db5c220153a1b92db5ba12be89
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: mdBook
+        run: |
+          archive="mdbook-v${MDBOOK_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          cd "${RUNNER_TEMP}"
+          curl --fail --silent --show-error --location --remote-name \
+            "https://github.com/rust-lang/mdBook/releases/download/v${MDBOOK_VERSION}/${archive}"
+          echo "${MDBOOK_SHA256}  ${archive}" | sha256sum --check
+          mkdir mdbook
+          tar --extract --gzip --file "${archive}" --directory mdbook
+          echo "${RUNNER_TEMP}/mdbook" >> "${GITHUB_PATH}"
+      - name: Build
+        run: mdbook build book
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: target/book
+
+  publish:
+    name: Publish
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
