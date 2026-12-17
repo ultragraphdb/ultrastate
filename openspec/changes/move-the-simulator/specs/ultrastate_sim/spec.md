@@ -35,7 +35,9 @@ SHALL make its earlier writes durable, and a sync of a directory its entries. A 
 durable.
 
 After a power loss, the chooser SHALL decide for each write that no sync covers whether it is kept, lost, or cut at a
-sector. The end of the process alone SHALL keep everything that was written.
+sector, and for each change to a directory whether it is kept or lost. A switch, off by default, SHALL let a power loss
+keep any of the sectors of such a write, each on its own. The end of the process alone SHALL keep everything that was
+written.
 
 #### Scenario: A file synced, its directory not
 - **WHEN** a file is created, written and synced, its directory is not, and the power fails
@@ -44,6 +46,14 @@ sector. The end of the process alone SHALL keep everything that was written.
 #### Scenario: Two writes without a sync
 - **WHEN** two writes are not synced and the power fails
 - **THEN** there is an answer after which the later one is on the disk and the earlier one is not
+
+#### Scenario: A name without a sync of the directory
+- **WHEN** a file is renamed, its directory is not synced, and the power fails
+- **THEN** there is an answer after which it has its old name, and one after which it has the new one
+
+#### Scenario: Any sectors
+- **WHEN** a write of several sectors is not synced, the switch is on, and the power fails
+- **THEN** there is an answer after which a later sector is on the disk and an earlier one is not
 
 #### Scenario: The process ends
 - **WHEN** a write is not synced and the process ends
@@ -55,15 +65,36 @@ The faults SHALL include: a write that is short, torn, lost or misdirected, repo
 read; a flipped bit; a misdirected read; a failed sync; a refused reservation; a refused punch. The documentation of
 each SHALL name the real failure it stands for.
 
+A placed fault SHALL be able to fail an operation that does nothing, and to fail one that did its work nevertheless. The
+disk SHALL count each kind of fault, and SHALL say where the last misdirected writes and reads went.
+
 The caller SHALL number the operations, so that an operation submitted first and finished later keeps its number.
 
 #### Scenario: A failed sync
 - **WHEN** a sync fails
-- **THEN** it reports an error, and the writes it should have covered are not durable, also after a later sync succeeds
+- **THEN** it reports an error, and a read still shows the writes it should have covered, but they are never durable,
+  also after a later sync succeeds
+
+#### Scenario: Failed, but done
+- **WHEN** a rename is placed to fail after its work
+- **THEN** it reports an error, and the file has its new name
 
 #### Scenario: A placed fault
 - **WHEN** a fault is placed on operation 3 and operations 1 to 5 run
 - **THEN** it strikes operation 3 and no other
+
+### Requirement: Files opened for durable writes
+A completed write to a file opened for durable writes SHALL be durable without a sync, whole, and SHALL fail as a sync
+does. The name of the file SHALL still need a sync of its directory. The documentation SHALL say in what this is
+stronger than a real system: such a write also makes the file's earlier writes durable, and is never torn.
+
+#### Scenario: Durable without a sync
+- **WHEN** a write to such a file completes, its name is durable, and the power fails
+- **THEN** every answer leaves the write on the disk, whole
+
+#### Scenario: The same write to another file
+- **WHEN** the same write goes to a file not opened so, and the power fails
+- **THEN** there is an answer after which it is gone
 
 ### Requirement: Contents without history
 The disk SHALL give what its files and directories hold, as a read would show it, as a value, and SHALL say whether all
@@ -107,7 +138,8 @@ refused as on a full disk.
 ### Requirement: A full list of unsynced writes is reported
 The disk SHALL count, in every build, the writes and the changes to directories that it made durable for want of room,
 so that a check can refuse to call such a run complete. It keeps those that no sync covers in lists of stated size. When
-a list is full, its oldest entry becomes durable, and no power loss can undo it any more.
+a list is full, its oldest entry becomes durable, and no power loss can undo it any more. A write that is larger than
+the whole list becomes durable at once.
 
 #### Scenario: One write too many
 - **WHEN** the list holds two writes and a third is made without a sync

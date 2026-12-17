@@ -39,7 +39,8 @@ note rests on reading the code and the notes of Longshore (`8ea679a8`), UltraGra
    on redundant disks. A program around a core survives crashes and failed calls, not a disk that loses or changes what
    it has confirmed.
 8. **`ultrastate_sim` is not published.** Only tests use it, so Longshore can be released without it. Longshore's
-   feature `sim` goes, and with it the simulator in its published crates.
+   feature `sim` goes, and with it the simulator in its published crates. Until UltraState has a public release,
+   Longshore names the branch `main`, and its lock file holds the commit.
 9. **UltraGraphDB no longer extends `SimStorage`.** The faults of stage 6.5 come from the shared disk.
 
 ## Why the program around the core needs a check

@@ -47,7 +47,8 @@ None. `ultrastate_sweep` and `node_program` keep their requirements.
   go through Longshore's I/O interface, so UltraState needs its own.
 - **Longshore's releases** do not depend on UltraState. Cargo leaves a development dependency without a version out of
   the published manifest. A small example has confirmed this, and Longshore already relies on it for its model checker.
-- **Longshore's tests:** 267 files import the simulator and get another import line.
+- **Longshore's tests:** 267 files import the simulator and get another import line. 137 tests exist only with the
+  feature; each is kept without that condition or deleted on purpose.
 - **Unchanged:** specifications, proofs, committed crates, receipts and the generator. Nothing is generated again.
 - **Long runs:** Longshore's explorations with their 17 planted bugs, once before and once after each of its two steps;
   the trial's levels and bugs, about a quarter of an hour, twice.
