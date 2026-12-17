@@ -1,0 +1,30 @@
+trials/synod_node/Cargo.toml
+  s_ce6e3c551dabc7::t_fdc4571ab80a6a 3
+openspec/specs/node_program/spec.md
+  s_ce6e3c551dabc7::t_fdc4571ab80a6a 4-5
+  s_ce6e3c551dabc7::t_53b5889b176bec 1-3,6-88
+openspec/changes/archive/2026-12-17-try-node-on-simulated-disk/proposal.md
+  s_ce6e3c551dabc7::t_fdc4571ab80a6a 1-46
+openspec/changes/archive/2026-12-17-try-node-on-simulated-disk/design.md
+  s_ce6e3c551dabc7::t_fdc4571ab80a6a 1-320
+openspec/notes/2026-12-17-simulated-disk-and-network.md
+  s_ce6e3c551dabc7::t_fdc4571ab80a6a 442
+openspec/notes/2026-12-17-one-node-on-a-simulated-disk.md
+  s_ce6e3c551dabc7::t_fdc4571ab80a6a 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "58dd69b133d6c169f5f894802f1f1ad7bc1aa18c",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
