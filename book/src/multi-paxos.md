@@ -337,6 +337,10 @@ leads, and after an hour without a network it probably does not.
 
 ## What comes next
 
-In this paper, one sentence turned out to be false, and no harm came of it. You will not always be so lucky. The next
-chapter turns to Viewstamped Replication, a protocol that solves the same problem in a different way, and to a paper
-whose mistake does matter.
+Asking once for all lines was a simple idea. Yet look at what a new leader has to do by now: ask for the votes on every
+line it does not know, adopt the latest ones, and fill the gaps. Each of these steps held a trap, and after all of them
+it still cannot be sure that it leads.
+
+You are not alone if you find this hard to keep in your head. Two researchers struggled so much with Paxos that they
+designed a protocol of their own, with one goal above all others: that people can understand it. The next chapter turns
+to Raft, and asks how simple a protocol can become.

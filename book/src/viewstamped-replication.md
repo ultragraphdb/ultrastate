@@ -1,14 +1,17 @@
 # When the Paper Is Wrong: Viewstamped Replication
 
-Tonight the theater sells the tickets for its most popular show. Thousands of people are waiting, and the three servers
-put one request after another on their list. You have already taught them to ask once for all lines, so each sale needs
-only three messages. But one thing still slows them down. Before a server votes, it writes its vote to the disk, and
-everyone in the queue waits until the disk is done.
+Raft became simpler than Paxos because it left something out: the gaps, and the leaders who know too little. How much
+further can we go? Two things are still left to question. Do the servers need elections, with candidates and votes? And
+do they need a disk?
 
-Why did we want that disk in the first place? Because a crash empties a server's memory, and a server that forgets its
-votes is dangerous. Yet look at what the group holds together. The same list is in the memory of three servers. When one
-of them crashes, the other two still have it. So could the servers leave out the disk, and could a server that comes
-back simply ask the others for what it lost?
+The disk is the more pressing question. Tonight the theater sells the tickets for its most popular show, and thousands
+of people are waiting. Once a server leads, each sale needs only three messages, in Multi-Paxos as in Raft. But before a
+server confirms a line, it writes it to the disk, and everyone in the queue waits until the disk is done.
+
+Why did we want that disk in the first place? Because a crash empties a server's memory, and a server that forgets what
+it confirmed is dangerous. Yet look at what the group holds together. The same list is in the memory of three servers.
+When one of them crashes, the other two still have it. So could the servers leave out the disk, and could a server that
+comes back simply ask the others for what it lost?
 
 This is a tempting idea, because no sale would ever wait for a disk again. In this chapter we follow it through, first on
 our own and then with a well-known paper that promises exactly this. And this time, the paper is wrong.
@@ -36,8 +39,8 @@ Before you read on, think about how the server should ask. Whose answer does it 
 ## Ask the right servers
 
 The best list is the leader's, because every request goes through the leader. But the server that comes back does not
-know who leads. If it asks only one server, it may reach an old leader that has been replaced without noticing, as in
-the last chapter.
+know who leads. If it asks only one server, it may reach an old leader that has been replaced without noticing, like the
+president in the chapter on [Multi-Paxos](multi-paxos.md).
 
 So it asks everyone, and every server that works normally says which round it is in. The leader of a round adds its list.
 The server that comes back waits for the answers of a majority, looks for the latest round among them, and takes the list
@@ -50,9 +53,10 @@ Such a number is called a *nonce*.
 
 ## Take turns at leading
 
-Now we have all the pieces of *Viewstamped Replication*, except for the way it changes its leader. In Paxos, anyone can
-start a round and lead it. Here the servers take turns. Server 0 leads round 0, server 1 leads round 1, server 2 leads
-round 2, and then it is server 0's turn again. Nobody has to find out who leads: whoever knows the round knows the leader.
+Now for the other question. In Paxos, anyone can start a round and lead it. In Raft, anyone can stand, and the servers
+vote. *Viewstamped Replication* has neither candidates nor votes. The servers take turns. Server 0 leads round 0, server
+1 leads round 1, server 2 leads round 2, and then it is server 0's turn again. Nobody has to find out who leads: whoever
+knows the round knows the leader.
 
 When the leader falls silent, the others move on to the next round in three steps:
 
@@ -65,6 +69,12 @@ When the leader falls silent, the others move on to the next round in three step
 
 Which list is the best? The one from the latest round in which its sender still worked normally, and among those the
 longest. This is your rule *Adopt*, only that a server now reports its entire list instead of a vote for each line.
+
+Compare this with Raft. There, a server may only lead if its list is good enough. Here, the leader is whoever's turn it
+is, and the best list comes to it by letter. And the trap with the four rounds is gone. In Raft, every line has a round
+of its own, so a line that a majority had copied could still be too old to win. Here, the list as a whole has a single
+round: the latest one in which its owner worked normally. Whoever takes over the leader's list takes over its round as
+well. So Ann's line is no longer old once a majority has it, and no extra rule is needed.
 
 And where is the rule *Promise*? Look at step 1. A server that has entered round 1 ignores every message of round 0. So
 by writing its letter it promises: "I will never again confirm a sale in round 0." The new leader relies on that. It
@@ -146,8 +156,8 @@ You found this story with a hint: you knew that there was a mistake. Normally no
 argument by experts and implement it. How would the mistake have come to light?
 
 Open the specification in [`examples/vsr`](https://github.com/ultragraphdb/ultrastate/tree/main/examples/vsr). As always,
-begin with what a replica remembers and what of it survives a crash. In Paxos, that was the whole ledger. Here, the
-answer is in the arm for `Crash`:
+begin with what a replica remembers and what of it survives a crash. In Paxos, that was the whole ledger, and in Raft
+the round, the vote and the list. Here, the answer is in the arm for `Crash`:
 
 ```tla
          THEN [node |-> [Settled(s) EXCEPT !.nonce = @ + 1,
@@ -160,10 +170,10 @@ The log is gone, and so is everything else except the replica's own number and t
 source of the nonce, and a clock survives a crash as well. Ignore the line with `DiskView` for a moment. With
 `DiskView = FALSE` it sets the view to 0, and you have the paper's protocol.
 
-Now we need a claim. "No purchase that was decided ever disappears" sounds simple, but who can say what was decided? In
-Paxos, we looked into the ledgers. Here the servers forget, and after a few crashes perhaps none of them remembers the
-sale. We need a witness who never crashes. So the cluster keeps a record of its own, `committed`, in which every decided
-request is noted together with its view. No replica can read it. It is there only for the claim:
+Now we need a claim. "No purchase that was decided ever disappears" sounds simple, but who can say what was decided?
+Here the servers forget, and after a few crashes perhaps none of them remembers the sale. We need a witness who never
+crashes. So the cluster keeps a record for the claim, as it did for Raft. In `committed`, every decided request is noted
+together with its view, and no replica can read it:
 
 ```tla
 CommittedSurvives ==
@@ -182,10 +192,10 @@ once. This command generates the Rust for it, explores every state, and writes t
 make check-vsr-paper
 ```
 
-Why not `tla-rs`, as in the other chapters? We tried it. After three minutes it had seen 1.2 million states and not yet
-come across the mistake, and we stopped it. The generated Rust went through all 60,273,512 states in 1 min 12 s. At the
-end stands the result that nobody wants to see about a published protocol: `CommittedSurvives` is violated, and so is the
-claim that two replicas never decide different requests on the same line.
+Why not `tla-rs`? We tried it. After three minutes it had seen 1.2 million states and not yet come across the mistake,
+and we stopped it. The generated Rust went through all 60,273,512 states in 1 min 12 s. At the end stands the result
+that nobody wants to see about a published protocol: `CommittedSurvives` is violated, and so is the claim that two
+replicas never decide different requests on the same line.
 
 We were not the first to find this. Ellis Michael, Dan Ports, Naveen Kr. Sharma and Adriana Szekeres described the
 mistake in 2017, five years after the paper appeared, in
@@ -231,10 +241,10 @@ Error: Invariant CommittedSurvives is violated.
 
 The counterexample has 11 steps, and it is the story of Ann and the empty list from the beginning of this chapter.
 
-In the last chapter, we asked whether a model contains a situation in which a rule makes a difference. Here is how much
-depends on that question. There is another model, `MCVsrClusterViews`. It is larger in one respect, because it has three
-views instead of two, and it has 115,291,260 states. But only one replica may crash. If you switch off the repair there,
-**every claim still holds**.
+You have made it a habit to ask whether a model contains a situation in which a rule makes a difference. Here is how
+much depends on that question. There is another model, `MCVsrClusterViews`. It is larger in one respect, because it has
+three views instead of two, and it has 115,291,260 states. But only one replica may crash. If you switch off the repair
+there, **every claim still holds**.
 
 Imagine you had started with that model and the paper's protocol: a check that takes every state into account, no mistake,
 and a paper that explains why there is none. You would have built it. The mistake needs two replicas that crash, and no
@@ -356,7 +366,5 @@ states tells you how long the computer worked, and not which situations it has s
 
 ## What comes next
 
-You have now met two ways to keep a list on several servers. One writes every vote to the disk, and the other writes
-almost nothing. Neither is easy to explain. Two researchers struggled so much with Paxos that they designed a protocol of
-their own, with one goal above all others: that people can understand it. The next chapter turns to Raft, and asks
-whether a protocol that is easier to understand is also easier to get right.
+You have now met three ways to keep a list on several servers, and each left out something that the one before still
+needed. The next chapter puts them side by side, and asks what each of them does when things go wrong in the theater.
