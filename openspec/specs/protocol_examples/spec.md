@@ -3,7 +3,6 @@
 ## Purpose
 How each example protocol is taken from its paper through its specification to its generated crate, with
 departures from the paper listed and the paper's claims checked.
-
 ## Requirements
 ### Requirement: Each protocol followed from its paper
 Each protocol SHALL be an example under `examples/`, followed from the publication to the Rust:
@@ -61,4 +60,21 @@ minutes. Larger bounds SHALL run on a schedule.
 #### Scenario: Single-decree Paxos on the schedule
 - **WHEN** the nightly run executes
 - **THEN** it reproduces the committed receipt, with the successor sets of every reachable state compared, and the receipt of the crates generated with decrees 0–2, each with its bug control
+
+### Requirement: Specifications beside Raft's core
+Raft's duplicate requests, safe reads and handover SHALL each be an example of their own under `examples/raft/`,
+beside the core in `examples/raft/raft_core`. Their READMEs SHALL state what each relies on the core for, and what the
+calling program must pass on from the core, and when.
+
+#### Scenario: A handover that outlives its term
+- **WHEN** `tla-rs` checks `MCRaftTransferClusterBuggy`
+- **THEN** `EndsWithItsTerm` fails
+
+#### Scenario: A read without a majority
+- **WHEN** `tla-rs` checks `MCRaftReadsClusterBuggy`
+- **THEN** `MajorityWasStillThere` fails
+
+#### Scenario: A snapshot without the table of clients
+- **WHEN** `tla-rs` checks `MCRaftSessionsClusterBuggy`
+- **THEN** `RunsOnce` fails
 

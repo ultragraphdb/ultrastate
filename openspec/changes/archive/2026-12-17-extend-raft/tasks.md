@@ -19,5 +19,10 @@
 
 - [x] 4.1 Raft's core in a folder of its own
 - [x] 4.2 The READMEs, `docs/PROOF_TRANSFER.md` and the book's chapter on Raft
-- [ ] 4.3 The job `raft-extensions` on GitHub within its time limit
-- [ ] 4.4 The records of the proofs, written by the proof gate
+
+## Not part of this change
+
+Handed to another agent on 2026-12-17, and not done here:
+
+- The job `raft-extensions` on GitHub within its time limit
+- The records of the proofs, written by the proof gate
