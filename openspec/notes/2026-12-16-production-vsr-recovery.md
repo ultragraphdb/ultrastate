@@ -21,6 +21,9 @@ list](#what-ultragraphdbs-designs-would-have-to-change). Replication is its stag
 - **Rolling updates belong in the specification,** not only in the tests, and **use epochs:** the version is a part of
   the group's configuration, so an update is a change of the group. This closes [several blind
   spots](#rolling-updates-in-the-specification) at once.
+- **One group per node.** A node is a replica of one group only, so its process runs one version at a time. [What this
+  means for UltraGraphDB](#one-group-per-node-many-partitions) is a proposal.
+- **A rolling update never changes the protocol.** A new protocol would mean a new cluster.
 - **The config service is the cluster's genesis service.** It runs before anything else, and no cluster starts without
   it. It holds the settings, which its CLI updates, and is meant to track the cluster's members and its rolling updates
   as well. It is not fully developed and may get another name.
@@ -56,8 +59,7 @@ The second row is the design. In the first, a replica writes view 5 to the servi
 down: its disk still says view 4.
 
 **It exists.** `ultragraphdb_transactions_wal` keeps a record area for each log (`Logs::set_record`): two copies, the
-older one overwritten, complete once a sync has covered it. One sync covers every log of a set, so a node that leads many
-groups and fails does not cost each survivor one sync per group. `stage-8-vsr` already writes the view there. The
+older one overwritten, complete once a sync has covered it. `stage-8-vsr` already writes the view there. The
 `Superblock` of the older `ultragraphdb_transactions_log` is written at checkpoints only and does not serve.
 
 **One place enforces the order.** TigerBeetle's function that sends to another replica drops a message whose view is not
@@ -106,8 +108,8 @@ superblock, since it cannot ask itself.
   that share no replica.
 
 **A rolling update** is a sequence the service keeps: which nodes have the new program, which one is restarting, which
-come next. The next node restarts only once the previous one is a full member of all its groups again. After the last
-node, the service asks each group to [switch](#rolling-updates-in-the-specification). It orders the steps and decides
+come next. The next node restarts only once the previous one is a full member of its group again. After the last node of
+a group, the service asks the group to [switch](#rolling-updates-in-the-specification). It orders the steps and decides
 nothing about safety, so losing it in the middle only pauses the update.
 
 ## Rolling updates in the specification
@@ -174,9 +176,6 @@ without its epoch, or by the old version.
 new, and the paper argues for it only in words (§8.3). It argued for its recovery in the same way, and the recovery had
 a flaw.
 
-**The protocol itself may change as well,** since all replicas of an epoch run the same `Step`. The new protocol needs
-its own proof, and so does the handover to it. This is expected, not shown.
-
 **What remains:**
 
 - **An error in the new version** meets every replica at the same entry, and there is no way back. So, before the
@@ -186,8 +185,9 @@ its own proof, and so does the handover to it. This is expected, not shown.
 - **Two programs that really differ.** The simulator runs groups built from two versions of the source, with their
   formats on disk and on the wire.
 
-**Open:** a node serves many groups, and each one switches by itself. So one process runs both versions side by side
-until its last group has switched. TigerBeetle has one group in a process and starts the other program instead.
+**A rolling update never changes the protocol.** That is rare, and VSR should settle. If it is ever needed, a second
+cluster replaces the first: the old one becomes read-only through an entry in its log, the new one copies the data, and
+the clients switch. Nothing is planned or specified for it.
 
 ## Recovery of one replica
 
@@ -269,8 +269,38 @@ on disk. That requires:
 Acknowledging from memory removes the wait for the disk, not the write. UltraGraphDB bounds how far the disk may fall
 behind (`W`), and at `W` = 0 the wait is back.
 
-**Drives.** A drive of its own for the log keeps its syncs apart from the store's reads and writes. A set of logs is one
-file on one drive, so more bandwidth means more sets on more drives.
+**Drives.** A drive of its own for the log keeps its syncs apart from the store's reads and writes. With one group per
+node, a node writes one log.
+
+## One group per node, many partitions
+
+UltraGraphDB's design ties two things together that can be separate. A **partition** owns a share of the data, and one
+core executes its writes. A **group** agrees on a log. There, every partition is a group of its own. The reasons, from
+*UltraGraphDB Shard-per-Core Write Path*:
+
+| Choice | Reason | Shown? |
+|---|---|---|
+| One partition per core | one commit thread is the limit, and dividing its work gains a factor of about 2.7 at most | measured: 12 partitions reach 8.0 to 8.8 times the throughput of one |
+| One group per partition | the models are ScyllaDB's shards and TigerBeetle's one core per replica. A log shared by the partitions is not discussed | not compared |
+| Three replicas on each core, one of them the primary | a core with only a backup would idle half of the time | estimated: 1.6 times the throughput. A backup's cost is assumed |
+| The system group on three storage nodes | compute keeps no state, and no outside service is needed | a decision on structure |
+
+So the measurements speak for many partitions on a node, and not for many groups.
+
+**Proposal: keep the partitions, and let three nodes form one group with one log.** Each partition decides its rounds as
+today. One core collects the rounds of all partitions in one entry, and each replica hands them to its partitions, which
+apply them in parallel. The system group's state becomes one more part of what the group replicates.
+
+| Gain | Cost |
+|---|---|
+| A lost node causes at most one change of view. Today it is one for each partition it led: 10 with 12 cores, 112 with 128 | all partitions pause during it, not a third of them |
+| One view, one epoch, one version and one superblock on each node | the primary's node does all the work of deciding: 0.38 in place of 0.60 million relations a second with 12 cores, by the design's own estimate |
+| A commit that touches several partitions is one entry. Today a first reference waits 15 to 24 ms for the other partition, and 257 to 477 ms in large commits | one log carries everything: 270 MB/s with 12 cores, but 3 GB/s with 128, and twice that to the backups (712 bytes for each relation, as measured) |
+| With three nodes, a position in the log can take the place of the sequencer's epochs | one rule for acknowledging. The system group needs the disk, so every commit waits for it (`W` = 0, the default) |
+| The proof of one group covers a whole cluster of three nodes | a cluster grows by three nodes at a time. Between groups, everything stays as designed |
+
+**To measure before stage 8:** one log for all partitions against one for each, with `wal_bench`, on 12 cores and on a
+large machine. The log sits behind `OrderedLog`, and replication is not built, so the change is still cheap.
 
 ## What follows from TigerBeetle
 
@@ -340,6 +370,8 @@ Each point is a proposal, open until decided there.
   in the record.
 - **The architecture's *Membership is the system group's*:** the config service is now meant to track members as well. One
   of the two must be the source, and the other a reader.
+- **The change `stage-8-vsr`, the protocol and the write path:** every partition is a group of its own, and a core hosts
+  three replicas. Let the partitions of a node [share one group](#one-group-per-node-many-partitions).
 - **V17 and the architecture's *Rolling upgrades*:** the switch to a new version is a committed operation there already.
   Let it be a change of the configuration, which then names the version, so that the version belongs to the epoch. The
   finalize step for the whole cluster stays, and comes after the last group has switched.
