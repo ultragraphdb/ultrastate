@@ -1,0 +1,22 @@
+book/src/comparison.md
+  s_ce6e3c551dabc7::t_67fc5980555c0a 3-5,20,23,28-29,31,38-39,44,49-50,60-61,69,75-76,82-83,85,87-88,91-93,99,108,110-111,114,117,119-120,128-131,135-136
+  s_ce6e3c551dabc7::t_e9c19c189be979 95,122
+  s_ce6e3c551dabc7::t_2a3546370c3f80 15,78,80-81,84,86,89-90,94,96-98,100-107,109,112-113,115-116,118,121,123-126,133
+  s_ce6e3c551dabc7::t_81fc3bd9a833ec 132,134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f3ff52281952e2589cb3be03a2c0fc77236bbb02",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
