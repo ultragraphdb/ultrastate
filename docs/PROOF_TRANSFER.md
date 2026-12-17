@@ -314,6 +314,13 @@ can then decide differently. A run of the committed crate shows it. The rule cov
 if one waits in a queue that survives the crash, it can report a state that the node has forgotten. The same
 holds for an outbox that is written apart from the node.
 
+Rule 4 trusts the disk to return what it has confirmed. Leave damaged, lost and misplaced blocks to the file
+system. Where the data matter, use one that checks every block, such as ZFS, on redundant disks. It then finds
+a bad block and repairs it from another disk. One disk alone lets it find the damage but not repair it, and an
+array without checksums cannot tell which disk is right. Do not switch its syncs off: with `sync=disabled`, ZFS
+confirms a sync before the data is on the disk. No file system keeps rule 4 for you, though. It cannot know
+that a message has to wait for a sync.
+
 Rule 6 is easy to break where a scheduler replaces nodes it takes for dead. On Kubernetes, deleting a pod by
 force while its machine is out of reach can leave the old process running, and a `StatefulSet` then starts
 a second one. Delete such a pod only once its machine is known to be off.

@@ -259,7 +259,9 @@ more become difficult:
 - **Only messages of this group count.** A message may be damaged on the way. Or it comes from yesterday's test group,
   which had the same addresses. The specification assumes that every message was really sent in this group.
 - **What is stored can be read again.** A disk can report that it has written something although it has not, and it can
-  return something else than what you wrote.
+  return something else than what you wrote. Leave this to the file system: one that checks every block, such as ZFS, on
+  more than one disk. It finds the damage and repairs it. But it cannot know that a message has to wait for the disk.
+  That stays your job.
 
 No check of the crate can see whether you keep these rules. So how do you make sure?
 
@@ -268,7 +270,7 @@ function drops a message whose round is not on the disk yet. The rest of the pro
 never has to think of it.
 
 Then **break it on purpose,** as you have done with every specification. Stop the program between any two writes and
-start it again. Damage a line on the disk. Run the same server twice. Deliver a message from yesterday. After each of
+start it again. Let a write fail. Run the same server twice. Deliver a message from yesterday. After each of
 these, ask the same question as in the models: has a seat been sold twice? You have done this once already, by hand,
 when you [deleted a vote](running-the-protocol.md#lose-a-vote) and got two leaders. In production, a program has to do
 it, thousands of times a night.
