@@ -68,10 +68,10 @@ Each extends the one above it, except `VotingProof`, which stands alone, and `Sy
 
 ```sh
 scripts/install-tlapm.sh                     # once: builds tlapm; needs opam with OCaml 5
-TLA_RS=/path/to/tla-rs make check-proofs
+TLA_RS=/path/to/tla-rs make check-proofs     # the proofs of every example
 ```
 
-[`scripts/proof-gate.py`](../../../../scripts/proof-gate.py) checks all 1,524 obligations from an empty
-cache, with one pinned commit of `tlapm`. It also refuses what `tlapm` accepts: a citation of a theorem
-without a checked proof, and an assumption that `assumptions.txt` does not list. GitHub runs it each
-night, and when a specification or a proof changes. Building, generating and testing need no TLAPS.
+[`scripts/proof-gate.py`](../../../../scripts/proof-gate.py) checks every obligation, 1,524 of them here,
+from an empty cache, with one pinned commit of `tlapm`. It also refuses what `tlapm` accepts: a citation of
+a theorem without a checked proof, and an assumption that `assumptions.txt` does not list. GitHub runs it
+each night, and when a specification or a proof changes. Building, generating and testing need no TLAPS.

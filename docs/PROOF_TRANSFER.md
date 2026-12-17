@@ -5,6 +5,9 @@ generated Rust is then safe too: what exactly follows, from which facts, which c
 fact, and what remains trusted. It is written to be attacked. Each step names the check or the file to
 look at.
 
+The argument is written out for single-decree Paxos. [The other examples](#the-other-examples) says what
+changes for Multi-Paxos, Raft and Viewstamped Replication, whose specifications are proved safe too.
+
 ## The claim
 
 Fix a crate that `gen` generated from [`SynodCluster`](../examples/paxos/paxos_single/spec/SynodCluster.tla)
@@ -281,6 +284,44 @@ Rule 6 is easy to break where a scheduler replaces nodes it takes for dead. On K
 force while its machine is out of reach can leave the old process running, and a `StatefulSet` then starts
 a second one. Delete such a pod only once its machine is known to be off.
 
+## The other examples
+
+The same theorem holds for a crate of each other example, with its own claims in place of `Consistent` and
+`OutcomeChosen`:
+
+| | Multi-Paxos | Raft | Viewstamped Replication |
+|---|---|---|---|
+| **A**, the specification is safe | [proof](../examples/paxos/paxos_multi/proof) | [proof](../examples/raft/proof) | [proof](../examples/vsr/proof) |
+| The crate's constants must satisfy | `N ≥ 1`, naturals, `Buggy = FALSE` | `N ≥ 1`, naturals, `Buggy = FALSE` | `N` odd, naturals, `DiskView = TRUE`, `Buggy = FALSE` |
+| A restart is the event | `Event::forget()` | `Event::restart()` | `Event::crash()` |
+| Stored fields (rule 4) | `outcome`, `last_tried`, `next_bal`, `prev_bal`, `prev_dec` | `current_term`, `voted_for`, `log` | `view`, `nonce` |
+| An outcome (rules 3 and 4) | a decree in the ledger, under its number | an entry that `commit_index` passes | an operation that `commit` passes |
+
+**Lemmas 1 to 3 need no change.** Lemmas 1 and 2 speak of any specification that `gen` accepts, and each
+example's check crate runs the same two checks, `alpha` and `obligation_steps`. Lemma 3 is the theorem
+`TypesHold` of each proof.
+
+**Lemma 4 needs one fact about the restart event:** the node it gives, and the messages it sends, depend only
+on the node's number and its stored fields. The specifications show it. `Forget` and `Restart` keep the
+stored fields, give each other field one value and send nothing. `Crash` keeps `view`, adds 1 to `nonce`, gives
+each other field one value, and sends a `Recovery` message with the new `nonce`. So the proof of Lemma 4
+holds with that event in place of the Synod's `Forget`.
+
+**Outcomes reported earlier** are covered by the history variables. Raft's `applied` and Viewstamped
+Replication's `committed` record what servers and replicas applied or committed, and never lose an entry. The
+claims speak of these records, so they also cover what a node has reported and then lost in a crash. In
+Multi-Paxos no arm of `Step` changes an `outcome` that is not `NoDecree`, as in the Synod.
+
+The [rules for the calling program](#what-the-calling-program-must-do) apply with the fields and the event of the
+table. Viewstamped Replication adds two points to rule 5:
+
+- **The restart is a step.** Build a node from the stored `view` and `nonce` and the other fields of
+  `init_node(p)`, and call `step` with `Event::crash()` on it. Then store and send as rule 4 says: the node's
+  `Recovery` messages are what brings it back.
+- **The number of crashes is bounded.** Past `MaxNonce` crashes, or for a replica outside `FirstFaulty` to
+  `LastFaulty`, `Event::crash()` changes nothing. Such a replica must not return. The committed crate allows
+  one crash each of replicas 1 and 2, and none of replica 0.
+
 ## What is trusted
 
 An error in one of these could make the theorem false although every check passes.
@@ -307,10 +348,8 @@ An error in one of these could make the theorem false although every check passe
 - **That a decision is ever reached.** Only safety is proved.
 - **Anything about a crate that was not checked.** A crate for 5 nodes needs its own run. The proof in
   TLAPS does not need to be repeated.
-- **The same for Multi-Paxos, Viewstamped Replication and Raft.** The check of Lemma 2 is the same for their
-  crates, but **A** is missing: their specifications are model-checked within bounds, not proved. Lemma 4
-  and the rules above are the Synod's too. [These examples come
-  next](../openspec/notes/2026-12-16-next-examples.md).
+- **Anything past a crate's bounds.** A crate stops at its largest ballot, term, view and log length. The
+  proof covers every bound, but not a program that works around one.
 - **That the specification is what you want.** [Its departures from the
   paper](../examples/paxos/paxos_single/paper/README.md) are listed.
 
@@ -337,7 +376,7 @@ tests, on smaller specifications.
 ## Repeating it
 
 ```sh
-# A: the proof about the specification, 4 to 6 minutes on 16 cores
+# A: the proofs about the specifications of all four examples, about 14 minutes on 16 cores
 TLA_RS=/path/to/tla-rs make check-proofs
 
 # B: the committed crate against the specification, seconds

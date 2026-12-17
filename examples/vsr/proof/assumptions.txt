@@ -1,0 +1,5 @@
+# Every assumption the proofs rest on, and the module that states it. scripts/proof-gate.py compares
+# the list with the modules; VsrAssumptions lets tla-rs evaluate it.
+
+# The constants of Viewstamped Replication: 2f + 1 replicas, and a view-number that survives a crash.
+VsrInvariant: Constants == /\ N \in Nat /\ N % 2 = 1 /\ MaxView \in Nat /\ MaxLog \in Nat /\ MaxOp \in Nat /\ MaxNonce \in Nat /\ DiskView = TRUE /\ Buggy = FALSE

@@ -1,0 +1,5 @@
+# Every assumption the proofs rest on, and the module that states it. scripts/proof-gate.py compares
+# the list with the modules; RaftAssumptions lets tla-rs evaluate it.
+
+# The constants of Raft.
+RaftInvariant: Constants == /\ N \in Nat \ {0} /\ MaxTerm \in Nat /\ MaxLog \in Nat /\ MaxValue \in Nat /\ Buggy = FALSE

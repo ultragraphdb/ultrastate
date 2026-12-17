@@ -1,0 +1,5 @@
+# Every assumption the proofs rest on, and the module that states it. scripts/proof-gate.py compares
+# the list with the modules; ParliamentAssumptions lets tla-rs evaluate it.
+
+# The constants of the Parliament.
+ParliamentMajorities: Constants == /\ N \in Nat \ {0} /\ MaxBallot \in Nat /\ MaxDecree \in Nat /\ MaxNumber \in Nat /\ Buggy = FALSE
