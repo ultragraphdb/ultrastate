@@ -1,6 +1,6 @@
 # One node on a simulated disk: what the trial has shown
 
-The result of the change [`try-node-on-simulated-disk`](../changes/try-node-on-simulated-disk/proposal.md), which is
+The result of the change [`try-node-on-simulated-disk`](../changes/archive/2026-12-17-try-node-on-simulated-disk/proposal.md), which is
 step 0 of the plan for [simulated disks and networks](2026-12-17-simulated-disk-and-network.md). Everything under
 "Measured" was run on 2026-12-17 on an Apple M3 Max with 16 cores. The estimate is marked as one.
 

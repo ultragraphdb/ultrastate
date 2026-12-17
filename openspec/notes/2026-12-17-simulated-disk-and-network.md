@@ -439,7 +439,7 @@ Two points of UltraGraphDB's plans are affected:
 
 | Step | Result | New lines, with tests | Done when |
 |---|---|---:|---|
-| **[0. Trial](../changes/try-node-on-simulated-disk/proposal.md), done** | the third crate of single-decree Paxos, written by hand as the generator's template, on Longshore's simulator as it is; rules 1 to 5 checked on one machine | 4,000, planned as 1,500–2,000 | [it is](2026-12-17-one-node-on-a-simulated-disk.md): the number of states is known, and each deliberate bug is found |
+| **[0. Trial](../changes/archive/2026-12-17-try-node-on-simulated-disk/proposal.md), done** | the third crate of single-decree Paxos, written by hand as the generator's template, on Longshore's simulator as it is; rules 1 to 5 checked on one machine | 4,000, planned as 1,500–2,000 | [it is](2026-12-17-one-node-on-a-simulated-disk.md): the number of states is known, and each deliberate bug is found |
 | **1. Move** | `ultrastate_sim` with chooser and disk; Longshore on its adapter | 500–1,000, and 5,000 moved | same hashes, same counts, same bugs found |
 | **2. Machines** | several machines, links, clocks, silent partitions, lost disks | 3,000–5,000 | the gaps above each have a test |
 | **3. Stage** | `gen` writes the third crate; both checks with their receipt, for all four protocols | 4,000–6,000 | an error planted in each rule is refused |

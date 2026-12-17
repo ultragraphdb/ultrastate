@@ -1,10 +1,10 @@
 ## Why
 
 The proofs say that a group is safe if the program around each core keeps [six
-rules](../../../docs/PROOF_TRANSFER.md#what-the-calling-program-must-do), such as "store first, then send". Today these
+rules](../../../../docs/PROOF_TRANSFER.md#what-the-calling-program-must-do), such as "store first, then send". Today these
 rules are text, and no check notices when a program breaks one.
 
-The [plan](../../notes/2026-12-17-simulated-disk-and-network.md) is to move Longshore's simulator into UltraState and to
+The [plan](../../../notes/2026-12-17-simulated-disk-and-network.md) is to move Longshore's simulator into UltraState and to
 explore such a program exhaustively, one machine at a time. It stands or falls with one number: the states of one
 machine with its disk. Longshore's own explorations show the danger. Four operations on files in flight, with power
 losses, came to 19.5 million states in 17 minutes, and that was dropped.

@@ -1,7 +1,7 @@
 ## Context
 
 `step` takes a node and an event and returns the next node and the messages to send. It does no I/O. A program has to
-store the node, send the messages and start again after a crash. [`PROOF_TRANSFER.md`](../../../docs/PROOF_TRANSFER.md)
+store the node, send the messages and start again after a crash. [`PROOF_TRANSFER.md`](../../../../docs/PROOF_TRANSFER.md)
 proves that a group of such programs is safe if each keeps six rules.
 
 Two facts make a check of one machine possible:

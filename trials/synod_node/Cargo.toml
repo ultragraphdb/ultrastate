@@ -1,6 +1,6 @@
 # A trial, in a workspace of its own: no crate of UltraState may depend on Longshore, so its
 # packages must not enter the lock file of UltraState's workspace. See the change
-# openspec/changes/try-node-on-simulated-disk. `scripts/trial.sh` builds and runs it.
+# openspec/changes/archive/2026-12-17-try-node-on-simulated-disk. `scripts/trial.sh` builds and runs it.
 
 [workspace]
 resolver = "2"
