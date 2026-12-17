@@ -1,8 +1,8 @@
 # Simulated disks and networks, and a check of the program around the core
 
-A planning note. Nothing here is built. It rests on reading the code and the notes of Longshore (`8ea679a8`),
-UltraGraphDB (`a3cd96e9`) and this repository on 2026-12-17; nothing was run. Line counts of existing code are counted,
-those of new code are estimates.
+A planning note. Only step 0 is built, and its [result](2026-12-17-one-node-on-a-simulated-disk.md) is entered here. The
+note rests on reading the code and the notes of Longshore (`8ea679a8`), UltraGraphDB (`a3cd96e9`) and this repository on
+2026-12-17; nothing was run. Line counts of existing code are counted, those of new code are estimates.
 
 ## In short
 
@@ -16,8 +16,8 @@ those of new code are estimates.
   rules do not cover.
 - **Most of the program can be generated,** into a third crate that ships and that the simulation runs unchanged. The
   client can follow once it has a specification.
-- **The first step needs no move.** One machine is what Longshore's simulator can do today. A trial on single-decree
-  Paxos shows whether the number of states stays small enough, before anything is moved.
+- **The trial has closed.** One node of single-decree Paxos, with its program and its disk, is explored completely on
+  Longshore's simulator as it is, in three to four minutes with one failed call. All fourteen planted bugs were found.
 - **"Certain" means: certain for the simulated disk and network, within stated bounds.** It is not a statement about
   every real drive. Comparing the simulator with real hardware is a task of its own.
 
@@ -34,6 +34,9 @@ those of new code are estimates.
    they are cheap to correct. The tile store and the query core can also be built on a replicated log from the start,
    one that may take uncommitted rounds back, instead of being adapted to it later. `ROADMAP.md` and the prerequisites
    of `stage-8-vsr` have to follow. Stage 6.4, the log on Longshore's I/O, still comes first.
+7. **Damaged blocks are the file system's task.** Where the data matter, it checks its blocks, as ZFS does, and stands
+   on redundant disks. A program around a core survives crashes and failed calls, not a disk that loses or changes what
+   it has confirmed.
 
 ## Why the program around the core needs a check
 
@@ -436,7 +439,7 @@ Two points of UltraGraphDB's plans are affected:
 
 | Step | Result | New lines, with tests | Done when |
 |---|---|---:|---|
-| **[0. Trial](../changes/try-node-on-simulated-disk/proposal.md)** | the third crate of single-decree Paxos, written by hand as the generator's template, on Longshore's simulator as it is; rules 1 to 5 checked on one machine | 1,500–2,000 | the number of states is known, and each deliberate bug is found |
+| **[0. Trial](../changes/try-node-on-simulated-disk/proposal.md), done** | the third crate of single-decree Paxos, written by hand as the generator's template, on Longshore's simulator as it is; rules 1 to 5 checked on one machine | 4,000, planned as 1,500–2,000 | [it is](2026-12-17-one-node-on-a-simulated-disk.md): the number of states is known, and each deliberate bug is found |
 | **1. Move** | `ultrastate_sim` with chooser and disk; Longshore on its adapter | 500–1,000, and 5,000 moved | same hashes, same counts, same bugs found |
 | **2. Machines** | several machines, links, clocks, silent partitions, lost disks | 3,000–5,000 | the gaps above each have a test |
 | **3. Stage** | `gen` writes the third crate; both checks with their receipt, for all four protocols | 4,000–6,000 | an error planted in each rule is refused |
@@ -451,9 +454,10 @@ The rest of Longshore runs beside these steps, in the order of its table.
 The specification of the cache's owners, first in Longshore's table, needs none of these and can start at any time. Its
 program is then the first real use of the third crate.
 
-**The greatest risk is the number of states.** One machine with a disk that may keep or lose every sector is large. The
-trial measures it before anything is moved. If it is too large, the sizes of stored records, the number of unsynced
-writes and the budget of faults are what can be cut, and the receipt says so.
+**The greatest risk is the number of states.** For the Synod it is small enough. Open are steps that store and send at
+once, and a log with several writes under way. Each further protocol therefore begins by counting its pairs of node and
+event that store. If there are too many states, the sizes of stored records, the number of unsynced writes and the
+budget of faults are what can be cut, and the receipt says so.
 
 **The second risk is a wrong model.** A simulator that is kinder than a real drive gives false comfort. Every fault
 should name the real failure it stands for, as Longshore's already do, and a test with real power cuts remains to be
@@ -461,8 +465,7 @@ planned.
 
 ## To decide
 
-1. **Trial before the move?** Recommended: yes. It shows on Longshore's simulator as it is whether the number of states
-   stays small enough, before anything is moved.
+1. **Move the simulator now?** Recommended: yes. The trial met both conditions that were set for it.
 2. **Publish `ultrastate_sim`?** Recommended: yes, as a small crate without dependencies. Longshore's users then keep
    `sim`.
 3. **Does UltraGraphDB stop extending `SimStorage`?** Recommended: yes, in favour of the shared disk.

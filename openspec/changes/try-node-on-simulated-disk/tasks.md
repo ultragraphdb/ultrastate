@@ -39,8 +39,8 @@
 
 ## 5. The result
 
-- [ ] 5.1 A note in `openspec/notes/` with the table of levels, the faults against events, what the trait lacked, an
+- [x] 5.1 A note in `openspec/notes/` with the table of levels, the faults against events, what the trait lacked, an
   estimate for Multi-Paxos, Raft and VSR, and the recommendation of D9
-- [ ] 5.2 Correct step 0 and the decisions of `2026-12-17-simulated-disk-and-network.md` accordingly
+- [x] 5.2 Correct step 0 and the decisions of `2026-12-17-simulated-disk-and-network.md` accordingly
 - [ ] 5.3 Ask the user: move the simulator, or not
 - [ ] 5.4 If not: remove `trials/synod_node`, its script and target, and archive this change without its capability
