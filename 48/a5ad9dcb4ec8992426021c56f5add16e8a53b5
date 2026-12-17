@@ -1,0 +1,21 @@
+book/src/close-the-gaps.md
+  s_ce6e3c551dabc7::t_ae09e3b9e88c77 262-264,273
+docs/PROOF_TRANSFER.md
+  s_ce6e3c551dabc7::t_d8bb19ee14ddb1 317-323
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "48a5ad9dcb4ec8992426021c56f5add16e8a53b5",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "unknown"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
