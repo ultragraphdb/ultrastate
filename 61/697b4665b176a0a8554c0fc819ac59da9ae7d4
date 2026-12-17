@@ -1,0 +1,440 @@
+openspec/changes/bind-receipts-to-their-claims/tasks.md
+  s_7fe132aa4b94e0::t_053bb729e210fe 23
+  s_7fe132aa4b94e0::t_e95e88132cb0f4 50
+examples/vsr/proof/proof.receipt.md
+  s_ce6e3c551dabc7::t_e18709c649ad07 1-50
+examples/book/election/out/election_check/src/errors/check_error/check_error_display.rs
+  s_7fe132aa4b94e0::t_3e9d89c8ad5cbb 8,13,17,23,32,39-43
+examples/book/election/out/election_check/src/errors/check_error/mod.rs
+  s_7fe132aa4b94e0::t_ab1705e192164d 8,13,17,44-50
+examples/book/election/out/election_check/src/lib.rs
+  s_7fe132aa4b94e0::t_840437ee1157cc 8,13,17,38-39
+examples/book/election/out/election_check/src/main.rs
+  s_7fe132aa4b94e0::t_a22af98ba31988 8,13,17,27-28,33-35
+examples/book/election/out/election_check/src/types/check_args/mod.rs
+  s_7fe132aa4b94e0::t_9833785af39214 8,13,17,29-30,39,48-49,58-59,73,85,87-94,119-120,138,180-185
+examples/book/election/out/election_check/src/types/conformance_receipt/conformance_receipt_display.rs
+  s_7fe132aa4b94e0::t_830af0ec5ff59c 8,13,17,38,44,92-93,96-97
+examples/book/election/out/election_check/src/types/conformance_receipt/conformance_receipt_run.rs
+  s_7fe132aa4b94e0::t_a8d29a8b34ffab 8,13,17,21,31,45-47,52,77
+examples/book/election/out/election_check/src/types/conformance_receipt/mod.rs
+  s_7fe132aa4b94e0::t_145acd7d0a373c 8,13,17,31,34-36,42
+examples/book/election/out/election_check/src/types/mod.rs
+  s_7fe132aa4b94e0::t_679b5bc79bbfc9 8,13,17,31,46
+examples/book/election/out/election_check/src/types/receipt_sources/mod.rs
+  s_7fe132aa4b94e0::t_c1add05e2cf21b 1-113
+examples/book/election/out/election_check/src/types/receipt_sources/receipt_sources_display.rs
+  s_7fe132aa4b94e0::t_05d8fbffe48054 1-80
+examples/book/election/out/election_check/src/utils/receipt.rs
+  s_7fe132aa4b94e0::t_119ff69a083471 8,13,17,21,27-30,39-41,46-47,56-59,71-78
+examples/book/election/out/election_check/src/utils/sources.rs
+  s_7fe132aa4b94e0::t_30b342fb0a919b 8,13,17,19-20,27-31,58,78-100
+examples/book/election/out/election_check/tests/utils/run_tests.rs
+  s_7fe132aa4b94e0::t_400ba8d07bf77e 8,13,17,53
+examples/paxos/paxos_multi/out/paxos_multi_check/Cargo.toml
+  s_7fe132aa4b94e0::t_751327dca32a0c 3,12,18
+examples/paxos/paxos_multi/out/paxos_multi_check/src/errors/check_error/check_error_display.rs
+  s_7fe132aa4b94e0::t_31c0b98b6819fc 8,13,17,23,32,39-43
+examples/paxos/paxos_multi/out/paxos_multi_check/src/errors/check_error/mod.rs
+  s_7fe132aa4b94e0::t_3dc3d6e4adc24c 8,13,17,44-50
+examples/paxos/paxos_multi/out/paxos_multi_check/src/lib.rs
+  s_7fe132aa4b94e0::t_1b9163dbb2294a 8,17,39-40
+examples/paxos/paxos_multi/out/paxos_multi_check/src/main.rs
+  s_7fe132aa4b94e0::t_6c52d30aca506c 8,13,17,27-28,33-35
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/check_args/mod.rs
+  s_7fe132aa4b94e0::t_0fe1125454665e 8,13,17,29-30,39,48-49,58-59,73,85,87-94,119-120,138,180-185
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/conformance_receipt/conformance_receipt_display.rs
+  s_7fe132aa4b94e0::t_bc5ea850c46b36 8,13,17,38,44,92-93,96-97
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/conformance_receipt/conformance_receipt_run.rs
+  s_7fe132aa4b94e0::t_bc0c9abe7825f6 8,17,21,31,45-47,52,77
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/conformance_receipt/mod.rs
+  s_7fe132aa4b94e0::t_66f55cef5023ff 8,17,31,34-36,42
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/mod.rs
+  s_7fe132aa4b94e0::t_e61888c5af9a35 8,17,31,46
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/receipt_sources/mod.rs
+  s_7fe132aa4b94e0::t_ac71cd42caedee 1-113
+examples/paxos/paxos_multi/out/paxos_multi_check/src/types/receipt_sources/receipt_sources_display.rs
+  s_7fe132aa4b94e0::t_fc4c94aaee1b09 1-80
+examples/paxos/paxos_multi/out/paxos_multi_check/src/utils/receipt.rs
+  s_7fe132aa4b94e0::t_24636689a4f152 8,13,17,21,27-30,39-41,46-47,56-59,71-78
+examples/paxos/paxos_multi/out/paxos_multi_check/src/utils/sources.rs
+  s_7fe132aa4b94e0::t_be1adbdb4e7ef0 8,13,17,19-20,27-31,58,78-100
+examples/paxos/paxos_multi/out/paxos_multi_check/tests/utils/run_tests.rs
+  s_7fe132aa4b94e0::t_1219c3f9ca5fe8 8,13,17,53
+examples/paxos/paxos_single/out/paxos_single_check/Cargo.toml
+  s_7fe132aa4b94e0::t_d050b007f25b86 3,12,18
+examples/paxos/paxos_single/out/paxos_single_check/src/errors/check_error/check_error_display.rs
+  s_7fe132aa4b94e0::t_b72abd99dc2e88 8,17,23,32,39-43
+examples/paxos/paxos_single/out/paxos_single_check/src/errors/check_error/mod.rs
+  s_7fe132aa4b94e0::t_965f5cde64adfa 8,17,44-50
+examples/paxos/paxos_single/out/paxos_single_check/src/lib.rs
+  s_7fe132aa4b94e0::t_a0be50e9abd415 8,17,38-39
+examples/paxos/paxos_single/out/paxos_single_check/src/main.rs
+  s_7fe132aa4b94e0::t_fc8a1bcd3823cc 8,17,27-28,33-35
+examples/paxos/paxos_single/out/paxos_single_check/src/types/check_args/mod.rs
+  s_7fe132aa4b94e0::t_2098b916e1fb00 8,17,29-30,39,48-49,58-59,73,85,87-94,119-120,138,180-185
+examples/paxos/paxos_single/out/paxos_single_check/src/types/conformance_receipt/conformance_receipt_display.rs
+  s_7fe132aa4b94e0::t_ee2c545f271023 8,17,38,44,92-93,96-97
+examples/paxos/paxos_single/out/paxos_single_check/src/types/conformance_receipt/conformance_receipt_run.rs
+  s_7fe132aa4b94e0::t_8fcb56f18c8011 8,17,21,30-31,45-47,52,77
+examples/paxos/paxos_single/out/paxos_single_check/src/types/conformance_receipt/mod.rs
+  s_7fe132aa4b94e0::t_c4557abc828989 8,17,31,34-36,42
+examples/paxos/paxos_single/out/paxos_single_check/src/types/mod.rs
+  s_7fe132aa4b94e0::t_9930c37fdc3f6e 8,17,30,45
+examples/paxos/paxos_single/out/paxos_single_check/src/types/receipt_sources/mod.rs
+  s_7fe132aa4b94e0::t_ba313286274f22 1-113
+examples/paxos/paxos_single/out/paxos_single_check/src/types/receipt_sources/receipt_sources_display.rs
+  s_7fe132aa4b94e0::t_535ec6b4db07e5 1-80
+examples/paxos/paxos_single/out/paxos_single_check/src/utils/receipt.rs
+  s_7fe132aa4b94e0::t_e956c5866a77c4 8,17,21,27-30,39-41,46-47,56-59,71-78
+examples/paxos/paxos_single/out/paxos_single_check/src/utils/sources.rs
+  s_7fe132aa4b94e0::t_423e8aa02de16a 8,17,19-20,27-31,58,78-100
+examples/paxos/paxos_single/out/paxos_single_check/tests/utils/run_tests.rs
+  s_7fe132aa4b94e0::t_69b8bf137765e3 8,17,53
+examples/paxos/paxos_multi/proof/proof.receipt.md
+  s_7fe132aa4b94e0::t_b80a8ec67f2ad8 1-42
+examples/paxos/paxos_single/proof/proof.receipt.md
+  s_7fe132aa4b94e0::t_99d1a5121569e3 1-45
+examples/raft/raft_core/out/raft/Cargo.toml
+  s_7fe132aa4b94e0::t_278467fc60fc6e 3,6,8,11
+examples/raft/raft_core/out/raft/src/cluster/action.rs
+  s_7fe132aa4b94e0::t_2dfc58b4dff4a2 8,11,13,16
+examples/raft/raft_core/out/raft/src/cluster/index_term_term_value_set.rs
+  s_7fe132aa4b94e0::t_1fc9a78e2d6375 8,11,13,16
+examples/raft/raft_core/out/raft/src/cluster/index_term_value_set.rs
+  s_7fe132aa4b94e0::t_a0567d872459fd 8,11,13,16
+examples/raft/raft_core/out/raft/src/cluster/message_set.rs
+  s_7fe132aa4b94e0::t_51094e77a06ac0 8,11,13,16
+examples/raft/raft_core/out/raft/src/cluster/mod.rs
+  s_7fe132aa4b94e0::t_d8d7c46cfb960f 8,11,13,16
+examples/raft/raft_core/out/raft/src/cluster/raft_cluster_actions.rs
+  s_7fe132aa4b94e0::t_85b7f7eb4f4fc4 8,11,13,16
+examples/raft/raft_core/out/raft/src/cluster/raft_cluster_claims.rs
+  s_7fe132aa4b94e0::t_1d04f5e6b2be90 8,11,13,16
+examples/raft/raft_core/out/raft/src/cluster/raft_cluster_next.rs
+  s_7fe132aa4b94e0::t_eb66c6f292d4cf 8,11,13,16
+examples/raft/raft_core/out/raft/src/cluster/term_index_term_value_set.rs
+  s_7fe132aa4b94e0::t_650a42bc43cef4 8,11,13,16
+examples/raft/raft_core/out/raft/src/cluster/term_server_set.rs
+  s_7fe132aa4b94e0::t_0fee9a3abc2004 8,11,13,16
+examples/raft/raft_core/out/raft/src/constants.rs
+  s_7fe132aa4b94e0::t_356b507722bd29 8,11,13,16
+examples/raft/raft_core/out/raft/src/lib.rs
+  s_7fe132aa4b94e0::t_fc06032dae170b 8,11,13,16
+examples/raft/raft_core/out/raft/src/operators.rs
+  s_7fe132aa4b94e0::t_c0f5ee83a613fc 8,11,13,16
+examples/raft/raft_core/out/raft/src/step/append_entries.rs
+  s_7fe132aa4b94e0::t_52aa2c88f4d307 8,11,13,16
+examples/raft/raft_core/out/raft/src/step/append_entries_response.rs
+  s_7fe132aa4b94e0::t_fb6e2838eb80f9 8,11,13,16
+examples/raft/raft_core/out/raft/src/step/client_request.rs
+  s_7fe132aa4b94e0::t_78371f103944fe 8,11,13,16
+examples/raft/raft_core/out/raft/src/step/mod.rs
+  s_7fe132aa4b94e0::t_7960eab408a5e0 8,11,13,16
+examples/raft/raft_core/out/raft/src/step/request_vote.rs
+  s_7fe132aa4b94e0::t_f6cd061b67fa95 8,11,13,16
+examples/raft/raft_core/out/raft/src/step/request_vote_response.rs
+  s_7fe132aa4b94e0::t_968c0d4e7f35fa 8,11,13,16
+examples/raft/raft_core/out/raft/src/step/restart.rs
+  s_7fe132aa4b94e0::t_518dd14d811dd6 8,11,13,16
+examples/raft/raft_core/out/raft/src/step/timeout.rs
+  s_7fe132aa4b94e0::t_8ed704aee83929 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/entry/mod.rs
+  s_7fe132aa4b94e0::t_d1436b1ea4e413 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/entry_seq1/mod.rs
+  s_7fe132aa4b94e0::t_96f6a0045432d0 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/entry_seq2/mod.rs
+  s_7fe132aa4b94e0::t_0c5f1630b5b0a9 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/event/event_case.rs
+  s_7fe132aa4b94e0::t_0de413f196d240 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/event/event_debug.rs
+  s_7fe132aa4b94e0::t_2d0eefa63a9d3a 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/event/event_from.rs
+  s_7fe132aa4b94e0::t_ff3f85c2000c9d 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/event/mod.rs
+  s_7fe132aa4b94e0::t_777526bfa7f425 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/int.rs
+  s_7fe132aa4b94e0::t_4aa624fc579b64 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/local_event/local_event_case.rs
+  s_7fe132aa4b94e0::t_877e5c4c5a4a5d 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/local_event/local_event_debug.rs
+  s_7fe132aa4b94e0::t_d8a0aa97633aa3 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/local_event/mod.rs
+  s_7fe132aa4b94e0::t_f8cf82fe2812e4 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/message/message_case.rs
+  s_7fe132aa4b94e0::t_1f903292372ce1 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/message/message_debug.rs
+  s_7fe132aa4b94e0::t_8e65eea958082b 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/message/message_index.rs
+  s_7fe132aa4b94e0::t_1ce1a7f6f5eb52 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/message/mod.rs
+  s_7fe132aa4b94e0::t_997f40f5227699 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/message_seq2/mod.rs
+  s_7fe132aa4b94e0::t_05ccc4af99a9b3 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/mod.rs
+  s_7fe132aa4b94e0::t_320255869b6186 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/node/mod.rs
+  s_7fe132aa4b94e0::t_5498d0a5cf32bf 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/node_out/mod.rs
+  s_7fe132aa4b94e0::t_c218c41e00ec0c 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/role.rs
+  s_7fe132aa4b94e0::t_af001708eeb384 8,11,13,16
+examples/raft/raft_core/out/raft/src/types/set.rs
+  s_7fe132aa4b94e0::t_5c7d4d75c221e9 8,11,13,16
+examples/raft/raft_core/out/raft/src/utils.rs
+  s_7fe132aa4b94e0::t_652d94841956c5 8,11,13,16
+examples/raft/raft_core/out/raft_check/Cargo.toml
+  s_7fe132aa4b94e0::t_31f36bba8aa67f 3,6,8,11-12,18
+examples/raft/raft_core/out/raft_check/src/alpha/entry.rs
+  s_7fe132aa4b94e0::t_9ecaa10d50cf30 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/alpha/entry_seq1.rs
+  s_7fe132aa4b94e0::t_e679386ac6627d 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/alpha/entry_seq2.rs
+  s_7fe132aa4b94e0::t_6411becb6c5925 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/alpha/event.rs
+  s_7fe132aa4b94e0::t_2fd516ca827ceb 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/alpha/index_term_term_value_set.rs
+  s_7fe132aa4b94e0::t_03750fcccc6a23 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/alpha/index_term_value_set.rs
+  s_7fe132aa4b94e0::t_dd029c8dc93a09 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/alpha/local_event.rs
+  s_7fe132aa4b94e0::t_cb922b3fd1e3aa 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/alpha/message.rs
+  s_7fe132aa4b94e0::t_33ef770c25894f 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/alpha/message_seq2.rs
+  s_7fe132aa4b94e0::t_18f8b0ec312761 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/alpha/message_set.rs
+  s_7fe132aa4b94e0::t_5392cc3357e873 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/alpha/mod.rs
+  s_7fe132aa4b94e0::t_7d1a055fe46778 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/alpha/node.rs
+  s_7fe132aa4b94e0::t_7f1719391832f1 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/alpha/node_out.rs
+  s_7fe132aa4b94e0::t_b65175deebdb56 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/alpha/raft_cluster.rs
+  s_7fe132aa4b94e0::t_18172cdf1f5c46 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/alpha/role.rs
+  s_7fe132aa4b94e0::t_1650a59bf858b5 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/alpha/term_index_term_value_set.rs
+  s_7fe132aa4b94e0::t_5e07f81eca99c0 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/alpha/term_server_set.rs
+  s_7fe132aa4b94e0::t_27407e4708046c 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/decode/entry.rs
+  s_7fe132aa4b94e0::t_1cff3d91efaea3 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/decode/entry_seq1.rs
+  s_7fe132aa4b94e0::t_dad92b83da39f4 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/decode/entry_seq2.rs
+  s_7fe132aa4b94e0::t_0a7ee0be0412c5 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/decode/event.rs
+  s_7fe132aa4b94e0::t_1af21fc69285cd 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/decode/index_term_term_value_set.rs
+  s_7fe132aa4b94e0::t_e874d0badd5e42 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/decode/index_term_value_set.rs
+  s_7fe132aa4b94e0::t_2281c902a70024 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/decode/local_event.rs
+  s_7fe132aa4b94e0::t_41e0cc20b2e4fd 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/decode/message.rs
+  s_7fe132aa4b94e0::t_5d08ecbaf19084 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/decode/message_seq2.rs
+  s_7fe132aa4b94e0::t_c29ddb835805a9 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/decode/message_set.rs
+  s_7fe132aa4b94e0::t_dd6bf569de090d 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/decode/mod.rs
+  s_7fe132aa4b94e0::t_40cd6ff974e90f 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/decode/node.rs
+  s_7fe132aa4b94e0::t_d5a9506dc9f924 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/decode/node_out.rs
+  s_7fe132aa4b94e0::t_5c8b283caddbce 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/decode/role.rs
+  s_7fe132aa4b94e0::t_5d36d74f4db8ef 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/decode/term_index_term_value_set.rs
+  s_7fe132aa4b94e0::t_260e724b092677 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/decode/term_server_set.rs
+  s_7fe132aa4b94e0::t_c83bf8f1bc2c92 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/errors/check_error/check_error_display.rs
+  s_7fe132aa4b94e0::t_df7714c6071317 8,11,13,16-17,23,32,39-43
+examples/raft/raft_core/out/raft_check/src/errors/check_error/mod.rs
+  s_7fe132aa4b94e0::t_b837fd714fdbc2 8,11,13,16-17,44-50
+examples/raft/raft_core/out/raft_check/src/errors/decode_error/decode_error_display.rs
+  s_7fe132aa4b94e0::t_897be633b9da9e 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/errors/decode_error/mod.rs
+  s_7fe132aa4b94e0::t_3455325109ad46 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/errors/mod.rs
+  s_7fe132aa4b94e0::t_f18020ca2f0097 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/lib.rs
+  s_7fe132aa4b94e0::t_f8243f9452d4c2 8,11,13,16-17,38-39
+examples/raft/raft_core/out/raft_check/src/main.rs
+  s_7fe132aa4b94e0::t_694f0ea9ec932b 8,11,13,16-17,27-28,33-35
+examples/raft/raft_core/out/raft_check/src/traits/alpha.rs
+  s_7fe132aa4b94e0::t_6ce697249f9a4a 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/traits/alpha_state.rs
+  s_7fe132aa4b94e0::t_4cde26d23bf8e2 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/traits/decode.rs
+  s_7fe132aa4b94e0::t_8f5109befb7ce4 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/traits/mod.rs
+  s_7fe132aa4b94e0::t_810b3fbc73da66 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/alpha_check/mod.rs
+  s_7fe132aa4b94e0::t_56010dd1e57abc 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/alpha_count/alpha_count_display.rs
+  s_7fe132aa4b94e0::t_4a7685d7c7c7a9 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/alpha_count/mod.rs
+  s_7fe132aa4b94e0::t_e4bc643ae1f197 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/check_args/mod.rs
+  s_7fe132aa4b94e0::t_0ea664213a7c3d 8,11,13,16-17,29-30,39,47-48,57-58,72,84,86-93,118-119,137,179-184
+examples/raft/raft_core/out/raft_check/src/types/check_mode/mod.rs
+  s_7fe132aa4b94e0::t_f561f1d119e5bf 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/check_report/check_report_display.rs
+  s_7fe132aa4b94e0::t_3de17f0dad78a4 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/check_report/mod.rs
+  s_7fe132aa4b94e0::t_5f6dfe8a01f2ea 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/conformance_receipt/conformance_receipt_claims.rs
+  s_7fe132aa4b94e0::t_e15a82b662cd10 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/conformance_receipt/conformance_receipt_display.rs
+  s_7fe132aa4b94e0::t_980200d1fb4f38 8,11,13,16-17,38,44,92-93,96-97
+examples/raft/raft_core/out/raft_check/src/types/conformance_receipt/conformance_receipt_gaps.rs
+  s_7fe132aa4b94e0::t_4cd28ee0ed6a9b 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/conformance_receipt/conformance_receipt_run.rs
+  s_7fe132aa4b94e0::t_09e4a45d352ea6 8,11,13,16-17,21,31,45-47,52,77
+examples/raft/raft_core/out/raft_check/src/types/conformance_receipt/mod.rs
+  s_7fe132aa4b94e0::t_ac728beb4f0962 8,11,13,16-17,31,34-36,42
+examples/raft/raft_core/out/raft_check/src/types/control_run/mod.rs
+  s_7fe132aa4b94e0::t_52bfc445764e96 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/edge_counts/mod.rs
+  s_7fe132aa4b94e0::t_66b32dd4bfba0f 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/mod.rs
+  s_7fe132aa4b94e0::t_8302e907dde0cd 8,11,13,16-17,31,46
+examples/raft/raft_core/out/raft_check/src/types/obligation_steps/mod.rs
+  s_7fe132aa4b94e0::t_42e1b296b6e4c5 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/obligation_steps/obligation_steps_classes.rs
+  s_7fe132aa4b94e0::t_10a3902ff6d7c3 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/obligation_steps/pair_worker.rs
+  s_7fe132aa4b94e0::t_4f7430132c28cb 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/raft_cluster_model/mod.rs
+  s_7fe132aa4b94e0::t_f67785c982d6c5 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/receipt_sources/mod.rs
+  s_7fe132aa4b94e0::t_e384937aa211f7 1-113
+examples/raft/raft_core/out/raft_check/src/types/receipt_sources/receipt_sources_display.rs
+  s_7fe132aa4b94e0::t_22c566ba449fa8 1-80
+examples/raft/raft_core/out/raft_check/src/types/step_agreement/mod.rs
+  s_7fe132aa4b94e0::t_52919d4c2e711b 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/step_agreement/pairs.rs
+  s_7fe132aa4b94e0::t_dd633259deaf79 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/step_agreement/step_agreement_observer.rs
+  s_7fe132aa4b94e0::t_9847331ba69cc8 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/step_reads/mod.rs
+  s_7fe132aa4b94e0::t_733a64570f9b3d 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/successor_sets/edges.rs
+  s_7fe132aa4b94e0::t_1b6ddb2019173e 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/successor_sets/mod.rs
+  s_7fe132aa4b94e0::t_0c1e990d1d20a3 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/successor_sets/successor_sets_observer.rs
+  s_7fe132aa4b94e0::t_3a6cc1eac41352 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/types/successor_sets/successor_sets_search.rs
+  s_7fe132aa4b94e0::t_55dd0f3d45c7bb 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/utils/core_files.rs
+  s_7fe132aa4b94e0::t_6e2bcc5cfecd3e 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/utils/mod.rs
+  s_7fe132aa4b94e0::t_06149b6c0e4470 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/utils/node_fields.rs
+  s_7fe132aa4b94e0::t_da4f7af22c7f6d 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/utils/receipt.rs
+  s_7fe132aa4b94e0::t_4cf31a618b5df4 8,11,13,16-17,21,27-30,39-41,46-47,56-59,71-78
+examples/raft/raft_core/out/raft_check/src/utils/run.rs
+  s_7fe132aa4b94e0::t_e4c7bc89f29d76 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/utils/sources.rs
+  s_7fe132aa4b94e0::t_61209f38232877 8,11,13,16-17,19-20,27-31,58,78-100
+examples/raft/raft_core/out/raft_check/src/values/combine.rs
+  s_7fe132aa4b94e0::t_3a5591251ec654 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/values/entry.rs
+  s_7fe132aa4b94e0::t_6346ed41f9c450 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/values/entry_seq1.rs
+  s_7fe132aa4b94e0::t_9308f837c7a80f 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/values/entry_seq2.rs
+  s_7fe132aa4b94e0::t_4d5e59584d493e 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/values/event.rs
+  s_7fe132aa4b94e0::t_7f66391933026c 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/values/index_term_term_value_set.rs
+  s_7fe132aa4b94e0::t_135bcdd587aa4c 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/values/index_term_value_set.rs
+  s_7fe132aa4b94e0::t_fcab422050f7ef 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/values/local_event.rs
+  s_7fe132aa4b94e0::t_f1ed52844465ba 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/values/message.rs
+  s_7fe132aa4b94e0::t_7c716ddc7c9059 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/values/mod.rs
+  s_7fe132aa4b94e0::t_a92cca4f3b7712 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/values/role.rs
+  s_7fe132aa4b94e0::t_a3c1e8b50c517e 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/values/term_index_term_value_set.rs
+  s_7fe132aa4b94e0::t_5a137e0a1043b7 8,11,13,16
+examples/raft/raft_core/out/raft_check/src/values/term_server_set.rs
+  s_7fe132aa4b94e0::t_8b85feac5a51c7 8,11,13,16
+examples/raft/raft_core/out/raft_check/tests/mod.rs
+  s_7fe132aa4b94e0::t_703573a5d97907 8,11,13,16
+examples/raft/raft_core/out/raft_check/tests/utils/mod.rs
+  s_7fe132aa4b94e0::t_3980515110cc6d 8,11,13,16
+examples/raft/raft_core/out/raft_check/tests/utils/run_tests.rs
+  s_7fe132aa4b94e0::t_64886a2b7a27c4 8,11,13,16-17,53
+examples/raft/raft_core/proof/proof.receipt.md
+  s_7fe132aa4b94e0::t_68f9d5014cbe0a 1-54
+examples/raft/raft_reads/proof/proof.receipt.md
+  s_7fe132aa4b94e0::t_79890e16a0c116 1-37
+examples/raft/raft_sessions/proof/proof.receipt.md
+  s_7fe132aa4b94e0::t_29d5b4b6dbb61b 1-30
+examples/raft/raft_transfer/proof/proof.receipt.md
+  s_7fe132aa4b94e0::t_8138281b982e33 1-29
+examples/vsr/out/vsr_check/Cargo.toml
+  s_7fe132aa4b94e0::t_9f20deb2fb556f 3,12,18
+examples/vsr/out/vsr_check/src/errors/check_error/check_error_display.rs
+  s_7fe132aa4b94e0::t_d558a3323d30d7 8,17,23,32,39-43
+examples/vsr/out/vsr_check/src/errors/check_error/mod.rs
+  s_7fe132aa4b94e0::t_23f6ca85a4d750 8,17,44-50
+examples/vsr/out/vsr_check/src/lib.rs
+  s_7fe132aa4b94e0::t_585e50d7e6fa4d 8,17,38-39
+examples/vsr/out/vsr_check/src/main.rs
+  s_7fe132aa4b94e0::t_46e4bd07181ef3 8,17,27-28,33-35
+examples/vsr/out/vsr_check/src/types/check_args/mod.rs
+  s_7fe132aa4b94e0::t_f16899c5fd88be 8,17,29-30,39,47-48,57-58,72,84,86-93,118-119,137,179-184
+examples/vsr/out/vsr_check/src/types/conformance_receipt/conformance_receipt_display.rs
+  s_7fe132aa4b94e0::t_ad2cc5e6c00db9 8,17,38,44,92-93,96-97
+examples/vsr/out/vsr_check/src/types/conformance_receipt/conformance_receipt_run.rs
+  s_7fe132aa4b94e0::t_3f43384d5bfa13 8,17,21,30-31,45-47,52,77
+examples/vsr/out/vsr_check/src/types/conformance_receipt/mod.rs
+  s_7fe132aa4b94e0::t_403b8c85d41609 8,17,31,34-36,42
+examples/vsr/out/vsr_check/src/types/mod.rs
+  s_7fe132aa4b94e0::t_a7c07f904f1db9 8,17,30,45
+examples/vsr/out/vsr_check/src/types/receipt_sources/mod.rs
+  s_7fe132aa4b94e0::t_e84c34a73b3f9e 1-113
+examples/vsr/out/vsr_check/src/types/receipt_sources/receipt_sources_display.rs
+  s_7fe132aa4b94e0::t_f0d244ed025c6b 1-80
+examples/vsr/out/vsr_check/src/utils/receipt.rs
+  s_7fe132aa4b94e0::t_86c1281e5190f8 8,17,21,27-30,39-41,46-47,56-59,71-78
+examples/vsr/out/vsr_check/src/utils/sources.rs
+  s_7fe132aa4b94e0::t_94fc9bc2a7f87b 8,17,19-20,27-31,58,78-100
+examples/vsr/out/vsr_check/tests/utils/run_tests.rs
+  s_7fe132aa4b94e0::t_4a61c9a58eb9d6 8,17,53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "61697b4665b176a0a8554c0fc819ac59da9ae7d4",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    },
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
