@@ -1,0 +1,22 @@
+openspec/notes/2026-12-16-production-vsr-recovery.md
+  s_ce6e3c551dabc7::t_94cfbf7d493cc6 21-22,106-142
+  s_ce6e3c551dabc7::t_88d5656ad63ac6 143,262,303
+openspec/notes/2026-12-17-simulated-disk-and-network.md
+  s_ce6e3c551dabc7::t_94cfbf7d493cc6 448
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a995fd4fa9fd822ac7ba6bac322ab72b9438a2c7",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
