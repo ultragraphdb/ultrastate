@@ -1,0 +1,64 @@
+trials/synod_node/src/utils/bytes.rs
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 6,8,24
+trials/synod_node/tests/types/record_tests.rs
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 6,9,13-17,26,29-31,37-41,48-53
+trials/synod_node/tests/types/store_fault_tests.rs
+  s_ce6e3c551dabc7::t_3be4f8640bff81 36-38,40
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 6,10,15-16,18-20,23,26,32-33,43,47-49,51,54-55,60,62-63,65-67,69-75,77-81,88-89,91-99,105-107
+trials/synod_node/src/lib.rs
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 26-27
+trials/synod_node/src/types/status.rs
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 18-19
+trials/synod_node/src/types/store.rs
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 8,14-16,18,20,24,26-27,32-33,38-40,43-44,47,50-52,55-57,62,65,67,69,75,81-93,97-101,103,105-107
+trials/synod_node/tests/types/store_tests.rs
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 9,14-20,24-25,31-36,44-49,53-57,60,63,68-69,74-75,80,82-96,100,104-107,109,120-132,135-136,146-147,151-152
+  s_ce6e3c551dabc7::t_153179841a5bee 153
+trials/synod_node/src/traits/node_io.rs
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 8,14-16,18-20
+trials/synod_node/src/types/record.rs
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 8-9,11-12,14-15,17-18,24-29,33,36-38,41,44
+trials/synod_node/src/utils/checksum.rs
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 6
+trials/synod_node/src/types/mod.rs
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 22
+trials/synod_node/tests/utils_tests/sim_node_io.rs
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 11-12,14-15,18-27,50-52,58-60,62-63,69-70,73-74,85,105-111,113,118-120,126-127,131,134-136,139-143,158-220,225-226
+  s_ce6e3c551dabc7::t_3be4f8640bff81 221-224
+trials/synod_node/tests/types/synod_program_tests.rs
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 11,15,41,61,84-85,107,114
+trials/synod_node/tests/utils_tests/drive.rs
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 23
+trials/synod_node/src/types/synod_program.rs
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 16-17,40-41,67
+trials/synod_node/src/types/disk_op.rs
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 8,15-19,21-23
+trials/synod_node/src/errors/record_error.rs
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 8
+trials/synod_node/src/types/finished.rs
+  s_ce6e3c551dabc7::t_ce689f230f8a2f 17
+openspec/changes/try-node-on-simulated-disk/design.md
+  s_ce6e3c551dabc7::t_c12fae581f400b 31-33,75,77,79-85,87-88,92-95,97,99-102,110-112,132,141,143-144,146-147,149,154-155,179-181,191-192,194,198-213,219,231-232,245,265
+openspec/changes/try-node-on-simulated-disk/proposal.md
+  s_ce6e3c551dabc7::t_37cb9dbe46dd68 22-24
+openspec/changes/try-node-on-simulated-disk/specs/node_program/spec.md
+  s_ce6e3c551dabc7::t_a8b16e831db0be 12-15,40-43,46-47,50-51,53-54
+openspec/changes/try-node-on-simulated-disk/tasks.md
+  s_ce6e3c551dabc7::t_31afc5f387b377 17,20-22,25,30,35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e9e771f97fe9b3f4675ed71dcbf134f776206040",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
