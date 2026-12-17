@@ -1,0 +1,24 @@
+openspec/specs/protocol_examples/spec.md
+  s_ce6e3c551dabc7::t_09901fb68f43a4 64-79
+  s_ce6e3c551dabc7::t_39a45217c7476f 80
+openspec/specs/tla_proofs/spec.md
+  s_ce6e3c551dabc7::t_09901fb68f43a4 96-114
+openspec/changes/archive/2026-12-17-extend-raft/tasks.md
+  s_ce6e3c551dabc7::t_09901fb68f43a4 1-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5cc25856217a97ac54be82ce33c508ff7752ecbe",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
