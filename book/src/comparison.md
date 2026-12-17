@@ -92,7 +92,8 @@ From step 2 on, you have working Rust and know what each round has shown about i
 results. It changes neither the specification nor the generated code, so it also covers the crate you
 already run.
 
-Single-decree Paxos took this path: first a generated and checked crate, then the proof.
+The four consensus protocols in the examples took this path: first a generated and checked crate, then
+the proof.
 
 ### Three stages from design to Rust
 
@@ -101,7 +102,7 @@ With a specification and a proof, UltraState reaches verified Rust in three stag
 | Stage | Shows | Covers |
 |---|---|---|
 | 1. **Check** the specification | Its claims hold in every state it can reach | the bounds you choose, such as three nodes and two ballots |
-| 2. **Prove** the specification | Its claims always hold | every size the proof's assumptions allow: any number of nodes, any number of ballots |
+| 2. **Prove** the specification | Its claims always hold | every size the proof's assumptions allow, such as any odd number of nodes and any number of ballots |
 | 3. **Compare** the Rust | It does exactly what the specification says | every node state and event at the crate's size, reachable or not |
 
 **Stage 1 finds mistakes fast.** The model checker, `tla-rs`, tries every order of events within the bounds
@@ -110,9 +111,9 @@ and shows the steps that lead to a failure. Beyond the bounds, it shows nothing.
 **Stage 2 removes the bounds.** You write a proof, and the proof system TLAPS checks it. The proof covers
 the specification, not the Rust.
 
-**Stage 3 carries the proof over to the Rust.** The proof holds for every size, the crate's included, and
-at that size the Rust does what the specification says. So the proved claims hold for the Rust too. A crate
-for five nodes needs its own comparison, but no new proof.
+**Stage 3 carries the proof over to the Rust.** The proof holds for every size its assumptions allow, the
+crate's included, and at that size the Rust does what the specification says. So the proved claims hold for
+the Rust too. A crate for five nodes needs its own comparison, but no new proof.
 
 Without stage 2, the claims still hold for the Rust within the bounds checked.
 
