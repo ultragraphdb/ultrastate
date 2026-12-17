@@ -1,0 +1,43 @@
+openspec/changes/try-node-on-simulated-disk/design.md
+  s_ce6e3c551dabc7::t_ed7bbe58879610 17,30,55-56,62-63,65-70,72-77,79-80,115-116,119-120,135-136,144,159,162-166,168-169,210
+  s_ce6e3c551dabc7::t_2701934cdbcd41 1-16,18-29,31-54,57-61,64,71,78,81-114,117-118,121-134,137-143,145-158,160-161,167,170-209,211-223
+openspec/changes/try-node-on-simulated-disk/specs/node_program/spec.md
+  s_ce6e3c551dabc7::t_2701934cdbcd41 1-3,7-13,16-21,26-32,36-38,40,45-67,70-73
+  s_ce6e3c551dabc7::t_ed7bbe58879610 4-6,14-15,22-25,33-35,39,41-44,68-69
+openspec/notes/2026-12-17-simulated-disk-and-network.md
+  s_ce6e3c551dabc7::t_66b835267685fd 17,167-193,248,266,442,451-452
+  s_ce6e3c551dabc7::t_92e8a3adf8d5d9 368,391-392
+  s_ce6e3c551dabc7::t_f5d3fdd358a831 287-288,292-310,314-317,326,343-351,363,367,369-375,379-381
+  s_ce6e3c551dabc7::t_ad49ba1b817b9b 327-329
+  s_ce6e3c551dabc7::t_2829d72dea675c 397-403
+  s_ce6e3c551dabc7::t_5f3f7f0b98264a 33-36,468
+  s_ce6e3c551dabc7::t_56f350d38e6551 24-32,37,275-282,289-291,330-342,420-423,425-428,443-449,464-466
+  s_ce6e3c551dabc7::t_ed7bbe58879610 439
+  s_ce6e3c551dabc7::t_7402364686023f 1-16,19-23,38-102,104-166,249-265,267-274,283-286,352-362,424,429-438,440-441,450,453-463,467
+  s_ce6e3c551dabc7::t_24c764ac8afa36 103,203-211,218-247
+  s_ce6e3c551dabc7::t_0a9a91fc8c2f67 18,194-202,212-217
+  s_ce6e3c551dabc7::t_0da1c5e9ad3598 393-396,404-405
+  s_ce6e3c551dabc7::t_928f7ccc260ab3 311-313,318-325,364-366,376-378,382-390,406-419
+openspec/changes/try-node-on-simulated-disk/proposal.md
+  s_ce6e3c551dabc7::t_2701934cdbcd41 1-2,6-7,11-19,23-37,44-45
+  s_ce6e3c551dabc7::t_ed7bbe58879610 3-5,8-10,20-22,38-43
+openspec/changes/try-node-on-simulated-disk/tasks.md
+  s_ce6e3c551dabc7::t_2701934cdbcd41 1-4,7-14,16-23,25-39
+  s_ce6e3c551dabc7::t_ed7bbe58879610 5-6,15,24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1f3b3a2c2d459f50051e039abd139a8e7883613f",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
