@@ -8,6 +8,7 @@ members = [
     "crates/ultrastate_tla",
     "crates/ultrastate_reads",
     "crates/ultrastate_codegen",
+    # Protocol examples
     "examples/book/election/out/election",
     "examples/book/election/node",
     "examples/book/election/out/election_check",
@@ -16,10 +17,16 @@ members = [
     "examples/paxos/paxos_single/out/paxos_single",
     "examples/paxos/paxos_single/out/paxos_single_check",
     "examples/paxos/paxos_single/scripted",
+    "examples/raft/raft_core/out/raft",
+    "examples/raft/raft_core/out/raft_check",
+    "examples/raft/raft_reads/out/raft_reads",
+    "examples/raft/raft_reads/out/raft_reads_check",
+    "examples/raft/raft_sessions/out/raft_sessions",
+    "examples/raft/raft_sessions/out/raft_sessions_check",
+    "examples/raft/raft_transfer/out/raft_transfer",
+    "examples/raft/raft_transfer/out/raft_transfer_check",
     "examples/vsr/out/vsr",
     "examples/vsr/out/vsr_check",
-    "examples/raft/out/raft",
-    "examples/raft/out/raft_check",
 ]
 
 [workspace.package]

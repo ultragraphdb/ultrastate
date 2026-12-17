@@ -1,36 +1,49 @@
 # Raft
 
-From the publication to generated Rust:
+Raft in four specifications, each with its own proof and its own generated crate:
 
-1. [`paper/`](paper): the publication, the sections in scope, the claims,
-   and every departure from the paper.
-2. [`spec/`](spec): the server and cluster specifications in TLA-core, the
-   models `tla-rs` checks, and their results.
-3. [`proof`](proof): the TLAPS proofs that the specification is safe for
-   every number of servers, terms and log entries.
-4. [`out`](out): the generated crates, [`raft`](out/raft), the server and its
-   cluster, and [`raft_check`](out/raft_check), their checks against the
-   specification, which write their receipt,
-   [`raft.receipt.md`](out/raft.receipt.md).
+| Folder | Holds | Source |
+|---|---|---|
+| [`raft_core`](raft_core) | Election and log: the servers agree on one sequence of commands | Ongaro and Ousterhout, *In Search of an Understandable Consensus Algorithm*, §5 |
+| [`raft_sessions`](raft_sessions) | Duplicate requests: a command that a client sends again takes effect once | The same, §8; Ongaro's dissertation, §6.3 |
+| [`raft_reads`](raft_reads) | Safe reads: a leader answers from its own state, without a log entry, and never from old data | The same, §8; Ongaro's dissertation, §6.4 |
+| [`raft_transfer`](raft_transfer) | Handover: a leader gives the leadership to a server of your choice | Ongaro's dissertation, §3.10 |
 
-## What is proved of the Rust
+Each folder has the same parts: `paper/`, `spec/`, `proof/` and `out/`, as [`../README.md`](../README.md) describes.
 
-The protocol is proved safe in TLA+ for any size. For each generated crate, we
-check that its step function equals the specification's on every node and event.
-The safety proof therefore holds for the Rust, with no second proof, provided
-the calling program keeps [the stated rules](../../docs/PROOF_TRANSFER.md#the-other-examples).
+## How the four fit together
 
-Safe means the five properties of the paper's Figure 3: for one, no two servers
-ever apply different entries at one index. That a leader is elected or an entry
-committed is not proved. The check covers each crate at the size it was generated for.
-[`PROOF_TRANSFER.md`](../../docs/PROOF_TRANSFER.md) gives the argument and lists
-what it trusts.
+The core is complete without the other three. They sit beside it, and the calling program connects them:
 
-## When a file changes
+```text
+   committed entries, in order                  +---------------+
+  +-------------------------------------------> | raft_sessions | --> run the command, or repeat its answer
+  |                                             +---------------+
++-----------+   term, commit index if ready     +---------------+
+| raft_core | --------------------------------> | raft_reads    | --> answer the read from the state
++-----------+                                   +---------------+
+  |    ^        term, leader or not             +---------------+
+  +----|--------------------------------------> | raft_transfer | --> refuse commands meanwhile
+       |                                        +---------------+
+       +------------------ Timeout ----------------------+
+```
 
-A receipt names the SHA-256 of each file of the specification, comments
-included. After any change to a file, even to a comment, generate the crates
-again and run the checks again: `make check-receipts` names the receipts and
-the commands.
+They are separate because a rule that does not touch the log needs no proof about the log. The core's specification,
+proof and crate stay as they are, and each addition is small enough to explore and to prove on its own.
 
-[`../README.md`](../README.md) states the method.
+What each relies on:
+
+| | Relies on the core for | Shown by |
+|---|---|---|
+| `raft_sessions` | Every server applies the same command at an index | `StateMachineSafety`, [proved](raft_core/proof) |
+| `raft_reads` | Four promises about terms, leaders and commit indices | `RaftKeepsPromises`, [proved](raft_core/proof) |
+| `raft_transfer` | Nothing: the core lets any server stand for election at any time | |
+
+## What is left out
+
+A production implementation also needs these two, and neither is specified here:
+
+- **Log compaction and snapshots** (§7 of the paper). A log keeps every entry, and a leader whose log holds `MaxLog`
+  entries refuses further commands. Snapshots change nearly every rule that speaks of an index, so they belong in the
+  core's specification and need a claim of their own: a log never contradicts its own snapshot.
+- **Membership changes** (§6). The set of servers is fixed.

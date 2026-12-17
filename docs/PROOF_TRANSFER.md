@@ -325,7 +325,7 @@ The same theorem holds for a crate of each other example, with its own claims in
 
 | | Multi-Paxos | Raft | Viewstamped Replication |
 |---|---|---|---|
-| **A**, the specification is safe | [proof](../examples/paxos/paxos_multi/proof) | [proof](../examples/raft/proof) | [proof](../examples/vsr/proof) |
+| **A**, the specification is safe | [proof](../examples/paxos/paxos_multi/proof) | [proof](../examples/raft/raft_core/proof) | [proof](../examples/vsr/proof) |
 | The crate's constants must satisfy | `N ≥ 1`, naturals, `Buggy = FALSE` | `N ≥ 1`, naturals, `Buggy = FALSE` | `N` odd, naturals, `DiskView = TRUE`, `Buggy = FALSE` |
 | A restart is the event | `Event::forget()` | `Event::restart()` | `Event::crash()` |
 | Stored fields (rule 4) | `outcome`, `last_tried`, `next_bal`, `prev_bal`, `prev_dec` | `current_term`, `voted_for`, `log` | `view`, `nonce` |
@@ -356,6 +356,29 @@ table. Viewstamped Replication adds two points to rule 5:
   `LastFaulty`, `Event::crash()` changes nothing. Such a replica must not return. The committed crate allows
   one crash each of replicas 1 and 2, and none of replica 0.
 
+### Beside Raft's core
+
+Duplicate requests, safe reads and the handover of leadership have [crates of their own](../examples/raft). The same
+theorem holds for each, with its own claims:
+
+| | `raft_sessions` | `raft_reads` | `raft_transfer` |
+|---|---|---|---|
+| **A**, the specification is safe | [proof](../examples/raft/raft_sessions/proof) | [proof](../examples/raft/raft_reads/proof) | [proof](../examples/raft/raft_transfer/proof) |
+| The crate's constants must satisfy | `N ≥ 1`, naturals, `Buggy = FALSE` | `N ≥ 1`, naturals, `Buggy = FALSE` | `N ≥ 1`, naturals, `Buggy = FALSE` |
+| A restart is the event | `Event::restart()` | `Event::restart()` | `Event::restart()` |
+| Stored fields (rule 4) | none; a saved state is a `Snapshot` the server sends itself | none | none |
+| An outcome (rules 3 and 4) | an entry for which `run` is true | a confirmed read | a server told to stand |
+| Relies on the core for | one command at each index, for every claim | four promises, for `ReadsAreFresh` alone | nothing |
+| Its further rules | [sessions](../examples/raft/raft_sessions/README.md#what-the-calling-program-must-do) | [reads](../examples/raft/raft_reads/README.md#what-the-calling-program-must-do) | [transfer](../examples/raft/raft_transfer/README.md#what-the-calling-program-must-do) |
+
+**Lemma 4** holds: `Restart` gives `InitNode(p)`, which depends on the node's number only, and sends nothing.
+
+**Where two proofs meet.** The core is proved to keep what the other two rely on: `StateMachineSafety` for `raft_sessions`,
+and `RaftKeepsPromises` for `raft_reads`. No machine checks that the two sides say the same. `agreed` in
+`RaftSessionsCluster` and `StateMachineSafety`, and `Promised` in `RaftReadsFresh` and `Kept` in `RaftPromises`, are to be
+compared by eye. They are a few lines each. And the program has to carry each report from one crate to the other, as
+the further rules say.
+
 ## What is trusted
 
 An error in one of these could make the theorem false although every check passes.
@@ -363,7 +386,7 @@ An error in one of these could make the theorem false although every check passe
 - **`tlapm` and its provers**, Z3, Zenon and Isabelle, for **A**.
 - **`tla-rs`**, which parses the specification and evaluates `Step` for **B**; and that it and `tlapm`
   understand these modules alike. Its model checking is compared with that of TLC
-  [on 23 models](../conformance).
+  [on 31 models](../conformance).
 - **The two analyses of reads.** They are programs, tested and reviewed but not proved. The check tests
   both again on 20,000 random nodes for each arm: the arm must give the same result when the unread fields
   are drawn anew, and `step` must agree with `Step` on both draws.
@@ -415,7 +438,7 @@ tests, on smaller specifications.
 # What is current: compares hashes, runs no check
 make check-receipts
 
-# A: the proofs about the specifications of all four examples, about 14 minutes on 16 cores.
+# A: the proofs about every specification; those of the four protocols took 14 minutes on 16 cores.
 # Without --all, as in make check-proofs, only those without a current record.
 TLA_RS=/path/to/tla-rs scripts/proof-gate.py --all
 

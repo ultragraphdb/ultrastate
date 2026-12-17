@@ -57,7 +57,14 @@ help:
 	@echo '                     	if it passes.'
 	@echo '    make check-raft-terms	Explores Raft over two terms, with logs of one entry; writes'
 	@echo '                     	out/raft_terms.exploration.md if it passes.'
-	@echo '    make ci-multi-paxos, ci-vsr, ci-raft	The example as each push runs it (ci.yml): its crates'
+	@echo '    make receipt-raft-sessions	The same checks on the crates that run a command once; writes'
+	@echo '                     	out/raft_sessions.receipt.md. Likewise receipt-raft-reads (reads without'
+	@echo '                     	a log entry) and receipt-raft-transfer (the handover of leadership).'
+	@echo '    make verify-receipt-raft-sessions, -reads, -transfer	The same runs; each fails unless its'
+	@echo '                     	receipt agrees above "Run".'
+	@echo '    make check-raft-sessions-log, check-raft-reads-terms, check-raft-transfer-servers	Explore'
+	@echo '                     	one further model of each; write out/<name>.exploration.md if they pass.'
+	@echo '    make ci-multi-paxos, ci-vsr, ci-raft, ci-raft-extensions	The example as each push runs it (ci.yml): its crates'
 	@echo '                     	checked, alpha, and step agreement and equal successor sets on the'
 	@echo '                     	first 300,000 states.'
 	@echo '    make conformance	Runs models of conformance/expected.tsv with tla-rs (TLA_RS names it) and'
@@ -109,6 +116,10 @@ ci-vsr:
 ci-raft:
 	@scripts/examples.sh ci raft
 
+.PHONY: ci-raft-extensions
+ci-raft-extensions:
+	@scripts/examples.sh ci raft-extensions
+
 .PHONY: check-election-bug
 check-election-bug:
 	@scripts/examples.sh check election-bug
@@ -140,6 +151,18 @@ check-raft-values:
 .PHONY: check-raft-terms
 check-raft-terms:
 	@scripts/examples.sh check raft-terms
+
+.PHONY: check-raft-sessions-log
+check-raft-sessions-log:
+	@scripts/examples.sh check raft-sessions-log
+
+.PHONY: check-raft-reads-terms
+check-raft-reads-terms:
+	@scripts/examples.sh check raft-reads-terms
+
+.PHONY: check-raft-transfer-servers
+check-raft-transfer-servers:
+	@scripts/examples.sh check raft-transfer-servers
 
 .PHONY: receipt-election
 receipt-election:
@@ -196,6 +219,30 @@ receipt-raft:
 .PHONY: verify-receipt-raft
 verify-receipt-raft:
 	@scripts/examples.sh receipt --verify raft
+
+.PHONY: receipt-raft-sessions
+receipt-raft-sessions:
+	@scripts/examples.sh receipt raft-sessions
+
+.PHONY: verify-receipt-raft-sessions
+verify-receipt-raft-sessions:
+	@scripts/examples.sh receipt --verify raft-sessions
+
+.PHONY: receipt-raft-reads
+receipt-raft-reads:
+	@scripts/examples.sh receipt raft-reads
+
+.PHONY: verify-receipt-raft-reads
+verify-receipt-raft-reads:
+	@scripts/examples.sh receipt --verify raft-reads
+
+.PHONY: receipt-raft-transfer
+receipt-raft-transfer:
+	@scripts/examples.sh receipt raft-transfer
+
+.PHONY: verify-receipt-raft-transfer
+verify-receipt-raft-transfer:
+	@scripts/examples.sh receipt --verify raft-transfer
 
 .PHONY: conformance
 conformance:

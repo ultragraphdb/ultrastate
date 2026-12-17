@@ -44,6 +44,7 @@ TLC's, as TLC prints them:
 | `TCommitDeadlock` | TLC 2.19 on OpenJDK 27.0.1.1, at one worker, 2026-12-13 |
 | `SynodCluster` | TLC 2.19 on OpenJDK 27.0.1.1, at 8 workers, 2026-12-13: 122 s, peak 5,722 MB |
 | `SynodClusterBuggy`, `ParliamentCluster`, `ParliamentClusterBuggy`, `RaftCluster`, `RaftClusterBuggy` | TLC 2026.12.16 (rev `7c00e6c`) on OpenJDK 27.0.1.1, 2026-12-16: `ParliamentCluster` at 6 workers (201 s), the others at one (`RaftCluster` 194 s) |
+| The eight of `raft_sessions`, `raft_reads` and `raft_transfer` | TLC 2026.12.16 (rev `7c00e6c`), 2026-12-17 |
 
 `TCommitDeadlock` checks deadlock: it is `TCommit.cfg` with `CHECK_DEADLOCK TRUE`, and TCommit stops
 once every resource manager has decided. Ten of the 15 evaluated models check deadlock too, since
@@ -52,11 +53,11 @@ TLC checks it unless a configuration turns it off; none of them deadlocks.
 ## Tiers
 
 The `ci` rows run on every push, within three minutes on a 4-core runner. The `scheduled` rows run when they are
-not current: PaxosCommit (1.3 million states; `tla-rs` took 93 s at one worker and
-26 s at eight in the evaluation), the Synod cluster (3.1 million states; 7 min 38 s at eight),
-Multi-Paxos (3.1 million) and Raft (0.4 million). The Synod at larger bounds has no row: the run that
-writes its receipt runs `tla-rs` on it, and TLC finds the same 5,152,404 distinct states, 26,025,479
-generated, at depth 59.
+not current: PaxosCommit (1.3 million states; `tla-rs` took 93 s at one worker and 26 s at eight in the
+evaluation), the Synod cluster (3.1 million states; 7 min 38 s at eight), Multi-Paxos (3.1 million), Raft (0.4
+million) and Raft's duplicate requests (1.1 million). The Synod at larger bounds has no row: the run that writes
+its receipt runs `tla-rs` on it, and TLC finds the same 5,152,404 distinct states, 26,025,479 generated, at
+depth 59.
 The `ci` rows took 36 s on a 16-core Apple Silicon machine, self-tests included.
 
 The gate writes `scheduled.receipt.md`, with an entry for each scheduled row that passed. An entry is current while

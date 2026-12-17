@@ -1,0 +1,5 @@
+# Every assumption the proofs rest on, and the module that states it. scripts/proof-gate.py compares
+# the list with the modules; RaftTransferAssumptions lets tla-rs evaluate it.
+
+# The constants of RaftTransfer.
+RaftTransferConstants: Constants == /\ N \in Nat \ {0} /\ MaxTerm \in Nat /\ Buggy = FALSE

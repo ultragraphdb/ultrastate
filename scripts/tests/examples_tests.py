@@ -60,7 +60,8 @@ class Examples(unittest.TestCase):
                 self.assertTrue(calls)
 
     def test_a_receipt_is_verified_only_with_the_flag_before_its_name(self):
-        for name in ("election", "synod", "synod-larger", "multi-paxos", "vsr", "vsr-log", "raft"):
+        for name in ("election", "synod", "synod-larger", "multi-paxos", "vsr", "vsr-log", "raft",
+                     "raft-sessions", "raft-reads", "raft-transfer"):
             with self.subTest(name):
                 code, calls = self.run_script("receipt", "--verify", name)
                 self.assertEqual((code, calls[-1].endswith(" --verify")), (0, True))
@@ -75,6 +76,7 @@ class Examples(unittest.TestCase):
 
     def test_the_nightly_explorations_are_recorded_and_the_elections_is_not(self):
         for name in ("multi-paxos-ballots", "vsr-paper", "vsr-views", "raft-values", "raft-terms",
+                     "raft-sessions-log", "raft-reads-terms", "raft-transfer-servers",
                      "election-bug"):
             with self.subTest(name):
                 _, calls = self.run_script("check", name)
@@ -90,6 +92,18 @@ class Examples(unittest.TestCase):
                 self.assertIn("cargo build --release -p ultrastate_codegen --bin gen",
                               calls[:compared[0]])
                 self.assertEqual(calls[compared[0] + 1], "with the generator target/release/gen")
+
+    def test_each_extension_of_raft_is_compared_and_checked(self):
+        code, calls = self.run_script("ci", "raft-extensions")
+        self.assertEqual(code, 0)
+        self.assertIn("cargo build --release -p ultrastate_codegen --bin gen", calls[0])
+        for name in ("raft_sessions", "raft_reads", "raft_transfer"):
+            with self.subTest(name):
+                compared = calls.index(f"check-generated.py examples/raft/{name}")
+                self.assertEqual(calls[compared + 1], "with the generator target/release/gen")
+                modes = [call.partition(f"-p {name}_check -- ")[2].split()[0] for call in calls
+                         if "watchdog" in call and f"-p {name}_check -- " in call]
+                self.assertEqual(modes, ["alpha", "obligation_steps", "steps", "edges"])
 
     def test_refuses_what_it_does_not_know(self):
         for args in ([], ["ci"], ["ci", "x"], ["check", "x"], ["receipt"], ["receipt", "x"],

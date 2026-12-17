@@ -1,0 +1,5 @@
+# Every assumption the proofs rest on, and the module that states it. scripts/proof-gate.py compares
+# the list with the modules; RaftReadsAssumptions lets tla-rs evaluate it.
+
+# The constants of RaftReads.
+RaftReadsConstants: Constants == /\ N \in Nat \ {0} /\ MaxTerm \in Nat /\ MaxIndex \in Nat /\ MaxRead \in Nat /\ Buggy = FALSE

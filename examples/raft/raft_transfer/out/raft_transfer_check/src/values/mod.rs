@@ -1,0 +1,72 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+//
+// GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
+//
+// Generated:  2026-12-17 08:17:35 UTC
+// Generator:  ultrastate_codegen 0.1.0 (gen)
+// Parser:     tla-rs f1f6c668965d
+// Source:     examples/raft/raft_transfer/spec/RaftTransfer.tla
+// Inputs:     sha256 241e20190c7462ed5db430fb3bb15f5c872bdea2b7a1eff6ac6f8daa37b588a3
+// Commit:     none, uncommitted changes (for information)
+// Model:      N = 2, MaxTerm = 2, Buggy = FALSE
+// Obligations: checked, budget 200000000
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft_transfer examples/raft/raft_transfer/spec examples/raft/raft_transfer/spec/config/MCRaftTransferCluster.cfg examples/raft/raft_transfer/out
+// Content:    sha256 cf61e87de09c30cbb951c92ca6ef2ff767f90fc7ba06cbc489271d8278de3369
+
+//! Every value of each type of `raft_transfer` with at most 2^16 values that this crate can build,
+//! and α checked over them and against `InitNode`.
+
+mod combine;
+mod event;
+mod local_event;
+mod message;
+mod message_set;
+mod node;
+mod node_out;
+mod term_server_server_set;
+mod term_server_set;
+
+use raft_transfer::{init_node, Int};
+use ultrastate_tla::Oracle;
+
+use self::combine::{arrays, options};
+use crate::AlphaCheck;
+
+/// α checked against `InitNode` for each node id and over every value of each type with at most
+/// 2^16 values this crate can build, with the types it does not enumerate and why.
+pub(crate) fn alpha_check(oracle: &Oracle) -> AlphaCheck {
+    let mut alpha = AlphaCheck::default();
+    alpha.init_nodes(oracle, 0..2, init_node);
+    alpha.values(oracle, ("bool", None), 2, &[false, true]);
+    alpha.values(oracle, ("Int", None), 4, &(-1..=2).collect::<Vec<Int>>());
+    node::check(&mut alpha, oracle);
+    local_event::check(&mut alpha, oracle);
+    message::check(&mut alpha, oracle);
+    event::check(&mut alpha, oracle);
+    node_out::check(&mut alpha, oracle);
+    message_set::check(&mut alpha, oracle);
+    term_server_server_set::check(&mut alpha, oracle);
+    term_server_set::check(&mut alpha, oracle);
+    alpha.values(
+        oracle,
+        ("Option<Message>", None),
+        7,
+        &options(message::values()),
+    );
+    alpha.values(
+        oracle,
+        ("[Node; 2]", None),
+        5184,
+        &arrays::<_, 2>(node::values()),
+    );
+    skipped(&mut alpha);
+    alpha
+}
+
+/// The types not enumerated, each with the reason.
+fn skipped(alpha: &mut AlphaCheck) {
+    alpha.skip("RaftTransferCluster", "more than 2^16 values");
+}

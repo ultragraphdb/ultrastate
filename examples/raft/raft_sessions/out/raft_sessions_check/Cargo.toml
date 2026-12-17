@@ -1,0 +1,37 @@
+# GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
+#
+# Generated:  2026-12-17 08:28:19 UTC
+# Generator:  ultrastate_codegen 0.1.0 (gen)
+# Parser:     tla-rs f1f6c668965d
+# Source:     examples/raft/raft_sessions/spec/RaftSessions.tla
+# Inputs:     sha256 ec6327a5105ffe27e6bf19cc9363081b32611d9a46ec9bf7324d04d2dea62d87
+# Commit:     none, uncommitted changes (for information)
+# Model:      N = 2, MaxClient = 1, MaxSerial = 1, MaxIndex = 2, Buggy = FALSE
+# Obligations: checked, budget 200000000
+# Command:    gen --multiple_out_files --check_crate --folder_out_name=raft_sessions examples/raft/raft_sessions/spec examples/raft/raft_sessions/spec/config/MCRaftSessionsCluster.cfg examples/raft/raft_sessions/out
+# Content:    sha256 62296fd4e98db007f7847fd92668d833cef2784cbe4cba787ca3f68adbe90e92
+
+[package]
+name = "raft_sessions_check"
+description = "The conformance checks of raft_sessions, generated from RaftSessionsCluster.tla: alpha, the cluster as an ultrastate_sweep model, step agreement and successor sets against tla-rs"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license = "Apache-2.0"
+publish = false
+autotests = false
+
+[[test]]
+name = "raft_sessions_check_tests"
+path = "tests/mod.rs"
+
+[dependencies]
+raft_sessions = { path = "../raft_sessions" }
+dashmap = "6.1"
+sha2 = "0.11"
+ultrastate_reads.workspace = true
+ultrastate_sweep.workspace = true
+ultrastate_tla.workspace = true
+
+[lints]
+workspace = true

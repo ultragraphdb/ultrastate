@@ -85,7 +85,7 @@ Four consensus protocols, each taken from its paper, with three nodes:
 | [Single-decree Paxos](examples/paxos/paxos_single)    | 2 ballots, 2 decrees                                          |        3,085,868 | [receipt](examples/paxos/paxos_single/out/paxos_single.receipt.md) |
 | [Multi-Paxos](examples/paxos/paxos_multi)             | 2 ballots, 2 decrees, 2 decree numbers                        |        3,058,495 | [receipt](examples/paxos/paxos_multi/out/paxos_multi.receipt.md) |
 | [Viewstamped Replication](examples/vsr)               | 2 views, a log of 1 entry, one crash of each of two replicas  |       18,182,118 | [receipt](examples/vsr/out/vsr.receipt.md) |
-| [Raft](examples/raft)                                 | 1 election term, logs of 2 entries, 1 command                 |          403,101 | [receipt](examples/raft/out/raft.receipt.md) |
+| [Raft](examples/raft/raft_core)                       | 1 election term, logs of 2 entries, 1 command                 |          403,101 | [receipt](examples/raft/raft_core/out/raft.receipt.md) |
 
 In each of these states the generated code has exactly the specification's next states, and the
 safety claims checked hold. Each example also has models with other bounds, such as Raft over two
@@ -96,13 +96,22 @@ with no bound on ballots, terms, views or log lengths:
 
 - [Single-decree Paxos](examples/paxos/paxos_single/proof) never decides two different values.
 - [Multi-Paxos](examples/paxos/paxos_multi/proof) never decides two different values under one number.
-- [Raft](examples/raft/proof) has the five safety properties of its paper.
+- [Raft](examples/raft/raft_core/proof) has the five safety properties of its paper.
 - [Viewstamped Replication](examples/vsr/proof) never loses or changes a committed operation, for any odd
   number of nodes, once recovery is repaired as described below.
 
 Because `step` agrees with the specification on every node and event, each proof holds for the generated
 Rust too, at each size whose check passes, even one too large to explore.
 [Why the proof carries over](docs/PROOF_TRANSFER.md) gives the argument and what it rests on.
+
+[Beside Raft's core](examples/raft) stand three small specifications of what a program around it needs, each with its
+own proof for any number of servers, crate and receipt:
+
+- [Duplicate requests](examples/raft/raft_sessions): a command that a client sends again takes effect once.
+- [Safe reads](examples/raft/raft_reads): a leader answers from its own state, and never from old data.
+- [Handover](examples/raft/raft_transfer): a leader gives the leadership away, and a handover ends with its term.
+
+Snapshots and membership changes are not specified, and a production implementation needs both.
 
 The method also reproduces a known flaw in a paper. Recovery in *Viewstamped Replication Revisited*,
 as published, can lose a committed operation, as
@@ -119,7 +128,7 @@ The exploration finds it, and the example's specification repairs it.
 - **The proofs.** They rely on TLAPS, the TLA+ proof system, and its provers.
 - **The tools.** `tla-rs` reads the specification and serves as the reference in the comparison, so an
   error in it could affect both sides. Its results are compared with those of TLC, the standard TLA+
-  checker, [on 23 models](conformance); Viewstamped Replication is not among them. `rustc` is
+  checker, [on 31 models](conformance); Viewstamped Replication is not among them. `rustc` is
   trusted too.
 - **The comparison.** Two programs find which fields of a node each step reads, in the specification and
   in the Rust. They are tested, not proved.

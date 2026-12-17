@@ -23,7 +23,10 @@ the receipts and the commands.
 |--------------------------------------------|----------------------------------------------------------------------------------------------------------------|
 | [`paxos/paxos_single`](paxos/paxos_single) | Leslie Lamport, *The Part-Time Parliament*, ACM TOCS 16(2), 1998: the single-decree Synod protocol (§2, A1–A2) |
 | [`paxos/paxos_multi`](paxos/paxos_multi)   | Leslie Lamport, *The Part-Time Parliament*, ACM TOCS 16(2), 1998: the multi-decree Parliament (§3)             |
-| [`raft`](raft)                             | Diego Ongaro and John Ousterhout, *In Search of an Understandable Consensus Algorithm*, extended version, 2014 |
+| [`raft/raft_core`](raft/raft_core)         | Diego Ongaro and John Ousterhout, *In Search of an Understandable Consensus Algorithm*, extended version, 2014: election and log (§5) |
+| [`raft/raft_sessions`](raft/raft_sessions) | The same, §8, and Diego Ongaro, *Consensus: Bridging Theory and Practice*, 2014, §6.3: duplicate requests |
+| [`raft/raft_reads`](raft/raft_reads)       | The same two, §8 and §6.4: reads without a log entry |
+| [`raft/raft_transfer`](raft/raft_transfer) | The dissertation, §3.10: the handover of leadership |
 | [`vsr`](vsr)                               | Barbara Liskov and James Cowling, *Viewstamped Replication Revisited*, MIT CSAIL, 2012                         |
 
 [`book`](book) holds the small examples of [the book](../book), which come from no paper.
@@ -48,4 +51,4 @@ the receipts and the commands.
 
 Single-decree Paxos comes first, because its Synod protocol is the smallest.
 Multi-Paxos, Viewstamped Replication and Raft follow, on the same network and
-cluster.
+cluster. [Three small specifications](raft) stand beside Raft's core, each with its own proof and crate.

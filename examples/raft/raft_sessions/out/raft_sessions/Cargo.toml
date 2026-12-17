@@ -1,0 +1,24 @@
+# GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
+#
+# Generated:  2026-12-17 08:28:19 UTC
+# Generator:  ultrastate_codegen 0.1.0 (gen)
+# Parser:     tla-rs f1f6c668965d
+# Source:     examples/raft/raft_sessions/spec/RaftSessions.tla
+# Inputs:     sha256 ec6327a5105ffe27e6bf19cc9363081b32611d9a46ec9bf7324d04d2dea62d87
+# Commit:     none, uncommitted changes (for information)
+# Model:      N = 2, MaxClient = 1, MaxSerial = 1, MaxIndex = 2, Buggy = FALSE
+# Obligations: checked, budget 200000000
+# Command:    gen --multiple_out_files --check_crate --folder_out_name=raft_sessions examples/raft/raft_sessions/spec examples/raft/raft_sessions/spec/config/MCRaftSessionsCluster.cfg examples/raft/raft_sessions/out
+# Content:    sha256 c133362cf0a86eaff1bacc26b63042376d370b87dddfef8f15ed04fc072c73d8
+
+[package]
+name = "raft_sessions"
+description = "The node, generated from RaftSessions.tla: no_std, no heap, no unsafe"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license = "Apache-2.0"
+publish = false
+
+[lints]
+workspace = true

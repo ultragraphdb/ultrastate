@@ -15,7 +15,7 @@ name:
 
 #### Scenario: Two terms of Raft
 - **WHEN** `make check-raft-terms` passes
-- **THEN** it writes `examples/raft/out/raft_terms.exploration.md`
+- **THEN** it writes `examples/raft/raft_core/out/raft_terms.exploration.md`
 
 #### Scenario: A model that must fail
 - **WHEN** `make check-vsr-paper` finds `CommittedSurvives` violated

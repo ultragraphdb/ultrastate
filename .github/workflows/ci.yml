@@ -106,7 +106,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example: [election, multi-paxos, vsr, raft]
+        example: [election, multi-paxos, vsr, raft, raft-extensions]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -1,0 +1,24 @@
+# GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
+#
+# Generated:  2026-12-17 08:17:35 UTC
+# Generator:  ultrastate_codegen 0.1.0 (gen)
+# Parser:     tla-rs f1f6c668965d
+# Source:     examples/raft/raft_transfer/spec/RaftTransfer.tla
+# Inputs:     sha256 241e20190c7462ed5db430fb3bb15f5c872bdea2b7a1eff6ac6f8daa37b588a3
+# Commit:     none, uncommitted changes (for information)
+# Model:      N = 2, MaxTerm = 2, Buggy = FALSE
+# Obligations: checked, budget 200000000
+# Command:    gen --multiple_out_files --check_crate --folder_out_name=raft_transfer examples/raft/raft_transfer/spec examples/raft/raft_transfer/spec/config/MCRaftTransferCluster.cfg examples/raft/raft_transfer/out
+# Content:    sha256 ba03acf7872f2e9776d87a3cc4f9bfe1449d8d2dfe19fd4b4c5cccac1c6ecf0b
+
+[package]
+name = "raft_transfer"
+description = "The node, generated from RaftTransfer.tla: no_std, no heap, no unsafe"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license = "Apache-2.0"
+publish = false
+
+[lints]
+workspace = true

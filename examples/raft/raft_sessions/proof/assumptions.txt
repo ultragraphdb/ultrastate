@@ -1,0 +1,5 @@
+# Every assumption the proofs rest on, and the module that states it. scripts/proof-gate.py compares
+# the list with the modules; RaftSessionsAssumptions lets tla-rs evaluate it.
+
+# The constants of RaftSessions.
+RaftSessionsConstants: Constants == /\ N \in Nat \ {0} /\ MaxClient \in Nat /\ MaxSerial \in Nat /\ MaxIndex \in Nat /\ Buggy = FALSE

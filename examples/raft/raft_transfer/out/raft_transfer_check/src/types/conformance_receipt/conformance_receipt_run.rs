@@ -1,0 +1,156 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+//
+// GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
+//
+// Generated:  2026-12-17 08:17:35 UTC
+// Generator:  ultrastate_codegen 0.1.0 (gen)
+// Parser:     tla-rs f1f6c668965d
+// Source:     examples/raft/raft_transfer/spec/RaftTransfer.tla
+// Inputs:     sha256 241e20190c7462ed5db430fb3bb15f5c872bdea2b7a1eff6ac6f8daa37b588a3
+// Commit:     none, uncommitted changes (for information)
+// Model:      N = 2, MaxTerm = 2, Buggy = FALSE
+// Obligations: checked, budget 200000000
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft_transfer examples/raft/raft_transfer/spec examples/raft/raft_transfer/spec/config/MCRaftTransferCluster.cfg examples/raft/raft_transfer/out
+// Content:    sha256 ba3ef38560843b6bc086d7b38c9ea5cfbb13d71e9c1d4ba98081dc02b9bad159
+
+//! The run of a `ConformanceReceipt`: every check, in full.
+
+use std::path::Path;
+use std::time::{Duration, Instant};
+
+use ultrastate_sweep::Model;
+use ultrastate_tla::{ModelCheck, ObligationReport, Obligations, TlaModel};
+
+use super::ConformanceReceipt;
+use crate::utils::run::oracle;
+use crate::{
+    run, CheckArgs, CheckError, CheckMode, CheckReport, ControlRun, ObligationSteps,
+    RaftTransferClusterModel, ReceiptSources, SuccessorSets,
+};
+
+impl ConformanceReceipt {
+    /// Runs every check of the receipt `args` describe, each on every reachable state or on
+    /// every pair the obligations admit, and shows each one's report to `shown` as it ends: α,
+    /// the obligations' verdicts, step agreement on their pairs, the control when `args` names
+    /// one, step agreement on the exploration, and `tla-rs`'s model check of the cluster
+    /// specification, whose search gives the successor sets its states and their successors.
+    /// Each check loads the model of `args` again, and
+    /// the load fails if its files changed since the first; the control runs in processes of
+    /// its own.
+    ///
+    /// # Errors
+    /// Before any check, the [`CheckError`] of [`ReceiptSources::read`], which refuses a list of
+    /// refused errors other than the one this crate was generated with. Then
+    /// the [`CheckError`] of a check that cannot run: the model does not load, the oracle
+    /// cannot be built on it, its variables are not the cluster's, or the obligations cannot
+    /// read its types.
+    pub fn run(args: &CheckArgs, mut shown: impl FnMut(&str)) -> Result<Self, CheckError> {
+        let model = TlaModel::load(args.config())?;
+        let sources = ReceiptSources::read(&model, args)?;
+        let mut times = Vec::new();
+        let alpha = checked(args, CheckMode::Alpha, &mut shown, &mut times)?;
+        let (obligations, budget) = obligations(&model, args, &mut shown, &mut times)?;
+        let obligation_steps = checked(args, CheckMode::ObligationSteps, &mut shown, &mut times)?;
+        let control = args.control().map(|binary| {
+            let control_started = Instant::now();
+            let control = ControlRun::run(binary, args.config());
+            times.push(("control", control_started.elapsed()));
+            let failures = control.failures();
+            let verdict = if failures.is_empty() {
+                "caught".to_owned()
+            } else {
+                failures.join("\n")
+            };
+            shown(&format!("control {}: {verdict}\n", control.name()));
+            control
+        });
+        let steps = checked(args, CheckMode::Steps, &mut shown, &mut times)?;
+        let (model_check, edges) = searched(&model, args, &mut shown, &mut times)?;
+        let cluster = RaftTransferClusterModel::default();
+        Ok(Self {
+            config: args.config().to_path_buf(),
+            file: args.receipt().map(Path::to_path_buf).unwrap_or_default(),
+            constants: model.constants().iter().map(ToString::to_string).collect(),
+            sources,
+            model_check,
+            obligations,
+            budget,
+            replaced: model.overrides("NodeOut"),
+            alpha,
+            obligation_steps,
+            steps,
+            edges,
+            control,
+            initial_states: cluster.init_states().len(),
+            properties: cluster.properties().iter().map(|p| p.name()).collect(),
+            threads: args.threads(),
+            times,
+        })
+    }
+}
+
+/// The obligations' verdicts on `model`, with the settings of `ObligationSteps::settings` on
+/// the threads of `args`, shown to `shown`, their time kept in `times`; and their budget.
+fn obligations(
+    model: &TlaModel,
+    args: &CheckArgs,
+    shown: &mut impl FnMut(&str),
+    times: &mut Vec<(&'static str, Duration)>,
+) -> Result<(Result<ObligationReport, String>, u64), CheckError> {
+    let started = Instant::now();
+    let settings = ObligationSteps::settings(args.threads());
+    let budget = settings.budget();
+    let obligations = Obligations::new(model, settings)?
+        .check()
+        .map_err(|error| error.to_string());
+    times.push(("obligations", started.elapsed()));
+    shown(&match &obligations {
+        Ok(report) => format!("obligations: {} arms hold\n", report.arms().len()),
+        Err(error) => format!("obligations: {error}\n"),
+    });
+    Ok((obligations, budget))
+}
+
+/// `tla-rs`'s check of `model` and the successor sets compared in its search, on the threads of
+/// `args`, both shown to `shown`, their time kept in `times`.
+fn searched(
+    model: &TlaModel,
+    args: &CheckArgs,
+    shown: &mut impl FnMut(&str),
+    times: &mut Vec<(&'static str, Duration)>,
+) -> Result<(ModelCheck, CheckReport), CheckError> {
+    let started = Instant::now();
+    let sets = SuccessorSets::new(oracle(args)?);
+    sets.start(&RaftTransferClusterModel::default().init_states());
+    let check = ModelCheck::run_observed(model, args.threads(), |state, successors| {
+        sets.searched(state, successors);
+    });
+    times.push(("tla-rs and edges", started.elapsed()));
+    shown(&format!(
+        "tla-rs: {}, {:?} distinct states, {:?} generated, depth {:?}, Step on {:?} pairs\n",
+        check.status(),
+        check.distinct(),
+        check.generated(),
+        check.depth(),
+        check.steps_computed()
+    ));
+    let edges = CheckReport::of_search(args, sets.counts(), model.constants(), sets.failure());
+    shown(&format!("{edges}\n"));
+    Ok((check, edges))
+}
+
+/// The report of the check `mode` of `args`, shown to `shown`, its time kept in `times`.
+fn checked(
+    args: &CheckArgs,
+    mode: CheckMode,
+    shown: &mut impl FnMut(&str),
+    times: &mut Vec<(&'static str, Duration)>,
+) -> Result<CheckReport, CheckError> {
+    let report = run(&args.with_mode(mode))?;
+    shown(&format!("{report}\n"));
+    times.push((mode.name(), report.elapsed().unwrap_or_default()));
+    Ok(report)
+}
