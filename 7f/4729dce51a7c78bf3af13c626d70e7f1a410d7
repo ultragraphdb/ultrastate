@@ -1,0 +1,21 @@
+book/src/SUMMARY.md
+  s_ce6e3c551dabc7::t_c4b9f01eb134bf 13
+book/src/running-the-protocol.md
+  s_ce6e3c551dabc7::t_c4b9f01eb134bf 1-165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7f4729dce51a7c78bf3af13c626d70e7f1a410d7",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
