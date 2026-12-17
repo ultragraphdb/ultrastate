@@ -11,9 +11,12 @@ use synod_node::{Identity, Status, Store, StoreStatus, SynodProgram};
 /// No row of disk operations needs more calls than this.
 const CALLS_MOST: usize = 100;
 
-/// Node `me` of group 7.
+/// The number of the group in all tests.
+pub const GROUP: u64 = 7;
+
+/// Node `me` of this group.
 pub fn identity(me: i32) -> Identity {
-    Identity::new(7, me).unwrap()
+    Identity::new(GROUP, me).unwrap()
 }
 
 /// Polls `store` until nothing is under way.

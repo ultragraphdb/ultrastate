@@ -51,17 +51,20 @@ impl Frame {
     /// [`FrameError`] says what is wrong with them.
     pub fn read(bytes: &[u8], identity: &Identity) -> Result<Message, FrameError> {
         let bytes: &[u8; FRAME] = bytes.try_into().map_err(|_| FrameError::Length)?;
-        if u64::from_le_bytes(get(bytes, 0)) != checksum(covered(bytes)) {
+        let sum = u64::from_le_bytes(get(bytes, 0));
+        if sum != checksum(covered(bytes)) && !cfg!(ultrastate_mutant = "node_no_checksum") {
             return Err(FrameError::Checksum);
         }
-        if u64::from_le_bytes(get(bytes, GROUP)) != identity.group() {
+        let group = u64::from_le_bytes(get(bytes, GROUP));
+        if group != identity.group() && !cfg!(ultrastate_mutant = "node_old_group") {
             return Err(FrameError::Group);
         }
         let kind = u32::from_le_bytes(get(bytes, KIND));
         let field = |i: usize| i32::from_le_bytes(get(bytes, FIELDS + 4 * i));
         let fields = [field(0), field(1), field(2), field(3), field(4)];
         let message = message(kind, fields).ok_or(FrameError::Value)?;
-        if addressee(message) != identity.me() {
+        let to = addressee(message);
+        if to != identity.me() && !cfg!(ultrastate_mutant = "node_wrong_address") {
             return Err(FrameError::Addressee);
         }
         Ok(message)

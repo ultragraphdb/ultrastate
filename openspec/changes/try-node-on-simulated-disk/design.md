@@ -115,21 +115,25 @@ The trait is a proposal. What it lacked, or had too much of, belongs in the resu
 
 ### D5. What is checked
 
-The checker runs beside the program and knows more than it does. It calls `step` itself, keeps the nodes since the last
-one from which anything left, and reads what the program cannot see.
+The checker runs beside the program and knows more than it does. It calls `step` itself, knows which records may be
+there after a crash, and reads the disk whenever the machine is cut off.
 
 | Rule | Check |
 |---|---|
 | 1 | before the first step, the disk holds `init_node(p)` whatever a power loss takes |
 | 2 | at each quiet point, the program's node is the one `step` gives the checker for the same events |
-| 3 | bad bytes change nothing: no step, no message |
-| 4 | after every crash, the node restored is the last one from which a message or an outcome left, or a later one |
+| 3 | at each quiet point, bad bytes change nothing: no step, no message. Tried with every message there is |
+| 4 | after every crash, the disk holds the record from before the step under way or the one after it; only the latter once a message or an outcome has left, or the program waits again. And while the program stores, it takes nothing |
 | 5 | after every restart, the program's node is what `step` gives for the restored node and `Event::forget()` |
 
 Besides, the program's node is always a node of the cluster. Outside it, D2 would offer no messages, and the check would
 be blind.
 
-Once the record was made, no start may be refused. A program that always refuses would otherwise pass.
+Rule 4 is checked more strictly than it is written: a program may also store later, as long as nothing leaves before.
+This one does not.
+
+Once the record was made, no start may be refused, and what `step` gives has to leave. A program that always refuses, or
+never sends, would otherwise pass.
 
 Rule 4 needs no separate check at the moment of sending. The explorer lets the power fail after every step, so it also
 does so directly after a message has left.
@@ -143,8 +147,9 @@ does so directly after a message has left.
 | A call to the system fails, whether it did its work or not | stops, and starts again from the disk |
 | There is no record, or it is another node's | refuses to start |
 
-Power loss and the end of the process are not limited in number. One call may fail in a run. What two failures do is not
-explored, and the result says so.
+Power loss and the end of the process are not limited in number, with one exception: the process ends at most twice in a
+row at level 1 and once at level 2, without a power loss or a quiet point between. One call may fail in a run. What more
+ends in a row or two failures do is not explored, and the result says so.
 
 ### D7. Three levels
 
@@ -175,16 +180,40 @@ that waits for it.
 Node 2 owns neither ballot and never leads. Longshore's explorer finds the same states as UltraState's. On one thread it
 goes through about a million states a second, those merged away included; a world with a disk is larger, and slower.
 
-**Every core works.** One exploration has one thread, so the work is split. Between two events, when no store is under
-way, a machine is nothing but its node and its disk. From each such *resting point* one exploration runs a single event
-until the machine rests again, crashes and restarts included. The cores take resting points from one list and add the
-new ones they reach.
+**Cut into pieces.** Between two events, when no store is under way, a machine is nothing but its node and its disk.
+After a power loss, it is its disk alone. Each such point is a *root*. A piece of the exploration begins at a root and
+ends at the next ones. The explorer takes all new roots at once as a layer: its first decision picks one, and then every
+core works. The layer's results are the next layer. Nothing has to fit into one long run, so any number of events, power
+losses and starts is covered.
 
-This is right only if nothing else is left over at a resting point. So the digest of each one reached is compared with
-that of a machine built afresh from its node and its disk.
+The simulator alone could not do this. Its digest holds a clock and counters that only grow, so no loop of crashes ever
+closes. A piece therefore begins at a machine built anew from its root.
 
-**The aim is an exploration that closes:** any number of events and any number of crashes. Nothing in the program or its
-store grows without bound, so this is possible. Whether it is affordable is the question.
+Within a layer, Longshore's explorer merges machines with the same digest. Its own audit follows both lists of answers
+from there on, and fails if they differ. It does fail when the digest leaves out the simulator's state, the checker or
+the phase.
+
+A piece is right only if nothing else is left over at a root. Two checks speak for it. The machine comes to rest in as
+many states as level 0 has counted. And a machine that goes on for a second event, instead of being built anew, comes to
+the same roots.
+
+**Levels 1 and 2, measured** on 16 cores. Both find every state.
+
+| Level | Node | Roots at rest | Roots switched off | States | Time |
+|---|:-:|---:|---:|---:|---:|
+| 1, the process ends at most twice in a row | 0 | 761 | 177 | 2,927,902 | 34 s |
+| | 1 | 1,375 | 177 | 2,789,579 | 32 s |
+| | 2 | 25 | 126 | 848,643 | 10 s |
+| 2, at most once in a row | 0 | 1,522 | 354 | 8,304,320 | 90 s |
+| | 1 | 2,750 | 354 | 7,952,906 | 94 s |
+| | 2 | 50 | 252 | 2,595,947 | 31 s |
+
+Both levels stay below 2 GB of memory.
+
+At level 2, each root occurs twice: before the failure and after it. Each call to the system has failed in each store,
+in each start and in the making of the record, once with its work done and once without. `SendNextBallot`,
+`SendBeginBallot`, `SendSuccess`, `StartPolling`, `SendLastVote`, `SendVoted`, `LastVote` and `Voted` store nothing, so
+no call can fail during them.
 
 **If a level is too large,** in this order:
 
@@ -194,11 +223,12 @@ store grows without bound, so this is possible. Whether it is affordable is the 
 ### D8. Fourteen planted bugs
 
 Each is compiled in by `--cfg ultrastate_mutant="<name>"`, and the exploration has to fail on it, naming the rule.
+`scripts/trial-planted.sh` runs them all. Each is found.
 
 | Name | Bug | Rule | Level |
 |---|---|:-:|:-:|
 | `node_made_early` | reports the record as made before the directory is synced | 1 | 1 |
-| `node_back_after_failure` | goes on from the node before the step when a store fails | 2 | 2 |
+| `node_drops_node` | keeps the old node after a step that stores nothing | 2 | 1 |
 | `node_no_checksum` | takes a message without comparing its checksum | 3 | 1 |
 | `node_old_group` | takes a message of an older group | 3 | 1 |
 | `node_wrong_address` | takes a message for another node | 3 | 1 |
@@ -215,6 +245,9 @@ Each is compiled in by `--cfg ultrastate_mutant="<name>"`, and the exploration h
 In the Synod, no step both stores and sends; a test of level 0 shows it for every pair. So a message never waits for the
 store of its own step, and `node_sends_early` is a bug about the next one. The program can hold a message back, as the
 steps of other protocols need, but this trial does not exercise it.
+
+`node_no_sync`, `node_directory_unsynced` and `node_after_failed_sync` also spoil the making of the record, and so break
+rule 1 first. To see rule 4 broken, every bug under this rule is looked for after the first step.
 
 `node_starts_anew` needs a start before the record was made. No caller may do this, and the exploration tries it once.
 
@@ -277,8 +310,10 @@ Against Paul and Elder's *Miniature Guide to Critical Thinking*:
 - **The pairs come from the cluster's specification.** Where a specification limits crashes, as that of Viewstamped
   Replication does, a program that crashes more often meets pairs that the list does not have. → The Synod's has no such
   limit. The note names this for the others.
-- **The split at resting points is new.** Longshore's explorer was not built for it. → The digests are compared; if it
-  does not work, the three nodes still run side by side.
+- **The exploration in pieces is new.** Longshore's explorer was not built for it, and it is right only if nothing but
+  the root matters. → The two checks of D7.
+- **Ends of the process in a row are limited.** → At level 1, two in a row reach the same roots as one; a test holds it.
+  Level 2 is explored with one.
 - **The program is written for the check.** → It is meant as the generator's template, so it must stay plain: no
   shortcut that `gen` could not write for another protocol.
 - **Longshore moves on.** → The commit is pinned; the trial does not follow.

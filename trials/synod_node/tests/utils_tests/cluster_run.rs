@@ -13,7 +13,7 @@ use synod_node::addressee;
 use ultrastate_sweep::CheckerBuilder;
 
 /// Every state of the committed cluster, reduced to what single nodes see of it.
-#[derive(Default)]
+#[derive(Debug, Default)]
 pub struct ClusterRun {
     states: usize,
     nodes: HashSet<Node>,

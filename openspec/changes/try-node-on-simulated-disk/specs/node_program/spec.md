@@ -38,9 +38,11 @@ message that is too short. The program SHALL NOT change its node or send anythin
 
 ### Requirement: Faults of the disk
 The exploration SHALL allow a power loss or the end of the process between any two calls to the system, without a limit
-on their number, and at most one call that fails in a run. The program SHALL go on from a node that the rules allow; it
-SHALL NOT start from an older one. Once its record was made, no start SHALL be refused. A disk that loses or changes
-what it has confirmed is out of scope, and the documentation SHALL name the file system as responsible for it.
+on their number, and at most one call that fails in a run. It MAY limit how often the process ends in a row without a
+power loss or a quiet point between; its result SHALL then name the limit. The program SHALL go on from a node that the
+rules allow; it SHALL NOT start from an older one. Once its record was made, no start SHALL be refused. A disk that
+loses or changes what it has confirmed is out of scope, and the documentation SHALL name the file system as responsible
+for it.
 
 #### Scenario: A failed sync, then a new start
 - **WHEN** a sync fails, the process ends, and the next start reads a record that will never reach the disk

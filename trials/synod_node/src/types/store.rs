@@ -43,6 +43,10 @@ impl Store {
     /// Reads the record of a node, and stores it again: after a crash or a failed sync, what was read
     /// may be in the system's memory alone, and never reach the disk.
     pub fn open(identity: Identity, io: &mut impl NodeIo) -> Self {
+        if cfg!(ultrastate_mutant = "node_starts_anew") {
+            let first = StoredNode::of(&paxos_single::init_node(identity.me()));
+            return Self::create(identity, first, io);
+        }
         let unknown = StoredNode::from_fields([0; StoredNode::FIELDS]);
         Self::read(identity, unknown, false, io)
     }
@@ -80,6 +84,34 @@ impl Store {
 
     fn next(&mut self, op: DiskOp, end: Finished, io: &mut impl NodeIo) -> StoreStatus {
         match (op, end) {
+            (DiskOp::Read, Finished::Done)
+                if cfg!(ultrastate_mutant = "node_trusts_read")
+                    || cfg!(ultrastate_mutant = "node_only_syncs") =>
+            {
+                match Record::read(io.record(), &self.identity) {
+                    Ok(stored) => self.held = stored,
+                    Err(_) => return StoreStatus::Refused,
+                }
+                if cfg!(ultrastate_mutant = "node_trusts_read") {
+                    StoreStatus::Held
+                } else {
+                    start(DiskOp::SyncDirectory, io)
+                }
+            }
+            (DiskOp::Write, Finished::Done) if cfg!(ultrastate_mutant = "node_no_sync") => {
+                start(DiskOp::Rename, io)
+            }
+            (DiskOp::Rename, Finished::Done)
+                if cfg!(ultrastate_mutant = "node_directory_unsynced")
+                    || cfg!(ultrastate_mutant = "node_made_early") && self.make =>
+            {
+                StoreStatus::Held
+            }
+            (DiskOp::Sync, Finished::Failed)
+                if cfg!(ultrastate_mutant = "node_after_failed_sync") =>
+            {
+                start(DiskOp::Rename, io)
+            }
             (DiskOp::Read, Finished::Done) => match Record::read(io.record(), &self.identity) {
                 Ok(stored) => self.write(stored, io),
                 Err(_) => StoreStatus::Refused,
@@ -95,7 +127,7 @@ impl Store {
     }
 
     fn write(&mut self, stored: StoredNode, io: &mut impl NodeIo) -> StoreStatus {
-        self.make = false;
+        self.make &= cfg!(ultrastate_mutant = "node_made_early");
         self.held = stored;
         Record::write(io.record(), &self.identity, &stored);
         start(DiskOp::Write, io)

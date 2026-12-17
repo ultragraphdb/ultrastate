@@ -69,6 +69,13 @@ impl SynodProgram {
             (StoreStatus::Failed, _) => Status::Stopped,
             (StoreStatus::Held, Phase::Making) => Status::Made,
             (StoreStatus::Held, Phase::Starting) => self.restart(io),
+            (StoreStatus::Held, Phase::Running(node))
+                if cfg!(ultrastate_mutant = "node_two_writes")
+                    && *self.store.held() != StoredNode::of(&node) =>
+            {
+                self.store.put(StoredNode::of(&node), io);
+                Status::Working
+            }
             (StoreStatus::Held, Phase::Running(_)) => {
                 self.release(io);
                 Status::Ready
@@ -119,9 +126,13 @@ impl SynodProgram {
 
     fn take(&mut self, event: Event, io: &mut impl NodeIo) -> Result<(), Busy> {
         // `poll` first lets out what still waits for the store.
-        let (Status::Ready, Phase::Running(node)) = (self.poll(io), self.phase) else {
+        let status = self.poll(io);
+        let Phase::Running(node) = self.phase else {
             return Err(Busy);
         };
+        if status != Status::Ready && !cfg!(ultrastate_mutant = "node_sends_early") {
+            return Err(Busy);
+        }
         let after = step(node, event);
         let next = after.node();
         self.phase = Phase::Running(next);
@@ -131,9 +142,19 @@ impl SynodProgram {
         }
         let stored = StoredNode::of(&next);
         if stored == *self.store.held() {
+            if cfg!(ultrastate_mutant = "node_drops_node") {
+                self.phase = Phase::Running(node);
+            }
             self.release(io);
+        } else if cfg!(ultrastate_mutant = "node_two_writes") {
+            let [outcome, last_tried, prev_bal, _, next_bal] = *stored.fields();
+            let half = [outcome, last_tried, prev_bal, node.prev_dec(), next_bal];
+            self.store.put(StoredNode::from_fields(half), io);
         } else {
             self.store.put(stored, io);
+        }
+        if cfg!(ultrastate_mutant = "node_tells_early") {
+            self.release(io);
         }
         Ok(())
     }

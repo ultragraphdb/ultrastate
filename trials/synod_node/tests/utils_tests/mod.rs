@@ -6,14 +6,20 @@
 //! What the levels share.
 
 mod arrivals;
+mod calls;
 mod cluster_model;
 mod cluster_run;
 mod core_count;
 mod core_model;
 mod core_scenario;
 mod crc64;
+mod deliver;
+mod disk;
 mod drive;
+mod exploration;
+mod machine;
 mod sim_node_io;
+mod still_io;
 
 pub use arrivals::Arrivals;
 pub use cluster_model::ClusterModel;
@@ -22,8 +28,12 @@ pub use core_count::CoreCount;
 pub use core_model::CoreModel;
 pub use core_scenario::CoreScenario;
 pub use crc64::seal;
-pub use drive::{identity, settle, settle_store};
-pub use sim_node_io::{Crash, Happened, SimNodeIo};
+pub use disk::Disk;
+pub use drive::{identity, settle, settle_store, GROUP};
+pub use exploration::{Allowed, Exploration};
+pub use machine::{At, Root, Rule};
+pub use sim_node_io::{Crash, Happened, SimNodeIo, Strike};
+pub use still_io::StillIo;
 
 /// The threads of an exploration: one for each core.
 pub fn threads() -> usize {

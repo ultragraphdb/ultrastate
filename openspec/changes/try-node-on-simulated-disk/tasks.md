@@ -22,19 +22,20 @@
 
 ## 3. The check
 
-- [ ] 3.1 The checker with rules 1 to 5 (D5)
-- [ ] 3.2 The scenario: local events, messages and bad bytes (D2), power loss and process end between any two steps
-- [ ] 3.3 What the digest holds; the explorer's audit of merged worlds passes
-- [ ] 3.4 The split at resting points, so that every core works, with the digests compared (D7)
-- [ ] 3.5 The table of faults against events, with the pairs that never occurred
-- [ ] 3.6 The fourteen planted bugs (D8), each found under its rule at the lowest level that can show it
+- [x] 3.1 The checker with rules 1 to 5 (D5)
+- [x] 3.2 The scenario: local events, messages and bad bytes (D2), power loss and process end between any two steps
+- [x] 3.3 What the digest holds; the explorer's audit of merged worlds passes
+- [x] 3.4 The exploration in pieces between roots, layer by layer, so that every core works; the two checks of it (D7)
+- [x] 3.5 The table of faults against events, with the pairs that never occurred
+- [x] 3.6 The fourteen planted bugs (D8), each found under its rule at the lowest level that can show it
 
 ## 4. The measurement
 
-- [ ] 4.1 Level 1 for the three nodes: states, time and memory
-- [ ] 4.2 Level 2, only if level 1 found every state
-- [ ] 4.3 If a level is too large, the reductions of D7 in their order, each measured
-- [ ] 4.4 A violation in the program itself: report it, correct it, and keep its sequence of answers as a test
+- [x] 4.1 Level 1 for the three nodes: states, time and memory
+- [x] 4.2 Level 2, only if level 1 found every state
+- [x] 4.3 If a level is too large, the reductions of D7 in their order, each measured. *Not needed:* both levels closed
+- [x] 4.4 A violation in the program itself: report it, correct it, and keep its sequence of answers as a test. *The
+  exploration found none*
 
 ## 5. The result
 
