@@ -23,7 +23,8 @@ note rests on reading the code and the notes of Longshore (`8ea679a8`), UltraGra
 
 ## Decided on 2026-12-17
 
-1. **The simulator moves** from Longshore into UltraState. After the trial, this was approved as the next step.
+1. **The simulator moves** from Longshore into UltraState. After the trial, this was approved as the next step. Its
+   change is [`move-the-simulator`](../changes/move-the-simulator/proposal.md).
 2. **UltraState simulates whole clusters** with their disks and networks.
 3. **Longshore is specified and proved** as far as possible: the cache, files, the S3 client, TCP.
 4. **A new key-value store is built in UltraGraphDB,** which runs on its own or as part of the database. It is the first
@@ -37,6 +38,9 @@ note rests on reading the code and the notes of Longshore (`8ea679a8`), UltraGra
 7. **Damaged blocks are the file system's task.** Where the data matter, it checks its blocks, as ZFS does, and stands
    on redundant disks. A program around a core survives crashes and failed calls, not a disk that loses or changes what
    it has confirmed.
+8. **`ultrastate_sim` is not published.** Only tests use it, so Longshore can be released without it. Longshore's
+   feature `sim` goes, and with it the simulator in its published crates.
+9. **UltraGraphDB no longer extends `SimStorage`.** The faults of stage 6.5 come from the shared disk.
 
 ## Why the program around the core needs a check
 
@@ -118,8 +122,7 @@ found. That is a strict test and it already exists.
 
 **To settle:**
 
-- **Publishing.** `longshore_common` 0.4.0 is on crates.io and offers `sim` as a feature. If the simulator moves to a
-  crate that is not published, that feature has to go.
+- **Publishing,** settled: the new crate is not published, and Longshore's feature `sim` goes.
 - **Licence.** Both are under Apache-2.0. Longshore's files name the Carver Automation Corporation, and its `NOTICE`
   credits UltraGraphDB and Apache Iggy for the rules of the disk. Both notices move along; this repository has no
   `NOTICE` yet.
@@ -433,14 +436,14 @@ Two points of UltraGraphDB's plans are affected:
 
 - **`stage-8-vsr` writes the replica by hand.** A generated core would change that plan.
 - **`stage-6-5-tile-store` extends `SimStorage`** with lost and misdirected writes, bad sectors and refused punches.
-  Longshore's disk has them. It should be decided before that is built a second time.
+  Longshore's disk has them. Decided: they come from the shared disk, and `SimStorage` is no longer extended.
 
 ## Steps
 
 | Step | Result | New lines, with tests | Done when |
 |---|---|---:|---|
 | **[0. Trial](../changes/archive/2026-12-17-try-node-on-simulated-disk/proposal.md), done** | the third crate of single-decree Paxos, written by hand as the generator's template, on Longshore's simulator as it is; rules 1 to 5 checked on one machine | 4,000, planned as 1,500–2,000 | [it is](2026-12-17-one-node-on-a-simulated-disk.md): the number of states is known, and each deliberate bug is found |
-| **1. Move** | `ultrastate_sim` with chooser and disk; Longshore on its adapter | 500–1,000, and 5,000 moved | same hashes, same counts, same bugs found |
+| **1. Move** | `ultrastate_sim` with chooser and disk; Longshore on its adapter | 3,800, planned as 500–1,000, and 4,600 moved | same hashes, same counts, same bugs found |
 | **2. Machines** | several machines, links, clocks, silent partitions, lost disks | 3,000–5,000 | the gaps above each have a test |
 | **3. Stage** | `gen` writes the third crate; both checks with their receipt, for all four protocols | 4,000–6,000 | an error planted in each rule is refused |
 | **4. `Disk`** | the module, its comparison with the simulator, the proof of `Files` | 1,500–3,000 | the proof passes the gate |
@@ -462,9 +465,3 @@ budget of faults are what can be cut, and the receipt says so.
 **The second risk is a wrong model.** A simulator that is kinder than a real drive gives false comfort. Every fault
 should name the real failure it stands for, as Longshore's already do, and a test with real power cuts remains to be
 planned.
-
-## To decide
-
-1. **Publish `ultrastate_sim`?** Recommended: yes, as a small crate without dependencies. Longshore's users then keep
-   `sim`.
-2. **Does UltraGraphDB stop extending `SimStorage`?** Recommended: yes, in favour of the shared disk.
