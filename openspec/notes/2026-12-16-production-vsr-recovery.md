@@ -1,265 +1,233 @@
-# Production VSR: background streaming and faster recovery
+# Production VSR: how a replica recovers
 
 A design note for the production version of Viewstamped Replication, to follow the example in
-[`examples/vsr`](../../examples/vsr). Nothing here is specified, checked or measured yet. Section numbers refer to
-[*Viewstamped Replication Revisited*](../../examples/vsr/paper).
+[`examples/vsr`](../../examples/vsr). Nothing here is specified, checked or measured yet, except where a source is
+named. Section numbers (§) refer to [*Viewstamped Replication Revisited*](../../examples/vsr/paper); V8 and V17 are
+decisions in UltraGraphDB's `openspec/changes/stage-8-vsr/design.md`.
 
 UltraGraphDB is the first user in mind, and its designs already decide much of this: *UltraGraphDB Distribution
-Protocol* and *UltraGraphDB Distribution Architecture*, in that repository's `openspec/designs/`, and its change
-`stage-8-vsr`. Where this note and those designs differ, they hold. **What this note adds to them is the stream of the
-committed log to a service outside the group.**
+Protocol*, *UltraGraphDB Distribution Architecture* and the change `stage-8-vsr`. Where this note and those designs
+differ, they hold. The points where this note asks them to change are in [one
+list](#what-ultragraphdbs-designs-would-have-to-change). Replication is its stage 8, designed and not built.
 
-As of 2026-12-16, UltraGraphDB does not run on Longshore yet. Moving its log there is stage 6.4 of its roadmap, still
-open, and replication is stage 8, designed but not built. The stream needs both.
+## Decided on 2026-12-17
 
-## The goal
+- **No service takes the log.** An earlier version of this note streamed snapshots and the committed log to a service
+  outside the group. That is dropped as too brittle. [What it would have covered](#loss-of-all-replicas) is named below.
+- **The superblock holds the view-number,** on each replica's own disk, as in TigerBeetle.
+- **The config service is the cluster's genesis service.** It runs before anything else, and no cluster starts without
+  it. It holds the settings, which its CLI updates, and is meant to track the cluster's members and its rolling updates
+  as well. It is not fully developed and may get another name.
 
-A database replica that lost its state rebuilds in the time it takes to load a snapshot and a short log, without
-copying the whole database from a working replica.
+## Why something must outlive a crash
 
-Two things make a rebuild slow: the size of the data, and the load the copy puts on the replicas that still work.
-With three replicas, the group also tolerates no further failure until the rebuild ends. At 100 MB/s, 1 TB takes
-about 2.8 hours; at 1 GB/s, about 17 minutes.
+A replica that forgets its view-number can confirm an operation in a view it had already left. The group can then lose a
+committed operation: [the example's notes](../../examples/vsr/paper/README.md#why-the-view-number-survives-a-crash) give
+the behaviour. So two values must survive, and both change rarely:
 
-## The idea
+| Value | Changes | Kept in |
+|---|---|---|
+| The view-number, and the last view in which the replica was normal | at a view change | the superblock |
+| The start number, from which the nonce is made | at each start of the process | the config service, with a copy in the superblock |
 
-Each replica streams to a storage service outside the group, in the background:
+## The superblock
 
-- **snapshots** of the database, each with the op-number it covers;
-- **the committed log** after the snapshot, up to the replica's own commit-number.
+**Written on every view change, before any message of the new view.** It is the main copy, not a fallback for times when
+the service is down. All orders of two view changes and a restart, with the service up or down at each step and the disk
+kept or lost, give:
 
-No acknowledgement waits for the stream, so normal operation keeps VSR's speed. The service may lag behind, or be down:
-the group carries on, and only a rebuild gets slower.
+| Where the view is written | Can a replica read an older view than it announced? | Can the view change while the service is down? |
+|---|---|---|
+| The service; the disk only when the service is down | yes, even with its disk intact | yes |
+| The disk always; the service when it answers | only if the disk is lost | yes |
+| Always both | no | no |
 
-Streaming the log alone is not enough. Replaying the whole history of a database can take longer than copying it, so the
-snapshots carry most of the gain, and they let the log be cut. This is §5.1's efficient recovery, with the service in
-place of the replica's own disk or a peer.
+The second row is the design. In the first, a replica writes view 5 to the service and restarts while the service is
+down: its disk still says view 4.
 
-**Only committed entries go into the stream.** A view change can replace an uncommitted entry, never a committed one
-(`CommittedKept`, `CommittedSurvives` in the example). So every copy is a prefix of the same log, and a replica can
-start from another replica's copy.
+**It exists.** `ultragraphdb_transactions_wal` keeps a record area for each log (`Logs::set_record`): two copies, the
+older one overwritten, complete once a sync has covered it. One sync covers every log of a set, so a node that leads many
+groups and fails does not cost each survivor one sync per group. `stage-8-vsr` already writes the view there. The
+`Superblock` of the older `ultragraphdb_transactions_log` is written at checkpoints only and does not serve.
 
-## What it gains, and what it does not
+**One place enforces the order.** TigerBeetle's function that sends to another replica drops a message whose view is not
+durable yet. The network may lose messages anyway, so dropping one is safe. UltraGraphDB plans the same by type
+(`Durable<View>`).
 
-- **The working replicas are spared.** They send the end of the log, not the database.
-- **Catching up is short.** Only the log after the snapshot is replayed.
-- **The data still has to move.** A replica that lost its volume loads the whole snapshot, so the rebuild is faster only
-  if the service delivers it faster than a working replica would, for example by parallel reads.
-- **Two ways to avoid the full load:** a local volume that survived, where only changed pages are fetched (§5.1 finds
-  them with a Merkle tree); or a replica that rejoins once it holds the log, and loads pages as they are needed. The
-  second separates being a safe member of the group from being able to serve reads, and needs its own design. At the
-  speeds below, it may pay off only for very large databases.
+## The config service
 
-## The transport: Longshore
+Nodes fetch their settings from it at start, so a start already depends on it, on purpose. Everything below uses it only
+at a start, or without waiting for it. **A running cluster does not need it, not even to change its leader.** While it is
+down, no node starts, no member joins and an update pauses.
 
-[Longshore](https://github.com/carverauto/longshore) moves data between object storage, network and disk on Linux
-`io_uring`, with direct I/O for files. Its measurements, with the time each speed gives for 1 TB (computed):
+**What it does for recovery:**
+
+- **It numbers the starts.** Each process asks once and receives the next number for its instance, durable before the
+  answer. A number may be skipped, never given twice. The nonce is this number together with a counter in memory, so it
+  needs no write to the disk and stays fresh even if the disk was lost.
+- **It knows whether a group is new.** A replica with an empty disk must be told why it is empty. If its group is being
+  created, it starts empty and normal. Otherwise it has lost its disk. V8 leaves this to "its caller"; the genesis service
+  is the one place that can know.
+- **It keeps a copy of each view-number,** reported and never waited for. If the copy is ahead of the superblock, the
+  disk is an old one, restored from a backup for example, and is treated as lost. The copy may lag, so it can prove that a
+  disk is old, not that it is current.
+
+**What its code offers** (read on 2026-12-17, `ultragraphdb_common_config` and `ultragraphdb_config`):
+
+- A write is answered only once it is durable, one task runs one command at a time, and a lock keeps a second process
+  off the data directory. "Add one and return it" is therefore safe.
+- Missing are records for start numbers, groups and views, separate from the settings revisions; a request for a start;
+  and a key that lets a node make it, since nodes hold only the read key.
+
+**What must never happen:** the service loses its volume, starts from its declared files and calls a replica new that is
+not. It must refuse a replica or group it does not know, until an administrator creates the group. `restore` copies only
+the latest settings today, so it would have to carry these records too. As a second guard, a replica refuses to start when
+the number it receives is not above the one in its superblock.
+
+**Its own replication.** It runs as one replica today. Once it is a group itself, it keeps its own view in its own
+superblock, since it cannot ask itself.
+
+## Who decides the members
+
+- **The group's log decides.** A change of members is an entry that the group commits (§7, V17).
+- **The service proposes and records.** It may ask a group to change, and it notes the outcome. It must never count for a
+  quorum, or tell a replica who its peers are against what the log says: with two sources, two majorities are possible
+  that share no replica.
+
+**A rolling update** is a sequence the service keeps: which nodes run the new version, which one is restarting, which
+come next. The next node restarts only once the previous one is a full member of all its groups again. The service
+orders the steps and decides nothing about safety, so losing it in the middle only pauses the update.
+
+## Recovery of one replica
+
+1. Fetch the settings and the start number. Read the superblock.
+2. **No superblock:** if the service says the group is new, start empty. If not, the disk was lost: see below. An old
+   disk, whose view is behind the service's copy, counts as lost too.
+3. **The replica acknowledged nothing beyond its disk** (UltraGraphDB's guarded mode, or a clean shutdown): rejoin from
+   the disk in the view the superblock holds, as a replica that was out of touch.
+4. **It may have acknowledged entries from memory:** load the local checkpoint and log, up to op-number `c`, and send
+   `Recovery` with the nonce and `c`.
+5. Wait for `f + 1` responses with that nonce, **from the replica's own view or a later one**, among them that of the
+   primary of the latest view. The primary sends its log after `c`, not the whole log.
+6. Append that part and rejoin. Until then, neither vote nor serve current data.
+
+Step 5 cannot be skipped. A replica that rejoined from its disk alone could miss an operation it had acknowledged.
+
+**When a recovery cannot finish.** A replica that stored view `v` and crashed before its messages arrived waits for a view
+that nobody else has entered. It should repeat its `StartViewChange` for `v`, so that the others follow. The example's
+model covers this: there, the message sent before the crash can still arrive at any time. V8 lets a recovering replica
+send no vote, so it needs a decision there.
+
+## A replica that lost its disk
+
+It joins as a new member, through a change of the group (V17), and not under its old number.
+
+Its predecessor's promise is lost with the disk, and no one can say for certain what it was. A message that the
+predecessor sent before it failed may still arrive and be counted. In a new epoch, the group refuses every message of the
+old one, so neither matters. It also settles the case of two processes: if the old process still runs, its epoch is over.
+
+With three replicas, the two that remain are the majority that commits the change. The new member catches up as a learner
+first, so the group stands still only briefly.
+
+## Restart of one node for maintenance
+
+The node announces the restart, flushes its log and marks the shutdown as clean. When it returns, it rejoins from its
+disk and fetches what it missed from the other replicas: the log from its position on if they still have it, otherwise
+the extents that changed.
+
+So the others keep their log back to the oldest of three points:
+
+1. **Their own synced checkpoint.** This is the rule for safety.
+2. **A fixed amount** (`retain`).
+3. **The position of a node that announced its restart,** until it is back.
+
+A limit in bytes caps points 2 and 3, which decide only speed: 15 minutes at 100 MB/s are 90 GB. In a group of three, the
+two that remain must both be up for anything to commit, and wait for their disks on every commit (guarded mode).
+
+## How fast a rebuild can be
+
+The size of the data decides, and the load that the copy puts on the replicas that still work. UltraGraphDB's design
+publishes checkpoints to an object store, and a rebuild that reads them from there would spare the other replicas.
+Whether it will is open in that design. The log after the checkpoint comes from the group.
+
+[Longshore](https://github.com/carverauto/longshore)'s measurements, with the time each speed gives for 1 TB (computed):
 
 | Step                                                   | Speed     | 1 TB    |
 |--------------------------------------------------------|----------:|--------:|
 | S3 download, HTTPS, 1 thread, Graviton4                | 2.7 GB/s  | 6.2 min |
 | S3 download, HTTPS, 1 thread, AMD Zen 5                | 5.3 GB/s  | 3.1 min |
 | S3 download, HTTPS, 8 threads, Graviton4               | 18.0 GB/s | 56 s    |
-| S3 download, plain HTTP, 8 threads, Graviton4          | 26.7 GB/s | 37 s    |
 | Write to one PCIe 5.0 x4 SSD, direct I/O, `fdatasync`  | 13.1 GB/s | 76 s    |
 
 Sources in Longshore's `bench/results/`: `m22-client-and-soak.md` (instances with 300 and 200 Gbit/s cards, in the
-bucket's region) and `m26-file-throughput.md` (Samsung PM9E1).
+bucket's region) and `m26-file-throughput.md` (Samsung PM9E1). Download and disk write together were not measured, nor was
+a write of 1 TB: the disk test used a file of 32 GiB. UltraGraphDB has no figures of its own yet.
 
-- **With enough download threads, one SSD is the limit,** at about 1.3 minutes for 1 TB, even over HTTPS.
-- **Not measured:** download and disk write together, and a write of 1 TB. The disk test used a file of 32 GiB, and many
-  SSDs slow down during long writes.
-- **These are Longshore's figures, not UltraGraphDB's,** which has none on Longshore's I/O yet.
-- **The limit may move to the database:** replaying the log, verifying checksums, opening the files.
+## The database's own log
 
-## The database's own WAL
-
-A database also has a write-ahead log. If it were separate from VSR's log, every operation would be written twice, and a
-restart would have to reconcile the two. UltraGraphDB has one log: VSR's journal is the WAL, and an entry is the same
-bytes on the wire, in memory and on disk. A backup writes what it received, as it received it.
-
-**What one log requires:**
+UltraGraphDB has one log: VSR's journal is the write-ahead log, and an entry is the same bytes on the wire, in memory and
+on disk. That requires:
 
 - **Its end may hold uncommitted entries,** which a view change can replace. The store executes an entry only once it is
   committed, and a replica cuts its log back to where the chain of parent checksums leaves the primary's.
 - **The store records the op-number its files cover, in the same atomic write.** Otherwise a restart can execute an
   entry twice or skip it (§5.1).
-- **The WAL alone does not let a replica rejoin** if it acknowledged entries from memory: its end may be lost.
-  UltraGraphDB's mode marker tells the two cases apart.
 - **Execution must be deterministic,** since each replica executes the log by itself (§4.4).
 - **The log is cut** only below the store's synced checkpoint.
 
-**The journal still writes every entry to the SSD.** Acknowledging from memory removes the wait for the disk, not the
-write. UltraGraphDB bounds how far the disk may fall behind (`W`), and at `W` = 0 the wait is back.
+Acknowledging from memory removes the wait for the disk, not the write. UltraGraphDB bounds how far the disk may fall
+behind (`W`), and at `W` = 0 the wait is back.
 
-## Forwarding the log to the service
-
-A replica holds each entry in memory, in the format the service stores, so forwarding it is one more send of the same
-buffer: no encoding, no disk read, little CPU. What remains:
-
-- **Network bandwidth:** one more copy of the log leaves the node. A backup should send it, since the primary already
-  sends every entry to each backup. If that backup fails, another takes over; sending an entry twice does no harm.
-- **Only committed entries,** so the send starts at the commit, not on receipt.
-- **The buffer stays in use until the service has confirmed it.** When the service falls behind, the replica gives the
-  buffer up and later reads the entry from its WAL. The protocol never waits for the service.
-- **An object store takes batches, not single entries.** The batch interval is then part of what a loss of all replicas
-  can cost. A service that appends entries as they arrive keeps that loss smaller.
-
-What it adds to UltraGraphDB's object binding: there, the checkpoints are published to the object store, and the log
-after the last one exists only in the group. With the stream, that part survives the loss of all replicas as well, up to
-the stream's lag.
-
-## How much log the service keeps
-
-Only the log that no published checkpoint covers is needed. Without a bound, the service becomes a second database.
-
-- **Checkpoints set the bound, not time.** The service may delete an entry once a checkpoint covering it is published.
-  Keeping the log back to the oldest retained checkpoint lets a damaged newer one be replaced by replay.
-- **A time limit alone is unsafe.** If no checkpoint is published within it, it deletes entries that exist in no
-  checkpoint, and the rebuild has a gap.
-- **The size is then small and known.** UltraGraphDB plans a checkpoint for every 256 MiB of log in each partition
-  (`checkpoint_bytes`) and retains 8 published ones (`object_checkpoints`): about 256 MiB to replay, plus what is
-  written while a checkpoint is published, and about 2 GiB kept.
-
-| Log written by a partition | Log since the last checkpoint, at most | 8 checkpoints | 24 hours of log |
-|----------------------------|---------------------------------------:|--------------:|----------------:|
-| 1 MB/s                     | 4.5 min                               | 36 min        | 86 GB           |
-| 10 MB/s                    | 27 s                                  | 3.6 min       | 0.86 TB         |
-| 100 MB/s                   | 2.7 s                                 | 21 s          | 8.6 TB          |
-
-(Computed, without the time to publish.) A partition that writes less than about 3 KB/s takes longer than 24 hours to
-fill 256 MiB: there, a limit of 24 hours would delete log that no checkpoint covers.
-
-**The window must also cover a planned restart.** An update takes minutes; 8 checkpoints cover 21 s at 100 MB/s.
-More checkpoints are not needed for that, only more log: a node that kept its data replays from its own position. So the
-service keeps the log back to the oldest of three points:
-
-1. **The oldest retained checkpoint.** This is the rule for safety, and nothing below may shorten it.
-2. **A target time `T`,** set to the longest normal restart. The log kept then follows the write rate by itself.
-3. **The position of a node that announced its restart,** until it is back. This covers an update that takes longer than
-   `T`, and lets `T` stay short.
-
-A limit in bytes caps points 2 and 3. A node whose position falls past the cap loads a checkpoint instead: slower, but
-as safe. Points 2 and 3 decide only speed, so the service may measure the time and the rate by its own clock.
-
-| Log written by a partition | 8 checkpoints | Log kept with `T` = 15 min |
-|----------------------------|--------------:|---------------------------:|
-| 1 MB/s                     | 2.1 GB        | 2.1 GB                     |
-| 10 MB/s                    | 2.1 GB        | 9 GB                       |
-| 100 MB/s                   | 2.1 GB        | 90 GB                      |
-
-A longer window does not always pay: past some length, fetching the changed extents takes less time than replaying the
-log. That length has to be measured, and sets the cap. Log kept longer also holds deleted data longer, which a legal
-purge must count in.
-
-If publishing stalls, the kept log grows. That needs an alarm, and a limit at which the stream stops and the loss of
-cover is reported, rather than entries being dropped silently.
-
-Going back to an earlier point in time, after a faulty delete for example, is another feature. It needs a longer log and
-older checkpoints, and a window in days makes sense there.
-
-## Drives
-
-- **A drive of its own for the WAL** keeps its syncs apart from the store's reads and writes.
-- **That drive then bounds the writes:** 13.1 GB/s is about 105 Gbit/s, less than one 200 Gbit/s card delivers. A
-  set of logs is one file on one drive, so more bandwidth means more sets on more drives.
-- **RAID 5 or 6 for the store** turns writes smaller than a stripe into a read, a parity computation and a write.
-  Extents written whole, out of place and aligned to the stripe avoid that. The group already covers a lost drive, so
-  parity buys a shorter repair, not safety. Compare it with plain striping by measurement.
-
-## What is written before a message is sent
-
-Two small values, and only when they change:
-
-- **the view-number**, when the replica enters a later view;
-- **the nonce**, at each recovery. A counter the service increments atomically gives a fresh one.
-
-Both may live in the service, so a replica needs no disk of its own. A view change or a recovery then depends on the
-service being up. A small local volume avoids that dependence, but must outlive the replica.
-
-## Recovery of one replica
-
-1. Read the view-number and take a new nonce.
-2. If the local volume survived, let the database recover from its WAL. If not, load the latest snapshot. Then load and
-   execute the committed log that follows, up to op-number `c`.
-3. Send `Recovery` with the nonce and `c`.
-4. Wait for `f + 1` responses with that nonce, from the replica's own view or a later one, and for that of the primary
-   of the latest view among them. The primary sends its log after `c`, not the whole log.
-5. Append that part and rejoin.
-
-The copy makes step 4 small; it does not replace it. A replica that rejoined from the copy alone could miss an operation
-it had acknowledged before the crash.
-
-If the primary has already cut its log past `c`, the replica loads a newer snapshot and tries again. The primary should
-keep enough of its log to make that rare.
-
-## Restart of one node for maintenance
-
-Before it stops, the node announces the restart, flushes its log and marks the shutdown as clean. The service holds the
-log from the node's position on. When the node returns:
-
-1. **It opens its own data,** and knows the op-number it covers.
-2. **It loads what it missed from the service:**
-   - the log from its position on, if the service still has it;
-   - otherwise the latest checkpoint and the log after it. Only extents that changed are fetched, since unchanged ones
-     are identical on every replica;
-   - the whole checkpoint and the log after it, if its disk was lost.
-3. **It gets the last entries from the other replicas** and is a full member again. After a clean shutdown it rejoins as
-   a replica that was out of touch; otherwise by the recovery above.
-
-Until step 3 is done, it neither votes nor serves current data: the service lags, and does not know the view.
-
-Only one node restarts at a time, and the next one only once the previous is a full member again. In a group of three,
-the two that remain must both be up for anything to commit, and wait for their disks on every commit (guarded mode).
+**Drives.** A drive of its own for the log keeps its syncs apart from the store's reads and writes. A set of logs is one
+file on one drive, so more bandwidth means more sets on more drives.
 
 ## Loss of all replicas
 
-The example's group stops for good. With the stream, a new group can start from the longest copy, since all are prefixes
-of one log.
+The group stops for good. An operator can start a new one from what is left:
 
-- Operations committed but not yet streamed are lost, although clients saw them succeed. The lag of the stream bounds
-  that loss, so it must be measured and reported.
-- The new group starts in a view above every one written.
-- It may start only once the old group is certain to be gone.
+- **The disks survived:** from the longest flushed log. At most `W` is lost, the entries acknowledged but not yet flushed
+  (V11).
+- **The disks are gone too:** from the latest published checkpoint. Everything committed after it is lost. **This is the
+  case that the dropped log service would have covered.** Placing the replicas where they do not fail together has to
+  prevent it.
 
-This is a procedure of its own, started by an operator, not a case of recovery.
+The new group starts in a view above every one written; the service's copies help to find it. It may start only once the
+old group is certain to be gone. This is an operator's act, not a case of recovery.
 
-## Hazards
+## What UltraGraphDB's designs would have to change
 
-- **Two processes as one replica.** A node that seems dead may still run. Suppose the primary answers the new process,
-  then appends an operation, and the old process acknowledges it. The operation commits, held by the primary and the old
-  process alone. If both then fail, the remaining two replicas start a view without it. Either the old process is
-  certain to have stopped, or acknowledgements carry the nonce and the primary refuses those of an earlier one. The
-  second needs a check of its own.
-- **One service for all replicas** is a shared point of failure for rebuilds and, if it holds the view-numbers, for view
-  changes.
-- **A damaged copy.** Snapshots and log need checksums that recovery verifies.
-- **Snapshots cost.** Taking one must not stall the replica; §5.1 uses copy-on-write.
+Each point is a proposal, open until decided there.
 
-## What the specification needs
+- **V8, a replica that restarts after fast mode:** count only responses from its own stored view or a later one. The text
+  asks for "the latest view" and the nonce, and does not say this.
+- **V8 and the protocol's *Membership*, a replacement with an empty disk:** it starts `recovering` under the old index,
+  and its predecessor's view is nowhere. Let it join through V17 instead.
+- **The planned model `recovery`:** it allows one crash. The flaw needs two, one after the other, as in a rolling update.
+- **V8, a recovering replica that nobody follows:** let it repeat its `StartViewChange` for its stored view.
+- **V8, the nonce:** the start number and a counter in memory replace the part drawn when the log is made and the counter
+  in the record.
+- **The architecture's *Membership is the system group's*:** the config service is now meant to track members as well. One
+  of the two must be the source, and the other a reader.
+- **The config service's specification:** the records and the request above, the key, the refusal of unknown replicas,
+  and a `restore` that carries them.
 
-- The state after a snapshot: a log that starts at an op-number above 1.
-- The store's state apart from the log: an entry is executed once, and only when committed.
-- The stream as a variable that holds a committed prefix and may lag by any amount.
-- `Recovery` with `c`, and a response with the log after `c`.
-- The example's claims, over recoveries from any lagging copy; and that every copy is a prefix of the committed log.
-- A deliberate bug for each rule: streaming uncommitted entries, executing an uncommitted operation, storing the
-  op-number apart from the changes, rejoining from the copy alone, sending before the view-number is written, and two
-  processes as one replica.
+## What the specification here needs
 
-Repeated crashes with several view changes are past what the example's models explore, and are normal in production. The
-claims therefore need a proof as well as a model.
-
-This belongs with the follow-up's other two parts, group change (§7) and rolling updates. A replica that joins is
-rebuilt in the same way, so the snapshots serve all three.
+- A log that starts at an op-number above 1, and the store's state apart from the log: an entry is executed once, and only
+  when committed.
+- A crash that keeps the log on the disk up to some point, and `Recovery` with `c`.
+- A change of the group's members, with epochs (§7).
+- The example's claims, over several crashes and view changes. Those are past what the example's models explore and
+  normal in production, so the claims need a proof as well as a model.
+- A deliberate bug for each rule: sending before the view is written; writing the view to the service and to the disk
+  only when the service is down; counting a response from before the own view; replacing a lost disk under the old number;
+  two processes as one replica; executing an uncommitted operation; storing the op-number apart from the changes.
 
 ## Open questions
 
-- Which service takes the stream: one that appends entries, or an object store that takes batches?
-- If the service also holds the view-number and the nonce, what does one conditional write to it cost?
-- How is a snapshot of the database taken without stalling it, and how often?
-- One copy for the group, or several? UltraGraphDB's replicas hold identical extents, so one upload serves all; several
-  survive a damaged one.
-- How much lag is acceptable when all replicas are lost?
-- What to measure first: a restore of 1 TB from S3 to disk, over HTTPS, with checksums verified. Then the whole rebuild,
-  replay included, against the size of the data.
+- Two processes must never run on one disk. The config service locks its data directory; a search of the storage crates
+  found no such lock. Does the store below them hold one?
+- A disk restored from a backup may go unnoticed, since the service's copy of the view can lag. Is a rule against
+  restoring volumes enough?
+- How is a checkpoint taken without stalling the replica (§5.1 uses copy-on-write), and how often?
+- How long does a node that announced its restart hold back the others' log before it is given up?
