@@ -18,7 +18,8 @@ list](#what-ultragraphdbs-designs-would-have-to-change). Replication is its stag
 - **TigerBeetle is the reference** for the log, the checkpoints, the superblock and the order of storing and sending.
   The exception is damaged blocks, which are the file system's task. [What follows from
   it](#what-follows-from-tigerbeetle).
-- **Rolling updates belong in the specification,** not only in the tests. They close [several blind
+- **Rolling updates belong in the specification,** not only in the tests, and **use epochs:** the version is a part of
+  the group's configuration, so an update is a change of the group. This closes [several blind
   spots](#rolling-updates-in-the-specification) at once.
 - **The config service is the cluster's genesis service.** It runs before anything else, and no cluster starts without
   it. It holds the settings, which its CLI updates, and is meant to track the cluster's members and its rolling updates
@@ -28,18 +29,22 @@ list](#what-ultragraphdbs-designs-would-have-to-change). Replication is its stag
 
 A replica that forgets its view-number can confirm an operation in a view it had already left. The group can then lose a
 committed operation: [the example's notes](../../examples/vsr/paper/README.md#why-the-view-number-survives-a-crash) give
-the behaviour. So two values must survive, and both change rarely:
+the behaviour. So three values must survive, and all of them change rarely:
 
 | Value | Changes | Kept in |
 |---|---|---|
 | The view-number, and the last view in which the replica was normal | at a view change | the superblock |
+| The epoch, with the group's members and version | at a change of the group, or an update | the superblock |
 | The start number, from which the nonce is made | at each start of the process | the config service, with a copy in the superblock |
+
+Each epoch starts in view 0, so a view-number says something only together with its epoch. Where this note compares two
+views, it compares these pairs, the epoch first.
 
 ## The superblock
 
-**Written on every view change, before any message of the new view.** It is the main copy, not a fallback for times when
-the service is down. All orders of two view changes and a restart, with the service up or down at each step and the disk
-kept or lost, give:
+**Written on every view change and for every new epoch, before any message that names them.** It is the main copy, not a
+fallback for times when the service is down. All orders of two view changes and a restart, with the service up or down
+at each step and the disk kept or lost, give:
 
 | Where the view is written | Can a replica read an older view than it announced? | Can the view change while the service is down? |
 |---|---|---|
@@ -94,52 +99,95 @@ superblock, since it cannot ask itself.
 
 ## Who decides the members
 
-- **The group's log decides.** A change of members is an entry that the group commits (§7, V17).
-- **The service proposes and records.** It may ask a group to change, and it notes the outcome. It must never count for a
-  quorum, or tell a replica who its peers are against what the log says: with two sources, two majorities are possible
+- **The group's log decides.** A change of members is an entry that the group commits (§7, V17), and so is a change of
+  the version.
+- **The service proposes and records.** It may ask a group to change, and it notes the outcome. It must never count for
+  a quorum, or tell a replica who its peers are against what the log says: with two sources, two majorities are possible
   that share no replica.
 
-**A rolling update** is a sequence the service keeps: which nodes run the new version, which one is restarting, which
-come next. The next node restarts only once the previous one is a full member of all its groups again. The service
-orders the steps and decides nothing about safety, so losing it in the middle only pauses the update.
+**A rolling update** is a sequence the service keeps: which nodes have the new program, which one is restarting, which
+come next. The next node restarts only once the previous one is a full member of all its groups again. After the last
+node, the service asks each group to [switch](#rolling-updates-in-the-specification). It orders the steps and decides
+nothing about safety, so losing it in the middle only pauses the update.
 
 ## Rolling updates in the specification
 
-An update restarts every replica once, one after the other, while two versions work side by side. No example covers
-this, and a test finds only the orders that it happens to try.
+An update restarts every replica, one after the other, while two versions are in use. No example covers this, and a test
+finds only the orders that it happens to try.
 
-**The switch is an entry of the log,** as in TigerBeetle. Each replica says which versions it can run. Once all of them
-can run the new one, the primary proposes the switch. Every entry before it is executed by the old version, every entry
-after it by the new one, on each replica and at any time, also when a replica repeats the log after a restart. So a new
-program has to bring the old version along.
+**The version is a part of the group's configuration.** The epoch (§7) numbers a group's configurations: who its members
+are, and now also which version they run. A rolling update is then a change of the group that keeps its members. One
+mechanism serves both, with one specification and one proof.
 
-Agreement on the switch then needs no proof of its own: it follows from the agreement on the log.
+1. **Distribute.** Node by node, the new program replaces the old one. It contains both versions and continues with the
+   group's present one. The group serves its clients.
+2. **Switch.** Once every member has reported that it can run the new version, the primary writes the change into the
+   log. It is the last entry of its epoch, and the primary accepts no more requests. Waiting for every member is not
+   needed for safety: a member that cannot run the new version would drop out of the group.
+3. **Hand over.** Once the change is committed, each replica completes its log up to that entry, executes it with the
+   old version and stores the result as a checkpoint. Then it writes the new epoch, with its configuration and view 0,
+   into the superblock. Only after that does it take part in the new epoch, with the new version.
+4. **Continue.** The group accepts requests again once a majority has reached the new epoch, its primary among them.
+
+So the replicas switch at the same position in the log, each in its own time. One that was away learns of the new epoch
+from the first answer it receives. It fetches the rest of the old log, or it starts the new version and fetches a
+checkpoint of the new epoch. A checkpoint is sent only as the version of its epoch wrote it, and never converted for an
+older one.
+
+**Two versions never work in the same epoch.** Every message names its epoch. A replica refuses a message of an earlier
+one and answers with the new one. The versions meet only in the handover: in the notice of a new epoch, and in the
+transfer of log and checkpoint. The format of that notice never changes, and neither does the place of the epoch in a
+message and in the superblock. The new version reads the log and the checkpoints of the one before it.
+
+**TigerBeetle's update follows the same pattern without epochs.** Its switch happens at the first checkpoint whose last
+32 entries are all update entries, since a restart executes those entries again. Meanwhile, replicas of both versions
+exchange ordinary messages. Jepsen found two crashes that come from this contact:
+
+- **A message type that the newer replica no longer knew** (#2763). Epochs rule this out.
+- **A checkpoint that a newer replica sent to an older one in the old format,** with a part left empty (#2745). Epochs
+  do not rule this out by themselves, since it belongs to the handover. The rule above on checkpoints does.
 
 | Blind spot | In the specification |
 |---|---|
 | **Many restarts in a row.** The flaw in the published recovery needs two crashes of different replicas, and an update makes them on purpose | no limit on crashes in the proof; in the model, each replica restarts at least once |
-| **One entry, two results,** because two versions executed it | each replica notes the version with which it executed an entry |
-| **A replica that was behind** receives a state from after the switch, or repeats the log across it | a state carries its version; the replica takes over both or neither |
-| **A second update** begins before the first is complete, or a replica crashes in the middle | the switch can be proposed at any time and more than once |
-| **Back to the old program** | possible until the switch is committed. Afterwards, a program that cannot run the new version refuses to start |
-| **A message from the other version** | it names its version, and a replica that does not know the version refuses it |
+| **One entry, two results,** because two versions executed it | an entry belongs to one epoch, and the epoch names the version |
+| **A replica that was behind** receives a checkpoint from after the switch | the checkpoint names its epoch; the replica takes over both or neither |
+| **A crash during the switch** | the superblock holds the old epoch or the new one, each with its version |
+| **Two primaries:** the old epoch can still change its view while the new one serves | the old one accepts no request, since its last entry is the change; the new one starts in view 0 (§8.3) |
+| **A second update** begins before the first is complete | a change names the epoch in which it was requested, and is refused in any other |
+| **A client repeats a request** across the switch | the table of clients is a part of the state that is handed over |
+| **Back to the old program** | possible until the change is committed. Afterwards, a program that cannot run the group's version refuses to start |
 
 **Claims:**
 
-1. Two replicas that have executed the same entry used the same version.
-2. No replica executes an entry with a version that it cannot run. It waits.
-3. Everything the example claims, across any number of updates.
+1. Two replicas in the same epoch have the same configuration, and started it from the same log.
+2. A replica executes each entry with the version of the entry's epoch.
+3. An operation committed in one epoch keeps its op-number in all later ones.
+4. Everything the example claims, across any number of epochs.
 
-**Deliberate bugs:** each replica switches as soon as it has the new program; the switch is proposed before all can run
-it; a state is taken over without its version; a replica goes back after the switch.
+**Deliberate bugs:** a replica uses the new version as soon as it has the program; the primary accepts a request after
+the change; a replica takes part in the new epoch before its log is complete, or before its superblock names the epoch;
+it accepts a message of an earlier epoch; the new epoch continues in the view of the old one; a checkpoint is taken over
+without its epoch, or by the old version.
 
-**What stays with the simulator:** two programs that really differ, built from two versions of the source, with their
-formats on disk and on the wire. A message type that the new program no longer knows is an error of this kind, and
-Jepsen found one.
+**The proof.** Inside an epoch, the protocol is the example's, so the example's proof shows the way. The handover is
+new, and the paper argues for it only in words (§8.3). It argued for its recovery in the same way, and the recovery had
+a flaw.
 
-**Open:** an update that changes the protocol itself, not only what is executed or stored. Then two different `Step`s
-work side by side, and the specification has to contain both. Until that is settled, an update may not change the
-protocol.
+**The protocol itself may change as well,** since all replicas of an epoch run the same `Step`. The new protocol needs
+its own proof, and so does the handover to it. This is expected, not shown.
+
+**What remains:**
+
+- **An error in the new version** meets every replica at the same entry, and there is no way back. So, before the
+  switch, the new version executes the real log on a copy of one replica's disk.
+- **The pause.** The group accepts no request during the handover. TigerBeetle's documentation gives about 5 seconds for
+  its own.
+- **Two programs that really differ.** The simulator runs groups built from two versions of the source, with their
+  formats on disk and on the wire.
+
+**Open:** a node serves many groups, and each one switches by itself. So one process runs both versions side by side
+until its last group has switched. TigerBeetle has one group in a process and starts the other program instead.
 
 ## Recovery of one replica
 
@@ -235,6 +283,7 @@ Read in its source at commit `d5d023ae` of 2026-12-16; nothing was run.
 | When is a checkpoint taken? | every 960 entries. The log is a ring of 1,024, and the rest is the margin that keeps an entry until a quorum has the next checkpoint | `src/constants.zig`, `vsr_checkpoint_ops` |
 | How does it avoid a stall? | changed blocks go to free places as the work proceeds. The checkpoint then replaces the superblock, which points to them | `docs/internals/data_file.md` |
 | What if a write or a sync fails? | the process ends, and a new start reads the disk | `src/storage.zig` |
+| When does a new version take over? | at a checkpoint, after an update entry in the log. The superblock holds the version | `src/vsr/replica.zig`, `release_for_next_checkpoint` |
 
 **Only a promise has to wait for the disk.** The primary sends a new entry on while it still writes the entry itself. Our
 [rule 4](../../docs/PROOF_TRANSFER.md#what-the-calling-program-must-do) holds back every message, which costs one write
@@ -291,6 +340,9 @@ Each point is a proposal, open until decided there.
   in the record.
 - **The architecture's *Membership is the system group's*:** the config service is now meant to track members as well. One
   of the two must be the source, and the other a reader.
+- **V17 and the architecture's *Rolling upgrades*:** the switch to a new version is a committed operation there already.
+  Let it be a change of the configuration, which then names the version, so that the version belongs to the epoch. The
+  finalize step for the whole cluster stays, and comes after the last group has switched.
 - **The config service's specification:** the records and the request above, the key, the refusal of unknown replicas,
   and a `restore` that carries them.
 
@@ -299,8 +351,8 @@ Each point is a proposal, open until decided there.
 - A log that starts at an op-number above 1, and the store's state apart from the log: an entry is executed once, and only
   when committed.
 - A crash that keeps the log on the disk up to some point, and `Recovery` with `c`.
-- A change of the group's members, with epochs (§7).
-- [Rolling updates](#rolling-updates-in-the-specification): versions, and the switch as an entry of the log.
+- Epochs (§7): a change of the group's members, and of its version in a [rolling
+  update](#rolling-updates-in-the-specification).
 - The example's claims, over several crashes and view changes. Those are past what the example's models explore and
   normal in production, so the claims need a proof as well as a model.
 - The two conditions for [sending an entry early](#what-follows-from-tigerbeetle).
