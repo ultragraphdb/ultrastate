@@ -1,7 +1,7 @@
 # Next: the proofs of the other examples
 
 The Synod is proved safe for every size, and its proof holds for a generated crate whose check passes
-([`docs/PROOF_TRANSFER.md`](../../docs/PROOF_TRANSFER.md)). Multi-Paxos, Viewstamped Replication and Raft
+([`../../../docs/PROOF_TRANSFER.md`](../../../docs/PROOF_TRANSFER.md)). Multi-Paxos, Viewstamped Replication and Raft
 come next. Their specifications are model-checked within bounds, not proved. Multi-Paxos is on hold;
 no work on any of the three has started.
 

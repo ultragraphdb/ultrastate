@@ -31,4 +31,4 @@ The model has 3,085,868 distinct states, reached at depth 59. The check
 holds `TypeOK`, `Consistent` and `OutcomeChosen`, and the refinement of
 `Voting`. It took 7 min 37 s and at most 1.23 GB on 8 workers (6 min 38 s and
 992 MB with `lib` alone, 2026-12-13);
-`openspec/notes/2026-12-11-checker-evaluation-data.md` has the runs.
+`../../../../openspec/notes/archive/2026-12-11-checker-evaluation-data.md` has the runs.

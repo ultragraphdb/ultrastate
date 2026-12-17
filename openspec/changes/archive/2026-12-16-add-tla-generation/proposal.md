@@ -6,7 +6,7 @@ check them, but the code is still written by hand, and nothing holds it to the s
 was checked against. The Synod spike showed the gap can close. Rust generated from a TLA+ node
 spec matched the spec's cluster: the same state graph on all 3,085,868 states, explored in 2 s.
 `tla-rs` needed 6 min 38 s to check the same cluster
-(`openspec/notes/2026-12-11-design.md`, *Evidence*).
+(`../../../notes/archive/2026-12-11-design.md`, *Evidence*).
 
 ## What Changes
 

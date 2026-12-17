@@ -29,4 +29,4 @@
 ## Next
 
 The other examples come next. Their check crates are generated again here, because the old ones no longer
-compile. Their proofs follow, and so do the six receipts of all examples, the Synod's included. `openspec/notes/2026-12-16-next-examples.md` lists what is open.
+compile. Their proofs follow, and so do the six receipts of all examples, the Synod's included. `../../../notes/archive/2026-12-16-next-examples.md` lists what is open.

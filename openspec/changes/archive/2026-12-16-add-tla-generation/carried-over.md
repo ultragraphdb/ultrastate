@@ -5,7 +5,7 @@ code. It replaces `add-core-generation`, which did the same from Lean. This
 file lists what the new design starts from: the code that stays, the
 requirements that hold whatever the source language, and the lessons the
 Lean pipeline paid for. It decides nothing; the design draft,
-[`2026-12-11-design.md`](../../../notes/2026-12-11-design.md),
+[`2026-12-11-design.md`](../../../notes/archive/2026-12-11-design.md),
 decides what to adopt.
 
 ## Built, and kept

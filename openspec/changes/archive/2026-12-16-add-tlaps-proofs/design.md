@@ -145,7 +145,7 @@ it is arm64.
 - **What was hard:** the invariant. It must hold in every state and be strong enough to prove itself across each
   step, while `tla-rs` can refute a clause but not show that it is inductive. The quorum argument was the smaller
   part; most obligations are about messages that stay true while other priests move.
-- **Next (D7):** the other examples, see `openspec/notes/2026-12-16-next-examples.md`.
+- **Next (D7):** the other examples, see `../../../notes/archive/2026-12-16-next-examples.md`.
 
 ## Critical-thinking review
 

@@ -6,10 +6,10 @@ replaces it with TLA+, the language those engineers use, and reuses what carried
 (`carried-over.md`): the explorer `ultrastate_sweep`, the requirements on generated Rust, and the
 examples' method.
 
-The design was drafted and tested in `openspec/notes/2026-12-11-design.md`, which holds the
+The design was drafted and tested in `../../../notes/archive/2026-12-11-design.md`, which holds the
 evidence for every decision below. The generator's code style is in
-`openspec/notes/2026-12-13-generator-code-style.md`, and the measurements are in
-`openspec/notes/2026-12-11-checker-evaluation-data.md`. The spike that tested the premise, removed
+`../../../notes/archive/2026-12-13-generator-code-style.md`, and the measurements are in
+`../../../notes/archive/2026-12-11-checker-evaluation-data.md`. The spike that tested the premise, removed
 once the generator replaced it, is in the repository's history at `ad8360c`, in
 `openspec/changes/add-tla-generation/spike/`:
 - `gen2`, the generator;

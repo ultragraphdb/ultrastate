@@ -55,4 +55,4 @@ specification or a generated crate stops the work for a decision.
 
 ## Next
 
-Multi-Paxos, Viewstamped Replication and Raft come next. `openspec/notes/2026-12-16-next-examples.md` says what carries over and what each needs.
+Multi-Paxos, Viewstamped Replication and Raft come next. `../../../notes/archive/2026-12-16-next-examples.md` says what carries over and what each needs.

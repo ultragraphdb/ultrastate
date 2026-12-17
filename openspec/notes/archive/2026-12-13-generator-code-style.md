@@ -3,7 +3,7 @@
 How the Rust that the generator prints from a `TLA-core` specification looks, and why. The rules
 come from the code generators of avionics (SCADE KCG, Vélus, Simulink Embedded Coder), from
 NASA's Power of Ten, from the Safety-Critical Rust Coding Guidelines, and from this repository's
-`ULTRA_STYLE.md`, `TIGER_STYLE.md` and `AGENTS.md`. The second generator spike (`gen2`) follows
+`../../../ULTRA_STYLE.md`, `TIGER_STYLE.md` and `AGENTS.md`. The second generator spike (`gen2`) follows
 them; its output for the Synod priest is the crate `paxos_single` in
 `examples/paxos/paxos_single/out/paxos_single`, and the measurements below are of that crate.
 
@@ -83,7 +83,7 @@ that output small, total and easy to read, so the check is cheap and a reviewer 
 
    The crate is committed: the checks hold for this code, and a change to the specification or
    the generator shows as a diff of the Rust. The header's `Command:` line records the run, with
-   paths from the repository's root, and `make check-generated` (`scripts/check-generated.py`)
+   paths from the repository's root, and `make check-generated` (`../../../scripts/check-generated.py`)
    checks the committed crates:
    - every file against its recorded hash, which needs only Python and catches a hand edit;
    - if `ULTRASTATE_GENERATOR` names the generator binary, a replay of the command into a
@@ -98,7 +98,7 @@ that output small, total and easy to read, so the check is cheap and a reviewer 
     the crate to `out/<name>/` and names it `<name>`: Cargo requires unique package names in a
     workspace, so each generated crate takes its own (`paxos_single` for the Synod priest). By
     default the crate is one `lib.rs`. With
-    `--multiple_out_files` it takes the layout of `AGENTS.md`:
+    `--multiple_out_files` it takes the layout of `../../../AGENTS.md`:
     - `src/types/` holds one module per type. A type with getters or trait impls gets a folder,
       with its `From` impls in `<type>_from.rs` and `Message`'s index in `message_index.rs`;
     - `src/step/` holds `step` and one module per arm;
@@ -177,4 +177,4 @@ successor check each side has 15,662,381 edges.
 - [Ferrocene](https://www.github.com/ferrocene/ferrocene)
 - Rust blog, [*What does it take to ship Rust in safety-critical?*](https://blog.rust-lang.org/2026/01/14/what-does-it-take-to-ship-rust-in-safety-critical)
 - Rust Cookbook, [safety-critical recipes](https://rust-lang-nursery.github.io/rust-cookbook/safety_critical.html)
-- This repository: `ULTRA_STYLE.md`, `TIGER_STYLE.md`, `AGENTS.md`
+- This repository: `../../../ULTRA_STYLE.md`, `TIGER_STYLE.md`, `AGENTS.md`
