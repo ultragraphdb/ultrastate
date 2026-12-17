@@ -106,7 +106,7 @@ class Fresh(unittest.TestCase):
                 self.generated(f"{out}/{crate}/Cargo.toml", "[package]\n", "#")
                 self.generated(f"{out}/{crate}/src/lib.rs", "fn f() {}\n")
         self.write("gen", "#!/bin/sh\nfor to; do :; done\n"
-                          f"echo \"$*\" >> '{self.root}/calls'\ncp -R '{self.root}/fresh/' \"$to\"\n")
+                          f"echo \"$*\" >> '{self.root}/calls'\ncp -R '{self.root}/fresh/.' \"$to\"\n")
         (self.root / "gen").chmod(0o755)
 
     def write(self, path, text):
