@@ -349,7 +349,7 @@ needs a small specification of its own.
 |---|---|
 | `apply` reads the clock, draws a random number or depends on the order of a hash map, so replicas drift apart | such values travel in the command. The simulation compares the replicas' states at each commit number |
 | Reading from the primary's memory, which may no longer be the primary | every read goes through the log at first. Faster reads follow, specified like `raft_reads` |
-| Taking "no answer" for "not done" | `call` repeats the request under its number. If it gives up, its error says that the outcome is unknown |
+| Taking "no answer" for "not done" | `call` repeats the request under its number until a deadline, and then returns "no response" |
 | A group of another size | the size is fixed when the crate is generated. Crates for three and five are offered ready-made |
 
 ## Then: VSR for UltraGraphDB

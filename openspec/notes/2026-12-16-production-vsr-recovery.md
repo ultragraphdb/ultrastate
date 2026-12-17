@@ -15,6 +15,9 @@ list](#what-ultragraphdbs-designs-would-have-to-change). Replication is its stag
 - **No service takes the log.** An earlier version of this note streamed snapshots and the committed log to a service
   outside the group. That is dropped as too brittle. [What it would have covered](#loss-of-all-replicas) is named below.
 - **The superblock holds the view-number,** on each replica's own disk, as in TigerBeetle.
+- **TigerBeetle is the reference** for the log, the checkpoints, the superblock and the order of storing and sending.
+  The exception is damaged blocks, which are the file system's task. [What follows from
+  it](#what-follows-from-tigerbeetle).
 - **The config service is the cluster's genesis service.** It runs before anything else, and no cluster starts without
   it. It holds the settings, which its CLI updates, and is meant to track the cluster's members and its rolling updates
   as well. It is not fully developed and may get another name.
@@ -181,6 +184,46 @@ behind (`W`), and at `W` = 0 the wait is back.
 **Drives.** A drive of its own for the log keeps its syncs apart from the store's reads and writes. A set of logs is one
 file on one drive, so more bandwidth means more sets on more drives.
 
+## What follows from TigerBeetle
+
+Read in its source at commit `d5d023ae` of 2026-12-16; nothing was run.
+
+| Question | TigerBeetle | Source |
+|---|---|---|
+| When does a replica acknowledge an entry? | once the entry is in its log on disk | `docs/internals/vsr.md`, *Protocol: Normal* |
+| What is batched? | about 8,000 transfers in one entry of at most 1 MiB, so one write serves all of them | `docs/ARCHITECTURE.md` |
+| When is a checkpoint taken? | every 960 entries. The log is a ring of 1,024, and the rest is the margin that keeps an entry until a quorum has the next checkpoint | `src/constants.zig`, `vsr_checkpoint_ops` |
+| How does it avoid a stall? | changed blocks go to free places as the work proceeds. The checkpoint then replaces the superblock, which points to them | `docs/internals/data_file.md` |
+| What if a write or a sync fails? | the process ends, and a new start reads the disk | `src/storage.zig` |
+
+**Only a promise has to wait for the disk.** The primary sends a new entry on while it still writes the entry itself. Our
+[rule 4](../../docs/PROOF_TRANSFER.md#what-the-calling-program-must-do) holds back every message, which costs one write
+of waiting for each entry. Sending early is safe under two conditions, and the specification has to state both:
+
+1. **The primary counts itself only once its own write is done.** The example counts it at once, since its log is not on
+   a disk.
+2. **A primary that starts again changes the view.** If it went on in its old view, it could have lost an entry that it
+   had sent, and give the same op-number to another request. TigerBeetle moves to the next view when it opens its file.
+
+An acknowledgement and every message that names a new view always wait.
+
+**Damaged blocks.** TigerBeetle expects them, and replicas repair each other. Here, a replica that cannot read its log
+leaves the group and is replaced. This is as safe, as long as the file system reports the damage. The price is that the
+replica is missing until then. The gain is a smaller protocol and a smaller proof.
+
+### What Jepsen found
+
+[Jepsen's report](https://jepsen.io/analyses/tigerbeetle-0.16.11) of 2025-06-06 found no error in the protocol and calls
+the architecture sound. Its findings lie elsewhere:
+
+| Finding | What follows here |
+|---|---|
+| A replica whose disk was lost was formatted anew and rejoined: five acknowledged transfers were gone in one run. A command for this case exists since | [a replica that lost its disk](#a-replica-that-lost-its-disk) joins as a new member |
+| Three crashes during updates | the simulator runs groups in which replicas have two versions, and updates them one by one |
+| With one replica down, a request took 10 seconds and more | the simulated group also measures how long a request takes while one replica is missing |
+| Queries left out results, on healthy clusters too | the store is compared with a simple model, since no proof of the protocol covers it |
+| A client repeats its request forever | the client has a deadline and then reports that there was no response. This needs no specification |
+
 ## Loss of all replicas
 
 The group stops for good. An operator can start a new one from what is left:
@@ -219,7 +262,9 @@ Each point is a proposal, open until decided there.
 - A change of the group's members, with epochs (§7).
 - The example's claims, over several crashes and view changes. Those are past what the example's models explore and
   normal in production, so the claims need a proof as well as a model.
-- A deliberate bug for each rule: sending before the view is written; writing the view to the service and to the disk
+- The two conditions for [sending an entry early](#what-follows-from-tigerbeetle).
+- A deliberate bug for each rule: sending before the view is written; a primary that counts its own entry before it is
+  written, or that goes on in its old view after a restart; writing the view to the service and to the disk
   only when the service is down; counting a response from before the own view; replacing a lost disk under the old number;
   two processes as one replica; executing an uncommitted operation; storing the op-number apart from the changes.
 
@@ -229,5 +274,4 @@ Each point is a proposal, open until decided there.
   found no such lock. Does the store below them hold one?
 - A disk restored from a backup may go unnoticed, since the service's copy of the view can lag. Is a rule against
   restoring volumes enough?
-- How is a checkpoint taken without stalling the replica (§5.1 uses copy-on-write), and how often?
 - How long does a node that announced its restart hold back the others' log before it is given up?
