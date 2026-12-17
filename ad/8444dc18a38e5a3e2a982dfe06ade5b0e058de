@@ -1,0 +1,22 @@
+book/src/single-decree-paxos.md
+  s_ce6e3c551dabc7::t_3f885c44c24203 1-186,189-225,227-231,235-273
+  s_ce6e3c551dabc7::t_3b47a06e119b51 187-188,226,232-234
+book/src/SUMMARY.md
+  s_ce6e3c551dabc7::t_3f885c44c24203 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ad8444dc18a38e5a3e2a982dfe06ade5b0e058de",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
