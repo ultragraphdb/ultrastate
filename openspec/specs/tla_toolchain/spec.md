@@ -3,7 +3,6 @@
 ## Purpose
 The tools the generator and the checks rest on: `tla-rs` pinned by commit, the gate that compares it with
 TLC's recorded results, runs bounded in memory, and the library modules kept in the repository.
-
 ## Requirements
 ### Requirement: tla-rs pinned by commit
 The workspace SHALL depend on bbcvc's `tla-rs` as a git dependency pinned to a commit
@@ -20,9 +19,10 @@ generated counts, the depth and the counterexample length. The gate covers:
 - the 15 models of the evaluation (tlaplus/Examples `efba04f`);
 - every specification in this repository.
 
-CI SHALL rerun the gated models against the pinned `tla-rs`, and any difference SHALL fail the
-build. The gate SHALL include a fixture whose recorded result is deliberately wrong, which the
-gate must refuse. It SHALL also include `tla-rs`'s deadlock check on at least one model.
+CI SHALL run the gated models against the pinned `tla-rs`, the scheduled ones when their receipt is not
+current, and any difference SHALL fail the build. The gate SHALL include a fixture whose recorded result
+is deliberately wrong, which the gate must refuse. It SHALL also include `tla-rs`'s deadlock check on at
+least one model.
 
 #### Scenario: The pinned commit agrees
 - **WHEN** the gate runs on the pinned commit
@@ -57,4 +57,23 @@ CommunityModules' modules. A check SHALL run from the repository alone.
 #### Scenario: Checking from the repository
 - **WHEN** `tla-rs` checks `MCSynodCluster` from `spec/config/` with `--library .. --library ../lib`
 - **THEN** every imported module resolves from `spec/`, `spec/lib/` or `tla-rs`'s standard modules
+
+### Requirement: A receipt for the scheduled models
+The gate SHALL write `conformance/scheduled.receipt.md` with an entry for each scheduled model that passed: the SHA-256
+of its row in `expected.tsv` and of each file the model reads, the `tla-rs` version and the SHA-256 of
+`conformance/refused/gate.txt`. Its last line SHALL hold the SHA-256 of every byte above that line. It SHALL say that
+the `tla-rs` version is the one the repository pins, which the gate does not read from the binary.
+
+An entry is current when the receipt's own SHA-256 matches, each hash is that of the file in the checkout, and the
+`tla-rs` version is the pinned one. The nightly run SHALL check the scheduled models without a current entry, and no others.
+`conformance/refused/gate.txt` SHALL name each self-test the gate must refuse, and the gate SHALL fail when the two
+differ.
+
+#### Scenario: A recorded count changes
+- **WHEN** the row `RaftCluster` of `expected.tsv` changes
+- **THEN** the nightly run checks `RaftCluster` and no other scheduled model
+
+#### Scenario: Another tla-rs
+- **WHEN** the pinned `tla-rs` changes
+- **THEN** no entry is current, and the nightly run checks every scheduled model
 

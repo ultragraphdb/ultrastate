@@ -42,7 +42,7 @@ cases differ, or when it accepts one of them.
 
 #### Scenario: One proof among several
 - **WHEN** the gate runs and only Multi-Paxos's proof has no current record
-- **THEN** the gate proves Multi-Paxos's and reports the other three as current
+- **THEN** the gate proves Multi-Paxos's and reports the others as current
 
 #### Scenario: A night with a proof in progress
 - **WHEN** the nightly run starts, and the only proof without a current record has no record

@@ -75,6 +75,7 @@
 - [x] 7.3 Offer each new receipt for download, name it in the summary, and keep it in the cache
 - [x] 7.4 An input of the manual run that checks everything again, by the verifying targets where a receipt is current
 - [ ] 7.5 Commit the receipts of the first nightly run, then confirm that the next one stops after the comparison
+  (deferred on 2026-12-17: it needs two nights of CI)
 
 ## 8. The documents
 

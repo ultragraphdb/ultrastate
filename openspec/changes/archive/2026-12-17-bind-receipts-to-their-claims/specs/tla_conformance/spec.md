@@ -126,9 +126,9 @@ themselves, so its states generated less the initial ones SHALL equal the succes
 on the states compared. A property SHALL be called a refinement of a module `M` only when it is
 `I!D` with `I == INSTANCE M` and `D`'s initial predicate and action `[][A]_v` are `M`'s.
 A run in which any check fails SHALL write no receipt, exit
-non-zero and print the failures. Everything but the information about the run and the receipt's own SHA-256 SHALL depend only on
-the checks' results and the files they read, and a verifying run, made on demand, SHALL fail unless it reproduces
-the committed receipt apart from these.
+non-zero and print the failures. Everything but the information about the run and the receipt's own
+SHA-256 SHALL depend only on the checks' results and the files they read, and a verifying run, made on
+demand, SHALL fail unless it reproduces the committed receipt apart from these.
 
 #### Scenario: Receipt after a passing run
 - **WHEN** the conformance checks pass on `paxos_single`

@@ -80,10 +80,10 @@ A departure not listed SHALL be a defect of the model.
 - **THEN** its `paper/README.md` lists the sections in scope, the claims and every departure; its `spec/` checks from the repository alone; and its `out/paxos_single/` crate passes the conformance checks
 
 ### Requirement: CI budgets
-Each example's default run SHALL finish within ten minutes on a GitHub-hosted runner, all its
-sizes included, the examples in parallel jobs, and SHALL compare the example's crates with a fresh generation. The library's own checks SHALL finish within three
-minutes. Larger bounds SHALL run on a schedule, when their receipt is not current, or on demand. Each push SHALL
-compare every receipt and proof record with the files it names.
+Each example's default run SHALL finish within ten minutes on a GitHub-hosted runner, all its sizes included,
+the examples in parallel jobs, and SHALL compare the example's crates with a fresh generation. The library's
+own checks SHALL finish within three minutes. Larger bounds SHALL run on a schedule, when their receipt is not
+current, or on demand. Each push SHALL compare every receipt and proof record with the files it names.
 
 #### Scenario: Single-decree Paxos in CI
 - **WHEN** the example's default run executes on CI

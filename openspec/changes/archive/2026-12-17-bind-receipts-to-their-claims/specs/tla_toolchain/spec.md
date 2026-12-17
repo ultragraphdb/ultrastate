@@ -27,9 +27,10 @@ generated counts, the depth and the counterexample length. The gate covers:
 - the 15 models of the evaluation (tlaplus/Examples `efba04f`);
 - every specification in this repository.
 
-CI SHALL run the gated models against the pinned `tla-rs`, the scheduled ones when their receipt is not current, and
-any difference SHALL fail the build. The gate SHALL include a fixture whose recorded result is deliberately wrong, which the
-gate must refuse. It SHALL also include `tla-rs`'s deadlock check on at least one model.
+CI SHALL run the gated models against the pinned `tla-rs`, the scheduled ones when their receipt is not
+current, and any difference SHALL fail the build. The gate SHALL include a fixture whose recorded result
+is deliberately wrong, which the gate must refuse. It SHALL also include `tla-rs`'s deadlock check on at
+least one model.
 
 #### Scenario: The pinned commit agrees
 - **WHEN** the gate runs on the pinned commit

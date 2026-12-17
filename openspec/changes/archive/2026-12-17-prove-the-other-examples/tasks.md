@@ -21,4 +21,4 @@
 - [x] 4.1 `docs/PROOF_TRANSFER.md`: the restart event and the stored fields of each example
 - [x] 4.2 The main README and the examples' READMEs
 - [x] 4.3 The proof gate over all four examples from an empty cache: 9,106 obligations in 13 min 41 s
-- [ ] 4.4 The proof job on GitHub within its time limit
+- [x] 4.4 The proof job on GitHub within its time limit: 25 of 120 minutes on 2026-12-17
