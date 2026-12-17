@@ -78,7 +78,7 @@ It does four things today. Each gets a home that needs no feature:
 |---|---|
 | The simulator | `longshore_sim` |
 | The digest of a state, about 1,800 lines in eight crates | ordinary code, always compiled |
-| `heard`, a field of a TLS stream that only explorations read | the existing `--cfg longshore_explore`, which only the explorations' builds set |
+| `heard`, a field of a TLS stream that only explorations read | the existing feature `seeded-tls`, without which the field says nothing |
 | Resetting the engine after a power loss | an ordinary method of the engine |
 
 **Why a feature is the wrong tool here.** Cargo turns a feature on for a whole program as soon as one crate asks for it.
@@ -86,9 +86,11 @@ So one crate's test tool can change the types of another crate. In UltraGraphDB,
 already changes behaviour: with `sim`, its log accepts a setting on macOS that it otherwise refuses.
 
 **Why the digest may always be there.** It is like an implementation of `Debug`: a view of private state that only its
-own crate can write. It needs no simulator and no dependency. Unused, it costs a program nothing. One of Longshore's
-example programs, built with and without the feature, has the same code size (2,146,304 bytes). Longshore's crates took
-0.4 s longer to build, 3.3 s instead of 2.9 s, with the whole simulator included.
+own crate can write. It needs no simulator and no dependency. Unused, it costs a program nothing: one of Longshore's
+example programs has 1,506,664 bytes of code without the feature and 1,506,344 with it. Longshore's crates took 0.4 s
+longer to build, 3.3 s instead of 2.9 s, with the whole simulator included. Longshore's specification `io-backends`
+forbids the digest in builds without `sim`. The reason was caution, to add nothing to the public API, and the user has
+dropped the requirement.
 
 The three files that name `SimIo` become generic over any I/O that has a digest. Its documentation says that the value
 of a digest may change with any release.
@@ -222,9 +224,10 @@ rules of the disk.
 
 ### D11. Three repositories
 
-This change is carried out in UltraState. Longshore gets its own OpenSpec change, `remove-sim-feature`, for steps 1 and
-3, since its specifications `simulated-disk` and `model-checking` change too. In UltraGraphDB, only the plan of stage
-6.5 changes now. Nothing is written in either repository before the user agrees there.
+This change is carried out in UltraState. Longshore has its own OpenSpec change, `remove-sim-feature`, for steps 1 and
+3. Four of its specifications change too: `io-backends`, `simulated-disk`, `model-checking` and `tls-providers`. Its
+planned change `add-http2` no longer puts a test server behind `sim`. In UltraGraphDB, only the plan of stage 6.5
+changes now. Nothing is written there before the user agrees.
 
 **What UltraGraphDB will need.** `SimStorage` stays as it is, for the tests that use it. The grid's faults come from
 `ultrastate_sim`, behind UltraGraphDB's own storage trait. Two things are missing for that and are added when stage 6.5

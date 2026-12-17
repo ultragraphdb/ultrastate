@@ -2,14 +2,14 @@ Groups 1 and 4 change Longshore and need the user's agreement there. Groups 1 an
 
 ## 1. Longshore: the feature `sim` goes
 
-- [ ] 1.1 The user agrees to a change in Longshore; propose it there as `remove-sim-feature`, with its specifications
-  `simulated-disk` and `model-checking` (D11)
+- [x] 1.1 The user agrees to a change in Longshore; propose it there as `remove-sim-feature`, with the four
+  specifications that change (D11)
 - [ ] 1.2 Record what has to stay: the names of all tests, the trace hashes, the states and time of each exploration,
   the 17 bugs found, all at one commit, in a file of that change
 - [ ] 1.3 The digest as ordinary code in `longshore_common`, for any engine whose world has a digest; the public getters
   for `ListenOpts` and the engine's limits, and its reset (D3)
 - [ ] 1.4 The digests of the other seven crates without the feature; the three `check` files generic; `heard` under
-  `--cfg longshore_explore`
+  the feature `seeded-tls`
 - [ ] 1.5 `longshore_sim`, not published: the simulator, with `SimIo` as a type of its own that hands on every method of
   `Io`, checked by the lint (D4), and the 47 test files that belong to it
 - [ ] 1.6 The tests, benchmarks and fuzzing targets import `longshore_sim`; the feature, the crates' dependencies on
