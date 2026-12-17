@@ -1,0 +1,149 @@
+examples/vsr/proof/VsrRecovery.tla
+  s_7fe132aa4b94e0::t_e2e38313343212 1-308
+examples/vsr/proof/VsrAssumptions.cfg
+  s_7fe132aa4b94e0::t_e2e38313343212 1-13
+examples/vsr/proof/VsrStarts.tla
+  s_7fe132aa4b94e0::t_e2e38313343212 1-288
+examples/README.md
+  s_7fe132aa4b94e0::t_cfa78e9a25a3c4 10,13
+openspec/changes/prove-the-other-examples/specs/tla_proofs/spec.md
+  s_7fe132aa4b94e0::t_cfa78e9a25a3c4 1-40
+examples/paxos/paxos_multi/proof/ParliamentMessages.tla
+  s_7fe132aa4b94e0::t_552685c4d2f012 1-299
+README.md
+  s_7fe132aa4b94e0::t_89e2b5fb2ce862 89-98,112-114
+openspec/changes/prove-the-other-examples/design.md
+  s_7fe132aa4b94e0::t_cfa78e9a25a3c4 1-29
+examples/vsr/proof/VsrMoves.tla
+  s_7fe132aa4b94e0::t_e2e38313343212 1-355
+examples/paxos/paxos_multi/proof/ParliamentMajorities.tla
+  s_7fe132aa4b94e0::t_552685c4d2f012 1-127
+examples/paxos/paxos_multi/proof/assumptions.txt
+  s_ce6e3c551dabc7::t_c5b66a3893d903 1-5
+examples/vsr/proof/VsrProof.tla
+  s_7fe132aa4b94e0::t_e2e38313343212 1-259
+examples/vsr/proof/assumptions.txt
+  s_7fe132aa4b94e0::t_e2e38313343212 1-5
+examples/paxos/paxos_multi/proof/ParliamentMoves.tla
+  s_7fe132aa4b94e0::t_552685c4d2f012 1-90
+examples/paxos/paxos_multi/proof/ParliamentAssumptions.cfg
+  s_ce6e3c551dabc7::t_c5b66a3893d903 2
+  s_7fe132aa4b94e0::t_552685c4d2f012 1,3-9
+examples/raft/README.md
+  s_7fe132aa4b94e0::t_89e2b5fb2ce862 9-27
+openspec/changes/prove-the-other-examples/proposal.md
+  s_7fe132aa4b94e0::t_cfa78e9a25a3c4 1-32
+openspec/changes/prove-the-other-examples/tasks.md
+  s_7fe132aa4b94e0::t_2c6cc1a4b59159 23
+  s_7fe132aa4b94e0::t_cfa78e9a25a3c4 1-22,24
+examples/vsr/proof/VsrTakes.tla
+  s_7fe132aa4b94e0::t_e2e38313343212 1-190
+examples/vsr/proof/VsrInvariant.tla
+  s_7fe132aa4b94e0::t_e2e38313343212 1-208
+examples/vsr/proof/VsrViewChange.tla
+  s_7fe132aa4b94e0::t_e2e38313343212 1-416
+examples/vsr/proof/VsrAssumptions.tla
+  s_7fe132aa4b94e0::t_e2e38313343212 1-13
+examples/paxos/paxos_multi/proof/ParliamentInvariant.tla
+  s_7fe132aa4b94e0::t_552685c4d2f012 1-135
+docs/PROOF_TRANSFER.md
+  s_7fe132aa4b94e0::t_89e2b5fb2ce862 8-10,287-324,351-352
+  s_7fe132aa4b94e0::t_2c6cc1a4b59159 379
+examples/raft/proof/assumptions.txt
+  s_7fe132aa4b94e0::t_67bcc343de4ef5 5
+  s_7fe132aa4b94e0::t_619a6b9937b095 1-4
+examples/vsr/proof/VsrHistory.tla
+  s_7fe132aa4b94e0::t_e2e38313343212 1-93
+examples/paxos/paxos_multi/proof/ParliamentStable.tla
+  s_7fe132aa4b94e0::t_552685c4d2f012 1-250
+examples/paxos/paxos_multi/README.md
+  s_7fe132aa4b94e0::t_89e2b5fb2ce862 9-11,20-30
+  s_7fe132aa4b94e0::t_b2ce1abbef1c0e 31
+examples/paxos/paxos_multi/proof/ParliamentAssumptions.tla
+  s_7fe132aa4b94e0::t_552685c4d2f012 1-6,8-13
+  s_ce6e3c551dabc7::t_c5b66a3893d903 7
+examples/vsr/proof/VsrViews.tla
+  s_7fe132aa4b94e0::t_e2e38313343212 1-312
+examples/paxos/paxos_multi/proof/ParliamentLedger.tla
+  s_7fe132aa4b94e0::t_552685c4d2f012 1-402
+examples/raft/proof/README.md
+  s_7fe132aa4b94e0::t_e3ee0314555bd3 1-76
+examples/raft/proof/RaftLogs.tla
+  s_7fe132aa4b94e0::t_67bcc343de4ef5 6-8
+  s_7fe132aa4b94e0::t_e93862787195cd 1-5,9-269
+examples/raft/proof/RaftInvariant.tla
+  s_7fe132aa4b94e0::t_67bcc343de4ef5 19-25
+  s_7fe132aa4b94e0::t_8931cbcac47c72 1-18,26-197
+examples/paxos/paxos_multi/proof/ParliamentProof.tla
+  s_7fe132aa4b94e0::t_552685c4d2f012 1-146
+examples/paxos/paxos_single/proof/README.md
+  s_7fe132aa4b94e0::t_e3ee0314555bd3 71,74-77
+examples/paxos/paxos_multi/proof/ParliamentSteps.tla
+  s_7fe132aa4b94e0::t_552685c4d2f012 1-408
+examples/vsr/proof/VsrJoins.tla
+  s_7fe132aa4b94e0::t_e2e38313343212 1-199
+examples/paxos/paxos_multi/proof/README.md
+  s_7fe132aa4b94e0::t_e3ee0314555bd3 1-47,49-53,56-71
+  s_7fe132aa4b94e0::t_89e2b5fb2ce862 48,54-55
+examples/vsr/proof/README.md
+  s_7fe132aa4b94e0::t_89e2b5fb2ce862 27-28
+  s_7fe132aa4b94e0::t_e3ee0314555bd3 1-26,29-80
+examples/vsr/proof/VsrSteps.tla
+  s_7fe132aa4b94e0::t_e2e38313343212 1-189
+examples/vsr/proof/VsrEvents.tla
+  s_7fe132aa4b94e0::t_e2e38313343212 1-250
+examples/vsr/README.md
+  s_7fe132aa4b94e0::t_89e2b5fb2ce862 9-11,19-29
+  s_7fe132aa4b94e0::t_ff3daa9dab7f6c 30
+examples/raft/proof/RaftAssumptions.tla
+  s_7fe132aa4b94e0::t_67bcc343de4ef5 7-9
+  s_7fe132aa4b94e0::t_ec824e7f5dc8af 1-6,10-13
+openspec/changes/prove-the-other-examples/.openspec.yaml
+  s_7fe132aa4b94e0::t_cfa78e9a25a3c4 1-2
+examples/raft/proof/RaftAppends.tla
+  s_7fe132aa4b94e0::t_3134818057cf89 1-297
+examples/raft/proof/RaftAssumptions.cfg
+  s_7fe132aa4b94e0::t_bb50c1ae2c4415 1-9
+examples/raft/proof/RaftCommands.tla
+  s_7fe132aa4b94e0::t_f29c6efbe4ce80 1-169
+examples/raft/proof/RaftCommits.tla
+  s_7fe132aa4b94e0::t_91034a23991a7f 1-191
+examples/raft/proof/RaftElections.tla
+  s_7fe132aa4b94e0::t_b521acd1043ff1 1-259
+examples/raft/proof/RaftEvents.tla
+  s_7fe132aa4b94e0::t_a5ef35bd45c9c0 1-295
+examples/raft/proof/RaftFollowers.tla
+  s_7fe132aa4b94e0::t_5ddcfa4c65adcf 1-269
+examples/raft/proof/RaftLeaders.tla
+  s_7fe132aa4b94e0::t_4d43810b4b20b0 1-237
+examples/raft/proof/RaftProof.tla
+  s_7fe132aa4b94e0::t_d14d7a32ee7a54 1-334
+examples/raft/proof/RaftServers.tla
+  s_7fe132aa4b94e0::t_ea2e17f2a46fa4 1-312
+examples/raft/proof/RaftSteps.tla
+  s_7fe132aa4b94e0::t_1e82b42cfe25eb 1-348
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a415a448646910c4c0074e5d85a43673ff9b5b3e",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    },
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
