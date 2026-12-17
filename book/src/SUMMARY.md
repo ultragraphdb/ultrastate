@@ -9,7 +9,7 @@
 - [Writing the Specification](writing-the-specification.md)
 - [Checking the Design](checking-the-design.md)
 - [Generating the Rust](generating-the-rust.md)
-- [Comparing the Rust With the Specification]()
+- [Comparing the Rust With the Specification](comparing-the-rust.md)
 - [Running the Protocol]()
 
 # Protocols From Papers
