@@ -16,7 +16,7 @@
 
 - [Why Agreement Is Hard](why-agreement-is-hard.md)
 - [Reaching a Decision: Single-Decree Paxos](single-decree-paxos.md)
-- [Deciding Again and Again: Multi-Paxos]()
+- [Deciding Again and Again: Multi-Paxos](multi-paxos.md)
 - [When the Paper Is Wrong: Viewstamped Replication]()
 - [Keeping a Log: Raft]()
 
