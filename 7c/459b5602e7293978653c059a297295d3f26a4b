@@ -1,0 +1,103 @@
+examples/book/election/node/src/types/runner/mod.rs
+  s_ce6e3c551dabc7::t_e46f6da84a9364 1-74
+  s_ce6e3c551dabc7::t_0775fac71d9f49 75
+examples/book/election/node/src/types/status/mod.rs
+  s_ce6e3c551dabc7::t_e46f6da84a9364 1-22
+examples/book/election/node/tests/mod.rs
+  s_ce6e3c551dabc7::t_e46f6da84a9364 1-5
+  s_ce6e3c551dabc7::t_992b946879ea7d 6-15
+examples/book/election/node/src/errors/node_error/mod.rs
+  s_ce6e3c551dabc7::t_e46f6da84a9364 1-40
+examples/book/election/node/src/errors/node_error/node_error_display.rs
+  s_ce6e3c551dabc7::t_e46f6da84a9364 1-24
+examples/book/election/node/src/types/mod.rs
+  s_ce6e3c551dabc7::t_e46f6da84a9364 1-18
+examples/book/election/node/tests/types/runner/runner_tests.rs
+  s_7fe132aa4b94e0::t_5bea310659ef55 1-10,12-32,34-50,52-58,60-66
+  s_ce6e3c551dabc7::t_927e18af003110 11,33,51,59
+examples/book/election/node/Cargo.toml
+  s_ce6e3c551dabc7::t_e46f6da84a9364 1-24
+examples/book/election/README.md
+  s_ce6e3c551dabc7::t_c4b9f01eb134bf 14-15,54-65
+  s_7fe132aa4b94e0::t_d2ad098ba60ad7 53
+examples/book/election/node/src/utils/mod.rs
+  s_ce6e3c551dabc7::t_e46f6da84a9364 1-8
+examples/book/election/node/src/errors/node_error/node_error_error.rs
+  s_ce6e3c551dabc7::t_e46f6da84a9364 1-19
+examples/book/election/node/src/lib.rs
+  s_ce6e3c551dabc7::t_e46f6da84a9364 1-16
+Cargo.toml
+  s_ce6e3c551dabc7::t_e46f6da84a9364 12
+examples/book/election/node/src/errors/mod.rs
+  s_ce6e3c551dabc7::t_e46f6da84a9364 1-10
+examples/book/election/node/src/main.rs
+  s_ce6e3c551dabc7::t_e46f6da84a9364 1-59
+examples/book/election/node/src/types/status/status_display.rs
+  s_ce6e3c551dabc7::t_e46f6da84a9364 1-33
+examples/book/election/node/src/types/stored_node/mod.rs
+  s_ce6e3c551dabc7::t_e46f6da84a9364 1-50
+examples/book/election/node/src/types/vote_file/mod.rs
+  s_ce6e3c551dabc7::t_e46f6da84a9364 1-77
+examples/book/election/node/src/utils/wire.rs
+  s_ce6e3c551dabc7::t_e46f6da84a9364 1-44
+examples/book/election/node/src/types/network/mod.rs
+  s_ce6e3c551dabc7::t_e46f6da84a9364 1-80
+Cargo.lock
+  s_ce6e3c551dabc7::t_18ceceb17cfc34 312-318
+examples/book/election/node/tests/errors/mod.rs
+  s_ce6e3c551dabc7::t_3780aa6b274971 1-7
+examples/book/election/node/tests/errors/node_error/mod.rs
+  s_ce6e3c551dabc7::t_29f1e0447c989b 1-7
+examples/book/election/node/tests/errors/node_error/node_error_tests.rs
+  s_ce6e3c551dabc7::t_0a63fcf36a0afd 1-63
+examples/book/election/node/tests/program/main_tests.rs
+  s_ce6e3c551dabc7::t_507e75fba08329 1-73
+examples/book/election/node/tests/program/mod.rs
+  s_ce6e3c551dabc7::t_e2e51b6e7369a5 1-14
+examples/book/election/node/tests/types/mod.rs
+  s_ce6e3c551dabc7::t_4edcf81a2c22fa 1-15
+examples/book/election/node/tests/types/network/mod.rs
+  s_ce6e3c551dabc7::t_5ae109a0cb369c 1-7
+examples/book/election/node/tests/types/network/network_tests.rs
+  s_ce6e3c551dabc7::t_befd70b4c8fd64 1-77
+examples/book/election/node/tests/types/runner/mod.rs
+  s_ce6e3c551dabc7::t_001c81e42c373c 1-7
+examples/book/election/node/tests/types/status/mod.rs
+  s_ce6e3c551dabc7::t_2772560880b667 1-7
+examples/book/election/node/tests/types/status/status_tests.rs
+  s_ce6e3c551dabc7::t_0a9876c8df304d 1-20
+examples/book/election/node/tests/types/stored_node/mod.rs
+  s_ce6e3c551dabc7::t_02c3dc3f3b5c47 1-7
+examples/book/election/node/tests/types/stored_node/stored_node_tests.rs
+  s_ce6e3c551dabc7::t_e38404d23ac38b 1-100
+examples/book/election/node/tests/types/vote_file/mod.rs
+  s_ce6e3c551dabc7::t_ffd2864926fd49 1-7
+examples/book/election/node/tests/types/vote_file/vote_file_tests.rs
+  s_ce6e3c551dabc7::t_248a2c79db9c02 1-56
+examples/book/election/node/tests/utils_tests/mod.rs
+  s_ce6e3c551dabc7::t_fa4a997a2c0651 1-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7c459b5602e7293978653c059a297295d3f26a4b",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    },
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
