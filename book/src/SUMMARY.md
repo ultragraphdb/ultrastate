@@ -23,9 +23,14 @@
 
 # How Far the Guarantee Reaches
 
-- [From Proof to Production](from-proof-to-production.md)
-- [What the Checks Show, and What You Trust]()
-- [Beyond the Bounds: Proof]()
+- [Close the Gaps](close-the-gaps.md)
+- [Beyond the Bounds: Proof](beyond-the-bounds.md)
+
+# From Proof to Production
+
+- [The Program Around the Crate]()
+- [Five Servers on a Cluster]()
+- [Break It on Purpose]()
 
 # Other Topics
 

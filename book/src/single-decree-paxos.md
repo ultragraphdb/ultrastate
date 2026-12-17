@@ -329,7 +329,7 @@ Be as honest about the result as about the departures:
 - You have not shown that the priests ever decide. They can keep outdoing each other with new ballots, as the
   servers could.
 - You have not shown anything about a third ballot or a fourth priest. The model stops before them. For Paxos, there is
-  also a proof that covers every number of both, and a later chapter explains what it adds.
+  also a proof that covers every number of both, and [a later chapter](beyond-the-bounds.md) explains what it adds.
 
 ## Check your understanding
 

@@ -1,9 +1,9 @@
-# From Proof to Production
+# Close the Gaps
 
 In three months, tickets for the most popular show of the year go on sale, and your new system is to sell them. The
 choice has been made: five servers in the cloud, and Viewstamped Replication, or VSR for short. You show the director
-what you have: a proof that the theater never loses a sale, for any odd number of servers and any number of rounds and
-lines. And a crate that does exactly what the proven specification says. "Good," she says. "Then we can start tomorrow?"
+what you have: a specification of the repaired protocol, a check that found no mistake in any of its 18,182,118 states,
+and a crate that does exactly what the specification says. "Good," she says. "Then we can start tomorrow?"
 
 Your first answer is probably: almost. Some network code is missing, something that writes to the disk, and a few
 timers. This chapter shows that more is missing, and that most of it is not code around the crate at all. You will look
@@ -13,8 +13,8 @@ We are planning a production version of VSR ourselves, and much of this chapter 
 note](https://github.com/ultragraphdb/ultrastate/blob/main/openspec/notes/2026-12-16-production-vsr-recovery.md). If
 your theater has chosen Raft or Multi-Paxos, you will meet the same gaps, with a few exceptions.
 
-One thing in advance: **this chapter closes no gap.** It finds them, and puts them in order. What it proposes is a
-design, and nobody has specified or checked it yet.
+So this chapter goes from gap to gap and asks each time how it can be closed. Do not expect more than a design. Apart
+from the proof, which gets a chapter of its own, nobody has specified or checked these solutions yet.
 
 ## Open the box office
 
@@ -53,10 +53,20 @@ For finding errors, they were right. For selling tickets, they are useless.
 
 ## First attempt: a bigger crate
 
-So write larger numbers into the configuration, five servers among them, and run `gen` again. Is that allowed? The proof
-has no objection, because it holds for every list and for every odd number of servers. But it speaks about the
-*specification*. That your crate does the same as the specification is shown by the check `obligation_steps`, and it
-shows this for one crate, at that crate's own numbers. A bigger crate has to be compared again.
+So write larger numbers into the configuration, five servers among them, and run `gen` again. Is that allowed? What you
+have shown so far, you have shown for the small numbers. For the large ones, two questions are open again:
+
+1. **Is the protocol still right** with five servers, hundreds of rounds and thousands of lines?
+2. **Does the bigger crate still do** what the specification says?
+
+The first gap is the most serious one of this whole chapter. If VSR lost a sale with five servers, then everything you
+build on it would be in vain. And you cannot close it by checking, because you will never be able to try every
+combination of servers, rounds and lines. But you do not have to. There is a way to show it for *all* sizes at once, a
+proof. For VSR it exists, and the next chapter shows how it works. Until then, take it on trust.
+
+The second gap remains even then, because the proof speaks about the *specification*. That your crate does the same is
+shown by the check `obligation_steps`, and it shows this for one crate, at that crate's own numbers. A bigger crate has
+to be compared again.
 
 How long does that take? For the number of rounds, it works for a while. A Paxos crate with 50 ballots was compared
 completely in about two minutes. The list is the trouble. The check tries every value of every field that a rule reads,
@@ -223,6 +233,7 @@ point, namely in who can close the gap:
 
 | The gap | What happens if it stays open | Where it has to be closed |
 |---|---|---|
+| Only small groups have been checked | VSR may be wrong for five servers, and nobody knows | the proof, in the next chapter |
 | The list never gets shorter | the crate is full, and the sale stops | specification |
 | The list is not on the disk | every restart is slow, and a fault that hits all five ends the group | specification, and a rule for starting again |
 | Nobody knows why a disk is empty | a server with a lost disk starts as new, and a sale is lost | specification, and the service |
@@ -301,7 +312,7 @@ Suppose all rows of the table are closed. What do you still not know?
   followed it faithfully, and sold the seat twice.
 - **That you have found all gaps.** The three questions help, but they give no guarantee. Whenever something happens in
   production that surprises you, ask first whether the specification contains it.
-- **That the tools are right.** The next chapter is about them.
+- **That the tools are right.** The next chapter says whom you have to trust.
 
 So what do you tell the director? Not "tomorrow". But you can show her a list, and that is more than most projects have
 three months before the sale: what is proved, what is missing, in which order it comes, and how each step will show that
@@ -349,5 +360,5 @@ same place, between the same two sales.
 
 ## What comes next
 
-This chapter asked what is *not* in the specification. The next one looks at what *is* there, and has been checked and
-proved: what exactly do the checks show, and whom do you have to trust for it?
+One gap has been put off, and it is the most serious: is VSR still right for five servers, when all you have ever
+checked is three? The next chapter closes it, without trying every combination.
