@@ -83,7 +83,8 @@ a majority, and the group has stopped for good.
 
 ## The power fails in the whole building
 
-Now all three servers stop in the same second, and half an hour later the light comes back.
+All three servers stand in the theater's basement. Now they stop in the same second, and half an hour later the light
+comes back.
 
 **Multi-Paxos** and **Raft** read their disks and carry on. Nothing is lost, because no server ever confirmed anything
 that was not on its disk.
@@ -236,27 +237,41 @@ new servers do touch it. They have to go inside, and the proof has to be done ag
 
 ## Which one do we take?
 
-Back to the director. You can now answer her with questions of your own:
+Back to the director. None of the three is the best one, it depends on the theater. So this time, you ask the questions.
 
-- **Can all servers fail at the same time?** If they share a building or a power line, the list belongs on the disk.
-  That speaks against VSR as the paper describes it, though not against its turns.
-- **Is every wait for the disk too long?** Then VSR is the only one of the three that sells without it.
-- **Do you want to choose who leads?** Raft and Multi-Paxos let you. In VSR, it is always the next in turn.
-- **Should one slow line hold up the others?** In Multi-Paxos, line 6 can be decided while line 5 is still under way. In
-  Raft and VSR, the lines are confirmed in order.
+**"Can all servers fail at the same time?"** "Not any more," she says. "After the power cut, we had enough of servers in
+the basement. We have moved to the AWS cloud, and just now we decided to go from three servers to five." That is a good
+answer, provided that the five stand in different data centers, which AWS calls Availability Zones. Then no single power
+cut reaches them all, and of five servers, two may be missing at any time. The strongest argument against a list without
+a disk has stayed behind in the basement.
 
-Notice which question is not on this list: how much of it we have already specified. That can change with every new
-example. The questions above are about the protocols, and they stay.
+**"Is every wait for the disk too long?"** "Yes. When a popular show goes on sale, everybody comes at once. And since we
+have the mobile app, the load has gone up by 40 percent. It had better be fast." In Multi-Paxos and Raft, a majority has
+to write to the disk before a ticket is sold. Do the two additional servers help with that? No. They do no harm either,
+because nobody waits for all five, only for the third-fastest. But each server writes every line, so five of them sell
+no faster than three, and every sale still waits for a disk. In the cloud, that wait tends to be longer, since the disk
+inside a machine is gone with the machine, and one that outlives it is reached over the network. VSR confirms a sale
+just as strictly, with the answers of a majority, but these answers come straight from memory.
 
-For the theater, with three servers in one basement, the first question settles the most: the list belongs on the disk.
-After that, all three can do the job: Multi-Paxos, Raft, and VSR with its list on the disk, as TigerBeetle runs it. For
-the last one, our example would need that addition first. The rest is a matter of what you prefer. Do you want to choose
-the leader, or never have to think about who is next? Do you want to decide lines independently, or in one simple order?
-There is no winner, and the director will have to live with that.
+**"Do you want to choose who leads?"** "No. As long as recovery just works, nobody cares." So the fixed order of VSR
+does no harm here. But keep the first half of her sentence in mind.
 
-Whichever she takes, none of the three is ready for the box office as it stands here. Before the first real sale, you
-need an answer to a list that grows, to a server that has to be replaced, and to a disk that is lost. Write them into
-the specification first, and ask for each one what must never become false.
+**"Should one slow line hold up the others?"** "That is the wrong question," she says. "The right one is which of them
+is reliable. We cannot sell any ticket twice." She is right. This question comes before all others, and a protocol that
+fails here is out, however fast it may be. But it is also the question that this book has already answered. None of the
+three ever sells a seat twice: that is what the proofs show, and for VSR they show it with the repair. All three have
+passed, so now speed may decide.
+
+**We take VSR.** It is the only one of the three that sells without waiting for the disk. It asks two things in return:
+that the servers do not fail together, and that nobody minds whose turn it is. This theater can give it both. Another
+one may come to a different answer. A year ago, in the basement, the first question alone would have put the list on the
+disk.
+
+And yet we cannot start tomorrow. *As long as recovery just works*, the director said, and recovery is the very part in
+which the paper was wrong. The repair makes it safe. It does not make it good. A server that comes back still asks for
+the whole list, even after ten years of sales. If three of the five ask at the same time, the group has stopped for
+good. A server that has lost its disk has no way back at all. And our crate knows three servers, not five. So the answer
+is: VSR, but it needs improvements.
 
 What remains when you take away all the differences is little: a list, a round number, and majorities that share a
 server. And one thing that no version could do without: **a server must remember what it has promised.** Look at the bad
@@ -305,6 +320,5 @@ in order, and that a server that recovers gets the table together with the state
 
 ## What comes next
 
-In all three, the checks left something open: what a model is too small to see, what a specification does not mention,
-and what your program does around the crate. The next part of the book looks at exactly that, and asks how far the
-guarantee reaches.
+Which improvements, exactly? The next chapter takes VSR and goes looking for everything that still separates a proven
+protocol from a theater that sells tickets every evening.
