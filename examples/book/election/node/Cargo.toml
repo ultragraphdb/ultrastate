@@ -1,0 +1,24 @@
+[package]
+name = "election_node"
+description = "One node of the book's leader election: the generated core, with its messages over UDP and its vote in a file"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license = "Apache-2.0"
+publish = false
+autotests = false
+
+[[test]]
+name = "election_node_tests"
+path = "tests/mod.rs"
+
+# A binary of its own, as it starts processes, which inherit open sockets.
+[[test]]
+name = "election_node_program_tests"
+path = "tests/program/mod.rs"
+
+[dependencies]
+election = { path = "../out/election" }
+
+[lints]
+workspace = true

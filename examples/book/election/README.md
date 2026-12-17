@@ -11,6 +11,8 @@ leader.
 - [`spec/config`](spec/config) holds two models of 3 nodes. In `MCElectionClusterBuggy`, a crash erases a node's vote.
 - [`out`](out) holds the generated crates, `election` and `election_check`, and their receipt,
   [`election.receipt.md`](out/election.receipt.md).
+- [`node`](node) holds `election_node`, a program written by hand that runs one node of `election`. It sends messages
+  over UDP and stores the vote in a file.
 
 An election can end without a leader: if every node votes for itself, none can win. The specification
 claims nothing else.
@@ -48,3 +50,16 @@ cargo run --release -p election_check -- edges   # compares the next states of e
 make ci-election                                 # runs every check, and the bug
 make receipt-election                            # runs the checks and a bug control; writes the receipt
 ```
+
+## Running the election
+
+`election_node <node> <folder>` runs one node on this machine, under Linux or macOS. Two of the three nodes are
+enough to elect a leader. Start each in a terminal of its own:
+
+```sh
+mkdir -p target/votes
+cargo run -p election_node -- 0 target/votes
+cargo run -p election_node -- 1 target/votes
+```
+
+The folder holds the votes. To start a new election, stop every node first, then delete the folder.

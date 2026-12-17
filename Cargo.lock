@@ -312,6 +312,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "election_node"
+version = "0.1.0"
+dependencies = [
+ "election",
+]
+
+[[package]]
 name = "equivalent"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
