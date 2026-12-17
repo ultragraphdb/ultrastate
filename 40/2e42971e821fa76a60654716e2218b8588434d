@@ -1,0 +1,27 @@
+trials/synod_node/tests/utils_tests/arrivals.rs
+  s_ce6e3c551dabc7::t_9da6e56875d53b 9,12-14,16,19,35,40
+trials/synod_node/tests/levels/level_0_tests.rs
+  s_ce6e3c551dabc7::t_9da6e56875d53b 10,16,20-21,24-25,30-34
+openspec/changes/try-node-on-simulated-disk/tasks.md
+  s_ce6e3c551dabc7::t_89746bcda49f7d 45-48
+openspec/notes/2026-12-17-one-node-on-a-simulated-disk.md
+  s_ce6e3c551dabc7::t_bd17be1439b92e 15-16,79
+openspec/notes/2026-12-17-simulated-disk-and-network.md
+  s_ce6e3c551dabc7::t_89746bcda49f7d 26,468,470
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "402e42971e821fa76a60654716e2218b8588434d",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
