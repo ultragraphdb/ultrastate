@@ -1,0 +1,133 @@
+trials/synod_node/tests/utils_tests/cluster_run.rs
+  s_ce6e3c551dabc7::t_471d1f0a2c4b79 12
+trials/synod_node/tests/levels/level_0_tests.rs
+  s_ce6e3c551dabc7::t_2e9d4b11caaabb 10,13,78-92
+  s_ce6e3c551dabc7::t_4bd5cc4121213a 93-94
+trials/synod_node/src/types/record.rs
+  s_ce6e3c551dabc7::t_a6dd8383e69362 1-79
+trials/synod_node/tests/types/store_tests.rs
+  s_ce6e3c551dabc7::t_6bff686f6476a0 108,112
+  s_ce6e3c551dabc7::t_2e9d4b11caaabb 1-55,63-64,66-69,84,86-87,92,96,103-107,109-111,113-124,127-134,136-189
+  s_ce6e3c551dabc7::t_f77b7552e90a37 56-62,65,70-83,85,88-91,93-95,97-102,125-126,135
+trials/synod_node/tests/types/record_tests.rs
+  s_ce6e3c551dabc7::t_471d1f0a2c4b79 1-17,24-97,102,107-134,139
+  s_ce6e3c551dabc7::t_2e9d4b11caaabb 18-23,98-101,103-106,135-138
+trials/synod_node/tests/utils_tests/core_count.rs
+  s_ce6e3c551dabc7::t_471d1f0a2c4b79 13,53
+  s_ce6e3c551dabc7::t_2e9d4b11caaabb 55-56,64-68
+trials/synod_node/Cargo.toml
+  s_ce6e3c551dabc7::t_a6dd8383e69362 22,24-26
+trials/synod_node/tests/utils_tests/sim_node_io.rs
+  s_ce6e3c551dabc7::t_471d1f0a2c4b79 1-178,184-226
+  s_ce6e3c551dabc7::t_2e9d4b11caaabb 179-183
+openspec/changes/try-node-on-simulated-disk/specs/node_program/spec.md
+  s_ce6e3c551dabc7::t_ba006760db5c7e 43-44,54-56
+  s_ce6e3c551dabc7::t_271927906fc3e4 57
+trials/synod_node/tests/types/frame_tests.rs
+  s_ce6e3c551dabc7::t_471d1f0a2c4b79 1-26,29-85,88-102
+  s_ce6e3c551dabc7::t_7338cafdcd8199 27-28,86-87
+trials/synod_node/src/types/finished.rs
+  s_ce6e3c551dabc7::t_a6dd8383e69362 10-13
+  s_ce6e3c551dabc7::t_a2339fd76ea8c8 1-9,14-21
+openspec/changes/try-node-on-simulated-disk/design.md
+  s_ce6e3c551dabc7::t_ba006760db5c7e 75-91,96-99,101,104-106,110-112,118-124,144-146,159-165,218,224,230,238-239,242-245,301-302
+trials/synod_node/tests/types/synod_program_tests.rs
+  s_ce6e3c551dabc7::t_2e9d4b11caaabb 1-77,85,88-89,92,94-115,117-242
+  s_ce6e3c551dabc7::t_f77b7552e90a37 78-84,86-87,90-91,93,116
+trials/synod_node/src/types/disk_op.rs
+  s_ce6e3c551dabc7::t_a6dd8383e69362 12-15
+  s_ce6e3c551dabc7::t_64481cdb7966b2 1-11,16-29
+trials/synod_node/tests/utils_tests/drive.rs
+  s_ce6e3c551dabc7::t_2e9d4b11caaabb 1-33
+trials/synod_node/tests/types/stored_node_tests.rs
+  s_ce6e3c551dabc7::t_471d1f0a2c4b79 1-32
+trials/synod_node/tests/utils_tests/arrivals.rs
+  s_ce6e3c551dabc7::t_471d1f0a2c4b79 9,11
+trials/synod_node/tests/utils/checksum_tests.rs
+  s_ce6e3c551dabc7::t_471d1f0a2c4b79 1-14
+trials/synod_node/src/utils/bytes.rs
+  s_ce6e3c551dabc7::t_a6dd8383e69362 1-27
+trials/synod_node/src/errors/receive_error.rs
+  s_ce6e3c551dabc7::t_a6dd8383e69362 1-30
+trials/synod_node/tests/types/store_fault_tests.rs
+  s_ce6e3c551dabc7::t_f77b7552e90a37 29-31,95
+  s_ce6e3c551dabc7::t_1c730eb7517b2a 33,35,161-164,167-168,170-177,187,189-190,193-194,196-202,204-210,212,214-215,218,221-230,232,234-235,242-243,246-254
+  s_ce6e3c551dabc7::t_5736b8996bc60e 43-44,47-48,50,52-56,165-166,169,178-186,188
+  s_ce6e3c551dabc7::t_af381050125dd3 34,216-217,219-220,231,233,236-241,245
+  s_ce6e3c551dabc7::t_7f18327ada3b32 191-192,195,211,213
+  s_ce6e3c551dabc7::t_2e9d4b11caaabb 1-28,32,36-42,45-46,49,51,57-94,96-160,203,244,255
+trials/synod_node/src/types/synod_program.rs
+  s_ce6e3c551dabc7::t_a6dd8383e69362 1-120,123-156
+  s_ce6e3c551dabc7::t_aa010a317af2c3 121-122
+trials/synod_node/src/utils/mod.rs
+  s_ce6e3c551dabc7::t_a6dd8383e69362 9-13
+  s_ce6e3c551dabc7::t_34c2b8b78c944a 1-8,14
+openspec/changes/try-node-on-simulated-disk/tasks.md
+  s_ce6e3c551dabc7::t_ba006760db5c7e 10,14,16-19,23,28
+trials/synod_node/tests/mod.rs
+  s_ce6e3c551dabc7::t_471d1f0a2c4b79 18-19
+trials/synod_node/src/errors/mod.rs
+  s_ce6e3c551dabc7::t_a6dd8383e69362 10-15
+  s_ce6e3c551dabc7::t_2ca1464e387371 1-9,16
+trials/synod_node/tests/utils_tests/crc64.rs
+  s_ce6e3c551dabc7::t_471d1f0a2c4b79 1-29
+trials/synod_node/tests/utils_tests/mod.rs
+  s_ce6e3c551dabc7::t_471d1f0a2c4b79 14,16,24,26
+  s_ce6e3c551dabc7::t_2e9d4b11caaabb 15,25
+trials/synod_node/tests/types/mod.rs
+  s_ce6e3c551dabc7::t_471d1f0a2c4b79 1-13
+trials/synod_node/src/errors/busy.rs
+  s_ce6e3c551dabc7::t_6bff686f6476a0 10
+  s_ce6e3c551dabc7::t_3c1ba9567c8285 1-9,11
+trials/synod_node/src/types/status.rs
+  s_ce6e3c551dabc7::t_af381050125dd3 18-21
+  s_ce6e3c551dabc7::t_496ef6da70f98e 1-17,22-25
+trials/synod_node/src/utils/checksum.rs
+  s_ce6e3c551dabc7::t_a6dd8383e69362 22-38
+  s_ce6e3c551dabc7::t_1be9ddf37f11f3 1-21,39-50
+trials/synod_node/src/types/frame.rs
+  s_ce6e3c551dabc7::t_a6dd8383e69362 8-54
+  s_ce6e3c551dabc7::t_0e2210208333f5 1-7,55-100
+trials/synod_node/src/types/store.rs
+  s_ce6e3c551dabc7::t_a6dd8383e69362 1-26,29-42,45-54,57-58,60-97,104,106-115,136-151,153-154,156-178,184-185,187-190,192-193,196-201
+  s_ce6e3c551dabc7::t_f77b7552e90a37 27-28,43-44,55-56,59,98-103,105,116-135,152,155,179-183,186,191,194-195
+trials/synod_node/src/lib.rs
+  s_ce6e3c551dabc7::t_a6dd8383e69362 23
+  s_ce6e3c551dabc7::t_ea2b8098ed28c6 1-22,24-29
+openspec/changes/try-node-on-simulated-disk/proposal.md
+  s_ce6e3c551dabc7::t_f5d0517c71e113 22
+trials/synod_node/src/errors/frame_error.rs
+  s_ce6e3c551dabc7::t_1a9868270b08d2 1-22
+trials/synod_node/src/errors/record_error.rs
+  s_ce6e3c551dabc7::t_4c0d3f1b4b76bd 1-22
+trials/synod_node/src/traits/mod.rs
+  s_ce6e3c551dabc7::t_f4351f0dd27cc8 1-10
+trials/synod_node/src/traits/node_io.rs
+  s_ce6e3c551dabc7::t_8f46acfe459638 1-33
+trials/synod_node/src/types/identity.rs
+  s_ce6e3c551dabc7::t_a60d9922f12080 1-38
+trials/synod_node/src/types/mod.rs
+  s_ce6e3c551dabc7::t_b3216ddd29cc41 1-28
+trials/synod_node/src/types/place.rs
+  s_ce6e3c551dabc7::t_85ee7014678e87 1-38
+trials/synod_node/src/types/stored_node.rs
+  s_ce6e3c551dabc7::t_e504e1141d4566 1-66
+trials/synod_node/src/utils/addressee.rs
+  s_ce6e3c551dabc7::t_7e6270c0ed4f35 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9a07fe24a91d48997ddcd0681a547cb4267289f7",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "unknown"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
