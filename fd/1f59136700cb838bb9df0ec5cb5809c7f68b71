@@ -1,0 +1,37 @@
+openspec/changes/move-the-simulator/proposal.md
+  s_ce6e3c551dabc7::t_80fed0bd64ff99 45-47
+  s_ce6e3c551dabc7::t_65b9a8b3ac95fa 1-3,10-19,21-44,48-53
+  s_ce6e3c551dabc7::t_e058b66ae4f091 6-7,20
+  s_ce6e3c551dabc7::t_1417471b239262 4-5,8-9
+openspec/changes/move-the-simulator/design.md
+  s_ce6e3c551dabc7::t_ca59f97380ee8b 1-54,57-70,72-100,102-108,110-186,189-241
+  s_ce6e3c551dabc7::t_80fed0bd64ff99 55-56,71,101,109,187-188
+openspec/changes/move-the-simulator/.openspec.yaml
+  s_ce6e3c551dabc7::t_9a5c7dfc07d6ea 1-2
+openspec/changes/move-the-simulator/tasks.md
+  s_ce6e3c551dabc7::t_80fed0bd64ff99 1-12,14-67
+  s_ce6e3c551dabc7::t_f26a977e08a9b7 13
+openspec/changes/move-the-simulator/specs/ultrastate_sim/spec.md
+  s_ce6e3c551dabc7::t_65b9a8b3ac95fa 1-67,72-73,75-77,80-81,86-99,102-105
+  s_ce6e3c551dabc7::t_80fed0bd64ff99 78-79
+  s_ce6e3c551dabc7::t_ca59f97380ee8b 68-71,74,82-85,100-101,106-107,111-118
+  s_ce6e3c551dabc7::t_f26a977e08a9b7 108-110
+openspec/notes/2026-12-17-simulated-disk-and-network.md
+  s_ce6e3c551dabc7::t_c05602b53c5526 26-27,41-43,125,439,446
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fd1f59136700cb838bb9df0ec5cb5809c7f68b71",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
