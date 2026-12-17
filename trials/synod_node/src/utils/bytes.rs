@@ -3,9 +3,9 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-//! Fields at fixed places in frames and blocks.
+//! Fields at fixed places in frames and records.
 
-/// Where the bytes begin that a checksum covers: behind the checksum itself.
+/// Where the bytes of a frame begin that its checksum covers: behind the checksum itself.
 const COVERED: usize = 8;
 
 /// Writes `value` at `at`.
@@ -21,7 +21,7 @@ pub(crate) fn get<const L: usize>(bytes: &[u8], at: usize) -> [u8; L] {
     found.unwrap_or([0; L])
 }
 
-/// The part of a frame or block that its checksum covers.
+/// The part of a frame that its checksum covers.
 pub(crate) fn covered(bytes: &[u8]) -> &[u8] {
     bytes.get(COVERED..).unwrap_or_default()
 }

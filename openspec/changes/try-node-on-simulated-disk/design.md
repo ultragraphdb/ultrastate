@@ -28,7 +28,9 @@ documents record, 10,000 to 19,000 different states a second, come from an earli
 **Non-Goals:**
 - Simulated sockets, several machines, clocks, or progress.
 - Rule 6, and two threads.
-- A program fast enough for production: a store takes two writes, two syncs and two reads, one after the other.
+- A program fast enough for production: each store writes a new file, and waits for two syncs.
+- A disk that loses or changes what it has confirmed. Where the data matter, that is the task of a file system that
+  checks its blocks, such as ZFS, on redundant disks. `PROOF_TRANSFER.md` says so.
 - Moving code out of Longshore, or changing it.
 
 ## Decisions
@@ -70,45 +72,34 @@ violation, and has up to 1.6 million pairs for a node.
 
 Messages that leave are handed to the checker. They need not arrive anywhere.
 
-### D3. Two copies of one record
+### D3. A new record replaces the old one
 
-The store is one file with two copies, each a block of 4,096 bytes: a checksum over the whole block, the number of the
-group, the node's number, the copy's place, and the five stored fields. Each field begins a sector of its own. Otherwise
-the whole record would fit one sector, no block could mix old fields with new ones, and levels 2 and 3 would test
-nothing.
+The store is one file, the record: the number of the group, the node's number, and the five stored fields.
 
-**One copy is whole on the disk itself before the other is touched.** All orders below follow from this.
+- **To store:** write the new record to a second file, sync it, give it the name of the first, sync the directory. Only
+  then may anything leave.
+- **To start:** read the record and store it again, before the first step. If there is none, or it is another node's,
+  refuse. The node then leaves the group.
+- **To create:** a run of its own, which takes no step. It stores `init_node(p)` and reports the record as made. A
+  record that is there already stays. The caller may repeat this until then, and never afterwards. Every start, the
+  first one too, reads the record.
 
-- **To store:** write the first copy, sync, read it back. Then write the second, sync, read it back, and read the first
-  once more. Only then may anything leave.
-- **To start:** sync, then read both copies. Take the first if it is valid, otherwise the second. Store what was taken
-  again in *both* copies, before the first step. Begin with the second copy; with the first if it is not valid, or if
-  both are valid and differ.
-- **If no copy is valid, or the file is missing:** refuse to start. Another start does no harm and helps if only a read
-  went wrong. To make the store anew is forbidden: if no start helps, the node leaves the group.
-- **To create:** a run of its own, which takes no step. It writes both copies of `init_node(p)`, syncs the file and its
-  directory, reads both back, and reports the store as made. The caller may repeat it until then, and never afterwards.
-  Every start, the first one too, reads the store.
+A rename takes effect whole or not at all. So under the record's name there is always a whole one, of any length, and
+the program needs neither a checksum nor a second copy.
 
 | Choice | Without it |
 |---|---|
-| Two copies | a block torn by a power failure destroys the node |
-| Reading the first back before writing the second | the first is silently torn; then a power failure tears the second |
-| Reading the second back | its write is silently lost and messages leave. Later a power failure tears the first copy, and the old second copy is all that is left |
-| Reading the first once more | at a start, the write of one copy hits the other. Both hold the same, so only this read shows it |
-| The sync of a start | the process ended between a write and its sync. The start takes a copy that only the system's memory holds, and overwrites the one on the disk |
-| Storing both again at a start | after a failed sync, the system may still show a copy that will never reach the disk, even if a later sync succeeds. Whoever trusts it sends what the disk does not hold |
-| Beginning with the first if they differ | a failed sync wrote the first in part. The second is the only copy on the disk |
-| The copy's place in the block | a copy written or read in the wrong place passes for the right one |
+| Syncing the new record before the rename | after a power failure the name may stand for an empty file |
+| Syncing the directory | the old record may come back after a message has left |
+| Storing again at a start | the process ended, or a sync failed, after the rename. The system shows a record that the disk may never hold. Whoever trusts it sends what the disk does not know |
+| Leaving a record that is there | to create once too often makes the node forget what it promised |
 
-The tests of the store fail without each of these, except for beginning with the first: the simulator's failed sync
-writes nothing, so this choice rests on the argument alone.
+The tests of the store fail without any one of these.
 
-The first copy is always written first in a store. So if both are valid and differ, nothing has left since the older
-one, and either will do. No counter is needed, and nothing in the store grows.
-
-*The first draft* wrote both copies before it read either back, and started without a sync. Its own tests refuted it:
-the process ended after a store's first write, the power failed during the next start, and both copies were torn.
+*Written first, and dropped:* two copies with checksums, overwritten in turn and read back. This also survives one lost
+or damaged block. But that is the file system's task, it took twice the code, and two faults still defeated it. Its
+first order of writes was wrong as well: the process ended in a store, the power failed during the next start, and both
+copies were torn.
 
 *Alternative:* Longshore's `Files`, or the record area of UltraGraphDB's log. Both do more, and their states would be
 counted too. The trial is to measure the rules, not these crates.
@@ -116,12 +107,9 @@ counted too. The trial is to measure the rules, not these crates.
 ### D4. Started and finished are two calls
 
 The program is written against a small trait: start one operation of the disk, ask whether it has finished, send bytes,
-tell the outcome. The operations are to create and open the file, to read and write a copy, and to sync the file and its
-directory. One aligned block, which the I/O owns, holds what is read and written. The program decides nothing while a
-store is under way. The only implementation is on the simulator.
-
-**Reads must reach the disk itself**, by direct I/O. A read that the system answers from its memory shows what was
-written even if the disk has lost it, and the reading back of D3 would prove nothing.
+tell the outcome. The operations are those of D3: read, write, sync, rename, and sync the directory. The program decides
+nothing while a store is under way. The only implementation is on the simulator, where an operation takes up to four
+calls to the system, and a crash can fall between any two.
 
 The trait is a proposal. What it lacked, or had too much of, belongs in the result.
 
@@ -141,8 +129,7 @@ one from which anything left, and reads what the program cannot see.
 Besides, the program's node is always a node of the cluster. Outside it, D2 would offer no messages, and the check would
 be blind.
 
-After the store was made, a start may be refused only if both copies on the disk are gone, and only in the two cases
-that D6 names. Anything else is a failure: a program that always refuses would otherwise pass.
+Once the record was made, no start may be refused. A program that always refuses would otherwise pass.
 
 Rule 4 needs no separate check at the moment of sending. The explorer lets the power fail after every step, so it also
 does so directly after a message has left.
@@ -151,31 +138,21 @@ does so directly after a message has left.
 
 | What happens | The program |
 |---|---|
-| Power fails. Of an unsynced block, each sector of 512 bytes is kept or lost | goes on from a node that rule 4 allows |
+| Power fails. Each write and each rename not yet synced is kept or lost | goes on from a node that rule 4 allows |
 | The process ends and the machine goes on | the same |
-| A write is short, or fails, or a sync fails | stops, and starts again from the disk |
-| One write is silently lost, torn or put in the wrong place | notices when it reads back, stops, and starts again from the disk |
-| One copy cannot be read, or a bit in it has changed | starts from the other and stores both again |
-| A read fails, or shows another place, and the other copy is not valid | refuses, and starts the next time |
-| Both copies are gone | refuses to start |
+| A call to the system fails, whether it did its work or not | stops, and starts again from the disk |
+| There is no record, or it is another node's | refuses to start |
 
-**One fault can cost the node its record if a power failure tears the other copy.** Two copies cannot prevent this. It
-happens in two cases: one copy is damaged while the other is written and not yet synced; or the start that repairs a
-torn copy writes in the wrong place and hits the good one. The program then refuses to start, as after the loss of a
-disk, and the group goes on without it.
+Power loss and the end of the process are not limited in number. One call may fail in a run. What two failures do is not
+explored, and the result says so.
 
-Power loss and the end of the process are not limited in number. Of the other faults, one may occur in a run. What two
-of them do is not explored, and the result says so.
-
-### D7. Five levels
+### D7. Three levels
 
 | Level | Added |
 |---|---|
 | 0 | the core alone, without program or disk: how many states a node has, and how many pairs of state and event |
-| 1 | the program on a disk that keeps or loses whole blocks |
-| 2 | blocks cut at a sector |
-| 3 | each sector kept or lost on its own |
-| 4 | one further fault from D6 |
+| 1 | the program on a disk that works, with crashes |
+| 2 | one call to the system fails |
 
 Each level runs for nodes 0, 1 and 2. It ends when every state is found, or after ten minutes. The next level starts
 only if this one found every state. The explorer's own limit on states counts those it merges away too, so it is not
@@ -199,9 +176,9 @@ Node 2 owns neither ballot and never leads. Longshore's explorer finds the same 
 goes through about a million states a second, those merged away included; a world with a disk is larger, and slower.
 
 **Every core works.** One exploration has one thread, so the work is split. Between two events, when no store is under
-way and both copies are the same, a machine is nothing but its node and its disk. From each such *resting point* one
-exploration runs a single event until the machine rests again, crashes and restarts included. The cores take resting
-points from one list and add the new ones they reach.
+way, a machine is nothing but its node and its disk. From each such *resting point* one exploration runs a single event
+until the machine rests again, crashes and restarts included. The cores take resting points from one list and add the
+new ones they reach.
 
 This is right only if nothing else is left over at a resting point. So the digest of each one reached is compared with
 that of a machine built afresh from its node and its disk.
@@ -211,39 +188,35 @@ store grows without bound, so this is possible. Whether it is affordable is the 
 
 **If a level is too large,** in this order:
 
-1. Treat all unreadable copies as the same. The program only learns that a copy is not valid, and overwrites all of it.
-2. Split the check: the store alone with arbitrary records, then the program with a store that keeps its promise.
-3. Limit the number of events in a run.
+1. Split the check: the store alone with arbitrary records, then the program with a store that keeps its promise.
+2. Limit the number of events in a run.
 
-### D8. Seventeen planted bugs
+### D8. Fourteen planted bugs
 
 Each is compiled in by `--cfg ultrastate_mutant="<name>"`, and the exploration has to fail on it, naming the rule.
 
-| Name | Bug | Rule |
-|---|---|:-:|
-| `node_first_step_unstored` | reports the store as made before the sync, and takes its first step | 1 |
-| `node_directory_unsynced` | creates the file without syncing its directory | 1 |
-| `node_back_after_failure` | goes on from the node before the step when a store fails | 2 |
-| `node_no_checksum` | takes a message without comparing its checksum | 3 |
-| `node_old_group` | takes a message of an older group | 3 |
-| `node_wrong_address` | takes a message for another node | 3 |
-| `node_sends_early` | takes the next event and sends its message before the sync has finished | 4 |
-| `node_tells_early` | tells an outcome before the sync has finished | 4 |
-| `node_one_copy` | sends once the first copy is synced; needs a damaged sector | 4 |
-| `node_not_read_back` | sends without reading back; needs a write silently lost | 4 |
-| `node_two_writes` | stores `prev_bal` and `prev_dec` one after the other | 4 |
-| `node_after_failed_sync` | goes on after a failed sync | 4 |
-| `node_trusts_read` | after a start, acts on what it read without storing it again | 4 |
-| `node_half_repair` | after a start, stores only the other copy again; needs a failed sync | 4 |
-| `node_second_early` | writes the second copy before it has read the first back; needs a torn write | 4 |
-| `node_start_unsynced` | starts without the sync, and always writes the second copy first | 4 |
-| `node_starts_anew` | begins at `init_node(p)` when both copies are damaged | 5 |
+| Name | Bug | Rule | Level |
+|---|---|:-:|:-:|
+| `node_made_early` | reports the record as made before the directory is synced | 1 | 1 |
+| `node_back_after_failure` | goes on from the node before the step when a store fails | 2 | 2 |
+| `node_no_checksum` | takes a message without comparing its checksum | 3 | 1 |
+| `node_old_group` | takes a message of an older group | 3 | 1 |
+| `node_wrong_address` | takes a message for another node | 3 | 1 |
+| `node_sends_early` | takes the next event and sends its message before the store has finished | 4 | 1 |
+| `node_tells_early` | tells an outcome before the store has finished | 4 | 1 |
+| `node_no_sync` | renames the new record without syncing it | 4 | 1 |
+| `node_directory_unsynced` | goes on after the rename without syncing the directory | 4 | 1 |
+| `node_two_writes` | stores `prev_bal` and `prev_dec` one after the other | 4 | 1 |
+| `node_trusts_read` | after a start, acts on what it read without storing it again | 4 | 1 |
+| `node_only_syncs` | after a start, syncs the directory again and stores nothing | 4 | 2 |
+| `node_after_failed_sync` | goes on after a failed sync | 4 | 2 |
+| `node_starts_anew` | begins at `init_node(p)` when there is no record | 5 | 1 |
 
 In the Synod, no step both stores and sends; a test of level 0 shows it for every pair. So a message never waits for the
 store of its own step, and `node_sends_early` is a bug about the next one. The program can hold a message back, as the
 steps of other protocols need, but this trial does not exercise it.
 
-`node_starts_anew` needs two damaged copies. For this bug alone, two such faults may occur.
+`node_starts_anew` needs a start before the record was made. No caller may do this, and the exploration tries it once.
 
 A bug that the exploration misses is a result too. Either the check has a hole, which is closed first, or the bug does
 no harm, which is then shown.
@@ -255,8 +228,8 @@ the core. Pairs of fault and event that never occurred are named. It closes with
 
 | Result | Recommendation |
 |---|---|
-| Level 4 closes within ten minutes | move the simulator, as planned |
-| It closes after reduction 1 or 2 | move it; the stage checks in that form |
+| Level 2 closes within ten minutes | move the simulator, as planned |
+| It closes after reduction 1 | move it; the stage checks in that form |
 | It closes only with a limit on events | the user decides, knowing the limit |
 | Not even that | do not move it for this purpose; rethink the check |
 | A planted bug is missed for good | the same |
@@ -269,6 +242,7 @@ the core. Pairs of fault and event that never occurred are named. It closes with
 | `step` is `Step` | compared, already |
 | This program keeps rules 1 to 5 | explored, for these constants and the faults of D6 |
 | The state changes only through `step` | explored here; by construction once the program is generated |
+| A disk returns what it has confirmed | trusted; the task of the file system |
 | The simulated disk behaves like a real one | trusted. Longshore runs the same tests on real kernels, without power cuts |
 | Rule 6; two threads; progress | not shown |
 
@@ -288,7 +262,7 @@ Against Paul and Elder's *Miniature Guide to Critical Thinking*:
 | Accuracy | The checker computes `step` itself and does not ask the program | D5 |
 | Precision | Levels with a fixed limit, and a table of results | D7, D9 |
 | Depth | Process end, power loss and failed sync differ in what a later read shows | D3 |
-| Breadth | Damaged and lost writes, bad bytes; what is left out is named | D6, Non-Goals |
+| Breadth | Crashes, failed calls, bad bytes; what is left out is named | D6, Non-Goals |
 | Logic | The first violation in a group meets a pair that the exploration has tried | D2 |
 | Significance | The number of states comes before everything else | D7 |
 | Fairness | A missed bug counts against the plan | D9 |

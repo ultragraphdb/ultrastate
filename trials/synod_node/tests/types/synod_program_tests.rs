@@ -8,13 +8,11 @@
 use crate::utils_tests::{identity, settle, Crash, Happened, SimNodeIo};
 use longshore_common::sim::PlacedFault;
 use paxos_single::{init_node, LocalEvent, Message, PRIEST};
-use synod_node::{
-    Busy, DiskOp, Finished, Frame, FrameError, Place, ReceiveError, Status, SynodProgram,
-};
+use synod_node::{Busy, DiskOp, Finished, Frame, FrameError, ReceiveError, Status, SynodProgram};
 
 /// Node `me`, started for the first time.
 fn started(me: i32) -> (SynodProgram, SimNodeIo) {
-    let mut io = SimNodeIo::new(0, 512, true);
+    let mut io = SimNodeIo::new(0);
     let mut program = SynodProgram::create(identity(me), &mut io);
     assert_eq!(settle(&mut program, &mut io), Status::Made);
     io.crash(Crash::Power);
@@ -40,7 +38,7 @@ fn left(happened: Vec<Happened>) -> Vec<Happened> {
 
 #[test]
 fn making_the_store_takes_no_step() {
-    let mut io = SimNodeIo::new(0, 512, true);
+    let mut io = SimNodeIo::new(0);
     let mut program = SynodProgram::create(identity(0), &mut io);
     let event = LocalEvent::try_new_ballot(0).unwrap();
     assert_eq!(program.local(event, &mut io), Err(Busy));
@@ -60,7 +58,7 @@ fn a_node_begins_at_init_node() {
 
 #[test]
 fn a_start_without_a_store_is_refused() {
-    let mut io = SimNodeIo::new(0, 512, true);
+    let mut io = SimNodeIo::new(0);
     let mut program = SynodProgram::start(identity(0), &mut io);
     assert_eq!(settle(&mut program, &mut io), Status::Refused);
     let event = LocalEvent::try_new_ballot(0).unwrap();
@@ -83,8 +81,8 @@ fn no_event_is_taken_while_a_store_is_under_way() {
             "the message was not taken"
         );
     }
-    // One call for each of the seven operations, but the last finds the store finished.
-    assert_eq!(refused, 6);
+    // One try for each of the six calls to the system, but the last finds the store finished.
+    assert_eq!(refused, 5);
     assert_eq!(
         program.node().unwrap().next_bal(),
         1,
@@ -106,14 +104,14 @@ fn a_step_that_changes_no_stored_field_sends_at_once() {
 }
 
 #[test]
-fn a_decree_is_told_only_once_both_copies_were_read_back() {
+fn a_decree_is_told_only_once_it_is_on_the_disk() {
     let (mut program, mut io) = started(1);
     program
         .receive(&frame(Message::success(1, 1)), &mut io)
         .unwrap();
     assert_eq!(settle(&mut program, &mut io), Status::Ready);
     let happened = io.happened();
-    let last = Happened::Finished(DiskOp::Read(Place::First), Finished::Done);
+    let last = Happened::Finished(DiskOp::SyncDirectory, Finished::Done);
     assert_eq!(happened[happened.len() - 2..], [last, Happened::Told(1)]);
 
     let again = local(&mut program, &mut io, Some(LocalEvent::send_voted()));

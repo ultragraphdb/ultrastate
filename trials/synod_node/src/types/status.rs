@@ -15,10 +15,8 @@ pub enum Status {
     Ready,
     /// The store is made, and the program has ended. From now on the node is only ever started.
     Made,
-    /// The program has ended because it can read neither copy of the record, or there is no file. To
-    /// start it again does no harm, and helps if only the reading went wrong. To make the store anew
-    /// would make the node forget what it promised: if no start helps, the node has to leave the
-    /// group.
+    /// The program has ended because there is no record, or it is not this node's. To make it anew
+    /// would make the node forget what it promised: the node has to leave the group.
     Refused,
     /// The program has ended because the disk failed it. The caller starts it again.
     Stopped,

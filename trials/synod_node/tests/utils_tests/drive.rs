@@ -20,7 +20,7 @@ pub fn identity(me: i32) -> Identity {
 pub fn settle_store(store: &mut Store, io: &mut SimNodeIo) -> StoreStatus {
     (0..CALLS_MOST)
         .map(|_| store.poll(io))
-        .find(|status| *status != StoreStatus::Working)
+        .find(|status| !matches!(status, StoreStatus::Working(_)))
         .unwrap()
 }
 

@@ -5,25 +5,21 @@
 
 //! The type `DiskOp`.
 
-use crate::Place;
-
-/// One operation on the file that holds a node's record.
+/// One operation on the files of a node: its record, and the new record that is to replace it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[expect(
     clippy::exhaustive_enums,
     reason = "an implementation has to know every operation"
 )]
 pub enum DiskOp {
-    /// Opens the file, and creates it if it is missing.
-    Create,
-    /// Opens the file, which must exist.
-    Open,
-    /// Reads the block at a place, whole.
-    Read(Place),
-    /// Writes the block to a place, whole.
-    Write(Place),
-    /// Returns once the disk itself holds what was written to the file.
+    /// Reads the record, whole.
+    Read,
+    /// Creates the file of the new record, or empties the one left over, and writes it whole.
+    Write,
+    /// Returns once the disk itself holds the new record.
     Sync,
-    /// Returns once the disk itself holds the file's name.
+    /// Gives the new record the name of the record, and so replaces it, whole or not at all.
+    Rename,
+    /// Returns once the disk itself holds the names.
     SyncDirectory,
 }

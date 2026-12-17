@@ -14,7 +14,7 @@
 pub enum Finished {
     /// The whole of it was done.
     Done,
-    /// There is no such file. Only [`DiskOp::Open`](crate::DiskOp::Open) ends so.
+    /// There is no record. Only [`DiskOp::Read`](crate::DiskOp::Read) ends so.
     Missing,
     /// It failed, or was done in part.
     Failed,

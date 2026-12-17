@@ -8,14 +8,22 @@
 use longshore_common::io::{
     BufId, Completions, FileSlot, Io, Limits, Op, OpenFlags, Token, ENOENT,
 };
-use longshore_common::sim::{DiskConfig, DiskFaults, Faults, PlacedFault, SimIo};
-use synod_node::{DiskOp, Finished, NodeIo, Place, BLOCK};
+use longshore_common::sim::{DiskConfig, Faults, PlacedFault, SimIo};
+use synod_node::{DiskOp, Finished, NodeIo, RECORD};
 
-/// The file of the record, in the root directory.
-pub const FILE: &str = "/node";
-
-const RECORD: FileSlot = FileSlot::new(0);
+/// The file that is read or written, and the directory.
+const FILE: FileSlot = FileSlot::new(0);
 const DIRECTORY: FileSlot = FileSlot::new(1);
+
+/// The buffers of the record and of the names.
+const BYTES: BufId = BufId::new(0);
+const NAMES: BufId = BufId::new(1);
+
+/// Each name in the buffer of the names: where it begins, and its length with the NUL at its end.
+const ALL_NAMES: &[u8; 13] = b"/\0/node\0/new\0";
+const ROOT: (u32, u32) = (0, 2);
+const NODE: (u32, u32) = (2, 6);
+const NEW: (u32, u32) = (8, 5);
 
 /// Something the program did, or learnt.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -39,58 +47,44 @@ pub enum Crash {
 pub struct SimNodeIo {
     sim: SimIo,
     out: Completions,
-    limits: Limits,
-    /// The operation under way, and the simulator's operations it still needs after this one.
-    under_way: Option<(DiskOp, Option<Op>)>,
-    /// How many operations the simulator was given: it counts them to place a fault.
+    /// The operation under way, and which of its calls to the system is.
+    under_way: Option<(DiskOp, usize)>,
+    /// How many calls the simulator was given: it counts them to place a fault.
     given: u64,
     log: Vec<Happened>,
 }
 
 impl SimNodeIo {
-    /// An empty disk whose sectors have `sector` bytes. `any_sectors`: a power loss keeps or loses
-    /// each sector of a write on its own. `seed` decides what is kept.
-    pub fn new(seed: u64, sector: u32, any_sectors: bool) -> Self {
-        let block = u32::try_from(BLOCK).unwrap();
+    /// An empty disk. `seed` decides what a power loss keeps.
+    pub fn new(seed: u64) -> Self {
+        let size = u32::try_from(RECORD).unwrap();
         let limits = Limits::BASE
-            .with_buffers(1)
-            .with_buffer_size(block)
-            .with_aligned_buffers(1)
-            .with_aligned_buffer_size(block)
-            .with_block_size(block)
+            .with_buffers(2)
+            .with_buffer_size(size)
             .with_files_max(2)
             .with_ops_max(2);
         let mut sim = SimIo::new(limits, seed, Faults::default());
         sim.setup_disk(
             DiskConfig::BASE
-                .with_max_files(1)
-                .with_max_bytes_per_file(2 * BLOCK)
+                .with_max_files(4)
+                .with_max_bytes_per_file(RECORD)
                 .with_max_name_len(16)
                 .with_write_log_entries(16)
-                .with_write_log_bytes(16 * BLOCK)
-                .with_read_error_sectors(4)
-                .with_sector_size(sector),
+                .with_write_log_bytes(16 * RECORD)
+                .with_sector_size(512),
         );
-        sim.set_disk_faults(DiskFaults::NONE.with_any_sectors(any_sectors));
         Self {
             sim,
             out: Completions::new(2),
-            limits,
             under_way: None,
             given: 0,
             log: Vec::new(),
         }
     }
 
-    /// Places `fault` on the simulator's `nth` operation from now on, counted from 1.
+    /// Places `fault` on the `nth` call to the system from now on, counted from 1.
     pub fn place_fault(&mut self, nth: u64, fault: PlacedFault) {
         self.sim.place_disk_fault(self.given + nth, fault);
-    }
-
-    /// Flips a bit of the record's block at `place`, on the disk itself.
-    pub fn damage(&mut self, place: Place, byte: usize) {
-        let at = u64::try_from(place.offset() + byte).unwrap();
-        self.sim.corrupt_medium_bit(FILE, at, 3).unwrap();
     }
 
     /// Cuts the program off. What was under way is gone.
@@ -108,108 +102,45 @@ impl SimNodeIo {
         std::mem::take(&mut self.log)
     }
 
-    fn submit(&mut self, op: Op) {
-        self.given += 1;
-        self.sim.submit(Token::new(self.given), op).unwrap();
-    }
-
-    fn open(&mut self, slot: FileSlot, path: &str, flags: OpenFlags) -> Op {
-        let path_buf = BufId::new(0);
-        // Each path has its own part of the buffer, for the two are opened one after the other.
-        let path_off = slot.get() * 64;
-        let from = usize::try_from(path_off).unwrap();
-        let bytes = &mut self.sim.buf(path_buf)[from..];
-        bytes[..path.len()].copy_from_slice(path.as_bytes());
-        bytes[path.len()] = 0;
-        Op::FileOpen {
-            slot,
-            path_buf,
-            path_off,
-            path_len: u32::try_from(path.len() + 1).unwrap(),
-            flags,
+    /// Gives the system the call that is due, if the operation has one left.
+    fn submit(&mut self) -> bool {
+        let due = self.under_way.and_then(|(op, at)| call(op, at));
+        if let Some(call) = due {
+            self.sim.buf(NAMES)[..ALL_NAMES.len()].copy_from_slice(ALL_NAMES);
+            self.given += 1;
+            self.sim.submit(Token::new(self.given), call).unwrap();
         }
-    }
-
-    fn open_record(&mut self, create: bool) -> Op {
-        let flags = OpenFlags::NONE.with_read(true).with_write(true);
-        self.open(RECORD, FILE, flags.with_direct(true).with_create(create))
+        due.is_some()
     }
 }
 
 impl NodeIo for SimNodeIo {
-    fn block(&mut self) -> &mut [u8; BLOCK] {
-        assert!(self.under_way.is_none(), "the block belongs to the disk");
-        let buffer = self.limits.aligned(0);
-        self.sim.buf(buffer).try_into().unwrap()
+    fn record(&mut self) -> &mut [u8; RECORD] {
+        assert!(self.under_way.is_none(), "the bytes belong to the disk");
+        self.sim.buf(BYTES).try_into().unwrap()
     }
 
     fn start(&mut self, op: DiskOp) {
         assert!(self.under_way.is_none(), "one operation at a time");
-        let (buf, len) = (self.limits.aligned(0), u32::try_from(BLOCK).unwrap());
-        let file_off = |place: Place| u64::try_from(place.offset()).unwrap();
-        let (first, then) = match op {
-            DiskOp::Create => {
-                let flags = OpenFlags::NONE.with_read(true).with_directory(true);
-                let directory = self.open(DIRECTORY, "/", flags);
-                (directory, Some(self.open_record(true)))
-            }
-            DiskOp::Open => (self.open_record(false), None),
-            DiskOp::Read(place) => {
-                let read = Op::FileRead {
-                    slot: RECORD,
-                    buf,
-                    off: 0,
-                    len,
-                    file_off: file_off(place),
-                };
-                (read, None)
-            }
-            DiskOp::Write(place) => {
-                let write = Op::FileWrite {
-                    slot: RECORD,
-                    buf,
-                    off: 0,
-                    len,
-                    file_off: file_off(place),
-                };
-                (write, None)
-            }
-            DiskOp::Sync | DiskOp::SyncDirectory => {
-                let sync = Op::FileSync {
-                    slot: if op == DiskOp::Sync {
-                        RECORD
-                    } else {
-                        DIRECTORY
-                    },
-                    datasync: false,
-                };
-                (sync, None)
-            }
-        };
         self.log.push(Happened::Started(op));
-        self.under_way = Some((op, then));
-        self.submit(first);
+        self.under_way = Some((op, 0));
+        assert!(self.submit(), "every operation has a call");
     }
 
     fn finished(&mut self) -> Option<Finished> {
-        let (op, then) = self.under_way?;
+        let (op, at) = self.under_way?;
         self.sim.tick(false, &mut self.out).unwrap();
         let result = self.out.pop()?.result();
-        let whole = match op {
-            DiskOp::Read(_) | DiskOp::Write(_) => i32::try_from(BLOCK).unwrap(),
-            DiskOp::Create | DiskOp::Open | DiskOp::Sync | DiskOp::SyncDirectory => 0,
-        };
-        if result == whole {
-            if let Some(next) = then {
-                self.under_way = Some((op, None));
-                self.submit(next);
+        let end = if result == whole(call(op, at)?) {
+            self.under_way = Some((op, at + 1));
+            if self.submit() {
                 return None;
             }
-        }
-        let end = match result {
-            r if r == whole => Finished::Done,
-            r if r == -ENOENT && op == DiskOp::Open => Finished::Missing,
-            _ => Finished::Failed,
+            Finished::Done
+        } else if result == -ENOENT && op == DiskOp::Read {
+            Finished::Missing
+        } else {
+            Finished::Failed
         };
         self.under_way = None;
         self.log.push(Happened::Finished(op, end));
@@ -222,5 +153,74 @@ impl NodeIo for SimNodeIo {
 
     fn tell(&mut self, decree: i32) {
         self.log.push(Happened::Told(decree));
+    }
+}
+
+/// The calls to the system that make up `op`. The read is a run's first operation, so it opens the
+/// directory too.
+fn call(op: DiskOp, at: usize) -> Option<Op> {
+    let read = OpenFlags::NONE.with_read(true);
+    let write = OpenFlags::NONE.with_write(true).with_create(true);
+    let close = Op::FileClose { slot: FILE };
+    let calls: &[Op] = match op {
+        DiskOp::Read => &[
+            open(DIRECTORY, ROOT, read.with_directory(true)),
+            open(FILE, NODE, read),
+            Op::FileRead {
+                slot: FILE,
+                buf: BYTES,
+                off: 0,
+                len: u32::try_from(RECORD).unwrap(),
+                file_off: 0,
+            },
+            close,
+        ],
+        DiskOp::Write => &[
+            open(FILE, NEW, write),
+            Op::FileWrite {
+                slot: FILE,
+                buf: BYTES,
+                off: 0,
+                len: u32::try_from(RECORD).unwrap(),
+                file_off: 0,
+            },
+        ],
+        DiskOp::Sync => &[sync(FILE), close],
+        DiskOp::Rename => &[Op::FileRename {
+            old_buf: NAMES,
+            old_off: NEW.0,
+            old_len: NEW.1,
+            new_buf: NAMES,
+            new_off: NODE.0,
+            new_len: NODE.1,
+        }],
+        DiskOp::SyncDirectory => &[sync(DIRECTORY)],
+    };
+    calls.get(at).copied()
+}
+
+fn open(slot: FileSlot, name: (u32, u32), flags: OpenFlags) -> Op {
+    Op::FileOpen {
+        slot,
+        path_buf: NAMES,
+        path_off: name.0,
+        path_len: name.1,
+        flags,
+    }
+}
+
+fn sync(slot: FileSlot) -> Op {
+    Op::FileSync {
+        slot,
+        datasync: false,
+    }
+}
+
+/// What the system returns if it has done the whole of `call`.
+fn whole(call: Op) -> i32 {
+    if matches!(call, Op::FileRead { .. } | Op::FileWrite { .. }) {
+        i32::try_from(RECORD).unwrap()
+    } else {
+        0
     }
 }

@@ -9,10 +9,10 @@ state it reaches. It SHALL compute the expected node by its own calls of `step`,
 - **WHEN** a message leaves the machine and the power fails directly afterwards
 - **THEN** the node restored is the one from which the message left, or a later one
 
-#### Scenario: The process ends between two copies
-- **WHEN** the process ends after the first copy of the record is written and before the second
-- **THEN** the program starts again from one of the two nodes, and sends nothing before it has stored that node in both
-  copies again
+#### Scenario: The process ends during a store
+- **WHEN** the process ends after the new record has taken its name and before the directory is synced
+- **THEN** the program starts again from the old record or the new one, and sends nothing before it has stored that one
+  again
 
 #### Scenario: Power fails during the first start
 - **WHEN** the power fails at any moment before the first step
@@ -37,26 +37,21 @@ message that is too short. The program SHALL NOT change its node or send anythin
 - **THEN** the program takes no step and sends nothing
 
 ### Requirement: Faults of the disk
-The exploration SHALL allow a power loss or the end of the process between any two steps, without a limit on their
-number, and at most one further fault of the disk in a run. Only a run for a planted bug that needs two MAY allow two.
-The program SHALL go on from a node that the rules allow, or SHALL refuse to start; it SHALL NOT start from an older
-node. Once its store was made, it SHALL refuse only if no copy on the disk is whole or a read went wrong. Without a
-further fault, it SHALL always start.
-
-#### Scenario: A write silently lost
-- **WHEN** the disk reports the write of one copy as done but has not kept it
-- **THEN** the program notices before anything leaves, and starts again from the disk
+The exploration SHALL allow a power loss or the end of the process between any two calls to the system, without a limit
+on their number, and at most one call that fails in a run. The program SHALL go on from a node that the rules allow; it
+SHALL NOT start from an older one. Once its record was made, no start SHALL be refused. A disk that loses or changes
+what it has confirmed is out of scope, and the documentation SHALL name the file system as responsible for it.
 
 #### Scenario: A failed sync, then a new start
-- **WHEN** a sync fails, the process ends, and the next start reads a copy that will never reach the disk
-- **THEN** nothing leaves before both copies have been stored again
+- **WHEN** a sync fails, the process ends, and the next start reads a record that will never reach the disk
+- **THEN** nothing leaves before the record has been stored again
 
 #### Scenario: Two crashes in a row
-- **WHEN** the process ends between the write of one copy and its sync, and the power fails during the next start
-- **THEN** one of the two copies is whole, and the program starts from it
+- **WHEN** the process ends at any moment of a store, and the power fails at any moment of the next start
+- **THEN** the old record or the new one is there, whole, and the program starts from it
 
-#### Scenario: Both copies damaged
-- **WHEN** neither copy has a valid checksum
+#### Scenario: No record
+- **WHEN** a start finds no record
 - **THEN** the program refuses to start, and does not begin at `init_node(p)`
 
 ### Requirement: Planted bugs are found

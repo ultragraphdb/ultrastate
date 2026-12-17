@@ -19,8 +19,9 @@ Paxos, and explores it on Longshore's simulator as it is.
   to write later.
 - **An exploration of this program** on Longshore's simulated disk. Whatever can arrive in a group may arrive, and power
   may fail or the process end between any two steps. It checks rules 1 to 5.
-- **Seventeen planted bugs,** each of which the exploration must find.
-- **A measurement** in five levels, from a disk without faults to one with torn and damaged sectors.
+- **Fourteen planted bugs,** each of which the exploration must find.
+- **A measurement** in three levels: the core alone, the program with crashes, and one failed call to the system.
+- **Advice on the disk** in `PROOF_TRANSFER.md` and in the book: damaged blocks are the file system's task.
 - **A recommendation:** move the simulator, move it with a smaller check, or rethink the plan.
 
 Rule 6, one process for each node, is left out: Longshore's simulator cannot run two processes on one disk.

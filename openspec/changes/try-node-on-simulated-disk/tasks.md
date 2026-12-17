@@ -14,23 +14,25 @@
 - [x] 2.1 The bytes of a message and of a record, with checksum and group, read through the core's checked constructors;
   tests for each type, each altered byte and each wrong length
 - [x] 2.2 The trait for I/O (D4), and its implementation on the simulator
-- [x] 2.3 The store with two copies: create, start, store, read back (D3); tests for each row of D6. *They refuted the
-  first order of writes;* D3 has the corrected one
+- [x] 2.3 The store: create, start, store (D3); tests for each row of D6
 - [x] 2.4 The loop: step, store, then send; the outcome told only after the store
+
+- [x] 2.5 Leave damaged blocks to the file system, as the user decided: the store without checksum and second copy, and
+  the advice in `PROOF_TRANSFER.md` and in the book
 
 ## 3. The check
 
-- [ ] 3.1 The checker with rules 1 to 5, and the two cases in which a start may be refused (D5, D6)
+- [ ] 3.1 The checker with rules 1 to 5 (D5)
 - [ ] 3.2 The scenario: local events, messages and bad bytes (D2), power loss and process end between any two steps
 - [ ] 3.3 What the digest holds; the explorer's audit of merged worlds passes
 - [ ] 3.4 The split at resting points, so that every core works, with the digests compared (D7)
 - [ ] 3.5 The table of faults against events, with the pairs that never occurred
-- [ ] 3.6 The seventeen planted bugs (D8), each found under its rule at the lowest level that can show it
+- [ ] 3.6 The fourteen planted bugs (D8), each found under its rule at the lowest level that can show it
 
 ## 4. The measurement
 
 - [ ] 4.1 Level 1 for the three nodes: states, time and memory
-- [ ] 4.2 Levels 2 to 4, each only if the one before found every state
+- [ ] 4.2 Level 2, only if level 1 found every state
 - [ ] 4.3 If a level is too large, the reductions of D7 in their order, each measured
 - [ ] 4.4 A violation in the program itself: report it, correct it, and keep its sequence of answers as a test
 

@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-//! The checksum of frames and records.
+//! The checksum of frames.
 
 /// The polynomial of CRC-64/XZ, its bits reversed.
 const POLYNOMIAL: u64 = 0xC96C_5795_D787_0F42;

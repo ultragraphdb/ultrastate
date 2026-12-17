@@ -23,7 +23,7 @@ mod utils;
 pub use errors::{Busy, FrameError, ReceiveError, RecordError};
 pub use traits::NodeIo;
 pub use types::{
-    DiskOp, Finished, Frame, Identity, Place, Record, Status, Store, StoreStatus, StoredNode,
-    SynodProgram, BLOCK, FRAME,
+    DiskOp, Finished, Frame, Identity, Record, Status, Store, StoreStatus, StoredNode,
+    SynodProgram, FRAME, RECORD,
 };
 pub use utils::addressee;

@@ -5,21 +5,21 @@
 
 //! The trait `NodeIo`.
 
-use crate::{DiskOp, Finished, BLOCK};
+use crate::{DiskOp, Finished, RECORD};
 
 /// The disk and the network of one node.
 ///
 /// One disk operation is under way at a time. Starting it and learning its end are two calls, so
 /// nothing waits inside the program.
+///
+/// The disk has to return what it has confirmed: the program cannot tell a damaged record from a
+/// whole one. Where the data matter, use a file system that checks its blocks, on more than one disk.
 pub trait NodeIo {
-    /// The block that the next write takes its bytes from, and that the last read has filled. It is
-    /// aligned as direct I/O needs. Not to be touched while an operation is under way.
-    fn block(&mut self) -> &mut [u8; BLOCK];
+    /// The bytes that the next write takes, and that the last read has filled. Not to be touched
+    /// while an operation is under way.
+    fn record(&mut self) -> &mut [u8; RECORD];
 
     /// Starts `op`. No other operation is under way.
-    ///
-    /// Reads and writes must reach the disk itself: a read that the system answers from its memory
-    /// shows what was written, even if the disk has lost it.
     fn start(&mut self, op: DiskOp);
 
     /// How the operation under way ended, once; `None` while it runs.
