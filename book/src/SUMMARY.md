@@ -7,7 +7,7 @@
 
 - [Getting Started](getting-started.md)
 - [Writing the Specification](writing-the-specification.md)
-- [Checking the Design]()
+- [Checking the Design](checking-the-design.md)
 - [Generating the Rust]()
 - [Comparing the Rust With the Specification]()
 - [Running the Protocol]()
