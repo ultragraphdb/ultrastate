@@ -1,0 +1,22 @@
+book/src/viewstamped-replication.md
+  s_ce6e3c551dabc7::t_921028d3d2572e 13-14,42,76,136-141,178-179,192-194,212-213,220-221,239-241,244-245,276-280,300-302,327-329
+  s_ce6e3c551dabc7::t_d571bef2c7b1e2 1-12,15-41,43-75,77-135,142-177,180-191,195-211,214-219,222-238,242-243,246-275,281-299,303-326
+book/src/SUMMARY.md
+  s_ce6e3c551dabc7::t_6b8d9ef6c15348 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3ffe879071b9febf1fe9c2819e214ab19a6896f6",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
