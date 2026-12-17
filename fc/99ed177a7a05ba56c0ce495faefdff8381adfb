@@ -1,0 +1,23 @@
+book/src/multi-paxos.md
+  s_ce6e3c551dabc7::t_3a57eda5db49cd 14,200-201,203,235-236
+  s_ce6e3c551dabc7::t_e6a27d7c45ae1a 1-13,15-66,70-73,76-105,108-134,138-199,202,204-217,221-234,237-238,242-276,281-283,287-293,299-342
+  s_ce6e3c551dabc7::t_f913e01d61c658 67-69,74-75,106-107,135-137,218-220,239-241,277-280,284-286,294-298
+book/src/SUMMARY.md
+  s_ce6e3c551dabc7::t_e6a27d7c45ae1a 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fc99ed177a7a05ba56c0ce495faefdff8381adfb",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
