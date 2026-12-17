@@ -445,7 +445,7 @@ Two points of UltraGraphDB's plans are affected:
 | **3. Stage** | `gen` writes the third crate; both checks with their receipt, for all four protocols | 4,000–6,000 | an error planted in each rule is refused |
 | **4. `Disk`** | the module, its comparison with the simulator, the proof of `Files` | 1,500–3,000 | the proof passes the gate |
 | **5. Tool** | generator, checks and proof gate usable from another repository | not estimated | a copy of the VSR example passes every check there |
-| **6. Store** | in UltraGraphDB: its own VSR with request, reply, clients and checkpoints, with proof; the key-value store | not estimated | the simulated group passes, and five processes survive the loss of two |
+| **6. Store** | in UltraGraphDB: its own VSR with request, reply, clients, checkpoints and rolling updates, with proof; the key-value store | not estimated | the simulated group passes, and five processes survive the loss of two |
 | **7. Large objects** | the specification of object and reference, then the code | not estimated | no crash leaves a reference without an object |
 | **8. The graph's groups** | partitions, sequencer and metadata on the same replica | not estimated | UltraGraphDB's own tests |
 

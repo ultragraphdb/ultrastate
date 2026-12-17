@@ -18,6 +18,8 @@ list](#what-ultragraphdbs-designs-would-have-to-change). Replication is its stag
 - **TigerBeetle is the reference** for the log, the checkpoints, the superblock and the order of storing and sending.
   The exception is damaged blocks, which are the file system's task. [What follows from
   it](#what-follows-from-tigerbeetle).
+- **Rolling updates belong in the specification,** not only in the tests. They close [several blind
+  spots](#rolling-updates-in-the-specification) at once.
 - **The config service is the cluster's genesis service.** It runs before anything else, and no cluster starts without
   it. It holds the settings, which its CLI updates, and is meant to track the cluster's members and its rolling updates
   as well. It is not fully developed and may get another name.
@@ -100,6 +102,44 @@ superblock, since it cannot ask itself.
 **A rolling update** is a sequence the service keeps: which nodes run the new version, which one is restarting, which
 come next. The next node restarts only once the previous one is a full member of all its groups again. The service
 orders the steps and decides nothing about safety, so losing it in the middle only pauses the update.
+
+## Rolling updates in the specification
+
+An update restarts every replica once, one after the other, while two versions work side by side. No example covers
+this, and a test finds only the orders that it happens to try.
+
+**The switch is an entry of the log,** as in TigerBeetle. Each replica says which versions it can run. Once all of them
+can run the new one, the primary proposes the switch. Every entry before it is executed by the old version, every entry
+after it by the new one, on each replica and at any time, also when a replica repeats the log after a restart. So a new
+program has to bring the old version along.
+
+Agreement on the switch then needs no proof of its own: it follows from the agreement on the log.
+
+| Blind spot | In the specification |
+|---|---|
+| **Many restarts in a row.** The flaw in the published recovery needs two crashes of different replicas, and an update makes them on purpose | no limit on crashes in the proof; in the model, each replica restarts at least once |
+| **One entry, two results,** because two versions executed it | each replica notes the version with which it executed an entry |
+| **A replica that was behind** receives a state from after the switch, or repeats the log across it | a state carries its version; the replica takes over both or neither |
+| **A second update** begins before the first is complete, or a replica crashes in the middle | the switch can be proposed at any time and more than once |
+| **Back to the old program** | possible until the switch is committed. Afterwards, a program that cannot run the new version refuses to start |
+| **A message from the other version** | it names its version, and a replica that does not know the version refuses it |
+
+**Claims:**
+
+1. Two replicas that have executed the same entry used the same version.
+2. No replica executes an entry with a version that it cannot run. It waits.
+3. Everything the example claims, across any number of updates.
+
+**Deliberate bugs:** each replica switches as soon as it has the new program; the switch is proposed before all can run
+it; a state is taken over without its version; a replica goes back after the switch.
+
+**What stays with the simulator:** two programs that really differ, built from two versions of the source, with their
+formats on disk and on the wire. A message type that the new program no longer knows is an error of this kind, and
+Jepsen found one.
+
+**Open:** an update that changes the protocol itself, not only what is executed or stored. Then two different `Step`s
+work side by side, and the specification has to contain both. Until that is settled, an update may not change the
+protocol.
 
 ## Recovery of one replica
 
@@ -219,7 +259,7 @@ the architecture sound. Its findings lie elsewhere:
 | Finding | What follows here |
 |---|---|
 | A replica whose disk was lost was formatted anew and rejoined: five acknowledged transfers were gone in one run. A command for this case exists since | [a replica that lost its disk](#a-replica-that-lost-its-disk) joins as a new member |
-| Three crashes during updates | the simulator runs groups in which replicas have two versions, and updates them one by one |
+| Three kinds of crash during updates | [rolling updates](#rolling-updates-in-the-specification) are part of the specification, and the simulator runs groups with two versions |
 | With one replica down, a request took 10 seconds and more | the simulated group also measures how long a request takes while one replica is missing |
 | Queries left out results, on healthy clusters too | the store is compared with a simple model, since no proof of the protocol covers it |
 | A client repeats its request forever | the client has a deadline and then reports that there was no response. This needs no specification |
@@ -260,6 +300,7 @@ Each point is a proposal, open until decided there.
   when committed.
 - A crash that keeps the log on the disk up to some point, and `Recovery` with `c`.
 - A change of the group's members, with epochs (§7).
+- [Rolling updates](#rolling-updates-in-the-specification): versions, and the switch as an entry of the log.
 - The example's claims, over several crashes and view changes. Those are past what the example's models explore and
   normal in production, so the claims need a proof as well as a model.
 - The two conditions for [sending an entry early](#what-follows-from-tigerbeetle).
