@@ -1,0 +1,46 @@
+crates/ultrastate_codegen/src/types/check_crate/check_crate_files.rs
+  s_ce6e3c551dabc7::t_009e04eaf6bb83 265-266
+  s_ce6e3c551dabc7::t_64f44eabb69ebe 283
+crates/ultrastate_codegen/src/types/generator/generator_items.rs
+  s_ce6e3c551dabc7::t_64f44eabb69ebe 108
+crates/ultrastate_codegen/templates/check/step_reads.rs.in
+  s_ce6e3c551dabc7::t_64f44eabb69ebe 70
+crates/ultrastate_codegen/src/types/check_crate/check_crate_sources.rs
+  s_ce6e3c551dabc7::t_64f44eabb69ebe 70-77,105-106,108
+  s_ce6e3c551dabc7::t_2ad34d58608af9 69
+crates/ultrastate_codegen/src/types/type_table/type_table_seq_size.rs
+  s_ce6e3c551dabc7::t_64f44eabb69ebe 43-49
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_fixtures_pairs.rs
+  s_ce6e3c551dabc7::t_009e04eaf6bb83 178,184-186,189,194-195,200,221
+  s_7fe132aa4b94e0::t_22f41a8598d255 179-183,187-188,190-193,196-199,201-220,222
+  s_7fe132aa4b94e0::t_56504aba5265b9 9
+crates/ultrastate_codegen/templates/check/obligation_steps_classes.rs.in
+  s_ce6e3c551dabc7::t_64f44eabb69ebe 47
+crates/ultrastate_codegen/src/types/generated_crate/mod.rs
+  s_ce6e3c551dabc7::t_64f44eabb69ebe 33,58-59,88,149-152
+  s_ce6e3c551dabc7::t_1d2e98b41c92f5 153-154
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "eaebef18d79c08c299e22cf1928dcc92908228e6",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    },
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
