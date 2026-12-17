@@ -1,0 +1,20 @@
+book/src/comparing-raft-paxos-and-vsr.md
+  s_ce6e3c551dabc7::t_2aacac76b10dc4 56,99-100,170,195,199-206,218-226,228-230,234-235,248-251,256-259
+  s_ce6e3c551dabc7::t_830328916822d0 101-102,227,231-233,252-255
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "390e0e7afd0985834f8abd217ed3af0bb67841d3",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
