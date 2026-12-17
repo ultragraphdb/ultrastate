@@ -1,0 +1,446 @@
+conformance/refused/proofs.txt
+  s_7fe132aa4b94e0::t_4cec7c57c41ad2 1-19
+examples/paxos/paxos_single/out/README.md
+  s_7fe132aa4b94e0::t_d2ad098ba60ad7 50-51,62-64,66,69-72,82,90-91
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_fixtures_plants.rs
+  s_ce6e3c551dabc7::t_7226f1920b4520 62,220
+  s_7fe132aa4b94e0::t_e0bf0ef1bc18f5 6-7,13-22,25-43,45-61,63-216,221-271,273-285
+examples/vsr/out/README.md
+  s_7fe132aa4b94e0::t_d2ad098ba60ad7 60-61,71
+  s_7fe132aa4b94e0::t_ebb151dc4f7a52 72
+examples/paxos/paxos_single/spec/README.md
+  s_7fe132aa4b94e0::t_d2ad098ba60ad7 20-22
+examples/book/election/out/election.receipt.md
+  s_7fe132aa4b94e0::t_d0d52dfa733ce8 3,52,54-60,62,66,68-72,81-82
+AGENTS.md
+  s_7fe132aa4b94e0::t_d2ad098ba60ad7 15,63-72
+  s_7fe132aa4b94e0::t_dc9bb176db01fd 73
+examples/raft/out/raft.receipt.md
+  s_7fe132aa4b94e0::t_d0d52dfa733ce8 3,55,57-64,66,70,72-76,85-86
+docs/PROOF_TRANSFER.md
+  s_7fe132aa4b94e0::t_fcd3afdf710921 33-34,239-240,247,253-285,373-376,415-420,426
+crates/ultrastate_codegen/templates/check/receipt.rs.in
+  s_7fe132aa4b94e0::t_bd1f4847ee7e46 3,9-12,21-23,28-29,38-40,52-57
+  s_7fe132aa4b94e0::t_68fb094d150eed 58-59
+examples/paxos/paxos_multi/proof/README.md
+  s_7fe132aa4b94e0::t_d2ad098ba60ad7 65,70-71
+  s_7fe132aa4b94e0::t_5b29de6c42906c 72-77
+crates/ultrastate_codegen/templates/check/sources.rs.in
+  s_7fe132aa4b94e0::t_bd1f4847ee7e46 1-2,9-13,40,60-77
+  s_7fe132aa4b94e0::t_d45909534e554a 78
+examples/raft/out/README.md
+  s_7fe132aa4b94e0::t_5b29de6c42906c 19-20
+crates/ultrastate_tla/tests/types/mod.rs
+  s_7fe132aa4b94e0::t_a9d92ac4abb437 65
+  s_7fe132aa4b94e0::t_45546c1bc76b7f 7,21,23,35,39,43,45,55,57
+examples/paxos/paxos_single/out/paxos_single_larger.receipt.md
+  s_7fe132aa4b94e0::t_d0d52dfa733ce8 3,63-82,84-88,101-102
+examples/paxos/paxos_multi/README.md
+  s_7fe132aa4b94e0::t_d2ad098ba60ad7 13-15,34-39
+  s_7fe132aa4b94e0::t_8a2b2f4b905678 40
+examples/vsr/proof/README.md
+  s_7fe132aa4b94e0::t_d2ad098ba60ad7 74,79-80
+  s_7fe132aa4b94e0::t_5b29de6c42906c 81-86
+crates/ultrastate_codegen/templates/check/conformance_receipt_display.rs.in
+  s_7fe132aa4b94e0::t_bd1f4847ee7e46 20,26,71-72,75-76
+scripts/scheduled_models.py
+  s_7fe132aa4b94e0::t_1acdde0f6a87f2 135-136
+  s_7fe132aa4b94e0::t_297c69e025be43 27-29,54,159-160,171-172
+  s_7fe132aa4b94e0::t_b93067a1e2d8fe 163-164
+  s_7fe132aa4b94e0::t_4a511e7b24d7f7 1-26,30-53,55-134,137-158,161-162,165-170
+  s_7fe132aa4b94e0::t_41d7e806e9834d 173
+scripts/example-receipt.py
+  s_7fe132aa4b94e0::t_b93067a1e2d8fe 17-18,24,53-54
+crates/ultrastate_sweep/tests/traits/mod.rs
+  s_7fe132aa4b94e0::t_ede22477f6f71c 11
+scripts/tests/scheduled_models_tests.py
+  s_7fe132aa4b94e0::t_ca1e35cb5ec819 1-84,88-135
+  s_7fe132aa4b94e0::t_5ef7180383c9a4 85-87
+crates/ultrastate_reads/tests/types/core_source/core_source_shapes_tests.rs
+  s_7fe132aa4b94e0::t_c3cfdf2fc2ffef 93,95-98
+  s_7fe132aa4b94e0::t_b24302b50cd514 41,47,94,107
+  s_7fe132aa4b94e0::t_69e564f1acc1e2 99-100
+crates/ultrastate_reads/tests/types/core_source/core_source_guard_tests.rs
+  s_7fe132aa4b94e0::t_c3cfdf2fc2ffef 25-26,30-31,37-40,42-48,50-55,57,84-90,92,98-102,104-107,109
+  s_7fe132aa4b94e0::t_b24302b50cd514 58,71,83,91,97,103,108,114,135
+  s_ce6e3c551dabc7::t_fd425323e35c07 28,36,41,49
+  s_7fe132aa4b94e0::t_04f5c0a3c9707d 56
+crates/ultrastate_codegen/templates/check/main.rs.in
+  s_7fe132aa4b94e0::t_bd1f4847ee7e46 9-10,15-17
+examples/paxos/paxos_single/README.md
+  s_7fe132aa4b94e0::t_d2ad098ba60ad7 33-39
+examples/paxos/paxos_multi/out/paxos_multi.receipt.md
+  s_7fe132aa4b94e0::t_d0d52dfa733ce8 3,58-77,79-83,96-97
+examples/book/election/README.md
+  s_7fe132aa4b94e0::t_d2ad098ba60ad7 54-56
+  s_ce6e3c551dabc7::t_c4b9f01eb134bf 57
+crates/ultrastate_sweep/tests/types/checker/mod.rs
+  s_7fe132aa4b94e0::t_ede22477f6f71c 23
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_fixtures_edges.rs
+  s_7fe132aa4b94e0::t_e0bf0ef1bc18f5 80,94
+conformance/refused/checks.txt
+  s_ce6e3c551dabc7::t_7226f1920b4520 56-89
+  s_7fe132aa4b94e0::t_e544171d1f3c33 1-10
+  s_ce6e3c551dabc7::t_fd425323e35c07 11-35
+  s_7fe132aa4b94e0::t_435d4567fff819 36-55
+  s_7fe132aa4b94e0::t_b800c4c3f84d27 93,102,105,110
+  s_7fe132aa4b94e0::t_a9d92ac4abb437 90-92,94-101,103-104,106-109,111-155
+  s_7fe132aa4b94e0::t_ede22477f6f71c 156-163
+crates/ultrastate_tla/tests/types/value_key/mod.rs
+  s_7fe132aa4b94e0::t_a9d92ac4abb437 7
+crates/ultrastate_reads/tests/types/core_source/mod.rs
+  s_7fe132aa4b94e0::t_c3cfdf2fc2ffef 7,9,11
+crates/ultrastate_codegen/templates/check/check_error.rs.in
+  s_7fe132aa4b94e0::t_bd1f4847ee7e46 26-32
+scripts/tests/conformance_gate_run_tests.py
+  s_7fe132aa4b94e0::t_5ef7180383c9a4 5-6
+  s_7fe132aa4b94e0::t_ca1e35cb5ec819 1-4,7-163
+.github/workflows/proofs.yml
+  s_7fe132aa4b94e0::t_37217b6c5c87c8 6-22,31,33-34,36,43,45-46,48,55-59,71-73,76-112,115-116,121-132,170-203
+examples/raft/README.md
+  s_7fe132aa4b94e0::t_d2ad098ba60ad7 29-35
+scripts/tests/receipt_checkout.py
+  s_7fe132aa4b94e0::t_c7aa0413f512f4 39,67-68
+  s_7fe132aa4b94e0::t_e3b3e683efa80a 1-38,40-66,69-164
+crates/ultrastate_codegen/templates/check/conformance_receipt_run.rs.in
+  s_7fe132aa4b94e0::t_bd1f4847ee7e46 3,12-13,27-29,34,55
+crates/ultrastate_codegen/tests/types/gen_report/gen_report_tests.rs
+  s_7fe132aa4b94e0::t_e3b3e683efa80a 58
+  s_7fe132aa4b94e0::t_96be1b87de8731 61
+crates/ultrastate_codegen/templates/check/receipt_sources.rs.in
+  s_7fe132aa4b94e0::t_bd1f4847ee7e46 1-88
+crates/ultrastate_sweep/tests/traits/expansion_observer_tests.rs
+  s_7fe132aa4b94e0::t_ede22477f6f71c 12,58-81
+  s_7fe132aa4b94e0::t_ef8ff69c31cfc6 82-84
+crates/ultrastate_reads/tests/types/arm_walk/arm_walk_values_tests.rs
+  s_7fe132aa4b94e0::t_b24302b50cd514 29,44,76,90,95,111,129
+  s_7fe132aa4b94e0::t_c3cfdf2fc2ffef 21-27,30,38-43,45,72-75,77-80
+scripts/tests/gate_checkout.py
+  s_7fe132aa4b94e0::t_ca1e35cb5ec819 1-4,7-8,11-119
+  s_7fe132aa4b94e0::t_5ef7180383c9a4 5-6,9-10
+examples/vsr/README.md
+  s_7fe132aa4b94e0::t_d2ad098ba60ad7 12-13,32-37
+  s_7fe132aa4b94e0::t_271aad4f884ad4 38
+crates/ultrastate_tla/tests/fixtures/obligations/ImpureCall.tla
+  s_7fe132aa4b94e0::t_e9d1c4fcbbe17b 3-11
+  s_7fe132aa4b94e0::t_c3bc904ab178de 1-2,12-15
+scripts/proof-gate.py
+  s_7fe132aa4b94e0::t_1ec40e3c9ef3f4 16-19,35-36,381-382,385-387
+  s_7fe132aa4b94e0::t_56fc00f16800a4 6,9,15,20-21,34,51-52,65,104,132,247-248,253,260,265,267-305,309-310,312-313,315,359-362,372-376,378,383,393
+  s_7fe132aa4b94e0::t_1a792f9530c4a3 384
+scripts/example_crates.py
+  s_7fe132aa4b94e0::t_31763441a192c5 51-58
+crates/ultrastate_sweep/tests/types/mod.rs
+  s_7fe132aa4b94e0::t_ede22477f6f71c 19,41
+scripts/tests/receipts_tests.py
+  s_7fe132aa4b94e0::t_3f55d1e886ee6f 1-179
+examples/paxos/paxos_single/out/paxos_single.receipt.md
+  s_7fe132aa4b94e0::t_d0d52dfa733ce8 3,63-81,83-87,100-101
+crates/ultrastate_sweep/tests/utils/sweep_tests.rs
+  s_7fe132aa4b94e0::t_ede22477f6f71c 283
+scripts/tests/check_generated_tests.py
+  s_7fe132aa4b94e0::t_d7685dfbe39651 5-6,10,14,82-83,87-203
+scripts/tests/check_receipts_tests.py
+  s_7fe132aa4b94e0::t_e3b3e683efa80a 1-17,21-91,94-314,318-332
+  s_7fe132aa4b94e0::t_c7aa0413f512f4 18-20,92-93,315-317
+.github/workflows/conformance.yml
+  s_7fe132aa4b94e0::t_37217b6c5c87c8 6-19,30-34,48-51,56,58,68,76,82-83,85-115,119,124-141,143,147-151,153-198
+scripts/examples.sh
+  s_7fe132aa4b94e0::t_b93067a1e2d8fe 29,96,117,175,178-179,181-183
+scripts/crate_receipts.py
+  s_7fe132aa4b94e0::t_5e8072315feb25 22,47-50,53-62,77-78,82,87-88,91-94,108,110
+  s_7fe132aa4b94e0::t_c7aa0413f512f4 85-86
+  s_7fe132aa4b94e0::t_40fdb355cfd239 1-21,23-46,51-52,63-76,79-81,83-84,89-90,95-107,109,111-124
+scripts/conformance-gate.py
+  s_7fe132aa4b94e0::t_1acdde0f6a87f2 261
+  s_7fe132aa4b94e0::t_f391dd9d89d9a0 73,109-111,246-249,300-303
+  s_7fe132aa4b94e0::t_297c69e025be43 8,23-44,57-58,60,62,71-72,74-75,91-92,96,98-100,108,112-118,227-245,250-260,262-273,276-281,296-299,304,306,308,312,314-317,324-328,335-336
+crates/ultrastate_sweep/tests/types/checker/checker_tests.rs
+  s_7fe132aa4b94e0::t_ede22477f6f71c 34,59,123
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_fixtures_receipt.rs
+  s_ce6e3c551dabc7::t_7226f1920b4520 13-14,139-216,225-233,300
+  s_7fe132aa4b94e0::t_e0bf0ef1bc18f5 15,18-19,23-24,37-44,82-84,87,260,275,316
+scripts/receipts.py
+  s_7fe132aa4b94e0::t_cce639bc97bb38 1-197
+makefile
+  s_7fe132aa4b94e0::t_160f8e1c64119b 15-16,42-43,52-53,56-59,63-71,88-91,204-206
+  s_7fe132aa4b94e0::t_e3b3e683efa80a 50-51
+  s_7fe132aa4b94e0::t_149801c33de529 207
+crates/ultrastate_sweep/tests/utils/sweep_exhaustive_tests.rs
+  s_7fe132aa4b94e0::t_ede22477f6f71c 107
+crates/ultrastate_tla/tests/refused_errors_tests.rs
+  s_7fe132aa4b94e0::t_a9d92ac4abb437 1-9,15,21-22,25-26,37-41,367-372
+  s_7fe132aa4b94e0::t_b800c4c3f84d27 10-14,16-20,23-24,27-36,42-366
+openspec/changes/bind-receipts-to-their-claims/design.md
+  s_7fe132aa4b94e0::t_fbc8e440666f69 212-215
+crates/ultrastate_tla/tests/types/model_check/model_check_observed_tests.rs
+  s_7fe132aa4b94e0::t_e9d1c4fcbbe17b 129-143,155,179,191
+  s_7fe132aa4b94e0::t_a9d92ac4abb437 144,156,180,192
+  s_7fe132aa4b94e0::t_7c4fe73678c095 78,116,128,145-154,157-178,181-190,193-195
+crates/ultrastate_sweep/tests/mod.rs
+  s_7fe132aa4b94e0::t_ede22477f6f71c 22-23
+crates/ultrastate_sweep/tests/utils_tests/mod.rs
+  s_7fe132aa4b94e0::t_ede22477f6f71c 41-43
+README.md
+  s_7fe132aa4b94e0::t_d2ad098ba60ad7 31-36,172
+.github/workflows/ci.yml
+  s_7fe132aa4b94e0::t_37217b6c5c87c8 36-38
+crates/ultrastate_sweep/tests/types/path/path_replay_tests.rs
+  s_7fe132aa4b94e0::t_ede22477f6f71c 131
+scripts/tests/proof_records_tests.py
+  s_7fe132aa4b94e0::t_d0d5c682d924fe 90
+  s_7fe132aa4b94e0::t_77bfe8a99158f9 1-89,91-210
+scripts/example-explore.py
+  s_7fe132aa4b94e0::t_b93067a1e2d8fe 19-22
+  s_7fe132aa4b94e0::t_31763441a192c5 9,23,29-32,40,46-72,79,86,89-98,100-104,107
+  s_7fe132aa4b94e0::t_ca1e35cb5ec819 105-106
+scripts/tests/examples_tests.py
+  s_7fe132aa4b94e0::t_d7685dfbe39651 71-91
+  s_7fe132aa4b94e0::t_e8c8742e5e7aa6 20-22,92-93
+crates/ultrastate_codegen/src/types/check_crate/check_crate_files.rs
+  s_7fe132aa4b94e0::t_47061ebb2643f4 11,16,125-132,195-197,274-275,285,358-359,377
+scripts/proof_records.py
+  s_7fe132aa4b94e0::t_4cec7c57c41ad2 1-55,59,61-102,104-110,112-166
+  s_7fe132aa4b94e0::t_56fc00f16800a4 56-58,60,103,111
+crates/ultrastate_reads/tests/types/core_source/core_source_tests.rs
+  s_7fe132aa4b94e0::t_c3cfdf2fc2ffef 52-54,72-74,80-82
+  s_ce6e3c551dabc7::t_fd425323e35c07 20
+  s_7fe132aa4b94e0::t_b24302b50cd514 26,46,55,75,83,111
+conformance/README.md
+  s_7fe132aa4b94e0::t_4cec7c57c41ad2 3,8-9,54-55,57-58,62-99
+  s_7fe132aa4b94e0::t_d859dfde6e9355 100
+crates/ultrastate_codegen/templates/check/run_tests.rs.in
+  s_7fe132aa4b94e0::t_bd1f4847ee7e46 35-36
+crates/ultrastate_codegen/tests/utils_tests/check_workspace.rs
+  s_7fe132aa4b94e0::t_e0bf0ef1bc18f5 35-39
+crates/ultrastate_codegen/templates/check/check_args.rs.in
+  s_7fe132aa4b94e0::t_bd1f4847ee7e46 11-12,21,29-30,39-40,54,64-74,98-99,117,159-162
+  s_7fe132aa4b94e0::t_c68f1541dc0174 163-164
+crates/ultrastate_reads/tests/types/mod.rs
+  s_7fe132aa4b94e0::t_c3cfdf2fc2ffef 7,9
+crates/ultrastate_codegen/templates/check/check_error_display.rs.in
+  s_7fe132aa4b94e0::t_bd1f4847ee7e46 5,21-24
+  s_7fe132aa4b94e0::t_9704ea61e4deeb 25
+crates/ultrastate_reads/tests/mod.rs
+  s_7fe132aa4b94e0::t_c3cfdf2fc2ffef 11-12,14-15
+crates/ultrastate_reads/tests/utils_tests/mod.rs
+  s_7fe132aa4b94e0::t_c3cfdf2fc2ffef 1-7
+scripts/tests/check_receipts_targets_tests.py
+  s_7fe132aa4b94e0::t_c7aa0413f512f4 1-136
+openspec/changes/bind-receipts-to-their-claims/tasks.md
+  s_7fe132aa4b94e0::t_0dbe4b500fac2b 7,12,15-16,19-22,28,30-37,39,43,45,47-49,54,56-57,59-60,64-67,71,73,75-76,81-82,84,86
+  s_7fe132aa4b94e0::t_e6c0ffd355cd33 3-5,8
+crates/ultrastate_reads/tests/refused_errors_tests.rs
+  s_7fe132aa4b94e0::t_b24302b50cd514 20-140,142-145,147-150,152-155,157-160,162-165,167-170,172-175,177-180,182-185,187-190,192-195,197-200,202-205,207-210,212-215,217-220,222-225,227-230,232-235,237-239
+  s_7fe132aa4b94e0::t_435d4567fff819 141,146,151,156,161,166,171,176,181,186,191,196,201,206,211,216,221,226,231,236
+  s_ce6e3c551dabc7::t_fd425323e35c07 1-19,240-245
+crates/ultrastate_reads/tests/types/arm_walk/arm_walk_calls_tests.rs
+  s_7fe132aa4b94e0::t_b24302b50cd514 9,26,47,56,62,72,81,86
+  s_7fe132aa4b94e0::t_c3cfdf2fc2ffef 34-36,48-55,57-61,63-71,73-80,82-83,85
+  s_7fe132aa4b94e0::t_b24670c713d358 84
+scripts/exploration_record.py
+  s_7fe132aa4b94e0::t_b93067a1e2d8fe 38-46,110-114,126-127,149-150
+  s_7fe132aa4b94e0::t_ca1e35cb5ec819 84-86,88,90-94,118,121,140
+  s_7fe132aa4b94e0::t_31763441a192c5 1-37,47-83,87,89,95-109,115-117,119-120,122-125,128-139,141-148,151-156
+  s_7fe132aa4b94e0::t_60c9c70453d75d 157
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_fixtures_refused.rs
+  s_7fe132aa4b94e0::t_e0bf0ef1bc18f5 1-72,74-111
+  s_ce6e3c551dabc7::t_7226f1920b4520 73
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_tests.rs
+  s_7fe132aa4b94e0::t_e0bf0ef1bc18f5 357-361
+examples/vsr/out/vsr.receipt.md
+  s_7fe132aa4b94e0::t_d0d52dfa733ce8 3,60,62-69,71,75,77-81,90-91
+scripts/check-generated.py
+  s_7fe132aa4b94e0::t_cbd7ba3c0c09dc 153-154
+  s_7fe132aa4b94e0::t_5ef7180383c9a4 138-140
+  s_7fe132aa4b94e0::t_f09262d94c9505 21-34,36,46,50,53-55,94-95,99,104,110-112,117,121-122,124-126,129,131-137,144-146,150,158-161,165-168,174,188,198-201,208-212
+crates/ultrastate_sweep/tests/refused_errors_tests.rs
+  s_7fe132aa4b94e0::t_ede22477f6f71c 1-57
+crates/ultrastate_codegen/templates/check/receipt_sources_display.rs.in
+  s_7fe132aa4b94e0::t_bd1f4847ee7e46 1-54
+crates/ultrastate_reads/tests/types/arm_walk/mod.rs
+  s_7fe132aa4b94e0::t_c3cfdf2fc2ffef 7,9,11
+examples/paxos/paxos_multi/out/README.md
+  s_7fe132aa4b94e0::t_d2ad098ba60ad7 31,34-35
+crates/ultrastate_sweep/tests/utils/mod.rs
+  s_7fe132aa4b94e0::t_ede22477f6f71c 33,35
+examples/paxos/paxos_single/proof/README.md
+  s_7fe132aa4b94e0::t_d2ad098ba60ad7 71,76-77
+  s_7fe132aa4b94e0::t_5b29de6c42906c 78-83
+crates/ultrastate_codegen/tests/types/check_crate/check_crate_fixtures_tests.rs
+  s_7fe132aa4b94e0::t_e0bf0ef1bc18f5 21,35,42-47,93-96,197
+conformance/refused/gate.txt
+  s_7fe132aa4b94e0::t_297c69e025be43 1-9,11
+  s_7fe132aa4b94e0::t_f391dd9d89d9a0 10
+crates/ultrastate_sweep/tests/types/path/mod.rs
+  s_7fe132aa4b94e0::t_ede22477f6f71c 9
+examples/raft/proof/README.md
+  s_7fe132aa4b94e0::t_5b29de6c42906c 77-82
+  s_7fe132aa4b94e0::t_d2ad098ba60ad7 70,75-76
+crates/ultrastate_codegen/src/types/gen_command/gen_command_run.rs
+  s_7fe132aa4b94e0::t_47061ebb2643f4 62,64-65,85,96-97,109
+crates/ultrastate_codegen/templates/check/conformance_receipt.rs.in
+  s_7fe132aa4b94e0::t_bd1f4847ee7e46 13,16-18,24
+examples/vsr/out/vsr_log.receipt.md
+  s_7fe132aa4b94e0::t_d0d52dfa733ce8 3,59,61-69,71,75,77-81,89-90
+crates/ultrastate_reads/tests/types/arm_walk/arm_walk_places_tests.rs
+  s_7fe132aa4b94e0::t_b24302b50cd514 22,33,41,57,85
+scripts/check-receipts.py
+  s_7fe132aa4b94e0::t_1acdde0f6a87f2 32,171-172
+  s_7fe132aa4b94e0::t_160f8e1c64119b 96-97,266-268
+  s_7fe132aa4b94e0::t_a9d92ac4abb437 1-31,33-95,98-115,118-126,129-151,153-170,173-265,269-272
+  s_7fe132aa4b94e0::t_c7aa0413f512f4 116-117,127-128,152
+scripts/tests/conformance_gate_tests.py
+  s_7fe132aa4b94e0::t_ca1e35cb5ec819 159-166
+crates/ultrastate_tla/tests/types/tla_model_tests.rs
+  s_7fe132aa4b94e0::t_2ca18a2a3065a4 12,157,169-192
+  s_7fe132aa4b94e0::t_4fe596192769b0 193-194
+conformance/receipts.tsv
+  s_7fe132aa4b94e0::t_40fdb355cfd239 1-14
+crates/ultrastate_tla/tests/types/value_key/value_key_eq_tests.rs
+  s_7fe132aa4b94e0::t_a9d92ac4abb437 26
+crates/ultrastate_reads/tests/utils_tests/refused_errors.rs
+  s_7fe132aa4b94e0::t_b800c4c3f84d27 61-63
+  s_7fe132aa4b94e0::t_b24302b50cd514 22,44-46,49-51
+  s_7fe132aa4b94e0::t_c3cfdf2fc2ffef 1-9,11-21,23-43,47-48,52-55,65-75
+  s_7fe132aa4b94e0::t_ede22477f6f71c 10,60
+  s_7fe132aa4b94e0::t_79e448b85d611b 56-59,64
+examples/README.md
+  s_7fe132aa4b94e0::t_4cec7c57c41ad2 6-9
+  s_7fe132aa4b94e0::t_d2ad098ba60ad7 10-11,18-20
+  s_7fe132aa4b94e0::t_bb41e36ec391a8 21
+crates/ultrastate_tla/tests/fixtures/model_check/ClimbHigh.cfg
+  s_7fe132aa4b94e0::t_3fa8a76b345638 1-4
+crates/ultrastate_tla/tests/fixtures/model_check/ClimbHigh.tla
+  s_7fe132aa4b94e0::t_1b0681ee044562 1-6
+crates/ultrastate_tla/tests/fixtures/model_check/ClimbNarrow.cfg
+  s_7fe132aa4b94e0::t_b1155c37aff943 1-3
+crates/ultrastate_tla/tests/fixtures/model_check/ClimbNarrow.tla
+  s_7fe132aa4b94e0::t_a7b0d310099af4 1-6
+crates/ultrastate_tla/tests/fixtures/model_check/ClimbStart.cfg
+  s_7fe132aa4b94e0::t_0f93e3ca3fabb9 1-4
+crates/ultrastate_tla/tests/fixtures/model_check/ClimbStart.tla
+  s_7fe132aa4b94e0::t_c5fd6b5c026a05 1-6
+crates/ultrastate_tla/tests/fixtures/model_check/ClimbStops.cfg
+  s_7fe132aa4b94e0::t_0b4d93f9cf4bdc 1-2
+crates/ultrastate_tla/tests/fixtures/model_check/ClimbStops.tla
+  s_7fe132aa4b94e0::t_91b3785b5cdc55 1-5
+crates/ultrastate_tla/tests/fixtures/model_check/ClimbSymmetry.cfg
+  s_7fe132aa4b94e0::t_898d3aed82e15e 1-5
+crates/ultrastate_tla/tests/fixtures/model_check/ClimbSymmetry.tla
+  s_7fe132aa4b94e0::t_0a156872d8f66e 1-7
+crates/ultrastate_tla/tests/fixtures/model_check/ClimbView.cfg
+  s_7fe132aa4b94e0::t_716f45f733bff0 1-4
+crates/ultrastate_tla/tests/fixtures/model_check/ClimbView.tla
+  s_7fe132aa4b94e0::t_d5bf34b4e7a3df 1-6
+crates/ultrastate_tla/tests/fixtures/model_check/ClimbWaits.cfg
+  s_7fe132aa4b94e0::t_b1237459ff17ff 1-4
+crates/ultrastate_tla/tests/fixtures/model_check/ClimbWaits.tla
+  s_7fe132aa4b94e0::t_f87c4770d7d20c 1-5
+crates/ultrastate_tla/tests/fixtures/obligations/ImpureCall.cfg
+  s_7fe132aa4b94e0::t_0441e910c761e1 1
+crates/ultrastate_tla/tests/mod.rs
+  s_7fe132aa4b94e0::t_040de76ced9f05 11-12
+crates/ultrastate_tla/tests/types/admission/admission_records_tests.rs
+  s_7fe132aa4b94e0::t_49dc8b9a7699c7 13
+crates/ultrastate_tla/tests/types/admission/mod.rs
+  s_7fe132aa4b94e0::t_8afa1dd5ea5001 7
+crates/ultrastate_tla/tests/types/model_check/mod.rs
+  s_7fe132aa4b94e0::t_baa4d69371e134 7,9
+crates/ultrastate_tla/tests/types/model_check/model_check_tests.rs
+  s_7fe132aa4b94e0::t_471ce590535a2e 101,127,158-198
+crates/ultrastate_tla/tests/types/node_steps/mod.rs
+  s_7fe132aa4b94e0::t_5e09798b759743 7
+crates/ultrastate_tla/tests/types/node_steps/node_steps_tests.rs
+  s_7fe132aa4b94e0::t_63b89109728c3e 26
+crates/ultrastate_tla/tests/types/obligations/mod.rs
+  s_7fe132aa4b94e0::t_b5bfff7c2cce6e 11,13,15,17,19,21,23,25,27,33
+crates/ultrastate_tla/tests/types/obligations/obligations_abstract_tests.rs
+  s_7fe132aa4b94e0::t_aa118a5d6cb150 48,92,122
+crates/ultrastate_tla/tests/types/obligations/obligations_arms_tests.rs
+  s_7fe132aa4b94e0::t_abb7d99d66b2aa 37,50,63,76,88
+crates/ultrastate_tla/tests/types/obligations/obligations_check_tests.rs
+  s_7fe132aa4b94e0::t_6aa5edc4118daf 43,125,156
+crates/ultrastate_tla/tests/types/obligations/obligations_classes_tests.rs
+  s_7fe132aa4b94e0::t_747af36e2e56f8 78,157
+crates/ultrastate_tla/tests/types/obligations/obligations_joint_tests.rs
+  s_7fe132aa4b94e0::t_077c05199e5b72 18
+crates/ultrastate_tla/tests/types/obligations/obligations_operator_tests.rs
+  s_7fe132aa4b94e0::t_d0b94f198bfd24 42,81,108
+crates/ultrastate_tla/tests/types/obligations/obligations_pairs_tests.rs
+  s_7fe132aa4b94e0::t_ead3e9f10c43b1 92,116
+crates/ultrastate_tla/tests/types/obligations/obligations_reads_tests.rs
+  s_7fe132aa4b94e0::t_7569225b36b5cc 11,30,53-72
+crates/ultrastate_tla/tests/types/obligations/obligations_represent_tests.rs
+  s_7fe132aa4b94e0::t_4e8a7665ccd7cd 94
+crates/ultrastate_tla/tests/types/obligations/obligations_verdict_tests.rs
+  s_7fe132aa4b94e0::t_1e60b9dbdc4c60 14,17,20,29-56,59-70,74,82,107,137,143,149-166,182
+crates/ultrastate_tla/tests/types/oracle/mod.rs
+  s_7fe132aa4b94e0::t_2f029f1a439096 7,9,11,13,15
+crates/ultrastate_tla/tests/types/oracle/oracle_compare_tests.rs
+  s_7fe132aa4b94e0::t_c6dc4fa560e9ad 63,86,96,110
+crates/ultrastate_tla/tests/types/oracle/oracle_next_tests.rs
+  s_7fe132aa4b94e0::t_82784278a5c74f 107
+crates/ultrastate_tla/tests/types/oracle/oracle_step_tests.rs
+  s_7fe132aa4b94e0::t_d7d9f8d06f9247 111,128
+crates/ultrastate_tla/tests/types/oracle/oracle_tests.rs
+  s_7fe132aa4b94e0::t_e2527faecb64da 62,83
+crates/ultrastate_tla/tests/types/oracle/oracle_values_tests.rs
+  s_7fe132aa4b94e0::t_fc0492ca888e0b 82
+crates/ultrastate_tla/tests/types/read_analyzer/mod.rs
+  s_7fe132aa4b94e0::t_a0f037385f726b 7,9,11
+crates/ultrastate_tla/tests/types/read_analyzer/read_analyzer_except_tests.rs
+  s_7fe132aa4b94e0::t_136dcbebe0590b 17
+crates/ultrastate_tla/tests/types/read_analyzer/read_analyzer_tests.rs
+  s_7fe132aa4b94e0::t_d8bb7c71b0df98 14
+crates/ultrastate_tla/tests/types/read_analyzer/read_analyzer_values_tests.rs
+  s_7fe132aa4b94e0::t_ece081869829c5 15
+crates/ultrastate_tla/tests/types/read_set/mod.rs
+  s_7fe132aa4b94e0::t_eebc18c9bedb13 7
+crates/ultrastate_tla/tests/types/read_set/read_set_tests.rs
+  s_7fe132aa4b94e0::t_256bee0955c1b8 20,44
+crates/ultrastate_tla/tests/types/subset_check/mod.rs
+  s_7fe132aa4b94e0::t_8d0fdb1a1e5661 11
+crates/ultrastate_tla/tests/types/subset_check/subset_check_walk_tests.rs
+  s_7fe132aa4b94e0::t_82eb12e22ff400 75
+crates/ultrastate_tla/tests/utils/bounded_seq_tests.rs
+  s_7fe132aa4b94e0::t_f8251c2f68bd67 12-13,32,63
+crates/ultrastate_tla/tests/utils/except_guard_tests.rs
+  s_7fe132aa4b94e0::t_692944b0029d92 25
+crates/ultrastate_tla/tests/utils/mod.rs
+  s_7fe132aa4b94e0::t_2a1f7936910636 12,14,20
+crates/ultrastate_tla/tests/utils/step_capacity_tests.rs
+  s_7fe132aa4b94e0::t_8eaf440e731463 13,46-48,50,111
+crates/ultrastate_tla/tests/utils_tests/mod.rs
+  s_7fe132aa4b94e0::t_a97d4e9a1b8082 7-8
+crates/ultrastate_tla/tests/utils_tests/process.rs
+  s_7fe132aa4b94e0::t_9fba8757438a58 12,96-105,120,122,126
+scripts/tests/example_explore_tests.py
+  s_7fe132aa4b94e0::t_2d47fcdda605c5 1-245
+scripts/tests/proof_gate_tests.py
+  s_7fe132aa4b94e0::t_e54fbea46ad468 11,13,17,19,27,199-401
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5897c5dca210c931c4f0ab422a527d962a3a32f0",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    },
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
