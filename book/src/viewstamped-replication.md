@@ -269,6 +269,39 @@ If you swap the last two, a crash in between brings the paper's mistake back. No
 for the model a step and its messages are one. You have seen this before: it is the order in which your election stored
 its vote.
 
+## See how a real database does it
+
+TigerBeetle is a database for financial transactions, and it keeps its replicas in step with Viewstamped Replication. Its
+developers worked from the same paper, and they left out its recovery. Their
+[notes](https://github.com/tigerbeetle/tigerbeetle/blob/d5d023ae2604145ce32c869dcae6915f3bbe32ec/docs/internals/vsr.md#recovery)
+say what they do instead:
+
+> Instead, replicas persist their VSR state to the superblock. This ensures that a recovering replica never backtracks to
+> an older view (from the point of view of the cluster).
+
+The *superblock* is a small area on the disk, stored in several copies. It holds what no other replica could give back,
+and the view is part of it. TigerBeetle keeps its log on the disk as well, so after a crash it has much less to ask for.
+
+In the [source code](https://github.com/tigerbeetle/tigerbeetle/blob/d5d023ae2604145ce32c869dcae6915f3bbe32ec/src/vsr/replica.zig#L9437),
+a comment explains why the view has to be there. You will recognize the story:
+
+> The advertised `view` must never backtrack after a crash. This ensures the old primary is isolated — if a backup's view
+> backtracks, it could ack a prepare to the old primary, forking the log.
+
+This is our step 6. Server 2 is the backup whose view goes back, server 0 is the old primary, and the fork consists of
+two lists, one with Ann and one with Ben.
+
+Look also at how TigerBeetle makes sure that nobody sends too early. The check is in the one function that every message
+to another replica passes through. If a message would announce a view that is not on the disk yet, the function drops
+the message. That sounds drastic, but the network may lose messages anyway, so the protocol can cope with it. No other
+part of the program has to remember the rule. You can build the program around your own crate in the same way.
+
+Could you really do without any disk? The authors of the 2017 paper show a way. Each replica keeps track of how often
+the others have restarted, and messages carry these numbers along. In step 4, server 1 learns that server 2 has
+restarted. So when the old letter arrives in step 5, server 1 can tell that it was written before the restart, and it
+throws the letter away. This is a different protocol, though. Our specification does not contain it, and nothing in this
+chapter has checked it.
+
 ## Know what you have not shown
 
 - If two of the three servers are down at the same time, neither can recover, because each needs the answers of two
