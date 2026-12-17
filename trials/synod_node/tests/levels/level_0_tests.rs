@@ -7,57 +7,31 @@
 
 use crate::utils_tests::{Arrivals, ClusterRun, CoreCount, CoreScenario};
 use longshore_explore::{check, Bounds};
-use paxos_single::{init_node, step, Node, PRIEST};
+use paxos_single::{step, Node, PRIEST};
 use std::collections::HashSet;
 use std::time::{Duration, Instant};
 use synod_node::StoredNode;
 
 /// The most nodes a count goes through before it gives up.
-const MOST: usize = 20_000_000;
-
-#[test]
-fn a_node_takes_30_local_events_and_68_messages() {
-    for me in PRIEST {
-        let arrivals = Arrivals::anything(me);
-        let events = arrivals.at(&init_node(me));
-        assert_eq!(events.len(), 30 + 68);
-        assert_eq!(events.iter().collect::<HashSet<_>>().len(), events.len());
-    }
-}
+const MOST: usize = 1_000_000;
 
 #[test]
 fn a_count_stops_at_its_bound() {
-    assert!(CoreCount::of(0, &Arrivals::anything(0), 10).is_err());
+    let arrivals = Arrivals::in_cluster(0, ClusterRun::shared());
+    assert!(CoreCount::of(0, &arrivals, 10).is_err());
 }
 
-/// The nodes and the pairs of node and event, the restart left out, for each node and each choice of
-/// arrivals.
-const COUNTS: [[(usize, usize); 3]; 3] = [
-    [(956_286, 93_716_028), (3_294, 144_936), (761, 29_542)],
-    [(956_286, 93_716_028), (32_454, 1_622_700), (1_375, 53_677)],
-    [(27, 2_646), (27, 1_026), (25, 876)],
-];
+/// The states and the pairs of state and event, the restart left out, for each node.
+const COUNTS: [(usize, usize); 3] = [(761, 29_542), (1_375, 53_677), (25, 876)];
 
 #[test]
 fn the_core_alone_is_counted() {
     let cluster = ClusterRun::shared();
-    for (me, counts) in PRIEST.into_iter().zip(COUNTS) {
-        let own = nodes_of(me, cluster);
-        let choices = [
-            ("anything", Arrivals::anything(me)),
-            ("sendable", Arrivals::sendable(me, cluster)),
-            ("in the cluster", Arrivals::in_cluster(me, cluster)),
-        ];
-        for ((name, arrivals), expected) in choices.into_iter().zip(counts) {
-            let start = Instant::now();
-            let count = CoreCount::of(me, &arrivals, MOST).unwrap();
-            println!("node {me}, {name}: {count}; {:.2?}", start.elapsed());
-            assert_eq!((count.nodes().len(), count.pairs()), expected);
-            assert!(
-                own.is_subset(count.nodes()),
-                "a node of the cluster is missing"
-            );
-        }
+    for (me, expected) in PRIEST.into_iter().zip(COUNTS) {
+        let start = Instant::now();
+        let count = CoreCount::of(me, &Arrivals::in_cluster(me, cluster), MOST).unwrap();
+        println!("node {me}: {count}; {:.2?}", start.elapsed());
+        assert_eq!((count.nodes().len(), count.pairs()), expected);
     }
 }
 

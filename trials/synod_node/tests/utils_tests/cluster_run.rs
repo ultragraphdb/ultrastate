@@ -17,7 +17,6 @@ use ultrastate_sweep::CheckerBuilder;
 pub struct ClusterRun {
     states: usize,
     nodes: HashSet<Node>,
-    messages: HashSet<Message>,
     deliveries: HashSet<(Node, Message)>,
 }
 
@@ -46,7 +45,6 @@ impl ClusterRun {
 
     fn see(&mut self, state: &SynodCluster) {
         self.nodes.extend(state.nodes());
-        self.messages.extend(state.net().iter());
         self.deliveries
             .extend(state.net().iter().filter_map(|message| {
                 let to = usize::try_from(addressee(message)).ok()?;
@@ -62,11 +60,6 @@ impl ClusterRun {
     /// Every state a single node is in.
     pub fn nodes(&self) -> &HashSet<Node> {
         &self.nodes
-    }
-
-    /// Every message sent.
-    pub fn messages(&self) -> &HashSet<Message> {
-        &self.messages
     }
 
     /// Every message that can reach its addressee, with the state it finds it in.

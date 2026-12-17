@@ -12,7 +12,8 @@ step 0 of the plan for [simulated disks and networks](2026-12-17-simulated-disk-
 - **The program keeps rules 1 to 5** of [`PROOF_TRANSFER.md`](../../docs/PROOF_TRANSFER.md) within these bounds.
 - **The check finds what it should.** Each of fourteen planted bugs breaks the rule it was meant to break.
 - **Recommendation: move the simulator, as planned.** Both conditions set beforehand are met: level 2 closes within ten
-  minutes, and no planted bug is missed.
+  minutes, and no planted bug is missed. The move was approved on 2026-12-17. The trial stays, to test the moved
+  simulator.
 - **The Synod is the easiest case.** Two things that the other protocols need have not been tried: a message that waits
   for the store of its own step, and a log.
 
@@ -75,7 +76,7 @@ Each call failed in two ways: with its work done, and without.
   `ultrastate_sim` should offer this itself: give me the content of the disk, and start from this content.
 - **The exploration in pieces** belongs in the library, not in each check. Today it is part of the trial's tests.
 - **The audit of merged states** is needed as before. `ultrastate_sweep` has one too.
-- **Effort.** The trial has 950 lines of program and 3,049 lines of tests and checks. The plan said 1,500 to 2,000 for
+- **Effort.** The trial has 950 lines of program and 2,986 lines of tests and checks. The plan said 1,500 to 2,000 for
   both. The estimates of the later steps are probably too low as well.
 
 ### The trait for I/O

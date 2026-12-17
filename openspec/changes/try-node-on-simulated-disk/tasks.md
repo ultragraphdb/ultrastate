@@ -42,5 +42,7 @@
 - [x] 5.1 A note in `openspec/notes/` with the table of levels, the faults against events, what the trait lacked, an
   estimate for Multi-Paxos, Raft and VSR, and the recommendation of D9
 - [x] 5.2 Correct step 0 and the decisions of `2026-12-17-simulated-disk-and-network.md` accordingly
-- [ ] 5.3 Ask the user: move the simulator, or not
-- [ ] 5.4 If not: remove `trials/synod_node`, its script and target, and archive this change without its capability
+- [x] 5.3 Ask the user: move the simulator, or not. *Approved on 2026-12-17:* it moves, in a change of its own
+- [x] 5.4 Keep what the move needs, and remove the rest. *Kept:* the program, as the template for the generated crate;
+  the checks, their counts and the planted bugs, as a test of the moved simulator. *Removed:* the two choices of
+  messages that D2 rejected. Their counts stay in D7

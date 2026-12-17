@@ -6,34 +6,17 @@
 //! The events that may reach a node.
 
 use super::ClusterRun;
-use paxos_single::{Event, Message, Node, LOCAL_EVENT};
+use paxos_single::{Event, Node, LOCAL_EVENT};
 use std::collections::HashMap;
-use synod_node::addressee;
 
-/// Which events may happen to one node, the restart left out. Each choice allows every local
-/// event in every state; they differ in the messages.
+/// For each state of one node, the events that happen to it somewhere in the cluster, the restart
+/// left out. While every node keeps the rules, the group behaves as the cluster does, so no other
+/// event can come first.
 #[derive(Clone, Debug)]
-pub enum Arrivals {
-    /// The same events whatever the node's state.
-    Always(Vec<Event>),
-    /// For each state of the node, the events that happen to it somewhere in the cluster. While
-    /// every node keeps the rules, the group behaves as the cluster does, so no other event can
-    /// come first.
-    InState(HashMap<Node, Vec<Event>>),
-}
+pub struct Arrivals(HashMap<Node, Vec<Event>>);
 
 impl Arrivals {
-    /// Every message addressed to `me`, whether or not a node could have sent it.
-    pub fn anything(me: i32) -> Self {
-        Self::of(me, (0..Message::COUNT).filter_map(Message::from_index))
-    }
-
-    /// Every message to `me` that some node sends in some state of the cluster.
-    pub fn sendable(me: i32, cluster: &ClusterRun) -> Self {
-        Self::of(me, cluster.messages().iter().copied())
-    }
-
-    /// In each state of `me`, the messages that reach it in that state in the cluster.
+    /// In each state of `me`, every local event and the messages that reach it in that state.
     pub fn in_cluster(me: i32, cluster: &ClusterRun) -> Self {
         let mut events: HashMap<Node, Vec<Event>> = cluster
             .nodes()
@@ -49,25 +32,12 @@ impl Arrivals {
         for list in events.values_mut() {
             list.sort_unstable();
         }
-        Self::InState(events)
+        Self(events)
     }
 
     /// The events that may happen to `node`.
     pub fn at(&self, node: &Node) -> &[Event] {
-        match self {
-            Self::Always(events) => events,
-            Self::InState(events) => events.get(node).map_or(&[], Vec::as_slice),
-        }
-    }
-
-    fn of(me: i32, messages: impl Iterator<Item = Message>) -> Self {
-        let mut events: Vec<Event> = messages
-            .filter(|m| addressee(*m) == me)
-            .map(Event::from)
-            .chain(local_events())
-            .collect();
-        events.sort_unstable();
-        Self::Always(events)
+        self.0.get(node).map_or(&[], Vec::as_slice)
     }
 }
 

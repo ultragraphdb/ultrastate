@@ -23,7 +23,7 @@ note rests on reading the code and the notes of Longshore (`8ea679a8`), UltraGra
 
 ## Decided on 2026-12-17
 
-1. **The simulator moves** from Longshore into UltraState.
+1. **The simulator moves** from Longshore into UltraState. After the trial, this was approved as the next step.
 2. **UltraState simulates whole clusters** with their disks and networks.
 3. **Longshore is specified and proved** as far as possible: the cache, files, the S3 client, TCP.
 4. **A new key-value store is built in UltraGraphDB,** which runs on its own or as part of the database. It is the first
@@ -465,7 +465,6 @@ planned.
 
 ## To decide
 
-1. **Move the simulator now?** Recommended: yes. The trial met both conditions that were set for it.
-2. **Publish `ultrastate_sim`?** Recommended: yes, as a small crate without dependencies. Longshore's users then keep
+1. **Publish `ultrastate_sim`?** Recommended: yes, as a small crate without dependencies. Longshore's users then keep
    `sim`.
-3. **Does UltraGraphDB stop extending `SimStorage`?** Recommended: yes, in favour of the shared disk.
+2. **Does UltraGraphDB stop extending `SimStorage`?** Recommended: yes, in favour of the shared disk.
