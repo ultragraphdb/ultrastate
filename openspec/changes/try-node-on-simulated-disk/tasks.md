@@ -1,0 +1,39 @@
+## 1. The core alone
+
+- [ ] 1.1 `trials/synod_node`: a workspace of its own, with `paxos_single` by path and Longshore at `8ea679a8`; confirm
+  that UltraState's `Cargo.lock` does not change
+- [ ] 1.2 `scripts/trial.sh` and `make trial-synod-node`: build in release with Longshore's exploration flag, in a
+  target folder that stays warm
+- [ ] 1.3 Level 0: count the nodes, and the pairs of node and event, that any message can reach, for nodes 0, 1 and 2
+- [ ] 1.4 If level 0 alone exceeds 20 million pairs, stop and report before writing the program
+
+## 2. The program
+
+- [ ] 2.1 The bytes of a message and of a record, with checksum and group, read through the core's checked constructors;
+  tests for each type, each altered byte and each wrong length
+- [ ] 2.2 The trait for I/O (D4), and its implementation on the simulator
+- [ ] 2.3 The store with two copies: create, start, store, read back (D3); tests for each row of D6
+- [ ] 2.4 The loop: step, store, then send; the outcome told only after the store
+
+## 3. The check
+
+- [ ] 3.1 The checker with rules 1 to 5 (D5)
+- [ ] 3.2 The scenario: local events, messages and bad bytes (D2), power loss and process end between any two steps
+- [ ] 3.3 What the digest holds; the explorer's audit of merged worlds passes
+- [ ] 3.4 The table of faults against events, with the pairs that never occurred
+- [ ] 3.5 The fifteen planted bugs (D8), each found under its rule at the lowest level that can show it
+
+## 4. The measurement
+
+- [ ] 4.1 Level 1 for the three nodes: states, time and memory
+- [ ] 4.2 Levels 2 to 4, each only if the one before found every state
+- [ ] 4.3 If a level is too large, the reductions of D7 in their order, each measured
+- [ ] 4.4 A violation in the program itself: report it, correct it, and keep its sequence of answers as a test
+
+## 5. The result
+
+- [ ] 5.1 A note in `openspec/notes/` with the table of levels, the faults against events, what the trait lacked, an
+  estimate for Multi-Paxos, Raft and VSR, and the recommendation of D9
+- [ ] 5.2 Correct step 0 and the decisions of `2026-12-17-simulated-disk-and-network.md` accordingly
+- [ ] 5.3 Ask the user: move the simulator, or not
+- [ ] 5.4 If not: remove `trials/synod_node`, its script and target, and archive this change without its capability
