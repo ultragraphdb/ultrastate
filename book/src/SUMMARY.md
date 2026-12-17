@@ -6,7 +6,7 @@
 # A First Protocol
 
 - [Getting Started](getting-started.md)
-- [Writing the Specification]()
+- [Writing the Specification](writing-the-specification.md)
 - [Checking the Design]()
 - [Generating the Rust]()
 - [Comparing the Rust With the Specification]()
