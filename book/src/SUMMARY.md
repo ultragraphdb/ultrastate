@@ -14,6 +14,7 @@
 
 # Protocols From Papers
 
+- [Why Agreement Is Hard](why-agreement-is-hard.md)
 - [Reaching a Decision: Single-Decree Paxos](single-decree-paxos.md)
 - [Deciding Again and Again: Multi-Paxos]()
 - [When the Paper Is Wrong: Viewstamped Replication]()
