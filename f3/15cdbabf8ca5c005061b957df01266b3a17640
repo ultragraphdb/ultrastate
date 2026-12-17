@@ -1,0 +1,280 @@
+examples/book/election/out/election/src/types/local_event/local_event_case.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-36
+examples/book/election/out/election/src/types/int.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-23
+examples/book/election/out/election/src/step/win.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-34
+examples/book/election/out/election/src/cluster/message_set.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-114
+examples/book/election/out/election_check/src/types/check_args/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-202
+examples/book/election/out/election_check/src/utils/node_fields.rs
+  s_7fe132aa4b94e0::t_0d488a3ffad996 8,17,51
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-7,9-16,18-50,52-59
+examples/book/election/out/election_check/src/errors/decode_error/decode_error_display.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-35
+examples/book/election/out/election/src/lib.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-49
+examples/book/election/out/election/src/step/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-43
+examples/book/election/out/election.receipt.md
+  s_7fe132aa4b94e0::t_31c17f0a8314a1 59,75-76,78-79
+  s_ce6e3c551dabc7::t_c129cfe84cf801 1-58,60-74,77
+examples/book/election/out/election_check/src/types/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-47
+examples/book/election/out/election_check/src/utils/run.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-115
+examples/book/election/out/election_check/src/types/step_agreement/step_agreement_observer.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-42
+examples/book/election/out/election_check/src/main.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-104
+examples/book/election/out/election_check/src/alpha/local_event.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-52
+examples/book/election/out/election_check/src/values/local_event.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-55
+examples/book/election/out/election_check/src/types/conformance_receipt/conformance_receipt_run.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-187
+examples/book/election/out/election_check/src/types/successor_sets/successor_sets_search.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-117
+.github/workflows/conformance.yml
+  s_ce6e3c551dabc7::t_2638f7a3556f93 85
+examples/book/election/out/election_check/src/decode/message.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-50
+examples/book/election/out/election_check/src/alpha/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-88
+examples/book/election/out/election_check/src/traits/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-27
+examples/book/election/out/election_check/src/errors/check_error/check_error_display.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-44
+examples/book/election/out/election_check/src/decode/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-194
+examples/book/election/out/election_check/src/alpha/node.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-35
+examples/book/election/out/election_check/src/errors/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-25
+examples/book/election/spec/ElectionNode.tla
+  s_ce6e3c551dabc7::t_8b3a03ee326187 9-46,51,56
+  s_ce6e3c551dabc7::t_8d0cd1e0b0a726 1-8,47-50,52-55,57-60
+examples/book/election/out/election_check/src/types/check_mode/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-67
+examples/book/election/out/election_check/src/types/conformance_receipt/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-187
+examples/book/election/out/election_check/tests/utils/run_tests.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-122
+examples/book/election/out/election_check/src/alpha/event.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-72
+examples/book/election/out/election_check/src/values/combine.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-38
+examples/book/election/out/election_check/src/values/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-63
+examples/book/election/out/election/src/types/event/event_case.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-49
+examples/book/election/out/election_check/src/values/message.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-55
+examples/book/election/config.path
+  s_7fe132aa4b94e0::t_56504aba5265b9 2-7
+  s_ce6e3c551dabc7::t_2be3122e4c6c3f 1,8
+examples/book/election/out/election_check/src/utils/sources.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-104
+examples/book/election/out/election_check/src/types/step_agreement/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-135
+examples/book/election/out/election/src/types/event/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-86
+examples/book/election/out/election_check/tests/utils/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-20
+examples/book/election/out/election/src/cluster/action.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-50
+examples/book/election/out/election_check/src/errors/decode_error/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-62
+examples/book/election/out/election_check/src/types/successor_sets/edges.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-44
+examples/book/election/out/election_check/src/utils/core_files.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-148
+examples/book/election/out/election/src/step/crash.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-33
+examples/book/election/out/election/src/types/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-34
+examples/book/election/out/election/src/constants.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-39
+examples/book/election/out/election_check/src/types/obligation_steps/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-223
+examples/book/election/out/election_check/src/types/successor_sets/successor_sets_observer.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-31
+examples/book/election/README.md
+  s_ce6e3c551dabc7::t_dd83b312a2517c 1-2,13-14,17-19,21-33,38,41-46,50
+  s_ce6e3c551dabc7::t_02c3460c4ddf2d 3-12,15-16,20,34-37,39-40,47-49
+examples/book/election/out/election_check/src/types/conformance_receipt/conformance_receipt_gaps.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-108
+scripts/examples.sh
+  s_ce6e3c551dabc7::t_c461ff6128d71a 12-13,18,21,36,101-106,141-143,167-169
+examples/book/election/out/election_check/src/types/check_report/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-305
+examples/book/election/out/election/src/operators.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-50
+examples/book/election/out/election_check/src/decode/message_set.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-37
+examples/book/election/out/election_check/src/lib.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-41
+examples/book/election/out/election_check/src/types/obligation_steps/pair_worker.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-128
+examples/book/election/out/election_check/src/types/conformance_receipt/conformance_receipt_claims.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-345
+examples/book/election/out/election/src/cluster/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-60
+examples/book/election/out/election_check/src/values/node_out.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-43
+examples/book/election/out/election_check/src/types/check_report/check_report_display.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-159
+Cargo.toml
+  s_ce6e3c551dabc7::t_c461ff6128d71a 11-12
+examples/book/election/out/election_check/src/traits/decode.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-48
+examples/book/election/out/election_check/src/types/alpha_count/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-93
+.github/workflows/ci.yml
+  s_ce6e3c551dabc7::t_2638f7a3556f93 102,106
+examples/book/election/out/election/src/types/local_event/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-59
+examples/book/election/out/election_check/src/decode/local_event.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-60
+examples/book/election/out/election_check/src/types/control_run/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-146
+examples/book/election/out/election_check/src/types/alpha_check/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-262
+examples/book/election/out/election_check/src/decode/event.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-72
+examples/book/election/out/election_check/src/values/node.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-47
+examples/book/election/out/election/src/types/message/message_case.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-40
+examples/book/election/out/election_check/src/decode/node_out.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-33
+examples/book/election/out/election_check/src/alpha/node_out.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-33
+examples/book/election/out/election/src/types/set.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-22
+examples/book/election/out/election_check/src/types/step_reads/mod.rs
+  s_7fe132aa4b94e0::t_0d488a3ffad996 8,17,96
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-7,9-16,18-95,97-169
+examples/book/election/out/election_check/src/types/step_agreement/pairs.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-36
+examples/book/election/out/election_check/src/utils/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-25
+examples/book/election/out/election/src/types/message/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-64
+examples/book/election/out/election_check/src/types/successor_sets/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-214
+examples/book/election/out/election/src/types/node/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-75
+examples/book/election/out/election/src/types/event/event_from.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-40
+examples/book/election/out/election_check/Cargo.toml
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-38
+examples/book/election/out/election_check/src/errors/check_error/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-62
+examples/book/election/out/election_check/src/alpha/message.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-51
+examples/book/election/out/election/src/types/local_event/local_event_debug.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-27
+examples/book/election/out/election/Cargo.toml
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-24
+examples/book/election/out/election_check/src/decode/node.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-38
+examples/book/election/out/election_check/src/alpha/election_cluster.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-43
+makefile
+  s_ce6e3c551dabc7::t_2638f7a3556f93 15-21
+  s_ce6e3c551dabc7::t_c461ff6128d71a 77-80,97-100,129-135
+  s_ce6e3c551dabc7::t_ab1ec642554922 136
+examples/book/election/out/election/src/cluster/election_cluster_actions.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-45
+examples/book/election/out/election/src/step/ask.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-40
+examples/book/election/out/election_check/src/types/edge_counts/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-79
+examples/book/README.md
+  s_ce6e3c551dabc7::t_dd83b312a2517c 1-2,5
+  s_ce6e3c551dabc7::t_02c3460c4ddf2d 3-4,6-8
+examples/book/election/out/election/src/cluster/election_cluster_claims.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-33
+examples/book/election/out/election_check/src/types/obligation_steps/obligation_steps_classes.rs
+  s_7fe132aa4b94e0::t_0d488a3ffad996 8,17,71
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-7,9-16,18-70,72-94
+examples/book/election/out/election/src/cluster/election_cluster_next.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-43
+examples/book/election/out/election_check/src/traits/alpha.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-32
+examples/README.md
+  s_ce6e3c551dabc7::t_dd83b312a2517c 24-25
+examples/book/election/out/election/src/types/node_out/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-52
+examples/book/election/out/election/src/step/campaign.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-42
+examples/book/election/out/election_check/src/types/conformance_receipt/conformance_receipt_display.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-162
+examples/book/election/out/election_check/src/types/alpha_count/alpha_count_display.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-39
+examples/book/election/out/election/src/step/grant.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-31
+examples/book/election/out/election_check/src/alpha/message_set.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-34
+examples/book/election/out/election_check/src/utils/receipt.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-65
+examples/book/election/out/election_check/src/types/election_cluster_model/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-60
+examples/book/election/out/election/src/types/event/event_debug.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-27
+scripts/tests/examples_tests.py
+  s_ce6e3c551dabc7::t_2638f7a3556f93 60,79-84
+  s_ce6e3c551dabc7::t_298e1a34780aa3 85
+examples/book/election/out/election_check/src/values/event.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-75
+examples/book/election/out/election/src/types/message/message_debug.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-27
+examples/book/election/out/election/src/utils.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-66
+scripts/tests/spec_paths_tests.py
+  s_7fe132aa4b94e0::t_56504aba5265b9 62
+examples/book/election/out/election_check/src/traits/alpha_state.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-42
+examples/book/election/out/election_check/tests/mod.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-22
+examples/book/election/out/election/src/types/message/message_index.rs
+  s_ce6e3c551dabc7::t_c461ff6128d71a 1-68
+Cargo.lock
+  s_7fe132aa4b94e0::t_e4d7fe1dc0cf76 298-313
+examples/book/election/spec/ElectionCluster.tla
+  s_ce6e3c551dabc7::t_2c644666855031 1-42
+examples/book/election/spec/config/MCElectionCluster.cfg
+  s_ce6e3c551dabc7::t_9d6feff922671c 1-6
+examples/book/election/spec/config/MCElectionCluster.tla
+  s_ce6e3c551dabc7::t_1ff70e70750a90 1-7
+examples/book/election/spec/config/MCElectionClusterBuggy.cfg
+  s_ce6e3c551dabc7::t_cb2cc76d449fd2 1-6
+examples/book/election/spec/config/MCElectionClusterBuggy.tla
+  s_ce6e3c551dabc7::t_d2b75cb49e19d6 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f315cdbabf8ca5c005061b957df01266b3a17640",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    },
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
