@@ -7,24 +7,25 @@
 - [x] 1.3 Level 0: count the states of a node, and the pairs of state and event, for nodes 0, 1 and 2 (D7)
 - [x] 1.4 If level 0 alone exceeds 20 million pairs, stop and report before writing the program. *It did:* 93.7 million
   if any message may arrive. D2 now offers only what arrives in the cluster: 84,095 pairs for the three nodes together
-- [ ] 1.5 The user agrees to the change of D2
+- [x] 1.5 The user agrees to the change of D2
 
 ## 2. The program
 
-- [ ] 2.1 The bytes of a message and of a record, with checksum and group, read through the core's checked constructors;
+- [x] 2.1 The bytes of a message and of a record, with checksum and group, read through the core's checked constructors;
   tests for each type, each altered byte and each wrong length
-- [ ] 2.2 The trait for I/O (D4), and its implementation on the simulator
-- [ ] 2.3 The store with two copies: create, start, store, read back (D3); tests for each row of D6
-- [ ] 2.4 The loop: step, store, then send; the outcome told only after the store
+- [x] 2.2 The trait for I/O (D4), and its implementation on the simulator
+- [x] 2.3 The store with two copies: create, start, store, read back (D3); tests for each row of D6. *They refuted the
+  first order of writes;* D3 has the corrected one
+- [x] 2.4 The loop: step, store, then send; the outcome told only after the store
 
 ## 3. The check
 
-- [ ] 3.1 The checker with rules 1 to 5 (D5)
+- [ ] 3.1 The checker with rules 1 to 5, and the two cases in which a start may be refused (D5, D6)
 - [ ] 3.2 The scenario: local events, messages and bad bytes (D2), power loss and process end between any two steps
 - [ ] 3.3 What the digest holds; the explorer's audit of merged worlds passes
 - [ ] 3.4 The split at resting points, so that every core works, with the digests compared (D7)
 - [ ] 3.5 The table of faults against events, with the pairs that never occurred
-- [ ] 3.6 The fifteen planted bugs (D8), each found under its rule at the lowest level that can show it
+- [ ] 3.6 The seventeen planted bugs (D8), each found under its rule at the lowest level that can show it
 
 ## 4. The measurement
 

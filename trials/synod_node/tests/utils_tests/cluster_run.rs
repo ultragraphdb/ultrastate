@@ -5,11 +5,11 @@
 
 //! What the nodes of the cluster meet.
 
-use super::arrivals::addressee;
 use super::{threads, ClusterModel};
 use paxos_single::{Message, Node, SynodCluster};
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, OnceLock};
+use synod_node::addressee;
 use ultrastate_sweep::CheckerBuilder;
 
 /// Every state of the committed cluster, reduced to what single nodes see of it.

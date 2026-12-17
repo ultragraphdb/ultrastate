@@ -72,33 +72,56 @@ Messages that leave are handed to the checker. They need not arrive anywhere.
 
 ### D3. Two copies of one record
 
-The store is one file with two copies, each a block of 4,096 bytes: the number of the group, the node's number, the five
-stored fields, the copy's place, and a checksum over the whole block.
+The store is one file with two copies, each a block of 4,096 bytes: a checksum over the whole block, the number of the
+group, the node's number, the copy's place, and the five stored fields. Each field begins a sector of its own. Otherwise
+the whole record would fit one sector, no block could mix old fields with new ones, and levels 2 and 3 would test
+nothing.
 
-- **To store:** write the first copy, sync, write the second, sync, read both back. Only then may anything leave.
-- **To start:** read both copies. Take the first if it is valid, otherwise the second. Store what was taken again in
-  *both* copies, the other one first, before the first step.
-- **If no copy is valid, or the file is missing:** refuse to start.
-- **To create:** write both copies of `init_node(p)`, sync the file and its directory, read both back. The caller may
-  ask for this until the program has reported the store as made, and never afterwards.
+**One copy is whole on the disk itself before the other is touched.** All orders below follow from this.
+
+- **To store:** write the first copy, sync, read it back. Then write the second, sync, read it back, and read the first
+  once more. Only then may anything leave.
+- **To start:** sync, then read both copies. Take the first if it is valid, otherwise the second. Store what was taken
+  again in *both* copies, before the first step. Begin with the second copy; with the first if it is not valid, or if
+  both are valid and differ.
+- **If no copy is valid, or the file is missing:** refuse to start. Another start does no harm and helps if only a read
+  went wrong. To make the store anew is forbidden: if no start helps, the node leaves the group.
+- **To create:** a run of its own, which takes no step. It writes both copies of `init_node(p)`, syncs the file and its
+  directory, reads both back, and reports the store as made. The caller may repeat it until then, and never afterwards.
+  Every start, the first one too, reads the store.
 
 | Choice | Without it |
 |---|---|
 | Two copies | a block torn by a power failure destroys the node |
-| Reading back | the second copy's write is silently lost and messages leave. Later a power failure tears the first copy, and the old second copy is all that is left |
+| Reading the first back before writing the second | the first is silently torn; then a power failure tears the second |
+| Reading the second back | its write is silently lost and messages leave. Later a power failure tears the first copy, and the old second copy is all that is left |
+| Reading the first once more | at a start, the write of one copy hits the other. Both hold the same, so only this read shows it |
+| The sync of a start | the process ended between a write and its sync. The start takes a copy that only the system's memory holds, and overwrites the one on the disk |
 | Storing both again at a start | after a failed sync, the system may still show a copy that will never reach the disk, even if a later sync succeeds. Whoever trusts it sends what the disk does not hold |
+| Beginning with the first if they differ | a failed sync wrote the first in part. The second is the only copy on the disk |
 | The copy's place in the block | a copy written or read in the wrong place passes for the right one |
+
+The tests of the store fail without each of these, except for beginning with the first: the simulator's failed sync
+writes nothing, so this choice rests on the argument alone.
 
 The first copy is always written first in a store. So if both are valid and differ, nothing has left since the older
 one, and either will do. No counter is needed, and nothing in the store grows.
+
+*The first draft* wrote both copies before it read either back, and started without a sync. Its own tests refuted it:
+the process ended after a store's first write, the power failed during the next start, and both copies were torn.
 
 *Alternative:* Longshore's `Files`, or the record area of UltraGraphDB's log. Both do more, and their states would be
 counted too. The trial is to measure the rules, not these crates.
 
 ### D4. Started and finished are two calls
 
-The program is written against a small trait: read a copy, start a write or a sync, ask whether it has finished, send
-bytes. It decides nothing while a store is under way. The only implementation is on the simulator.
+The program is written against a small trait: start one operation of the disk, ask whether it has finished, send bytes,
+tell the outcome. The operations are to create and open the file, to read and write a copy, and to sync the file and its
+directory. One aligned block, which the I/O owns, holds what is read and written. The program decides nothing while a
+store is under way. The only implementation is on the simulator.
+
+**Reads must reach the disk itself**, by direct I/O. A read that the system answers from its memory shows what was
+written even if the disk has lost it, and the reading back of D3 would prove nothing.
 
 The trait is a proposal. What it lacked, or had too much of, belongs in the result.
 
@@ -118,6 +141,9 @@ one from which anything left, and reads what the program cannot see.
 Besides, the program's node is always a node of the cluster. Outside it, D2 would offer no messages, and the check would
 be blind.
 
+After the store was made, a start may be refused only if both copies on the disk are gone, and only in the two cases
+that D6 names. Anything else is a failure: a program that always refuses would otherwise pass.
+
 Rule 4 needs no separate check at the moment of sending. The explorer lets the power fail after every step, so it also
 does so directly after a message has left.
 
@@ -130,7 +156,13 @@ does so directly after a message has left.
 | A write is short, or fails, or a sync fails | stops, and starts again from the disk |
 | One write is silently lost, torn or put in the wrong place | notices when it reads back, stops, and starts again from the disk |
 | One copy cannot be read, or a bit in it has changed | starts from the other and stores both again |
-| Both copies are damaged | refuses to start |
+| A read fails, or shows another place, and the other copy is not valid | refuses, and starts the next time |
+| Both copies are gone | refuses to start |
+
+**One fault can cost the node its record if a power failure tears the other copy.** Two copies cannot prevent this. It
+happens in two cases: one copy is damaged while the other is written and not yet synced; or the start that repairs a
+torn copy writes in the wrong place and hits the good one. The program then refuses to start, as after the loss of a
+disk, and the group goes on without it.
 
 Power loss and the end of the process are not limited in number. Of the other faults, one may occur in a run. What two
 of them do is not explored, and the result says so.
@@ -183,19 +215,19 @@ store grows without bound, so this is possible. Whether it is affordable is the 
 2. Split the check: the store alone with arbitrary records, then the program with a store that keeps its promise.
 3. Limit the number of events in a run.
 
-### D8. Fifteen planted bugs
+### D8. Seventeen planted bugs
 
 Each is compiled in by `--cfg ultrastate_mutant="<name>"`, and the exploration has to fail on it, naming the rule.
 
 | Name | Bug | Rule |
 |---|---|:-:|
-| `node_first_step_unstored` | takes its first step before `init_node(p)` is stored | 1 |
+| `node_first_step_unstored` | reports the store as made before the sync, and takes its first step | 1 |
 | `node_directory_unsynced` | creates the file without syncing its directory | 1 |
 | `node_back_after_failure` | goes on from the node before the step when a store fails | 2 |
 | `node_no_checksum` | takes a message without comparing its checksum | 3 |
 | `node_old_group` | takes a message of an older group | 3 |
 | `node_wrong_address` | takes a message for another node | 3 |
-| `node_sends_early` | sends before the sync has finished | 4 |
+| `node_sends_early` | takes the next event and sends its message before the sync has finished | 4 |
 | `node_tells_early` | tells an outcome before the sync has finished | 4 |
 | `node_one_copy` | sends once the first copy is synced; needs a damaged sector | 4 |
 | `node_not_read_back` | sends without reading back; needs a write silently lost | 4 |
@@ -203,7 +235,13 @@ Each is compiled in by `--cfg ultrastate_mutant="<name>"`, and the exploration h
 | `node_after_failed_sync` | goes on after a failed sync | 4 |
 | `node_trusts_read` | after a start, acts on what it read without storing it again | 4 |
 | `node_half_repair` | after a start, stores only the other copy again; needs a failed sync | 4 |
+| `node_second_early` | writes the second copy before it has read the first back; needs a torn write | 4 |
+| `node_start_unsynced` | starts without the sync, and always writes the second copy first | 4 |
 | `node_starts_anew` | begins at `init_node(p)` when both copies are damaged | 5 |
+
+In the Synod, no step both stores and sends; a test of level 0 shows it for every pair. So a message never waits for the
+store of its own step, and `node_sends_early` is a bug about the next one. The program can hold a message back, as the
+steps of other protocols need, but this trial does not exercise it.
 
 `node_starts_anew` needs two damaged copies. For this bug alone, two such faults may occur.
 
@@ -260,6 +298,8 @@ Against Paul and Elder's *Miniature Guide to Critical Thinking*:
 - **The Synod's store is the easiest case.** It holds five small fields and no log. If it closes, Raft's log may still
   not. Its events are not the easiest: the receipts name 86,256 pairs for it, 134,869 for Multi-Paxos, 2,826 for Raft,
   and 10,150 and 27,651 for Viewstamped Replication. → The note estimates the other protocols from the measured parts.
+- **The Synod's messages never wait for the store of their own step.** The path that holds a message back is written but
+  not explored. → The note says so; the next protocol with such a step covers it.
 - **The pairs come from the cluster's specification.** Where a specification limits crashes, as that of Viewstamped
   Replication does, a program that crashes more often meets pairs that the list does not have. → The Synod's has no such
   limit. The note names this for the others.

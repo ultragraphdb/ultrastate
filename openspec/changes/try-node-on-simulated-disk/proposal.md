@@ -19,7 +19,7 @@ Paxos, and explores it on Longshore's simulator as it is.
   to write later.
 - **An exploration of this program** on Longshore's simulated disk. Whatever can arrive in a group may arrive, and power
   may fail or the process end between any two steps. It checks rules 1 to 5.
-- **Fifteen planted bugs,** each of which the exploration must find.
+- **Seventeen planted bugs,** each of which the exploration must find.
 - **A measurement** in five levels, from a disk without faults to one with torn and damaged sectors.
 - **A recommendation:** move the simulator, move it with a smaller check, or rethink the plan.
 

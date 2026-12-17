@@ -10,10 +10,8 @@ use paxos_single::{step, Node};
 use std::collections::HashSet;
 use std::fmt;
 use std::sync::{Arc, Mutex};
+use synod_node::StoredNode;
 use ultrastate_sweep::{CheckerBuilder, SweepError};
-
-/// The fields of a node that must survive a crash.
-type Stored = [i32; 5];
 
 /// What one node can come to when any event may reach it, and what its program has to store.
 pub struct CoreCount {
@@ -52,9 +50,10 @@ impl CoreCount {
                 pairs += 1;
                 let after = step(*node, *event);
                 sending += usize::from(after.out().is_some());
-                if stored(node) != stored(&after.node()) {
+                if StoredNode::of(node) != StoredNode::of(&after.node()) {
                     storing += 1;
-                    let _new: bool = stores.insert((stored(node), after.node(), after.out()));
+                    let _new: bool =
+                        stores.insert((StoredNode::of(node), after.node(), after.out()));
                 }
             }
         }
@@ -62,7 +61,11 @@ impl CoreCount {
             pairs,
             storing,
             sending,
-            records: nodes.iter().map(stored).collect::<HashSet<_>>().len(),
+            records: nodes
+                .iter()
+                .map(StoredNode::of)
+                .collect::<HashSet<_>>()
+                .len(),
             stores: stores.len(),
             nodes,
         }
@@ -93,14 +96,4 @@ impl fmt::Display for CoreCount {
             self.stores,
         )
     }
-}
-
-fn stored(node: &Node) -> Stored {
-    [
-        node.outcome(),
-        node.last_tried(),
-        node.prev_bal(),
-        node.prev_dec(),
-        node.next_bal(),
-    ]
 }

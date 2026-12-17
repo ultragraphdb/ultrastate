@@ -7,9 +7,10 @@
 
 use crate::utils_tests::{Arrivals, ClusterRun, CoreCount, CoreScenario};
 use longshore_explore::{check, Bounds};
-use paxos_single::{init_node, Node, PRIEST};
+use paxos_single::{init_node, step, Node, PRIEST};
 use std::collections::HashSet;
 use std::time::{Duration, Instant};
+use synod_node::StoredNode;
 
 /// The most nodes a count goes through before it gives up.
 const MOST: usize = 20_000_000;
@@ -72,6 +73,23 @@ fn the_pairs_of_the_cluster_are_those_of_its_receipt() {
         pairs += count.pairs() + count.nodes().len();
     }
     assert_eq!(pairs, 86_256);
+}
+
+/// What waits for a store in the Synod is at most a decree. The program can also hold back the message
+/// of a step that stores, as other protocols need; this protocol does not show it.
+#[test]
+fn no_step_of_the_synod_both_stores_and_sends() {
+    let cluster = ClusterRun::shared();
+    for me in PRIEST {
+        let arrivals = Arrivals::in_cluster(me, cluster);
+        for node in nodes_of(me, cluster) {
+            for event in arrivals.at(&node) {
+                let after = step(node, *event);
+                let stores = StoredNode::of(&after.node()) != StoredNode::of(&node);
+                assert!(!stores || after.out().is_none(), "{node:?} {event:?}");
+            }
+        }
+    }
 }
 
 fn nodes_of(me: i32, cluster: &ClusterRun) -> HashSet<Node> {

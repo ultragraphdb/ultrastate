@@ -40,7 +40,8 @@ message that is too short. The program SHALL NOT change its node or send anythin
 The exploration SHALL allow a power loss or the end of the process between any two steps, without a limit on their
 number, and at most one further fault of the disk in a run. Only a run for a planted bug that needs two MAY allow two.
 The program SHALL go on from a node that the rules allow, or SHALL refuse to start; it SHALL NOT start from an older
-node.
+node. Once its store was made, it SHALL refuse only if no copy on the disk is whole or a read went wrong. Without a
+further fault, it SHALL always start.
 
 #### Scenario: A write silently lost
 - **WHEN** the disk reports the write of one copy as done but has not kept it
@@ -49,6 +50,10 @@ node.
 #### Scenario: A failed sync, then a new start
 - **WHEN** a sync fails, the process ends, and the next start reads a copy that will never reach the disk
 - **THEN** nothing leaves before both copies have been stored again
+
+#### Scenario: Two crashes in a row
+- **WHEN** the process ends between the write of one copy and its sync, and the power fails during the next start
+- **THEN** one of the two copies is whole, and the program starts from it
 
 #### Scenario: Both copies damaged
 - **WHEN** neither copy has a valid checksum

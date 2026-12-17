@@ -15,4 +15,6 @@ static ALLOC: longshore_explore::arena::Arena<std::alloc::System> =
 #[cfg(test)]
 mod levels;
 #[cfg(test)]
+mod types;
+#[cfg(test)]
 mod utils_tests;

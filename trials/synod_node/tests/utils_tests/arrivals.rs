@@ -6,8 +6,9 @@
 //! The events that may reach a node.
 
 use super::ClusterRun;
-use paxos_single::{Event, Message, MessageCase, Node, LOCAL_EVENT};
+use paxos_single::{Event, Message, Node, LOCAL_EVENT};
 use std::collections::HashMap;
+use synod_node::addressee;
 
 /// Which events may happen to one node, the restart left out. Each choice allows every local
 /// event in every state; they differ in the messages.
@@ -73,15 +74,4 @@ impl Arrivals {
 /// The local events but the restart.
 fn local_events() -> impl Iterator<Item = Event> {
     LOCAL_EVENT.into_iter().filter(|e| *e != Event::forget())
-}
-
-/// The node `m` is addressed to.
-pub fn addressee(m: Message) -> i32 {
-    match m.case() {
-        MessageCase::NextBallot { to, .. }
-        | MessageCase::LastVote { to, .. }
-        | MessageCase::BeginBallot { to, .. }
-        | MessageCase::Voted { to, .. }
-        | MessageCase::Success { to, .. } => i32::from(to),
-    }
 }

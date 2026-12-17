@@ -19,8 +19,11 @@ autotests = false
 name = "synod_node_tests"
 path = "tests/mod.rs"
 
-[dev-dependencies]
+[dependencies]
 paxos_single = { path = "../../examples/paxos/paxos_single/out/paxos_single" }
+
+# The check alone needs these; the program knows nothing of them.
+[dev-dependencies]
 ultrastate_sweep = { path = "../../crates/ultrastate_sweep" }
 longshore_common = { git = "https://github.com/carverauto/longshore", rev = "8ea679a89b3f4de85df58b721b5790d6842eaf18", default-features = false, features = ["sim"] }
 longshore_explore = { git = "https://github.com/carverauto/longshore", rev = "8ea679a89b3f4de85df58b721b5790d6842eaf18" }
