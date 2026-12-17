@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:22 UTC
+// Generated:  2026-12-17 09:43:51 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 b9be4beef3cc09f2b81c6ed02f329171679c9e9ab533976d58b3e0992c94ba9b
+// Content:    sha256 0c0ffd91a76a74375f5141c67d632f57a180f9fd764be054c2ba0566c4e9d392
 
 //! The type `CheckArgs`.
 
@@ -26,7 +26,8 @@ use crate::{CheckError, CheckMode, VsrClusterModel};
 
 /// A run of the checks, as its command line gives it: the mode, the threads, the bound on the
 /// states visited, and the model configuration; for a receipt, the file it goes to, the
-/// control's check binary, and whether the receipt is compared rather than written.
+/// control's check binary, the list of the errors the checks refuse, and whether the receipt is
+/// compared rather than written.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CheckArgs {
     mode: CheckMode,
@@ -35,6 +36,7 @@ pub struct CheckArgs {
     config: PathBuf,
     receipt: Option<PathBuf>,
     control: Option<PathBuf>,
+    refused: Option<PathBuf>,
     verify: bool,
 }
 
@@ -42,7 +44,8 @@ impl CheckArgs {
     /// How the checks are called.
     pub const USAGE: &'static str = "usage: vsr_check <plain|steps|edges|obligation_steps|alpha> \
 [--threads=<n>] [--max_states=<n>] [--config=<model config>]\n       vsr_check receipt \
-[--threads=<n>] [--config=<model config>] [--receipt=<file>] [--control=<check binary>] [--verify]";
+--refused=<list> [--threads=<n>] [--config=<model config>] [--receipt=<file>] \
+[--control=<check binary>] [--verify]";
 
     /// The run `args` describe: the mode, then the flags in any order. Without `--threads` the
     /// run takes every core; without `--config`, the configuration the crate was generated
@@ -51,8 +54,8 @@ impl CheckArgs {
     ///
     /// # Errors
     /// [`CheckError::Usage`] for a missing or unknown mode, an unknown argument, a count that
-    /// is not a positive number, a flag without its file, `--max_states` with `receipt`, or `--receipt`, `--control` or
-    /// `--verify` with another mode, or no `--config` and no `config.path` above the crate;
+    /// is not a positive number, a flag without its file, `--max_states` with `receipt`, `receipt`
+    /// without `--refused`, `--refused`, `--receipt`, `--control` or `--verify` with another mode, or no `--config` and no `config.path` above the crate;
     /// [`CheckError::Load`] when that file cannot be used.
     pub fn parse(args: &[String]) -> Result<Self, CheckError> {
         let mut words = args.iter();
@@ -66,6 +69,7 @@ impl CheckArgs {
             config: PathBuf::new(),
             receipt: None,
             control: None,
+            refused: None,
             verify: false,
         };
         for word in words {
@@ -77,9 +81,16 @@ impl CheckArgs {
                 "a receipt explores every reachable state: no --max_states",
             ));
         }
-        if !receipt && (parsed.receipt.is_some() || parsed.control.is_some() || parsed.verify) {
+        if receipt && parsed.refused.is_none() {
             return Err(usage(
-                "--receipt, --control and --verify go with the mode receipt",
+                "a receipt names the errors its checks refuse: --refused=<the list \
+                 conformance/refused/checks.txt of ultrastate>",
+            ));
+        }
+        let files = [&parsed.receipt, &parsed.control, &parsed.refused];
+        if !receipt && (parsed.verify || files.iter().any(|file| file.is_some())) {
+            return Err(usage(
+                "--refused, --receipt, --control and --verify go with the mode receipt",
             ));
         }
         if receipt && parsed.receipt.is_none() {
@@ -104,6 +115,8 @@ impl CheckArgs {
             self.receipt = Some(file(word, path)?);
         } else if let Some(path) = word.strip_prefix("--control=") {
             self.control = Some(file(word, path)?);
+        } else if let Some(path) = word.strip_prefix("--refused=") {
+            self.refused = Some(file(word, path)?);
         } else if word == "--verify" {
             self.verify = true;
         } else {
@@ -121,6 +134,7 @@ impl CheckArgs {
             max_states: None,
             receipt: None,
             control: None,
+            refused: None,
             verify: false,
             ..self.clone()
         }
@@ -160,6 +174,12 @@ impl CheckArgs {
     #[must_use]
     pub fn control(&self) -> Option<&Path> {
         self.control.as_deref()
+    }
+
+    /// The list of the errors the checks of a receipt refuse; `None` for another mode.
+    #[must_use]
+    pub fn refused(&self) -> Option<&Path> {
+        self.refused.as_deref()
     }
 
     /// Whether the receipt is compared with the file rather than written to it.

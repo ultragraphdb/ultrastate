@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:22 UTC
+// Generated:  2026-12-17 09:43:51 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,16 +14,20 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 67c78ce5da669a4cbf6b4b5b5a967c709ca16b77b912e654f6ee07181ea7fa62
+// Content:    sha256 d8d4701415d67ad608cf2677d73b68643cf8372f89623f0a939d31c3be6f9a16
 
 //! Writing a receipt, and comparing one with the file it went to.
 
+use crate::utils::sources::sha256;
 use crate::ConformanceReceipt;
 
 /// The heading of the section `--verify` does not compare.
 pub(crate) const RUN_SECTION: &str = "## Run";
 
-/// Writes `receipt` to its file: to a file beside it first, then renamed over it, so the file
+/// What the last line of a receipt starts with, before the SHA-256 of every byte above it.
+const CONTENT: &str = "Content: ";
+
+/// Writes `receipt` and the SHA-256 of its text to its file: to a file beside it first, then renamed over it, so the file
 /// is either the old receipt or the whole new one.
 ///
 /// # Errors
@@ -32,12 +36,15 @@ pub fn write_receipt(receipt: &ConformanceReceipt) -> std::io::Result<()> {
     let file = receipt.file();
     let mut partial = file.as_os_str().to_owned();
     partial.push(".partial");
-    std::fs::write(&partial, format!("{receipt}\n"))?;
+    let text = format!("{receipt}\n\n");
+    let hash = sha256(text.as_bytes());
+    std::fs::write(&partial, format!("{text}{CONTENT}{hash}\n"))?;
     std::fs::rename(&partial, file)
 }
 
 /// The lines in which `receipt` and its file differ above the section "Run", each as the file
-/// has it (`-`) and as the receipt has it (`+`); empty when they agree.
+/// has it (`-`) and as the receipt has it (`+`), and a line if the file was edited: its last line
+/// does not hold the SHA-256 of the text above. Empty when they agree.
 ///
 /// # Errors
 /// The error of reading the file.
@@ -46,6 +53,10 @@ pub fn verify_receipt(receipt: &ConformanceReceipt) -> std::io::Result<Vec<Strin
     let fresh = receipt.to_string();
     let (old, new) = (compared(&written), compared(&fresh));
     let mut differences = Vec::new();
+    if !is_as_written(&written) {
+        differences
+            .push("the file was edited: its last line is not the SHA-256 of its text".to_owned());
+    }
     for i in 0..old.len().max(new.len()) {
         let (a, b) = (old.get(i), new.get(i));
         if a != b {
@@ -55,6 +66,14 @@ pub fn verify_receipt(receipt: &ConformanceReceipt) -> std::io::Result<Vec<Strin
         }
     }
     Ok(differences)
+}
+
+/// Whether the last line of `text` holds the SHA-256 of every byte above it.
+fn is_as_written(text: &str) -> bool {
+    let above = text.rfind(CONTENT).unwrap_or(0);
+    text.split_at_checked(above).is_some_and(|(body, last)| {
+        body.ends_with('\n') && last == format!("{CONTENT}{}\n", sha256(body.as_bytes()))
+    })
 }
 
 /// The lines of `text` above the section "Run".

@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:22 UTC
+// Generated:  2026-12-17 09:43:51 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 3c4f62b5ff0fac94fe342f67e980e25349064c958ace71f5a00a6caa628dd54a
+// Content:    sha256 332f388e27937964b36f525b55d22eaacd28ccd64047f8cc947a870b9d2a0423
 
 //! The runs of the checks of `vsr` against `tla-rs`: α, step agreement on the obligations'
 //! pairs, and step agreement and equal successor sets on an exploration bounded at `BOUND`
@@ -50,6 +50,7 @@ fn alpha_agrees_with_init_node_and_is_injective() {
 
 /// `step` and `Step` agree on every pair of node and event the obligations admit, each checked.
 #[test]
+#[ignore = "repeats the obligations: run the mode obligation_steps"]
 fn step_agrees_with_step_on_every_pair_the_obligations_admit() {
     let report = run_checks(&["obligation_steps"]);
     assert_eq!(report.mode(), CheckMode::ObligationSteps);

@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:22 UTC
+// Generated:  2026-12-17 09:43:51 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 1771978ffaf452b339ebae1ad92d24c924d0adae5eb44b1281807de41aa730cc
+// Content:    sha256 6e5ba9b9217535e420e3555b21b38a8c619f98d00c1df7d8173efa99722d745d
 
 //! `vsr_check`: explores the generated cluster of `vsr` and, by mode, holds it to its
 //! specification through `tla-rs`; the mode `obligation_steps` holds `step` to `Step` on the pairs
@@ -24,13 +24,15 @@
 //! ```text
 //! vsr_check plain|steps|edges|obligation_steps|alpha [--threads=<n>] [--max_states=<n>]
 //!     [--config=<model config>]
-//! vsr_check receipt [--threads=<n>] [--config=<model config>] [--receipt=<file>]
-//!     [--control=<check binary>] [--verify]
+//! vsr_check receipt --refused=<list> [--threads=<n>] [--config=<model config>]
+//!     [--receipt=<file>] [--control=<check binary>] [--verify]
 //! ```
 //!
 //! It prints each report's lines. It exits with 0 when the run passes, 1 when it fails, and 2
 //! when it cannot run. A receipt is written only when every check passes; `--verify` fails when
-//! the receipt differs from the file above its section "Run".
+//! the receipt differs from the file above its section "Run", or the file was edited. `--refused`
+//! names ultrastate's list of the errors the checks refuse, `conformance/refused/checks.txt`: a
+//! crate generated with another list writes and verifies no receipt.
 
 use std::process::ExitCode;
 

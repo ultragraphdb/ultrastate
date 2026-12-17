@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:22 UTC
+// Generated:  2026-12-17 09:43:51 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 b7983b00b2ebdb6342ee3fcd97c54cf9d8dfac741c643dccb0f3f726dd68b446
+// Content:    sha256 5d37cbff5b3c095b6f6d08a61887b096df0cc19900a357ae526784d3ebb98a7e
 
 //! The receipt as Markdown: the model, the claims, the disagreements, what is not claimed, the
 //! sources, and the run. Everything above the section "Run" depends only on what the checks
@@ -22,8 +22,6 @@
 
 use std::fmt;
 use std::path::Path;
-
-use ultrastate_tla::TlaModel;
 
 use super::ConformanceReceipt;
 use crate::utils::receipt::RUN_SECTION;
@@ -37,13 +35,13 @@ impl fmt::Display for ConformanceReceipt {
             "Written by `vsr_check receipt` from the results of the checks it ran, all of which \
              passed; a run with a failing check writes no receipt. `vsr_check receipt --verify` \
              runs the checks again and fails unless everything above the section \"Run\" is \
-             unchanged.\n"
+             unchanged. The last line holds the SHA-256 of every byte above that line.\n"
         )?;
         self.model(f)?;
         self.claims(f)?;
         self.disagreements(f)?;
         self.not_claimed(f)?;
-        self.sources(f)?;
+        self.sources.section(f)?;
         self.run_section(f)
     }
 }
@@ -91,46 +89,12 @@ impl ConformanceReceipt {
         )
     }
 
-    /// The section "Sources": the values of the generated files' headers, their code by content,
-    /// the `tla-rs` the checks ran on, and the specification by content.
-    fn sources(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        writeln!(f, "## Sources\n")?;
-        writeln!(
-            f,
-            "The headers of the files of `vsr` and `vsr_check` record the generator, the \
-             parser, the SHA-256 of the files the generator read, and the \
-             obligations, each value with the files that carry it:\n"
-        )?;
-        for (key, values) in &self.headers {
-            for (value, files) in values {
-                writeln!(f, "- {key}: `{value}`: {files} files")?;
-            }
-        }
-        let (files, content) = &self.content;
-        writeln!(
-            f,
-            "\nThe code below the headers, by the SHA-256 of the `Content:` lines of the {files} \
-             files in path order: `{content}`."
-        )?;
-        writeln!(
-            f,
-            "\nThe checks ran on `tla-rs` {}, `ultrastate_tla`'s pin. The specification, by the \
-             SHA-256 of the configuration and of each module the model reads:\n",
-            TlaModel::TLA_RS_REV
-        )?;
-        for (name, digest) in &self.digests {
-            writeln!(f, "- `{name}`: `{digest}`")?;
-        }
-        writeln!(f)
-    }
-
-    /// The section "Run": the threads and each check's time, which change from run to run.
+    /// The section "Run": the check crate and the headers of the generated files, the threads and
+    /// each check's time.
     fn run_section(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(f, "{RUN_SECTION}\n")?;
-        writeln!(
-            f,
-            "Not compared by `--verify`: it changes from run to run.\n"
-        )?;
+        writeln!(f, "For information: `--verify` does not compare it.\n")?;
+        self.sources.information(f)?;
         writeln!(f, "- Threads: {}", self.threads)?;
         for (check, elapsed) in &self.times {
             writeln!(f, "- {check}: {:.1} s", elapsed.as_secs_f64())?;

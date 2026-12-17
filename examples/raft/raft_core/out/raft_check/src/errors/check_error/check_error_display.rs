@@ -5,21 +5,22 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:20 UTC
+// Generated:  2026-12-17 09:43:50 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/raft/spec/RaftServer.tla
+// Source:     examples/raft/raft_core/spec/RaftServer.tla
 // Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     04b8e772c7e5 (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
-// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 a90fb041cdf1c9f8b4b6bbd3780f9d9e76f60edf23e918b35bdc1b385017f15f
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/raft_core/spec examples/raft/raft_core/spec/config/MCRaftCluster.cfg examples/raft/raft_core/out
+// Content:    sha256 500b15b648b0915b048d9cd981686dc752f3ed8196fc76c7fea68e923ee883d8
 
 //! The message of a `CheckError`.
 
 use std::fmt;
 
+use crate::utils::sources::REFUSED_SHA256;
 use crate::CheckError;
 
 impl fmt::Display for CheckError {
@@ -28,14 +29,17 @@ impl fmt::Display for CheckError {
             Self::Usage(message) => write!(f, "{message}\n{}", crate::CheckArgs::USAGE),
             Self::Load(error) => write!(f, "the model does not load: {error}"),
             Self::Oracle(error) => write!(f, "the oracle cannot be built: {error}"),
-            Self::Obligations(error) => {
-                write!(f, "the obligations' pairs cannot be visited: {error}")
-            }
+            Self::Obligations(error) => write!(f, "the obligations' pairs cannot be visited: {error}"),
             Self::Variables { expected, found } => write!(
                 f,
                 "the model's variables are {}, the generated cluster's {}",
                 found.join(", "),
                 expected.join(", ")
+            ),
+            Self::Refused { file, found } => write!(
+                f,
+                "the checks of this crate refuse the errors of the list {REFUSED_SHA256}, and {file} \
+                 is {found}: generate the crate again"
             ),
         }
     }

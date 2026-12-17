@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-17 02:05:48 UTC
+// Generated:  2026-12-17 09:43:30 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/book/election/spec/ElectionNode.tla
 // Inputs:     sha256 9908d3f5801c1bde6f39e6ac73654a72a5e995f7344113d825398074bbf07aaf
-// Commit:     none, uncommitted changes (for information)
+// Commit:     f315cdbabf8c (for information)
 // Model:      N = 3, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=election examples/book/election/spec examples/book/election/spec/config/MCElectionCluster.cfg examples/book/election/out
-// Content:    sha256 7799deb129071c1096e2aa83dcea30f77c0b69031c83314cdf6dda313fde03ad
+// Content:    sha256 2631bf5ca23442d8d73c51d2f9f276532b0cf63eb34e1f9dc09f77fab41bdbad
 
 //! The runs of the checks of `election` against `tla-rs`: α, step agreement on the obligations'
 //! pairs, and step agreement and equal successor sets on an exploration bounded at `BOUND`
@@ -50,6 +50,7 @@ fn alpha_agrees_with_init_node_and_is_injective() {
 
 /// `step` and `Step` agree on every pair of node and event the obligations admit, each checked.
 #[test]
+#[ignore = "repeats the obligations: run the mode obligation_steps"]
 fn step_agrees_with_step_on_every_pair_the_obligations_admit() {
     let report = run_checks(&["obligation_steps"]);
     assert_eq!(report.mode(), CheckMode::ObligationSteps);

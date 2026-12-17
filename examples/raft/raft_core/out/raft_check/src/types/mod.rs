@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 12:38:44 UTC
+// Generated:  2026-12-17 09:43:50 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/raft/spec/RaftServer.tla
+// Source:     examples/raft/raft_core/spec/RaftServer.tla
 // Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     12e694ab7b8d (for information)
+// Commit:     04b8e772c7e5 (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
-// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 9b0a4b2a1aa61250ae40d26ab4b745ad58648ad13f07cb6199ee08e2e1869baa
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/raft_core/spec examples/raft/raft_core/spec/config/MCRaftCluster.cfg examples/raft/raft_core/out
+// Content:    sha256 be4a668f750193c76ecb94f6f7876dccaa8e5153d456941a0170af914682a417
 
 //! The types of the checks, one module each.
 
@@ -28,6 +28,7 @@ mod control_run;
 mod edge_counts;
 mod obligation_steps;
 mod raft_cluster_model;
+mod receipt_sources;
 mod step_agreement;
 mod step_reads;
 mod successor_sets;
@@ -42,6 +43,7 @@ pub use control_run::ControlRun;
 pub use edge_counts::EdgeCounts;
 pub use obligation_steps::ObligationSteps;
 pub use raft_cluster_model::RaftClusterModel;
+pub use receipt_sources::ReceiptSources;
 pub use step_agreement::StepAgreement;
 pub use step_reads::StepReads;
 pub use successor_sets::SuccessorSets;

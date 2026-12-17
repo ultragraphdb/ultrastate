@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-17 00:17:05 UTC
+// Generated:  2026-12-17 09:43:30 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_single/spec/SynodPriest.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/config/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 06562cc28aecd7cafb2c8eea9957b98479390003132a8434ed365cfd67e3ec02
+// Content:    sha256 ea22848b94e694cdb1682347142724985b3662c57a96c1a48af923b020443040
 
 //! The type `ConformanceReceipt`.
 
@@ -28,22 +28,18 @@ use std::time::Duration;
 
 use ultrastate_tla::{ModelCheck, ObligationReport};
 
-use crate::{CheckReport, ControlRun};
+use crate::{CheckReport, ControlRun, ReceiptSources};
 
 /// The receipt of `paxos_single`: every check that establishes one of its claims, run in full on
-/// the model, and what the receipt names besides: the model's constants, the SHA-256 of the
-/// configuration and of each module the model reads, and the values of the generated crates'
-/// headers with the SHA-256 of their `Content:` lines. It passes when every
-/// check passes and the counts agree across the checks; only then is it written, as Markdown, by
-/// its `Display`.
+/// the model, and what the receipt names besides: the model's constants and the sources its claims
+/// depend on. It passes when every check passes and the counts agree across the checks; only then
+/// is it written, as Markdown, by its `Display`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConformanceReceipt {
     config: PathBuf,
     file: PathBuf,
     constants: Vec<String>,
-    digests: Vec<(String, String)>,
-    headers: Vec<(&'static str, Vec<(String, usize)>)>,
-    content: (usize, String),
+    sources: ReceiptSources,
     model_check: ModelCheck,
     obligations: Result<ObligationReport, String>,
     /// The obligations' budget of evaluations a check.

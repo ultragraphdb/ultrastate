@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 12:38:24 UTC
+// Generated:  2026-12-17 09:43:51 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 93f45d46c50e487b4f0fac0428342ae0fb5af13baee20f9031c34e1374390aca
+// Content:    sha256 2d7b82a5076a50e310af7bc104c10808e2ed33179dbd0cd108844aba4068ede5
 
 //! The types of the checks, one module each.
 
@@ -27,6 +27,7 @@ mod conformance_receipt;
 mod control_run;
 mod edge_counts;
 mod obligation_steps;
+mod receipt_sources;
 mod step_agreement;
 mod step_reads;
 mod successor_sets;
@@ -41,6 +42,7 @@ pub use conformance_receipt::ConformanceReceipt;
 pub use control_run::ControlRun;
 pub use edge_counts::EdgeCounts;
 pub use obligation_steps::ObligationSteps;
+pub use receipt_sources::ReceiptSources;
 pub use step_agreement::StepAgreement;
 pub use step_reads::StepReads;
 pub use successor_sets::SuccessorSets;

@@ -5,20 +5,20 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-17 00:17:25 UTC
+// Generated:  2026-12-17 09:43:50 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/raft/spec/RaftServer.tla
+// Source:     examples/raft/raft_core/spec/RaftServer.tla
 // Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     12e694ab7b8d (for information)
+// Commit:     04b8e772c7e5 (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
-// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 fc1856eecf1a3511895497d4575745dcb58f3af551af859a01648a47afbd79e3
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/raft_core/spec examples/raft/raft_core/spec/config/MCRaftCluster.cfg examples/raft/raft_core/out
+// Content:    sha256 56618d259bb6b54814388089fb2fcdf656415eae02e941c51c100519de6805e7
 
 //! The run of a `ConformanceReceipt`: every check, in full.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::time::{Duration, Instant};
 
 use ultrastate_sweep::Model;
@@ -26,15 +26,10 @@ use ultrastate_tla::{ModelCheck, ObligationReport, Obligations, TlaModel};
 
 use super::ConformanceReceipt;
 use crate::utils::run::oracle;
-use crate::utils::sources::{content_values, header_values, sha256};
 use crate::{
     run, CheckArgs, CheckError, CheckMode, CheckReport, ControlRun, ObligationSteps,
-    RaftClusterModel, SuccessorSets,
+    RaftClusterModel, ReceiptSources, SuccessorSets,
 };
-
-/// The header lines of the generated files a receipt names, with the files that carry each
-/// value.
-const HEADERS: [&str; 4] = ["Generator", "Parser", "Inputs", "Obligations"];
 
 impl ConformanceReceipt {
     /// Runs every check of the receipt `args` describe, each on every reachable state or on
@@ -47,11 +42,14 @@ impl ConformanceReceipt {
     /// its own.
     ///
     /// # Errors
-    /// The [`CheckError`] of a check that cannot run: the model does not load, the oracle
+    /// Before any check, the [`CheckError`] of [`ReceiptSources::read`], which refuses a list of
+    /// refused errors other than the one this crate was generated with. Then
+    /// the [`CheckError`] of a check that cannot run: the model does not load, the oracle
     /// cannot be built on it, its variables are not the cluster's, or the obligations cannot
     /// read its types.
     pub fn run(args: &CheckArgs, mut shown: impl FnMut(&str)) -> Result<Self, CheckError> {
         let model = TlaModel::load(args.config())?;
+        let sources = ReceiptSources::read(&model, args)?;
         let mut times = Vec::new();
         let alpha = checked(args, CheckMode::Alpha, &mut shown, &mut times)?;
         let (obligations, budget) = obligations(&model, args, &mut shown, &mut times)?;
@@ -71,21 +69,12 @@ impl ConformanceReceipt {
         });
         let steps = checked(args, CheckMode::Steps, &mut shown, &mut times)?;
         let (model_check, edges) = searched(&model, args, &mut shown, &mut times)?;
-        let crates = [
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../raft"),
-            PathBuf::from(env!("CARGO_MANIFEST_DIR")),
-        ];
         let cluster = RaftClusterModel::default();
         Ok(Self {
             config: args.config().to_path_buf(),
             file: args.receipt().map(Path::to_path_buf).unwrap_or_default(),
             constants: model.constants().iter().map(ToString::to_string).collect(),
-            digests: digests(&model, args.config()),
-            headers: HEADERS
-                .iter()
-                .map(|key| (*key, header_values(&crates, key)))
-                .collect(),
-            content: content_digest(&crates),
+            sources,
             model_check,
             obligations,
             budget,
@@ -164,24 +153,4 @@ fn checked(
     shown(&format!("{report}\n"));
     times.push((mode.name(), report.elapsed().unwrap_or_default()));
     Ok(report)
-}
-
-/// The SHA-256 of the configuration `config`'s bytes, by its file name, then of the text of
-/// each module `model` reads besides `tla-rs`'s standard ones, by module name.
-fn digests(model: &TlaModel, config: &Path) -> Vec<(String, String)> {
-    let file = config
-        .file_name()
-        .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-    let bytes = std::fs::read(config).unwrap_or_default();
-    let modules = model.module().sources().into_iter();
-    std::iter::once((file, sha256(&bytes)))
-        .chain(modules.map(|(name, text)| (name.to_owned(), sha256(text.as_bytes()))))
-        .collect()
-}
-
-/// The number of generated files of `crates` and the SHA-256 of their `Content:` values, one
-/// per line in path order: equal exactly when the code below every header is.
-fn content_digest(crates: &[PathBuf]) -> (usize, String) {
-    let values = content_values(crates);
-    (values.len(), sha256(values.join("\n").as_bytes()))
 }

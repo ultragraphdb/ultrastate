@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-17 02:05:48 UTC
+// Generated:  2026-12-17 09:43:30 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/book/election/spec/ElectionNode.tla
 // Inputs:     sha256 9908d3f5801c1bde6f39e6ac73654a72a5e995f7344113d825398074bbf07aaf
-// Commit:     none, uncommitted changes (for information)
+// Commit:     f315cdbabf8c (for information)
 // Model:      N = 3, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=election examples/book/election/spec examples/book/election/spec/config/MCElectionCluster.cfg examples/book/election/out
-// Content:    sha256 fb55f13e4dcc79e398a81992ddf12c83b16405b84ead9ba0157fde0a315d8044
+// Content:    sha256 f3796a6aee1e3851a0a924ac7a03c3334883d347bf450f8a0a0eaf96741e1da5
 
 //! The type `ConformanceReceipt`.
 
@@ -28,22 +28,18 @@ use std::time::Duration;
 
 use ultrastate_tla::{ModelCheck, ObligationReport};
 
-use crate::{CheckReport, ControlRun};
+use crate::{CheckReport, ControlRun, ReceiptSources};
 
 /// The receipt of `election`: every check that establishes one of its claims, run in full on
-/// the model, and what the receipt names besides: the model's constants, the SHA-256 of the
-/// configuration and of each module the model reads, and the values of the generated crates'
-/// headers with the SHA-256 of their `Content:` lines. It passes when every
-/// check passes and the counts agree across the checks; only then is it written, as Markdown, by
-/// its `Display`.
+/// the model, and what the receipt names besides: the model's constants and the sources its claims
+/// depend on. It passes when every check passes and the counts agree across the checks; only then
+/// is it written, as Markdown, by its `Display`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConformanceReceipt {
     config: PathBuf,
     file: PathBuf,
     constants: Vec<String>,
-    digests: Vec<(String, String)>,
-    headers: Vec<(&'static str, Vec<(String, usize)>)>,
-    content: (usize, String),
+    sources: ReceiptSources,
     model_check: ModelCheck,
     obligations: Result<ObligationReport, String>,
     /// The obligations' budget of evaluations a check.

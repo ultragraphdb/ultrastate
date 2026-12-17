@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:20 UTC
+// Generated:  2026-12-17 09:43:50 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/raft/spec/RaftServer.tla
+// Source:     examples/raft/raft_core/spec/RaftServer.tla
 // Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     04b8e772c7e5 (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
-// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 91a5d375cf3e6c5f8554b9c8cab2a4b2d143a8efe1a74fcb5d155e4945a594da
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/raft_core/spec examples/raft/raft_core/spec/config/MCRaftCluster.cfg examples/raft/raft_core/out
+// Content:    sha256 cc97e1d074035b8c96eae487c4bc7d60e4869fd4344c575ff341aa7bbfd3fb6e
 
 //! `raft_check`: explores the generated cluster of `raft` and, by mode, holds it to its
 //! specification through `tla-rs`; the mode `obligation_steps` holds `step` to `Step` on the pairs
@@ -24,13 +24,15 @@
 //! ```text
 //! raft_check plain|steps|edges|obligation_steps|alpha [--threads=<n>] [--max_states=<n>]
 //!     [--config=<model config>]
-//! raft_check receipt [--threads=<n>] [--config=<model config>] [--receipt=<file>]
-//!     [--control=<check binary>] [--verify]
+//! raft_check receipt --refused=<list> [--threads=<n>] [--config=<model config>]
+//!     [--receipt=<file>] [--control=<check binary>] [--verify]
 //! ```
 //!
 //! It prints each report's lines. It exits with 0 when the run passes, 1 when it fails, and 2
 //! when it cannot run. A receipt is written only when every check passes; `--verify` fails when
-//! the receipt differs from the file above its section "Run".
+//! the receipt differs from the file above its section "Run", or the file was edited. `--refused`
+//! names ultrastate's list of the errors the checks refuse, `conformance/refused/checks.txt`: a
+//! crate generated with another list writes and verifies no receipt.
 
 use std::process::ExitCode;
 

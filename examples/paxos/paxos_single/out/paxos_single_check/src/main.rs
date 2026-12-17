@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:02 UTC
+// Generated:  2026-12-17 09:43:30 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_single/spec/SynodPriest.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/config/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 5cd652bbeca1b0078b629a6295200a4e494d5872b66f9de2d90e56bea8437a38
+// Content:    sha256 232ac003bab109286bc0d7df9ac9fe9d6a7f2114ceb5c43e6b54888a9b4fa1fc
 
 //! `paxos_single_check`: explores the generated cluster of `paxos_single` and, by mode, holds it to its
 //! specification through `tla-rs`; the mode `obligation_steps` holds `step` to `Step` on the pairs
@@ -24,13 +24,15 @@
 //! ```text
 //! paxos_single_check plain|steps|edges|obligation_steps|alpha [--threads=<n>] [--max_states=<n>]
 //!     [--config=<model config>]
-//! paxos_single_check receipt [--threads=<n>] [--config=<model config>] [--receipt=<file>]
-//!     [--control=<check binary>] [--verify]
+//! paxos_single_check receipt --refused=<list> [--threads=<n>] [--config=<model config>]
+//!     [--receipt=<file>] [--control=<check binary>] [--verify]
 //! ```
 //!
 //! It prints each report's lines. It exits with 0 when the run passes, 1 when it fails, and 2
 //! when it cannot run. A receipt is written only when every check passes; `--verify` fails when
-//! the receipt differs from the file above its section "Run".
+//! the receipt differs from the file above its section "Run", or the file was edited. `--refused`
+//! names ultrastate's list of the errors the checks refuse, `conformance/refused/checks.txt`: a
+//! crate generated with another list writes and verifies no receipt.
 
 use std::process::ExitCode;
 

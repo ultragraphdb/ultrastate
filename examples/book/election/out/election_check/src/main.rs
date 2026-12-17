@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-17 02:05:48 UTC
+// Generated:  2026-12-17 09:43:30 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/book/election/spec/ElectionNode.tla
 // Inputs:     sha256 9908d3f5801c1bde6f39e6ac73654a72a5e995f7344113d825398074bbf07aaf
-// Commit:     none, uncommitted changes (for information)
+// Commit:     f315cdbabf8c (for information)
 // Model:      N = 3, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=election examples/book/election/spec examples/book/election/spec/config/MCElectionCluster.cfg examples/book/election/out
-// Content:    sha256 cf38d9ac0dba38c1737b49a6ab50dc3cd7b6be40452e0245a118344ccc2d4b69
+// Content:    sha256 333310b3e268654c14b9087f8cf5b9015b48f4b6a93fc9bd83c99c390bcfbe1d
 
 //! `election_check`: explores the generated cluster of `election` and, by mode, holds it to its
 //! specification through `tla-rs`; the mode `obligation_steps` holds `step` to `Step` on the pairs
@@ -24,13 +24,15 @@
 //! ```text
 //! election_check plain|steps|edges|obligation_steps|alpha [--threads=<n>] [--max_states=<n>]
 //!     [--config=<model config>]
-//! election_check receipt [--threads=<n>] [--config=<model config>] [--receipt=<file>]
-//!     [--control=<check binary>] [--verify]
+//! election_check receipt --refused=<list> [--threads=<n>] [--config=<model config>]
+//!     [--receipt=<file>] [--control=<check binary>] [--verify]
 //! ```
 //!
 //! It prints each report's lines. It exits with 0 when the run passes, 1 when it fails, and 2
 //! when it cannot run. A receipt is written only when every check passes; `--verify` fails when
-//! the receipt differs from the file above its section "Run".
+//! the receipt differs from the file above its section "Run", or the file was edited. `--refused`
+//! names ultrastate's list of the errors the checks refuse, `conformance/refused/checks.txt`: a
+//! crate generated with another list writes and verifies no receipt.
 
 use std::process::ExitCode;
 

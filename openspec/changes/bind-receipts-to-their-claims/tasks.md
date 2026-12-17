@@ -20,7 +20,7 @@
 - [x] 2.5 The check crate's hash and the headers' values move to the section "Run"
 - [x] 2.6 The receipt ends with the SHA-256 of its own text
 - [x] 2.7 Always ignore the test that runs `obligation_steps`, naming the mode
-- [ ] 2.8 Ask, then generate the check crates again, once, after 2.1 to 2.7 and their lints and tests; confirm that no
+- [x] 2.8 Ask, then generate the check crates again, once, after 2.1 to 2.7 and their lints and tests; confirm that no
   core changed. `gen` checks the obligations, about 13 minutes for Multi-Paxos
 
 ## 3. The comparison
@@ -47,7 +47,7 @@
 - [x] 4.3 `conformance/refused/proofs.txt`, held to the gate's cases
 - [x] 4.4 The record says that its `tla-rs` version is the pin, not a reading of the binary
 - [x] 4.5 Tests of all four
-- [ ] 4.6 Ask, then run the gate once for the records of the four examples; the last run took 13 min 41 s
+- [x] 4.6 Ask, then run the gate once for the records of the four examples; the last run took 13 min 41 s
 
 ## 5. The explorations and the gate
 

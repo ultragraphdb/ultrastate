@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:55:00 UTC
+// Generated:  2026-12-17 09:52:18 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
 // Inputs:     sha256 37b161f1d9c68f01af1764eb24f8b911f40e477c782f591021d7f6c7d9eeddf2
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     cca3046d43cf (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 // Obligations: checked, budget 700000000
 // Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/config/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
-// Content:    sha256 0f32aad20b113a4ef9c6141501a2404c01853873b3a134f0d559fa85996aaf10
+// Content:    sha256 f92047936168accf835ee73be43c4dc0eaa4ee49a4d0c83a5956ff943b23ca72
 
 //! The runs of the checks of `paxos_multi` against `tla-rs`: α, step agreement on the obligations'
 //! pairs, and step agreement and equal successor sets on an exploration bounded at `BOUND`
@@ -50,7 +50,7 @@ fn alpha_agrees_with_init_node_and_is_injective() {
 
 /// `step` and `Step` agree on every pair of node and event the obligations admit, each checked.
 #[test]
-#[ignore = "repeats 704_207_953 evaluations: run the mode obligation_steps"]
+#[ignore = "repeats the obligations: run the mode obligation_steps"]
 fn step_agrees_with_step_on_every_pair_the_obligations_admit() {
     let report = run_checks(&["obligation_steps"]);
     assert_eq!(report.mode(), CheckMode::ObligationSteps);

@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-17 00:17:25 UTC
+// Generated:  2026-12-17 09:43:50 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/raft/spec/RaftServer.tla
+// Source:     examples/raft/raft_core/spec/RaftServer.tla
 // Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     12e694ab7b8d (for information)
+// Commit:     04b8e772c7e5 (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
-// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 e050df75b88cab80b5092d6af62daf95e33e7fb9fb325cea685ea25928071656
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/raft_core/spec examples/raft/raft_core/spec/config/MCRaftCluster.cfg examples/raft/raft_core/out
+// Content:    sha256 db9fd1e3a1aabe16836c743600cc32dab7684864f828811903e3c3d335751e7c
 
 //! The type `ConformanceReceipt`.
 
@@ -28,22 +28,18 @@ use std::time::Duration;
 
 use ultrastate_tla::{ModelCheck, ObligationReport};
 
-use crate::{CheckReport, ControlRun};
+use crate::{CheckReport, ControlRun, ReceiptSources};
 
 /// The receipt of `raft`: every check that establishes one of its claims, run in full on
-/// the model, and what the receipt names besides: the model's constants, the SHA-256 of the
-/// configuration and of each module the model reads, and the values of the generated crates'
-/// headers with the SHA-256 of their `Content:` lines. It passes when every
-/// check passes and the counts agree across the checks; only then is it written, as Markdown, by
-/// its `Display`.
+/// the model, and what the receipt names besides: the model's constants and the sources its claims
+/// depend on. It passes when every check passes and the counts agree across the checks; only then
+/// is it written, as Markdown, by its `Display`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConformanceReceipt {
     config: PathBuf,
     file: PathBuf,
     constants: Vec<String>,
-    digests: Vec<(String, String)>,
-    headers: Vec<(&'static str, Vec<(String, usize)>)>,
-    content: (usize, String),
+    sources: ReceiptSources,
     model_check: ModelCheck,
     obligations: Result<ObligationReport, String>,
     /// The obligations' budget of evaluations a check.

@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:55:00 UTC
+// Generated:  2026-12-17 09:52:18 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
 // Inputs:     sha256 37b161f1d9c68f01af1764eb24f8b911f40e477c782f591021d7f6c7d9eeddf2
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     cca3046d43cf (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 // Obligations: checked, budget 700000000
 // Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/config/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
-// Content:    sha256 c435daba268d9294c04b5f7453ef76e561754aba90fb646bdb80646d9c918493
+// Content:    sha256 80e8af566e8c3ea67dd1809f6108220bb672509385e7bf4a6f25ce15385190e1
 
 //! The receipt as Markdown: the model, the claims, the disagreements, what is not claimed, the
 //! sources, and the run. Everything above the section "Run" depends only on what the checks
@@ -22,8 +22,6 @@
 
 use std::fmt;
 use std::path::Path;
-
-use ultrastate_tla::TlaModel;
 
 use super::ConformanceReceipt;
 use crate::utils::receipt::RUN_SECTION;
@@ -37,13 +35,13 @@ impl fmt::Display for ConformanceReceipt {
             "Written by `paxos_multi_check receipt` from the results of the checks it ran, all of which \
              passed; a run with a failing check writes no receipt. `paxos_multi_check receipt --verify` \
              runs the checks again and fails unless everything above the section \"Run\" is \
-             unchanged.\n"
+             unchanged. The last line holds the SHA-256 of every byte above that line.\n"
         )?;
         self.model(f)?;
         self.claims(f)?;
         self.disagreements(f)?;
         self.not_claimed(f)?;
-        self.sources(f)?;
+        self.sources.section(f)?;
         self.run_section(f)
     }
 }
@@ -91,46 +89,12 @@ impl ConformanceReceipt {
         )
     }
 
-    /// The section "Sources": the values of the generated files' headers, their code by content,
-    /// the `tla-rs` the checks ran on, and the specification by content.
-    fn sources(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        writeln!(f, "## Sources\n")?;
-        writeln!(
-            f,
-            "The headers of the files of `paxos_multi` and `paxos_multi_check` record the generator, the \
-             parser, the SHA-256 of the files the generator read, and the \
-             obligations, each value with the files that carry it:\n"
-        )?;
-        for (key, values) in &self.headers {
-            for (value, files) in values {
-                writeln!(f, "- {key}: `{value}`: {files} files")?;
-            }
-        }
-        let (files, content) = &self.content;
-        writeln!(
-            f,
-            "\nThe code below the headers, by the SHA-256 of the `Content:` lines of the {files} \
-             files in path order: `{content}`."
-        )?;
-        writeln!(
-            f,
-            "\nThe checks ran on `tla-rs` {}, `ultrastate_tla`'s pin. The specification, by the \
-             SHA-256 of the configuration and of each module the model reads:\n",
-            TlaModel::TLA_RS_REV
-        )?;
-        for (name, digest) in &self.digests {
-            writeln!(f, "- `{name}`: `{digest}`")?;
-        }
-        writeln!(f)
-    }
-
-    /// The section "Run": the threads and each check's time, which change from run to run.
+    /// The section "Run": the check crate and the headers of the generated files, the threads and
+    /// each check's time.
     fn run_section(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(f, "{RUN_SECTION}\n")?;
-        writeln!(
-            f,
-            "Not compared by `--verify`: it changes from run to run.\n"
-        )?;
+        writeln!(f, "For information: `--verify` does not compare it.\n")?;
+        self.sources.information(f)?;
         writeln!(f, "- Threads: {}", self.threads)?;
         for (check, elapsed) in &self.times {
             writeln!(f, "- {check}: {:.1} s", elapsed.as_secs_f64())?;

@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-17 00:17:27 UTC
+// Generated:  2026-12-17 09:43:51 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 94f3382a85ffb1ac564d548adbedb99de91ef2dcf5fa38ddd409c55991feaf9a
+// Content:    sha256 591561623517f6b882a931b5b8636a00fa13b8d7ff6fc7686765d6930818b601
 
 //! The type `ConformanceReceipt`.
 
@@ -28,22 +28,18 @@ use std::time::Duration;
 
 use ultrastate_tla::{ModelCheck, ObligationReport};
 
-use crate::{CheckReport, ControlRun};
+use crate::{CheckReport, ControlRun, ReceiptSources};
 
 /// The receipt of `vsr`: every check that establishes one of its claims, run in full on
-/// the model, and what the receipt names besides: the model's constants, the SHA-256 of the
-/// configuration and of each module the model reads, and the values of the generated crates'
-/// headers with the SHA-256 of their `Content:` lines. It passes when every
-/// check passes and the counts agree across the checks; only then is it written, as Markdown, by
-/// its `Display`.
+/// the model, and what the receipt names besides: the model's constants and the sources its claims
+/// depend on. It passes when every check passes and the counts agree across the checks; only then
+/// is it written, as Markdown, by its `Display`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConformanceReceipt {
     config: PathBuf,
     file: PathBuf,
     constants: Vec<String>,
-    digests: Vec<(String, String)>,
-    headers: Vec<(&'static str, Vec<(String, usize)>)>,
-    content: (usize, String),
+    sources: ReceiptSources,
     model_check: ModelCheck,
     obligations: Result<ObligationReport, String>,
     /// The obligations' budget of evaluations a check.

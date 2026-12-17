@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 12:21:34 UTC
+// Generated:  2026-12-17 09:43:30 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_single/spec/SynodPriest.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/config/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 71d4611710bd844ffbf12fd93b58fdb025b1fa194fafbb0f6b4d3322c48882f3
+// Content:    sha256 62bf241fe4d376bed110d624a9f4fac4a8c00e215d9abe2e4635c4460954d0fd
 
 //! The conformance checks of `paxos_single`, generated from `SynodCluster.tla`: α of each type of
 //! the core to its `tla-rs` value and its inverse, the cluster as an `ultrastate_sweep` model, α
@@ -35,7 +35,8 @@ pub use errors::{CheckError, DecodeError};
 pub use traits::{Alpha, AlphaState, Decode};
 pub use types::{
     AlphaCheck, AlphaCount, CheckArgs, CheckMode, CheckReport, ConformanceReceipt, ControlRun,
-    EdgeCounts, ObligationSteps, StepAgreement, StepReads, SuccessorSets, SynodClusterModel,
+    EdgeCounts, ObligationSteps, ReceiptSources, StepAgreement, StepReads, SuccessorSets,
+    SynodClusterModel,
 };
 pub use utils::receipt::{verify_receipt, write_receipt};
 pub use utils::run::run;

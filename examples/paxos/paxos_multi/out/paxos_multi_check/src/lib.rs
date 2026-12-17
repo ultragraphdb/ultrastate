@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 12:38:22 UTC
+// Generated:  2026-12-17 09:52:18 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 // Obligations: checked, budget 700000000
 // Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/config/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
-// Content:    sha256 d08e3d65af64332527d38426e0a770edd734349c09a673743fbdbaf8ee7590cf
+// Content:    sha256 c4b027a770be6afa62776c4ecc108078f1123f302fb0cf6c3e57df9f36d9f0ef
 
 //! The conformance checks of `paxos_multi`, generated from `ParliamentCluster.tla`: α of each type
 //! of the core to its `tla-rs` value and its inverse, the cluster as an `ultrastate_sweep` model,
@@ -36,7 +36,8 @@ pub use errors::{CheckError, DecodeError};
 pub use traits::{Alpha, AlphaState, Decode};
 pub use types::{
     AlphaCheck, AlphaCount, CheckArgs, CheckMode, CheckReport, ConformanceReceipt, ControlRun,
-    EdgeCounts, ObligationSteps, ParliamentClusterModel, StepAgreement, StepReads, SuccessorSets,
+    EdgeCounts, ObligationSteps, ParliamentClusterModel, ReceiptSources, StepAgreement, StepReads,
+    SuccessorSets,
 };
 pub use utils::receipt::{verify_receipt, write_receipt};
 pub use utils::run::run;

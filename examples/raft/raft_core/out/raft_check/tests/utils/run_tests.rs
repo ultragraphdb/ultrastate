@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:20 UTC
+// Generated:  2026-12-17 09:43:50 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
-// Source:     examples/raft/spec/RaftServer.tla
+// Source:     examples/raft/raft_core/spec/RaftServer.tla
 // Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     04b8e772c7e5 (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
-// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 e4109087410f6c14539bc939176a92c13f52de84ad9c9ee926e16d372f6747e2
+// Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/raft_core/spec examples/raft/raft_core/spec/config/MCRaftCluster.cfg examples/raft/raft_core/out
+// Content:    sha256 cb5c3e94868247ff56ff8403f728bb7dd943341c15f9f76409a79af9921238cd
 
 //! The runs of the checks of `raft` against `tla-rs`: α, step agreement on the obligations'
 //! pairs, and step agreement and equal successor sets on an exploration bounded at `BOUND`
@@ -50,7 +50,7 @@ fn alpha_agrees_with_init_node_and_is_injective() {
 
 /// `step` and `Step` agree on every pair of node and event the obligations admit, each checked.
 #[test]
-#[ignore = "repeats 33_362_155 evaluations: run the mode obligation_steps"]
+#[ignore = "repeats the obligations: run the mode obligation_steps"]
 fn step_agrees_with_step_on_every_pair_the_obligations_admit() {
     let report = run_checks(&["obligation_steps"]);
     assert_eq!(report.mode(), CheckMode::ObligationSteps);

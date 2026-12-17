@@ -1,6 +1,6 @@
 # GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 #
-# Generated:  2026-12-16 12:38:22 UTC
+# Generated:  2026-12-17 09:52:18 UTC
 # Generator:  ultrastate_codegen 0.1.0 (gen)
 # Parser:     tla-rs f1f6c668965d
 # Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
@@ -9,14 +9,13 @@
 # Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 # Obligations: checked, budget 700000000
 # Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/config/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
-# Content:    sha256 266cd98ec48d79e2b3d11534aaf4d5637642625d23e073c9d04ec9239eb1e064
+# Content:    sha256 322844d03fbc14d1ea401089be0e389861ae62532e011cfaa9a288ece7a3b07a
 
 [package]
 name = "paxos_multi_check"
 description = "The conformance checks of paxos_multi, generated from ParliamentCluster.tla: alpha, the cluster as an ultrastate_sweep model, step agreement and successor sets against tla-rs"
 edition.workspace = true
-# tla-rs needs 1.90.
-rust-version = "1.90"
+rust-version.workspace = true
 version.workspace = true
 license = "Apache-2.0"
 publish = false

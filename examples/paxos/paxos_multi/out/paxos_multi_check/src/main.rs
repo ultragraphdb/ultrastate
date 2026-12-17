@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:55:00 UTC
+// Generated:  2026-12-17 09:52:18 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
 // Inputs:     sha256 37b161f1d9c68f01af1764eb24f8b911f40e477c782f591021d7f6c7d9eeddf2
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     cca3046d43cf (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 // Obligations: checked, budget 700000000
 // Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/config/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
-// Content:    sha256 1dd1878e5888ff8d31da7a4ac596aa021f9ea0bf68e863c67f7f75faa23be918
+// Content:    sha256 217cb3dcba0c55fded33bd12c990539fa6306bd4a90bc276854d2b64e8691b3d
 
 //! `paxos_multi_check`: explores the generated cluster of `paxos_multi` and, by mode, holds it to its
 //! specification through `tla-rs`; the mode `obligation_steps` holds `step` to `Step` on the pairs
@@ -24,13 +24,15 @@
 //! ```text
 //! paxos_multi_check plain|steps|edges|obligation_steps|alpha [--threads=<n>] [--max_states=<n>]
 //!     [--config=<model config>]
-//! paxos_multi_check receipt [--threads=<n>] [--config=<model config>] [--receipt=<file>]
-//!     [--control=<check binary>] [--verify]
+//! paxos_multi_check receipt --refused=<list> [--threads=<n>] [--config=<model config>]
+//!     [--receipt=<file>] [--control=<check binary>] [--verify]
 //! ```
 //!
 //! It prints each report's lines. It exits with 0 when the run passes, 1 when it fails, and 2
 //! when it cannot run. A receipt is written only when every check passes; `--verify` fails when
-//! the receipt differs from the file above its section "Run".
+//! the receipt differs from the file above its section "Run", or the file was edited. `--refused`
+//! names ultrastate's list of the errors the checks refuse, `conformance/refused/checks.txt`: a
+//! crate generated with another list writes and verifies no receipt.
 
 use std::process::ExitCode;
 

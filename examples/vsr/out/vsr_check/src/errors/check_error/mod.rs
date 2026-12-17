@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:22 UTC
+// Generated:  2026-12-17 09:43:51 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 8b4df10e75d637d11016cbeb1aa83c7a9a1a8c21e34f308b47050dc7d478bf54
+// Content:    sha256 d03c44a552236da96cf9460363db172a34d543667d1f0b27b7e4d24eb49dd1bd
 
 //! The type `CheckError`.
 
@@ -40,6 +40,13 @@ pub enum CheckError {
         expected: Vec<String>,
         /// The model's variables.
         found: Vec<String>,
+    },
+    /// The list of the errors the checks refuse is not the one this crate was generated with.
+    Refused {
+        /// The list given.
+        file: String,
+        /// Its SHA-256.
+        found: String,
     },
 }
 

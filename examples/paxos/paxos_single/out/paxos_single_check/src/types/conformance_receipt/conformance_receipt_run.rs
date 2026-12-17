@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-17 00:17:05 UTC
+// Generated:  2026-12-17 09:43:30 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_single/spec/SynodPriest.tla
@@ -14,11 +14,11 @@
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/config/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 ff492456ac92c2c79fb8a05c71a74737eef4bf9e50d995dcb5143042e1226fe8
+// Content:    sha256 9ae053ab7a7cec06ae71a7768bb8d663228acafb9fef0902eae4ef17debbb7c1
 
 //! The run of a `ConformanceReceipt`: every check, in full.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::time::{Duration, Instant};
 
 use ultrastate_sweep::Model;
@@ -26,15 +26,10 @@ use ultrastate_tla::{ModelCheck, ObligationReport, Obligations, TlaModel};
 
 use super::ConformanceReceipt;
 use crate::utils::run::oracle;
-use crate::utils::sources::{content_values, header_values, sha256};
 use crate::{
-    run, CheckArgs, CheckError, CheckMode, CheckReport, ControlRun, ObligationSteps, SuccessorSets,
-    SynodClusterModel,
+    run, CheckArgs, CheckError, CheckMode, CheckReport, ControlRun, ObligationSteps,
+    ReceiptSources, SuccessorSets, SynodClusterModel,
 };
-
-/// The header lines of the generated files a receipt names, with the files that carry each
-/// value.
-const HEADERS: [&str; 4] = ["Generator", "Parser", "Inputs", "Obligations"];
 
 impl ConformanceReceipt {
     /// Runs every check of the receipt `args` describe, each on every reachable state or on
@@ -47,11 +42,14 @@ impl ConformanceReceipt {
     /// its own.
     ///
     /// # Errors
-    /// The [`CheckError`] of a check that cannot run: the model does not load, the oracle
+    /// Before any check, the [`CheckError`] of [`ReceiptSources::read`], which refuses a list of
+    /// refused errors other than the one this crate was generated with. Then
+    /// the [`CheckError`] of a check that cannot run: the model does not load, the oracle
     /// cannot be built on it, its variables are not the cluster's, or the obligations cannot
     /// read its types.
     pub fn run(args: &CheckArgs, mut shown: impl FnMut(&str)) -> Result<Self, CheckError> {
         let model = TlaModel::load(args.config())?;
+        let sources = ReceiptSources::read(&model, args)?;
         let mut times = Vec::new();
         let alpha = checked(args, CheckMode::Alpha, &mut shown, &mut times)?;
         let (obligations, budget) = obligations(&model, args, &mut shown, &mut times)?;
@@ -71,21 +69,12 @@ impl ConformanceReceipt {
         });
         let steps = checked(args, CheckMode::Steps, &mut shown, &mut times)?;
         let (model_check, edges) = searched(&model, args, &mut shown, &mut times)?;
-        let crates = [
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../paxos_single"),
-            PathBuf::from(env!("CARGO_MANIFEST_DIR")),
-        ];
         let cluster = SynodClusterModel::default();
         Ok(Self {
             config: args.config().to_path_buf(),
             file: args.receipt().map(Path::to_path_buf).unwrap_or_default(),
             constants: model.constants().iter().map(ToString::to_string).collect(),
-            digests: digests(&model, args.config()),
-            headers: HEADERS
-                .iter()
-                .map(|key| (*key, header_values(&crates, key)))
-                .collect(),
-            content: content_digest(&crates),
+            sources,
             model_check,
             obligations,
             budget,
@@ -164,24 +153,4 @@ fn checked(
     shown(&format!("{report}\n"));
     times.push((mode.name(), report.elapsed().unwrap_or_default()));
     Ok(report)
-}
-
-/// The SHA-256 of the configuration `config`'s bytes, by its file name, then of the text of
-/// each module `model` reads besides `tla-rs`'s standard ones, by module name.
-fn digests(model: &TlaModel, config: &Path) -> Vec<(String, String)> {
-    let file = config
-        .file_name()
-        .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-    let bytes = std::fs::read(config).unwrap_or_default();
-    let modules = model.module().sources().into_iter();
-    std::iter::once((file, sha256(&bytes)))
-        .chain(modules.map(|(name, text)| (name.to_owned(), sha256(text.as_bytes()))))
-        .collect()
-}
-
-/// The number of generated files of `crates` and the SHA-256 of their `Content:` values, one
-/// per line in path order: equal exactly when the code below every header is.
-fn content_digest(crates: &[PathBuf]) -> (usize, String) {
-    let values = content_values(crates);
-    (values.len(), sha256(values.join("\n").as_bytes()))
 }
