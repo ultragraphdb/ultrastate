@@ -13,8 +13,9 @@ Two facts make a check of one machine possible:
 The crate used is `paxos_single`: 3 nodes, 2 ballots, 2 decrees. A node takes 30 local events, the restart not counted,
 and 68 messages can be addressed to it.
 
-Longshore's explorations with a disk reached between 10,000 and 19,000 states a second on 16 threads. Ten minutes are
-then 6 to 12 million states.
+At the pinned commit, Longshore's explorer walks one world on one thread and goes back by copying it. The speeds its
+documents record, 10,000 to 19,000 different states a second, come from an earlier explorer that replayed every run on
+16 threads, and say nothing about this one. Level 0 gives a first figure (D7).
 
 ## Goals / Non-Goals
 
@@ -47,13 +48,25 @@ Longshore's. Joining the two is part of the move.
 
 No sockets are simulated. At each quiet point the explorer picks what arrives next:
 
-- one of the 30 local events
-- one of the 68 messages for this node, whether or not any node could have sent it
+- one of the events that happen somewhere in the cluster to a node in this state: every local event, and the messages
+  that can reach it there
 - one of four kinds of bad bytes: altered, from an older group, for another node, too short
 
-This covers more than any real group can send, so a rule that holds here holds in every group with these constants. A
-violation may then come from a message that no group sends. The rules do not speak of a message's meaning, so this
-should not happen; if it does, the result says so.
+The committed cluster gives the list: 3,085,868 states, in which a node and an event meet in 86,256 different pairs. The
+receipt names the same number.
+
+**Why these pairs are enough.** Take the first moment at which some machine of a group breaks a rule. Until then every
+machine has kept the rules, so the group has done only what the cluster can do, as `PROOF_TRANSFER.md` proves. The
+machine is then in a state of the cluster, and what arrives is an event of the cluster. The exploration has tried this
+pair. If the program is ever in a state that the cluster does not have, this is itself a violation (D5).
+
+A message can arrive twice, late, or never: the network of the cluster keeps every message it was given.
+
+*Rejected after level 0:* every message addressed to the node, whether or not a node could have sent it. This was the
+first plan. One node then has 956,286 states and 93.7 million pairs, almost all of them from votes that no node casts.
+
+*In reserve:* every message that some node sends in some state, at any time. It needs no argument about the first
+violation, and has up to 1.6 million pairs for a node.
 
 Messages that leave are handed to the checker. They need not arrive anywhere.
 
@@ -102,6 +115,9 @@ one from which anything left, and reads what the program cannot see.
 | 4 | after every crash, the node restored is the last one from which a message or an outcome left, or a later one |
 | 5 | after every restart, the program's node is what `step` gives for the restored node and `Event::forget()` |
 
+Besides, the program's node is always a node of the cluster. Outside it, D2 would offer no messages, and the check would
+be blind.
+
 Rule 4 needs no separate check at the moment of sending. The explorer lets the power fail after every step, so it also
 does so directly after a message has left.
 
@@ -123,14 +139,40 @@ of them do is not explored, and the result says so.
 
 | Level | Added |
 |---|---|
-| 0 | the core alone, without program or disk: how many nodes and pairs of node and event any message can reach |
+| 0 | the core alone, without program or disk: how many states a node has, and how many pairs of state and event |
 | 1 | the program on a disk that keeps or loses whole blocks |
 | 2 | blocks cut at a sector |
 | 3 | each sector kept or lost on its own |
 | 4 | one further fault from D6 |
 
-Each level runs for nodes 0, 1 and 2. It ends when every state is found, after ten minutes, or after 20 million states.
-The next level starts only if this one found every state.
+Each level runs for nodes 0, 1 and 2. It ends when every state is found, or after ten minutes. The next level starts
+only if this one found every state. The explorer's own limit on states counts those it merges away too, so it is not
+used.
+
+**Level 0, measured** on 16 cores. Pairs leave the restart out; a store is a record, the node to store and the message
+that waits for it.
+
+| What may arrive | Node | States | Pairs | Different stores |
+|---|:-:|---:|---:|---:|
+| any message | 0, 1 | 956,286 each | 93,716,028 each | 2,018,853 each |
+| | 2 | 27 | 2,646 | 57 |
+| any message that some node sends | 0 | 3,294 | 144,936 | 6,981 |
+| | 1 | 32,454 | 1,622,700 | 68,541 |
+| | 2 | 27 | 1,026 | 57 |
+| what arrives in the cluster | 0 | 761 | 29,542 | 978 |
+| | 1 | 1,375 | 53,677 | 1,194 |
+| | 2 | 25 | 876 | 45 |
+
+Node 2 owns neither ballot and never leads. Longshore's explorer finds the same states as UltraState's. On one thread it
+goes through about a million states a second, those merged away included; a world with a disk is larger, and slower.
+
+**Every core works.** One exploration has one thread, so the work is split. Between two events, when no store is under
+way and both copies are the same, a machine is nothing but its node and its disk. From each such *resting point* one
+exploration runs a single event until the machine rests again, crashes and restarts included. The cores take resting
+points from one list and add the new ones they reach.
+
+This is right only if nothing else is left over at a resting point. So the digest of each one reached is compared with
+that of a machine built afresh from its node and its disk.
 
 **The aim is an exploration that closes:** any number of events and any number of crashes. Nothing in the program or its
 store grows without bound, so this is possible. Whether it is affordable is the question.
@@ -206,17 +248,23 @@ Against Paul and Elder's *Miniature Guide to Critical Thinking*:
 | Point of view | Whoever writes the generator's third crate; whoever relies on the check | D4, D6 |
 | Clarity | Each rule has one check, each bug names its rule | D5, D8 |
 | Accuracy | The checker computes `step` itself and does not ask the program | D5 |
-| Precision | Levels with fixed limits, and a table of results | D7, D9 |
+| Precision | Levels with a fixed limit, and a table of results | D7, D9 |
 | Depth | Process end, power loss and failed sync differ in what a later read shows | D3 |
 | Breadth | Damaged and lost writes, bad bytes; what is left out is named | D6, Non-Goals |
-| Logic | More messages than a group can send: what holds here holds there | D2 |
+| Logic | The first violation in a group meets a pair that the exploration has tried | D2 |
 | Significance | The number of states comes before everything else | D7 |
 | Fairness | A missed bug counts against the plan | D9 |
 
 ## Risks / Trade-offs
 
-- **The Synod is the easiest case.** It stores five small fields and no log. If it closes, Raft's log may still not. →
-  The note estimates the other protocols from the measured parts. The stage itself measures them.
+- **The Synod's store is the easiest case.** It holds five small fields and no log. If it closes, Raft's log may still
+  not. Its events are not the easiest: the receipts name 86,256 pairs for it, 134,869 for Multi-Paxos, 2,826 for Raft,
+  and 10,150 and 27,651 for Viewstamped Replication. → The note estimates the other protocols from the measured parts.
+- **The pairs come from the cluster's specification.** Where a specification limits crashes, as that of Viewstamped
+  Replication does, a program that crashes more often meets pairs that the list does not have. → The Synod's has no such
+  limit. The note names this for the others.
+- **The split at resting points is new.** Longshore's explorer was not built for it. → The digests are compared; if it
+  does not work, the three nodes still run side by side.
 - **The program is written for the check.** → It is meant as the generator's template, so it must stay plain: no
   shortcut that `gen` could not write for another protocol.
 - **Longshore moves on.** → The commit is pinned; the trial does not follow.

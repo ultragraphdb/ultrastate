@@ -1,0 +1,72 @@
+# A trial, in a workspace of its own: no crate of UltraState may depend on Longshore, so its
+# packages must not enter the lock file of UltraState's workspace. See the change
+# openspec/changes/try-node-on-simulated-disk. `scripts/trial.sh` builds and runs it.
+
+[workspace]
+resolver = "2"
+
+[package]
+name = "synod_node"
+description = "A trial: one node of single-decree Paxos on Longshore's simulated disk, explored in every state"
+edition = "2021"
+rust-version = "1.90"
+version = "0.1.0"
+license = "Apache-2.0"
+publish = false
+autotests = false
+
+[[test]]
+name = "synod_node_tests"
+path = "tests/mod.rs"
+
+[dev-dependencies]
+paxos_single = { path = "../../examples/paxos/paxos_single/out/paxos_single" }
+ultrastate_sweep = { path = "../../crates/ultrastate_sweep" }
+longshore_common = { git = "https://github.com/carverauto/longshore", rev = "8ea679a89b3f4de85df58b721b5790d6842eaf18", default-features = false, features = ["sim"] }
+longshore_explore = { git = "https://github.com/carverauto/longshore", rev = "8ea679a89b3f4de85df58b721b5790d6842eaf18" }
+
+# The lint table of UltraState's workspace, which a package of another workspace cannot inherit.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(ultrastate_mutant, values(any()))'] }
+bare_trait_objects = "forbid"
+deprecated_safe = { level = "warn", priority = -1 }
+unused_must_use = "deny"
+unused_results = "deny"
+missing_docs = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+infinite_iter = "deny"
+maybe_infinite_iter = "deny"
+todo = "deny"
+unimplemented = "warn"
+rc_buffer = "deny"
+mutex_atomic = "deny"
+await_holding_lock = "deny"
+await_holding_refcell_ref = "deny"
+trivially_copy_pass_by_ref = "deny"
+needless_pass_by_value = "deny"
+large_types_passed_by_value = "deny"
+let_underscore_must_use = "deny"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+wildcard_enum_match_arm = "deny"
+let_underscore_untyped = "deny"
+shadow_unrelated = "deny"
+cast_lossless = "deny"
+cast_sign_loss = "deny"
+cast_possible_wrap = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+too_many_lines = "deny"
+partial_pub_fields = "deny"
+exhaustive_structs = "deny"
+
+# As in UltraState and Longshore, so that the speeds can be compared.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = 1

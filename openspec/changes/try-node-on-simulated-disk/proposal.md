@@ -17,8 +17,8 @@ Paxos, and explores it on Longshore's simulator as it is.
 - **A program for one Synod node,** written by hand around the committed core `paxos_single`: the bytes of its messages
   and of its stored record, the store, and the loop "step, store, send". It is the template for the crate that `gen` is
   to write later.
-- **An exploration of this program** on Longshore's simulated disk. Any message may arrive at any time, and power may
-  fail or the process end between any two steps. It checks rules 1 to 5.
+- **An exploration of this program** on Longshore's simulated disk. Whatever can arrive in a group may arrive, and power
+  may fail or the process end between any two steps. It checks rules 1 to 5.
 - **Fifteen planted bugs,** each of which the exploration must find.
 - **A measurement** in five levels, from a disk without faults to one with torn and damaged sectors.
 - **A recommendation:** move the simulator, move it with a smaller check, or rethink the plan.

@@ -18,11 +18,19 @@ state it reaches. It SHALL compute the expected node by its own calls of `step`,
 - **WHEN** the power fails at any moment before the first step
 - **THEN** no message has left, and the program either starts at `init_node(p)` or refuses to start
 
-### Requirement: Any message at any time
-The exploration SHALL offer the program, at each quiet point, every local event of the core and every message that can
-be addressed to the node, whether or not a node of the group could have sent it. It SHALL also offer altered bytes, a
-message of an older group, a message for another node and a message that is too short. The program SHALL NOT change its
-node or send anything because of these four.
+### Requirement: Everything that can arrive in a group
+The exploration SHALL offer the program, at each quiet point, every event that happens in some state of the cluster to a
+node in the program's state, and no other event of the core. It SHALL fail if the program is in a state that no node of
+the cluster has. It SHALL also offer altered bytes, a message of an older group, a message for another node and a
+message that is too short. The program SHALL NOT change its node or send anything because of these four.
+
+#### Scenario: The pairs of the receipt
+- **WHEN** the events offered to the nodes are counted, the restart included
+- **THEN** there are as many pairs of state and event as the receipt of the crate names
+
+#### Scenario: A state outside the cluster
+- **WHEN** the program goes on from a node that the cluster does not have
+- **THEN** the exploration fails, even if no rule has been seen to break
 
 #### Scenario: A message of an older group
 - **WHEN** a whole and unaltered message arrives that names an older group

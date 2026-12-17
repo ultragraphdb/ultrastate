@@ -1,11 +1,13 @@
 ## 1. The core alone
 
-- [ ] 1.1 `trials/synod_node`: a workspace of its own, with `paxos_single` by path and Longshore at `8ea679a8`; confirm
+- [x] 1.1 `trials/synod_node`: a workspace of its own, with `paxos_single` by path and Longshore at `8ea679a8`; confirm
   that UltraState's `Cargo.lock` does not change
-- [ ] 1.2 `scripts/trial.sh` and `make trial-synod-node`: build in release with Longshore's exploration flag, in a
+- [x] 1.2 `scripts/trial.sh` and `make trial-synod-node`: build in release with Longshore's exploration flag, in a
   target folder that stays warm
-- [ ] 1.3 Level 0: count the nodes, and the pairs of node and event, that any message can reach, for nodes 0, 1 and 2
-- [ ] 1.4 If level 0 alone exceeds 20 million pairs, stop and report before writing the program
+- [x] 1.3 Level 0: count the states of a node, and the pairs of state and event, for nodes 0, 1 and 2 (D7)
+- [x] 1.4 If level 0 alone exceeds 20 million pairs, stop and report before writing the program. *It did:* 93.7 million
+  if any message may arrive. D2 now offers only what arrives in the cluster: 84,095 pairs for the three nodes together
+- [ ] 1.5 The user agrees to the change of D2
 
 ## 2. The program
 
@@ -20,8 +22,9 @@
 - [ ] 3.1 The checker with rules 1 to 5 (D5)
 - [ ] 3.2 The scenario: local events, messages and bad bytes (D2), power loss and process end between any two steps
 - [ ] 3.3 What the digest holds; the explorer's audit of merged worlds passes
-- [ ] 3.4 The table of faults against events, with the pairs that never occurred
-- [ ] 3.5 The fifteen planted bugs (D8), each found under its rule at the lowest level that can show it
+- [ ] 3.4 The split at resting points, so that every core works, with the digests compared (D7)
+- [ ] 3.5 The table of faults against events, with the pairs that never occurred
+- [ ] 3.6 The fifteen planted bugs (D8), each found under its rule at the lowest level that can show it
 
 ## 4. The measurement
 
