@@ -57,7 +57,7 @@ class Examples(unittest.TestCase):
                 self.assertTrue(calls)
 
     def test_a_receipt_is_verified_only_with_the_flag_before_its_name(self):
-        for name in ("synod", "synod-larger", "multi-paxos", "vsr", "vsr-log", "raft"):
+        for name in ("election", "synod", "synod-larger", "multi-paxos", "vsr", "vsr-log", "raft"):
             with self.subTest(name):
                 code, calls = self.run_script("receipt", "--verify", name)
                 self.assertEqual((code, calls[-1].endswith(" --verify")), (0, True))
@@ -75,6 +75,13 @@ class Examples(unittest.TestCase):
     def test_passes_the_threads_on(self):
         _, calls = self.run_script("check", "raft-terms", THREADS="3")
         self.assertTrue(calls[-1].endswith(" --threads=3"), calls)
+
+    def test_the_election_checks_every_state_and_its_bug(self):
+        code, calls = self.run_script("ci", "election")
+        self.assertEqual(code, 0)
+        modes = [call.partition("-p election_check -- ")[2] for call in calls if "watchdog" in call]
+        self.assertEqual([m.strip() for m in modes], ["alpha", "obligation_steps", "steps", "edges"])
+        self.assertIn("--violates=OneLeader", calls[-1])
 
     def test_the_bug_control_fails_when_its_tests_did_not_run(self):
         code, _ = self.run_script("check", "synod-bug", PASSED="0")

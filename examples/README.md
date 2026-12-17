@@ -21,6 +21,8 @@ files by name and SHA-256, and none of `paper/`, so a move leaves it valid. The 
 | [`raft`](raft)                             | Diego Ongaro and John Ousterhout, *In Search of an Understandable Consensus Algorithm*, extended version, 2014 |
 | [`vsr`](vsr)                               | Barbara Liskov and James Cowling, *Viewstamped Replication Revisited*, MIT CSAIL, 2012                         |
 
+[`book`](book) holds the small examples of [the book](../book), which come from no paper.
+
 ## The method
 
 1. **Read** (`paper/`). Each section in scope becomes a row of the

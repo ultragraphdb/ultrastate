@@ -1,0 +1,38 @@
+# GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
+#
+# Generated:  2026-12-17 02:05:48 UTC
+# Generator:  ultrastate_codegen 0.1.0 (gen)
+# Parser:     tla-rs f1f6c668965d
+# Source:     examples/book/election/spec/ElectionNode.tla
+# Inputs:     sha256 9908d3f5801c1bde6f39e6ac73654a72a5e995f7344113d825398074bbf07aaf
+# Commit:     none, uncommitted changes (for information)
+# Model:      N = 3, Buggy = FALSE
+# Obligations: checked, budget 200000000
+# Command:    gen --multiple_out_files --check_crate --folder_out_name=election examples/book/election/spec examples/book/election/spec/config/MCElectionCluster.cfg examples/book/election/out
+# Content:    sha256 7086e3785ca52b878a8bc6ebd15da8ef2dbf533ed25cd9340769e4cd1b02d1e7
+
+[package]
+name = "election_check"
+description = "The conformance checks of election, generated from ElectionCluster.tla: alpha, the cluster as an ultrastate_sweep model, step agreement and successor sets against tla-rs"
+edition.workspace = true
+# tla-rs needs 1.90.
+rust-version = "1.90"
+version.workspace = true
+license = "Apache-2.0"
+publish = false
+autotests = false
+
+[[test]]
+name = "election_check_tests"
+path = "tests/mod.rs"
+
+[dependencies]
+election = { path = "../election" }
+dashmap = "6.1"
+sha2 = "0.11"
+ultrastate_reads.workspace = true
+ultrastate_sweep.workspace = true
+ultrastate_tla.workspace = true
+
+[lints]
+workspace = true

@@ -12,6 +12,13 @@ help:
 	@echo '    make build   	Builds the code base incrementally (fast) for dev.'
 	@echo '    make check-generated	Checks the generated crates against their hashes; also regenerates'
 	@echo '                     	and compares them if ULTRASTATE_GENERATOR names the generator.'
+	@echo '    make ci-election	The election of the book as each push runs it: its crates regenerated and'
+	@echo '                     	compared, every check on every state, and check-election-bug.'
+	@echo '    make check-election-bug	Explores the election whose nodes forget their vote in a crash; fails'
+	@echo '                     	unless it elects two leaders.'
+	@echo '    make receipt-election	Every check of the election and its bug control; writes'
+	@echo '                     	out/election.receipt.md if all pass.'
+	@echo '    make verify-receipt-election	The same runs; fails unless that receipt agrees above "Run".'
 	@echo '    make ci-synod	The Synod example as each push runs it (ci.yml): its crates regenerated and'
 	@echo '                     	compared, the bug control, alpha, step agreement on every pair, equal'
 	@echo '                     	successor sets on the first 300,000 states, and the scripted runs.'
@@ -67,6 +74,10 @@ build:
 check-generated:
 	@scripts/check-generated.py
 
+.PHONY: ci-election
+ci-election:
+	@scripts/examples.sh ci election
+
 .PHONY: ci-synod
 ci-synod:
 	@scripts/examples.sh ci synod
@@ -82,6 +93,10 @@ ci-vsr:
 .PHONY: ci-raft
 ci-raft:
 	@scripts/examples.sh ci raft
+
+.PHONY: check-election-bug
+check-election-bug:
+	@scripts/examples.sh check election-bug
 
 .PHONY: check-synod
 check-synod:
@@ -110,6 +125,14 @@ check-raft-values:
 .PHONY: check-raft-terms
 check-raft-terms:
 	@scripts/examples.sh check raft-terms
+
+.PHONY: receipt-election
+receipt-election:
+	@scripts/examples.sh receipt election
+
+.PHONY: verify-receipt-election
+verify-receipt-election:
+	@scripts/examples.sh receipt --verify election
 
 .PHONY: receipt-synod
 receipt-synod:

@@ -9,15 +9,16 @@
 #   scripts/examples.sh ci EXAMPLE
 #       The example as each push runs it, within ten minutes: its crates checked, alpha, and step
 #       agreement and equal successor sets on the first 300,000 states (the Synod's step
-#       agreement on every state).
-#       EXAMPLE: synod, multi-paxos, vsr, raft
+#       agreement on every state; the election, every check on every state and its bug).
+#       EXAMPLE: election, synod, multi-paxos, vsr, raft
 #
 #   scripts/examples.sh receipt [--verify] RECEIPT
 #       Runs every check of a receipt and writes it if all pass; with --verify, fails unless the
 #       committed receipt agrees above its section "Run".
-#       RECEIPT: synod, synod-larger, multi-paxos, vsr, vsr-log, raft
+#       RECEIPT: election, synod, synod-larger, multi-paxos, vsr, vsr-log, raft
 #
 #   scripts/examples.sh check CHECK
+#       election-bug the election whose nodes forget their vote, which must elect two leaders
 #       synod        step agreement and equal successor sets on every reachable state
 #       synod-bug    the Synod priest with its deliberate bug, which both checks must refuse
 #       multi-paxos-ballots   a ballot for each legislator, with two important decrees
@@ -32,6 +33,7 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
+ELECTION=examples/book/election
 SYNOD=examples/paxos/paxos_single
 MULTI_PAXOS=examples/paxos/paxos_multi
 VSR=examples/vsr
@@ -96,6 +98,12 @@ synod_receipt() {
 ci() {
     local first="--max_states=300000"
     case $1 in
+        election)
+            generator
+            scripts/check-generated.py "${ELECTION}"
+            modes election 2000 300 alpha obligation_steps steps edges
+            check election-bug
+            ;;
         synod)
             synod_bug
             generator
@@ -130,6 +138,9 @@ receipt() {
     fi
     [[ $# -eq 1 ]] || usage
     case ${1:-} in
+        election)
+            receipt_of "${verify}" "${ELECTION}" election --control=MCElectionClusterBuggy.cfg
+            ;;
         synod) synod_receipt "${verify}" ;;
         synod-larger)
             receipt_of "${verify}" "${SYNOD}" paxos_single_larger --seconds=9000 \
@@ -153,6 +164,9 @@ receipt() {
 
 check() {
     case $1 in
+        election-bug)
+            explore "${ELECTION}" election_bug MCElectionClusterBuggy.cfg --violates=OneLeader
+            ;;
         synod) modes paxos_single 2000 1800 steps edges ;;
         synod-bug) synod_bug ;;
         multi-paxos-ballots)

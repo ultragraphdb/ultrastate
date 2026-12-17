@@ -99,11 +99,11 @@ jobs:
     name: ${{ matrix.example }}
     # The default run of each further example: its crates checked, alpha, and step agreement and
     # the successor sets on the first 300,000 states. The nightly run of conformance.yml covers
-    # every reachable state.
+    # every reachable state. The book's election is small: every check covers all its states here.
     strategy:
       fail-fast: false
       matrix:
-        example: [multi-paxos, vsr, raft]
+        example: [election, multi-paxos, vsr, raft]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

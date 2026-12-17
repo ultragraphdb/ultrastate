@@ -1,0 +1,8 @@
+# The folders of this specification, each from this file's folder. Programs read them when they
+# run: after a move, edit the line here. The election follows no paper and imports no library, so
+# `paper` names the folder of its README and `lib` that of its specification.
+spec = spec
+config = spec/config
+lib = spec
+paper = .
+out = out

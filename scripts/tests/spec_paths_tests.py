@@ -59,7 +59,7 @@ class SpecPaths(unittest.TestCase):
 
     def test_the_folders_of_every_example_exist(self):
         files = sorted((ROOT / "examples").glob("**/" + spec_paths.FILE))
-        self.assertEqual(len(files), 4)
+        self.assertEqual(len(files), 5)
         for file in files:
             for name, folder in spec_paths.read(file.parent).items():
                 self.assertTrue(folder.is_dir(), f"{file}: {name}")
