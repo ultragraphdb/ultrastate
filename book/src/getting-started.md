@@ -5,7 +5,7 @@ the Rust, compare the two. Each step takes one command. Then a deliberate bug ma
 
 ## Install the tools
 
-You need Git and [Rust](https://rustup.rs) 1.89 or later with `rustfmt`, which `rustup` includes by
+You need Git and [Rust](https://rustup.rs) 1.90 or later with `rustfmt`, which `rustup` includes by
 default.
 
 Clone the repository, and run every command in this chapter from its folder:

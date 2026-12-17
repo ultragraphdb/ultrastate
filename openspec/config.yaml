@@ -11,7 +11,7 @@ context: |
   real code exhaustively within declared bounds. The change
   `add-tla-generation` designs the generation. longshore is the first user.
 
-  Tech stack: Rust, stable toolchain, edition 2021, `rust-version` 1.89;
+  Tech stack: Rust, stable toolchain, edition 2021, `rust-version` 1.90;
   `ultrastate_sweep` (ported from stateright 0.31) for explorations.
 
   Conventions, carried over from longshore:

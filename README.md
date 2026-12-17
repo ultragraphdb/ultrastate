@@ -123,7 +123,7 @@ The exploration finds it, and the example's specification repairs it.
 
 ## Try it
 
-You need Rust 1.89 or later. The first build fetches `tla-rs` from GitHub.
+You need Rust 1.90 or later. The first build fetches `tla-rs` from GitHub.
 
 ```sh
 # Explore every state of the generated Paxos cluster: 3,085,868 states, about a second on 16 threads
