@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:22 UTC
+// Generated:  2026-12-17 00:17:27 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 a9aafaf718b7d5f9a1e30b07f83ea76c183ef4a349b9999cb7883aac2c969986
+// Content:    sha256 126a7293d1256f022b9276cb30bd5e5cbe79dbecbb12d9fbc3e54833190b61fc
 
 //! α of `LocalEvent` (VsrReplica.tla:82): the record of its tag and fields.
 
@@ -38,27 +38,27 @@ impl Alpha for LocalEvent {
 /// The record of the variant `ClientRequest`.
 fn client_request_record(oracle: &Oracle, op: Int) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("ClientRequest")),
+        ("tag", oracle.string("ClientRequest")),
         ("op", op.alpha(oracle)?),
     ]))
 }
 
 /// The record of the variant `Timeout`.
 fn timeout_record(oracle: &Oracle) -> Result<Value, OracleError> {
-    Ok(oracle.record(vec![("tag", Value::str("Timeout"))]))
+    Ok(oracle.record(vec![("tag", oracle.string("Timeout"))]))
 }
 
 /// The record of the variant `SendCommit`.
 fn send_commit_record(oracle: &Oracle) -> Result<Value, OracleError> {
-    Ok(oracle.record(vec![("tag", Value::str("SendCommit"))]))
+    Ok(oracle.record(vec![("tag", oracle.string("SendCommit"))]))
 }
 
 /// The record of the variant `SendDoViewChange`.
 fn send_do_view_change_record(oracle: &Oracle) -> Result<Value, OracleError> {
-    Ok(oracle.record(vec![("tag", Value::str("SendDoViewChange"))]))
+    Ok(oracle.record(vec![("tag", oracle.string("SendDoViewChange"))]))
 }
 
 /// The record of the variant `Crash`.
 fn crash_record(oracle: &Oracle) -> Result<Value, OracleError> {
-    Ok(oracle.record(vec![("tag", Value::str("Crash"))]))
+    Ok(oracle.record(vec![("tag", oracle.string("Crash"))]))
 }

@@ -16,12 +16,13 @@ Each claim holds within the bounds above.
 - **Invariants of the specification.** `TypeOK`, `Consistent`, `OutcomeChosen` and `Ordering` hold in every reachable state of the cluster specification. *Model-checked by `tla-rs`* on its 3,058,495 distinct states (21,995,972 generated, depth 36 counting the initial state as 1).
 - **`OrderingInBallot` of the specification.** Every behaviour of the cluster specification satisfies `OrderingInBallot`. *Model-checked by `tla-rs`* on the same states: its action `[A]_v` holds of every step.
 - **Initial states.** α maps the generated cluster's initial states onto the specification's: equal as sets under `tla-rs`'s equality. *Checked through the oracle* on 1 initial state.
-- **Successors.** The successors of every reachable state of the generated cluster, through α, equal as a set `tla-rs`'s successors of its α under `Next`, and α's inverse gives the state back from its α. *Explored by `ultrastate_sweep`* on all 3,058,495 reachable states (16,442,032 steps, depth 35) and *compared by `tla-rs`*: 16,442,032 successors generated (16,257,836 distinct), 21,995,971 from `tla-rs` (16,257,836 distinct).
+- **Successors.** The successors of every reachable state of the generated cluster, through α, equal as a set `tla-rs`'s successors of its α under `Next`, and α's inverse gives the state back from its α. *Compared in `tla-rs`'s own search*, on each state it expands: 16,442,032 successors generated (16,257,836 distinct), 21,995,971 from `tla-rs` (16,257,836 distinct), on all 3,058,495 states, as many as `ultrastate_sweep` explores of the generated cluster (16,442,032 steps, depth 35). For the successors, `tla-rs` computes `Step` once on each of its 134,869 distinct pairs of node and event.
 - **α one-to-one.** α maps no two values to one, and α of `init_node(p)` is `InitNode(p)`. *Checked over every value* of each type of at most 2^16 values, each given back by α's inverse: `bool` (2), `Int` (4), `Set` (8), `Status` (3), `Vote` (9), `LocalEvent` (7), `Message` (13,380), `Event` (13,387), `BallotDecreeSet` (16), `[Int; 2]` (9), `[Vote; 2]` (81), `[Set; 2]` (64), `[BallotDecreeSet; 2]` (256); and on the 3 nodes. *Checked on the reachable states*: α's inverse gives each of the 3,058,495 reachable states back from its α (*Successors*), so no two share an α; and by *Initial states* and *Successors* α maps them onto the 3,058,495 distinct states of `tla-rs`, as many.
 - **Bisimulation.** α is a one-to-one map of the generated cluster's reachable states onto the specification's that maps the initial states to the initial states and the successors of each state to those of its image: a bisimulation of the two reachable state graphs. *Follows from* *Initial states*, *Successors* and *α one-to-one*.
 - **Claims of the generated cluster.** Through α, `TypeOK`, `Consistent`, `OutcomeChosen` and `Ordering` hold in every reachable state of the generated cluster, and each of its behaviours satisfies `OrderingInBallot`. *Follows from* the claims of the specification and *Bisimulation*. The exploration also checks `Consistent` on the generated cluster itself, as the core translates it: none violated.
 - **Step agreement on the reachable pairs.** The generated `step` and `Step` agree, through α on the next state and the outbox, on every distinct pair of node and event the exploration applies. *Explored by `ultrastate_sweep`* and *compared by `tla-rs`*: 134,869 pairs applied, 134,869 checked.
-- **Step agreement on the obligations' pairs.** The generated `step` and `Step` agree on every pair of node and event the obligations admit, each decoded by α's inverse and given back by α. *Checked through `tla-rs`*: 704,527,953 pairs, 704,207,953 of the arms' joint checks, 0 representing abstracted calls, 320,000 of the read-set checks.
+- **Step agreement on the obligations' pairs.** The generated `step` and `Step` agree on every pair of node and event the obligations admit, each decoded by α's inverse and given back by α. *Checked through `tla-rs`*: 1,408,735,906 pairs, 704,207,953 of the arms' joint checks, 704,207,953 of these again with the unread fields at other values, 0 representing abstracted calls, 320,000 of the read-set checks.
+- **Step agreement on every pair.** The generated `step` and `Step` agree on every node of `Node`, reachable or not, and every event of `Event`. *Follows from* *Step agreement on the obligations' pairs*, which hold every value of the fields an arm reads, and from two analyses: `ultrastate_tla` finds the fields each arm of `Step` reads, and `ultrastate_reads` finds in the core's source that each of the 8 arms of `step` reads no other. `docs/PROOF_TRANSFER.md` of ultrastate gives the argument.
 - **Obligations.** Every arm of `Step` evaluates, keeps the node in `Node`, and sends at most the outbox's capacity of messages, each in `Message`, on every type-admitted node and every event of its tag. *Checked by `ultrastate_tla`'s obligations* with their default settings and a budget of 700,000,000 evaluations a check, arm by arm:
   - `TryNewBallot`: 162 pairs jointly; its read set confirmed on 20,000 random nodes
   - `NextBallot`: 118,098 pairs jointly; its read set confirmed on 20,000 random nodes
@@ -35,7 +36,7 @@ Each claim holds within the bounds above.
 
 ## Disagreements
 
-None. `tla-rs` found no invariant or property violated, α no failure, and the obligations none; `step` and `Step` agree on all 134,869 reachable pairs and all 704,527,953 pairs the obligations admit; the initial states agree, and so do the successors of all 3,058,495 reachable states.
+None. `tla-rs` found no invariant or property violated, α no failure, and the obligations none; `step` and `Step` agree on all 134,869 reachable pairs and all 1,408,735,906 pairs the obligations admit; the initial states agree, and so do the successors of all 3,058,495 reachable states.
 
 ## Not claimed
 
@@ -46,9 +47,7 @@ None. `tla-rs` found no invariant or property violated, α no failure, and the o
 - Freedom from deadlock: the model does not check it.
 - A proof: this run checks no TLAPS proof.
 - α one-to-one on values no reachable state holds of the types not enumerated: `Node` (more than 2^16 values), `MessageSeq3` (more than 2^16 values), `NodeOut` (more than 2^16 values), `MessageSet` (more than 2^16 values), `ParliamentCluster` (more than 2^16 values), `[Node; 3]` (more than 2^16 values), `[[BallotDecreeSet; 2]; 3]` (more than 2^16 values).
-- Agreement of `step` and `Step` on pairs neither reachable nor among the obligations': of the read-set checks' pairs, 320,000 random ones are compared.
-- That an arm's result depends only on the fields it reads: the obligations confirm it on random nodes, not on every node.
-- Unrealized tuples of call values: none at these bounds, where the obligations abstract no arm's calls.
+- The analyses of the fields each arm reads, of the specification in `ultrastate_tla` and of the core's source in `ultrastate_reads`, are trusted: *Step agreement on every pair* rests on them. The read-set checks test both on random nodes.
 - Fingerprints are assumed not to collide on both sides at once: the exploration tells states apart by a 64-bit fingerprint, and `tla-rs` by TLC's. A collision on one side drops a reachable state there, which the equal counts of 3,058,495 states on each side rule out.
 - No `unsafe`, no allocation, no overflow and no implicit panic in the core: they hold by construction, through the generator and the core's attributes and lints, which the build checks, not this run.
 - `tla-rs`, as checker and as oracle, and rustc are trusted. The conformance gate (`make conformance`) holds `tla-rs` to TLC's recorded results, outside this run.
@@ -58,12 +57,12 @@ None. `tla-rs` found no invariant or property violated, α no failure, and the o
 
 The headers of the files of `paxos_multi` and `paxos_multi_check` record the generator, the parser, the SHA-256 of the files the generator read, and the obligations, each value with the files that carry it:
 
-- Generator: `ultrastate_codegen 0.1.0 (gen)`: 113 files
-- Parser: `tla-rs f1f6c668965d`: 113 files
-- Inputs: `sha256 37b161f1d9c68f01af1764eb24f8b911f40e477c782f591021d7f6c7d9eeddf2`: 113 files
-- Obligations: `checked, budget 700000000`: 113 files
+- Generator: `ultrastate_codegen 0.1.0 (gen)`: 119 files
+- Parser: `tla-rs f1f6c668965d`: 119 files
+- Inputs: `sha256 37b161f1d9c68f01af1764eb24f8b911f40e477c782f591021d7f6c7d9eeddf2`: 119 files
+- Obligations: `checked, budget 700000000`: 119 files
 
-The code below the headers, by the SHA-256 of the `Content:` lines of the 113 files in path order: `4986e30d1d068e82287937c93bac27826d723fd744d36a1d8f9ef423635d184f`.
+The code below the headers, by the SHA-256 of the `Content:` lines of the 119 files in path order: `4d56ec11ead212584f4b2cc0128d348bcb95630668d07bba63af9afaa29f2ba0`.
 
 The checks ran on `tla-rs` f1f6c668965d044d0e055e080f4ce932b3903b46, `ultrastate_tla`'s pin. The specification, by the SHA-256 of the configuration and of each module the model reads:
 
@@ -87,10 +86,9 @@ Not compared by `--verify`: it changes from run to run.
 
 - Threads: 16
 - alpha: 0.1 s
-- obligations: 500.7 s
-- obligation_steps: 1284.9 s
-- control: 11.0 s
-- steps: 13.2 s
-- tla-rs: 245.1 s
-- edges: 196.9 s
-- Total: 2252.0 s
+- obligations: 794.1 s
+- obligation_steps: 454.4 s
+- control: 10.4 s
+- steps: 12.9 s
+- tla-rs and edges: 200.2 s
+- Total: 1472.0 s

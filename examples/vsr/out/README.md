@@ -71,5 +71,6 @@ the first, which checks the committed crates:
 [`../spec/README.md`](../spec/README.md) holds the results of each model.
 
 [`vsr.receipt.md`](vsr.receipt.md) and [`vsr_log.receipt.md`](vsr_log.receipt.md) hold the verdict of
-every check and the hashes of what was checked. On 16 threads the first took 28 min 46 s and 11 GB of
-memory, nearly all of the time in `tla-rs` and `edges`; the second took 3 min 7 s and 1.2 GB.
+every check and the hashes of what was checked. On 16 threads the first took 10 min 25 s and 8.3 GB of
+memory, 9 min 13 s of them for `tla-rs`'s search, which compares the successor sets; the second took
+2 min 13 s and 7.0 GB.

@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 12:21:34 UTC
+// Generated:  2026-12-17 00:17:05 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_single/spec/SynodPriest.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/config/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 4f75e20dd039716829e1ab9ad1b74a414e4090c58a2920f2c0371202c5f14073
+// Content:    sha256 5382b9e7b4117e35b33c4f996bbd3fc783bb3506a728a4654c80912ab4a1365a
 
 //! The type `CheckReport`.
 
@@ -31,7 +31,8 @@ use crate::{AlphaCheck, CheckArgs, CheckMode, EdgeCounts, ObligationSteps, Synod
 /// and how it ended, the invariants it found violated, the counts of the check it ran, and its
 /// failures. A run passes when it has
 /// neither a violated invariant nor a failure. A run of α or of the obligations' pairs explores
-/// nothing: it has the check's counts and its time instead.
+/// nothing: it has the check's counts and its time instead. The successor sets a receipt compares
+/// in `tla-rs`'s search have their counts alone.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CheckReport {
     mode: CheckMode,
@@ -132,6 +133,33 @@ impl CheckReport {
             obligations: Some((steps, elapsed)),
             failures,
         }
+    }
+
+    /// The report of the successor sets `counts`, compared in `tla-rs`'s search of the model
+    /// with the constants `model`, with their first disagreement.
+    #[must_use]
+    pub fn of_search(
+        args: &CheckArgs,
+        counts: EdgeCounts,
+        model: &[ModelConstant],
+        failure: Option<String>,
+    ) -> Self {
+        let report = Self {
+            mode: CheckMode::Edges,
+            threads: args.threads(),
+            max_states: args.max_states(),
+            model: None,
+            receipt: None,
+            ended: None,
+            violated: Vec::new(),
+            pairs: None,
+            observed: None,
+            edges: Some(counts),
+            alpha: None,
+            obligations: None,
+            failures: Vec::new(),
+        };
+        report.with_model(model).with_failure(failure)
     }
 
     /// The report with the distinct pairs of node and event the exploration applied and those

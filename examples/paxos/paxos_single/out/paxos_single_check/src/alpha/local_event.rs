@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:02 UTC
+// Generated:  2026-12-17 00:17:05 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_single/spec/SynodPriest.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/config/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 c4529f6b2c044b01c248af40f48082c0960cab9bd03615266ef2ef6bcd5fdedc
+// Content:    sha256 0cf486d63ddf7307bec701d4e1a95bf358601dd7a85c491d6e027705c7017799
 
 //! α of `LocalEvent` (SynodPriest.tla:54): the record of its tag and fields.
 
@@ -42,7 +42,7 @@ impl Alpha for LocalEvent {
 /// The record of the variant `TryNewBallot`.
 fn try_new_ballot_record(oracle: &Oracle, b: Int) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("TryNewBallot")),
+        ("tag", oracle.string("TryNewBallot")),
         ("b", b.alpha(oracle)?),
     ]))
 }
@@ -50,7 +50,7 @@ fn try_new_ballot_record(oracle: &Oracle, b: Int) -> Result<Value, OracleError> 
 /// The record of the variant `SendNextBallot`.
 fn send_next_ballot_record(oracle: &Oracle, to: Int) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("SendNextBallot")),
+        ("tag", oracle.string("SendNextBallot")),
         ("to", to.alpha(oracle)?),
     ]))
 }
@@ -58,7 +58,7 @@ fn send_next_ballot_record(oracle: &Oracle, to: Int) -> Result<Value, OracleErro
 /// The record of the variant `SendBeginBallot`.
 fn send_begin_ballot_record(oracle: &Oracle, to: Int) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("SendBeginBallot")),
+        ("tag", oracle.string("SendBeginBallot")),
         ("to", to.alpha(oracle)?),
     ]))
 }
@@ -66,7 +66,7 @@ fn send_begin_ballot_record(oracle: &Oracle, to: Int) -> Result<Value, OracleErr
 /// The record of the variant `SendSuccess`.
 fn send_success_record(oracle: &Oracle, to: Int) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("SendSuccess")),
+        ("tag", oracle.string("SendSuccess")),
         ("to", to.alpha(oracle)?),
     ]))
 }
@@ -74,7 +74,7 @@ fn send_success_record(oracle: &Oracle, to: Int) -> Result<Value, OracleError> {
 /// The record of the variant `StartPolling`.
 fn start_polling_record(oracle: &Oracle, (q, d): (Set, Int)) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("StartPolling")),
+        ("tag", oracle.string("StartPolling")),
         ("q", q.alpha(oracle)?),
         ("d", d.alpha(oracle)?),
     ]))
@@ -82,20 +82,20 @@ fn start_polling_record(oracle: &Oracle, (q, d): (Set, Int)) -> Result<Value, Or
 
 /// The record of the variant `SendLastVote`.
 fn send_last_vote_record(oracle: &Oracle) -> Result<Value, OracleError> {
-    Ok(oracle.record(vec![("tag", Value::str("SendLastVote"))]))
+    Ok(oracle.record(vec![("tag", oracle.string("SendLastVote"))]))
 }
 
 /// The record of the variant `SendVoted`.
 fn send_voted_record(oracle: &Oracle) -> Result<Value, OracleError> {
-    Ok(oracle.record(vec![("tag", Value::str("SendVoted"))]))
+    Ok(oracle.record(vec![("tag", oracle.string("SendVoted"))]))
 }
 
 /// The record of the variant `Succeed`.
 fn succeed_record(oracle: &Oracle) -> Result<Value, OracleError> {
-    Ok(oracle.record(vec![("tag", Value::str("Succeed"))]))
+    Ok(oracle.record(vec![("tag", oracle.string("Succeed"))]))
 }
 
 /// The record of the variant `Forget`.
 fn forget_record(oracle: &Oracle) -> Result<Value, OracleError> {
-    Ok(oracle.record(vec![("tag", Value::str("Forget"))]))
+    Ok(oracle.record(vec![("tag", oracle.string("Forget"))]))
 }

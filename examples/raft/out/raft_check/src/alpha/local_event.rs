@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:20 UTC
+// Generated:  2026-12-17 00:17:25 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
 // Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     12e694ab7b8d (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 2243ddd444fd06bfe523513f0ae39100bd002023cbe309b7ae2032a0b75dc1bf
+// Content:    sha256 61edc60d8331f15ce7c6630278bf0423e976ae11c29f5f871e7d7ad4c2ed8034
 
 //! α of `LocalEvent` (RaftServer.tla:56): the record of its tag and fields.
 
@@ -35,18 +35,18 @@ impl Alpha for LocalEvent {
 
 /// The record of the variant `Timeout`.
 fn timeout_record(oracle: &Oracle) -> Result<Value, OracleError> {
-    Ok(oracle.record(vec![("tag", Value::str("Timeout"))]))
+    Ok(oracle.record(vec![("tag", oracle.string("Timeout"))]))
 }
 
 /// The record of the variant `Restart`.
 fn restart_record(oracle: &Oracle) -> Result<Value, OracleError> {
-    Ok(oracle.record(vec![("tag", Value::str("Restart"))]))
+    Ok(oracle.record(vec![("tag", oracle.string("Restart"))]))
 }
 
 /// The record of the variant `ClientRequest`.
 fn client_request_record(oracle: &Oracle, v: Int) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("ClientRequest")),
+        ("tag", oracle.string("ClientRequest")),
         ("v", v.alpha(oracle)?),
     ]))
 }

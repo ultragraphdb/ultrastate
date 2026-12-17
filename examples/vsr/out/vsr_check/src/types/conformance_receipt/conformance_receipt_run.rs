@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:22 UTC
+// Generated:  2026-12-17 00:17:27 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 d7da6cdd4bf60f683d0bbff4d024cc323be27db5ef9ab20f88779bc278743343
+// Content:    sha256 382838fa75b23660f031ecca7ce4e515c7277339fc131eda7f676cd0f60f25e9
 
 //! The run of a `ConformanceReceipt`: every check, in full.
 
@@ -25,9 +25,10 @@ use ultrastate_sweep::Model;
 use ultrastate_tla::{ModelCheck, ObligationReport, Obligations, TlaModel};
 
 use super::ConformanceReceipt;
+use crate::utils::run::oracle;
 use crate::utils::sources::{content_values, header_values, sha256};
 use crate::{
-    run, CheckArgs, CheckError, CheckMode, CheckReport, ControlRun, ObligationSteps,
+    run, CheckArgs, CheckError, CheckMode, CheckReport, ControlRun, ObligationSteps, SuccessorSets,
     VsrClusterModel,
 };
 
@@ -39,8 +40,9 @@ impl ConformanceReceipt {
     /// Runs every check of the receipt `args` describe, each on every reachable state or on
     /// every pair the obligations admit, and shows each one's report to `shown` as it ends: α,
     /// the obligations' verdicts, step agreement on their pairs, the control when `args` names
-    /// one, step agreement on the exploration, `tla-rs`'s model check of the cluster
-    /// specification, and the successor sets. Each check loads the model of `args` again, and
+    /// one, step agreement on the exploration, and `tla-rs`'s model check of the cluster
+    /// specification, whose search gives the successor sets its states and their successors.
+    /// Each check loads the model of `args` again, and
     /// the load fails if its files changed since the first; the control runs in processes of
     /// its own.
     ///
@@ -68,17 +70,7 @@ impl ConformanceReceipt {
             control
         });
         let steps = checked(args, CheckMode::Steps, &mut shown, &mut times)?;
-        let check_started = Instant::now();
-        let model_check = ModelCheck::run(&model, args.threads());
-        times.push(("tla-rs", check_started.elapsed()));
-        shown(&format!(
-            "tla-rs: {}, {:?} distinct states, {:?} generated, depth {:?}\n",
-            model_check.status(),
-            model_check.distinct(),
-            model_check.generated(),
-            model_check.depth()
-        ));
-        let edges = checked(args, CheckMode::Edges, &mut shown, &mut times)?;
+        let (model_check, edges) = searched(&model, args, &mut shown, &mut times)?;
         let crates = [
             Path::new(env!("CARGO_MANIFEST_DIR")).join("../vsr"),
             PathBuf::from(env!("CARGO_MANIFEST_DIR")),
@@ -131,6 +123,34 @@ fn obligations(
         Err(error) => format!("obligations: {error}\n"),
     });
     Ok((obligations, budget))
+}
+
+/// `tla-rs`'s check of `model` and the successor sets compared in its search, on the threads of
+/// `args`, both shown to `shown`, their time kept in `times`.
+fn searched(
+    model: &TlaModel,
+    args: &CheckArgs,
+    shown: &mut impl FnMut(&str),
+    times: &mut Vec<(&'static str, Duration)>,
+) -> Result<(ModelCheck, CheckReport), CheckError> {
+    let started = Instant::now();
+    let sets = SuccessorSets::new(oracle(args)?);
+    sets.start(&VsrClusterModel::default().init_states());
+    let check = ModelCheck::run_observed(model, args.threads(), |state, successors| {
+        sets.searched(state, successors);
+    });
+    times.push(("tla-rs and edges", started.elapsed()));
+    shown(&format!(
+        "tla-rs: {}, {:?} distinct states, {:?} generated, depth {:?}, Step on {:?} pairs\n",
+        check.status(),
+        check.distinct(),
+        check.generated(),
+        check.depth(),
+        check.steps_computed()
+    ));
+    let edges = CheckReport::of_search(args, sets.counts(), model.constants(), sets.failure());
+    shown(&format!("{edges}\n"));
+    Ok((check, edges))
 }
 
 /// The report of the check `mode` of `args`, shown to `shown`, its time kept in `times`.

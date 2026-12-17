@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:02 UTC
+// Generated:  2026-12-17 00:17:05 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_single/spec/SynodPriest.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/config/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 e9f9f6a571680f7414275c6818f68f84d78e33d7b7259dbcd5e746d678f33708
+// Content:    sha256 f81a4008e8e197cfd8bb18360a741c0cdd4936f3f09fdbea4f67932184dcee37
 
 //! α of `Status` (SynodPriest.tla:32): its string.
 
@@ -24,8 +24,8 @@ use ultrastate_tla::{Oracle, OracleError, Value};
 use crate::Alpha;
 
 impl Alpha for Status {
-    fn alpha(&self, _: &Oracle) -> Result<Value, OracleError> {
-        Ok(Value::str(match self {
+    fn alpha(&self, oracle: &Oracle) -> Result<Value, OracleError> {
+        Ok(oracle.string(match self {
             Status::Idle => "idle",
             Status::Trying => "trying",
             Status::Polling => "polling",

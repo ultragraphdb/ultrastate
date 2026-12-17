@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:55:00 UTC
+// Generated:  2026-12-17 00:24:28 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
 // Inputs:     sha256 37b161f1d9c68f01af1764eb24f8b911f40e477c782f591021d7f6c7d9eeddf2
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     cca3046d43cf (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 // Obligations: checked, budget 700000000
 // Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/config/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
-// Content:    sha256 7f2c4ac0ec7fe05199a4f6f5f6098b78ecf06fcf792c795923f488d1616de0ba
+// Content:    sha256 f2d46dd5e24d2dbe2e94929ec2be1279ebd3affb4479524dae2713f9f1362e03
 
 //! α of `Message` (ParliamentLegislator.tla:61): the record of its tag and fields.
 
@@ -46,7 +46,7 @@ impl Alpha for Message {
 /// The record of the variant `NextBallot`.
 fn next_ballot_record(oracle: &Oracle, (to, b, n): (Int, Int, Int)) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("NextBallot")),
+        ("tag", oracle.string("NextBallot")),
         ("to", to.alpha(oracle)?),
         ("b", b.alpha(oracle)?),
         ("n", n.alpha(oracle)?),
@@ -59,7 +59,7 @@ fn last_vote_record(
     (to, b, pst, vote, known): (Int, Int, Int, [Vote; 2], [Int; 2]),
 ) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("LastVote")),
+        ("tag", oracle.string("LastVote")),
         ("to", to.alpha(oracle)?),
         ("b", b.alpha(oracle)?),
         ("pst", pst.alpha(oracle)?),
@@ -74,7 +74,7 @@ fn begin_ballot_record(
     (to, b, q, num, d): (Int, Int, Set, Int, Int),
 ) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("BeginBallot")),
+        ("tag", oracle.string("BeginBallot")),
         ("to", to.alpha(oracle)?),
         ("b", b.alpha(oracle)?),
         ("q", q.alpha(oracle)?),
@@ -89,7 +89,7 @@ fn voted_record(
     (to, b, num, pst): (Int, Int, Int, Int),
 ) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("Voted")),
+        ("tag", oracle.string("Voted")),
         ("to", to.alpha(oracle)?),
         ("b", b.alpha(oracle)?),
         ("num", num.alpha(oracle)?),
@@ -100,7 +100,7 @@ fn voted_record(
 /// The record of the variant `Success`.
 fn success_record(oracle: &Oracle, (to, num, d): (Int, Int, Int)) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("Success")),
+        ("tag", oracle.string("Success")),
         ("to", to.alpha(oracle)?),
         ("num", num.alpha(oracle)?),
         ("d", d.alpha(oracle)?),

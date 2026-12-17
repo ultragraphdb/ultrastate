@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 12:54:10 UTC
+// Generated:  2026-12-17 00:17:25 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 47f0c7da66e0902b59f2b64ef16563b3fecba00f8f177a331a8d2eab4f3f99b8
+// Content:    sha256 6bb7563aa8adec533324d87c0defbfc366823f6816d44117957f4af2f1cdb72f
 
 //! The claims of a receipt, each with how it is established, and what it does not claim.
 
@@ -93,7 +93,7 @@ impl ConformanceReceipt {
     /// The claims that tie the generated cluster to the specification through α.
     fn cluster_claims(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let edges = self.edges.edges().unwrap_or_default();
-        let explored = self.edges.receipt();
+        let explored = self.steps.receipt();
         let states = thousands(explored.map_or(0, ultrastate_sweep::Receipt::states));
         writeln!(
             f,
@@ -111,15 +111,18 @@ impl ConformanceReceipt {
             f,
             "- **Successors.** The successors of every reachable state of the generated cluster, \
              through α, equal as a set `tla-rs`'s successors of its α under `Next`, and α's \
-             inverse gives the state back from its α. *Explored by `ultrastate_sweep`* on all \
-             {states} reachable states ({} steps, depth {}) and *compared by `tla-rs`*: {} \
-             successors generated ({} distinct), {} from `tla-rs` ({} distinct).",
-            thousands(explored.map_or(0, ultrastate_sweep::Receipt::steps)),
-            explored.map_or(0, ultrastate_sweep::Receipt::depth),
+             inverse gives the state back from its α. *Compared in `tla-rs`'s own search*, on \
+             each state it expands: {} successors generated ({} distinct), {} from `tla-rs` ({} \
+             distinct), on all {states} states, as many as `ultrastate_sweep` explores of the \
+             generated cluster ({} steps, depth {}). For the successors, `tla-rs` computes \
+             `Step` once on each of its {} distinct pairs of node and event.",
             thousands(edges.generated()),
             thousands(edges.generated_distinct()),
             thousands(edges.spec()),
-            thousands(edges.spec_distinct())
+            thousands(edges.spec_distinct()),
+            thousands(explored.map_or(0, ultrastate_sweep::Receipt::steps)),
+            explored.map_or(0, ultrastate_sweep::Receipt::depth),
+            thousands(self.model_check.steps_computed().unwrap_or(0))
         )?;
         let alpha = self.alpha.alpha();
         let types: Vec<String> = (alpha.map(|a| a.counts()).unwrap_or_default().iter())

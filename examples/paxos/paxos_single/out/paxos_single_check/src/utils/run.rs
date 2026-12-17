@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:02 UTC
+// Generated:  2026-12-17 00:17:05 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_single/spec/SynodPriest.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=paxos_single examples/paxos/paxos_single/spec examples/paxos/paxos_single/spec/config/MCSynodCluster.cfg examples/paxos/paxos_single/out
-// Content:    sha256 923961dcea860e9bbf1f7a22816e4255c8f2e6a4f0dc2cfe063b1a2c77f7395a
+// Content:    sha256 80be12afbafc1816a7ebcd9f6eb5996d82360555f7359c8836014ba5a655154c
 
 //! A run of one check: the exploration of the cluster, with the check its mode names observing
 //! every state expanded, or, without an exploration, step agreement on the pairs the obligations
@@ -89,7 +89,7 @@ pub fn run(args: &CheckArgs) -> Result<CheckReport, CheckError> {
 }
 
 /// The oracle of the model `args.config()` names, whose variables are the cluster's.
-fn oracle(args: &CheckArgs) -> Result<Oracle, CheckError> {
+pub(crate) fn oracle(args: &CheckArgs) -> Result<Oracle, CheckError> {
     let oracle = Oracle::new(&TlaModel::load(args.config())?)?;
     if oracle.variables() != SynodClusterModel::VARIABLES {
         return Err(CheckError::Variables {

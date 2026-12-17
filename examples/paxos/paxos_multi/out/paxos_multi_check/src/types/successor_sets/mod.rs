@@ -5,28 +5,30 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:55:00 UTC
+// Generated:  2026-12-17 00:24:28 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
 // Inputs:     sha256 37b161f1d9c68f01af1764eb24f8b911f40e477c782f591021d7f6c7d9eeddf2
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     cca3046d43cf (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 // Obligations: checked, budget 700000000
 // Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/config/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
-// Content:    sha256 d76fd94a44e49f55d2c5319df90cbfa5f51efb76a466837597315a966fdcd482
+// Content:    sha256 e3bca88657a0049efd3f436dd2aca9499ede899ebf974feb1d5bb0cb41965eb3
 
 //! The type `SuccessorSets`.
 
 mod edges;
 mod successor_sets_observer;
+mod successor_sets_search;
 
 use std::collections::HashSet;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex, PoisonError};
 
+use dashmap::DashMap;
 use paxos_multi::{Action, ParliamentCluster};
-use ultrastate_tla::{Oracle, OracleError, StateSetComparison, Value};
+use ultrastate_tla::{Oracle, OracleError, StateSetComparison, Value, ValueKey};
 
 use crate::{AlphaState, EdgeCounts};
 
@@ -35,7 +37,8 @@ use self::edges::Edges;
 /// Equal successor sets: for each state it is given with its actions, α's inverse gives the
 /// state back from α of it, and the successors `next` computes, through α, equal as a set of
 /// values `tla-rs`'s successors under `Next` of α of the state. As the observer of an
-/// exploration it is given every state expanded.
+/// exploration it is given every state expanded; in `tla-rs`'s search, every state the search
+/// expands, with the successors the search computed.
 ///
 /// It counts the states and the successors on each side, and keeps the first disagreement,
 /// naming the state and the side with the extra successor; after it, no state is compared.
@@ -54,6 +57,7 @@ impl SuccessorSets {
                 oracle,
                 counts: Default::default(),
                 failure: Mutex::new(None),
+                reached: DashMap::new(),
             }),
         }
     }
@@ -109,29 +113,55 @@ impl SuccessorSets {
             .clone()
     }
 
-    /// Compares the successors of `state` by `actions`, counts them, and keeps a disagreement.
+    /// Compares the successors of `state` by `actions` with those the oracle computes.
     fn compare(&self, state: &ParliamentCluster, actions: &[Action]) -> Result<(), OracleError> {
-        let oracle = &self.shared.oracle;
-        let next: Vec<ParliamentCluster> = actions.iter().filter_map(|a| state.next(*a)).collect();
-        let distinct: HashSet<&ParliamentCluster> = next.iter().collect();
-        let generated = distinct
-            .into_iter()
-            .map(|s| s.alpha_state(oracle))
-            .collect::<Result<Vec<_>, _>>()?;
-        let alpha = state.alpha_state(oracle)?;
-        match state.state_decoded_from(&alpha) {
-            Ok(true) => {}
+        let alpha = state.alpha_state(&self.shared.oracle)?;
+        if self.gives_back(state, &alpha) {
+            let spec = self.shared.oracle.successors(&alpha)?;
+            let _: Vec<(ParliamentCluster, ValueKey)> =
+                self.judge((state, &alpha), actions, &spec)?;
+        }
+        Ok(())
+    }
+
+    /// Whether α's inverse gives `state` back from `alpha`, α of it; else keeps the failure.
+    fn gives_back(&self, state: &ParliamentCluster, alpha: &[Value]) -> bool {
+        match state.state_decoded_from(alpha) {
+            Ok(true) => return true,
             Ok(false) => {
-                let what = format!("decoding α of the state {state:?}\n  as {}", show(&alpha));
+                let what = format!("decoding α of the state {state:?}\n  as {}", show(alpha));
                 self.fail(format!("{what}\ngives another state"));
-                return Ok(());
             }
             Err(error) => {
                 self.fail(format!("α of the state {state:?} does not decode: {error}"));
-                return Ok(());
             }
         }
-        let c = oracle.compare_successors(&alpha, &generated)?;
+        false
+    }
+
+    /// Compares the successors of `state`, whose α is `alpha`, by `actions` with `spec`, those
+    /// of `tla-rs`, counts both, and keeps a disagreement. Returns the distinct generated
+    /// successors, each with the key of its α; none after a disagreement.
+    fn judge(
+        &self,
+        (state, alpha): (&ParliamentCluster, &[Value]),
+        actions: &[Action],
+        spec: &[Arc<[Value]>],
+    ) -> Result<Vec<(ParliamentCluster, ValueKey)>, OracleError> {
+        let next: Vec<ParliamentCluster> = actions.iter().filter_map(|a| state.next(*a)).collect();
+        let distinct: HashSet<&ParliamentCluster> = next.iter().collect();
+        let (mut states, mut keys) = (Vec::new(), Vec::new());
+        for successor in distinct {
+            states.push(*successor);
+            keys.push(ValueKey::of_state(
+                &successor.alpha_state(&self.shared.oracle)?,
+            )?);
+        }
+        let spec = spec
+            .iter()
+            .map(ValueKey::of_state)
+            .collect::<Result<Vec<_>, _>>()?;
+        let c = StateSetComparison::of_keys(&keys, &spec);
         let found = [
             1,
             next.len(),
@@ -142,11 +172,12 @@ impl SuccessorSets {
         for (count, n) in self.shared.counts.iter().zip(found) {
             let _: usize = count.fetch_add(n, Ordering::Relaxed);
         }
-        if !c.agrees() {
-            let what = format!("the successors of {state:?}\n  as {}\ndiffer", show(&alpha));
-            self.fail(describe(&what, &c));
+        if c.agrees() {
+            return Ok(states.into_iter().zip(keys).collect());
         }
-        Ok(())
+        let what = format!("the successors of {state:?}\n  as {}\ndiffer", show(alpha));
+        self.fail(describe(&what, &c));
+        Ok(Vec::new())
     }
 
     /// Keeps `disagreement` unless one is kept.

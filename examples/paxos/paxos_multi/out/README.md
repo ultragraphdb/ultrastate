@@ -18,14 +18,14 @@ The budget is above the default of 200,000,000 because the obligations of `LastV
 ## The checks
 
 `cargo run --release -p paxos_multi_check -- <mode>`, on an Apple Silicon Mac with 16 threads,
-2026-12-16, each with the verdict `pass`:
+2026-12-16 and, for `obligation_steps`, 2026-12-17, each with the verdict `pass`:
 
 | Mode               | Compared with the specification through `tla-rs`               | Time         |
 |--------------------|----------------------------------------------------------------|-------------:|
 | `alpha`            | Every value of each type of at most 2¹⁶ values                 | under 1 s    |
 | `steps`            | 134,869 distinct pairs, all the complete exploration applies   | 13 s         |
 | `edges`            | The successors of all 3,058,495 reachable states               | 3 min 22 s   |
-| `obligation_steps` | 704,527,953 pairs the obligations admit, 320,000 of them random | 19 min 46 s |
+| `obligation_steps` | 1,408,735,906 pairs the obligations admit, 320,000 of them random | 7 min 34 s |
 
 `cargo test -p paxos_multi_check` runs `alpha`, and `steps` and `edges` on the first 1,000 states.
 It ignores `obligation_steps`, which repeats more than 10,000,000 evaluations; run that mode after
@@ -35,4 +35,5 @@ a change to the specification or the generator.
 committed: [`../spec/README.md`](../spec/README.md#the-models) says what they add.
 
 [`paxos_multi.receipt.md`](paxos_multi.receipt.md) holds the verdict of every check and the hashes of what was checked;
-it took 37 min 32 s on 16 threads, 21 min 25 s of them for `obligation_steps`.
+it took 24 min 32 s on 16 threads, 13 min 14 s of them for the obligations and 7 min 34 s for
+`obligation_steps`.

@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:20 UTC
+// Generated:  2026-12-17 00:17:25 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
 // Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     12e694ab7b8d (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 226c63a93fc276fde8660a3e4ae3913b097e41d056cf8f96ac43f541ba841259
+// Content:    sha256 6c420385c736346a77f0a173e2a1e6fb57b6089b1074ec02df159b182b778637
 
 //! A run of one check: the exploration of the cluster, with the check its mode names observing
 //! every state expanded, or, without an exploration, step agreement on the pairs the obligations
@@ -89,7 +89,7 @@ pub fn run(args: &CheckArgs) -> Result<CheckReport, CheckError> {
 }
 
 /// The oracle of the model `args.config()` names, whose variables are the cluster's.
-fn oracle(args: &CheckArgs) -> Result<Oracle, CheckError> {
+pub(crate) fn oracle(args: &CheckArgs) -> Result<Oracle, CheckError> {
     let oracle = Oracle::new(&TlaModel::load(args.config())?)?;
     if oracle.variables() != RaftClusterModel::VARIABLES {
         return Err(CheckError::Variables {

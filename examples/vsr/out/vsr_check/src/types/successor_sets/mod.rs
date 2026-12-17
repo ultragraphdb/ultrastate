@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:22 UTC
+// Generated:  2026-12-17 00:17:27 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,18 +14,20 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 b44370ab54fc279bb9fb3b92f472625f740ee8c75ac19dba32f801de2e12d583
+// Content:    sha256 c85c5004f822834229c4d3e2af81a88b17eef7288a212f924ee07d3a02b7eab1
 
 //! The type `SuccessorSets`.
 
 mod edges;
 mod successor_sets_observer;
+mod successor_sets_search;
 
 use std::collections::HashSet;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use ultrastate_tla::{Oracle, OracleError, StateSetComparison, Value};
+use dashmap::DashMap;
+use ultrastate_tla::{Oracle, OracleError, StateSetComparison, Value, ValueKey};
 use vsr::{Action, VsrCluster};
 
 use crate::{AlphaState, EdgeCounts};
@@ -35,7 +37,8 @@ use self::edges::Edges;
 /// Equal successor sets: for each state it is given with its actions, α's inverse gives the
 /// state back from α of it, and the successors `next` computes, through α, equal as a set of
 /// values `tla-rs`'s successors under `Next` of α of the state. As the observer of an
-/// exploration it is given every state expanded.
+/// exploration it is given every state expanded; in `tla-rs`'s search, every state the search
+/// expands, with the successors the search computed.
 ///
 /// It counts the states and the successors on each side, and keeps the first disagreement,
 /// naming the state and the side with the extra successor; after it, no state is compared.
@@ -54,6 +57,7 @@ impl SuccessorSets {
                 oracle,
                 counts: Default::default(),
                 failure: Mutex::new(None),
+                reached: DashMap::new(),
             }),
         }
     }
@@ -109,29 +113,54 @@ impl SuccessorSets {
             .clone()
     }
 
-    /// Compares the successors of `state` by `actions`, counts them, and keeps a disagreement.
+    /// Compares the successors of `state` by `actions` with those the oracle computes.
     fn compare(&self, state: &VsrCluster, actions: &[Action]) -> Result<(), OracleError> {
-        let oracle = &self.shared.oracle;
-        let next: Vec<VsrCluster> = actions.iter().filter_map(|a| state.next(*a)).collect();
-        let distinct: HashSet<&VsrCluster> = next.iter().collect();
-        let generated = distinct
-            .into_iter()
-            .map(|s| s.alpha_state(oracle))
-            .collect::<Result<Vec<_>, _>>()?;
-        let alpha = state.alpha_state(oracle)?;
-        match state.state_decoded_from(&alpha) {
-            Ok(true) => {}
+        let alpha = state.alpha_state(&self.shared.oracle)?;
+        if self.gives_back(state, &alpha) {
+            let spec = self.shared.oracle.successors(&alpha)?;
+            let _: Vec<(VsrCluster, ValueKey)> = self.judge((state, &alpha), actions, &spec)?;
+        }
+        Ok(())
+    }
+
+    /// Whether α's inverse gives `state` back from `alpha`, α of it; else keeps the failure.
+    fn gives_back(&self, state: &VsrCluster, alpha: &[Value]) -> bool {
+        match state.state_decoded_from(alpha) {
+            Ok(true) => return true,
             Ok(false) => {
-                let what = format!("decoding α of the state {state:?}\n  as {}", show(&alpha));
+                let what = format!("decoding α of the state {state:?}\n  as {}", show(alpha));
                 self.fail(format!("{what}\ngives another state"));
-                return Ok(());
             }
             Err(error) => {
                 self.fail(format!("α of the state {state:?} does not decode: {error}"));
-                return Ok(());
             }
         }
-        let c = oracle.compare_successors(&alpha, &generated)?;
+        false
+    }
+
+    /// Compares the successors of `state`, whose α is `alpha`, by `actions` with `spec`, those
+    /// of `tla-rs`, counts both, and keeps a disagreement. Returns the distinct generated
+    /// successors, each with the key of its α; none after a disagreement.
+    fn judge(
+        &self,
+        (state, alpha): (&VsrCluster, &[Value]),
+        actions: &[Action],
+        spec: &[Arc<[Value]>],
+    ) -> Result<Vec<(VsrCluster, ValueKey)>, OracleError> {
+        let next: Vec<VsrCluster> = actions.iter().filter_map(|a| state.next(*a)).collect();
+        let distinct: HashSet<&VsrCluster> = next.iter().collect();
+        let (mut states, mut keys) = (Vec::new(), Vec::new());
+        for successor in distinct {
+            states.push(*successor);
+            keys.push(ValueKey::of_state(
+                &successor.alpha_state(&self.shared.oracle)?,
+            )?);
+        }
+        let spec = spec
+            .iter()
+            .map(ValueKey::of_state)
+            .collect::<Result<Vec<_>, _>>()?;
+        let c = StateSetComparison::of_keys(&keys, &spec);
         let found = [
             1,
             next.len(),
@@ -142,11 +171,12 @@ impl SuccessorSets {
         for (count, n) in self.shared.counts.iter().zip(found) {
             let _: usize = count.fetch_add(n, Ordering::Relaxed);
         }
-        if !c.agrees() {
-            let what = format!("the successors of {state:?}\n  as {}\ndiffer", show(&alpha));
-            self.fail(describe(&what, &c));
+        if c.agrees() {
+            return Ok(states.into_iter().zip(keys).collect());
         }
-        Ok(())
+        let what = format!("the successors of {state:?}\n  as {}\ndiffer", show(alpha));
+        self.fail(describe(&what, &c));
+        Ok(Vec::new())
     }
 
     /// Keeps `disagreement` unless one is kept.

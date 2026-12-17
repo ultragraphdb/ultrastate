@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:55:00 UTC
+// Generated:  2026-12-17 00:24:28 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/paxos/paxos_multi/spec/ParliamentLegislator.tla
 // Inputs:     sha256 37b161f1d9c68f01af1764eb24f8b911f40e477c782f591021d7f6c7d9eeddf2
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     cca3046d43cf (for information)
 // Model:      N = 3, MaxBallot = 1, MaxDecree = 1, MaxNumber = 1, Buggy = FALSE
 // Obligations: checked, budget 700000000
 // Command:    gen --multiple_out_files --obligation_budget=700000000 --check_crate --folder_out_name=paxos_multi examples/paxos/paxos_multi/spec examples/paxos/paxos_multi/spec/config/MCParliamentCluster.cfg examples/paxos/paxos_multi/out
-// Content:    sha256 c3dfd65d032c2f573344028416cab0b83482f9e6e314ed516f58f1e3485a1d1b
+// Content:    sha256 fc1c23ed7409b8d181b58d7cdbd14d7483727c33c0bf46842a025ad37020d1c2
 
 //! The type `ConformanceReceipt`.
 
@@ -91,14 +91,8 @@ impl ConformanceReceipt {
                 failures.push(format!("{mode}: the exploration ended {ended}"));
             }
         }
-        let (steps, edges) = (explored(&self.steps), explored(&self.edges));
-        if steps != edges {
-            failures.push(format!(
-                "the explorations of steps and edges reached {steps} and {edges} states"
-            ));
-        }
         if check.passes() {
-            failures.extend(self.relation_failures(edges));
+            failures.extend(self.relation_failures());
         }
         if let Some(control) = &self.control {
             failures.extend(control.failures());
@@ -106,12 +100,17 @@ impl ConformanceReceipt {
         failures
     }
 
-    /// Why `tla-rs`'s search, which passed, is not over the relations the other checks
-    /// evaluate: it does not explore `Init` and `Next`, its distinct states are not the
-    /// `edges` states the generated cluster reached, or its steps, the states it generated less
-    /// the initial ones, are not the successors `Next` gave on the states compared.
-    fn relation_failures(&self, edges: usize) -> Vec<String> {
+    /// Why `tla-rs`'s search, which passed, is not the one the other checks rely on: it does not
+    /// explore `Init` and `Next`, its distinct states are not as many as the exploration of the
+    /// generated cluster reached, or, once the successor sets agree, the states compared are
+    /// not as many, or its steps, the states it generated less the initial ones, are not the
+    /// successors compared.
+    fn relation_failures(&self) -> Vec<String> {
         let check = &self.model_check;
+        let reached = self
+            .steps
+            .receipt()
+            .map_or(0, ultrastate_sweep::Receipt::states);
         let mut failures = Vec::new();
         if !check.explores_init_and_next() {
             failures.push(format!(
@@ -122,21 +121,29 @@ impl ConformanceReceipt {
             ));
         }
         let distinct = check.distinct().and_then(|d| usize::try_from(d).ok());
-        if distinct != Some(edges) {
+        if distinct != Some(reached) {
             failures.push(format!(
-                "tla-rs reached {} distinct states, the generated cluster {edges}",
+                "tla-rs reached {} distinct states, the generated cluster {reached}",
                 distinct.map_or_else(|| "no".to_owned(), |d| d.to_string())
+            ));
+        }
+        let Some(edges) = self.edges.edges().filter(|_| self.edges.passes()) else {
+            return failures;
+        };
+        if edges.states() != reached {
+            failures.push(format!(
+                "the exploration reached {reached} states, and the successors of {} were compared",
+                edges.states()
             ));
         }
         let steps = (check.generated())
             .and_then(|g| usize::try_from(g).ok())
             .and_then(|g| g.checked_sub(self.initial_states));
-        let successors = self.edges.edges().map(|e| e.spec());
-        if steps != successors {
+        if steps != Some(edges.spec()) {
             failures.push(format!(
-                "tla-rs took {} steps, and `Next` gave {} successors on the states compared",
+                "tla-rs took {} steps, and {} of its successors were compared",
                 steps.map_or_else(|| "no".to_owned(), |s| s.to_string()),
-                successors.map_or_else(|| "no".to_owned(), |s| s.to_string())
+                edges.spec()
             ));
         }
         failures
@@ -177,11 +184,4 @@ impl ConformanceReceipt {
     pub fn control(&self) -> Option<&ControlRun> {
         self.control.as_ref()
     }
-}
-
-/// The states the exploration of `report` reached; 0 without one.
-fn explored(report: &CheckReport) -> usize {
-    report
-        .receipt()
-        .map_or(0, ultrastate_sweep::Receipt::states)
 }

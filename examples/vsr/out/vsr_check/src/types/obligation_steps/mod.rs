@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 12:38:24 UTC
+// Generated:  2026-12-17 00:17:27 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,30 +14,33 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 a570a4d5abfcdc5e44d5a7667acede91b6f087f1eb2d0680e654ad18f0bdfbde
+// Content:    sha256 096196d9eea45f17ff4e3821abe0c463ba2490b819c11ff3b8f130355a056eb3
 
 //! The type `ObligationSteps`.
 
 mod obligation_steps_classes;
+mod pair_worker;
 
 use std::fmt::Debug;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use ultrastate_tla::{
     AdmittedPair, ArmPairs, ObligationSettings, Obligations, Oracle, OracleError, PairKind, Value,
-    ValueKey,
 };
 use vsr::{step, Event, Node, NodeOut};
 
 use crate::{Alpha, CheckError, Decode, StepReads};
 use obligation_steps_classes::compare_classes;
+use pair_worker::PairWorker;
 
 /// Step agreement on the pairs the obligations admit: each pair of node and event on which
 /// `ultrastate_tla`'s obligations, with the settings of [`ObligationSteps::settings`], evaluate
 /// an arm of `Step` (`Obligations::visit_pairs`). Each pair is decoded into the core's `Node`
 /// and `Event`, α of the decoded values must give the pair back, and the generated `step` must
 /// give the Rust value whose α is what `tla-rs`'s `Step` gives. An arm whose calls the
-/// obligations abstract is compared, besides, on every value of the fields it reads.
+/// obligations abstract is compared, besides, on every value of the fields it reads. A node is
+/// decoded once for its events in a row, an event once for its nodes, and α of a result once for
+/// each node.
 ///
 /// With [`StepReads`], the pairs decide agreement on every node of `Node` and every event of
 /// `Event`: docs/PROOF_TRANSFER.md gives the argument. The check stops at the first failure. No
@@ -72,12 +75,20 @@ impl ObligationSteps {
         let obligations = Obligations::new(oracle.model(), Self::settings(threads))?;
         let reads = StepReads::run(&obligations)?;
         let (checked, agreeing) = (AtomicU64::new(0), AtomicU64::new(0));
-        let visit = obligations.visit_pairs(|pair| match compare(oracle, pair, &checked) {
-            Ok(None) => {
+        let worker = || PairWorker::new(oracle);
+        let visit = obligations.visit_pairs_by(worker, |worker, pair| {
+            if worker.agrees(pair) {
+                let _: u64 = checked.fetch_add(1, Ordering::Relaxed);
                 let _: u64 = agreeing.fetch_add(1, Ordering::Relaxed);
-                None
+                return None;
             }
-            Ok(Some(failure)) | Err(failure) => Some(failure),
+            match compare(oracle, pair, &checked) {
+                Ok(None) => {
+                    let _: u64 = agreeing.fetch_add(1, Ordering::Relaxed);
+                    None
+                }
+                Ok(Some(failure)) | Err(failure) => Some(failure),
+            }
         })?;
         let arms = visit.arms().to_vec();
         let mut failure = visit.into_failure();
@@ -169,7 +180,7 @@ fn compare(
         return Ok(None);
     }
     let generated = given.alpha(oracle).map_err(failed)?;
-    let hidden = if same(&generated, &spec).map_err(failed)? {
+    let hidden = if oracle.equal(&generated, &spec) {
         format!("\nα hides the difference: {given:?}\n  is not {expected:?}")
     } else {
         String::new()
@@ -192,17 +203,12 @@ fn decode<T: Decode + Alpha + Debug>(oracle: &Oracle, value: &Value) -> Result<T
         T::decode(value).map_err(|error| format!("a pair that does not decode: {error}"))?;
     let failed = |error: OracleError| format!("α failed on {decoded:?}: {error}");
     let back = decoded.alpha(oracle).map_err(failed)?;
-    if same(&back, value).map_err(failed)? {
+    if oracle.equal(&back, value) {
         return Ok(decoded);
     }
     Err(format!(
         "decode is not the inverse of α\nvalue: {value}\ndecoded: {decoded:?}\nα of it: {back}"
     ))
-}
-
-/// Whether `a` and `b` are equal by `tla-rs`'s equality.
-fn same(a: &Value, b: &Value) -> Result<bool, OracleError> {
-    Ok(ValueKey::new(a.clone())? == ValueKey::new(b.clone())?)
 }
 
 /// The arm `pair` belongs to, and its kind.

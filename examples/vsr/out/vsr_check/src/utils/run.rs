@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:22 UTC
+// Generated:  2026-12-17 00:17:27 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 c235d87032af8ec257e1ab71d4d1faa4a0d70a2da0311354610f8cf09f68191d
+// Content:    sha256 85ba6b4215bc5891336d8c8bf08741f2780d4bb365ba328e3aadfb821f68f4c3
 
 //! A run of one check: the exploration of the cluster, with the check its mode names observing
 //! every state expanded, or, without an exploration, step agreement on the pairs the obligations
@@ -89,7 +89,7 @@ pub fn run(args: &CheckArgs) -> Result<CheckReport, CheckError> {
 }
 
 /// The oracle of the model `args.config()` names, whose variables are the cluster's.
-fn oracle(args: &CheckArgs) -> Result<Oracle, CheckError> {
+pub(crate) fn oracle(args: &CheckArgs) -> Result<Oracle, CheckError> {
     let oracle = Oracle::new(&TlaModel::load(args.config())?)?;
     if oracle.variables() != VsrClusterModel::VARIABLES {
         return Err(CheckError::Variables {

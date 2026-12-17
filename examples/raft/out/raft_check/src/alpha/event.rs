@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:20 UTC
+// Generated:  2026-12-17 00:17:25 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
 // Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     12e694ab7b8d (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 37a0d69ab8567d8ac9e1dde8a4c5058734362819b4d51753b3f7c3d7d0312551
+// Content:    sha256 f25a3c2030455d063516bb4a3e181f7fa71aa2b9066651e3f8c554d4c33f54ff
 
 //! α of `Event` (RaftServer.tla:60): the record of its tag and fields.
 
@@ -78,18 +78,18 @@ impl Alpha for Event {
 
 /// The record of the variant `Timeout`.
 fn timeout_record(oracle: &Oracle) -> Result<Value, OracleError> {
-    Ok(oracle.record(vec![("tag", Value::str("Timeout"))]))
+    Ok(oracle.record(vec![("tag", oracle.string("Timeout"))]))
 }
 
 /// The record of the variant `Restart`.
 fn restart_record(oracle: &Oracle) -> Result<Value, OracleError> {
-    Ok(oracle.record(vec![("tag", Value::str("Restart"))]))
+    Ok(oracle.record(vec![("tag", oracle.string("Restart"))]))
 }
 
 /// The record of the variant `ClientRequest`.
 fn client_request_record(oracle: &Oracle, v: Int) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("ClientRequest")),
+        ("tag", oracle.string("ClientRequest")),
         ("v", v.alpha(oracle)?),
     ]))
 }
@@ -100,7 +100,7 @@ fn request_vote_record(
     (to, term, candidate_id, last_log_index, last_log_term): (Int, Int, Int, Int, Int),
 ) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("RequestVote")),
+        ("tag", oracle.string("RequestVote")),
         ("to", to.alpha(oracle)?),
         ("term", term.alpha(oracle)?),
         ("candidateId", candidate_id.alpha(oracle)?),
@@ -115,7 +115,7 @@ fn request_vote_response_record(
     (to, from, term, vote_granted): (Int, Int, Int, bool),
 ) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("RequestVoteResponse")),
+        ("tag", oracle.string("RequestVoteResponse")),
         ("to", to.alpha(oracle)?),
         ("from", from.alpha(oracle)?),
         ("term", term.alpha(oracle)?),
@@ -137,7 +137,7 @@ fn append_entries_record(
     ),
 ) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("AppendEntries")),
+        ("tag", oracle.string("AppendEntries")),
         ("to", to.alpha(oracle)?),
         ("term", term.alpha(oracle)?),
         ("leaderId", leader_id.alpha(oracle)?),
@@ -154,7 +154,7 @@ fn append_entries_response_record(
     (to, from, term, success, match_index): (Int, Int, Int, bool, Int),
 ) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("AppendEntriesResponse")),
+        ("tag", oracle.string("AppendEntriesResponse")),
         ("to", to.alpha(oracle)?),
         ("from", from.alpha(oracle)?),
         ("term", term.alpha(oracle)?),

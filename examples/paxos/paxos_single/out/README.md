@@ -56,14 +56,15 @@ unless it compared every state the exploration visited and decoding α of each g
 The mode `receipt` runs every check that establishes a claim and writes
 [`paxos_single.receipt.md`](paxos_single.receipt.md) from their results: `tla-rs`'s model check of
 the cluster spec with its invariants and `VotingSpec`, `alpha`, the obligations,
-`obligation_steps`, `steps` and `edges` on every reachable state, and the bug control. The receipt
+`obligation_steps`, `steps` on every reachable state, the successor sets of `edges`, compared in
+`tla-rs`'s own search, and the bug control. The receipt
 names each claim with the check behind it and its bounds, the counts, the disagreements (none),
 what it does not claim, and the SHA-256 of its sources; a run with a failing check writes nothing and exits 1.
 `--verify` runs the same checks and fails unless the committed receipt agrees above its section
 "Run", which holds the threads and times:
 
-    make receipt-synod          # runs the bug control first; 11 minutes on 16 threads
-    make verify-receipt-synod   # the nightly run of conformance.yml; 37 minutes on 4 threads
+    make receipt-synod          # runs the bug control first; 8 minutes on 16 threads
+    make verify-receipt-synod   # the nightly run of conformance.yml
 
 Each push runs `make ci-synod`: a fresh generation compared with the committed crates, the bug
 control, `alpha`, `obligation_steps`, `steps`, `edges` on the first 300,000 states, and the

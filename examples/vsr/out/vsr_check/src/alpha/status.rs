@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:22 UTC
+// Generated:  2026-12-17 00:17:27 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 8229cb5e29f62e4f8569531d67684b7041e68127e83e6341f63e708f6869e817
+// Content:    sha256 bde471c8276b70139b5d925b246d14f1b14c8a1e684cbf5933c4b42b1cc0eecc
 
 //! α of `Status` (VsrReplica.tla:46): its string.
 
@@ -24,8 +24,8 @@ use vsr::Status;
 use crate::Alpha;
 
 impl Alpha for Status {
-    fn alpha(&self, _: &Oracle) -> Result<Value, OracleError> {
-        Ok(Value::str(match self {
+    fn alpha(&self, oracle: &Oracle) -> Result<Value, OracleError> {
+        Ok(oracle.string(match self {
             Status::Normal => "normal",
             Status::ViewChange => "viewChange",
             Status::Recovering => "recovering",

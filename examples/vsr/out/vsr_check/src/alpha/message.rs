@@ -5,7 +5,7 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:22 UTC
+// Generated:  2026-12-17 00:17:27 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/vsr/spec/VsrReplica.tla
@@ -14,7 +14,7 @@
 // Model:      N = 3, MaxView = 1, MaxLog = 1, MaxOp = 1, MaxNonce = 1, FirstFaulty = 1, LastFaulty = 2, DiskView = TRUE, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=vsr examples/vsr/spec examples/vsr/spec/config/MCVsrCluster.cfg examples/vsr/out
-// Content:    sha256 147a62d417275a132a75f87dada6ad058f72d27da1ce912216e00f38bf94c51e
+// Content:    sha256 aeb9cd96c44e32362fbbac56b73e13744de80a8ff9c41feecf5784064c466344
 
 //! α of `Message` (VsrReplica.tla:69): the record of its tag and fields.
 
@@ -50,7 +50,7 @@ fn prepare_record(
     (to, v, op, n, k): (Int, Int, Int, Int, Int),
 ) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("Prepare")),
+        ("tag", oracle.string("Prepare")),
         ("to", to.alpha(oracle)?),
         ("v", v.alpha(oracle)?),
         ("op", op.alpha(oracle)?),
@@ -65,7 +65,7 @@ fn prepare_ok_record(
     (to, v, n, i): (Int, Int, Int, Int),
 ) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("PrepareOk")),
+        ("tag", oracle.string("PrepareOk")),
         ("to", to.alpha(oracle)?),
         ("v", v.alpha(oracle)?),
         ("n", n.alpha(oracle)?),
@@ -76,7 +76,7 @@ fn prepare_ok_record(
 /// The record of the variant `Commit`.
 fn commit_record(oracle: &Oracle, (to, v, k): (Int, Int, Int)) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("Commit")),
+        ("tag", oracle.string("Commit")),
         ("to", to.alpha(oracle)?),
         ("v", v.alpha(oracle)?),
         ("k", k.alpha(oracle)?),
@@ -89,7 +89,7 @@ fn start_view_change_record(
     (to, v, i): (Int, Int, Int),
 ) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("StartViewChange")),
+        ("tag", oracle.string("StartViewChange")),
         ("to", to.alpha(oracle)?),
         ("v", v.alpha(oracle)?),
         ("i", i.alpha(oracle)?),
@@ -102,7 +102,7 @@ fn do_view_change_record(
     (to, v, l, vn, k, i): (Int, Int, IntSeq1, Int, Int, Int),
 ) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("DoViewChange")),
+        ("tag", oracle.string("DoViewChange")),
         ("to", to.alpha(oracle)?),
         ("v", v.alpha(oracle)?),
         ("l", l.alpha(oracle)?),
@@ -118,7 +118,7 @@ fn start_view_record(
     (to, v, l, k): (Int, Int, IntSeq1, Int),
 ) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("StartView")),
+        ("tag", oracle.string("StartView")),
         ("to", to.alpha(oracle)?),
         ("v", v.alpha(oracle)?),
         ("l", l.alpha(oracle)?),
@@ -129,7 +129,7 @@ fn start_view_record(
 /// The record of the variant `Recovery`.
 fn recovery_record(oracle: &Oracle, (to, i, x): (Int, Int, Int)) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("Recovery")),
+        ("tag", oracle.string("Recovery")),
         ("to", to.alpha(oracle)?),
         ("i", i.alpha(oracle)?),
         ("x", x.alpha(oracle)?),
@@ -142,7 +142,7 @@ fn recovery_response_record(
     (to, v, x, l, k, j): (Int, Int, Int, IntSeq1, Int, Int),
 ) -> Result<Value, OracleError> {
     Ok(oracle.record(vec![
-        ("tag", Value::str("RecoveryResponse")),
+        ("tag", oracle.string("RecoveryResponse")),
         ("to", to.alpha(oracle)?),
         ("v", v.alpha(oracle)?),
         ("x", x.alpha(oracle)?),

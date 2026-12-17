@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-16 06:46:20 UTC
+// Generated:  2026-12-17 00:17:25 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/spec/RaftServer.tla
 // Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     65ff988fd01a, uncommitted changes (for information)
+// Commit:     12e694ab7b8d (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/spec examples/raft/spec/config/MCRaftCluster.cfg examples/raft/out
-// Content:    sha256 2c440253fd79a750737e5d64a1d549ff066f41f08dbe0893fd1a3bc6a455e576
+// Content:    sha256 e050df75b88cab80b5092d6af62daf95e33e7fb9fb325cea685ea25928071656
 
 //! The type `ConformanceReceipt`.
 
@@ -91,14 +91,8 @@ impl ConformanceReceipt {
                 failures.push(format!("{mode}: the exploration ended {ended}"));
             }
         }
-        let (steps, edges) = (explored(&self.steps), explored(&self.edges));
-        if steps != edges {
-            failures.push(format!(
-                "the explorations of steps and edges reached {steps} and {edges} states"
-            ));
-        }
         if check.passes() {
-            failures.extend(self.relation_failures(edges));
+            failures.extend(self.relation_failures());
         }
         if let Some(control) = &self.control {
             failures.extend(control.failures());
@@ -106,12 +100,17 @@ impl ConformanceReceipt {
         failures
     }
 
-    /// Why `tla-rs`'s search, which passed, is not over the relations the other checks
-    /// evaluate: it does not explore `Init` and `Next`, its distinct states are not the
-    /// `edges` states the generated cluster reached, or its steps, the states it generated less
-    /// the initial ones, are not the successors `Next` gave on the states compared.
-    fn relation_failures(&self, edges: usize) -> Vec<String> {
+    /// Why `tla-rs`'s search, which passed, is not the one the other checks rely on: it does not
+    /// explore `Init` and `Next`, its distinct states are not as many as the exploration of the
+    /// generated cluster reached, or, once the successor sets agree, the states compared are
+    /// not as many, or its steps, the states it generated less the initial ones, are not the
+    /// successors compared.
+    fn relation_failures(&self) -> Vec<String> {
         let check = &self.model_check;
+        let reached = self
+            .steps
+            .receipt()
+            .map_or(0, ultrastate_sweep::Receipt::states);
         let mut failures = Vec::new();
         if !check.explores_init_and_next() {
             failures.push(format!(
@@ -122,21 +121,29 @@ impl ConformanceReceipt {
             ));
         }
         let distinct = check.distinct().and_then(|d| usize::try_from(d).ok());
-        if distinct != Some(edges) {
+        if distinct != Some(reached) {
             failures.push(format!(
-                "tla-rs reached {} distinct states, the generated cluster {edges}",
+                "tla-rs reached {} distinct states, the generated cluster {reached}",
                 distinct.map_or_else(|| "no".to_owned(), |d| d.to_string())
+            ));
+        }
+        let Some(edges) = self.edges.edges().filter(|_| self.edges.passes()) else {
+            return failures;
+        };
+        if edges.states() != reached {
+            failures.push(format!(
+                "the exploration reached {reached} states, and the successors of {} were compared",
+                edges.states()
             ));
         }
         let steps = (check.generated())
             .and_then(|g| usize::try_from(g).ok())
             .and_then(|g| g.checked_sub(self.initial_states));
-        let successors = self.edges.edges().map(|e| e.spec());
-        if steps != successors {
+        if steps != Some(edges.spec()) {
             failures.push(format!(
-                "tla-rs took {} steps, and `Next` gave {} successors on the states compared",
+                "tla-rs took {} steps, and {} of its successors were compared",
                 steps.map_or_else(|| "no".to_owned(), |s| s.to_string()),
-                successors.map_or_else(|| "no".to_owned(), |s| s.to_string())
+                edges.spec()
             ));
         }
         failures
@@ -177,11 +184,4 @@ impl ConformanceReceipt {
     pub fn control(&self) -> Option<&ControlRun> {
         self.control.as_ref()
     }
-}
-
-/// The states the exploration of `report` reached; 0 without one.
-fn explored(report: &CheckReport) -> usize {
-    report
-        .receipt()
-        .map_or(0, ultrastate_sweep::Receipt::states)
 }
