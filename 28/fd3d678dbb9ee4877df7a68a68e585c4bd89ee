@@ -1,0 +1,22 @@
+book/src/SUMMARY.md
+  s_ce6e3c551dabc7::t_f840853c3704da 12
+book/src/comparing-the-rust.md
+  s_ce6e3c551dabc7::t_f840853c3704da 1-2,6-8,11-19,22-28,30-37,41-42,44-46,49-59,61-70,73-87,90,92-104,107,109-125,128,130,133-137,141,144-148,150,154,157-163,165-169,173-175
+  s_ce6e3c551dabc7::t_72bb8585f8581d 3-5,9-10,20-21,29,38-40,43,47-48,60,71-72,88-89,91,105-106,108,126-127,129,131-132,138-140,142-143,149,151-153,155-156,164,170-172,176-177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "28fd3d678dbb9ee4877df7a68a68e585c4bd89ee",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
