@@ -1,0 +1,39 @@
+openspec/changes/archive/2026-12-16-add-tlaps-proofs/design.md
+  s_7fe132aa4b94e0::t_0a4aaeb3fe7774 148
+openspec/changes/archive/2026-12-16-agree-on-every-node/tasks.md
+  s_7fe132aa4b94e0::t_0a4aaeb3fe7774 32
+openspec/changes/archive/2026-12-16-add-tla-generation/carried-over.md
+  s_7fe132aa4b94e0::t_0a4aaeb3fe7774 8
+examples/paxos/paxos_single/spec/README.md
+  s_7fe132aa4b94e0::t_0a4aaeb3fe7774 34
+openspec/notes/archive/2026-12-13-generator-code-style.md
+  s_7fe132aa4b94e0::t_0a4aaeb3fe7774 1-180
+openspec/changes/archive/2026-12-16-add-tla-generation/design.md
+  s_7fe132aa4b94e0::t_0a4aaeb3fe7774 9,11-12
+openspec/changes/archive/2026-12-16-add-tla-generation/proposal.md
+  s_7fe132aa4b94e0::t_0a4aaeb3fe7774 9
+openspec/changes/archive/2026-12-16-add-tlaps-proofs/tasks.md
+  s_7fe132aa4b94e0::t_0a4aaeb3fe7774 58
+openspec/notes/archive/2026-12-11-design.md
+  s_7fe132aa4b94e0::t_0a4aaeb3fe7774 1-751
+openspec/notes/archive/2026-12-16-next-examples.md
+  s_7fe132aa4b94e0::t_0a4aaeb3fe7774 1-39
+conformance/README.md
+  s_7fe132aa4b94e0::t_0a4aaeb3fe7774 42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "44218ec1011e21aa6c9f768868299237b2974cd5",
+  "prompts": {},
+  "sessions": {
+    "s_7fe132aa4b94e0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24297de9-4c58-4b12-b97e-3d92ff609419",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
