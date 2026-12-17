@@ -1,0 +1,22 @@
+book/src/SUMMARY.md
+  s_ce6e3c551dabc7::t_32edbdb2dd3750 11
+book/src/generating-the-rust.md
+  s_ce6e3c551dabc7::t_a711760ce7384c 3-4,8,17,19-20,29-30,45-47,49,55,63,74,88-89,97,111,127-128,130-131,135,147,151-152,154-155,159,165,167-169,171-172,176-177
+  s_ce6e3c551dabc7::t_32edbdb2dd3750 1-2,5-7,9-16,18,21-28,31-44,48,50-54,56-62,64-73,75-87,90-96,98-110,112-126,129,132-134,136-146,148-150,153,156-158,160-164,166,170,173-175
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4df51f1e055921f30cfc077ced6358d000b27372",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
