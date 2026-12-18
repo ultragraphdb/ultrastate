@@ -1,0 +1,55 @@
+crates/ultrastate_sweep/README.md
+  s_f7ac94bbfbeeb8::t_df57bd3b2e46b1 104-109
+crates/ultrastate_sweep/src/traits/scenario.rs
+  s_f7ac94bbfbeeb8::t_5a3ae343becd47 51-53
+crates/ultrastate_sweep/src/types/bounds/mod.rs
+  s_f7ac94bbfbeeb8::t_cddc6904c4d426 12,124-130,208-209,211
+crates/ultrastate_sweep/src/types/explore_report/explore_report_display.rs
+  s_f7ac94bbfbeeb8::t_f29f3743da10ee 16,24
+crates/ultrastate_sweep/src/types/explore_report/mod.rs
+  s_f7ac94bbfbeeb8::t_2c88c59e7b0f41 80-82,88-94
+crates/ultrastate_sweep/src/utils/first.rs
+  s_f7ac94bbfbeeb8::t_c7d75790a110b7 10-13,18
+crates/ultrastate_sweep/src/utils/frame.rs
+  s_f7ac94bbfbeeb8::t_367818a56262de 25-26
+crates/ultrastate_sweep/src/utils/mod.rs
+  s_f7ac94bbfbeeb8::t_54160fae3913df 35
+crates/ultrastate_sweep/src/utils/seeded.rs
+  s_f7ac94bbfbeeb8::t_7d3aadb3be0818 1-33
+crates/ultrastate_sweep/src/utils/tally.rs
+  s_f7ac94bbfbeeb8::t_0ba460439628bb 19
+crates/ultrastate_sweep/src/utils/walk/mod.rs
+  s_f7ac94bbfbeeb8::t_2698571eff80a5 32-38,41,50,76-87,118,125-128,190
+crates/ultrastate_sweep/src/utils/walk/walk_back.rs
+  s_f7ac94bbfbeeb8::t_05e3f1d648fbc0 16,49,147
+crates/ultrastate_sweep/src/utils/walk/walk_record.rs
+  s_f7ac94bbfbeeb8::t_07452af139d58c 1-160
+crates/ultrastate_sweep/src/utils/walk/walk_step.rs
+  s_f7ac94bbfbeeb8::t_0e4d33cf0608af 16,77,100-104,142
+crates/ultrastate_sweep/src/utils/walk/walk_visit.rs
+  s_f7ac94bbfbeeb8::t_a4ef52db090cda 25-26,29-35,64-83,85-88,90-114,117-138
+crates/ultrastate_sweep/tests/utils/explore_audit_tests.rs
+  s_f7ac94bbfbeeb8::t_c9161d41bb89fb 147-152
+crates/ultrastate_sweep/tests/utils/explore_record_tests.rs
+  s_f7ac94bbfbeeb8::t_8cd8e50978742a 1-149
+crates/ultrastate_sweep/tests/utils/explore_tests.rs
+  s_f7ac94bbfbeeb8::t_e58a7b6b2155bc 317-318
+crates/ultrastate_sweep/tests/utils/mod.rs
+  s_f7ac94bbfbeeb8::t_01991235183ab7 15-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "263fceb4acd07d6b9815b777646be1e36340f7be",
+  "prompts": {},
+  "sessions": {
+    "s_f7ac94bbfbeeb8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "13ce9d92-45b6-417d-afe2-0e6a83889beb",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
