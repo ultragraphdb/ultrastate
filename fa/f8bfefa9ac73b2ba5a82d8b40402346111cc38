@@ -1,0 +1,20 @@
+openspec/specs/ultrastate_sweep/spec.md
+  s_ce6e3c551dabc7::t_134cb1affcfdcc 148-190
+  s_ce6e3c551dabc7::t_b6890f45110d1b 191
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "faf8bfefa9ac73b2ba5a82d8b40402346111cc38",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
