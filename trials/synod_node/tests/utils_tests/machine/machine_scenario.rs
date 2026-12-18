@@ -6,9 +6,9 @@
 //! One layer of the exploration as Longshore's explorer runs it.
 
 use super::{Layer, Machine, Root, Rule};
-use longshore_common::sim::choose::{Chooser, Kind, Script};
-use longshore_common::sim::digest::{Digest, Digester};
+use longshore_common::digest::{Digest, Digester};
 use longshore_explore::{Bounds, Scenario, Seen, Stepped};
+use longshore_sim::choose::{Chooser, Kind, Script};
 use std::sync::Arc;
 
 /// From each of `roots`, every run of the machine to its next root.

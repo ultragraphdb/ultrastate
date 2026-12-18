@@ -155,15 +155,24 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 [[package]]
 name = "longshore_common"
 version = "0.5.0"
-source = "git+https://github.com/carverauto/longshore?rev=8ea679a89b3f4de85df58b721b5790d6842eaf18#8ea679a89b3f4de85df58b721b5790d6842eaf18"
+source = "git+file:///Users/marvin/RustroverProjects/dcl/longshore?rev=38ea7ff90f7ac598c1609d69b34c02da2531b3dd#38ea7ff90f7ac598c1609d69b34c02da2531b3dd"
 
 [[package]]
 name = "longshore_explore"
 version = "0.5.0"
-source = "git+https://github.com/carverauto/longshore?rev=8ea679a89b3f4de85df58b721b5790d6842eaf18#8ea679a89b3f4de85df58b721b5790d6842eaf18"
+source = "git+file:///Users/marvin/RustroverProjects/dcl/longshore?rev=38ea7ff90f7ac598c1609d69b34c02da2531b3dd#38ea7ff90f7ac598c1609d69b34c02da2531b3dd"
 dependencies = [
  "longshore_common",
+ "longshore_sim",
  "stateright",
+]
+
+[[package]]
+name = "longshore_sim"
+version = "0.5.0"
+source = "git+file:///Users/marvin/RustroverProjects/dcl/longshore?rev=38ea7ff90f7ac598c1609d69b34c02da2531b3dd#38ea7ff90f7ac598c1609d69b34c02da2531b3dd"
+dependencies = [
+ "longshore_common",
 ]
 
 [[package]]
@@ -396,6 +405,7 @@ version = "0.1.0"
 dependencies = [
  "longshore_common",
  "longshore_explore",
+ "longshore_sim",
  "paxos_single",
  "ultrastate_sweep",
 ]
@@ -413,12 +423,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "ultrastate_sim"
+version = "0.1.0"
+
+[[package]]
 name = "ultrastate_sweep"
 version = "0.1.0"
 dependencies = [
  "ahash",
  "choice",
  "dashmap",
+ "ultrastate_sim",
 ]
 
 [[package]]

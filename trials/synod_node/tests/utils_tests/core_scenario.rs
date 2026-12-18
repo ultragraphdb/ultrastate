@@ -6,9 +6,9 @@
 //! Level 0 in Longshore's explorer.
 
 use super::Arrivals;
-use longshore_common::sim::choose::{Chooser, Kind};
-use longshore_common::sim::digest::Digester;
+use longshore_common::digest::Digester;
 use longshore_explore::{Bounds, Scenario, Seen, Stepped};
+use longshore_sim::choose::{Chooser, Kind};
 use paxos_single::{init_node, step, Event, Node};
 use std::sync::Arc;
 

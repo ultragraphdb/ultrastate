@@ -7,7 +7,7 @@
 
 use super::{Doing, Root};
 use crate::utils_tests::{Arrivals, ClusterRun, SimNodeIo, Strike};
-use longshore_common::sim::choose::Script;
+use longshore_sim::choose::Script;
 use std::collections::HashSet;
 use std::sync::Mutex;
 

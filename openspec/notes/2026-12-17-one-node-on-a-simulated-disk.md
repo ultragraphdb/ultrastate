@@ -118,6 +118,23 @@ stored field has not been counted. So the table gives two cases: the Synod's sha
 **So each protocol begins with level 0:** count the pairs that store. For the Synod this took seconds, once the cluster
 was explored. Raft's core comes first: it is the smallest, and its votes store and send at once.
 
+## After the move
+
+The change [`move-the-simulator`](../changes/move-the-simulator/design.md) repeats levels 1 and 2 at each of its steps
+(D8). Measured on 2026-12-18 on the same machine, which another exploration shared, so the times are rough.
+
+**Step 4a, Longshore without its feature `sim`** (commit `38ea7ff9`, the simulator in the crate `longshore_sim`): the
+same six counts, the same roots, and all fourteen planted bugs found.
+
+| Level | Node | States | Roots | Time |
+|---|:-:|---:|---:|---:|
+| 1 | 0 | 2,927,902 | 938 | 27 s |
+| | 1 | 2,789,579 | 1,552 | 27 s |
+| | 2 | 848,643 | 151 | 8 s |
+| 2 | 0 | 8,304,320 | 1,876 | 72 s |
+| | 1 | 7,952,906 | 3,104 | 69 s |
+| | 2 | 2,595,947 | 302 | 23 s |
+
 ## What is not shown
 
 - more than one failed call in a run, or more ends of the process in a row

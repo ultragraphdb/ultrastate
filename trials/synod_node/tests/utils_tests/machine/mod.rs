@@ -21,8 +21,8 @@ pub use rule::Rule;
 use self::checker::Checker;
 use super::deliver::deliver;
 use super::{identity, Crash, Disk, Happened, SimNodeIo};
-use longshore_common::sim::choose::{Chooser, Kind};
-use longshore_common::sim::digest::{Digest, Digester};
+use longshore_common::digest::{Digest, Digester};
+use longshore_sim::choose::{Chooser, Kind};
 use paxos_single::Event;
 use synod_node::{Identity, Status, SynodProgram};
 

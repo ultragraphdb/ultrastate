@@ -10,10 +10,10 @@ use super::calls::{
     NEW, NODE, ROOT,
 };
 use super::Disk;
+use longshore_common::digest::{Digest, Digester};
 use longshore_common::io::{Completions, Io, Limits, Op, OpenFlags, Token, ENOENT};
-use longshore_common::sim::choose::{Chooser, Kind};
-use longshore_common::sim::digest::{Digest, Digester};
-use longshore_common::sim::{DiskConfig, Faults, PlacedFault, SimIo};
+use longshore_sim::choose::{Chooser, Kind};
+use longshore_sim::{DiskConfig, Faults, PlacedFault, SimIo};
 use synod_node::{DiskOp, Finished, NodeIo, RECORD};
 
 /// Something the program did, or learnt.

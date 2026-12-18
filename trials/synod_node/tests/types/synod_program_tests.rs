@@ -6,7 +6,7 @@
 //! Tests of `SynodProgram`.
 
 use crate::utils_tests::{identity, settle, Crash, Happened, SimNodeIo};
-use longshore_common::sim::PlacedFault;
+use longshore_sim::PlacedFault;
 use paxos_single::{init_node, LocalEvent, Message, PRIEST};
 use synod_node::{Busy, DiskOp, Finished, Frame, FrameError, ReceiveError, Status, SynodProgram};
 

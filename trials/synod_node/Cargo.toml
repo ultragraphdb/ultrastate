@@ -25,8 +25,11 @@ paxos_single = { path = "../../examples/paxos/paxos_single/out/paxos_single" }
 # The check alone needs these; the program knows nothing of them.
 [dev-dependencies]
 ultrastate_sweep = { path = "../../crates/ultrastate_sweep" }
-longshore_common = { git = "https://github.com/carverauto/longshore", rev = "8ea679a89b3f4de85df58b721b5790d6842eaf18", default-features = false, features = ["sim"] }
-longshore_explore = { git = "https://github.com/carverauto/longshore", rev = "8ea679a89b3f4de85df58b721b5790d6842eaf18" }
+# Longshore's commit from its local repository, until it is on GitHub; then the URL becomes
+# https://github.com/carverauto/longshore.
+longshore_common = { git = "file:///Users/marvin/RustroverProjects/dcl/longshore", rev = "38ea7ff90f7ac598c1609d69b34c02da2531b3dd", default-features = false }
+longshore_sim = { git = "file:///Users/marvin/RustroverProjects/dcl/longshore", rev = "38ea7ff90f7ac598c1609d69b34c02da2531b3dd" }
+longshore_explore = { git = "file:///Users/marvin/RustroverProjects/dcl/longshore", rev = "38ea7ff90f7ac598c1609d69b34c02da2531b3dd" }
 
 # The lint table of UltraState's workspace, which a package of another workspace cannot inherit.
 [lints.rust]
