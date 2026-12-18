@@ -132,6 +132,14 @@ impl Script {
         self.answers.extend_from_slice(answers);
     }
 
+    /// Make room to record `decisions` more decisions past the list without
+    /// allocating: for a world on the heap whose steps run where allocating
+    /// is refused.
+    pub fn reserve(&mut self, decisions: usize) {
+        self.answers.reserve(decisions);
+        self.asked.reserve(decisions);
+    }
+
     /// Every decision asked so far, in order, up to the end of the list.
     #[must_use]
     pub fn asked(&self) -> &[Decision] {

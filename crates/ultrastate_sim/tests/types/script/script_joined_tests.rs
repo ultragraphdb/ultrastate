@@ -79,6 +79,24 @@ fn past_the_end_a_branching_script_asks_its_function_and_records_both() {
 }
 
 #[test]
+fn room_reserved_holds_the_decisions_recorded_in_place() {
+    let mut chooser = Chooser::scripted(Script::new(&[], 0).branching(|_, _| 0));
+    let first = |c: &Chooser| (script(c).asked().as_ptr(), script(c).given().as_ptr());
+    let _: u64 = chooser.below(Kind::Pick, 2);
+    if let Some(s) = chooser.script_mut() {
+        s.queue(&[1]);
+        s.reserve(64);
+    }
+    let at = first(&chooser);
+    for _ in 0..64 {
+        let _: u64 = chooser.below(Kind::Pick, 2);
+    }
+    assert_eq!(first(&chooser), at, "recorded where they were");
+    let s = script(&chooser);
+    assert_eq!((s.asked().len(), s.given()[..2].to_vec()), (65, vec![0, 1]));
+}
+
+#[test]
 fn an_answer_of_the_function_out_of_range_is_a_departure() {
     let mut chooser = Chooser::scripted(Script::new(&[], 0).branching(|_, _| 9));
     assert_eq!(chooser.below(Kind::Pick, 3), 0);
