@@ -34,7 +34,7 @@ How do the servers agree on who comes next?
 - **Multi-Paxos** does not say. Any server may start a round at any time, and that is where it can get stuck. Server 1
   asks with round 4. Before its proposal arrives, server 2 asks with round 5, and everyone now ignores round 4. So
   server 1 tries round 6, and so on. Nobody has crashed, and nothing is ever decided. The paper wants a single
-  president, and reports a long debate about how to choose him: "Unfortunately, the outcome of this debate is not
+  president, and reports a long debate about how to choose one: "Unfortunately, the outcome of this debate is not
   known".
 - **Raft** rolls the dice. Each server waits for a random time before it stands, and usually one is first. If not, the
   votes are split, and everyone waits again.
@@ -124,8 +124,8 @@ Multi-Paxos falls into the same trap, because server 2 would truthfully report t
 the list does no harm there, as the server asks for it anyway. But the round was on that disk as well, and without it
 you are back at the mistake in the paper.
 
-So all three need the same rule, and Raft's author states it, not in the paper, but in his
-[dissertation](https://github.com/ongardie/dissertation):
+So all three need the same rule. Diego Ongaro states it, not in the Raft paper, but in the
+[dissertation](https://github.com/ongardie/dissertation) that followed it:
 
 > If a server loses any of its persistent state, it cannot safely rejoin the cluster with its prior identity.
 
@@ -146,8 +146,10 @@ In 2018, a group of researchers damaged the disks of two widely known systems, [
 LogCabin](https://www.usenix.org/conference/fast18/presentation/alagappan), and found that both could lose data or stop
 working. LogCabin is the Raft program of Raft's own author.
 
-So a server must be able to notice the damage, for which it stores a checksum with every line. And when it does, it must
-not act as if the line had never been there. It has to get the line back from the others before it votes for anyone.
+So the damage must be detected, and a server must never treat a line it cannot read as a line it never had. Detection
+and repair belong to a file system that checksums every block, such as ZFS on redundant disks; the chapter
+[Close the Gaps](close-the-gaps.md#what-only-your-program-can-do) returns to this. If the file system cannot repair the
+line, it reports the failure, and the server stops instead of carrying on with a shorter list.
 
 **None of our models contains a broken disk.** Whatever the specification keeps in a crash, it keeps forever. Each proof
 therefore begins with a silent condition: what was written to the disk can be read again.
@@ -208,7 +210,7 @@ Here is the year at a glance. The table shows what the authors of each protocol 
 
 The papers leave out different things, and for different reasons:
 
-- **Lamport's paper is missing a building plan.** He explains why the protocol is right, and leaves open almost
+- **Lamport's paper is missing a building plan.** It explains why the protocol is right, and leaves open almost
   everything that does not matter for that: how to choose a president, when to give up, what to say to a customer. This
   makes Paxos flexible, and it means that hardly two programs built from it are alike.
 - **Raft's paper is missing what its authors took for granted.** It *is* a building plan, and a good one. That is why

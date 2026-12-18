@@ -14,9 +14,9 @@ Undo the change before you start the next one.
 
 ## What the check does
 
-`tla-rs` starts in the states that `Init` allows. From each state, it takes every step that `Next` allows,
-until no new state appears, and it checks every invariant in every state. A test follows one order of events;
-this check follows them all.
+`tla-rs` is an explicit-state model checker. It starts in the states that `Init` allows, takes every step that
+`Next` allows from each state, breadth first, until no new state appears, and checks every invariant in every state.
+A test follows one order of events; this check follows them all.
 
 Its report counts the work:
 
@@ -77,8 +77,8 @@ in this one matters.
 
 ## Make sure something happens
 
-A protocol that does nothing never elects two leaders, so it satisfies `OneLeader`. To show that yours can
-elect one, claim the opposite. Add this definition to `ElectionCluster.tla`:
+An invariant is a safety property: it says what must never happen. A protocol that does nothing never elects two
+leaders, so it satisfies `OneLeader`. To show that yours can elect one, claim the opposite. Add this definition to `ElectionCluster.tla`:
 
 ```tla
 NoLeader == \A p \in Id : ~ nodes[p].leader

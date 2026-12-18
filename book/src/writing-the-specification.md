@@ -4,8 +4,10 @@ In this chapter, you write the election's specification from an empty file: firs
 how the nodes and the network act together. The chapter explains each piece of TLA+ when the protocol needs
 it, and [a table at the end](#the-notation) collects the notation.
 
-A TLA+ specification describes a system: which states exist, and which steps lead from one state to the next.
-It consists of definitions, written with sets and logic.
+TLA+ describes a system by its *behaviors*: sequences of states, where a state assigns a value to each variable. A
+specification is a formula that says which behaviors are allowed, through an initial condition and a relation between
+each state and the next. The language is untyped set theory and first-order logic, with a little temporal logic to join
+the two.
 
 Create a folder `my-election` in the repository for your files, and run every command from the repository's
 folder.
@@ -140,7 +142,8 @@ The arms say:
 - **Crash.** The node keeps its vote, which it has stored, and loses the rest. With the bug, it loses the vote
   too.
 
-`Step` must answer every event in every state. `Quiet(s)` answers where nothing should happen.
+`Step` must answer every event in every state. `Quiet(s)` answers where nothing should happen. `Step` is an ordinary
+deterministic function, and it has to be: it becomes a Rust function.
 
 ## Try the step
 
@@ -227,6 +230,9 @@ say:
 2. Node `p` becomes `r.node`, and the other nodes stay the same.
 3. The messages join `net`.
 
+`Take` does not compute a next state. It is a predicate over two states, true when `nodes'` and `net'` relate to
+`nodes` and `net` in this way. TLA+ calls such a predicate an *action*.
+
 No message ever leaves `net`. That models the faulty network: any message may arrive late, out of order, twice
 or never.
 
@@ -239,8 +245,10 @@ Spec == Init /\ [][Next]_vars
 ```
 
 `\E` means "there is". In each step, some node takes a local event or receives a message addressed to it.
-`Next` leaves open which, so the model checker tries them all. `Spec` sums up the system: it starts in `Init`,
-and every step follows `Next` or changes nothing.
+`Next` leaves open which: it is the system's only source of nondeterminism, and the model checker follows every
+choice. `Spec` sums up the system. `[][Next]_vars` means `[](Next \/ UNCHANGED vars)`: every step satisfies `Next` or
+leaves all variables unchanged. A step of the second kind is called *stuttering*. Allowing it lets a more detailed
+specification implement a simpler one, which the [Paxos chapter](single-decree-paxos.md) relies on.
 
 ## State the claims
 
@@ -330,6 +338,8 @@ the subset.
 | `\A x \in S : …` | for all | `iter().all(…)` |
 | `\E x \in S : …` | there is | `iter().any(…)` |
 | `x'` | value after the step | |
+| `[]P` | `P` holds in every state of a behavior | |
+| `[][A]_v` | every step satisfies `A` or leaves `v` unchanged | |
 
 ## What comes next
 

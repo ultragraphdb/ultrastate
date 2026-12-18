@@ -1,28 +1,28 @@
 # Reaching a Decision: Single-Decree Paxos
 
-In the last chapter, you worked out two rules by which three servers can sell a theater seat without ever selling it
-twice. You convinced yourself with a handful of scenarios. Now the question is whether the rules hold in every scenario,
-including those that neither of us has thought of.
+The last chapter derived two rules, *Adopt* and *Promise*, under which three servers never sell seat 12 twice, and
+argued for them with three scenarios. Three scenarios do not cover every execution. This chapter turns the rules into
+a specification and checks them against every order of events within a model.
 
-Part 1 gave you the tool for that. What is new here is the starting point. This time you do not invent the protocol, but
-take it from a published paper, as you will with most protocols worth using. A paper is written for people: it leaves
-things open, trusts the reader to fill them in, and knows nothing of finite sets. So the skill to learn in this chapter
-is how to get from such a text to a specification without losing or inventing anything on the way.
+The starting point changes too. In Part 1 you designed the protocol yourself. Here it comes from a published paper, as
+most protocols worth implementing do. A paper is written for human readers: it leaves choices open, uses unbounded
+numbers, and trusts the reader to fill in the rest. The skill this chapter teaches is how to turn such a text into a
+specification that adds nothing, drops nothing, and records every departure it has to make.
 
-The specification is already finished, in
-[`examples/paxos/paxos_single`](https://github.com/ultragraphdb/ultrastate/tree/main/examples/paxos/paxos_single), so
-you can always compare your own thoughts with it.
+The finished specification is in
+[`examples/paxos/paxos_single`](https://github.com/ultragraphdb/ultrastate/tree/main/examples/paxos/paxos_single).
+Compare your reading with it as you go.
 
-## Open the paper
+## The paper
 
-Leslie Lamport described Paxos in 1998, in a paper called *The Part-Time Parliament*. You find it in the example's
-folder [`paper`](https://github.com/ultragraphdb/ultrastate/tree/main/examples/paxos/paxos_single/paper). Do not be
-surprised by the first page: Lamport writes as an archaeologist who reports on the island of Paxos, where priests try
-to agree on a decree although they keep wandering in and out of their chamber.
+Leslie Lamport published Paxos in 1998, as *The Part-Time Parliament*. A copy is in the example's
+[`paper`](https://github.com/ultragraphdb/ultrastate/tree/main/examples/paxos/paxos_single/paper) folder. The paper
+poses as an archaeologist's report on the Greek island of Paxos, whose part-time legislators reach agreement although
+they keep wandering in and out of the chamber.
 
-Behind the costume, you will recognize the theater. The priests are the servers, the decree is the name for seat 12, and
-each priest owns a ledger that survives when he loses the slip of paper with his notes. Here is the rest of the
-dictionary, with the terms that most programmers use today:
+Strip away the allegory, and you have the theater. The priests are the servers, and the decree is the name for seat 12.
+Each priest keeps a ledger that survives a crash, and a slip of paper with working notes that does not. The rest of the
+vocabulary maps as follows:
 
 | You called it | The paper calls it | Often called |
 |---|---|---|
@@ -38,23 +38,21 @@ dictionary, with the terms that most programmers use today:
 | "I have voted." | `Voted` | Accepted |
 | "It is decided." | `Success` | Learn |
 
-Now read Section 2.3 of the paper. It describes the protocol in six steps and takes about a page. Look for your two
-rules while you read. *Promise* is in step 2, where a priest notes the number of the ballot he agrees to join. *Adopt*
-hides in step 3, in half a sentence: the decree "is chosen to satisfy B3". B3 is the paper's name for the rule that a
-ballot must take the decree of the latest earlier vote.
+Section 2.3 gives the protocol in six steps, on about one page, and both rules are in it. *Promise* is step 2, where a
+priest records the number of the ballot it agrees to join. *Adopt* is half a sentence in step 3: the decree "is chosen
+to satisfy B3". B3 is the paper's condition that a ballot carries the decree of the latest earlier vote among its quorum.
 
-## Ask the paper four questions
+## Read the paper for the specification's parts
 
-You could now translate the paper sentence by sentence, but you would soon drown in details. It is easier to go through
-it with four questions, because you know from Part 1 what a specification needs:
+A sentence-by-sentence translation drowns in detail. You know from Part 1 that a specification in UltraState's subset
+has a fixed shape, so read the paper for exactly those parts:
 
-1. What does a node remember, and what of it survives a crash?
-2. Which messages does it send?
-3. What else can happen to it?
-4. What does the paper promise?
+1. What does a node remember, and what of it survives a crash? That is `Node`.
+2. Which messages does it send? That is `Message`.
+3. What else can happen to it? That is `LocalEvent`.
+4. What does the paper promise? Those are the claims.
 
-The first question is the most important one, and the paper's appendix A1 answers it with a list of variables. In the
-specification, the list becomes the record `Node`:
+Appendix A1 answers the first question with a list of variables, which becomes the record `Node`:
 
 ```tla
 Node == [me : Priest,
@@ -66,32 +64,37 @@ Node == [me : Priest,
          quorum : SUBSET Priest, voters : SUBSET Priest, decree : OptDecree]
 ```
 
-The ledger holds what must never be forgotten, and you already know why. `nextBal` is the promise: the latest ballot the
-priest has agreed to join. `prevBal` and `prevDec` are his latest vote, its ballot and its decree. `lastTried` is the
-last ballot he started himself, so that he never uses a number twice. `outcome` is the decision, once he knows it.
+`OptDecree` is `Decree \cup {NoDecree}`, the stand-in for `Option` from Part 1. `[Priest -> VoteSlot]` is the set of
+all functions from priests to vote slots; in Rust, an array indexed by priest.
 
-The slip of paper holds the notes for the ballot he is conducting: which answers have arrived, whom he asks to vote, and
-who has voted. If he loses it, the ballot fails, but nothing false has been said, and a later ballot can finish the job.
+The ledger holds what the node must never forget. `nextBal` is the promise: the latest ballot the node has agreed to
+join. `prevBal` and `prevDec` are its latest vote, as a ballot and a decree. `lastTried` is the last ballot the node
+started itself, so that it never uses a number twice. `outcome` is the decision, once the node learns it.
 
-The messages are the five from the table. What else can happen to a priest? He can start a ballot, send each of these
-messages, open the vote once enough answers are in, count the votes, and lose his slip of paper. Each of these becomes a local event, just as `Campaign`, `Win`
-and `Crash` did in your election. The fourth question has to wait until the steps are in place.
+The slip of paper holds the state of the ballot the node is conducting: which answers have arrived, whom it asks to
+vote, and who has voted. Losing it costs liveness, not safety. The ballot fails, nothing false has been said, and a
+later ballot can finish the job.
+
+The messages are the five in the table. The local events are everything else in Appendix A1: start a ballot, send
+each kind of message, start the vote once enough answers are in, record the decision, and `Forget`, the crash, which
+blanks the slip of paper and keeps the ledger. Note that the paper separates *receiving* a message from *sending* the
+reply. The split matters below. The fourth question waits until the steps are in place.
 
 ## Translate an action
 
-Appendix A1 also lists everything a priest may do, as actions. Each has a condition and a list of effects. This is how
-the action begins by which a priest votes:
+Appendix A1 also lists everything a priest may do, as actions, each a condition and a list of effects. Here is the
+start of the action in which a priest votes:
 
 > **Receive BeginBallot(*b*, *d*) Message**\
 > If *b* = *nextBal*[*p*] > *prevBal*[*p*] then\
 > – Set *prevBal*[*p*] to *b*.\
 > – Set *prevDec*[*p*] to *d*.
 
-Read the condition slowly, because the rule *Promise* is in it. The priest votes only if *b* equals *nextBal*, the
-ballot he last promised to join. If he has promised a later one since, *nextBal* is larger and nothing happens. The
-second half, *nextBal* > *prevBal*, makes sure that he has not voted in this ballot yet.
+The condition contains *Promise*. The priest votes only in *nextBal*, the ballot it last promised to join. If it has
+promised a later ballot since, *nextBal* is larger and the message changes nothing. The second half,
+*nextBal* > *prevBal*, ensures it has not yet voted in this ballot.
 
-An action with a condition and effects is almost an arm of `Step` already:
+A condition with effects is already an arm of `Step`:
 
 ```tla
     [] e.tag = "BeginBallot" ->
@@ -100,16 +103,16 @@ An action with a condition and effects is almost an arm of `Step` already:
          ELSE Quiet(s)
 ```
 
-Only `Buggy` is not from the paper. As in your election, it switches on a deliberate bug: it lets a priest vote although
-he has promised not to. We will need it later.
+Only `Buggy` is not from the paper. As in the election, it switches on a deliberate bug, here a vote that breaks the
+promise. A later section uses it.
 
-Now it is your turn. This is the action by which a priest makes his promise:
+Translate the action that makes the promise yourself:
 
 > **Receive NextBallot(*b*) Message**\
 > If *b* ≥ *nextBal*[*p*] then\
 > – Set *nextBal*[*p*] to *b*.
 
-Write the arm before you open the solution. The message arrives as the event `e` and carries its ballot in `e.b`.
+The message arrives as the event `e` and carries its ballot in `e.b`.
 
 <details>
 <summary>Solution</summary>
@@ -120,19 +123,21 @@ Write the arm before you open the solution. The message arrives as the event `e`
          ELSE Quiet(s)
 ```
 
-Did you expect a reply to be sent here? The paper makes that an action of its own, "Send LastVote Message". So a priest
-can repeat his answer if the first one gets lost.
+The arm sends no reply. The paper makes the reply an action of its own, "Send LastVote Message", and the specification
+keeps the split as the local event `SendLastVote`. A node can therefore repeat its answer when the first one is lost.
 
 </details>
 
-## When the paper leaves a choice
+## Let the event carry the paper's choices
 
-Not every action translates so smoothly. When a priest has enough answers, he starts to collect votes. In the paper, he
-does this for "a majority set *Q*", and if nobody has voted yet, his decree "can equal any decree". Which majority, and
-which decree? The paper does not say, and rightly so, since the protocol must be safe whatever he picks. But `Step` must
-give exactly one result for each event.
+Not every action translates this directly. Once a priest has enough answers, it starts the vote with "a majority set
+*Q*", and if nobody in *Q* has voted, its decree "can equal any decree". The paper leaves both choices open, rightly,
+because the protocol must be safe whatever the priest picks. `Step`, however, is a function: one result for each node
+and event.
 
-The way out is to let the event make the choice. `StartPolling` carries a majority `q` and a decree `d`:
+TLA+ expresses choice through nondeterminism: `Next` holds if *some* event leads to the next state, so the model
+checker follows every event. The subset keeps all nondeterminism in `Next` and none in `Step`. To keep the paper's
+choices, move them into the event. `StartPolling` carries a majority `q` and a decree `d`:
 
 ```tla
     [] e.tag = "StartPolling" ->
@@ -146,37 +151,34 @@ The way out is to let the event make the choice. `StartPolling` carries a majori
          ELSE Quiet(s)
 ```
 
-`Senders(s)` are the priests who have answered, and `MaxVoteDec(s)` is the decree of the latest vote they reported. So
-the last two lines of the record are your rule *Adopt*: if nobody has voted, take the decree that the event offers, and
-otherwise the reported one.
+`Senders(s)` are the priests who have answered, and `MaxVoteDec(s)` is the decree of the latest vote they reported. The
+last two lines are *Adopt*: take the event's decree if nobody has voted, the reported one otherwise.
 
-Nothing is lost by this trick. There is one event for every majority and every decree, and `Next` offers all of them. The
-model checker therefore tries every choice that the paper leaves open.
+Nothing is lost. `LocalEvent` contains one `StartPolling` for every majority and every decree, so the checker tries every
+choice the paper leaves open. In the generated Rust, the choice becomes an argument: your program picks the quorum and
+the decree, and every pick it could make has been checked.
 
-## Admit where you depart from the paper
+## Record every departure
 
-Sometimes you cannot follow the paper at all. Its ballot numbers are unbounded, for example, but a Rust type needs a
-finite set. Such a difference is no mistake, but a hidden one is dangerous: someone will trust your specification
-because they trust the paper. So write each difference down and give your reason. If you cannot find a good reason, you
-have found a mistake.
+Some parts of a paper cannot be followed at all. Its ballot numbers are unbounded, but a Rust type needs a finite set. A
+departure is not a mistake, but a hidden departure is dangerous, because readers will trust your specification as
+they trust the paper. So write each one down with its reason. A departure without a good reason is a bug.
 
 Three entries from the
-[list for this example](https://github.com/ultragraphdb/ultrastate/blob/main/examples/paxos/paxos_single/paper/README.md#departures-from-the-paper)
-show what they look like:
+[list for this example](https://github.com/ultragraphdb/ultrastate/blob/main/examples/paxos/paxos_single/paper/README.md#departures-from-the-paper):
 
 | The paper | The specification | The reason |
 |---|---|---|
 | Ballot numbers have no limit | The model has ballots 0 and 1 | Every field needs a finite set |
-| A priest collects the reported votes in a set | He has one slot for each priest | However often a priest answers for a ballot, he reports the same vote |
-| Messages can get lost and duplicated while they travel | `net` keeps every message | A message that stays can arrive late, twice or never, as in your election |
+| A priest collects the reported votes in a set | One slot per priest | However often a priest answers for a ballot, it reports the same vote |
+| Messages can be lost and duplicated in transit | `net` keeps every message | A message that stays can arrive late, twice or never, as in the election |
 
-Say also what you leave out. This example leaves out the advice in Section 2.4 on when a priest should start a ballot,
-because it affects only how soon a decision comes, and not whether two decisions can differ.
+Record what you omit as well. This example omits the advice in Section 2.4 on when a priest should start a ballot,
+because it affects only how soon a decision comes, never whether two decisions can differ.
 
 ## Decide what to claim
 
-Now for the fourth question: what does the paper promise? In the theater, the seat must never be sold twice. In the
-paper, no two ledgers may hold different decrees:
+The fourth question: what does the paper promise? No two ledgers hold different decrees:
 
 ```tla
 Consistent == \A p, q \in Priest :
@@ -184,17 +186,18 @@ Consistent == \A p, q \in Priest :
                   => nodes[p].outcome = nodes[q].outcome
 ```
 
-You could stop here. But think about when this claim would notice a broken promise. At the moment a priest votes against
-his promise, no ledger is wrong yet. The contradiction appears only when both ballots have been counted and written
-down, many steps later. The claim tells you that something went wrong, but not where, and if the model is too small to
-reach the contradiction, it tells you nothing at all.
+This invariant is the property the theater cares about, but it is a weak detector. It is evaluated on states, and a
+broken promise does no visible harm in the state where it happens. The contradiction reaches the ledgers only after both
+ballots have been counted and written, many steps later. `Consistent` reports that something went wrong, not where; and
+if the model is too small to reach the contradiction, it reports nothing.
 
-It would be better to have a referee who watches every single vote. Lamport has written one: a short module named
-`Voting`. It knows neither messages nor crashes nor slips of paper. All it knows is who has voted for what and who has
-promised what, and it allows just two moves: to promise a later ballot, and to cast a vote that is safe. If every move
-of our priests is a legal move in this simpler game, then they cannot do any harm that `Voting` rules out.
+A stronger claim checks every step against a simpler algorithm that makes the same promise. Lamport has written one, a
+short module named `Voting`. It knows no messages, crashes or slips of paper. Its state is who has voted for what, and
+who has promised what, and it allows two actions: raise a promise, and cast a vote that is safe. Its theorems state
+that every behavior keeps its invariant, and that the invariant allows at most one chosen value. If every step of the
+cluster is a step of `Voting`, the cluster *refines* `Voting` and inherits that guarantee.
 
-To let the referee watch, we tell him where to look:
+The claim names `Voting`'s variables in terms of the cluster's:
 
 ```tla
 V == INSTANCE Voting WITH Value <- Decree, Acceptor <- Priest,
@@ -204,41 +207,47 @@ V == INSTANCE Voting WITH Value <- Decree, Acceptor <- Priest,
 VotingSpec == V!Spec
 ```
 
-`INSTANCE` imports the module and says what each of its names stands for in our cluster. What `Voting` calls a value is
-our decree, and what it calls `maxBal` is our `nextBal`, the promise. For `votes`, the cluster keeps a record of all
-votes ever cast. The priests never read it; it exists only for the referee.
+`INSTANCE … WITH` imports the module and substitutes an expression for each of its constants and variables: this is the
+*refinement mapping*. `Voting`'s values are our decrees, and its `maxBal` is our `nextBal`, the promise. Its `votes` is
+every vote ever cast, but a node keeps only its latest. So the cluster carries a *history variable* `votes`, which
+records each vote as it is cast. No node reads it; it exists only for the mapping.
 
-`V!Spec` is then the `Spec` of `Voting`, seen through these names. The claim `VotingSpec` says that every step of our
-cluster is either a legal step of `Voting` or changes nothing that `Voting` can see. We say that the cluster *refines*
-`Voting`. Remember this technique: whenever a simpler algorithm makes the same promise as yours, it can be your referee.
+`V!Spec` is `Voting`'s `Spec` under this substitution: its `Init`, and `[][Next]_<<votes, maxBal>>`. Each step must
+either be a `Voting` step or leave `votes` and `maxBal` unchanged. That second clause, *stuttering*, is how messages,
+crashes and bookkeeping pass unseen. The model also replaces `Voting`'s unbounded `Ballot`, which is `Nat`, with the
+model's two ballots.
 
-An invariant talks about one state, but this claim talks about steps, so the model lists it as a `PROPERTY`:
+An invariant constrains single states. `VotingSpec` constrains pairs of consecutive states, so the model lists it as a
+`PROPERTY`:
 
 ```text
 INVARIANT TypeOK Consistent OutcomeChosen
 PROPERTY VotingSpec
 ```
 
-`OutcomeChosen` connects the two views: every decree in a ledger has received the votes of a majority in one ballot.
+`OutcomeChosen` connects the two views: every decree in a ledger is one that `Voting` considers chosen, by a majority in
+one ballot.
+
+The technique carries over to any protocol. When a simpler algorithm makes the same promise, refine it, and the checker
+reports the first step that leaves it.
 
 ## Check every order of events
 
-The model has three priests, two ballots and two decrees: three servers, two rounds, Ann and Ben. That looks tiny. But
-recall that all our trouble in the last chapter needed just two rounds and two names. One ballot would be too few,
-since neither rule has anything to do before there is a second one.
+The model has three priests, two ballots and two decrees. It looks tiny, but every failure in the last chapter needed
+only two rounds and two names. One ballot would be too few: neither rule constrains anything until a second ballot
+exists. This is the bet behind every bounded check, that the bugs worth finding already appear at small sizes.
+[A later chapter](beyond-the-bounds.md) shows how a proof removes the bet.
 
-The check takes every order of events in this model, every loss, every repetition and every crash, and finds no
-mistake:
+The check covers every interleaving, loss, duplication and crash in this model, and finds no violation:
 
 ```text
 15662382 states generated, 3085868 distinct states found, 0 states left on queue.
 ```
 
-Your election had 16,415 states. Here there are three million, and you worked through three stories. That is the
-difference between a convincing idea and a checked one.
+The election had 16,415 states, and here there are three million. Three scenarios convinced you of the rules; three
+million states check them.
 
-The check took 7 min 37 s on 8 threads. If you want to repeat it, `--library` tells `tla-rs` where the imported modules
-are:
+The run took 7 min 37 s on 8 workers. To repeat it, `--library` tells `tla-rs` where the imported modules are:
 
 ```sh
 cd examples/paxos/paxos_single/spec/config
@@ -247,24 +256,23 @@ tla-rs MCSynodCluster.tla -config MCSynodCluster.cfg --library .. --library ../l
 
 ## Break the promise
 
-A check that passes is reassuring only if you know that it could have failed. So let us take the rule *Promise* away, by
-setting `Buggy = TRUE`. You know what must happen, because you have seen it in the theater: a slow request from round 0
-arrives, server 2 votes although it has promised not to, and the seat is sold twice. Which of the two claims will notice
-first, `Consistent` or the referee?
+A passing check means something only if the check could fail. Remove *Promise* by setting `Buggy = TRUE`. The last
+chapter predicts the failure: a delayed request from ballot 0 arrives, a priest votes although it has promised ballot
+1, and the seat is sold twice. Which claim fails first, `Consistent` or `VotingSpec`?
 
 ```text
 Error: Action property line 174, col 17 to line 174, col 42 of module Voting is violated.
 ```
 
-The referee does. Line 174 of `Voting` is its `Spec`, and the counterexample ends after 15 steps, at the very moment a
-priest votes in ballot 0 after he has promised to join ballot 1. No ledger holds a decree yet. If you let the story from
-the theater run to its end, it takes 38 steps until two ledgers contradict each other. The claim `Consistent` would have
-shown you the damage, but the referee shows you the step that caused it.
+The refinement. Line 174 of `Voting` is its `Spec`. The counterexample ends after 15 steps, at the vote in ballot 0
+cast by a priest that has promised ballot 1, while every ledger is still empty. Played to its end, the same story takes
+38 steps before two ledgers disagree. `Consistent` would have shown the damage; `VotingSpec` shows the step that caused
+it.
 
 ## Trust the Rust
 
-From here on, you are on familiar ground. The generator turns each arm of `Step` into a Rust function. This is the one
-by which a priest votes:
+From here on, the workflow is the one from Part 1. The generator turns each arm of `Step` into a Rust function. This is
+the vote:
 
 ```rust,ignore
 pub(crate) fn step_begin_ballot(s: Node, e_b: Int, e_d: Int) -> NodeOut {
@@ -281,35 +289,33 @@ pub(crate) fn step_begin_ballot(s: Node, e_b: Int, e_d: Int) -> NodeOut {
 }
 ```
 
-Put it beside the quotation from the paper, and you can follow the condition from Lamport's text through the
-specification into the code. `Buggy` has disappeared on the way, because the model sets it to `FALSE`.
+Read it beside the paper's action: the condition runs unchanged from Lamport's text through the specification into the
+code. `Buggy` is gone, because the model sets it to `FALSE` and the generator folds the constant away.
 
-The five checks are those of your election, and their results are recorded in the
-[receipt](https://github.com/ultragraphdb/ultrastate/blob/main/examples/paxos/paxos_single/out/paxos_single.receipt.md):
-from each of the 3,085,868 states, the Rust reaches the same next states as the specification. The first of the checks
-explores the Rust alone, and you can run it yourself. It takes about a second on 16 threads:
+The five checks are those of the election, and the
+[receipt](https://github.com/ultragraphdb/ultrastate/blob/main/examples/paxos/paxos_single/out/paxos_single.receipt.md)
+records their results: from each of the 3,085,868 states, the Rust reaches the same next states as the specification.
+The first check explores the Rust alone, in about a second on 16 threads:
 
 ```sh
 cargo run --release -p paxos_single_check -- plain
 ```
 
-One check matters more here than it did in Part 1. A priest has so many fields that `Node` contains 419,904,000
-different priests. With 235 possible events, that makes more than 98 billion pairs, far too many to try. But recall how
-`obligation_steps` works: each arm reads only a few fields, so it is enough to vary those. That leaves 666,838 pairs, and
-they take less than a second.
+`obligation_steps` earns its keep here. A node has so many fields that `Node` contains 419,904,000 values; with 235
+events, that is more than 98 billion pairs. But each arm reads only a few fields, and the check varies only those. That
+leaves 666,838 pairs, checked in under a second.
 
 ## Ask whether it is still Paxos
 
-All these checks compare the specification with its own claims, or the Rust with the specification. None of them has
-read the paper. If you misunderstood Lamport, you now have a flawless implementation of your misunderstanding.
+Every check so far compares the specification with its own claims, or the Rust with the specification. None of them
+has read the paper. If you misread Lamport, you now have a verified implementation of your misreading.
 
-No tool can close this gap, but you can make it easy for a reader to judge. The list of departures helps, and so does a
-[table](https://github.com/ultragraphdb/ultrastate/blob/main/examples/paxos/paxos_single/paper/TRACEABILITY.md) that
-leads from each section of the paper to the lines of the specification and the Rust. The most convincing evidence is to
-replay the paper's own scenarios. The example does this in a small handwritten crate,
+No tool closes this gap, but you can make it cheap for a reviewer to judge. The list of departures helps, and so does a
+[table](https://github.com/ultragraphdb/ultrastate/blob/main/examples/paxos/paxos_single/paper/TRACEABILITY.md) from
+each section of the paper to the lines of the specification and the Rust. The strongest evidence is to replay the
+paper's own scenarios. The example does this in a small handwritten crate,
 [`scripted`](https://github.com/ultragraphdb/ultrastate/tree/main/examples/paxos/paxos_single/scripted). In this scene,
-priest 2 has voted for decree 1 in a ballot that was never finished, and priest 1 starts the next ballot and would
-like decree 0:
+priest 2 has voted for decree 1 in an unfinished ballot, and priest 1 starts the next ballot, offering decree 0:
 
 ```rust,ignore
     let start = LocalEvent::start_polling(quorum, OFFERED).unwrap();
@@ -324,20 +330,20 @@ like decree 0:
 
 ## Know what you have not shown
 
-Be as honest about the result as about the departures:
+State the limits of the result as plainly as the departures:
 
-- You have not shown that the priests ever decide. They can keep outdoing each other with new ballots, as the
-  servers could.
-- You have not shown anything about a third ballot or a fourth priest. The model stops before them. For Paxos, there is
-  also a proof that covers every number of both, and [a later chapter](beyond-the-bounds.md) explains what it adds.
+- **Liveness.** Nothing shows that the priests ever decide. Two priests can keep preempting each other with higher
+  ballots, as the servers could in the last chapter. Every claim here is a safety property.
+- **Size.** Nothing shows anything about a third ballot or a fourth priest; the model stops before them. Paxos also has
+  a proof for every number of both, and [a later chapter](beyond-the-bounds.md) explains what it adds.
 
 ## Check your understanding
 
 <details>
 <summary>Why does <code>nextBal</code> belong in the ledger, but <code>voters</code> on the slip of paper?</summary>
 
-`nextBal` is a promise that others rely on, so forgetting it can lead to two decisions. `voters` only helps a priest to
-finish his own ballot. If he forgets it, the ballot fails and someone starts another.
+`nextBal` is a promise that other nodes rely on; forgetting it can lead to two decisions. `voters` only helps a node
+finish its own ballot. Forgetting it makes the ballot fail, and a later one takes over.
 
 </details>
 
@@ -345,29 +351,29 @@ finish his own ballot. If he forgets it, the ballot fails and someone starts ano
 <summary>The paper lets a priest choose any decree. How does the model checker try them all, if <code>Step</code> has
 only one result?</summary>
 
-The event carries the choice. There is one `StartPolling` event for each majority and each decree, and `Next` offers
-every one of them.
+The event carries the choice. `LocalEvent` holds one `StartPolling` for each majority and each decree, and `Next`
+offers every one of them.
 
 </details>
 
 <details>
 <summary>Why claim <code>VotingSpec</code>, if <code>Consistent</code> is what you care about?</summary>
 
-`Consistent` fails only when the contradiction stands in the ledgers. `VotingSpec` fails at the first wrong step, so it
-finds mistakes earlier, in smaller models, and shows where they happen.
+`Consistent` fails only once the contradiction reaches the ledgers. `VotingSpec` fails at the first illegal step, so it
+finds mistakes earlier, in smaller models, and points at their cause.
 
 </details>
 
 ## Take a paper of your own
 
-You can now do the same with a paper you care about. Start with the problem, as in the last chapter, until you could
-explain to a colleague why each rule is there. Then ask the four questions: what a node remembers, which messages it
-sends, what else can happen to it, and what the paper promises. Translate action by action, let events carry the
-choices, and write down every departure. Look for a simpler algorithm to serve as a referee. Finally, take away a rule
-whose purpose you understand, and make sure that the check misses it.
+The same method works for any paper. First understand the problem, as in the last chapter, until you can explain why
+each rule is there. Then read the paper for the specification's parts: what a node remembers, which messages it sends,
+what else can happen to it, and what the paper promises. Translate action by action, let events carry the choices, and
+record every departure. Look for a simpler algorithm to refine. Finally, remove a rule whose purpose you understand, and
+confirm that the check fails.
 
 ## What comes next
 
-Three servers can now agree on who gets seat 12. But the theater has more than one seat, and deciding each one from
-scratch would cost two rounds of messages every time. The next chapter asks how much of this work can be done once and
-for all, and the answer leads to Multi-Paxos.
+Three servers can now agree on who gets seat 12. But the theater has hundreds of seats, and deciding each from scratch
+costs two round trips every time. The next chapter asks how much of that work can be done once, and the answer is
+Multi-Paxos.

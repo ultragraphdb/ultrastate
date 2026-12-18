@@ -1,24 +1,24 @@
 # Close the Gaps
 
-In three months, tickets for the most popular show of the year go on sale, and your new system is to sell them. The
-choice has been made: five servers in the cloud, and Viewstamped Replication, or VSR for short. You show the director
-what you have: a specification of the repaired protocol, a check that found no mistake in any of its 18,182,118 states,
-and a crate that does exactly what the specification says. "Good," she says. "Then we can start tomorrow?"
+In three months, tickets for the year's most popular show go on sale, and the new system is to sell them. The choice is
+made: five servers in the cloud, running Viewstamped Replication (VSR). You show the director what exists: a
+specification of the repaired protocol, a check that found no violation in any of its 18,182,118 states, and a crate
+that does exactly what the specification says. "Good," she says. "Then we can start tomorrow?"
 
-Your first answer is probably: almost. Some network code is missing, something that writes to the disk, and a few
-timers. This chapter shows that more is missing, and that most of it is not code around the crate at all. You will look
-for the gaps before you build anything, while a change still costs little.
+The natural answer is "almost": some network code, something that writes to disk, a few timers. This chapter shows that
+far more is missing, and that most of it is not code around the crate. The point is to find the gaps before building
+anything, while a change is still cheap.
 
-We are planning a production version of VSR ourselves, and much of this chapter comes from our [design
-note](https://github.com/ultragraphdb/ultrastate/blob/main/openspec/notes/2026-12-16-production-vsr-recovery.md). If
-your theater has chosen Raft or Multi-Paxos, you will meet the same gaps, with a few exceptions.
+Much of this chapter comes from the
+[design note](https://github.com/ultragraphdb/ultrastate/blob/main/openspec/notes/2026-12-16-production-vsr-recovery.md)
+for a production version of VSR. A theater that chose Raft or Multi-Paxos meets the same gaps, with a few exceptions.
 
-So this chapter goes from gap to gap and asks each time how it can be closed. Do not expect more than a design. Apart
-from the proof, which gets a chapter of its own, nobody has specified or checked these solutions yet.
+The chapter goes from gap to gap and asks how each can be closed. It offers a design, nothing more. Apart from the
+proof, which has a chapter of its own, none of these solutions has been specified or checked yet.
 
 ## Open the box office
 
-Let us do what the director wants, and start with the crate as it is. Server 0 leads. Ann buys a ticket, then Ben does:
+Start with the crate as it is. Server 0 leads; Ann buys a ticket, then Ben:
 
 ```rust,ignore
 let ann = step(init_node(0), Event::client_request(1).unwrap());
@@ -33,10 +33,10 @@ Ann: 1 line, 2 messages
 Ben: 1 line, 0 messages
 ```
 
-Ann's purchase is on the list, and two messages tell the other servers about it. Ben's request changes nothing. There is
-no error, and nobody is told. The box office has sold one ticket and has to close.
+Ann's purchase is on the list, and two messages carry it to the other servers. Ben's request changes nothing, with no
+error and no reply. The box office has sold one ticket and must close.
 
-The reason is in the crate's `constants.rs`:
+The crate's `constants.rs` explains why:
 
 ```rust,ignore
 pub const N: i32 = 3;
@@ -45,72 +45,66 @@ pub const MAX_LOG: i32 = 1;
 pub const MAX_NONCE: i32 = 1;
 ```
 
-Three servers instead of five, two rounds, a list of one line, and one crash for each server that may crash at all.
-Server 0 may not. If you send it the event `Crash`, nothing happens.
+Three servers instead of five, two rounds, a list of one line, and one crash for each server allowed to crash. Server
+0 is not: send it `Crash`, and nothing happens.
 
-Nobody made a mistake here. The numbers are this small so that the check can visit every state, all 18,182,118 of them.
-For finding errors, they were right. For selling tickets, they are useless.
+These bounds are not a mistake. They are small so that the check can visit every state, all 18,182,118 of them. For
+finding bugs, they were right. For selling tickets, they are useless.
 
 ## First attempt: a bigger crate
 
-So write larger numbers into the configuration, five servers among them, and run `gen` again. Is that allowed? What you
-have shown so far, you have shown for the small numbers. For the large ones, two questions are open again:
+Raise the constants, five servers among them, and run `gen` again. Is that sound? Everything shown so far holds for
+the small bounds. For larger ones, two questions reopen:
 
-1. **Is the protocol still right** with five servers, hundreds of rounds and thousands of lines?
+1. **Is the protocol still correct** with five servers, hundreds of rounds and thousands of lines?
 2. **Does the bigger crate still do** what the specification says?
 
-The first gap is the most serious one of this whole chapter. If VSR lost a sale with five servers, then everything you
-build on it would be in vain. And you cannot close it by checking, because you will never be able to try every
-combination of servers, rounds and lines. But you do not have to. There is a way to show it for *all* sizes at once, a
-proof. For VSR it exists, and the next chapter shows how it works. Until then, take it on trust.
+The first gap is the most serious in this chapter. If VSR lost a sale with five servers, everything built on it would
+be worthless. No check can close it, because no check can try every combination of servers, rounds and lines. A proof
+can cover all sizes at once. One exists for VSR, and the next chapter shows how it works.
 
-The second gap remains even then, because the proof speaks about the *specification*. That your crate does the same is
-shown by the check `obligation_steps`, and it shows this for one crate, at that crate's own numbers. A bigger crate has
-to be compared again.
+The second gap remains even then, because the proof covers the *specification*. That the crate matches it is shown by
+`obligation_steps`, for one crate, at that crate's bounds. A bigger crate must be compared again.
 
-How long does that take? For the number of rounds, it works for a while. A Paxos crate with 50 ballots was compared
-completely in about two minutes. The list is the trouble. The check tries every value of every field that a rule reads,
-and a list is such a field. Suppose there are only ten different requests and a list has ten lines. That makes ten
-billion lists. And a real theater does not stop at ten lines.
+How far does that scale? For rounds, reasonably: a Paxos crate with 50 ballots was compared completely in about two
+minutes. The list is the problem. The check tries every value of every field an arm reads, and the list is such a field.
+With ten possible requests and ten lines, that is ten billion lists, and a real theater does not stop at ten lines.
 
-There is a second obstacle. `step` takes a server and returns a new one, and the list is part of the server. With a
-million lines, every ticket would copy a million lines.
+There is a second obstacle. `step` takes a server by value and returns a new one, and the list is part of the server.
+With a million lines, every ticket would copy a million lines.
 
-Both obstacles have the same cause: the list never gets shorter. So the bigger crate is not the way, at least not yet.
-First the list must become short.
+Both obstacles have one cause: the list never shrinks. So the bigger crate is not the way, at least not yet. The list
+must become short first.
 
 ## Shorten the list
 
-You know the idea from the last chapter. Every now and then, a server writes down the state, which seats are sold and to
-whom, and throws away the lines that led there. The paper calls this a *checkpoint*, and suggests one after every 100 or
-1,000 operations.
+The idea comes from the last chapter. Periodically, a server records the state, which seats are sold and to whom, and
+discards the lines that led there. The paper calls this a *checkpoint* and suggests one every 100 or 1,000 operations.
 
-This changes what the crate's number means. Until now, `MAX_LOG` was the end of the theater. With checkpoints, it is a
-*window*: how many lines may have been added since the last checkpoint. A window of 1,000 lines can serve a theater for
-a hundred years.
+This changes what the crate's bound means. Until now, `MAX_LOG` was the end of the theater's life. With checkpoints, it
+is a *window*: how many lines may accumulate since the last checkpoint. A window of 1,000 lines serves a theater for a
+hundred years.
 
-But it is not free. Line 1,001 is now the first one on the list, so nearly every rule that counts lines has to change,
-and with them the proof. And a new danger appears. Server 2 writes down the state after line 1,000, and separately the
-number 1,000. It crashes between the two. When it comes back, it has the new state with the old number, so it carries
-out the lines since the old checkpoint once more. Ann pays twice. The state and its number belong together, in one
-write.
+It is not free. Line 1,001 is now the first on the list, so nearly every rule that counts lines changes, and the proof
+with them. And it opens a new failure. Server 2 writes the state after line 1,000, and separately the number 1,000, and
+crashes between the two writes. On restart, it has the new state with the old number, so it replays the lines since the
+old checkpoint, and Ann pays twice. The state and its number belong together, in one atomic write.
 
-And the comparison? A window of 1,000 lines is still far too long for trying every list. Besides, the lines keep their
-numbers, and these grow for as long as the theater is open, just like the rounds. Their limits must be so high that
-nobody ever reaches them, and then they are too high for trying every value. This gap is *ours*, not the protocol's: the
-proof reaches every size, and the comparison reaches only small ones. There is hope, because VSR never asks what a line
-says. It counts the lines and passes them on. If the requests themselves stayed outside the crate, the check would have
-far fewer cases to try. But we have not tried that, so take it as an idea.
+And the comparison? A window of 1,000 lines is still far too long to enumerate. Moreover, line numbers grow for as long
+as the theater is open, like rounds, so their bounds must be high enough that nobody reaches them, and then they are too
+high to enumerate. This gap is *ours*, not the protocol's: the proof reaches every size, the comparison only small ones.
+There is a way forward, because VSR never inspects what a line says. It counts lines and forwards them. If the requests
+stayed outside the crate, the check would have far fewer cases. That remains untested; treat it as an idea.
 
 ## Restart one server
 
-Now something that happens every week. Server 2 gets a security update and restarts. Follow it on its way back, and ask
-at each step: how does it *know* that?
+Server 2 gets a security update and restarts, as happens every week. Follow it back, and at each step ask how it
+*knows*.
 
-**"Which round was I in?"** That is the promise that must survive every crash. The repaired version writes it to the
-disk, and since the round rarely changes, no sale has to wait for that. A colleague has a different idea. The theater
-already runs a small service that every server asks for its settings when it starts. Why not keep the round there as
-well? The disk is then needed only when the service is down.
+**"Which round was I in?"** This is the promise that must survive every crash. The repaired protocol writes it to disk,
+and since the round rarely changes, no sale waits for that write. A colleague proposes an alternative: the theater
+already runs a small configuration service that every server queries at startup. Why not store the round there too, and
+fall back to the disk only when the service is down?
 
 Try it:
 
@@ -118,118 +112,112 @@ Try it:
 2. The service goes down.
 3. Server 2 restarts. The service does not answer, so it reads its disk: round 4.
 
-Server 2 has fallen back behind its own promise, and you know how that story ends. Two places to write to are one too
-many if you cannot say which of them is right. So let the server always write to its own disk, before it sends anything
-in the new round. The service may get a copy, but nobody waits for it. If the servers did wait, then the group could not
-change its leader while the service is down.
+Server 2 has fallen behind its own promise, and you know where that leads. Two stores are one too many when nothing says
+which is authoritative. So the server always writes to its own disk, before it sends anything in the new round. The
+service may receive a copy, but nobody waits for it. If the servers did wait, the group could not change leaders while
+the service is down.
 
-**"Is this answer meant for me?"** The server asks the others for the list, and an old answer from its previous restart
-may still be under way. So each question carries a number that was never used before, the nonce. In our specification,
-the server counts its crashes on its disk. After a new disk, it would begin again at 1, and an old answer would fit.
-Here the service does help: it numbers the starts. Each server asks once when it starts, and the service never gives out
-the same number twice.
+**"Is this answer meant for me?"** The recovering server asks the others for the list, and an answer to its previous
+restart may still be in transit. So each request carries a number never used before, the nonce. The specification has
+the server count its crashes on disk. After a disk replacement, the count restarts at 1, and an old answer would match.
+Here the service does help: it numbers the starts. Each server asks once at startup, and the service never issues the
+same number twice.
 
-**"Why is my disk empty?"** This is the question that is easily forgotten. There are two possible reasons. Either the
-group is being founded today and nobody has sold anything yet. Or the disk has been replaced. In the first case, the
-server has to begin with an empty list, or the theater never opens. In the second, it must not do that under any
-circumstances.
+**"Why is my disk empty?"** This question is easy to forget. Either the group is being founded today and nothing has
+been sold, or the disk was replaced. In the first case, the server must start with an empty list, or the theater never
+opens. In the second, it must not, under any circumstances.
 
-The server cannot tell the two apart, however carefully it looks at its disk. Something outside the group must know
-whether the group already exists. This is the third and most important task of the service. And if the service ever
-loses its own data, it must not call a server new only because it does not know it.
+No inspection of the disk can tell the two apart. Something outside the group must know whether the group exists: the
+service's third and most important task. And if the service ever loses its own data, it must not declare a server new
+merely because it does not recognize it.
 
-Our specification knows none of these questions. It has one kind of crash, the disk always survives it, and at the
-beginning every group is new.
+The specification addresses none of these questions. It has one kind of crash, the disk always survives it, and every
+group starts new.
 
 ## From three to five
 
-The theater has three servers today and wants five. In the crate, `N` is a constant, and the servers are 0, 1 and 2
-forever. You can generate a second crate for five. But how do you get from the one to the other while tickets are being
-sold? The specification has to learn that a group can change. Who decides that?
+The theater has three servers and wants five. In the crate, `N` is a constant, and the servers are 0, 1 and 2 forever.
+A second crate for five is easy to generate. But how does the group move from one to the other while tickets are being
+sold? The specification must learn that a group can change. Who decides the change?
 
-The service suggests itself again, since all servers ask it anyway. It writes down that from now on, the group consists
-of servers 0 to 4. Servers 2, 3 and 4 hear of it. Servers 0 and 1 do not, because their connection to the service is
-down for a moment. They still believe in a group of three.
+The service is the obvious candidate, since all servers query it anyway. It records that the group is now servers 0 to
+4. Servers 2, 3 and 4 hear of it. Servers 0 and 1 do not, because their connection to the service is down for a moment,
+and they still believe in a group of three.
 
-Count the majorities. Servers 0 and 1 are two out of three, so they sell seat 12 to Ann. Servers 2, 3 and 4 are three
-out of five, so they sell seat 12 to Ben. **These two majorities share no server.** That is the one thing on which
-everything in this book rests, and it is gone.
+Count the majorities. Servers 0 and 1 are two of three, so they sell seat 12 to Ann. Servers 2, 3 and 4 are three of
+five, so they sell seat 12 to Ben. **These two majorities share no server.** That is the property everything in this
+book rests on, and it is gone.
 
-So there can be only one place that says who belongs to the group, and you already have it: the list. A change of the
-group is a line on it, like the sale of a ticket. The old group decides this line with its own majority, and it is the
-last line that it decides. Then the new group takes over, under a new number, the *epoch*, and everyone ignores messages
-from an older epoch. This is what the paper describes in Section 7. The service may *propose* a change and take notes.
-It must never decide one.
+So exactly one place may say who belongs to the group, and it already exists: the list. A change of membership is a line
+on it, like a sale. The old group decides that line with its own majority, and it is the last line the old group
+decides. The new group then takes over under a new number, the *epoch*, and everyone ignores messages from an older
+epoch. Section 7 of the paper describes this. The service may *propose* a change and keep records. It must never decide
+one.
 
-This also solves a problem from the last chapter. When server 2 has lost its disk, it must not come back as server 2.
-Now it does not have to. The group removes it and admits a new server, number 5 for example. In the cloud, you will need
-this more often than in the basement, because a machine that fails there is usually not repaired. You get another one,
-with an empty disk.
+This also solves a problem from the comparison chapter. A server that has lost its disk must not return as server 2,
+and now it need not: the group removes it and admits a new server, number 5, say. In the cloud this happens more often
+than in the basement, because a failed machine is usually not repaired but replaced, with an empty disk.
 
-One more thing is needed. The new servers start with nothing, and they need the list. All of it, from the first day? If
-there are checkpoints, they need only the latest one and the lines after it. So before you can change the group, you
-must be able to shorten the list.
+One more prerequisite. New servers start with nothing and need the list. All of it, from the first day? With
+checkpoints, only the latest one and the lines after it. So shortening the list must come before changing the group.
 
 ## Update all five
 
-A new version of your program is ready. You restart one server after the other, so that the sale goes on. When may you
-restart the next one? Not when the program on the previous one is running, but when that server has the list again and
-takes part. Of five servers, two may be missing. If you are in a hurry, the third is quickly among them, and you
-remember what happens then: too few are left to answer, and the group has stopped for good. Somebody has to keep watch
-over this order. That may again be the service, because if it fails in the middle, the update only pauses.
+A new version of the program is ready. You restart the servers one after another, so that sales continue. When may the
+next one restart? Not when the previous one's process is running, but when that server has the list again and takes
+part. Of five servers, two may be missing. Rush, and a third joins them; too few remain to answer, and the group stops
+for good. Something must enforce the order. The service can, because if it fails midway, the update merely pauses.
 
-Have you noticed what else happens in that night? For a few hours, **two versions are running in one group.**
+Note what else happens that night: for a few hours, **two versions run in one group.**
 
-If only the code around the crate has changed, this does little harm, as long as both versions understand each other's
-messages. All servers still follow the same `step`. But suppose you have changed a rule and generated the crate again.
-Then server 0 follows the old rule and server 1 the new one. The proof does not cover that. It speaks of a group in
-which everybody follows the *same* specification. The old one may be proved, and the new one too, and the mixture can
-still sell a seat twice.
+If only the code around the crate changed, little harm follows, as long as both versions understand each other's
+messages, because all servers still follow the same `step`. But if a rule changed and the crate was regenerated, server
+0 follows the old rule and server 1 the new one. The proof does not cover that. It speaks of a group in which every
+server follows the *same* specification. The old one may be proved and the new one too, and the mixture can still sell a
+seat twice.
 
-None of our specifications contains two versions. A simple way out is to change the rules only between two epochs, so
-that each group follows one specification. That too has to be written down first.
+No specification here contains two versions. A simple way out is to change rules only at an epoch boundary, so that each
+group follows one specification. That too must be specified first.
 
 ## When all five fail
 
-When is Ann's ticket sold? When the protocol says so, with or without a disk: a majority has her line. In VSR, that
-majority has it in memory, and that is enough. If two servers fail, the other three still have every sale. If more fail,
-the group stops and sells nothing at all. Either way, no seat is sold twice, and that is what the proof shows.
+When is Ann's ticket sold? When the protocol says so, with or without a disk: once a majority has her line. In VSR, that
+majority holds it in memory, and that suffices. If two servers fail, the other three still have every sale. If more
+fail, the group stops and sells nothing. Either way, no seat is sold twice, which is what the proof shows.
 
-With five servers in different data centers, no power cut reaches them all. But is there nothing else that does? There
-is. All five run the same program. If the new version crashes on a certain request, it crashes everywhere, and the
-request reaches every server within a moment. Or somebody types the wrong command and stops them all. Then the group
-sells nothing twice, but it never sells anything again either, because the list is gone.
+Five servers in different data centers share no power cut. Can anything else stop all five? Yes. All five run the same
+program. If the new version crashes on a certain request, it crashes everywhere, and the request reaches every server
+within moments. Or an operator types the wrong command and stops them all. Then the group sells nothing twice, but it
+never sells anything again either, because the list is gone.
 
-So let each server write the list to its disk as well, on the side. The sale does not wait for it, and the confirmation
-remains what it was, the answer of a majority. The disk has a different task: it lets you start again after the whole
-group has failed.
+So each server also writes the list to disk, asynchronously. No sale waits for it, and a confirmation remains what it
+was: the answer of a majority. The disk serves another purpose: restarting after the whole group has failed.
 
-Such a start is not a step of the protocol. A person does it, from the disks that are left, and the last few lines may
-be missing on them, although they were confirmed. So it needs a rule of its own: the new group sells nothing until the
-last confirmations have been compared with another source, such as the payments. Whoever skips this can sell a seat for
-the second time, and no proof about the protocol will stop them.
+Such a restart is not a step of the protocol. A person performs it, from the surviving disks, and the last few lines may
+be missing from them even though they were confirmed. So it needs its own rule: the new group sells nothing until the
+last confirmations have been reconciled against another source, such as the payments. Skip this, and a seat can be sold
+a second time, and no proof about the protocol will prevent it.
 
-The list on the disk also helps in a much more frequent case, the restart of a single server. It reads most of the list
-from its own disk, and asks the others only for the rest. But it does have to ask. Its disk may lack the last lines, and
-it may have *confirmed* exactly those. If it took its disk for the truth, it would have forgotten a promise once more.
-So it stays silent until it has everything that it ever confirmed.
+The list on disk also helps a far more frequent case, the restart of one server. It reads most of the list from its own
+disk and asks the others only for the rest. But it must ask. Its disk may lack the last lines, and it may have
+*confirmed* exactly those. Trusting its disk would mean forgetting a promise once more. So it stays silent until it has
+everything it ever confirmed.
 
-Our specification knows nothing of this. In it, a server loses its whole list in every crash. That is safe, but slow in
-every restart, and after the failure of all five, nobody has the list any more.
+The specification has none of this. A server loses its whole list in every crash. That is safe, but slow on every
+restart, and after all five fail, nobody has the list.
 
-## How we found them
+## How the gaps were found
 
-Look back at how we came across these gaps. We did not need much imagination, only three questions to the specification:
+None of these gaps took imagination. Three questions to the specification found them:
 
-1. **What is a constant here?** The number of servers, the length of the list, the number of rounds and crashes. Every
-   constant says: this never changes. Ask whether that is also true in the theater.
-2. **What never happens here?** No disk is lost, no list is shortened, no server joins or leaves, and no two versions
-   ever meet. The specification does not mention any of it. Nothing warns you either, because a check cannot miss what
-   nobody told it.
+1. **What is constant here?** The number of servers, the length of the list, the number of rounds and crashes. Each
+   constant asserts that something never changes. Ask whether that holds in production.
+2. **What never happens here?** No disk is lost, no list is shortened, no server joins or leaves, no two versions meet.
+   The specification is silent on all of it, and nothing warns you, because a check cannot miss what nobody told it.
 3. **What does the crate leave to others?** It sends nothing, stores nothing, and has no clock.
 
-You can put these questions to any specification, and your own should come first. The answers differ in one important
-point, namely in who can close the gap:
+Put these questions to every specification, your own first. The answers differ in one important respect: who can close
+the gap.
 
 | The gap | What happens if it stays open | Where it has to be closed |
 |---|---|---|
@@ -243,55 +231,52 @@ point, namely in who can close the gap:
 | Only small crates can be compared | nobody has checked the crate that you use | UltraState |
 | Sending, storing, waiting | every guarantee is lost, and no check notices | your program |
 
-Most of them belong in the specification. That is good news. You know how to close such a gap: write down the rule, say
-what must never become false, plant a bug, and repeat the proof.
+Most belong in the specification, which is good news. Closing such a gap is familiar work: write the rule, state what
+must never become false, plant a bug, and redo the proof.
 
 ## What only your program can do
 
-The last row of the table is different. The crate hands you a new server and a few messages, and it trusts you with the
-rest. The [complete
-rules](https://github.com/ultragraphdb/ultrastate/blob/main/docs/PROOF_TRANSFER.md#what-the-calling-program-must-do) are
-short, and you know two of them already: one thing after the other, and store first, then send. In production, three
-more become difficult:
+The last row is different. The crate returns a new server and a few messages, and trusts you with the rest. The
+[complete rules](https://github.com/ultragraphdb/ultrastate/blob/main/docs/PROOF_TRANSFER.md#what-the-calling-program-must-do)
+are short, and two are familiar: one event at a time, and store first, then send. In production, three more become
+hard:
 
-- **Each server runs only once.** On your desk, that is obvious. In the cloud, a scheduler loses contact with a machine,
-  believes it dead, and starts the server elsewhere. Now there are two of server 1, and both vote.
-- **Only messages of this group count.** A message may be damaged on the way. Or it comes from yesterday's test group,
-  which had the same addresses. The specification assumes that every message was really sent in this group.
-- **What is stored can be read again.** A disk can report that it has written something although it has not, and it can
-  return something else than what you wrote. Leave this to the file system: one that checks every block, such as ZFS, on
-  more than one disk. It finds the damage and repairs it. But it cannot know that a message has to wait for the disk.
-  That stays your job.
+- **Each server runs only once.** On a laptop, that is obvious. In the cloud, a scheduler loses contact with a machine,
+  declares it dead, and starts the server elsewhere. Now there are two of server 1, and both vote.
+- **Only messages of this group count.** A message may be corrupted in transit, or come from yesterday's test group,
+  which used the same addresses. The specification assumes every message was really sent in this group.
+- **What is stored can be read back.** A disk can report a write it never made, or return something other than what was
+  written. Leave this to the file system: one that checksums every block, such as ZFS, across more than one disk, detects
+  the damage and repairs it. But it cannot know that a message must wait for the disk. That remains your job.
 
-No check of the crate can see whether you keep these rules. So how do you make sure?
+No check of the crate can see whether the program keeps these rules. How do you make sure?
 
-First, **put each rule in one place.** You saw this in TigerBeetle: every message passes through one function, and that
-function drops a message whose round is not on the disk yet. The rest of the program cannot forget the rule, because it
-never has to think of it.
+First, **put each rule in one place.** TigerBeetle does this: every message passes through one function, which drops any
+message whose round is not yet on disk. The rest of the program cannot forget the rule, because it never has to
+consider it.
 
-Then **break it on purpose,** as you have done with every specification. Stop the program between any two writes and
-start it again. Let a write fail. Run the same server twice. Deliver a message from yesterday. After each of
-these, ask the same question as in the models: has a seat been sold twice? You have done this once already, by hand,
-when you [deleted a vote](running-the-protocol.md#lose-a-vote) and got two leaders. In production, a program has to do
-it, thousands of times a night.
+Then **break it on purpose**, as with every specification. Kill the program between any two writes and restart it. Let
+a write fail. Run the same server twice. Deliver a message from yesterday. After each, ask the question the models ask:
+has a seat been sold twice? You did this once by hand, when you
+[deleted a vote](running-the-protocol.md#lose-a-vote) and got two leaders. In production, a program must do it
+thousands of times a night.
 
 ## Put them in order
 
-You cannot do everything at once, and you do not have to. Some gaps need others to be closed first:
+Not everything at once, and not in any order. Some gaps depend on others:
 
 1. **Shorten the list.** The window makes larger crates possible at all, and a new server needs the checkpoint.
-2. **Write the list to the disk as well,** on the side, without a sale waiting for it. Then a server fetches only the
-   rest after a restart, and you can start again even if all five have failed.
-3. **Change the group.** This needs the first step. It makes five servers out of three, and it is the only answer to a
+2. **Write the list to disk as well,** asynchronously, without a sale waiting for it. A restarting server then fetches
+   only the rest, and the group can restart even after all five have failed.
+3. **Change the group.** This needs the first step. It turns three servers into five, and it is the only answer to a
    lost disk.
-4. **Change the version.** This needs the third step if the rules change between two epochs.
+4. **Change the version.** This needs the third step if rules change at epoch boundaries.
 
-The additions for repeated requests and reads do not have to wait, because they do not touch the list. Just remember
-that the table of customers belongs in every checkpoint. And the comparison has to grow along with the crate, starting
-with the first step.
+Repeated requests and reads need not wait, because they do not touch the list. Remember only that the table of
+customers belongs in every checkpoint. And the comparison must grow with the crate, starting with the first step.
 
-For each step, you already know how to begin. Do not start with the rule. Start with the sentence that must never become
-false, and with the bug that your check has to find:
+Each step starts the same way. Do not start with the rule. Start with the sentence that must never become false, and
+the bug your check must catch:
 
 | Step | What must never become false | The bug to plant |
 |---|---|---|
@@ -300,67 +285,66 @@ false, and with the bug that your check has to find:
 | Change the group | each epoch begins with everything that the one before it decided | let the server with the new disk return under its old number |
 | Change the version | within one epoch, all servers follow the same rules | let one server change its rules early |
 
-And one more thing you have learned from VSR. The mistake in the paper needed *two* crashes, one after the other. A
-nightly update has five restarts in a row, and over the years there will be hundreds. No model explores that many. So
-each of these steps needs a proof as well, not just a model.
+VSR taught one more lesson. The flaw in the paper needed *two* crashes in sequence. A nightly update performs five
+restarts in a row, and over the years there will be hundreds. No model explores that many. So each of these steps needs
+a proof as well as a model.
 
 ## Know what stays open even then
 
-Suppose all rows of the table are closed. What do you still not know?
+Suppose every row is closed. What remains unknown?
 
-- **That the theater ever sells a ticket.** All our claims say that nothing false happens. How long a server waits
-  before it loses patience is up to your program, and you can only measure whether that works well.
-- **That the specification says what you want.** You have seen this with the version of the paper: the Rust would have
-  followed it faithfully, and sold the seat twice.
-- **That you have found all gaps.** The three questions help, but they give no guarantee. Whenever something happens in
-  production that surprises you, ask first whether the specification contains it.
-- **That the tools are right.** The next chapter says whom you have to trust.
+- **That the theater ever sells a ticket.** Every claim says that nothing wrong happens. How long a server waits before
+  it gives up on the leader is up to the program, and whether that works well can only be measured.
+- **That the specification says what you want.** The paper's version showed this: the Rust would have followed it
+  faithfully and sold the seat twice.
+- **That all gaps have been found.** The three questions help, but guarantee nothing. Whenever production surprises
+  you, first ask whether the specification contains what happened.
+- **That the tools are correct.** The next chapter says whom you have to trust.
 
-So what do you tell the director? Not "tomorrow". But you can show her a list, and that is more than most projects have
-three months before the sale: what is proved, what is missing, in which order it comes, and how each step will show that
-it is right.
+So the answer to the director is not "tomorrow". It is a list, which is more than most projects have three months before
+launch: what is proved, what is missing, in which order it comes, and how each step will demonstrate that it is right.
 
 ## Check your understanding
 
 <details>
 <summary>A colleague sets `MaxLog` to 1,000,000 and generates the crate. The comparison would never finish, so they
-leave it out: "The proof holds for every length anyway." What do you answer?</summary>
+skip it: "The proof holds for every length anyway." What do you answer?</summary>
 
-The proof holds for the specification. That this crate does what the specification says, nobody has checked. The
-comparison is the only link between the two. Without it, you have a proven protocol and an unchecked program.
-
-</details>
-
-<details>
-<summary>The service has lost its data and starts with none. Server 2, with a new disk, asks it whether its group is
-new. The service has never heard of this group. What should it answer?</summary>
-
-Nothing that lets server 2 start. "I do not know this group" is not the same as "this group is new". If the service
-mixes up the two, server 2 begins with an empty list, and a sale can be lost. Only a person may found a group, and the
-service has to refuse everything that it does not know.
+The proof holds for the specification. Nobody has checked that this crate does what the specification says. The
+comparison is the only link between the two. Without it, you have a proved protocol and an unchecked program.
 
 </details>
 
 <details>
-<summary>Server 2 restarts. Its disk says round 5, and the copy at the service says round 7. What has happened, and what
+<summary>The service has lost its data and starts empty. Server 2, with a new disk, asks it whether its group is new.
+The service has never heard of this group. What should it answer?</summary>
+
+Nothing that lets server 2 start. "I do not know this group" is not "this group is new". If the service conflates the
+two, server 2 starts with an empty list, and a sale can be lost. Only a person may found a group, and the service must
+refuse everything it does not know.
+
+</details>
+
+<details>
+<summary>Server 2 restarts. Its disk says round 5, and the service's copy says round 7. What has happened, and what
 should server 2 do?</summary>
 
-The disk is an old one, perhaps restored from a backup. Server 2 always writes to its own disk first, so the copy can be
-behind the disk, but never ahead of it. It has to treat the disk as lost, and join the group as a new server. Note that
-the reverse proves nothing: if both say 5, the copy may simply be late.
+The disk is stale, perhaps restored from a backup. Server 2 always writes its own disk first, so the copy can lag the
+disk but never lead it. Server 2 must treat the disk as lost and rejoin as a new server. The converse proves nothing: if
+both say 5, the copy may simply be late.
 
 </details>
 
 <details>
 <summary>Why can a change of the group not simply be a setting that all servers read from the same file?</summary>
 
-Because they do not read it at the same moment. In between, some count the majority of the old group and others that of
-the new one, and the two may share no server. If the change is a line on the list, all servers come across it at the
-same place, between the same two sales.
+Because they do not read it at the same moment. In between, some count majorities of the old group and others of the
+new one, and the two may share no server. As a line on the list, the change reaches every server at the same position,
+between the same two sales.
 
 </details>
 
 ## What comes next
 
-One gap has been put off, and it is the most serious: is VSR still right for five servers, when all you have ever
-checked is three? The next chapter closes it, without trying every combination.
+One gap was deferred, and it is the most serious: is VSR still correct for five servers, when only three were ever
+checked? The next chapter closes it without trying every combination.

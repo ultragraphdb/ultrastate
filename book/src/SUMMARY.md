@@ -12,6 +12,11 @@
 - [Comparing the Rust With the Specification](comparing-the-rust.md)
 - [Running the Protocol](running-the-protocol.md)
 
+# Concepts
+
+- [How the Comparison Works](how-the-comparison-works.md)
+- [Why a Proof Carries Over to the Rust](why-a-proof-carries-over.md)
+
 # Protocols From Papers
 
 - [Why Agreement Is Hard](why-agreement-is-hard.md)

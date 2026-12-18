@@ -131,6 +131,8 @@ This matters in two cases:
 - **Large protocols.** Where the states are too many to explore, `step` can still be compared.
 - **Proofs.** A proof about the specification carries over to the Rust only if `step` equals `Step` on every node.
 
+[How the Comparison Works](how-the-comparison-works.md) explains in detail why this check decides every node.
+
 Run `gen` again to restore the file.
 
 ## How one check covers every node

@@ -131,9 +131,9 @@ You find it in [`examples/paxos/paxos_multi`](https://github.com/ultragraphdb/ul
 
 ## Sort the memory
 
-The specification starts where the last one ended. The ledger of a priest had five fields: `outcome`, his decision;
-`lastTried`, the last ballot he started; `nextBal`, his promise; and `prevBal` with `prevDec`, his latest vote. Now
-there are many lines. Which of these fields does a legislator need once, and which does he need for every line? Decide
+The specification starts where the last one ended. The ledger of a priest had five fields: `outcome`, its decision;
+`lastTried`, the last ballot it started; `nextBal`, its promise; and `prevBal` with `prevDec`, its latest vote. Now
+there are many lines. Which of these fields does a legislator need once, and which does it need for every line? Decide
 before you open the solution.
 
 <details>
@@ -191,13 +191,13 @@ the two lists.
 
 With every field that exists once for each line, the number of states multiplies. Translated action by action, as in
 the last chapter, this protocol would have more states than you could wait for. So the specification merges steps that
-belong together. A legislator who receives `NextBallot` notes his promise and answers in a single step, where the priest
+belong together. A legislator who receives `NextBallot` notes its promise and answers in a single step, where the priest
 took two.
 
 Is that still honest? Merging two steps hides every order of events in which something happens in between. So ask what
 could happen there, and whether anyone could tell the difference. Between the promise and the answer, the legislator
-might crash. Then the promise is in his ledger, and no answer arrives. For everyone else this looks exactly like an
-answer that got lost, and the network already covers that case. Or he might hear of a decision in between, which his
+might crash. Then the promise is in its ledger, and no answer arrives. For everyone else this looks exactly like an
+answer that got lost, and the network already covers that case. Or it might hear of a decision in between, which its
 answer would then include. But the same news is on its way to the president anyway. So this merge costs nothing.
 
 Not every merge is free. In this model, the first majority that answers also becomes the quorum that votes.
@@ -216,18 +216,18 @@ The paper promises one thing more. It concerns the order of the list, which we w
 > number than B.
 
 "Important" means: not a no-op. The sentence sounds obvious, and the paper gives a short argument for it. A new
-president asks a majority before he proposes anything, so he must have learned about every decree that was passed
+president asks a majority before proposing anything, so it must have learned about every decree that was passed
 before. Do you agree?
 
 The specification states this sentence word for word as `OrderingAsStated`, and the check finds that it is false:
 
-1. Legislator 0 starts ballot 0 and gets his answers from a majority. He is president, and line 0 is free.
-2. Legislator 1 starts ballot 1 and gets his answers too. Now he is president, and he passes Ann's request on line 0.
-3. Legislator 0 has heard nothing of this. He still believes that he is president, and he proposes Ben's request on
+1. Legislator 0 starts ballot 0 and gets its answers from a majority. It is president, and line 0 is free.
+2. Legislator 1 starts ballot 1 and gets its answers too. Now it is president, and it passes Ann's request on line 0.
+3. Legislator 0 has heard nothing of this. It still believes that it is president, and it proposes Ben's request on
    line 0.
 
 Ann's request was passed before Ben's was proposed, but it does not have a lower number. Both have number 0. The paper's
-argument has a hole: the answers that legislator 0 received were correct when he got them, and out of date when he used
+argument has a hole: the answers that legislator 0 received were correct when it got them, and out of date when it used
 them.
 
 Does Ann lose her seat? No. Any majority that could vote for Ben contains someone who has promised ballot 1 and will
@@ -253,7 +253,7 @@ This took 5 min 7 s on 8 threads. But before you trust the result, go through th
 them is never put to the test by a model with only two ballots. Can you find it?
 
 It is the word *latest*. The president of ballot 1 can only hear of votes from ballot 0, because there is no other
-earlier ballot. He never has to choose between an older and a newer vote. If you replaced "the latest vote" with "any
+earlier ballot. It never has to choose between an older and a newer vote. If you replaced "the latest vote" with "any
 vote", this model would still pass, and so would the model of the last chapter.
 
 So there is a second model, with three ballots and, to keep it small, only one line. It has 12,122,963 states and passes
@@ -275,13 +275,13 @@ The counterexample has 16 steps. At its end, legislator 1 treats line 0 as free,
 
 The careful version of the paper's sentence has caught the bug early. With `Consistent` as the only claim, the check
 needs 2 min 38 s, and the counterexample has 22 steps. It is a story you could tell at the box office, because both
-traps meet in it. Legislator 0 passes Ann's request on line 0 and starts on line 1. Then legislator 1 takes over. He
-is told about line 1, but not about line 0, so he sees a gap, and he fills it with the olive-day decree. One list says
+traps meet in it. Legislator 0 passes Ann's request on line 0 and starts on line 1. Then legislator 1 takes over. It
+is told about line 1, but not about line 0, so it sees a gap, and it fills it with the olive-day decree. One list says
 that Ann has bought a ticket, and the other says that nothing happened.
 
 ## Trust the Rust
 
-The generated crate looks familiar, with one difference. A president sends his proposal to all legislators in one
+The generated crate looks familiar, with one difference. A president sends its proposal to all legislators in one
 step, so `step` can now return up to three messages. They come in an array of fixed size, and the core still allocates
 nothing.
 
@@ -300,8 +300,8 @@ If a check of yours becomes slow, look for the arm that reads the most.
 ## Know what you have not shown
 
 - Nothing here says who should lead, or that anyone ever succeeds. The model lets every legislator start a ballot
-  whenever he likes. That is enough to show that no harm is done, however badly the leader is chosen.
-- No model lets the same legislator start two ballots, since that would take too many states. If he forgot to clear his
+  whenever it likes. That is enough to show that no harm is done, however badly the leader is chosen.
+- No model lets the same legislator start two ballots, since that would take too many states. If it forgot to clear its
   slip of paper in between, no check would notice. The specification does clear it, and here again a proof covers what the
   models leave out.
 - A real list grows forever, and real groups replace their servers. The paper discusses both in Section 3.3, and this

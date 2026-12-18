@@ -162,4 +162,5 @@ Nothing else changes, since you wrote the same protocol.
 You took a protocol from an idea to a running program: you specified it, checked the design, generated the Rust,
 compared the two, and kept the specification's assumptions in the program.
 
-The next part applies the same method to protocols from published papers, starting with Paxos.
+The next part explains what these steps rest on: how the comparison decides that the Rust and the specification agree,
+and why a proof about the specification also holds for the Rust.
