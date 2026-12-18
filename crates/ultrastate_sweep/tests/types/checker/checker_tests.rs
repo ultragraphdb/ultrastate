@@ -143,3 +143,43 @@ pub fn a_path_that_does_not_replay_fails_the_outcome() {
     assert!(matches!(checker.outcome(), Err(SweepError::Replay { .. })));
     assert_eq!(checker.discovery("at 2"), None);
 }
+
+/// A chain 0, 1, 2 whose initial state is offered at the first two calls only: the run's start
+/// and one replay.
+#[derive(Default)]
+struct TwiceOnly {
+    calls: std::sync::atomic::AtomicUsize,
+}
+
+impl Model for TwiceOnly {
+    type State = u8;
+    type Action = u8;
+
+    fn init_states(&self) -> Vec<u8> {
+        if self.calls.fetch_add(1, Ordering::SeqCst) < 2 {
+            vec![0]
+        } else {
+            Vec::new()
+        }
+    }
+
+    fn actions(&self, state: &u8, actions: &mut Vec<u8>) {
+        actions.extend((*state < 2).then_some(state + 1));
+    }
+
+    fn next_state(&self, _: &u8, next: u8) -> Option<u8> {
+        Some(next)
+    }
+
+    fn properties(&self) -> Vec<Property<Self>> {
+        vec![Property::sometimes("any", |_, _| true)]
+    }
+}
+
+#[test]
+fn a_property_with_a_discovery_is_not_tested_again() {
+    // "any" holds at 0, 1 and 2; a second discovery would replay, and find no initial state.
+    let checker = TwiceOnly::default().checker().spawn_bfs().join();
+    assert_eq!(checker.outcome().unwrap().states(), 3);
+    assert_eq!(checker.discovery("any").unwrap().into_states(), vec![0]);
+}

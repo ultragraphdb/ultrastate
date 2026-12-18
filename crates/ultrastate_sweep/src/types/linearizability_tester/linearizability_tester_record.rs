@@ -68,7 +68,8 @@ impl<T, RefObj: SequentialSpec> LinearizabilityTester<T, RefObj> {
 
     /// The clock's next tick.
     fn tick(&mut self) -> usize {
+        let now = self.clock;
         self.clock += 1;
-        self.clock - 1
+        now
     }
 }

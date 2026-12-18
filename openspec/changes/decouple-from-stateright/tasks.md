@@ -34,15 +34,15 @@
   notice and names the stateright design it follows in one doc line; a file still derived keeps its notice (D4)
 - [x] 5.2 The crate's README says what the crate is and gains *Acknowledgements*; `lib.rs` gains the same paragraph;
   `openspec/config.yaml` no longer calls the crate a port
-- [ ] 5.3 Name for the session that edits them the lines of the root `README.md` and of `book/` that call the crate a
+- [x] 5.3 Name for the session that edits them the lines of the root `README.md` and of `book/` that call the crate a
   port
 - [x] 5.4 `crates/ultrastate_sim` takes the workspace's `rust-version`
 
 ## 6. Sameness
 
-- [ ] 6.1 The eight plain explorations reach the counts of 1.1, in no more time
-- [ ] 6.2 `cargo test --workspace`, clippy with `-D warnings`, `cargo doc` without warnings, the licence headers,
+- [x] 6.1 The eight plain explorations reach the counts of 1.1, in no more time
+- [x] 6.2 `cargo test --workspace`, clippy with `-D warnings`, `cargo doc` without warnings, the licence headers,
   and `make check-receipts` with the receipts of 1.1 current
-- [ ] 6.3 A scratch copy of Longshore, patched to this working copy, builds; the tests of `longshore_mailbox` and
+- [x] 6.3 A scratch copy of Longshore, patched to this working copy, builds; the tests of `longshore_mailbox` and
   `longshore_s3` build
-- [ ] 6.4 Mutation testing of the rewritten modules; equivalent mutants listed with their measurement
+- [x] 6.4 Mutation testing of the rewritten modules; equivalent mutants listed with their measurement

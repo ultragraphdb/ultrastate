@@ -138,6 +138,13 @@ Recorded before the change at `08211ff`, plain mode, release build, 16 threads:
 
 The crate's tests: 394 passed, 11 ignored. `make check-receipts`: 13 of 19 receipts current.
 
+After the rewrite (`96dd13d`), the same runs reach the same states, events, steps and depth in each cluster. The
+seconds, three runs each on a machine shared with other work, were election 0.005, raft_transfer 0.014, raft_reads
+0.024, raft 0.11 to 0.37, raft_sessions 0.18 to 1.27, paxos_multi 1.1 to 2.9, paxos_single 0.77 to 0.83 and vsr 2.4
+to 4.2: within the spread of the machine. `make check-receipts`: 13 of 19 receipts current, as before. `cargo doc`
+with `-D warnings` passes for every crate but the generated `paxos_single_scripted`, whose docs link to a private
+item; that crate is generated, and is not regenerated here.
+
 Tests that came from stateright are replaced by tests of the same behaviour on UltraState's own models. Tests named in
 `conformance/refused/checks.txt` keep their names, as the list is hashed into receipts.
 

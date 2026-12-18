@@ -127,28 +127,23 @@ impl Model for Starts {
 
 #[test]
 pub fn a_panic_on_a_thread_that_shares_the_frontier_ends_the_run() {
-    // Each thread but the first panics at its first expansion, which comes only once the first
-    // shares its frontier. The others must then stop, or the first would wait for ever.
+    // One of four threads panics expanding (60, 60), while the others work on their share of
+    // its level or wait for the next. They must stop, or the run would wait for ever on the
+    // thread that panicked.
     let checker = Dials { goal: None }
         .checker()
         .threads(4)
-        .observer(|_: &(u8, u8), _: &[Turn]| {
-            let name = std::thread::current().name().map(str::to_owned);
-            assert_eq!(
-                name.as_deref(),
-                Some("sweep-0"),
-                "an expansion on another thread"
-            );
+        .observer(|setting: &(u8, u8), _: &[Turn]| {
+            assert_ne!(*setting, (60, 60), "an expansion of (60, 60)");
         })
         .spawn_bfs()
         .join();
+    assert!(checker.is_done());
     match checker.outcome() {
         Err(SweepError::Panicked { message }) => {
-            assert!(
-                message.contains("an expansion on another thread"),
-                "{message}"
-            );
+            assert!(message.contains("an expansion of (60, 60)"), "{message}");
         }
         other => panic!("expected a panic, got {other:?}"),
     }
+    assert!(checker.receipt().states() < 256 * 256);
 }

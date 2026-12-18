@@ -93,11 +93,12 @@ impl<J> Pool<J> {
     /// part from its front for each thread waiting, as long as each part and what is kept hold
     /// a state.
     pub(crate) fn share(&self, work: &mut Vec<J>) {
-        if self.waiting.load(Ordering::Relaxed) == 0 || work.len() < 2 {
+        if self.waiting.load(Ordering::Relaxed) == 0 {
             return;
         }
         let mut stock = self.lock();
-        let parts = 1 + self.waiting.load(Ordering::Relaxed).min(work.len() - 1);
+        let waiting = self.waiting.load(Ordering::Relaxed);
+        let parts = 1 + waiting.min(work.len().saturating_sub(1));
         let size = work.len() / parts;
         for _ in 1..parts {
             let part: Vec<J> = work.drain(..size).collect();

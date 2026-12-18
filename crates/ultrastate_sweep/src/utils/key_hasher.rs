@@ -18,12 +18,10 @@ impl Hasher for KeyHasher {
         self.key
     }
 
-    /// Folds bytes into the key. A set of fingerprints hashes only `u64`s, which
-    /// [`KeyHasher::write_u64`] takes whole; this serves any other use.
-    fn write(&mut self, bytes: &[u8]) {
-        for &byte in bytes {
-            self.key = self.key.rotate_left(8) ^ u64::from(byte);
-        }
+    /// Never called: a set or map keyed by fingerprint hashes only `u64`s, which
+    /// [`KeyHasher::write_u64`] takes whole.
+    fn write(&mut self, _bytes: &[u8]) {
+        unreachable!("a key hasher hashes fingerprints, which are u64s")
     }
 
     fn write_u64(&mut self, key: u64) {

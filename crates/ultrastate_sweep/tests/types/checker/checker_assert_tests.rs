@@ -171,6 +171,22 @@ fn assert_discovery_says_why_a_path_is_no_eventually_counterexample() {
     assert_eq!(found, "[4]");
 }
 
+#[test]
+fn a_terminal_path_through_an_odd_state_is_refused_for_that_reason_alone() {
+    // 0, 1, 2 ends at a terminal state and passes 1, where "odd" holds.
+    let error = arrows()
+        .check()
+        .assert_discovery("odd", &[1, 2])
+        .unwrap_err();
+    let SweepError::InvalidDiscovery { reason, .. } = error else {
+        panic!("expected an invalid discovery, got {error:?}");
+    };
+    assert_eq!(
+        reason,
+        " (incorrect counterexample satisfies eventually property)"
+    );
+}
+
 /// A count from 0 that may step up by one, within 2, or wait; every state offers both, and at
 /// 2 neither leads to a next state within the boundary.
 struct Capped;
