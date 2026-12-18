@@ -1,0 +1,105 @@
+crates/ultrastate_sim/src/traits/mod.rs
+  s_ce6e3c551dabc7::t_d7e8b68a87b81d 1-10
+crates/ultrastate_sim/tests/types/chooser/mod.rs
+  s_ce6e3c551dabc7::t_3d82bfaa4b61be 1-9
+crates/ultrastate_sim/src/types/chooser/mod.rs
+  s_ce6e3c551dabc7::t_c78043b1a3424b 95-105
+  s_ce6e3c551dabc7::t_be71f3acd4fe3e 1-94,106-110
+crates/ultrastate_sim/src/types/mod.rs
+  s_ce6e3c551dabc7::t_d7e8b68a87b81d 1-24
+crates/ultrastate_sim/tests/types/script/script_tests.rs
+  s_ce6e3c551dabc7::t_7ad97b81893896 1-221
+crates/ultrastate_sim/tests/types/script/script_joined_tests.rs
+  s_ce6e3c551dabc7::t_c78043b1a3424b 105-108,172-175
+  s_ce6e3c551dabc7::t_740304d649b7cd 1-90,93-104,109-171,176-186
+  s_ce6e3c551dabc7::t_0dd788761f9ed8 91-92
+crates/ultrastate_sim/tests/mod.rs
+  s_ce6e3c551dabc7::t_d3ef19ca3a48cc 1-9
+crates/ultrastate_sim/src/traits/digest.rs
+  s_ce6e3c551dabc7::t_4dcc13f3463b27 1-23
+README.md
+  s_ce6e3c551dabc7::t_905fff50817422 182
+crates/ultrastate_sim/Cargo.toml
+  s_ce6e3c551dabc7::t_082479edab99c4 1-25
+crates/ultrastate_sim/src/types/fault/mod.rs
+  s_ce6e3c551dabc7::t_890724bc771687 1-58
+crates/ultrastate_sim/src/types/kind/mod.rs
+  s_ce6e3c551dabc7::t_d311002a13f88e 1-87
+crates/ultrastate_sim/tests/types/chooser/chooser_tests.rs
+  s_ce6e3c551dabc7::t_7ad97b81893896 1-68
+crates/ultrastate_sim/tests/types/script/mod.rs
+  s_ce6e3c551dabc7::t_3d82bfaa4b61be 1-11
+crates/ultrastate_sweep/src/types/mod.rs
+  s_ce6e3c551dabc7::t_7ef251f6dbf765 84-85
+  s_ce6e3c551dabc7::t_c78043b1a3424b 144
+crates/ultrastate_sim/src/types/asked.rs
+  s_ce6e3c551dabc7::t_4dcc13f3463b27 1-20
+Cargo.toml
+  s_ce6e3c551dabc7::t_082479edab99c4 7,41
+crates/ultrastate_sim/src/lib.rs
+  s_ce6e3c551dabc7::t_d7e8b68a87b81d 1-22
+crates/ultrastate_sim/tests/sealed/mod.rs
+  s_ce6e3c551dabc7::t_d3ef19ca3a48cc 1-6
+crates/ultrastate_sim/src/types/script/script_take.rs
+  s_ce6e3c551dabc7::t_0a7c107e9e7115 1-83
+crates/ultrastate_sweep/src/types/bounds/mod.rs
+  s_ce6e3c551dabc7::t_7ef251f6dbf765 169
+crates/ultrastate_sim/tests/types/digester/mod.rs
+  s_ce6e3c551dabc7::t_3d82bfaa4b61be 1-9
+crates/ultrastate_sim/src/types/chooser/chooser_digest.rs
+  s_ce6e3c551dabc7::t_ea559c0359353c 1-35
+crates/ultrastate_sim/tests/types/mod.rs
+  s_ce6e3c551dabc7::t_d3ef19ca3a48cc 1-15
+NOTICE
+  s_ce6e3c551dabc7::t_7c4d95e363a484 1-16
+crates/ultrastate_sim/src/types/script/mod.rs
+  s_ce6e3c551dabc7::t_8487b1fcf5a070 1-10,12-33,35-205
+  s_ce6e3c551dabc7::t_28d116fbf29fad 11,34
+crates/ultrastate_sweep/Cargo.toml
+  s_ce6e3c551dabc7::t_7ef251f6dbf765 17-18
+crates/ultrastate_sim/src/types/digester/mod.rs
+  s_ce6e3c551dabc7::t_4dcc13f3463b27 1-89
+.cargo/mutants.toml
+  s_ce6e3c551dabc7::t_905fff50817422 27-32,37,111-117,135,141-142
+scripts/mutants.sh
+  s_ce6e3c551dabc7::t_905fff50817422 11-13,53,137-139,148
+crates/ultrastate_sim/tests/types/prng/prng_tests.rs
+  s_ce6e3c551dabc7::t_7ad97b81893896 1-57
+crates/ultrastate_sim/tests/types/prng/mod.rs
+  s_ce6e3c551dabc7::t_3d82bfaa4b61be 1-9
+crates/ultrastate_sim/src/types/digester/digester_hasher.rs
+  s_ce6e3c551dabc7::t_4dcc13f3463b27 1-59
+crates/ultrastate_sim/src/types/decision/mod.rs
+  s_ce6e3c551dabc7::t_4dcc13f3463b27 1-67
+crates/ultrastate_sweep/README.md
+  s_ce6e3c551dabc7::t_c78043b1a3424b 65-66,116-118
+crates/ultrastate_sim/src/types/script/script_part_eq.rs
+  s_ce6e3c551dabc7::t_28d116fbf29fad 1-28,42-46
+  s_ce6e3c551dabc7::t_c78043b1a3424b 29-41
+crates/ultrastate_sim/src/types/prng/mod.rs
+  s_ce6e3c551dabc7::t_4dcc13f3463b27 1-58
+crates/ultrastate_sim/tests/types/digester/digester_tests.rs
+  s_ce6e3c551dabc7::t_7ad97b81893896 1-148
+crates/ultrastate_sweep/src/traits/mod.rs
+  s_ce6e3c551dabc7::t_c78043b1a3424b 34
+Cargo.lock
+  s_ce6e3c551dabc7::t_77690d036ad943 1146-1149,1165
+openspec/changes/move-the-simulator/tasks.md
+  s_ce6e3c551dabc7::t_2e23c9302174bb 26,28-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c3df891c06a610c32e5e9a824f045b3cb24dae61",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
