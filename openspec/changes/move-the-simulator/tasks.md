@@ -4,21 +4,21 @@ Groups 1 and 4 change Longshore and need the user's agreement there. Groups 1 an
 
 - [x] 1.1 The user agrees to a change in Longshore; propose it there as `remove-sim-feature`, with the four
   specifications that change (D11)
-- [ ] 1.2 Record what has to stay: the names of all tests, the trace hashes, the states and time of each exploration,
+- [x] 1.2 Record what has to stay: the names of all tests, the trace hashes, the states and time of each exploration,
   the 17 bugs found, all at one commit, in a file of that change
-- [ ] 1.3 The digest as ordinary code in `longshore_common`, for any engine whose world has a digest; the public getters
+- [x] 1.3 The digest as ordinary code in `longshore_common`, for any engine whose world has a digest; the public getters
   for `ListenOpts` and the engine's limits, and its reset (D3)
-- [ ] 1.4 The digests of the other seven crates without the feature; the three `check` files generic; `heard` under
+- [x] 1.4 The digests of the other seven crates without the feature; the three `check` files generic; `heard` under
   the feature `seeded-tls`
-- [ ] 1.5 `longshore_sim`, not published: the simulator, with `SimIo` as a type of its own that hands on every method of
+- [x] 1.5 `longshore_sim`, not published: the simulator, with `SimIo` as a type of its own that hands on every method of
   `Io`, checked by the lint (D4), and the 47 test files that belong to it
-- [ ] 1.6 The tests, benchmarks and fuzzing targets import `longshore_sim`; the feature, the crates' dependencies on
+- [x] 1.6 The tests, benchmarks and fuzzing targets import `longshore_sim`; the feature, the crates' dependencies on
   themselves, and `longshore::sim` go
-- [ ] 1.7 The tests under the condition `feature = "sim"`: remove the condition where a test is worth keeping, and
+- [x] 1.7 The tests under the condition `feature = "sim"`: remove the condition where a test is worth keeping, and
   delete the others in a commit that names them (D3)
-- [ ] 1.8 Scripts, CI, README files and docs.rs settings without the feature; the check of the packaged manifests also
+- [x] 1.8 Scripts, CI, README files and docs.rs settings without the feature; the check of the packaged manifests also
   looks for `longshore_sim` and `ultrastate_sim`
-- [ ] 1.9 Compare with 1.2: no test missing but those deleted in 1.7, same hashes, same states, same bugs; note the
+- [x] 1.9 Compare with 1.2: no test missing but those deleted in 1.7, same hashes, same states, same bugs; note the
   times
 
 ## 2. UltraState: `ultrastate_sim`
@@ -43,7 +43,7 @@ Groups 1 and 4 change Longshore and need the user's agreement there. Groups 1 an
 - [x] 3.1 In the scratch folder, put `ultrastate_sim` under a copy of `longshore_sim` and run Longshore's simulator
   tests: the same hashes
 - [x] 3.2 Note the lines written and correct the plan's later estimates
-- [ ] 3.3 Commit and push UltraState, when the user asks for it: Longshore needs it on `main`
+- [x] 3.3 Commit and push UltraState, when the user asks for it: Longshore needs it on `main`
 
 ## 4. Longshore: the shared disk
 
@@ -65,9 +65,9 @@ Groups 1 and 4 change Longshore and need the user's agreement there. Groups 1 an
 
 ## 6. UltraGraphDB, and the plan
 
-- [ ] 6.1 The user agrees to a change of the plan in UltraGraphDB; tasks 3.1 to 3.3 and the design of
-  `stage-6-5-tile-store` then name `ultrastate_sim` for the grid's faults, and `SimStorage` is no longer extended
-- [ ] 6.2 Tell UltraGraphDB what changes for its log when it raises its commit of Longshore: the imports, its own
-  feature `sim`, its tests under that condition, and the branch `main` of UltraState (D9)
-- [ ] 6.3 Step 1 in `2026-12-17-simulated-disk-and-network.md` marked as done, with the result
-- [ ] 6.4 `make format && make fix`, `make build`, `make test`
+- [x] 6.1 Moved to UltraGraphDB, at the user's decision: task 3.0 of `stage-6-5-tile-store` (the grid's faults from
+  `ultrastate_sim`; `SimStorage` not extended)
+- [x] 6.2 Moved to UltraGraphDB: task 3.5 of `stage-6-5-tile-store` (what changes when it raises its commit of
+  Longshore)
+- [x] 6.3 Step 1 in `2026-12-17-simulated-disk-and-network.md` marked as done, with the result
+- [x] 6.4 `make format && make fix`, `make build`; `make test` runs in CI, at the user's decision
