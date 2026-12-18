@@ -1,0 +1,88 @@
+crates/ultrastate_sweep/tests/utils/explore_tests.rs
+  s_ce6e3c551dabc7::t_c3afd031373013 19-20,47,50-53
+  s_ce6e3c551dabc7::t_fa2e6c12d84725 9-10
+  s_ce6e3c551dabc7::t_af49dbf3b6ef84 72-75,92,109-112,171,346,401
+  s_ce6e3c551dabc7::t_8f511f6a09fa8a 180-184,198-202,355-359
+  s_ce6e3c551dabc7::t_aab5046352c00b 325-328
+  s_ce6e3c551dabc7::t_53bab29555288a 16,402-413
+crates/ultrastate_sweep/src/utils/walk/walk_step.rs
+  s_ce6e3c551dabc7::t_8f424b686b9f66 22
+  s_ce6e3c551dabc7::t_7561bc2d305137 17-21,39-41
+crates/ultrastate_sweep/src/types/mod.rs
+  s_ce6e3c551dabc7::t_a09c74d4a4662c 112
+  s_ce6e3c551dabc7::t_7b32d2a7ae67e7 40
+crates/ultrastate_sweep/tests/utils/explore_differential_tests.rs
+  s_ce6e3c551dabc7::t_8b324613251fd1 8
+  s_ce6e3c551dabc7::t_9d6f63c0056fa7 22-23
+  s_ce6e3c551dabc7::t_8f511f6a09fa8a 235,238,247-251
+crates/ultrastate_sweep/src/utils/mod.rs
+  s_ce6e3c551dabc7::t_7b32d2a7ae67e7 32-33
+crates/ultrastate_sweep/src/traits/keeper.rs
+  s_ce6e3c551dabc7::t_8f511f6a09fa8a 29-35
+  s_ce6e3c551dabc7::t_aad1e0eade7e9d 8,11-12,27-28,37-42
+  s_ce6e3c551dabc7::t_581f63a34a75ff 36
+crates/ultrastate_sweep/src/types/kept.rs
+  s_ce6e3c551dabc7::t_7b32d2a7ae67e7 1-19
+crates/ultrastate_sweep/README.md
+  s_ce6e3c551dabc7::t_fa2e6c12d84725 56,86-89
+  s_ce6e3c551dabc7::t_e74c111838e730 109-110
+crates/ultrastate_sweep/src/lib.rs
+  s_ce6e3c551dabc7::t_8a47f548ce1226 26-30
+  s_ce6e3c551dabc7::t_a09c74d4a4662c 57,66
+crates/ultrastate_sweep/src/utils/clone_keeper.rs
+  s_ce6e3c551dabc7::t_aad1e0eade7e9d 9,37,47,49,52-53
+crates/ultrastate_sweep/src/utils/explore.rs
+  s_ce6e3c551dabc7::t_b54cf3de070888 53-67
+crates/ultrastate_sweep/tests/utils/explore_audit_tests.rs
+  s_ce6e3c551dabc7::t_eb3f7eed4f50fb 13-14,95
+  s_ce6e3c551dabc7::t_13921a4503a76a 81-83,101
+  s_ce6e3c551dabc7::t_8f511f6a09fa8a 102-104
+  s_ce6e3c551dabc7::t_7d188efa16589f 79-80,84-94,96-100,106
+  s_ce6e3c551dabc7::t_12cf13f2c33363 105,107
+crates/ultrastate_sweep/tests/utils_tests/counted.rs
+  s_ce6e3c551dabc7::t_53bab29555288a 6-8,16-17,20-29,38-42,49,55,71
+crates/ultrastate_sweep/src/types/explore_report/mod.rs
+  s_ce6e3c551dabc7::t_8f511f6a09fa8a 35
+  s_ce6e3c551dabc7::t_a09c74d4a4662c 14,30,40,110,112-113
+crates/ultrastate_sweep/src/utils/replay_keeper.rs
+  s_ce6e3c551dabc7::t_eb3f7eed4f50fb 11,15-19,48,54,61,69-75
+  s_ce6e3c551dabc7::t_7b32d2a7ae67e7 1-10,12-14,20-47,49-53,55-60,62-68,76-84
+crates/ultrastate_sweep/tests/utils_tests/steady_world.rs
+  s_ce6e3c551dabc7::t_53bab29555288a 1-84
+crates/ultrastate_sweep/tests/types/bounds/bounds_tests.rs
+  s_ce6e3c551dabc7::t_b7d715eb51818a 9,55-65,68-69
+  s_ce6e3c551dabc7::t_8a98073eb2e16a 66-67
+  s_ce6e3c551dabc7::t_9b7d183f2f95ec 70
+crates/ultrastate_sweep/src/utils/arena_keeper.rs
+  s_ce6e3c551dabc7::t_aad1e0eade7e9d 10,37,41,43,46-47
+crates/ultrastate_sweep/src/utils/walk/walk_back.rs
+  s_ce6e3c551dabc7::t_b54cf3de070888 57-58,60-61,84-86,143-159,162-165
+  s_ce6e3c551dabc7::t_8f424b686b9f66 16,18,118-125
+crates/ultrastate_sweep/tests/utils_tests/mod.rs
+  s_ce6e3c551dabc7::t_53bab29555288a 44-45
+crates/ultrastate_sweep/src/utils/walk/mod.rs
+  s_ce6e3c551dabc7::t_a09c74d4a4662c 181
+crates/ultrastate_sweep/src/types/bounds/mod.rs
+  s_ce6e3c551dabc7::t_b7d715eb51818a 157-161
+crates/ultrastate_sweep/src/types/explore_report/explore_report_display.rs
+  s_ce6e3c551dabc7::t_a09c74d4a4662c 8,28-31
+crates/ultrastate_sweep/src/utils/replay_copy.rs
+  s_ce6e3c551dabc7::t_7b32d2a7ae67e7 1-10,13-15,17-18
+  s_ce6e3c551dabc7::t_eb3f7eed4f50fb 11-12,16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0800d42a5da1353f12bb378ed03c6c92a4ae6811",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
