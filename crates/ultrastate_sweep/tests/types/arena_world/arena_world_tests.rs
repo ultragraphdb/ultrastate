@@ -89,8 +89,8 @@ impl Scenario for Panicky {
         d.add(&world.rounds);
     }
 
-    fn same(&self, a: &PanickyWorld, b: &PanickyWorld) -> bool {
-        a.rounds == b.rounds
+    fn same(&self, a: &PanickyWorld, b: &PanickyWorld) -> Option<bool> {
+        Some(a.rounds == b.rounds)
     }
 
     fn seen(&self, _: &PanickyWorld) -> Seen {

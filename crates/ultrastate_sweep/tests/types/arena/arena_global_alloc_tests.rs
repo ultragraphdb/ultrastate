@@ -96,8 +96,8 @@ impl Scenario for CaughtPanic {
         d.add(&world.steps);
     }
 
-    fn same(&self, a: &CaughtWorld, b: &CaughtWorld) -> bool {
-        (&a.message, &a.grown, a.steps) == (&b.message, &b.grown, b.steps)
+    fn same(&self, a: &CaughtWorld, b: &CaughtWorld) -> Option<bool> {
+        Some((&a.message, &a.grown, a.steps) == (&b.message, &b.grown, b.steps))
     }
 
     fn seen(&self, _: &CaughtWorld) -> Seen {

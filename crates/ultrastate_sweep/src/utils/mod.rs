@@ -17,6 +17,7 @@ pub(crate) mod explore;
 pub(crate) mod fair;
 pub(crate) mod fingerprint;
 pub(crate) mod first;
+pub(crate) mod follow;
 pub(crate) mod frame;
 pub(crate) mod job;
 pub(crate) mod job_broker;

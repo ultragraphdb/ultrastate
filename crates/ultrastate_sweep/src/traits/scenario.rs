@@ -45,7 +45,11 @@ pub trait Scenario {
     /// Whether `a` and `b` are the same in everything that can change what
     /// they do next, compared whole: what the digest folds, field by field.
     /// The merge audit asks it of the two worlds of each first merge.
-    fn same(&self, a: &Self::World, b: &Self::World) -> bool;
+    ///
+    /// `None` for worlds that cannot be compared whole, such as those that
+    /// hold objects with no equality: the audit then compares what they do
+    /// instead, following both lists on as [`Bounds::audit`] says.
+    fn same(&self, a: &Self::World, b: &Self::World) -> Option<bool>;
 
     /// What `world` shows at a quiet point: invariants broken, cases
     /// reached, whether it has settled.

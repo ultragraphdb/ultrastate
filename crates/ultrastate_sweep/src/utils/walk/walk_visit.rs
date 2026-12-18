@@ -13,6 +13,7 @@ use super::Walk;
 use crate::traits::Keeper;
 use crate::utils::broke::Broke;
 use crate::utils::first::First;
+use crate::utils::follow::follow;
 use crate::utils::replay::replay_to;
 use crate::utils::world_fns::{digest_of, state_key};
 use crate::{Bound, Decision, ExploreError, Scenario};
@@ -89,18 +90,45 @@ impl<S: Scenario, K: Keeper<S>> Walk<'_, S, K> {
                         steps,
                         reason: format!("it reached the digest {digest:#x}, not {at:#x}"),
                     })
-                } else if !self.scenario.same(&world, self.keeper.world()) {
-                    Some(ExploreError::Collision {
-                        digest: at,
-                        first: prefix,
-                        second: self.path.clone(),
-                    })
                 } else {
-                    None
+                    match self.scenario.same(&world, self.keeper.world()) {
+                        Some(true) => None,
+                        Some(false) => Some(ExploreError::Collision {
+                            digest: at,
+                            first: prefix,
+                            second: self.path.clone(),
+                        }),
+                        None => self.by_behaviour(at, prefix),
+                    }
                 }
             }
         };
         self.failure = failure;
         self.failure.is_none()
+    }
+
+    /// Audit the first merge at `at` of `first` with the walk's list by
+    /// behaviour: follow both on alike in each audit run, and fail when
+    /// they part.
+    fn by_behaviour(&self, at: u128, first: Vec<u16>) -> Option<ExploreError> {
+        let (runs, steps) = (self.bounds.audit_runs(), self.bounds.audit_steps());
+        for run in 0..runs {
+            // The first run answers 0 throughout; the others are seeded.
+            let seed = (run > 0).then_some(u64::from(run));
+            let a = follow(self.scenario, &first, seed, steps);
+            let b = follow(self.scenario, &self.path, seed, steps);
+            if a != b {
+                let (pa, pb) = (&a.1, &b.1);
+                let parted = pa.iter().zip(pb).position(|(x, y)| x != y);
+                return Some(ExploreError::Diverged {
+                    digest: at,
+                    first,
+                    second: self.path.clone(),
+                    seed,
+                    at: parted.unwrap_or(pa.len().min(pb.len())),
+                });
+            }
+        }
+        None
     }
 }

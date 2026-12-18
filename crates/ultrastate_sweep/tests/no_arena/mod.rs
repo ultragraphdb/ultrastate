@@ -38,8 +38,8 @@ impl Scenario for Bit {
         d.add(&world.1);
     }
 
-    fn same(&self, a: &(Chooser, u64), b: &(Chooser, u64)) -> bool {
-        a.1 == b.1
+    fn same(&self, a: &(Chooser, u64), b: &(Chooser, u64)) -> Option<bool> {
+        Some(a.1 == b.1)
     }
 
     fn seen(&self, _: &(Chooser, u64)) -> Seen {

@@ -53,8 +53,8 @@ impl Scenario for Nesting {
         d.add(&world.refused);
     }
 
-    fn same(&self, a: &NestingWorld, b: &NestingWorld) -> bool {
-        a.refused == b.refused
+    fn same(&self, a: &NestingWorld, b: &NestingWorld) -> Option<bool> {
+        Some(a.refused == b.refused)
     }
 
     fn seen(&self, world: &NestingWorld) -> Seen {

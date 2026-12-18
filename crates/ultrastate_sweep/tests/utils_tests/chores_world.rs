@@ -79,8 +79,8 @@ impl Scenario for Chores {
         d.add(&world.helper);
     }
 
-    fn same(&self, a: &ChoresWorld, b: &ChoresWorld) -> bool {
-        (a.left, a.helper) == (b.left, b.helper)
+    fn same(&self, a: &ChoresWorld, b: &ChoresWorld) -> Option<bool> {
+        Some((a.left, a.helper) == (b.left, b.helper))
     }
 
     fn seen(&self, world: &ChoresWorld) -> Seen {

@@ -234,8 +234,8 @@ impl Scenario for Bits {
         d.add(&world.value);
     }
 
-    fn same(&self, a: &BitsWorld, b: &BitsWorld) -> bool {
-        (a.round, a.value) == (b.round, b.value)
+    fn same(&self, a: &BitsWorld, b: &BitsWorld) -> Option<bool> {
+        Some((a.round, a.value) == (b.round, b.value))
     }
 
     fn seen(&self, _: &BitsWorld) -> Seen {

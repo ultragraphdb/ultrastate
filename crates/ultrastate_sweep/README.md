@@ -95,7 +95,13 @@ assert_eq!(replay(&scenario, &answers).broken(), [property]);
   first time a second list reaches a digest, the first list is replayed
   on a fresh world, which must reach the same digest
   (`ExploreError::Nondeterministic` otherwise) and be the same compared
-  whole (`Scenario::same`; `ExploreError::Collision` otherwise).
+  whole (`Scenario::same`; `ExploreError::Collision` otherwise). Worlds
+  that cannot be compared whole, such as those holding objects with no
+  equality, are compared by what they do: `same` gives `None`, and both
+  lists are followed on alike in `Bounds::audit` runs (by default four
+  of 32 quiet points; the first answers 0, the others from seeds), which
+  must reach the same digests and see the same
+  (`ExploreError::Diverged` otherwise).
 - **Bounds stated, exhaustive by construction.** `Bounds` bound the
   space (faults, departures from the first order, kinds taken as usual)
   and the run (depth, states, time). A run ends when every answer is

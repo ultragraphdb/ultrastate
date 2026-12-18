@@ -19,6 +19,7 @@ fn bounds_start_at_their_defaults() {
     assert_eq!(b.time_limit(), Duration::from_secs(60));
     assert!(!b.allows_repeats());
     assert!(!b.is_usual(Kind::Pick));
+    assert_eq!((b.audit_runs(), b.audit_steps()), (4, 32));
     assert_eq!(
         b.to_string(),
         "faults=2, orders=any, depth=1000, states=10000000, sec=60"
@@ -34,7 +35,8 @@ fn each_bound_is_set_alone() {
         .states(500)
         .timeout(Duration::from_secs(5))
         .repeats_allowed()
-        .usual(Kind::Size);
+        .usual(Kind::Size)
+        .audit(2, 16);
     assert_eq!(
         (
             b.fault_budget(),
@@ -47,6 +49,7 @@ fn each_bound_is_set_alone() {
     assert_eq!(b.time_limit(), Duration::from_secs(5));
     assert!(b.allows_repeats());
     assert!(b.is_usual(Kind::Size) && !b.is_usual(Kind::Odds));
+    assert_eq!((b.audit_runs(), b.audit_steps()), (2, 16));
     assert_eq!(
         b.to_string(),
         "faults=1, orders=3, depth=40, states=500, sec=5"

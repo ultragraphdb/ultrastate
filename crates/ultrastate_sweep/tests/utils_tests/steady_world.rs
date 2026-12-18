@@ -61,8 +61,8 @@ impl Scenario for Steady {
         d.add(&world.allocated);
     }
 
-    fn same(&self, a: &SteadyWorld, b: &SteadyWorld) -> bool {
-        (a.round, a.allocated) == (b.round, b.allocated)
+    fn same(&self, a: &SteadyWorld, b: &SteadyWorld) -> Option<bool> {
+        Some((a.round, a.allocated) == (b.round, b.allocated))
     }
 
     fn seen(&self, world: &SteadyWorld) -> Seen {

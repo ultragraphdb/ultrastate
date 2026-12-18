@@ -132,8 +132,8 @@ impl Scenario for Program {
         world.chooser.digest(d);
     }
 
-    fn same(&self, a: &ProgramWorld, b: &ProgramWorld) -> bool {
-        a.value == b.value && a.chooser.same(&b.chooser)
+    fn same(&self, a: &ProgramWorld, b: &ProgramWorld) -> Option<bool> {
+        Some(a.value == b.value && a.chooser.same(&b.chooser))
     }
 
     fn seen(&self, world: &ProgramWorld) -> Seen {

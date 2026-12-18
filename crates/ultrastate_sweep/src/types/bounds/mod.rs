@@ -28,6 +28,8 @@ pub struct Bounds {
     timeout: Duration,
     repeats: bool,
     usual: u8,
+    audit_runs: u32,
+    audit_steps: u32,
 }
 
 impl Default for Bounds {
@@ -39,7 +41,8 @@ impl Default for Bounds {
 impl Bounds {
     /// Two faults, any departures from the first order, a depth of a
     /// thousand steps, ten million states, a minute; a run may not come
-    /// back to a quiet point it passed; no kind taken as usual.
+    /// back to a quiet point it passed; no kind taken as usual; a merge
+    /// audited by behaviour in four runs of 32 quiet points.
     #[must_use]
     pub const fn new() -> Self {
         Self {
@@ -50,6 +53,8 @@ impl Bounds {
             timeout: Duration::from_secs(60),
             repeats: false,
             usual: 0,
+            audit_runs: 4,
+            audit_steps: 32,
         }
     }
 
@@ -107,6 +112,31 @@ impl Bounds {
     pub const fn usual(mut self, kind: Kind) -> Self {
         self.usual |= kind.bit();
         self
+    }
+
+    /// Audit a first merge of worlds that cannot be compared whole
+    /// ([`Scenario::same`](crate::Scenario::same) is `None`) by following
+    /// both lists on in `runs` runs, each for `steps` quiet points past the
+    /// merge: the first answering 0 to every decision, each other answering
+    /// from a seed of its own. The two must reach the same digests and see
+    /// the same.
+    #[must_use]
+    pub const fn audit(mut self, runs: u32, steps: u32) -> Self {
+        self.audit_runs = runs;
+        self.audit_steps = steps;
+        self
+    }
+
+    /// The runs that audit a merge by behaviour.
+    #[must_use]
+    pub const fn audit_runs(&self) -> u32 {
+        self.audit_runs
+    }
+
+    /// The quiet points each audit run follows past the merge.
+    #[must_use]
+    pub const fn audit_steps(&self) -> u32 {
+        self.audit_steps
     }
 
     /// The most faults in a run.

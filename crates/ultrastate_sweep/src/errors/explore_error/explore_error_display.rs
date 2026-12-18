@@ -33,6 +33,24 @@ impl fmt::Display for ExploreError {
                 "the answers {first:?} and {second:?} reach one digest ({digest:#x}) but their \
                  worlds differ: the digest collides, or leaves out what tells them apart"
             ),
+            Self::Diverged {
+                digest,
+                first,
+                second,
+                seed,
+                at,
+            } => {
+                write!(
+                    f,
+                    "the answers {first:?} and {second:?} reach one digest ({digest:#x}) but \
+                     differ {at} quiet points later when both are continued with "
+                )?;
+                match seed {
+                    None => f.write_str("every answer 0")?,
+                    Some(s) => write!(f, "answers seeded {s}")?,
+                }
+                f.write_str(": the digest leaves out what tells them apart")
+            }
             Self::Nondeterministic {
                 answers,
                 steps,

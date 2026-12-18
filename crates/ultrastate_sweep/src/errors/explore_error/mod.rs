@@ -48,6 +48,21 @@ pub enum ExploreError {
         /// The list merged with it.
         second: Vec<u16>,
     },
+    /// Two lists of answers reach one digest, but followed on alike they
+    /// part: the digest leaves out what tells their worlds apart.
+    Diverged {
+        /// The digest both reach.
+        digest: u128,
+        /// The first list to reach it.
+        first: Vec<u16>,
+        /// The list merged with it.
+        second: Vec<u16>,
+        /// The seed the decisions past the merge were answered from;
+        /// `None` when each was answered 0.
+        seed: Option<u64>,
+        /// The quiet points past the merge where they first differ.
+        at: usize,
+    },
     /// A list of answers did not run as it ran before: the world's steps
     /// depend on something outside it and its chooser.
     Nondeterministic {

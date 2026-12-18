@@ -21,6 +21,8 @@ pub enum Node {
     Then(usize),
     /// The run ends on reaching it.
     End,
+    /// A step that reaches it panics.
+    Panics,
 }
 
 /// A graph walked from its node 0.
@@ -31,6 +33,8 @@ pub struct Graph {
     pub broken: &'static [usize],
     /// The nodes that reach the case; none, and the graph names no case.
     pub reached: &'static [usize],
+    /// Its walkers are compared by what they do, not whole.
+    pub by_behaviour: bool,
     pub bounds: Bounds,
 }
 
@@ -41,6 +45,7 @@ impl Graph {
             nodes,
             broken: &[],
             reached: &[],
+            by_behaviour: false,
             bounds: Bounds::new(),
         }
     }
@@ -72,10 +77,11 @@ impl Scenario for Graph {
         world.at = match self.nodes[world.at] {
             Node::Ask(next) => next[world.chooser.below(Kind::Act, next.len() as u64) as usize],
             Node::Then(next) => next,
-            Node::End => unreachable!("a run ends on reaching an end"),
+            Node::End | Node::Panics => unreachable!("a run ends on reaching an end"),
         };
         match self.nodes[world.at] {
             Node::End => Stepped::Ended,
+            Node::Panics => panic!("the walk reached the node {}", world.at),
             Node::Ask(_) | Node::Then(_) => Stepped::Going,
         }
     }
@@ -85,8 +91,8 @@ impl Scenario for Graph {
         world.chooser.digest(d);
     }
 
-    fn same(&self, a: &Walker, b: &Walker) -> bool {
-        a.at == b.at && a.chooser.same(&b.chooser)
+    fn same(&self, a: &Walker, b: &Walker) -> Option<bool> {
+        (!self.by_behaviour).then(|| a.at == b.at && a.chooser.same(&b.chooser))
     }
 
     fn seen(&self, world: &Walker) -> Seen {

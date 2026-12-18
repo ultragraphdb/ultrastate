@@ -72,8 +72,8 @@ impl Scenario for Ledger {
         world.chooser.digest(d);
     }
 
-    fn same(&self, a: &Books, b: &Books) -> bool {
-        (a.round, &a.balances) == (b.round, &b.balances) && a.chooser.same(&b.chooser)
+    fn same(&self, a: &Books, b: &Books) -> Option<bool> {
+        Some((a.round, &a.balances) == (b.round, &b.balances) && a.chooser.same(&b.chooser))
     }
 
     fn seen(&self, world: &Books) -> Seen {

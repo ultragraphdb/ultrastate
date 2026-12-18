@@ -17,6 +17,17 @@ use ultrastate_sweep::{
 /// A fault the toy may fire: it adds ten to the count.
 pub const LEAP: Fault = Fault::new("leap");
 
+/// How the toy's worlds are compared on a first merge.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Compared {
+    /// Whole, field by field.
+    Whole,
+    /// By what they do next: `same` gives `None`.
+    ByBehaviour,
+    /// Not at all: `same` says they are always the same.
+    Blindly,
+}
+
 /// The toy and its knobs.
 #[derive(Clone, Copy, Debug)]
 pub struct Toy {
@@ -31,6 +42,9 @@ pub struct Toy {
     pub endless: bool,
     /// A parity that changes later steps and is left out of the digest.
     pub hidden: bool,
+    /// Like `hidden`, but the parity changes only steps that add 3: a
+    /// run that answers 0 throughout never shows it.
+    pub shy: bool,
     /// The digest folds half the count: two counts share each digest.
     pub collide: bool,
     /// A case no run reaches.
@@ -39,6 +53,7 @@ pub struct Toy {
     pub panics_at: Option<u32>,
     /// Each step may fire the fault [`LEAP`].
     pub leaps: bool,
+    pub compared: Compared,
     pub bounds: Bounds,
 }
 
@@ -51,10 +66,12 @@ impl Toy {
             wraps: false,
             endless: false,
             hidden: false,
+            shy: false,
             collide: false,
             unreachable_case: false,
             panics_at: None,
             leaps: false,
+            compared: Compared::Whole,
             bounds: Bounds::new().faults(0),
         }
     }
@@ -93,7 +110,8 @@ impl Scenario for Toy {
 
     fn step(&self, world: &mut Count) -> Stepped {
         let add = 1 + world.chooser.below(Kind::Pick, 3) as u32;
-        let extra = u32::from(self.hidden && world.twos % 2 == 1);
+        let odd = world.twos % 2 == 1;
+        let extra = u32::from(odd && (self.hidden || (self.shy && add == 3)));
         if self.leaps && world.chooser.chance(LEAP, 100_000) {
             world.leaps += 1;
             world.value += 10;
@@ -119,18 +137,24 @@ impl Scenario for Toy {
         } else {
             d.add(&world.value);
         }
-        if !self.hidden {
+        if !self.hidden && !self.shy {
             d.add(&(world.twos % 2));
         }
         d.add(&world.leaps);
         world.chooser.digest(d);
     }
 
-    fn same(&self, a: &Count, b: &Count) -> bool {
-        a.value == b.value
-            && a.twos % 2 == b.twos % 2
-            && a.leaps == b.leaps
-            && a.chooser.same(&b.chooser)
+    fn same(&self, a: &Count, b: &Count) -> Option<bool> {
+        match self.compared {
+            Compared::Whole => Some(
+                a.value == b.value
+                    && a.twos % 2 == b.twos % 2
+                    && a.leaps == b.leaps
+                    && a.chooser.same(&b.chooser),
+            ),
+            Compared::ByBehaviour => None,
+            Compared::Blindly => Some(true),
+        }
     }
 
     fn seen(&self, world: &Count) -> Seen {

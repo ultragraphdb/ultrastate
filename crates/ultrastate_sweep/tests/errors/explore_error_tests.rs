@@ -73,3 +73,35 @@ fn each_error_says_what_failed() {
         assert!(error.source().is_none());
     }
 }
+
+#[test]
+fn a_divergence_says_how_the_lists_were_continued() {
+    for (error, text) in [
+        (
+            ExploreError::Diverged {
+                digest: 0xab,
+                first: vec![0],
+                second: vec![1],
+                seed: None,
+                at: 2,
+            },
+            "the answers [0] and [1] reach one digest (0xab) but differ 2 quiet points later \
+             when both are continued with every answer 0: the digest leaves out what tells \
+             them apart",
+        ),
+        (
+            ExploreError::Diverged {
+                digest: 0xab,
+                first: vec![0],
+                second: vec![1],
+                seed: Some(3),
+                at: 0,
+            },
+            "the answers [0] and [1] reach one digest (0xab) but differ 0 quiet points later \
+             when both are continued with answers seeded 3: the digest leaves out what tells \
+             them apart",
+        ),
+    ] {
+        assert_eq!(error.to_string(), text);
+    }
+}
