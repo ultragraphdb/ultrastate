@@ -64,18 +64,23 @@ impl ScriptedRun {
         self.steps
     }
 
-    /// Priest `node` takes the local event `event`.
+    /// Priest `node` takes the local event `event`, checked against the specification.
     ///
     /// # Errors
-    /// The errors of [`Self::apply`].
+    /// - [`ScriptError::NotAnAction`] when no action of the state is `node` taking `event`;
+    /// - [`ScriptError::StepDisagrees`] when `step` and `Step` disagree on it;
+    /// - [`ScriptError::Unchanged`] when both agree, and `next` has no next state for it;
+    /// - [`ScriptError::NotASuccessor`] when the next state is none of `Next`'s successors;
+    /// - [`ScriptError::Oracle`] when the oracle cannot evaluate `Step` or `Next`.
     pub fn take(&mut self, node: i32, event: LocalEvent) -> Result<(), ScriptError> {
         self.apply(node, Event::from(event))
     }
 
-    /// `message`, taken from `net`, is delivered to its addressee, `to`.
+    /// `message`, taken from `net`, is delivered to its addressee, `to`, checked against the
+    /// specification.
     ///
     /// # Errors
-    /// The errors of [`Self::apply`].
+    /// The errors of [`Self::take`], for the addressee taking `message`.
     pub fn deliver(&mut self, message: Message) -> Result<(), ScriptError> {
         self.apply(addressee(message), Event::from(message))
     }
