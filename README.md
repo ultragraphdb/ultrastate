@@ -15,7 +15,7 @@ generated, then compared with the specification. The effort moves to the design,
 cheap.
 
 **[Read the book](https://ultragraphdb.github.io/ultrastate/):** *From Specification to verified Rust
-With UltraState*. It is for Rust programmers and assumes no knowledge of TLA+.
+With UltraState*.
 
 ## How it works
 
