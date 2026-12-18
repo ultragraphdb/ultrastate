@@ -12,7 +12,7 @@ context: |
   `add-tla-generation` designs the generation. longshore is the first user.
 
   Tech stack: Rust, stable toolchain, edition 2021, `rust-version` 1.90;
-  `ultrastate_sweep` (ported from stateright 0.31) for explorations.
+  `ultrastate_sweep` (its model checker follows stateright's design) for explorations.
 
   Conventions, carried over from longshore:
   - `cargo fmt`, and `cargo clippy --workspace --all-targets -- -D warnings`

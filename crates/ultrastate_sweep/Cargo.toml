@@ -1,11 +1,11 @@
 [package]
 name = "ultrastate_sweep"
-description = "An explorer of a model's states that visits every state within its bounds or names the bound that stopped it; ported from stateright 0.31"
+description = "An explorer of a model's states that visits every state within its bounds or names the bound that stopped it; its model checker follows stateright's design"
 edition.workspace = true
 rust-version.workspace = true
 version.workspace = true
-# The workspace's code under Apache-2.0; the code ported from stateright
-# 0.31 keeps its MIT notice (LICENSE-stateright).
+# The workspace's code under Apache-2.0; stateright's MIT licence, whose
+# design the model checker follows, in LICENSE-stateright.
 license = "Apache-2.0 AND MIT"
 repository = "https://github.com/ultragraphdb/ultrastate"
 readme = "README.md"

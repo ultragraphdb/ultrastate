@@ -2,9 +2,6 @@
 //
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
-//
-// Ported from stateright 0.31 (MIT License, Copyright (c) 2018 Jonathan
-// Nadal and other Stateright contributors); see LICENSE-stateright.
 
 //! An explorer of a model's states, exhaustive by construction.
 //!
@@ -29,9 +26,14 @@
 //! the shortest list of answers, which [`replay`] replays as an ordinary
 //! test; [`side_by_side`] runs several explorations, one to a core.
 //!
-//! The crate is a port of stateright 0.31, with the techniques of
-//! longshore's explorer; README.md says what it keeps, what it drops and
-//! what it changes.
+//! # Acknowledgements
+//!
+//! The model checker is built on [stateright](https://github.com/stateright/stateright) 0.31,
+//! by Jonathan Nadal and the Stateright contributors. Its design and API, its properties, its
+//! search and symmetry reduction, and the linearizability and sequential-consistency testers
+//! are stateright's; its actor framework was ported and later removed as unused. The code is
+//! UltraState's own implementation of that design; stateright's MIT licence is in
+//! `LICENSE-stateright`. The world explorer follows Longshore's explorer.
 
 #![deny(unsafe_code)]
 

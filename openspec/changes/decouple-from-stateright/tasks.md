@@ -7,36 +7,36 @@
 
 ## 2. Delete what nobody uses
 
-- [ ] 2.1 The actor framework, the link, the registers, `VectorClock`, their tests, the ten examples and `choice`
-- [ ] 2.2 `Rewrite`, `RewritePlan`, `DenseNatMap`, `HashableHashMap`, `HashableHashSet`, the visitors, the reporters,
+- [x] 2.1 The actor framework, the link, the registers, `VectorClock`, their tests, the ten examples and `choice`
+- [x] 2.2 `Rewrite`, `RewritePlan`, `DenseNatMap`, `HashableHashMap`, `HashableHashSet`, the visitors, the reporters,
   `SequentialConsistencyTester`, `VecOp`, `VecRet`, and their tests
-- [ ] 2.3 The other tests of the crate pass
+- [x] 2.3 The other tests of the crate pass
 
 ## 3. Rewrite the model checker
 
-- [ ] 3.1 `Model`, `Property`, `Expectation`, `DiscoveryClassification`, `Representative`
-- [ ] 3.2 Fingerprints, the run, the pool and a thread's loop: breadth first by levels, depth first by stacks, on
+- [x] 3.1 `Model`, `Property`, `Expectation`, `DiscoveryClassification`, `Representative`
+- [x] 3.2 Fingerprints, the run, the pool and a thread's loop: breadth first by levels, depth first by stacks, on
   any number of threads (D3)
-- [ ] 3.3 `Path`, its replay and the recording of discoveries
-- [ ] 3.4 `CheckerBuilder`, `Checker` and the assertions
-- [ ] 3.5 The `eventually` check without fairness, and the entry of the fairness check
-- [ ] 3.6 Tests of the same behaviour on UltraState's own models in place of the tests that came from stateright; the
+- [x] 3.3 `Path`, its replay and the recording of discoveries
+- [x] 3.4 `CheckerBuilder`, `Checker` and the assertions
+- [x] 3.5 The `eventually` check without fairness, and the entry of the fairness check
+- [x] 3.6 Tests of the same behaviour on UltraState's own models in place of the tests that came from stateright; the
   tests named in `conformance/refused/checks.txt` keep their names
 
 ## 4. Rewrite the testers
 
-- [ ] 4.1 `SequentialSpec`, `ConsistencyTester` and `LinearizabilityTester`, with tests for each scenario of the
+- [x] 4.1 `SequentialSpec`, `ConsistencyTester` and `LinearizabilityTester`, with tests for each scenario of the
   requirement
 
 ## 5. Licence and documentation
 
-- [ ] 5.1 Keep `LICENSE-stateright` and `license = "Apache-2.0 AND MIT"`; each rewritten file drops the ported
+- [x] 5.1 Keep `LICENSE-stateright` and `license = "Apache-2.0 AND MIT"`; each rewritten file drops the ported
   notice and names the stateright design it follows in one doc line; a file still derived keeps its notice (D4)
-- [ ] 5.2 The crate's README says what the crate is and gains *Acknowledgements*; `lib.rs` gains the same paragraph;
+- [x] 5.2 The crate's README says what the crate is and gains *Acknowledgements*; `lib.rs` gains the same paragraph;
   `openspec/config.yaml` no longer calls the crate a port
 - [ ] 5.3 Name for the session that edits them the lines of the root `README.md` and of `book/` that call the crate a
   port
-- [ ] 5.4 `crates/ultrastate_sim` takes the workspace's `rust-version`
+- [x] 5.4 `crates/ultrastate_sim` takes the workspace's `rust-version`
 
 ## 6. Sameness
 

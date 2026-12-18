@@ -5,11 +5,9 @@ every state reachable within the model's boundary, or ends at a bound it
 was given and names it; no run ends because each property has a
 discovery.
 
-The crate is a port of [stateright](https://github.com/stateright/stateright)
-0.31, as the fork `marvin-hansen/stateright` has it (git `e13b7d8`). The
-ported files keep stateright's MIT notice ([`LICENSE-stateright`](LICENSE-stateright))
-beside the workspace's Apache-2.0 header. No compatibility with
-stateright's API is promised.
+The model checker's design and API follow
+[stateright](https://github.com/stateright/stateright); the implementation is
+UltraState's own. See [Acknowledgements](#acknowledgements).
 
 ## A run
 
@@ -117,93 +115,52 @@ assert_eq!(replay(&scenario, &answers).broken(), [property]);
 
 ## Tested
 
-Each example and each model the tests use carries a deliberate bug of its
-own kind, which its tests switch on: a Paxos acceptor that accepts below
-its promise, a transaction manager that commits before every resource
-manager prepared, a Raft server that votes twice in a term, registers that
-read a stale value or take a second write, a link that numbers a resend
-anew, a ledger that credits twice, and more. The checker must find each, on the shortest path
+The tests hold each engine to models small enough to count by hand: their
+state, event and step counts, their shortest paths, and their discoveries.
+Their models carry deliberate bugs that the tests switch on, such as a
+ledger that credits twice; the checker must find each, on the shortest path
 where it reports one, and must pass the model without it.
 `scripts/mutants.sh --crate ultrastate_sweep` mutates both engines: the
-frontier, the fingerprints, the merge audit, the bounds, the counts, and
-the arena and its copies; `--crate ultrastate_sim` the chooser and the
+pool of work, the fingerprints, the merge audit, the bounds, the counts,
+and the arena and its copies; `--crate ultrastate_sim` the chooser and the
 digest.
 
-## Kept
+## The model checker
 
-The `Model` trait, properties (`always`, `sometimes`, `eventually`),
-breadth- and depth-first checking on several threads, symmetry reduction (`Representative`, `Rewrite`, `RewritePlan`),
-visitors, reporters, the actor
-framework (`Actor`, `ActorModel`, `Network`, timers, crashes, random
-choices, `choice::Choice` of actors), the ordered reliable link, the
-register actors, the consistency testers (`LinearizabilityTester`,
-`SequentialConsistencyTester`) and their specs, `DenseNatMap`,
-`HashableHashMap`, `HashableHashSet`, `VectorClock`. Every stateright
-example is ported to `examples/`; each runs from its tests.
+- **Search.** Breadth first on several threads searches level by level: a
+  level is shared once every state of the one before is visited, so each
+  state is generated from a parent one step nearer the initial states. The
+  depth reported, the depth bound and the first discovery's path are those
+  of a shortest path, on any number of threads. Depth first follows the last
+  action offered first. Each thread takes blocks of states from a shared
+  pool and gives part of its frontier to threads that wait.
+- **States.** A state is merged on a 64-bit fingerprint of its
+  representative, under symmetry (`CheckerBuilder::symmetry`), or of itself.
+  The path to a state is a chain of action indices shared with its parent,
+  replayed from the model when a discovery is recorded, and checked to end
+  at the state's fingerprint. Initial states are indexed before the
+  boundary filters them.
+- **Discoveries.** The first discovery of each property is recorded and the
+  run goes on: a run ends only when every state within its bounds is
+  visited, or at a bound.
+- **Observer.** `CheckerBuilder::observer` takes an `ExpansionObserver`,
+  called once for each state expanded with the actions it offers, before
+  they are applied. The conformance checks of a generated cluster hold each
+  expanded state and its actions to a specification through it.
+- **Histories.** A `LinearizabilityTester` records the operations threads
+  invoke and what they return, and searches for an order of them that a
+  `SequentialSpec` accepts and that keeps real time; an operation still in
+  flight takes effect with the return the specification gives, or not at
+  all.
 
-## Dropped, and why
-
-| Dropped                                                        | Why                                                                     |
-|----------------------------------------------------------------|-------------------------------------------------------------------------|
-| The web Explorer (`serve`) and the on-demand checker behind it | A UI, not exploration; with it go `tiny_http` and `serde_json`          |
-| `spawn` (actors over UDP)                                      | Runs actors, explores nothing; with it go `crossbeam-utils` and `serde` |
-| The simulation checker and its `Chooser` (the `Chooser` here is longshore's) | Random walks are not exhaustive (G14); with it goes `rand`              |
-| `HasDiscoveries` / `finish_when`                               | Ending a run on discoveries is what G14 removes                         |
-| `format_action`, `format_step`, `as_svg`                       | Used by the Explorer only                                               |
-| `log`, `parking_lot`, `id-set`, `nohash-hasher`                | Replaced by `std` and a few lines each                                  |
-
-The dependencies left are `ahash` (fixed-seed fingerprints), `dashmap`
-(the set of fingerprints the threads share) and `choice` (heterogeneous
-actors under static dispatch).
-
-## Changed
-
-- **Exhaustive by construction.** Stateright stopped once every property
-  had a discovery, and expanded no state of a model without properties.
-  Here a discovery is recorded (the first, which breadth first is a
-  shortest) and the run goes on. Tests that relied on
-  the early stop (a recovery test whose counter grows without end) got a
-  boundary; counts that stateright reported for a stopped run (the
-  single-copy register with two servers: 54) are now the whole space (62).
-- **Bounds.** `target_state_count` and `target_max_depth` became
-  `max_states` and `max_depth`. A depth is the number of steps from an
-  initial state (stateright counted the initial state as depth 1 and did
-  not check the states at the bound). A bound reached fails the outcome.
-- **One sweep engine** for breadth and depth first; symmetry works in both (stateright's BFS ignored it).
-  Breadth first on several threads searches level by level: a level is offered once every
-  state of the one before is visited, so each state is generated from a parent one step
-  nearer the initial states. The depth reported, the depth bound and the first discovery's
-  path are then those of a shortest path, on any number of threads. The path to
-  each state on the frontier is
-  a chain shared with its parent, so depth-first runs hold `O(states)`
-  indices rather than a copy of each path. Initial states are indexed
-  before the boundary filters them, so a path replays when an earlier
-  initial state lies outside the boundary.
-- **Static dispatch.** A visitor is a type parameter of `CheckerBuilder`,
-  not a boxed trait object.
-- **An observer of expansions.** `CheckerBuilder::observer` takes an
-  `ExpansionObserver`, called once for each state expanded with the actions
-  it offers, before they are applied. A visitor is given a path, which the
-  checker replays from an initial state; an observer is given the state.
-  The conformance checks of a generated cluster hold each expanded state
-  and its actions to a specification through it.
-- **Layout and names.** One type per module, private fields with
-  constructors and getters (`Envelope::new`, `state.actor_states()`, …),
-  everything exported from the crate root. The ordered reliable link's
-  types are `OrlActor`, `OrlMsg`, `OrlState`, `OrlTimer`, `OrlStorage`.
-  `ActorModelAction`'s variants are ordered as the model sorts actions, so
-  the derived order is the sort.
-- **Fixes.** `Network::iter_all` on an ordered network repeated the first
-  message of a flow for ever; it now yields each message. An ordered
-  reliable link lost its wrapped actor's new state on a timer; it keeps it,
-  and passes random choices on instead of `todo!()`.
+### Liveness
 
 An `eventually` property's counterexample is a path from an initial state,
 on which the property never holds, that ends in a terminal state (one
 whose actions lead to no next state within the boundary) or returns to a
-state of the path and so loops forever. Stateright 0.31 missed both the
-loops and the finite paths through a state another path reached first.
-The check follows stateright PRs #88 and #89: once the search has ended,
+state of the path and so loops forever. A path through a state another
+path reached first counts as well. The check follows stateright PRs #88 and
+#89: once the search has ended,
 one more thread searches depth first through the states the search
 generated where the property does not hold; a cycle among them shows as
 an action back to a state on the current path.
@@ -274,3 +231,21 @@ rather than a vacuous pass. On a graph explored whole this happens only
 where the boundary cuts off every step of a fair class that stays enabled,
 since a component no step leaves takes every class it enables.
 `assert_discovery` checks that an `eventually` counterexample ends fairly.
+
+## Acknowledgements
+
+UltraState's model checker is built on
+[stateright](https://github.com/stateright/stateright) 0.31, by Jonathan
+Nadal and the Stateright contributors. UltraState took from it the model
+checker's design and API (`Model`, `Property`, `Checker`, `CheckerBuilder`,
+`Path`), its properties (`always`, `sometimes`, `eventually`), breadth- and
+depth-first search on several threads, symmetry reduction
+(`Representative`), the `eventually` and fairness checks of its PRs #88,
+#89, #90 and #94, the linearizability and sequential-consistency testers
+(`ConsistencyTester`, `LinearizabilityTester`, `SequentialSpec`), and the
+actor framework, which was ported and later removed as unused. The code
+here is UltraState's own implementation of that design; stateright's MIT
+licence is in [`LICENSE-stateright`](LICENSE-stateright).
+
+The world explorer follows Longshore's explorer (`longshore_explore`,
+Apache-2.0, by the same author).
