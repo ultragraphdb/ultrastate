@@ -2,8 +2,7 @@
 name = "ultrastate_sim"
 description = "A simulated disk, and the chooser that answers every random decision of a simulation or an exploration"
 edition.workspace = true
-# Longshore's tests depend on this crate, and Longshore promises 1.89.
-rust-version = "1.89"
+rust-version.workspace = true
 version.workspace = true
 license.workspace = true
 repository = "https://github.com/ultragraphdb/ultrastate"
