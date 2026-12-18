@@ -30,11 +30,13 @@
 
 ## 5. Licence and documentation
 
-- [ ] 5.1 `LICENSE-stateright` and the notices go; `license = "Apache-2.0"`; the crate's README and `lib.rs` say what
-  the crate is; `openspec/config.yaml` no longer calls it a port
-- [ ] 5.2 Name for the session that edits them the lines of the root `README.md` and of `book/` that mention
-  stateright
-- [ ] 5.3 `crates/ultrastate_sim` takes the workspace's `rust-version`
+- [ ] 5.1 Keep `LICENSE-stateright` and `license = "Apache-2.0 AND MIT"`; each rewritten file drops the ported
+  notice and names the stateright design it follows in one doc line; a file still derived keeps its notice (D4)
+- [ ] 5.2 The crate's README says what the crate is and gains *Acknowledgements*; `lib.rs` gains the same paragraph;
+  `openspec/config.yaml` no longer calls the crate a port
+- [ ] 5.3 Name for the session that edits them the lines of the root `README.md` and of `book/` that call the crate a
+  port
+- [ ] 5.4 `crates/ultrastate_sim` takes the workspace's `rust-version`
 
 ## 6. Sameness
 

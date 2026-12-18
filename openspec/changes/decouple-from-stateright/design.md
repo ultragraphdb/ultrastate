@@ -22,8 +22,9 @@ Generated code may not change and is not generated again, so the first two rows 
 ## Goals / Non-Goals
 
 **Goals:**
-- No code derived from stateright left in the repository, outside the history in `openspec/changes/archive` and
-  `openspec/notes`; the crate under Apache-2.0 alone.
+- No dependency on stateright and no code ported from it: every part kept is UltraState's own implementation.
+- Stateright's credit kept: its licence file, the crate's licence `Apache-2.0 AND MIT`, an acknowledgement in the README
+  and in `lib.rs`, and a line in each rewritten module naming the stateright design it follows.
 - The same API for every user above, and the same results: counts, discoveries, shortest paths.
 
 **Non-Goals:**
@@ -105,8 +106,13 @@ not copied and renamed.
 
 ### D4. Licence
 
-`LICENSE-stateright`, the MIT notices and the `AND MIT` of the crate's licence go. `openspec/config.yaml` and the
-crate's README stop calling it a port. History in archived changes and notes stays as written.
+Stateright is one of the projects UltraState is built on, and its credit stays. `LICENSE-stateright` and the licence
+`Apache-2.0 AND MIT` stay. A file written anew drops the notice of the ported file it replaces and keeps one doc line
+naming the stateright design it follows, for example: "The checker's design follows stateright's `Checker`". The API
+that stays (`Model`, `Property`, `Checker`, `CheckerBuilder`, the consistency tester) is stateright's design, and the
+module docs say so. A file whose code is still derived from stateright keeps its notice. The crate's README gets a
+section *Acknowledgements* and `lib.rs` a paragraph: stateright 0.31, Jonathan Nadal and the contributors, what
+UltraState took from it, and where its licence is. `openspec/config.yaml` stops calling the crate a port.
 
 ### D5. Sameness, shown in steps
 
@@ -139,7 +145,8 @@ Tests that came from stateright are replaced by tests of the same behaviour on U
 
 | Statement | How |
 |---|---|
-| No stateright code is left | By construction, each file written anew; checked by a search for the name and notice |
+| No ported stateright code is left | By construction, each file written anew; checked by a search for the notice |
+| Stateright is credited | Checked: the licence file, the manifest's licence, the README and `lib.rs` |
 | The checker reaches the same counts | Checked on the eight generated clusters and the crate's tests; not proved |
 | Breadth first finds shortest paths on any number of threads | By construction (levels); checked by tests |
 | The tester decides linearizability | Checked on histories with known answers; the search's argument is trusted |
@@ -151,7 +158,7 @@ Against Paul and Elder's *Miniature Guide to Critical Thinking*:
 
 | Element or standard | Finding | Met in |
 |---|---|---|
-| Purpose | A crate of UltraState's own, Apache-2.0 alone, with nothing its users need lost | Goals |
+| Purpose | Our own implementation, stateright credited, nothing its users need lost | Goals |
 | Question | Which parts are used, and can the rest be written anew to the same contract? | Context, D1 |
 | Information | Users measured by search in UltraState, its generated code, its templates and Longshore | Context |
 | Assumptions | Generated code and Longshore use only what the search found; their builds confirm it | D5 |

@@ -1,13 +1,20 @@
 ## ADDED Requirements
 
-### Requirement: UltraState's own explorer
-The crate `ultrastate_sweep` SHALL contain no code derived from stateright and SHALL be licensed under Apache-2.0
-alone. Its API used by generated check crates, by `ultrastate_codegen`'s templates and by Longshore SHALL keep its
-names, signatures and results.
+### Requirement: UltraState's own explorer, stateright credited
+The crate `ultrastate_sweep` SHALL neither depend on stateright nor contain code ported from it. It SHALL credit
+stateright, on whose design its model checker rests: it SHALL keep stateright's licence in `LICENSE-stateright`, the
+licence `Apache-2.0 AND MIT`, and an acknowledgement in its README and its crate documentation, and each module written
+anew after a stateright design SHALL name that design. Its API used by generated check crates, by
+`ultrastate_codegen`'s templates and by Longshore SHALL keep its names, signatures and results.
 
-#### Scenario: No notice left
-- **WHEN** the repository is searched for stateright's name and its MIT notice, outside archived changes and notes
-- **THEN** nothing is found, and the crate's manifest names the licence `Apache-2.0`
+#### Scenario: No ported code left
+- **WHEN** the crate's files are searched for stateright's MIT notice
+- **THEN** none carries it, and the crate depends on no stateright crate
+
+#### Scenario: Stateright credited
+- **WHEN** the crate is read
+- **THEN** `LICENSE-stateright` holds stateright's licence, the manifest names `Apache-2.0 AND MIT`, the README and the
+  crate documentation acknowledge stateright 0.31 and its authors, and each rewritten module names the design it follows
 
 #### Scenario: The generated clusters explored again
 - **WHEN** the plain check of each generated cluster explores it
