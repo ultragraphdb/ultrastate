@@ -6,5 +6,7 @@
 //! The traits.
 
 mod digest;
+mod gather;
 
 pub use digest::Digest;
+pub use gather::Gather;

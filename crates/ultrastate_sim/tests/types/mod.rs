@@ -8,7 +8,19 @@
 #[cfg(test)]
 mod chooser;
 #[cfg(test)]
+mod contents;
+#[cfg(test)]
 mod digester;
+#[cfg(test)]
+mod disk;
+#[cfg(test)]
+mod disk_config;
+#[cfg(test)]
+mod disk_faults;
+#[cfg(test)]
+mod fault;
+#[cfg(test)]
+mod open_flags;
 #[cfg(test)]
 mod prng;
 #[cfg(test)]

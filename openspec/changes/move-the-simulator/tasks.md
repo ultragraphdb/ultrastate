@@ -29,12 +29,12 @@ Groups 1 and 4 change Longshore and need the user's agreement there. Groups 1 an
 - [x] 2.3 `ultrastate_sweep` uses them and exports the same names; its tests pass unchanged, and `make check-receipts`
   lists the same 13 current receipts as before; `.cargo/mutants.toml`, `scripts/mutants.sh` and the README's table of
   crates name the new places
-- [ ] 2.4 The disk by plain calls, with `DiskError` (D6): files and directories, what is written and what is durable
-- [ ] 2.5 Power loss, with a prefix of a write or any of its sectors; end of the process; files opened for durable
+- [x] 2.4 The disk by plain calls, with `DiskError` (D6): files and directories, what is written and what is durable
+- [x] 2.5 Power loss, with a prefix of a write or any of its sectors; end of the process; files opened for durable
   writes; every fault by rate and by place, each documented with the real failure it stands for
-- [ ] 2.6 The digest of the disk, and the test mode that compares kept digests with fresh ones
-- [ ] 2.7 `contents()`, and a start from contents
-- [ ] 2.8 The count of writes and directory changes made durable for want of room
+- [x] 2.6 The digest of the disk, and the test mode that compares kept digests with fresh ones
+- [x] 2.7 `contents()`, and a start from contents
+- [x] 2.8 The count of writes and directory changes made durable for want of room
 - [ ] 2.9 Tests for each scenario of the specification, under an allocator that aborts; coverage near 100%; mutation
   testing of the new crate
 

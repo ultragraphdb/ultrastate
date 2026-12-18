@@ -12,11 +12,21 @@
 //! every answer to every decision and a list of answers replays as an
 //! ordinary test. A [`Digester`] folds what decides a world's future into
 //! 128 bits, and a part that leaves out its history implements [`Digest`].
+//!
+//! A [`Disk`] holds files and directories, with what is written apart from
+//! what is durable, and the faults of a real disk, each drawn at a rate or
+//! placed on an operation. Its [`Contents`] compare two disks by what they
+//! hold.
 
 #![deny(unsafe_code)]
 
+mod errors;
 mod traits;
 mod types;
 
-pub use traits::Digest;
-pub use types::{Asked, Branch, Chooser, Decision, Digester, Fault, Kind, Prng, Script};
+pub use errors::DiskError;
+pub use traits::{Digest, Gather};
+pub use types::{
+    Asked, Branch, Chooser, Contents, Decision, Digester, Disk, DiskConfig, DiskFaultCounters,
+    DiskFaults, Fault, Kind, OpenFlags, PlacedFault, Prng, Script, Status,
+};

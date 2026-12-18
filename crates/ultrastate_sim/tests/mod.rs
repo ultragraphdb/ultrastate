@@ -6,4 +6,10 @@
 //! Tests of `ultrastate_sim`, laid out as its sources are.
 
 #[cfg(test)]
+mod errors;
+#[cfg(test)]
+mod traits;
+#[cfg(test)]
 mod types;
+#[cfg(test)]
+mod utils_tests;
