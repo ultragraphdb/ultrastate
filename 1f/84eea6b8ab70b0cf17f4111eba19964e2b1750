@@ -1,0 +1,109 @@
+crates/ultrastate_sim/tests/types/disk/disk_power_tests.rs
+  s_ce6e3c551dabc7::t_e6373cb4dcb060 188
+  s_ce6e3c551dabc7::t_3bebdbefebc262 220-255
+  s_ce6e3c551dabc7::t_8ac5085e753592 166-187,189-219
+crates/ultrastate_sim/tests/types/disk/disk_ns_tests.rs
+  s_ce6e3c551dabc7::t_0e05f394f17f5b 154-155
+  s_ce6e3c551dabc7::t_b20bb07da65d51 150-153
+  s_ce6e3c551dabc7::t_2976e8506cb305 156,161-162
+crates/ultrastate_sim/tests/types/disk/disk_dirs_order_tests.rs
+  s_ce6e3c551dabc7::t_f1521f294a1a97 1-143,156-200,207-246,248,250-281
+  s_ce6e3c551dabc7::t_a429c9a9be6297 201-206
+  s_ce6e3c551dabc7::t_d45c223bf35378 144-155
+  s_ce6e3c551dabc7::t_a0817b307ec064 247,249
+crates/ultrastate_sim/tests/types/disk/disk_isolation_tests.rs
+  s_ce6e3c551dabc7::t_7d9c321401a45d 1-5,9-12,40,44-61,65-66,72-73,77-92,94-95,102,108-110,113
+  s_ce6e3c551dabc7::t_a99cd5172c3daa 62
+  s_ce6e3c551dabc7::t_2d3956d254bc96 74-76
+  s_1d6ef74d3b6a64::t_e7a27b2be6175a 16-18,20
+  s_ce6e3c551dabc7::t_ac7208fba3afba 6-8,13-15,19,21-39,41-43,63-64,93,96-99
+  s_ce6e3c551dabc7::t_28669f771c1b56 67-71,100-101,103-107,111-112
+crates/ultrastate_sim/tests/types/disk/disk_write_tests.rs
+  s_ce6e3c551dabc7::t_8006cbdfe5eba3 178-181
+  s_ce6e3c551dabc7::t_dc3a4de9da40a7 171-177,182-184
+  s_ce6e3c551dabc7::t_2d3956d254bc96 160-163
+  s_ce6e3c551dabc7::t_9b6fb3a1f0142e 143-159,164-170
+  s_ce6e3c551dabc7::t_bfc8be44be7d5a 128-142
+crates/ultrastate_sim/tests/types/disk/disk_log_tests.rs
+  s_ce6e3c551dabc7::t_e4abeca94dcd2a 8,257-279,284-321
+  s_ce6e3c551dabc7::t_bfc8be44be7d5a 280-283
+  s_ce6e3c551dabc7::t_54806369f89381 322-386
+crates/ultrastate_sim/tests/types/disk/mod.rs
+  s_ce6e3c551dabc7::t_7d9c321401a45d 23
+  s_ce6e3c551dabc7::t_d098d23b0c616b 14,24-26
+  s_ce6e3c551dabc7::t_f1521f294a1a97 15-20
+  s_ce6e3c551dabc7::t_5e8f70f81c57ad 13
+crates/ultrastate_sim/tests/types/disk/disk_dirs_reclaim_tests.rs
+  s_ce6e3c551dabc7::t_a429c9a9be6297 5
+  s_ce6e3c551dabc7::t_bfc8be44be7d5a 11-12
+  s_ce6e3c551dabc7::t_e78b45d618f20f 1-4,6-10,13-305
+crates/ultrastate_sim/tests/types/disk/disk_ops_tests.rs
+  s_ce6e3c551dabc7::t_bfc8be44be7d5a 231-290,314,324-330,332
+  s_ce6e3c551dabc7::t_2d3956d254bc96 297-300,331,333-334
+  s_ce6e3c551dabc7::t_9b6fb3a1f0142e 291-296,301-309,312-313,317,322,337,340
+  s_1d6ef74d3b6a64::t_2d4b29fd2ab36f 320,335,345
+  s_ce6e3c551dabc7::t_bc9a74116b98f2 310-311,315-316,318-319,321,323,336,338-339,341-344
+crates/ultrastate_sim/tests/types/disk/disk_contents_tests.rs
+  s_ce6e3c551dabc7::t_dc3a4de9da40a7 219-231
+  s_ce6e3c551dabc7::t_e9ed7073b025eb 8,186-218
+crates/ultrastate_sim/tests/types/disk/disk_log_read_tests.rs
+  s_ce6e3c551dabc7::t_617584990b2820 9
+  s_ce6e3c551dabc7::t_7f3ce45aa0d76a 14
+  s_ce6e3c551dabc7::t_d098d23b0c616b 1-8,10-13,15-185
+crates/ultrastate_sim/tests/types/contents/contents_tests.rs
+  s_ce6e3c551dabc7::t_b20bb07da65d51 27,100-105
+  s_ce6e3c551dabc7::t_c0f2abfae730d7 106
+crates/ultrastate_sim/tests/types/disk/disk_digest_tests.rs
+  s_ce6e3c551dabc7::t_e9ed7073b025eb 121-140
+crates/ultrastate_sim/tests/types/disk_fault_counters/disk_fault_counters_tests.rs
+  s_ce6e3c551dabc7::t_7174576fce2aed 63-67
+  s_ce6e3c551dabc7::t_0f994a8a0b655e 13-18,28,119
+  s_ce6e3c551dabc7::t_e9ed7073b025eb 1-12,19-27,29-52,54-62,68-118,120-141
+  s_ce6e3c551dabc7::t_e77a87085bdac9 53
+crates/ultrastate_sim/tests/types/disk_fault_counters/mod.rs
+  s_ce6e3c551dabc7::t_e9ed7073b025eb 1-9
+crates/ultrastate_sim/tests/utils_tests/disk.rs
+  s_ce6e3c551dabc7::t_e9ed7073b025eb 6-7,9,123-124,132-211
+crates/ultrastate_sim/tests/types/disk/disk_placed_tests.rs
+  s_ce6e3c551dabc7::t_9b6fb3a1f0142e 169-192
+crates/ultrastate_sim/tests/types/disk/disk_dirs_long_tests.rs
+  s_ce6e3c551dabc7::t_e691b006bce84b 1-4,6-10,13-171
+  s_ce6e3c551dabc7::t_a429c9a9be6297 5
+  s_ce6e3c551dabc7::t_817f8e62e75cee 11-12
+crates/ultrastate_sim/tests/types/disk/disk_open_tests.rs
+  s_ce6e3c551dabc7::t_9b6fb3a1f0142e 88-100,105-129,131,144,148,150,152,156-158,163
+  s_ce6e3c551dabc7::t_2d3956d254bc96 101-104
+  s_ce6e3c551dabc7::t_e10394b14d896a 130,132-143,145-147,149,151,153-155,159-162
+crates/ultrastate_sim/tests/types/mod.rs
+  s_ce6e3c551dabc7::t_e9ed7073b025eb 19-20
+crates/ultrastate_sim/tests/types/disk/disk_dirs_block_tests.rs
+  s_ce6e3c551dabc7::t_7a23d4d4892baa 125
+  s_ce6e3c551dabc7::t_429a44f57a4b06 11-121,132-135,139
+  s_ce6e3c551dabc7::t_2615fcb14a6687 1-10,122-124,126-131,136-138
+openspec/changes/move-the-simulator/tasks.md
+  s_ce6e3c551dabc7::t_a29dc17987c812 38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1f84eea6b8ab70b0cf17f4111eba19964e2b1750",
+  "prompts": {},
+  "sessions": {
+    "s_1d6ef74d3b6a64": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "664f1c86-0ccf-4c37-833d-27bdae53678e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    },
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
