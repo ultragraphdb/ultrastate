@@ -1,0 +1,42 @@
+crates/ultrastate_sweep/src/utils/sweep.rs
+  s_ce6e3c551dabc7::t_bb6363f568ee81 20,35,50,83,110,121,123,148,161,163,183
+crates/ultrastate_sweep/src/types/checker_builder/mod.rs
+  s_ce6e3c551dabc7::t_bb6363f568ee81 13,27,39,53,113
+crates/ultrastate_sweep/tests/types/checker/checker_tests.rs
+  s_ce6e3c551dabc7::t_318ce3a85c2583 12,16
+crates/ultrastate_sweep/tests/types/path/path_replay_tests.rs
+  s_ce6e3c551dabc7::t_aad4d977766475 15
+crates/ultrastate_sweep/Cargo.toml
+  s_ce6e3c551dabc7::t_8e9bfc812f3f27 18
+crates/ultrastate_sweep/src/traits/consistency_tester.rs
+  s_ce6e3c551dabc7::t_11cda68c103727 17
+crates/ultrastate_sweep/tests/utils/sweep_tests.rs
+  s_ce6e3c551dabc7::t_f4cdc432749b60 148-151
+  s_ce6e3c551dabc7::t_cf39813ee8054d 13,131,137,141
+crates/ultrastate_sweep/src/traits/model.rs
+  s_ce6e3c551dabc7::t_11cda68c103727 18
+crates/ultrastate_sweep/tests/types/checker/checker_drop_tests.rs
+  s_ce6e3c551dabc7::t_aad4d977766475 6,8
+crates/ultrastate_sweep/src/types/checker_builder/checker_builder_spawn.rs
+  s_ce6e3c551dabc7::t_bb6363f568ee81 14,18,27,34,49
+crates/ultrastate_sweep/src/lib.rs
+  s_ce6e3c551dabc7::t_8e9bfc812f3f27 21-22,45-46,51-54
+crates/ultrastate_sweep/src/traits/expansion_observer.rs
+  s_ce6e3c551dabc7::t_11cda68c103727 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "34bf0cb38fca7bb40562db241553779530738d09",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
