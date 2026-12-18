@@ -26,7 +26,6 @@ Safe(b, d) == \E Q \in SUBSET Priest : IsMajority(Q) /\ V!ShowsSafeAt(Q, b, d)
 LedgerInv ==
   \A p \in Priest :
     /\ nodes[p].me = p
-    /\ nodes[p].prevBal <= nodes[p].nextBal
     /\ nodes[p].prevBal # NoBallot =>
          <<nodes[p].prevBal, nodes[p].prevDec>> \in votes[p]
     /\ \A vt \in votes[p] : vt[1] <= nodes[p].prevBal

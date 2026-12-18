@@ -71,7 +71,7 @@ scripts/install-tlapm.sh                     # once: builds tlapm; needs opam wi
 TLA_RS=/path/to/tla-rs make check-proofs     # every proof without a current record
 ```
 
-[`scripts/proof-gate.py`](../../../../scripts/proof-gate.py) checks every obligation, 1,524 of them here,
+[`scripts/proof-gate.py`](../../../../scripts/proof-gate.py) checks every obligation, 1,519 of them here,
 from an empty cache, with one pinned commit of `tlapm`. It also refuses what `tlapm` accepts: a citation of
 a theorem without a checked proof, and an assumption that `assumptions.txt` does not list.
 

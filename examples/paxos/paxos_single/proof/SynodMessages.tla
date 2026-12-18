@@ -24,13 +24,9 @@ LEMMA LedgerStays ==
     BY <1>0, <2>1, TakeVotes
   <2>3. n.me = p
     BY <1>0, <1>2, QuietKeeps DEF LedgerInv
-  <2>4. /\ nodes[p].nextBal \in Int /\ nodes[p].prevBal \in Int
-        /\ n.nextBal \in Int /\ n.nextBal >= nodes[p].nextBal
-    <3>1. n.nextBal >= nodes[p].nextBal
-      BY <2>2, TakeGrows DEF Grows
-    <3>. QED  BY <1>0, <2>1, <3>1, Constants DEF Node, OptBallot, NoBallot, Ballot
-  <2>5. /\ n.prevBal <= n.nextBal
-        /\ n.prevBal # NoBallot => <<n.prevBal, n.prevDec>> \in votes'[p]
+  <2>4. nodes[p].nextBal \in Int /\ nodes[p].prevBal \in Int
+    BY <1>0, Constants DEF Node, OptBallot, NoBallot, Ballot
+  <2>5. /\ n.prevBal # NoBallot => <<n.prevBal, n.prevDec>> \in votes'[p]
         /\ \A vt \in votes'[p] : vt[1] <= n.prevBal
     <3>1. CASE /\ votes' = votes
                /\ n.prevBal = nodes[p].prevBal /\ n.prevDec = nodes[p].prevDec

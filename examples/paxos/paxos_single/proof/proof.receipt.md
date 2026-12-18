@@ -11,21 +11,21 @@ Written by `scripts/proof-gate.py` after every proof below passed. `make check-r
 | `SynodBallots` | 395 |
 | `SynodInvariant` | 0 |
 | `SynodMajorities` | 94 |
-| `SynodMessages` | 253 |
+| `SynodMessages` | 248 |
 | `SynodProof` | 161 |
 | `SynodStable` | 173 |
 | `SynodSteps` | 251 |
 | `VotingProof` | 197 |
-| Total | 1,524 |
+| Total | 1,519 |
 
 ## Sources
 
 - Proof `SynodAssumptions.cfg`: `cbe6781659d955c8377d1b80c7a4a93c31d4710204e578e83c4f8576fd62bc17`
 - Proof `SynodAssumptions.tla`: `b3dedbf36d75626a41a6d79303a01fcf15be3fc799e6a7f9e00d2f5c559c81da`
 - Proof `SynodBallots.tla`: `5b97a9b1ff0d5d480de892e132168eaeedc4b9bc89b427bbde7f54f02a259569`
-- Proof `SynodInvariant.tla`: `ad4af04c896026ffd12c3b6618c4019c52cc59f03ba289f4672bd87dca8a1595`
+- Proof `SynodInvariant.tla`: `a188dde7b25aefa02f5ace378ec0576ad571de3ecb181582abaf3823f001a835`
 - Proof `SynodMajorities.tla`: `f250d57a328e7a3ce6b11e74c2abd91bbcef00ff5c75a436f8d3b3e04834e139`
-- Proof `SynodMessages.tla`: `d2a15a7b15c0118528f7f114b6ad7b4ae5828be156fa6a6e699e050f7791df20`
+- Proof `SynodMessages.tla`: `fa6db79c1879833a409d3112a2b44669bb901b0bdd07547876a70bb32726a4a1`
 - Proof `SynodProof.tla`: `e914efe8fa3a9aa4b82bfd4b691ef28439d468364722497135eddfccb18a4754`
 - Proof `SynodStable.tla`: `067a24098dcbc9497ffb1cd2796d3233b4e7babaf7129a75025d6f93426df653`
 - Proof `SynodSteps.tla`: `80b65d0f0dc140799cab27c1f3ec1dd9c5343d11229bbef2e58589a69c3f91ac`
@@ -42,4 +42,4 @@ Written by `scripts/proof-gate.py` after every proof below passed. `make check-r
 - Refused errors `conformance/refused/proofs.txt`: `0b28612bb4309a4cc6375c8fa5dd25a365928faafc43285529418f957e346b1b`
 
 The `tla-rs` version is the one the repository pins, not a reading of the binary that ran. The gate refuses a `tlapm` that reports another version than the one above.
-Content: f0758df6953c39dfc494cc05845656b7812853f668f18208d9a6323c45c80b3a
+Content: 6dc54810692cf985cef725e7b4ab952cf168f26dfa1d79059a88b26842a0a6c1
