@@ -188,6 +188,22 @@ of its protocol, such as changing the group's members. Each example lists what i
 [`RELATED_WORK.md`](RELATED_WORK.md) compares UltraState with other ways from a specification to code.
 [`AGENTS.md`](AGENTS.md) holds the conventions for contributing, and `make` lists the targets.
 
+## Acknowledgements
+
+UltraState is built on [stateright](https://github.com/stateright/stateright), by Jonathan Nadal and the stateright
+contributors. Its model checker gave `ultrastate_sweep` its design and its API: models and their properties, the
+multi-threaded search, symmetry reduction, and the linearizability and sequential-consistency testers. Without
+stateright, exploring every state of a generated protocol would have begun from nothing. `ultrastate_sweep` began as a
+port of stateright 0.31. It depends on no stateright crate, and the code that comes from stateright keeps its MIT
+notice.
+
+`ultrastate_statechart` draws its machines in the Linear Statechart Notation by Miro Samek (Quantum Leaps), described in
+the paper "State Machine Modeling for the AI Era: The Linear Statechart Notation" (2026,
+[doi:10.5281/zenodo.24519410](https://doi.org/10.5281/zenodo.24519410); a copy is in
+[`crates/ultrastate_statechart/paper`](crates/ultrastate_statechart/paper)) and shown in Quantum Leaps' interactive demo
+[ai-statechart](https://github.com/QuantumLeaps/ai-statechart). The notation gives the crate's drawing its rows, rails
+and lanes, so that a person and an AI can review the same machine as text.
+
 ## License
 
 [Apache 2.0](LICENSE). Files ported from stateright also keep its

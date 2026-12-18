@@ -11,3 +11,15 @@ in the Linear Statechart Notation (M. Samek, 2026).
 declaration, what a machine does with an event, what the compiler
 refuses, how to read and review the drawing, coverage, the QModel export,
 and what is not supported.
+
+## Acknowledgements
+
+The drawing follows the Linear Statechart Notation by Miro Samek,
+Quantum Leaps: "State Machine Modeling for the AI Era: The Linear
+Statechart Notation", preprint, 2026,
+[doi:10.5281/zenodo.24519410](https://doi.org/10.5281/zenodo.24519410),
+licensed CC BY 4.0; a copy is in
+[`paper/`](paper/Samek-2026-Linear-Statechart-Notation.pdf). Quantum
+Leaps' [ai-statechart](https://github.com/QuantumLeaps/ai-statechart)
+shows the notation in an interactive demo. Rows, rails, lanes and
+folding come from that work.
