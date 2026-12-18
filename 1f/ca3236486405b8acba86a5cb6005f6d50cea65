@@ -1,0 +1,41 @@
+docs/PROOF_TRANSFER.md
+  s_c15091f91f5ab8::t_7302cecbfc1e7a 396
+conformance/README.md
+  s_c15091f91f5ab8::t_7302cecbfc1e7a 48
+conformance/expected.tsv
+  s_c15091f91f5ab8::t_956ff00a4f7752 40
+examples/paxos/paxos_single/spec/config/MCSynodClusterB3.cfg
+  s_c15091f91f5ab8::t_cbb9a732400593 1-9
+examples/paxos/paxos_single/spec/config/MCSynodClusterB3.tla
+  s_c15091f91f5ab8::t_78568fa4d510f7 65
+  s_c15091f91f5ab8::t_cbb9a732400593 1-64,66-79
+README.md
+  s_c15091f91f5ab8::t_7302cecbfc1e7a 134
+examples/paxos/paxos_single/proof/README.md
+  s_c15091f91f5ab8::t_7302cecbfc1e7a 36-38
+examples/paxos/paxos_single/paper/README.md
+  s_c15091f91f5ab8::t_7302cecbfc1e7a 25,37
+  s_c15091f91f5ab8::t_664f9ffe27d9a9 30-36,38,42
+  s_c15091f91f5ab8::t_cf9249aa976101 39-41
+  s_c15091f91f5ab8::t_b036e4bb6f9955 43
+examples/paxos/paxos_single/paper/TRACEABILITY.md
+  s_c15091f91f5ab8::t_7302cecbfc1e7a 160-162
+examples/paxos/paxos_single/spec/README.md
+  s_c15091f91f5ab8::t_7302cecbfc1e7a 23-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1fca3236486405b8acba86a5cb6005f6d50cea65",
+  "prompts": {},
+  "sessions": {
+    "s_c15091f91f5ab8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8c77c637-3ad0-4125-a94f-bcafbd1ec464",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
