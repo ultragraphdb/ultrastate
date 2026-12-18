@@ -20,6 +20,12 @@
   `.cfg`, its bug control. `make receipt-synod-larger` checks crates
   generated from them and writes their receipt; the nightly run does so
   when that receipt is stale.
+- `MCSynodClusterB3.tla` and `.cfg`: one behaviour of the cluster, with
+  ballots 0–2, taken step by step from a script of 38 steps. `TypeOK` and
+  `Consistent` hold in its 39 states, and the last violates `B3AsStated`,
+  the paper's B3 with a ballot's quorum the set `Q` of Start Polling
+  ([`../paper/README.md`](../paper/README.md)). The conformance gate runs
+  it on every push.
 - [`lib`](lib): the modules imported, with their sources.
 
 Checked with `tla-rs` at commit `f1f6c66`, from `config/`:

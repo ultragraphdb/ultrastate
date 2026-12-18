@@ -45,6 +45,7 @@ TLC's, as TLC prints them:
 | `SynodCluster` | TLC 2.19 on OpenJDK 27.0.1.1, at 8 workers, 2026-12-13: 122 s, peak 5,722 MB |
 | `SynodClusterBuggy`, `ParliamentCluster`, `ParliamentClusterBuggy`, `RaftCluster`, `RaftClusterBuggy` | TLC 2026.12.16 (rev `7c00e6c`) on OpenJDK 27.0.1.1, 2026-12-16: `ParliamentCluster` at 6 workers (201 s), the others at one (`RaftCluster` 194 s) |
 | The eight of `raft_sessions`, `raft_reads` and `raft_transfer` | TLC 2026.12.16 (rev `7c00e6c`), 2026-12-17 |
+| `SynodClusterB3` | TLC 2026.12.16 (rev `7c00e6c`) on OpenJDK 27.0.1.1, at one worker, 2026-12-18 |
 
 `TCommitDeadlock` checks deadlock: it is `TCommit.cfg` with `CHECK_DEADLOCK TRUE`, and TCommit stops
 once every resource manager has decided. Ten of the 15 evaluated models check deadlock too, since

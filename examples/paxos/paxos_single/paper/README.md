@@ -22,10 +22,24 @@ relation to computer science); liveness.
 
 | Where                     | Claim                                                                   |
 |---------------------------|-------------------------------------------------------------------------|
-| §2.1                      | B1(𝓑), B2(𝓑) and B3(𝓑) hold of every reachable cluster                  |
+| §2.1                      | B1(𝓑), B2(𝓑) and B3(𝓑) hold of every reachable cluster. B3 is **false** as stated; see below |
 | §2.1, Lemma and Theorem 1 | two successful ballots are for the same decree                          |
 | §2.1, Theorem 2           | a new ballot whose quorum meets every earlier ballot's quorum (`Q ∩ B_qrm ≠ ∅`) keeps B1–B3 |
 | Appendix A2               | whenever `outcome[p]` and `outcome[q]` are both written, they are equal |
+
+B3 requires a ballot's decree to be that of the greatest earlier vote among its quorum, and step 3 of §2.3 chooses the
+decree so. Start Polling of A1 does not: the president chooses as quorum `Q` any majority of the priests who reported,
+and takes the decree of the greatest vote in `prevVotes[p]`, which a priest outside `Q` may have reported. A2 argues
+that I4 keeps B3 across Start Polling, but I4 constrains each reported vote and not the choice among them.
+`MCSynodClusterB3.cfg` of [`../spec/config`](../spec/config) reaches such a state in 38 steps: priest 2 polls `{0, 2}`
+in ballot 2 for decree 1, that of priest 1's vote in ballot 1, though the greatest vote of `{0, 2}` is priest 2's in
+ballot 0, for decree 0.
+
+The protocol stays consistent. The Lemma's argument reads the quorum twice: it meets every earlier quorum, and its
+greatest earlier vote is for the ballot's decree. Any majority serves for both in the quorum's place, and the priests
+who reported are a majority whose greatest vote Start Polling takes. The proofs of [`../proof`](../proof) state that
+in place of B3 (`Safe` of `SynodInvariant.tla`) and prove the consistency for every number of priests.
+[`../../paxos_multi`](../../paxos_multi) polls every legislator who reported, so its quorum is that majority.
 
 ## State kept across a crash
 

@@ -393,7 +393,7 @@ An error in one of these could make the theorem false although every check passe
 - **`tlapm` and its provers**, Z3, Zenon and Isabelle, for **A**.
 - **`tla-rs`**, which parses the specification and evaluates `Step` for **B**; and that it and `tlapm`
   understand these modules alike. Its model checking is compared with that of TLC
-  [on 31 models](../conformance).
+  [on 32 models](../conformance).
 - **The two analyses of reads.** They are programs, tested and reviewed but not proved. The check tests
   both again on 20,000 random nodes for each arm: the arm must give the same result when the unread fields
   are drawn anew, and `step` must agree with `Step` on both draws.

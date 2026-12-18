@@ -157,8 +157,9 @@ Every public item of the core, and each crate-private item that names a definiti
    greatest vote in `prevVotes[p]`, and a priest outside `Q` may have reported it. With 3 priests and ballots
    0–2, priest 2 polls `Q = {0, 2}` for decree 1, that of priest 1's vote in ballot 1, though the greatest vote
    of `Q` is priest 2's in ballot 0, for decree 0. `Safe` of `SynodInvariant.tla` holds in its place: the
-   priests who reported, a majority, show the decree safe. The models checked have ballots 0–1, which cannot
-   reach such a state. No definition states Theorem 2, and no check establishes it.
+   priests who reported, a majority, show the decree safe. `MCSynodClusterB3.cfg` of
+   [`../spec/config`](../spec/config) reaches the state by a script of 38 steps and violates `B3AsStated` there;
+   the other models have ballots 0–1, which cannot reach it. No definition states Theorem 2, and no check establishes it.
 3. **Citations of the generated code.** No definition names `NodeOut`: its doc says so and cites `Quiet`,
    the first definition that builds the record. `SynodCluster` cites `VARIABLES`, which declares its fields,
    and each getter, `MessageSet` and `BallotDecreeSet` cite the conjunct of `TypeOK` that types the variable.

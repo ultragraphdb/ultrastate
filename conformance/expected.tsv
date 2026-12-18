@@ -37,6 +37,7 @@ RTHourClock	conformance/models/SpecifyingSystems/RealTime	MCRealTimeHourClock.tl
 TCommitDeadlock	conformance/models/transaction_commit	TCommit.tla	TCommitDeadlock.cfg	-	deadlock	-	30	85	5	4	ci	tlaplus/Examples efba04f, config with deadlock checking on	TLC 2.19, 2026-12-13
 SynodCluster	examples/paxos/paxos_single	MCSynodCluster.tla	MCSynodCluster.cfg	-	pass	-	3085868	15662382	59	-	scheduled	ultrastate 607914a	TLC 2.19, 2026-12-13
 SynodClusterBuggy	examples/paxos/paxos_single	MCSynodClusterBuggy.tla	MCSynodClusterBuggy.cfg	-	action property	line 174, col 17 to line 174, col 42 of module Voting	20792	86029	16	16	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
+SynodClusterB3	examples/paxos/paxos_single	MCSynodClusterB3.tla	MCSynodClusterB3.cfg	-	invariant	B3AsStated	39	39	39	39	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-18
 ParliamentCluster	examples/paxos/paxos_multi	MCParliamentCluster.tla	MCParliamentCluster.cfg	-	pass	-	3058495	21995972	36	-	scheduled	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
 ParliamentClusterBuggy	examples/paxos/paxos_multi	MCParliamentClusterBuggy.tla	MCParliamentClusterBuggy.cfg	-	invariant	Ordering	46106	274506	17	17	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
 RaftCluster	examples/raft/raft_core	MCRaftCluster.tla	MCRaftCluster.cfg	-	pass	-	403101	3828559	25	-	scheduled	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16

@@ -33,7 +33,9 @@ quorums of which every two share an acceptor:
 | `VotingInvariant` | `Voting`'s own invariant `Inv` holds in every state |
 
 **Not proved:** that a decree is ever chosen, and that the specification describes Paxos as intended;
-[`../paper/README.md`](../paper/README.md) lists its departures from the paper.
+[`../paper/README.md`](../paper/README.md) lists its departures from the paper. B3 of §2.1 is not proved either: it is
+false of the specification when a ballot's quorum is the set `Q` of Start Polling, as that README shows. `Safe` of
+`SynodInvariant.tla` stands in its place: some majority shows the decree safe, here the priests who reported.
 
 ## What the proofs rest on
 

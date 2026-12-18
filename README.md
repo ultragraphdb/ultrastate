@@ -131,7 +131,7 @@ The exploration finds it, and the example's specification repairs it.
 - **The proofs.** They rely on TLAPS, the TLA+ proof system, and its provers.
 - **The tools.** `tla-rs` reads the specification and serves as the reference in the comparison, so an
   error in it could affect both sides. Its results are compared with those of TLC, the standard TLA+
-  checker, [on 31 models](conformance); Viewstamped Replication is not among them. `rustc` is
+  checker, [on 32 models](conformance); Viewstamped Replication is not among them. `rustc` is
   trusted too.
 - **The comparison.** Two programs find which fields of a node each step reads, in the specification and
   in the Rust. They are tested, not proved.
