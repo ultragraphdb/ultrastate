@@ -1,0 +1,46 @@
+## 1. Before any change
+
+- [x] 1.1 Record the plain exploration of the eight generated clusters (states, events, steps, depth, time), the
+  tests of `ultrastate_sweep`, and the current receipts of `make check-receipts`
+- [x] 1.2 Search UltraState, its generated code, `ultrastate_codegen`'s templates and Longshore for every name of the
+  crate they use (design, Context)
+
+## 2. Delete what nobody uses
+
+- [ ] 2.1 The actor framework, the link, the registers, `VectorClock`, their tests, the ten examples and `choice`
+- [ ] 2.2 `Rewrite`, `RewritePlan`, `DenseNatMap`, `HashableHashMap`, `HashableHashSet`, the visitors, the reporters,
+  `SequentialConsistencyTester`, `VecOp`, `VecRet`, and their tests
+- [ ] 2.3 The other tests of the crate pass
+
+## 3. Rewrite the model checker
+
+- [ ] 3.1 `Model`, `Property`, `Expectation`, `DiscoveryClassification`, `Representative`
+- [ ] 3.2 Fingerprints, the run, the pool and a thread's loop: breadth first by levels, depth first by stacks, on
+  any number of threads (D3)
+- [ ] 3.3 `Path`, its replay and the recording of discoveries
+- [ ] 3.4 `CheckerBuilder`, `Checker` and the assertions
+- [ ] 3.5 The `eventually` check without fairness, and the entry of the fairness check
+- [ ] 3.6 Tests of the same behaviour on UltraState's own models in place of the tests that came from stateright; the
+  tests named in `conformance/refused/checks.txt` keep their names
+
+## 4. Rewrite the testers
+
+- [ ] 4.1 `SequentialSpec`, `ConsistencyTester` and `LinearizabilityTester`, with tests for each scenario of the
+  requirement
+
+## 5. Licence and documentation
+
+- [ ] 5.1 `LICENSE-stateright` and the notices go; `license = "Apache-2.0"`; the crate's README and `lib.rs` say what
+  the crate is; `openspec/config.yaml` no longer calls it a port
+- [ ] 5.2 Name for the session that edits them the lines of the root `README.md` and of `book/` that mention
+  stateright
+- [ ] 5.3 `crates/ultrastate_sim` takes the workspace's `rust-version`
+
+## 6. Sameness
+
+- [ ] 6.1 The eight plain explorations reach the counts of 1.1, in no more time
+- [ ] 6.2 `cargo test --workspace`, clippy with `-D warnings`, `cargo doc` without warnings, the licence headers,
+  and `make check-receipts` with the receipts of 1.1 current
+- [ ] 6.3 A scratch copy of Longshore, patched to this working copy, builds; the tests of `longshore_mailbox` and
+  `longshore_s3` build
+- [ ] 6.4 Mutation testing of the rewritten modules; equivalent mutants listed with their measurement
