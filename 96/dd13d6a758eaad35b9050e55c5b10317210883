@@ -1,0 +1,27 @@
+crates/ultrastate_sweep/Cargo.toml
+  s_ce6e3c551dabc7::t_dfae5f31aef651 3,7-8
+crates/ultrastate_sweep/README.md
+  s_ce6e3c551dabc7::t_deef6cfeae5c03 8-10,118-121,124-125,128-156,161-163,234-251
+crates/ultrastate_sweep/src/lib.rs
+  s_ce6e3c551dabc7::t_dfae5f31aef651 29-36
+openspec/config.yaml
+  s_ce6e3c551dabc7::t_ef726dbec457d2 15
+openspec/changes/decouple-from-stateright/tasks.md
+  s_ce6e3c551dabc7::t_a38ab93fd1c803 10-11,13,17-18,20-23,28,33,35,39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "96dd13d6a758eaad35b9050e55c5b10317210883",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
