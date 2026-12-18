@@ -120,7 +120,7 @@ was explored. Raft's core comes first: it is the smallest, and its votes store a
 
 ## After the move
 
-The change [`move-the-simulator`](../changes/move-the-simulator/design.md) repeats levels 1 and 2 at each of its steps
+The change [`move-the-simulator`](../changes/archive/2026-12-18-move-the-simulator/design.md) repeats levels 1 and 2 at each of its steps
 (D8). Measured on 2026-12-18 on the same machine, which another exploration shared, so the times are rough.
 
 **Step 4a, Longshore without its feature `sim`** (commit `38ea7ff9`, the simulator in the crate `longshore_sim`): the

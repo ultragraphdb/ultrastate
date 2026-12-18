@@ -25,7 +25,7 @@ note rests on reading the code and the notes of Longshore (`8ea679a8`), UltraGra
 ## Decided on 2026-12-17
 
 1. **The simulator moves** from Longshore into UltraState. After the trial, this was approved as the next step. Its
-   change is [`move-the-simulator`](../changes/move-the-simulator/proposal.md).
+   change is [`move-the-simulator`](../changes/archive/2026-12-18-move-the-simulator/proposal.md).
 2. **UltraState simulates whole clusters** with their disks and networks.
 3. **Longshore is specified and proved** as far as possible: the cache, files, the S3 client, TCP.
 4. **A new key-value store is built in UltraGraphDB,** which runs on its own or as part of the database. It is the first
