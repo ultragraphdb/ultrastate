@@ -1,0 +1,24 @@
+openspec/notes/2026-12-17-one-node-on-a-simulated-disk.md
+  s_ce6e3c551dabc7::t_760b90f17112d5 15-16
+  s_ce6e3c551dabc7::t_d07a99e9db2aa0 185-187
+openspec/specs/node_program/spec.md
+  s_ce6e3c551dabc7::t_760b90f17112d5 82,85-86
+openspec/specs/ultrastate_sim/spec.md
+  s_ce6e3c551dabc7::t_760b90f17112d5 5-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c20f98d84a2ae117b73592fdaeacc85dfe168f15",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
