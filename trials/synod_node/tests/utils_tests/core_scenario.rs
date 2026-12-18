@@ -8,9 +8,9 @@
 use super::Arrivals;
 use longshore_common::digest::Digester;
 use longshore_explore::{Bounds, Scenario, Seen, Stepped};
-use longshore_sim::choose::{Chooser, Kind};
 use paxos_single::{init_node, step, Event, Node};
 use std::sync::Arc;
+use ultrastate_sim::{Chooser, Kind};
 
 /// Node `me` without a program or a disk: the explorer picks among the events of `arrivals` and the
 /// restart.

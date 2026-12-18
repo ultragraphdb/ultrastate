@@ -37,11 +37,7 @@ const START: usize = 10;
 #[test]
 fn level_2_the_program_keeps_the_rules_if_one_call_fails() {
     for (me, storing) in PRIEST.into_iter().zip([LEADS, LEADS, FOLLOWS]) {
-        let allowed = Allowed {
-            events: 1,
-            exits: 1,
-            time: Duration::from_secs(600),
-        };
+        let allowed = Allowed::new(1, 1, Duration::from_secs(600));
         let all = Exploration::of(me, Root::new_machine(true), allowed);
         let all = all.unwrap_or_else(|broken| panic!("{broken}"));
         println!("level 2, node {me}: {all}");

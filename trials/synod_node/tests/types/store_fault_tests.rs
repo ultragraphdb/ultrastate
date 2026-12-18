@@ -6,8 +6,8 @@
 //! Tests of `Store` on a disk that reports a failure, for each row of the design's table of faults.
 
 use crate::utils_tests::{identity, settle_store, Crash, SimNodeIo};
-use longshore_sim::PlacedFault;
 use synod_node::{Store, StoreStatus, StoredNode};
+use ultrastate_sim::PlacedFault;
 
 const OLD: StoredNode = StoredNode::from_fields([-1; 5]);
 const NEW: StoredNode = StoredNode::from_fields([1; 5]);

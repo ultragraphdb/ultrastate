@@ -6,9 +6,9 @@
 //! Tests of `SynodProgram`.
 
 use crate::utils_tests::{identity, settle, Crash, Happened, SimNodeIo};
-use longshore_sim::PlacedFault;
 use paxos_single::{init_node, LocalEvent, Message, PRIEST};
 use synod_node::{Busy, DiskOp, Finished, Frame, FrameError, ReceiveError, Status, SynodProgram};
+use ultrastate_sim::PlacedFault;
 
 /// Node `me`, started for the first time.
 fn started(me: i32) -> (SynodProgram, SimNodeIo) {

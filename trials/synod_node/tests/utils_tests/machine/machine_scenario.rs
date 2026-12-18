@@ -8,8 +8,8 @@
 use super::{Layer, Machine, Root, Rule};
 use longshore_common::digest::{Digest, Digester};
 use longshore_explore::{Bounds, Scenario, Seen, Stepped};
-use longshore_sim::choose::{Chooser, Kind, Script};
 use std::sync::Arc;
+use ultrastate_sim::{Chooser, Kind, Script};
 
 /// From each of `roots`, every run of the machine to its next root.
 #[derive(Clone)]

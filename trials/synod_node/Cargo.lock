@@ -155,12 +155,12 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 [[package]]
 name = "longshore_common"
 version = "0.5.0"
-source = "git+https://github.com/marvin-hansen/longshore?rev=38ea7ff90f7ac598c1609d69b34c02da2531b3dd#38ea7ff90f7ac598c1609d69b34c02da2531b3dd"
+source = "git+https://github.com/marvin-hansen/longshore?rev=19e8eb8f037534d1ffc9851377ad2d9c2c1e5919#19e8eb8f037534d1ffc9851377ad2d9c2c1e5919"
 
 [[package]]
 name = "longshore_explore"
 version = "0.5.0"
-source = "git+https://github.com/marvin-hansen/longshore?rev=38ea7ff90f7ac598c1609d69b34c02da2531b3dd#38ea7ff90f7ac598c1609d69b34c02da2531b3dd"
+source = "git+https://github.com/marvin-hansen/longshore?rev=19e8eb8f037534d1ffc9851377ad2d9c2c1e5919#19e8eb8f037534d1ffc9851377ad2d9c2c1e5919"
 dependencies = [
  "longshore_common",
  "longshore_sim",
@@ -170,9 +170,10 @@ dependencies = [
 [[package]]
 name = "longshore_sim"
 version = "0.5.0"
-source = "git+https://github.com/marvin-hansen/longshore?rev=38ea7ff90f7ac598c1609d69b34c02da2531b3dd#38ea7ff90f7ac598c1609d69b34c02da2531b3dd"
+source = "git+https://github.com/marvin-hansen/longshore?rev=19e8eb8f037534d1ffc9851377ad2d9c2c1e5919#19e8eb8f037534d1ffc9851377ad2d9c2c1e5919"
 dependencies = [
  "longshore_common",
+ "ultrastate_sim",
 ]
 
 [[package]]
@@ -405,8 +406,8 @@ version = "0.1.0"
 dependencies = [
  "longshore_common",
  "longshore_explore",
- "longshore_sim",
  "paxos_single",
+ "ultrastate_sim",
  "ultrastate_sweep",
 ]
 

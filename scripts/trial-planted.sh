@@ -25,7 +25,7 @@ planted_main() {
         set -- $(planted_names "$trial")
     fi
     for name in "$@"; do
-        output=$(RUSTFLAGS="--cfg longshore_explore --cfg ultrastate_mutant=\"$name\"" \
+        output=$(RUSTFLAGS="--cfg longshore_explore --cfg ultrastate_explore --cfg ultrastate_mutant=\"$name\"" \
             cargo test --release --locked --manifest-path "$trial/Cargo.toml" \
             --target-dir "$root/target/trial-planted" --test synod_node_tests \
             -- --nocapture the_planted_bug_breaks_its_rule 2>&1) || true

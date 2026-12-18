@@ -56,11 +56,11 @@ Groups 1 and 4 change Longshore and need the user's agreement there. Groups 1 an
 
 ## 5. The trial
 
-- [ ] 5.1 Raise the trial's commit of Longshore, with `ultrastate_sim` from the working copy; levels 1 and 2 give the
+- [x] 5.1 Raise the trial's commit of Longshore, with `ultrastate_sim` from the working copy; levels 1 and 2 give the
   same counts, and the 14 bugs are found (D8, 4a)
-- [ ] 5.2 The trial's I/O on the disk itself, without `SimIo`; it uses `contents()`, and fails if an unsynced write was
+- [x] 5.2 The trial's I/O on the disk itself, without `SimIo`; it uses `contents()`, and fails if an unsynced write was
   made durable for want of room
-- [ ] 5.3 Levels 1 and 2 again: the same starting points, rules 1 to 5 kept, the 14 bugs found; a difference in states
+- [x] 5.3 Levels 1 and 2 again: the same starting points, rules 1 to 5 kept, the 14 bugs found; a difference in states
   is explained in the trial's note
 
 ## 6. UltraGraphDB, and the plan

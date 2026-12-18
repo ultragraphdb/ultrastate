@@ -73,11 +73,7 @@ fn explore(planted: &Planted, may_fail: bool) -> Result<(), String> {
     } else {
         resting(may_fail)
     };
-    let allowed = Allowed {
-        events: 1,
-        exits: 1,
-        time: Duration::from_secs(300),
-    };
+    let allowed = Allowed::new(1, 1, Duration::from_secs(300));
     Exploration::of(0, first, allowed).map(|_| ())
 }
 

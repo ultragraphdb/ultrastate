@@ -5,7 +5,7 @@
 
 //! What the checker looks for.
 
-/// The rules of `docs/PROOF_TRANSFER.md`, "What the calling program must do", but the sixth, and two
+/// The rules of `docs/PROOF_TRANSFER.md`, "What the calling program must do", but the sixth, and three
 /// requirements of the check itself.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Rule {
@@ -18,6 +18,8 @@ pub enum Rule {
     InCluster,
     /// A program that never starts, sends or tells keeps all rules.
     Works,
+    /// A change made durable for want of room can no longer be lost: the runs that lose it are missing.
+    Room,
 }
 
 impl Rule {
@@ -30,6 +32,7 @@ impl Rule {
         "rule 5: started from the last node stored",
         "the node is one of the cluster's",
         "the program starts, sends and tells",
+        "the disk kept every unsynced change: none was made durable for want of room",
     ];
 
     pub const fn index(self) -> usize {

@@ -7,7 +7,7 @@ resolver = "2"
 
 [package]
 name = "synod_node"
-description = "A trial: one node of single-decree Paxos on Longshore's simulated disk, explored in every state"
+description = "A trial: one node of single-decree Paxos on the simulated disk of ultrastate_sim, explored in every state"
 edition = "2021"
 rust-version = "1.90"
 version = "0.1.0"
@@ -24,12 +24,18 @@ paxos_single = { path = "../../examples/paxos/paxos_single/out/paxos_single" }
 
 # The check alone needs these; the program knows nothing of them.
 [dev-dependencies]
+ultrastate_sim = { path = "../../crates/ultrastate_sim" }
 ultrastate_sweep = { path = "../../crates/ultrastate_sweep" }
 # Longshore's commit in the fork, until carverauto/longshore has merged it; then the URL becomes
 # https://github.com/carverauto/longshore.
-longshore_common = { git = "https://github.com/marvin-hansen/longshore", rev = "38ea7ff90f7ac598c1609d69b34c02da2531b3dd", default-features = false }
-longshore_sim = { git = "https://github.com/marvin-hansen/longshore", rev = "38ea7ff90f7ac598c1609d69b34c02da2531b3dd" }
-longshore_explore = { git = "https://github.com/marvin-hansen/longshore", rev = "38ea7ff90f7ac598c1609d69b34c02da2531b3dd" }
+longshore_common = { git = "https://github.com/marvin-hansen/longshore", rev = "19e8eb8f037534d1ffc9851377ad2d9c2c1e5919", default-features = false }
+longshore_explore = { git = "https://github.com/marvin-hansen/longshore", rev = "19e8eb8f037534d1ffc9851377ad2d9c2c1e5919" }
+
+# Longshore's explorer takes its chooser from `ultrastate_sim`, named by UltraState's branch `main`.
+# This working copy takes its place: the explorer's chooser and the trial's disk are then one crate,
+# the one being changed.
+[patch."https://github.com/ultragraphdb/ultrastate"]
+ultrastate_sim = { path = "../../crates/ultrastate_sim" }
 
 # The lint table of UltraState's workspace, which a package of another workspace cannot inherit.
 [lints.rust]

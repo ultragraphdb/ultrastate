@@ -6,12 +6,13 @@
 //! Every state of a machine, layer by layer.
 
 use super::machine::{Doing, Found, Layer, MachineScenario, Root};
-use super::{threads, Arrivals, ClusterRun, Strike};
+use super::{threads, Arrivals, ClusterRun, SimNodeIo, Strike};
 use longshore_explore::{check, Bounds, Failure};
 use std::collections::HashSet;
 use std::fmt::{self, Write};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
+use ultrastate_sim::DiskConfig;
 
 /// An exploration that has found no broken rule.
 #[derive(Debug, Default)]
@@ -33,6 +34,20 @@ pub struct Allowed {
     pub exits: u32,
     /// The longest it may take.
     pub time: Duration,
+    /// The machine's disk.
+    pub disk: DiskConfig,
+}
+
+impl Allowed {
+    /// `events` and `exits`, within `time`, on the disk of every node.
+    pub const fn new(events: u32, exits: u32, time: Duration) -> Self {
+        Self {
+            events,
+            exits,
+            time,
+            disk: SimNodeIo::DISK,
+        }
+    }
 }
 
 impl Exploration {
@@ -76,6 +91,7 @@ impl Exploration {
             cluster,
             events: allowed.events,
             exits: allowed.exits,
+            disk: allowed.disk,
             found: Mutex::default(),
         });
         let bounds = Bounds::new()

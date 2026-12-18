@@ -7,9 +7,9 @@
 
 use super::{Doing, Root};
 use crate::utils_tests::{Arrivals, ClusterRun, SimNodeIo, Strike};
-use longshore_sim::choose::Script;
 use std::collections::HashSet;
 use std::sync::Mutex;
+use ultrastate_sim::{DiskConfig, Script};
 
 /// What the runs have come to.
 #[derive(Debug, Default)]
@@ -29,6 +29,8 @@ pub struct Layer {
     pub events: u32,
     /// The most ends of the process in a row, without a power loss or a rest between them.
     pub exits: u32,
+    /// The machine's disk.
+    pub disk: DiskConfig,
     pub found: Mutex<Found>,
 }
 

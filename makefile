@@ -82,7 +82,7 @@ help:
 	@echo '    make fuzz   		Fuzzes every target for 60 s each (scripts/fuzz.sh --seconds N TARGET ... for more).'
 	@echo '    make update   	Update rust, pulls from git remote.'
 	@echo '    make test   	Tests across all crates.'
-	@echo '    make trial-synod-node	The trial of one Synod node on Longshore'\''s simulated disk: every level.'
+	@echo '    make trial-synod-node	The trial of one Synod node on a simulated disk: every level.'
 
 
 .PHONY: build

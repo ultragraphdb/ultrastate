@@ -135,6 +135,43 @@ same six counts, the same roots, and all fourteen planted bugs found.
 | | 1 | 7,952,906 | 3,104 | 69 s |
 | | 2 | 2,595,947 | 302 | 23 s |
 
+**Step 4b, the disk of `ultrastate_sim` by plain calls** (Longshore at `19e8eb8f`, whose simulator and explorer take
+their disk and chooser from `ultrastate_sim`; this working copy's `ultrastate_sim` takes the place of the one they
+name): the trial calls the disk itself, without `SimIo`, Longshore's engine or its buffers. A root's disk is built from
+its contents, and what a crash leaves is read from `contents()`. The roots are the same, 2,641 at level 1 and 5,282 at
+level 2, as are the calls that failed; rules 1 to 5 hold, and all fourteen planted bugs are found. No run made a change
+durable for want of room. The exploration now fails if one does: a disk with room for one unsynced write, or for one
+change to the directory, shows it. The levels ran at `ab2093be`, which differs from `19e8eb8f` only in Longshore's
+notes.
+
+| Level | Node | States before | States now | Roots | Time |
+|---|:-:|---:|---:|---:|---:|
+| 1 | 0 | 2,927,902 | 1,029,715 | 938 | 9 s |
+| | 1 | 2,789,579 | 996,930 | 1,552 | 10 s |
+| | 2 | 848,643 | 249,715 | 151 | 3 s |
+| 2 | 0 | 8,304,320 | 6,365,062 | 1,876 | 49 s |
+| | 1 | 7,952,906 | 6,096,576 | 3,104 | 50 s |
+| | 2 | 2,595,947 | 1,805,650 | 302 | 14 s |
+
+**Why fewer states.** The digest now holds the disk, the chooser, the record's bytes and the call under way. Longshore's
+engine held more of the past: how many calls were made, in the token of the call under way and in its count of file
+operations; the order in which a root's files were made, which numbers their inodes; and its own clock, step counter
+and table of open files. Each kept apart states that go on alike. Put back one after another, at level 1:
+
+| Put back | Node 0 | Node 1 | Node 2 |
+|---|---:|---:|---:|
+| nothing | 1,029,715 | 996,930 | 249,715 |
+| the number of calls | 2,693,164 | 2,559,293 | 718,658 |
+| and the calls with which the trial read the disk after a crash | 2,785,640 | 2,648,075 | 752,017 |
+| and the root's files made by calls, not from contents | 2,884,644 | 2,747,019 | 825,735 |
+| before the move | 2,927,902 | 2,789,579 | 848,643 |
+
+The last 1.5% to 2.7% were not traced to a single field.
+
+The number of calls still counts while a call may fail: a fault is placed on a call by its number, and the disk's digest
+holds that number. So the digest holds it until a call has failed. Without it, the explorer's audit of merged states
+refused level 2: two runs reached one digest, and parted after the next fault was placed.
+
 ## What is not shown
 
 - more than one failed call in a run, or more ends of the process in a row
@@ -146,4 +183,5 @@ same six counts, the same roots, and all fourteen planted bugs found.
 ## To repeat it
 
 `make trial-synod-node` runs every level. `scripts/trial-planted.sh` plants the bugs one by one, in about seven minutes.
-Both need Longshore's repository at the commit named in `trials/synod_node/Cargo.toml`.
+Both need Longshore's repository at the commit named in `trials/synod_node/Cargo.toml`, and take `ultrastate_sim` from
+this working copy.

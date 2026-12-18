@@ -22,9 +22,9 @@ use self::checker::Checker;
 use super::deliver::deliver;
 use super::{identity, Crash, Disk, Happened, SimNodeIo};
 use longshore_common::digest::{Digest, Digester};
-use longshore_sim::choose::{Chooser, Kind};
 use paxos_single::Event;
 use synod_node::{Identity, Status, SynodProgram};
+use ultrastate_sim::{Chooser, Kind};
 
 /// What the program is doing: the name of an event, or one of these.
 pub type Doing = &'static str;
@@ -87,7 +87,7 @@ impl Machine {
         let made = !matches!(root.at, At::Unmade(_));
         let mut machine = Self {
             identity,
-            io: SimNodeIo::on(&disk, chooser, root.may_fail),
+            io: SimNodeIo::on(&disk, layer.disk, chooser, root.may_fail),
             program: None,
             checker: Checker::new(identity, made, &disk),
             phase: Phase::Off,
@@ -130,6 +130,8 @@ impl Machine {
         let pick = self.io.chooser_mut().below(Kind::Act, moves.len() as u64);
         let picked = moves[usize::try_from(pick).unwrap()];
         self.make(picked, layer);
+        let kept = self.io.forced() == 0;
+        self.checker.require(kept, Rule::Room);
         let strike = self.io.strike();
         if let Some(strike) = strike {
             self.struck = true;
