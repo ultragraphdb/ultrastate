@@ -4,9 +4,9 @@ The theater has to decide. You have kept its list in three ways, and in the end 
 director does not want to hear about rounds and majorities. She asks one question: "Which of the three do we take?"
 
 You could compare how fast they are, or how long it takes to explain them. But on a good day they hardly differ. One
-server leads, it sends each request to the others, and once a majority has confirmed it, the sale is final. The
-differences show on the bad days. So let us first recall what each protocol is made of, and then send all three through
-the same bad year.
+server leads, it sends each request to the others, and once a majority has confirmed it, the sale is final. Only whether
+a confirmation waits for the disk sets them apart, and we will come back to that. The other differences show on the bad
+days. So let us first recall what each protocol is made of, and then send all three through the same bad year.
 
 ## One idea, paid for in three places
 
@@ -33,9 +33,9 @@ How do the servers agree on who comes next?
 
 - **Multi-Paxos** does not say. Any server may start a round at any time, and that is where it can get stuck. Server 1
   asks with round 4. Before its proposal arrives, server 2 asks with round 5, and everyone now ignores round 4. So
-  server 1 tries round 6, and so on. Nobody has crashed, and nothing is ever decided. The paper wants a single
-  president, and reports a long debate about how to choose one: "Unfortunately, the outcome of this debate is not
-  known".
+  server 1 tries round 7, the next number of its own, and so on. Nobody has crashed, and nothing is ever decided. The
+  paper wants a single president, and reports a long debate about how to choose one: "Unfortunately, the outcome of
+  this debate is not known".
 - **Raft** rolls the dice. Each server waits for a random time before it stands, and usually one is first. If not, the
   votes are split, and everyone waits again.
 - **VSR** has the order fixed in advance, so nobody competes. But the next in turn may be down as well. Then the others
@@ -49,8 +49,8 @@ is ever found.
 This is a good day. Server 0 gets a new version tonight, and you would like server 1 to lead while it restarts. May you
 simply tell server 1 to take over?
 
-In all three, yes. A server may try to lead at any time, so it may also try because you asked it to. But the three need
-different preparations:
+In all three, yes. Any server may start a new round at any time, so it may also start one because you asked it to. But
+the three need different preparations:
 
 - **Raft** has to prepare the new leader. The others refuse to vote for a list that is worse than theirs. So server 0
   first brings server 1 up to date. This is the handover from the [Raft chapter](raft.md).
@@ -243,9 +243,9 @@ Back to the director. None of the three is the best one, it depends on the theat
 
 **"Can all servers fail at the same time?"** "Not any more," she says. "After the power cut, we had enough of servers in
 the basement. We have moved to the AWS cloud, and just now we decided to go from three servers to five." That is a good
-answer, provided that the five stand in different data centers, which AWS calls Availability Zones. Then no single power
-cut reaches them all, and of five servers, two may be missing at any time. The strongest argument against a list without
-a disk has stayed behind in the basement.
+answer, provided that the five are spread over AWS's Availability Zones, groups of data centers with power of their own,
+and no zone holds more than two. Then no single power cut reaches them all, and of five servers, two may be missing at
+any time. The strongest argument against a list without a disk has stayed behind in the basement.
 
 **"Is every wait for the disk too long?"** "Yes. When a popular show goes on sale, everybody comes at once. And since we
 have the mobile app, the load has gone up by 40 percent. It had better be fast." In Multi-Paxos and Raft, a majority has

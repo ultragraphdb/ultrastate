@@ -85,12 +85,12 @@ Only one word in it is still vague. When is a list worse than another? Decide fo
 
 The obvious answer is to count the lines. A longer list contains more, so it should win. Try it:
 
-- Server 0 leads round 1. Carl, Dora and Emil each buy a ticket, and server 0 writes them on lines 1 to 3. Then it is cut
-  off, and nobody else hears of the three.
+- Server 0 leads round 1. Carl, Dora and Emil each buy a ticket, and server 0 writes them on lines 1 to 3. Then it is
+  cut off, and nobody else hears of the three.
 - Server 1 leads round 2, with the vote of server 2. It sells seat 12 to Ann, on line 1, and server 2 confirms. The seat
   is hers.
-- Server 0 is back and stands in round 3. Its list has three lines, and the list of server 2 has only one. Server 2 votes
-  for it, and has to delete Ann's purchase.
+- Server 0 is back and stands in round 3. Its list has three lines, and the list of server 2 has only one. Server 2
+  votes for it, and has to delete Ann's purchase.
 
 Server 0 had written a lot, but long ago. What matters is how recent a list is. So compare the rounds of the two last
 lines first, and the later round wins. Only if they are equal does the longer list win. Server 2 now refuses, because
@@ -127,8 +127,8 @@ In Paxos, the leader of round 3 would have proposed Ann's request again, with th
 That was exactly what made copying so easy: a line looks the same on every server, forever. Here we pay for it, with one
 more rule:
 
-> **Count only your own.** A leader counts copies only for lines of its own round. Once a majority has such a line, every
-> line before it is decided as well.
+> **Count only your own.** A leader counts copies only for lines of its own round. Once a majority has such a line,
+> every line before it is decided as well.
 
 So in step 3, server 0 must not promise Ann anything yet. It first needs a line from round 3 behind hers. Once server 2
 has that line, its list ends with round 3, and server 1 cannot win any more. But what if no customer comes along? Then
@@ -159,15 +159,16 @@ Figure 2 fits the core of the protocol on a single page. The story of the four r
 told with five servers. The authors do not hide that their simplification has a price: "Raft incurs this extra
 complexity in the commitment rules because log entries retain their original term numbers".
 
-Read Section 5.2 to its end, too. At first, the authors wanted to rank the servers, so that the highest one wins an
-election. That sounds even simpler than waiting for a random time. But it did not work well: "We made adjustments to the
-algorithm several times, but after each adjustment new corner cases appeared." Simplicity is where they arrived, and not
-where they started.
+Read Section 5.2 to its end, too. At first, the authors wanted to rank the servers, so that a candidate gives way to
+one of higher rank. That sounds even simpler than waiting for a random time. But it did not work well: "We made
+adjustments to the algorithm several times, but after each adjustment new corner cases appeared." Simplicity is where
+they arrived, and not where they started.
 
 ## Sort the memory
 
 The specification is in
-[`examples/raft/raft_core`](https://github.com/ultragraphdb/ultrastate/tree/main/examples/raft/raft_core). As always, begin with what a server remembers: its round, its vote, its list, its role, how far the list is decided, and the votes
+[`examples/raft/raft_core`](https://github.com/ultragraphdb/ultrastate/tree/main/examples/raft/raft_core). As always,
+begin with what a server remembers: its round, its vote, its list, its role, how far the list is decided, and the votes
 it has received. What has to survive a crash? Decide before you open the solution.
 
 <details>
@@ -181,8 +182,8 @@ Node == [me : Server,
          state : Role, commitIndex : Index, votesGranted : SUBSET Server,
 ```
 
-The round, the vote in this round, and the list. A server that forgets its vote could vote twice, and a server that
-forgets a line breaks the argument for *Refuse*.
+The round, the vote in this round, and the list, which `BSeq(Entry, MaxLog)` bounds at `MaxLog` lines. A server that
+forgets its vote could vote twice, and a server that forgets a line breaks the argument for *Refuse*.
 
 Were you surprised that `commitIndex` is not among them? A server may forget *that* a line is decided, as long as it
 keeps the line. The next leader will tell it again.
@@ -197,7 +198,8 @@ UpToDate(lastTerm, lastIndex, log) ==
   \/ lastTerm = LastTerm(log) /\ lastIndex >= Len(log)
 ```
 
-And this is how a leader decides whether line `i` is finished:
+And this is how a leader decides whether line `i` is finished, where `matchIndex[q]` is the last line that server `q`
+has confirmed to it:
 
 ```tla
 CanCommit(s, i) ==
@@ -217,12 +219,13 @@ only adds to its list. Two lists that share a line are the same up to that line.
 line. And no two servers carry out different requests on the same line.
 
 Some of this no single server can know, for example whether a line is decided. So the cluster keeps records for the
-claims alone, which no server can read: who was elected, what was decided, and what each server has carried out.
+claims alone, which no server can read: who was elected and with which list, what was decided, and what the servers
+have carried out.
 
 Now apply the habit from the last chapter, and ask for each rule whether the model contains a situation in which it
-makes a difference. For *Count only your own*, the answer is sobering. Ann loses her seat in round 4. But already a
-model with two rounds and two lines is too large: the exploration reached 45 GB of memory before it was done. If someone
-deleted that third condition, all five claims would still hold in every model we can explore to the end.
+makes a difference. For *Count only your own*, the answer is sobering. Ann loses her seat in round 4, and four rounds
+lie past what we can explore: already a model with two rounds and two lines reached 45 GB of memory before it was done.
+If someone deleted that third condition, all five claims would still hold in every model we can explore to the end.
 
 What can you do when you cannot make the model any larger? Look at the story again. The *damage* is done in round 4,
 when Ann's line disappears. The *mistake* happens in round 3, when server 0 tells her that the seat is hers. Nothing has
@@ -234,9 +237,12 @@ AppliedCommitted ==
   \A a \in applied : \E c \in committed : c[1] = a[1] /\ c[3] = a[2] /\ c[4] = a[3]
 ```
 
-This claim is not in the paper. Without the third condition, it fails in a model with just two rounds and a single line,
-because one returning leader with one old line is all it takes. None of the five claims from Figure 3 notices anything
-there.
+An element of `applied` holds a line's number, its round and its request. An element of `committed` also holds, in
+second place, the round in which the line was decided, so the claim compares the other three.
+
+This claim is not among the paper's five. Without the third condition, it fails in a model with just two rounds and a
+single line, because one returning leader with one old line is all it takes. None of the five claims from Figure 3
+notices anything there.
 
 Remember this for your own protocols. **If you cannot make the model larger, move the claim closer to the mistake.**
 
@@ -245,14 +251,15 @@ Remember this for your own protocols. **If you cannot make the model larger, mov
 The main model has three servers, one round and two lines. `tla-rs` finds 403,101 states in 1 min 22 s, and all claims
 hold. But with only one round there is never a second leader, and then most of our rules have nothing to do. So there is
 another model, with two rounds and one line. Its 48,278,483 states are too many for `tla-rs`, but the generated Rust
-explores them in 14 seconds, on 16 threads:
+explores them in 14 seconds, on 16 threads, once this command has generated and built it:
 
 ```sh
 make check-raft-terms
 ```
 
-Again, all claims hold. The bug you met first has a switch. With `Buggy = TRUE`, servers vote for anyone, and in two
-rounds `tla-rs` needs 4 seconds to report:
+Again, every claim that the exploration evaluates holds; it leaves out `LeaderAppendOnly`, which speaks of steps
+rather than states. The bug you met first has a switch. With `Buggy = TRUE`, servers vote without comparing the lists,
+and in two rounds `tla-rs` needs 4 seconds to report:
 
 ```text
 Error: Invariant LeaderCompleteness is violated.
@@ -267,8 +274,9 @@ You now have a protocol that is simpler than the last one, and you know why it w
 building plan. How well did the programs turn out that were built from it?
 
 In July 2026, Antithesis, a company that sells a platform for testing, published a report:
-[*Finding bugs in Raft implementations*](https://antithesis.com/blog/2026/finding-bugs-in-raft-implementations/). Hundreds
-of groups have followed the paper, it says. Antithesis ran several of their programs while the network kept failing:
+[*Finding bugs in Raft implementations*](https://antithesis.com/blog/2026/finding-bugs-in-raft-implementations/).
+Hundreds of groups have followed the paper, it says. Antithesis ran several of their programs while the network kept
+failing:
 
 > Despite the paper's famously accessible style, we've found bugs in every Raft implementation we've tested, including
 > HashiCorp Raft, Aeron Cluster, OpenRaft, and MicroRaft
@@ -282,15 +290,15 @@ that the others know it is alive. The heartbeat brings no request, so it does no
 tempting to have a second thread answer it at once, while the main thread takes care of everything else. Now suppose
 that server 2 is in round 4:
 
-1. A heartbeat from round 5 arrives. The second thread sees that 5 is more than 4, so the server has to enter round 5. At
-   this very moment, it is interrupted.
+1. A heartbeat from round 5 arrives. The second thread sees that 5 is more than 4, so the server has to enter round 5.
+   At this very moment, it is interrupted.
 2. Server 0 asks for a vote in round 6. The main thread enters round 6 and votes for server 0.
 3. The second thread carries on and sets the round to 5.
 4. Server 1 asks for a vote in round 6. Server 2 enters round 6, for the second time, and does not know of any vote in
    it. It votes for server 1.
 
 Compare each thread with Figure 2, and you will find no mistake. What is missing is a sentence that the paper never
-says, because its authors took it for granted: *a server does one thing after the other.* The report calls this an
+says, because it seems to go without saying: *a server does one thing after the other.* The report calls this an
 implicit assumption, and it names three more:
 
 - An answer has to be matched with its question. If it arrives late, it must not be taken for the answer to another one.
@@ -310,8 +318,8 @@ readers. The easier an explanation is to follow, the less we ask what it does no
 
 The report draws a conclusion that could stand at the beginning of this book: "errors continue to arise when translating
 the formal specification to production code". Here, nobody translates by hand. The check `obligation_steps` compares the
-generated `step` with the specification for 67,004,310 pairs of a server and an event, in 30 seconds. You can run the
-first of the five checks yourself:
+generated `step` with the specification for 67,004,310 pairs of a server's state and an event, in 30 seconds. You can
+run the first of the five checks yourself:
 
 ```sh
 cargo run --release -p raft_check -- plain
@@ -457,9 +465,9 @@ it arrives late, and the models let it arrive at any time.
 ## Check your understanding
 
 <details>
-<summary>Server 2 has received line 1 with Ann's purchase and then line 2 with Ben's, and both are decided. Now the first
-message arrives once more: "Line 1 is Ann's request, and nothing comes before it." A programmer makes the list look
-exactly like the message and deletes everything after line 1. Is that a problem?</summary>
+<summary>Server 2 has received line 1 with Ann's purchase and then line 2 with Ben's, and both are decided. Now the
+first message arrives once more: "Line 1 is Ann's request, and nothing comes before it." A programmer makes the list
+look exactly like the message and deletes everything after line 1. Is that a problem?</summary>
 
 Yes. Ben's purchase is decided, and server 2 may be one of only two servers that have it. Without line 2, it would vote
 for a server that has never heard of Ben. A server may delete only what *contradicts* the leader. Line 2 does not
@@ -468,8 +476,8 @@ contradict the message, it is merely younger.
 </details>
 
 <details>
-<summary>Server 0 leads round 3 and has copied Ann's line from round 1 to a majority. Could it simply change the number on
-this line to 3?</summary>
+<summary>Server 0 leads round 3 and has copied Ann's line from round 1 to a majority. Could it simply change the number
+on this line to 3?</summary>
 
 That is close to what Paxos does, and it would solve the problem of the four rounds. But the leader would have to send
 every old line again, even to servers that already have it. And a line would no longer look the same on every server.
@@ -478,8 +486,8 @@ The authors preferred to keep the lines as they are and to accept one more rule.
 </details>
 
 <details>
-<summary>The leader asks the others "Are we still in round 3?" for Ben. Before the answers arrive, Dora wants to look at the
-plan as well. May the leader use the same answers for her?</summary>
+<summary>The leader asks the others "Are we still in round 3?" for Ben. Before the answers arrive, Dora wants to look at
+the plan as well. May the leader use the same answers for her?</summary>
 
 No. A server may have said yes before Dora asked, and the leader may have been replaced since then. For Dora, only
 answers to a question that was sent after hers count. But the leader can collect: everybody who asks while it is waiting

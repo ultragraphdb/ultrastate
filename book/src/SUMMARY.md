@@ -39,6 +39,6 @@
 
 # Other Topics
 
-- [The TLA+ Subset]()
-- [Commands and Their Output]()
-- [Exploring Models Written in Rust]()
+- [The TLA+ Subset](the-tla-subset.md)
+- [Commands Reference](commands-reference.md)
+- [Glossary](glossary.md)

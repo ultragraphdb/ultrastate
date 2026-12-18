@@ -19,8 +19,8 @@ That turns our new problem into one you have already solved. "What stands on lin
 ## First attempt: Paxos for every line
 
 Take the protocol from the last chapter and run it once for each line. Every line has its own rounds, its own promises
-and its own votes. Nothing can go wrong, because the lines know nothing of each other, and you have checked what
-happens on one of them.
+and its own votes. No two servers can disagree about a line, because the lines know nothing of each other, and you have
+checked what happens on one of them.
 
 It is only slow. Count the messages that have to travel one after the other before a line is finished: the question,
 the answer, the proposal, the vote, and the news of the decision. That makes five. Before the answer and again before
@@ -219,7 +219,7 @@ The paper promises one thing more. It concerns the order of the list, which we w
 president asks a majority before proposing anything, so it must have learned about every decree that was passed
 before. Do you agree?
 
-The specification states this sentence word for word as `OrderingAsStated`, and the check finds that it is false:
+The specification states this sentence, read literally, as `OrderingAsStated`, and the check finds that it is false:
 
 1. Legislator 0 starts ballot 0 and gets its answers from a majority. It is president, and line 0 is free.
 2. Legislator 1 starts ballot 1 and gets its answers too. Now it is president, and it passes Ann's request on line 0.
@@ -249,15 +249,16 @@ has a run of its own:
 21995972 states generated, 3058495 distinct states found, 0 states left on queue.
 ```
 
-This took 5 min 7 s on 8 threads. But before you trust the result, go through the leader's rules once more. One word in
-them is never put to the test by a model with only two ballots. Can you find it?
+This took 5 min 7 s on 8 workers; the refinement of `Voting` takes a run of its own for each line, of about 20 minutes.
+But before you trust the result, go through the leader's rules once more. One word in them is never put to the test by
+a model with only two ballots. Can you find it?
 
 It is the word *latest*. The president of ballot 1 can only hear of votes from ballot 0, because there is no other
 earlier ballot. It never has to choose between an older and a newer vote. If you replaced "the latest vote" with "any
 vote", this model would still pass, and so would the model of the last chapter.
 
 So there is a second model, with three ballots and, to keep it small, only one line. It has 12,122,963 states and passes
-as well, after 15 minutes on 16 threads. And when the rule is replaced by "whichever vote arrives last", it fails, as it
+as well, after 15 minutes on 16 workers. And when the rule is replaced by "whichever vote arrives last", it fails, as it
 should.
 
 Make this a habit. For every rule of your protocol, ask whether your model contains a situation in which the rule makes
@@ -299,8 +300,8 @@ If a check of yours becomes slow, look for the arm that reads the most.
 
 ## Know what you have not shown
 
-- Nothing here says who should lead, or that anyone ever succeeds. The model lets every legislator start a ballot
-  whenever it likes. That is enough to show that no harm is done, however badly the leader is chosen.
+- Nothing here says who should lead, or that anyone ever succeeds. The model lets each legislator start a ballot it
+  owns whenever it likes. That is enough to show that no harm is done, however badly the leader is chosen.
 - No model lets the same legislator start two ballots, since that would take too many states. If it forgot to clear its
   slip of paper in between, no check would notice. The specification does clear it, and here again a proof covers what the
   models leave out.

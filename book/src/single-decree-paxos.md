@@ -40,7 +40,8 @@ vocabulary maps as follows:
 
 Section 2.3 gives the protocol in six steps, on about one page, and both rules are in it. *Promise* is step 2, where a
 priest records the number of the ballot it agrees to join. *Adopt* is half a sentence in step 3: the decree "is chosen
-to satisfy B3". B3 is the paper's condition that a ballot carries the decree of the latest earlier vote among its quorum.
+to satisfy B3". B3 is the paper's condition that a ballot carries the decree of the latest earlier vote among its
+quorum, if any member of the quorum has voted before.
 
 ## Read the paper for the specification's parts
 
@@ -75,10 +76,10 @@ The slip of paper holds the state of the ballot the node is conducting: which an
 vote, and who has voted. Losing it costs liveness, not safety. The ballot fails, nothing false has been said, and a
 later ballot can finish the job.
 
-The messages are the five in the table. The local events are everything else in Appendix A1: start a ballot, send
-each kind of message, start the vote once enough answers are in, record the decision, and `Forget`, the crash, which
-blanks the slip of paper and keeps the ledger. Note that the paper separates *receiving* a message from *sending* the
-reply. The split matters below. The fourth question waits until the steps are in place.
+The messages are the five in the table. The local events are the rest of Appendix A1's actions: start a ballot, send
+each kind of message, start the vote once enough answers are in, and record the decision; Appendix A2 adds `Forget`,
+the crash, which blanks the slip of paper and keeps the ledger. Note that Appendix A1 separates *receiving* a message
+from *sending* the reply. The split matters below. The fourth question waits until the steps are in place.
 
 ## Translate an action
 
@@ -131,9 +132,9 @@ keeps the split as the local event `SendLastVote`. A node can therefore repeat i
 ## Let the event carry the paper's choices
 
 Not every action translates this directly. Once a priest has enough answers, it starts the vote with "a majority set
-*Q*", and if nobody in *Q* has voted, its decree "can equal any decree". The paper leaves both choices open, rightly,
-because the protocol must be safe whatever the priest picks. `Step`, however, is a function: one result for each node
-and event.
+*Q*", and if none of the priests who answered has voted, its decree "can equal any decree". The paper leaves both
+choices open, rightly, because the protocol must be safe whatever the priest picks. `Step`, however, is a function: one
+result for each node and event.
 
 TLA+ expresses choice through nondeterminism: `Next` holds if *some* event leads to the next state, so the model
 checker follows every event. The subset keeps all nondeterminism in `Next` and none in `Step`. To keep the paper's
@@ -312,8 +313,9 @@ has read the paper. If you misread Lamport, you now have a verified implementati
 
 No tool closes this gap, but you can make it cheap for a reviewer to judge. The list of departures helps, and so does a
 [table](https://github.com/ultragraphdb/ultrastate/blob/main/examples/paxos/paxos_single/paper/TRACEABILITY.md) from
-each section of the paper to the lines of the specification and the Rust. The strongest evidence is to replay the
-paper's own scenarios. The example does this in a small handwritten crate,
+each section of the paper to the lines of the specification and the Rust. The strongest evidence is to play concrete
+scenarios through the paper's steps and check each state against what the paper prescribes. The example does this in a
+small handwritten crate,
 [`scripted`](https://github.com/ultragraphdb/ultrastate/tree/main/examples/paxos/paxos_single/scripted). In this scene,
 priest 2 has voted for decree 1 in an unfinished ballot, and priest 1 starts the next ballot, offering decree 0:
 
@@ -334,8 +336,9 @@ State the limits of the result as plainly as the departures:
 
 - **Liveness.** Nothing shows that the priests ever decide. Two priests can keep preempting each other with higher
   ballots, as the servers could in the last chapter. Every claim here is a safety property.
-- **Size.** Nothing shows anything about a third ballot or a fourth priest; the model stops before them. Paxos also has
-  a proof for every number of both, and [a later chapter](beyond-the-bounds.md) explains what it adds.
+- **Size.** The model check shows nothing about a third ballot or a fourth priest; the model stops before them. The
+  specification also has a proof for every number of both, and [a later chapter](beyond-the-bounds.md) explains what it
+  adds.
 
 ## Check your understanding
 

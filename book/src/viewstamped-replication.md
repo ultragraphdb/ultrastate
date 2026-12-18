@@ -20,7 +20,7 @@ our own and then with a well-known paper that promises exactly this. And this ti
 
 Take away the disks, and see what happens to Ann:
 
-- Server 0 leads. It puts Ann's purchase on line 0, and server 2 confirms it. That makes a majority, so the seat is hers.
+- Server 0 leads. It puts Ann's purchase on line 1, and server 2 confirms it. That makes a majority, so the seat is hers.
 - Server 2 crashes and comes back a second later. Its memory is empty.
 - Server 1 has heard nothing from server 0 for a while and wants to lead. It asks for the lists of a majority. Server 2
   answers promptly: "My list is empty."
@@ -132,8 +132,8 @@ Here is how it goes. Server 0 leads view 0, and nothing has been sold yet.
 4. Server 2 crashes, comes back, and asks. Servers 0 and 1 both answer: "View 0, empty list." Both tell the truth.
 5. The slow messages from step 2 reach server 1. Because of the call, it enters view 1 and writes a letter to itself.
    Together with the letter from server 2, that makes a majority. Server 1 leads view 1, with an empty list.
-6. The answers from step 4 reach server 2. It has recovered, in view 0. Server 0 now sells seat 12 to Ann, server 2
-   confirms, and that is a majority. **Ann has the seat.**
+6. The answers from step 4 reach server 2. It has recovered, in view 0. Server 0, which no message about view 1 has
+   reached yet, now sells seat 12 to Ann, server 2 confirms, and that is a majority. **Ann has the seat.**
 7. Server 1 sells seat 12 to Ben. Server 2 hears of view 1, enters it, and confirms. That is a majority too. **Ben has
    the seat.**
 
@@ -166,9 +166,10 @@ the round, the vote and the list. Here, the answer is in the arm for `Crash`:
                                            !.commit = 0, !.lastNormal = 0],
 ```
 
-The log is gone, and so is everything else except the replica's own number and the nonce. The paper allows a clock as the
-source of the nonce, and a clock survives a crash as well. Ignore the line with `DiskView` for a moment. With
-`DiskView = FALSE` it sets the view to 0, and you have the paper's protocol.
+The log is gone, and so is everything else except the replica's own number and the nonce: `Settled(s)` empties what the
+replica had collected, the confirmations, calls, letters and answers, and the other lines clear the rest. The paper
+allows a clock as the source of the nonce, and a clock survives a crash as well. Ignore the line with `DiskView` for a
+moment. With `DiskView = FALSE` it sets the view to 0, and you have the paper's protocol.
 
 Now we need a claim. "No purchase that was decided ever disappears" sounds simple, but who can say what was decided?
 Here the servers forget, and after a few crashes perhaps none of them remembers the sale. We need a witness who never
@@ -219,8 +220,8 @@ you skipped keeps the view in a crash, and a second line makes use of it, where 
          IF s.status = "recovering" /\ e.x = s.nonce /\ e.v >= s.view
 ```
 
-The replica is still recovering, and the answer belongs to its current question: you know these two conditions. The third
-is the repair. An answer from a view before my own does not count.
+The replica is still recovering, and the answer repeats the nonce of its current question (`e.x = s.nonce`): you know
+these two conditions. The third is the repair. An answer from a view before my own does not count.
 
 Go back to step 3 of the story with this. Server 1 comes back and knows that it has entered view 1. The two answers come
 from view 0, so it ignores them and keeps waiting. The story ends there, and nobody sells the seat twice.

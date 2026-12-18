@@ -134,8 +134,8 @@ It should have rejected the late request. Once it answered for round 1, round 0 
 With the promise, the answer stays true. Server 2 refuses to vote in round 0, Ann is one vote short, and Ben gets the
 seat.
 
-A promise is worthless if a crash erases it. So a server writes it to disk before it answers, just as the election
-stored its vote before sending the message.
+A promise is worthless if a crash erases it, and so is a vote, since *Adopt* relies on the answer "I voted for Ann". So
+a server writes each to disk before it tells anyone, just as the election stored its vote before sending the message.
 
 ## This is Paxos
 
@@ -152,11 +152,11 @@ propose her. Servers 1 and 2 vote, and Ann is decided again. Ben is told the sea
 that knew of the decision is gone.
 
 Is the protocol live? It cannot get stuck the way the election did, because any server can always start a higher round.
-But two servers can keep preempting each other, each new round invalidating the other's before it finishes. In
-practice, servers wait a random time before retrying, and one gets through. No protocol can rule this out entirely
-while messages may take arbitrarily long: Fischer, Lynch and Paterson proved in 1985 that no deterministic protocol
-guarantees both safety and termination in an asynchronous system where even one process may crash. That is why the
-liveness requirement asks only that a decision stay *possible*.
+But two servers can keep preempting each other, each new round invalidating the other's before it finishes. In practice,
+servers wait a random time before retrying, and one usually gets through. No protocol can rule this out entirely while
+messages may take arbitrarily long: Fischer, Lynch and Paterson proved in 1985 that no deterministic protocol guarantees
+both safety and termination in an asynchronous system where even one process may crash. That is why the liveness
+requirement asks only that a decision stay *possible*.
 
 ## Check your understanding
 
