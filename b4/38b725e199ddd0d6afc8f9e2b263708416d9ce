@@ -1,0 +1,31 @@
+openspec/changes/decouple-from-stateright/design.md
+  s_ce6e3c551dabc7::t_d1036b340817cd 1-11,19-42,48,52-114,116,119,135-141,143-144,147-156,158-162,164-175
+  s_ce6e3c551dabc7::t_3d965579d6f10d 43,115,117
+  s_ce6e3c551dabc7::t_a86fb81130fef1 12-18,44-47,49-51,118,142,145-146,157,163
+  s_ce6e3c551dabc7::t_096521db24c733 120-134
+openspec/changes/decouple-from-stateright/specs/ultrastate_sweep/spec.md
+  s_ce6e3c551dabc7::t_d4fa6a4ea39b25 1-38
+openspec/changes/decouple-from-stateright/tasks.md
+  s_ce6e3c551dabc7::t_81dcc6400e3bb9 1-2,4,6-46
+  s_ce6e3c551dabc7::t_096521db24c733 3,5
+openspec/changes/decouple-from-stateright/proposal.md
+  s_ce6e3c551dabc7::t_bb44582d81f579 1-51
+openspec/changes/decouple-from-stateright/.openspec.yaml
+  s_ce6e3c551dabc7::t_d46f515fa8dedc 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b438b725e199ddd0d6afc8f9e2b263708416d9ce",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
