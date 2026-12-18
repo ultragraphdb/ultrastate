@@ -1,6 +1,12 @@
 UltraState
 Copyright (c) 2026 Marvin Hansen.
 
+The design of crates/ultrastate_sim follows TigerBeetle's deterministic
+simulation testing (https://github.com/tigerbeetle/tigerbeetle, Copyright
+TigerBeetle, Inc., Apache License 2.0): every random decision drawn from
+one seed so that a run replays exactly, and a simulated storage that
+injects the faults of real disks.
+
 The simulated disk and the chooser of crates/ultrastate_sim come from
 longshore (Copyright 2026 Carver Automation Corporation, Apache License
 2.0), whose NOTICE reads:

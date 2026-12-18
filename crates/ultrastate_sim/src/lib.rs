@@ -17,6 +17,11 @@
 //! what is durable, and the faults of a real disk, each drawn at a rate or
 //! placed on an operation. Its [`Contents`] compare two disks by what they
 //! hold.
+//!
+//! The design follows TigerBeetle's deterministic simulation testing
+//! (<https://github.com/tigerbeetle/tigerbeetle>): one seed decides every
+//! random choice, so a run replays exactly, and simulated storage injects
+//! the faults of real disks.
 
 #![deny(unsafe_code)]
 

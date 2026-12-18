@@ -193,9 +193,27 @@ of its protocol, such as changing the group's members. Each example lists what i
 UltraState is built on [stateright](https://github.com/stateright/stateright), by Jonathan Nadal and the stateright
 contributors. Its model checker gave `ultrastate_sweep` its design and its API: models and their properties, the
 multi-threaded search, symmetry reduction, and the linearizability and sequential-consistency testers. Without
-stateright, exploring every state of a generated protocol would have begun from nothing. `ultrastate_sweep` began as a
-port of stateright 0.31. It depends on no stateright crate, and the code that comes from stateright keeps its MIT
-notice.
+stateright, exploring every state of a generated protocol would have been impossible.
+
+[tla-rs](https://github.com/bbcvc/tla-rs), by Chenglong (bbcvc), is the TLA+ model checker at the centre of every
+check. It reads each specification, explores it, and serves as the reference against which the generated code is
+compared, state by state; it runs without a JVM and gives the same answers as TLC. Without it, comparing a generated
+crate with its specification inside a Rust test would not be possible.
+
+UltraState rests on [TLA+](https://lamport.azurewebsites.net/tla/tla.html), the specification language by Leslie
+Lamport, and on the work of the [TLA+ project](https://github.com/tlaplus): its model checker TLC, against which the
+conformance gate compares tla-rs; fifteen models from [tlaplus/Examples](https://github.com/tlaplus/Examples) in
+[`conformance/models`](conformance/models); and the modules of
+[tlaplus/CommunityModules](https://github.com/tlaplus/CommunityModules). Their licences are in
+[`conformance/licenses`](conformance/licenses).
+
+Every proof is checked by [TLAPS](https://github.com/tlaplus/tlapm), the TLA+ proof system by INRIA and Microsoft
+Research, now maintained under the Linux Foundation. Its proof manager and its library `TLAPS.tla` let UltraState prove
+that a protocol is safe at any size, where a model checker covers only the sizes it explores.
+
+`ultrastate_sim` follows [TigerBeetle](https://github.com/tigerbeetle/tigerbeetle)'s deterministic simulation testing:
+every random decision is drawn from one seed, so that a failing run replays exactly, and a simulated disk injects the
+faults of real drives. The disk came to UltraState through Longshore, UltraGraphDB and Apache Iggy, as `NOTICE` records.
 
 `ultrastate_statechart` draws its machines in the Linear Statechart Notation by Miro Samek (Quantum Leaps), described in
 the paper "State Machine Modeling for the AI Era: The Linear Statechart Notation" (2026,
@@ -203,6 +221,19 @@ the paper "State Machine Modeling for the AI Era: The Linear Statechart Notation
 [`crates/ultrastate_statechart/paper`](crates/ultrastate_statechart/paper)) and shown in Quantum Leaps' interactive demo
 [ai-statechart](https://github.com/QuantumLeaps/ai-statechart). The notation gives the crate's drawing its rows, rails
 and lanes, so that a person and an AI can review the same machine as text.
+
+`ultrastate_statechart`, `ultrastate_sim` and the explorer's techniques in `ultrastate_sweep` come from
+[Longshore](https://github.com/carverauto/longshore) (Carver Automation Corporation); [`NOTICE`](NOTICE) records the chain
+of the simulated disk.
+
+The examples implement the protocols of these papers, each kept beside its example with a table that traces the
+specification back to it:
+
+- Leslie Lamport, "The Part-Time Parliament" (Paxos);
+- Diego Ongaro and John Ousterhout, "In Search of an Understandable Consensus Algorithm" (Raft);
+- Barbara Liskov and James Cowling, "Viewstamped Replication Revisited";
+- Ellis Michael, Dan R. K. Ports, Naveen Kr. Sharma and Adriana Szekeres, "Recovering Shared Objects Without Stable
+  Storage", whose recovery the VSR example follows.
 
 ## License
 
