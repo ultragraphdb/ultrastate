@@ -53,6 +53,7 @@ static ALLOC: ultrastate_sweep::Arena<std::alloc::System> =
 
 let report = explore(&scenario)?;          // the world kept in the arena
 let report = explore_cloned(&scenario)?;   // or copied by `Clone`
+let report = explore_replayed(&scenario)?; // or built again and replayed
 let reports = side_by_side(&scenarios, explore); // one thread to a core
 assert_eq!(replay(&scenario, &answers).broken(), [property]);
 ```
@@ -82,6 +83,10 @@ assert_eq!(replay(&scenario, &answers).broken(), [property]);
   wholly there. Every `unsafe` block is in `types/arena` and
   `types/arena_world`; the rest of the crate denies `unsafe_code`.
   `explore_cloned` copies by `Clone` where the arena cannot be used.
+  `explore_replayed` serves a world that can be neither, such as one
+  holding memory its C code allocates: a copy is the answers and steps
+  that lead to it, put back by building a fresh world, running those
+  steps again, and checking that it reaches the copy's digest.
 - **States merged by a digest, each first merge audited.** A state is
   the `Digester` digest (two 64-bit FNV lanes over each word mixed by
   murmur3's fmix64 and by splitmix64's finalizer) of the last quiet
@@ -101,7 +106,8 @@ assert_eq!(replay(&scenario, &answers).broken(), [property]);
   on leaves the world at the digest of a quiet point the run passed,
   unless `Bounds::repeats_allowed`; a step that ends the run is never a
   repeat. `ExploreReport` counts states, events (answers offered),
-  answers tried, steps, steps run again, copies and audits.
+  answers tried, steps, steps run again, copies and audits, and says
+  where the world was kept (`Kept`).
 
 ## Tested
 

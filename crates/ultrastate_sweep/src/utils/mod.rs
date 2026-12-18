@@ -29,6 +29,8 @@ pub(crate) mod panic_message;
 pub(crate) mod pos;
 pub(crate) mod register_client;
 pub(crate) mod replay;
+pub(crate) mod replay_copy;
+pub(crate) mod replay_keeper;
 pub(crate) mod settings;
 pub(crate) mod shared;
 pub(crate) mod shortest;

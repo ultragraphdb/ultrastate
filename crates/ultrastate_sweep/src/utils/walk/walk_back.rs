@@ -13,8 +13,9 @@ use super::Walk;
 use crate::traits::Keeper;
 use crate::utils::pos::Pos;
 use crate::utils::snap::Snap;
+use crate::utils::walk::walk_step::ROOM;
 use crate::utils::world_fns::{digest_of, script_of, step_caught};
-use crate::{ExploreError, Scenario};
+use crate::{ExploreError, Kept, Scenario};
 
 impl<S: Scenario, K: Keeper<S>> Walk<'_, S, K> {
     /// Go to the next answer of the deepest decision with one left: put
@@ -53,13 +54,11 @@ impl<S: Scenario, K: Keeper<S>> Walk<'_, S, K> {
             snap + 1,
             "a copy above the deepest frame's"
         );
-        if lead {
-            // The world stands at the copy `bring_back` just took.
-            self.place(self.snaps[snap].pos);
-        } else {
-            self.keeper.put(&self.snaps[snap].copy);
-            self.place(self.snaps[snap].pos);
+        if !lead && !self.put_back(snap) {
+            return false;
         }
+        // Where `bring_back` ran, the world stands at the copy it just took.
+        self.place(self.snaps[snap].pos);
         self.resumed = Some(snap);
         self.tally.tried += 1;
         true
@@ -82,7 +81,9 @@ impl<S: Scenario, K: Keeper<S>> Walk<'_, S, K> {
             anchor + 1,
             "a copy above the deepest frame's"
         );
-        self.keeper.put(&self.snaps[anchor].copy);
+        if !self.put_back(anchor) {
+            return false;
+        }
         let mut from = self.snaps[anchor].pos;
         for q in targets {
             if !self.run_again(from, q) {
@@ -114,7 +115,14 @@ impl<S: Scenario, K: Keeper<S>> Walk<'_, S, K> {
             if let Some(script) = scenario.chooser_mut(world).script_mut() {
                 script.queue(answers);
             }
-            (from.steps..to.steps).all(|_| step_caught(scenario, world).is_ok())
+            (from.steps..to.steps).all(|_| {
+                if K::kept() != Kept::InArena {
+                    if let Some(script) = scenario.chooser_mut(world).script_mut() {
+                        script.reserve(ROOM);
+                    }
+                }
+                step_caught(scenario, world).is_ok()
+            })
         });
         self.tally.rerun += (to.steps - from.steps) as usize;
         let world = self.keeper.world();
@@ -132,9 +140,29 @@ impl<S: Scenario, K: Keeper<S>> Walk<'_, S, K> {
         arrived
     }
 
+    /// Put the copy `snap` in place of the world. False, with the failure,
+    /// when the world cannot be brought back to it.
+    fn put_back(&mut self, snap: usize) -> bool {
+        let copy = &self.snaps[snap];
+        match self.keeper.put(self.scenario, &copy.copy) {
+            Ok(()) => true,
+            Err(reason) => {
+                self.failure = Some(ExploreError::Nondeterministic {
+                    answers: self.path[..copy.pos.path].to_vec(),
+                    steps: copy.pos.steps,
+                    reason,
+                });
+                false
+            }
+        }
+    }
+
     /// Copy the world, which stands at `pos`.
     pub(super) fn take_snap(&mut self, pos: Pos) -> usize {
-        let copy = self.keeper.take(self.pool.pop());
+        let answers = &self.path[..pos.path];
+        let copy = self
+            .keeper
+            .take(self.scenario, self.pool.pop(), answers, pos.steps);
         self.tally.copies += 1;
         self.snaps.push(Snap { copy, pos, refs: 0 });
         self.snaps.len() - 1

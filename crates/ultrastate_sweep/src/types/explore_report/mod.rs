@@ -11,7 +11,7 @@
 mod explore_report_display;
 
 use crate::utils::tally::Tally;
-use crate::Bounds;
+use crate::{Bounds, Kept};
 use std::time::Duration;
 
 /// The counts of an exploration of a world.
@@ -27,22 +27,17 @@ pub struct ExploreReport {
     tally: Tally,
     elapsed: Duration,
     bounds: Bounds,
-    in_arena: bool,
+    kept: Kept,
 }
 
 impl ExploreReport {
     /// The report of `tally`, after `elapsed`, within `bounds`.
-    pub(crate) const fn new(
-        tally: Tally,
-        elapsed: Duration,
-        bounds: Bounds,
-        in_arena: bool,
-    ) -> Self {
+    pub(crate) const fn new(tally: Tally, elapsed: Duration, bounds: Bounds, kept: Kept) -> Self {
         Self {
             tally,
             elapsed,
             bounds,
-            in_arena,
+            kept,
         }
     }
 
@@ -112,9 +107,9 @@ impl ExploreReport {
         self.bounds
     }
 
-    /// Whether the world was kept in the arena, or copied by clone.
+    /// Where the world was kept.
     #[must_use]
-    pub const fn in_arena(&self) -> bool {
-        self.in_arena
+    pub const fn kept(&self) -> Kept {
+        self.kept
     }
 }

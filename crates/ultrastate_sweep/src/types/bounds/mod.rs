@@ -154,8 +154,11 @@ impl Bounds {
         self.usual & kind.bit() != 0
     }
 
-    /// The script of a run within these bounds that gives `answers`.
-    pub(crate) fn script(&self, answers: &[u16]) -> Script {
+    /// The script of a run within these bounds that gives `answers`: the
+    /// one [`replay`](crate::replay) runs a list with, for a test that
+    /// steps a world through a list by hand.
+    #[must_use]
+    pub fn script(&self, answers: &[u16]) -> Script {
         let script = Script::new(answers, self.faults).usual_bits(self.usual);
         match self.orders {
             Some(n) => script.orders(n),

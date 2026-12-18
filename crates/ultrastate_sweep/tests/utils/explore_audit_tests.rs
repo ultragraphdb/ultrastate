@@ -10,7 +10,8 @@
 use crate::utils_tests::bits_world::{Bits, Odd, Rebuilt};
 use crate::utils_tests::toy_world::Toy;
 use ultrastate_sweep::{
-    explore, explore_cloned, replay, Chooser, ExploreError, Scenario, Script, Stepped,
+    explore, explore_cloned, explore_replayed, replay, Chooser, ExploreError, Scenario, Script,
+    Stepped,
 };
 
 #[test]
@@ -72,6 +73,35 @@ fn steps_that_depend_on_something_outside_the_world_are_caught() {
     assert!(
         error.to_string().contains("did not run as before"),
         "{error}"
+    );
+}
+
+/// Explore by replay `bits`, whose worlds built again on this thread differ
+/// as `rebuilt` says, and expect the exploration to fail for `why`. Without
+/// merges there is no audit: the first world built again puts back the
+/// start. Each case runs on a thread of its own, whose first world is the
+/// walk's.
+fn put_back_fails(rebuilt: Rebuilt, why: &str) {
+    let bits = Bits {
+        rebuilt,
+        ..Bits::new(3)
+    };
+    let Err(ExploreError::Nondeterministic { reason, .. }) = explore_replayed(&bits) else {
+        panic!("{rebuilt:?}: not refused");
+    };
+    assert!(reason.contains(why), "{rebuilt:?}: {reason}");
+}
+
+#[test]
+fn a_world_replayed_to_another_digest_when_put_back_fails_the_exploration() {
+    put_back_fails(Rebuilt::Offset, "it reached the digest");
+}
+
+#[test]
+fn a_world_built_again_otherwise_when_put_back_fails_the_exploration() {
+    put_back_fails(
+        Rebuilt::AsksInBuild,
+        "its build asked the chooser a decision",
     );
 }
 

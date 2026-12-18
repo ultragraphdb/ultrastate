@@ -6,7 +6,7 @@
 //! The bounds of an exploration, set and written out.
 
 use std::time::Duration;
-use ultrastate_sweep::{Bounds, Kind};
+use ultrastate_sweep::{Bounds, Chooser, Fault, Kind};
 
 #[test]
 fn bounds_start_at_their_defaults() {
@@ -51,4 +51,20 @@ fn each_bound_is_set_alone() {
         b.to_string(),
         "faults=1, orders=3, depth=40, states=500, sec=5"
     );
+}
+
+#[test]
+fn a_script_of_the_bounds_gives_its_answers_within_them() {
+    let b = Bounds::new().faults(1).orders(0).usual(Kind::Size);
+    let script = b.script(&[1, 1]);
+    assert_eq!(script.faults_left(), 1);
+    assert_eq!(script.orders_left(), Some(0));
+    let mut chooser = Chooser::scripted(script);
+    // The size is taken as usual and not asked; the first fault fires, the
+    // budget spent, and the second is answered "no" without being asked.
+    let _: u64 = chooser.below(Kind::Size, 4);
+    assert!(chooser.chance(Fault::new("first"), 500_000));
+    assert!(!chooser.chance(Fault::new("second"), 500_000));
+    let used = chooser.script().map(|s| (s.used(), s.faults_left()));
+    assert_eq!(used, Some((1, 0)));
 }

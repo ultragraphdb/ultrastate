@@ -7,7 +7,7 @@
 
 use crate::traits::Keeper;
 use crate::types::{ArenaCopy, ArenaWorld};
-use crate::{Chooser, ExploreError, KeptInArena};
+use crate::{Chooser, ExploreError, Kept, KeptInArena};
 
 /// The walk's world kept in this thread's arena: a copy is the arena's
 /// bytes in use, put back by copying them back.
@@ -34,15 +34,16 @@ impl<S: KeptInArena> Keeper<S> for ArenaKeeper<S> {
         self.world.with(f)
     }
 
-    fn take(&self, reuse: Option<ArenaCopy>) -> ArenaCopy {
+    fn take(&self, _: &S, reuse: Option<ArenaCopy>, _: &[u16], _: u32) -> ArenaCopy {
         self.world.save(reuse)
     }
 
-    fn put(&mut self, copy: &ArenaCopy) {
+    fn put(&mut self, _: &S, copy: &ArenaCopy) -> Result<(), String> {
         self.world.restore(copy);
+        Ok(())
     }
 
-    fn in_arena() -> bool {
-        true
+    fn kept() -> Kept {
+        Kept::InArena
     }
 }

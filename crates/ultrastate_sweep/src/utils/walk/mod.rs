@@ -178,7 +178,7 @@ impl<'s, S: Scenario, K: Keeper<S>> Walk<'s, S, K> {
     /// What the walk came to.
     fn finish(self) -> Result<ExploreReport, ExploreError> {
         let elapsed = self.start.elapsed();
-        let report = ExploreReport::new(self.tally, elapsed, self.bounds, K::in_arena());
+        let report = ExploreReport::new(self.tally, elapsed, self.bounds, K::kept());
         if let Some(failure) = self.failure {
             return Err(failure);
         }

@@ -5,10 +5,11 @@
 
 //! How the walk keeps its one world, and copies of it.
 
-use crate::{ExploreError, Scenario};
+use crate::{ExploreError, Kept, Scenario};
 
 /// How the walk keeps its one world and copies of it: in the arena, a copy
-/// is the arena's bytes; elsewhere, a clone of the world.
+/// is the arena's bytes; on the heap, a clone of the world; by replay, the
+/// answers and steps that lead to it.
 pub(crate) trait Keeper<S: Scenario>: Sized {
     /// A copy of the world.
     type Copy;
@@ -23,12 +24,20 @@ pub(crate) trait Keeper<S: Scenario>: Sized {
     /// is.
     fn with<R>(&mut self, f: impl FnOnce(&mut S::World) -> R) -> R;
 
-    /// A copy of the world, made in the room of `reuse` where one is given.
-    fn take(&self, reuse: Option<Self::Copy>) -> Self::Copy;
+    /// A copy of the world, which `answers` lead to in `steps` steps, made
+    /// in the room of `reuse` where one is given.
+    fn take(
+        &self,
+        scenario: &S,
+        reuse: Option<Self::Copy>,
+        answers: &[u16],
+        steps: u32,
+    ) -> Self::Copy;
 
-    /// Put `copy` in place of the world.
-    fn put(&mut self, copy: &Self::Copy);
+    /// Put `copy` in place of the world; how it failed when the world
+    /// cannot be brought back to it.
+    fn put(&mut self, scenario: &S, copy: &Self::Copy) -> Result<(), String>;
 
-    /// Whether the world is kept in the arena.
-    fn in_arena() -> bool;
+    /// Where the world is kept.
+    fn kept() -> Kept;
 }

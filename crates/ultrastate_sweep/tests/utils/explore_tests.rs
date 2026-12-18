@@ -6,16 +6,18 @@
 // Ported from longshore's explorer (its explorer's tests), Apache-2.0.
 
 //! The walk over one world: every answer to every decision tried, states
-//! merged, properties judged, counts reported; in the arena and by clone
-//! alike.
+//! merged, properties judged, counts reported; in the arena, by clone and
+//! by replay alike.
 
 use crate::utils_tests::bits_world::Bits;
 use crate::utils_tests::chores_world::Chores;
 use crate::utils_tests::graph_world::{Graph, Node, Node::*};
 use crate::utils_tests::ledger_world::Ledger;
+use crate::utils_tests::steady_world::Steady;
 use crate::utils_tests::toy_world::Toy;
 use ultrastate_sweep::{
-    explore, explore_cloned, replay, ExploreError, ExploreReport, Kind, NO_CYCLE, PANICKED, SETTLED,
+    explore, explore_cloned, explore_replayed, replay, ExploreError, ExploreReport, Kept, Kind,
+    NO_CYCLE, PANICKED, SETTLED,
 };
 
 /// Every count of `report`, in the order the report shows them.
@@ -42,10 +44,13 @@ fn a_tree_of_two_rounds_is_counted_as_by_hand() {
     // again each, which copies them.
     let report = explore(&Bits::new(2)).unwrap();
     assert_eq!(counts(&report), [7, 6, 6, 6, 2, 3, 0, 2, 2]);
-    assert!(report.in_arena());
+    assert_eq!(report.kept(), Kept::InArena);
     let cloned = explore_cloned(&Bits::new(2)).unwrap();
     assert_eq!(counts(&cloned), counts(&report));
-    assert!(!cloned.in_arena());
+    assert_eq!(cloned.kept(), Kept::ByClone);
+    let replayed = explore_replayed(&Bits::new(2)).unwrap();
+    assert_eq!(counts(&replayed), counts(&report));
+    assert_eq!(replayed.kept(), Kept::ByReplay);
 }
 
 #[test]
@@ -64,6 +69,10 @@ fn a_tree_of_three_rounds_is_counted_as_by_hand() {
         counts(&explore_cloned(&Bits::new(3)).unwrap()),
         counts(&report)
     );
+    assert_eq!(
+        counts(&explore_replayed(&Bits::new(3)).unwrap()),
+        counts(&report)
+    );
 }
 
 #[test]
@@ -80,6 +89,7 @@ fn runs_that_meet_are_merged_and_each_first_merge_audited() {
     assert_eq!((states, events, tried, audits), (10, 12, 12, 3));
     assert_eq!((answers, depth), (3, 3));
     assert_eq!(counts(&explore_cloned(&bits).unwrap()), counts(&report));
+    assert_eq!(counts(&explore_replayed(&bits).unwrap()), counts(&report));
 }
 
 #[test]
@@ -94,6 +104,10 @@ fn a_toy_within_its_bounds_is_covered_and_its_states_merged() {
     assert!(report.audits() > 0, "{report}");
     assert_eq!(
         counts(&explore_cloned(&Toy::new(30)).unwrap()),
+        counts(&report)
+    );
+    assert_eq!(
+        counts(&explore_replayed(&Toy::new(30)).unwrap()),
         counts(&report)
     );
 }
@@ -154,6 +168,7 @@ fn a_last_step_that_ends_the_run_without_changing_anything_is_no_cycle() {
     let [states, _, _, steps, _, _, _, _, depth] = counts(&report);
     assert_eq!((states, steps, depth), (3, 6, 3), "{report}");
     assert_eq!(counts(&explore_cloned(&chores).unwrap()), counts(&report));
+    assert_eq!(counts(&explore_replayed(&chores).unwrap()), counts(&report));
 }
 
 #[test]
@@ -162,7 +177,11 @@ fn a_run_that_ends_unchanged_and_unsettled_breaks_settled_not_no_cycle() {
         settles: false,
         ..Chores::new(2)
     };
-    for explored in [explore(&chores), explore_cloned(&chores)] {
+    for explored in [
+        explore(&chores),
+        explore_cloned(&chores),
+        explore_replayed(&chores),
+    ] {
         let Err(ExploreError::Broken { property, answers }) = explored else {
             panic!("not broken");
         };
@@ -176,7 +195,11 @@ fn a_step_going_on_without_changing_anything_is_a_cycle() {
         ends: false,
         ..Chores::new(2)
     };
-    for explored in [explore(&chores), explore_cloned(&chores)] {
+    for explored in [
+        explore(&chores),
+        explore_cloned(&chores),
+        explore_replayed(&chores),
+    ] {
         let Err(ExploreError::Broken { property, answers }) = explored else {
             panic!("not broken");
         };
@@ -299,6 +322,10 @@ fn a_report_names_its_counts_and_bounds() {
         .unwrap()
         .to_string()
         .ends_with("kept by clone"));
+    assert!(explore_replayed(&Bits::new(2))
+        .unwrap()
+        .to_string()
+        .ends_with("kept by replay"));
 }
 
 #[test]
@@ -316,6 +343,7 @@ fn a_world_that_allocates_as_it_steps_is_put_back_whole() {
     assert!(report.copies() > 1 && report.audits() > 0, "{report}");
     assert!(report.states() < 9_usize.pow(4), "{report}");
     assert_eq!(counts(&explore_cloned(&ledger).unwrap()), counts(&report));
+    assert_eq!(counts(&explore_replayed(&ledger).unwrap()), counts(&report));
 }
 
 #[test]
@@ -324,7 +352,11 @@ fn a_ledger_that_credits_twice_fails_with_the_shortest_list_that_does() {
         rounds: 4,
         credits_twice: true,
     };
-    for found in [explore(&ledger), explore_cloned(&ledger)] {
+    for found in [
+        explore(&ledger),
+        explore_cloned(&ledger),
+        explore_replayed(&ledger),
+    ] {
         let Err(ExploreError::Broken { property, answers }) = found else {
             panic!("not broken: {found:?}");
         };
@@ -366,4 +398,17 @@ fn a_state_reached_again_with_more_steps_left_is_expanded_again() {
     let report = explore(&graph).unwrap();
     assert_eq!(counts(&report), [4, 7, 7, 12, 5, 3, 3, 2, 4]);
     assert_eq!(counts(&explore_cloned(&graph).unwrap()), counts(&report));
+    assert_eq!(counts(&explore_replayed(&graph).unwrap()), counts(&report));
+}
+
+#[test]
+fn a_world_on_the_heap_records_its_decisions_without_allocating_in_a_step() {
+    // Each step asks a decision the chooser records; on the heap, room for
+    // it is made before the step, as a world whose steps must not allocate
+    // needs. Forty rounds pass every doubling of the room up to 64.
+    let steady = Steady { rounds: 40 };
+    for explored in [explore_cloned(&steady), explore_replayed(&steady)] {
+        let report = explored.unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!(report.answers(), 40, "{report}");
+    }
 }

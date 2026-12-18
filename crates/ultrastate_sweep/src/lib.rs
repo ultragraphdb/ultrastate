@@ -23,10 +23,11 @@
 //! histories are checked against a [`SequentialSpec`] by a
 //! [`ConsistencyTester`].
 //!
-//! A world of real code, a [`Scenario`], is explored on one world by
-//! [`explore`] (kept in the [`Arena`]) or [`explore_cloned`]: every answer to
-//! every random decision its [`Chooser`] is asked, within its [`Bounds`],
-//! states merged by a digest and each first merge audited. A failure gives
+//! A world of real code, a [`Scenario`], is explored on one world, kept in
+//! the [`Arena`] ([`explore`]), cloned ([`explore_cloned`]) or replayed
+//! ([`explore_replayed`]): every answer to every random decision its
+//! [`Chooser`] is asked, within its [`Bounds`], states merged by a digest
+//! and each first merge audited. A failure gives
 //! the shortest list of answers, which [`replay`] replays as an ordinary
 //! test; [`side_by_side`] runs several explorations, one to a core.
 //!
@@ -53,7 +54,7 @@ pub use types::{
     ActionClass, ActorBoundary, ActorCommand, ActorModel, ActorModelAction, ActorModelState, Asked,
     Bound, Bounds, Checker, CheckerBuilder, Chooser, Command, Condition, Decision, DenseNatMap,
     DenseNatMapIntoIter, Digester, DiscoveryClassification, Envelope, Expectation, ExploreReport,
-    Fairness, Fault, HashableHashMap, HashableHashSet, Id, Kind, LinearizabilityTester,
+    Fairness, Fault, HashableHashMap, HashableHashSet, Id, Kept, Kind, LinearizabilityTester,
     LossyNetwork, Network, NetworkDeliverableIter, NetworkIter, NoObserver, NoVisitor, OrlActor,
     OrlMsg, OrlState, OrlStorage, OrlTimer, Out, Path, PathRecorder, Prng, Property, RandomChoices,
     Receipt, RecordMsg, Register, RegisterActor, RegisterActorState, RegisterMsg, RegisterOp,
@@ -62,7 +63,7 @@ pub use types::{
     VectorClock, WORegister, WORegisterActor, WORegisterActorState, WORegisterMsg, WORegisterOp,
     WORegisterRet, WriteReporter, SEEN_MOST,
 };
-pub use utils::explore::{explore, explore_cloned};
+pub use utils::explore::{explore, explore_cloned, explore_replayed};
 pub use utils::model_fns::{majority, model_peers, model_timeout, peer_ids};
 pub use utils::no_op::{is_no_op, is_no_op_with_timer};
 pub use utils::replay::replay;

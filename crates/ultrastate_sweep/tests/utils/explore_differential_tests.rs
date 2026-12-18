@@ -5,7 +5,7 @@
 
 //! The walk against brute force: for small worlds drawn from a fixed seed,
 //! every list of answers is enumerated on fresh copies, with no merging and
-//! no copies put back. Both explorations break a property exactly when
+//! no copies put back. Each exploration breaks a property exactly when
 //! some run does, naming a property the enumeration found broken, with a
 //! list as short as the shortest that breaks it, which `replay` replays to
 //! the same failure.
@@ -19,8 +19,8 @@
 
 use crate::utils_tests::program_world::{Program, ProgramWorld};
 use ultrastate_sweep::{
-    explore, explore_cloned, replay, Bound, Chooser, ExploreError, ExploreReport, Prng, Scenario,
-    Script, Stepped, NO_CYCLE, SETTLED,
+    explore, explore_cloned, explore_replayed, replay, Bound, Chooser, ExploreError, ExploreReport,
+    Prng, Scenario, Script, Stepped, NO_CYCLE, SETTLED,
 };
 
 /// The worlds drawn.
@@ -232,10 +232,10 @@ fn failed(
 }
 
 #[test]
-fn both_explorations_agree_with_brute_force_on_small_random_worlds() {
+fn every_exploration_agrees_with_brute_force_on_small_random_worlds() {
     let mut rng = Prng::new(0x5eed);
     let mut checked = 0;
-    // The explorations, two to a world, that were fine, broke a property,
+    // The explorations, three to a world, that were fine, broke a property,
     // were cut off: each a fifth of the worlds or more.
     let mut came = [0usize; 3];
     for i in 0..WORLDS {
@@ -244,7 +244,11 @@ fn both_explorations_agree_with_brute_force_on_small_random_worlds() {
             continue;
         };
         checked += 1;
-        for explored in [explore(&program), explore_cloned(&program)] {
+        for explored in [
+            explore(&program),
+            explore_cloned(&program),
+            explore_replayed(&program),
+        ] {
             let failure = failed(&program, explored).unwrap();
             came[match failure {
                 None => 0,

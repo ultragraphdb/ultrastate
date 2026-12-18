@@ -14,7 +14,12 @@ use crate::traits::Keeper;
 use crate::utils::broke::Broke;
 use crate::utils::frame::Frame;
 use crate::utils::world_fns::{digest_of, script_of, step_caught};
-use crate::{Decision, ExploreError, Scenario, Seen, Stepped};
+use crate::{Decision, ExploreError, Kept, Scenario, Seen, Stepped};
+
+/// The decisions a step of a world on the heap may ask without the
+/// chooser's record of them allocating. A world in the arena needs no room
+/// made: its allocations are the arena's.
+pub(super) const ROOM: usize = 1_024;
 
 /// Why a step could not be judged: what it did differs from before.
 const NOT_SCRIPTED: &str = "its chooser is no longer scripted";
@@ -31,6 +36,9 @@ impl<S: Scenario, K: Keeper<S>> Walk<'_, S, K> {
         let outcome = self.keeper.with(|world| {
             let script = scenario.chooser_mut(world).script_mut()?;
             script.queue(&queue);
+            if K::kept() != Kept::InArena {
+                script.reserve(ROOM);
+            }
             let mark = script.asked().len();
             Some((mark, step_caught(scenario, world).ok()))
         });

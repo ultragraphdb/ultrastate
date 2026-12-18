@@ -50,3 +50,18 @@ where
 {
     walk::<S, crate::utils::clone_keeper::CloneKeeper<S>>(scenario)
 }
+
+/// Explore `scenario` as [`explore`] does, on one world on the heap that is
+/// built again and its steps run again from the start wherever the walk
+/// goes back: for a world that can neither be kept in the arena nor
+/// cloned, such as one that holds memory its C code allocates. Each copy
+/// is the answers and the steps that lead to it, and putting one back
+/// costs a replay of them.
+///
+/// # Errors
+///
+/// Each failure that [`ExploreError`] names; a world that does not reach
+/// a copy again as it did is [`ExploreError::Nondeterministic`].
+pub fn explore_replayed<S: Scenario>(scenario: &S) -> Result<ExploreReport, ExploreError> {
+    walk::<S, crate::utils::replay_keeper::ReplayKeeper<S>>(scenario)
+}

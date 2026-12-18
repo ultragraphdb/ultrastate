@@ -5,7 +5,7 @@
 
 //! An exploration's report written out.
 
-use crate::ExploreReport;
+use crate::{ExploreReport, Kept};
 use std::fmt;
 
 impl fmt::Display for ExploreReport {
@@ -25,10 +25,10 @@ impl fmt::Display for ExploreReport {
             self.depth(),
             self.elapsed().as_secs(),
             self.bounds(),
-            if self.in_arena() {
-                "in the arena"
-            } else {
-                "by clone"
+            match self.kept() {
+                Kept::InArena => "in the arena",
+                Kept::ByClone => "by clone",
+                Kept::ByReplay => "by replay",
             }
         )
     }

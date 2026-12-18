@@ -6,7 +6,7 @@
 //! The walk's world copied by clone.
 
 use crate::traits::Keeper;
-use crate::{Chooser, ExploreError, Scenario};
+use crate::{Chooser, ExploreError, Kept, Scenario};
 
 /// The walk's world on the heap: a copy is a clone of it, put back by
 /// cloning it into the world. For a world that cannot be kept in the
@@ -34,7 +34,7 @@ where
         f(&mut self.world)
     }
 
-    fn take(&self, reuse: Option<S::World>) -> S::World {
+    fn take(&self, _: &S, reuse: Option<S::World>, _: &[u16], _: u32) -> S::World {
         match reuse {
             Some(mut copy) => {
                 copy.clone_from(&self.world);
@@ -44,11 +44,12 @@ where
         }
     }
 
-    fn put(&mut self, copy: &S::World) {
+    fn put(&mut self, _: &S, copy: &S::World) -> Result<(), String> {
         self.world.clone_from(copy);
+        Ok(())
     }
 
-    fn in_arena() -> bool {
-        false
+    fn kept() -> Kept {
+        Kept::ByClone
     }
 }
