@@ -1,0 +1,26 @@
+README.md
+  s_ce6e3c551dabc7::t_5a5c6d65e7c7e8 196-216,225-236
+  s_ce6e3c551dabc7::t_496507baab8b7c 237
+crates/ultrastate_sweep/tests/utils/pool_tests.rs
+  s_ce6e3c551dabc7::t_aaad49df940b21 6-9,11-14,16-33,35,37-50,52-66,70-85
+NOTICE
+  s_ce6e3c551dabc7::t_4d0b854f365b2a 4-9
+crates/ultrastate_sim/src/lib.rs
+  s_ce6e3c551dabc7::t_c311fcfd935dca 20-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f24b823b60c64aa4b3ab8f3b6bed452537d97c42",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
