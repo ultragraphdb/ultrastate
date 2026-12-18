@@ -40,19 +40,19 @@ Groups 1 and 4 change Longshore and need the user's agreement there. Groups 1 an
 
 ## 3. The first comparison, before Longshore depends on it
 
-- [ ] 3.1 In the scratch folder, put `ultrastate_sim` under a copy of `longshore_sim` and run Longshore's simulator
+- [x] 3.1 In the scratch folder, put `ultrastate_sim` under a copy of `longshore_sim` and run Longshore's simulator
   tests: the same hashes
-- [ ] 3.2 Note the lines written and correct the plan's later estimates
+- [x] 3.2 Note the lines written and correct the plan's later estimates
 - [ ] 3.3 Commit and push UltraState, when the user asks for it: Longshore needs it on `main`
 
 ## 4. Longshore: the shared disk
 
-- [ ] 4.1 `longshore_sim` rests on `ultrastate_sim` from the branch `main`, with the commit in the lock files (D9); its
+- [x] 4.1 `longshore_sim` rests on `ultrastate_sim` from the branch `main`, with the commit in the lock files (D9); its
   own disk and chooser go; the adapter keeps operations, buffers and Linux's error numbers
-- [ ] 4.2 `longshore_explore` uses the joined chooser and aborts when a run departs from its list; the
+- [x] 4.2 `longshore_explore` uses the joined chooser and aborts when a run departs from its list; the
   explorations of files fail if a write was made durable for want of room (D6)
-- [ ] 4.3 Compare with 1.2 again: hashes, states, bugs and times
-- [ ] 4.4 `cargo package` of every published crate succeeds, and no manifest names either simulator
+- [x] 4.3 Compare with 1.2 again: hashes, states, bugs and times
+- [x] 4.4 `cargo package` of every published crate succeeds, and no manifest names either simulator
 
 ## 5. The trial
 

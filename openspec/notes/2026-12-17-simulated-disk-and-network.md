@@ -1,6 +1,7 @@
 # Simulated disks and networks, and a check of the program around the core
 
-A planning note. Only step 0 is built, and its [result](2026-12-17-one-node-on-a-simulated-disk.md) is entered here. The
+A planning note. Steps 0 and 1 are built; the [result](2026-12-17-one-node-on-a-simulated-disk.md) of step 0 and the lines
+of both are entered here. The
 note rests on reading the code and the notes of Longshore (`8ea679a8`), UltraGraphDB (`a3cd96e9`) and this repository on
 2026-12-17; nothing was run. Line counts of existing code are counted, those of new code are estimates.
 
@@ -444,14 +445,17 @@ Two points of UltraGraphDB's plans are affected:
 | Step | Result | New lines, with tests | Done when |
 |---|---|---:|---|
 | **[0. Trial](../changes/archive/2026-12-17-try-node-on-simulated-disk/proposal.md), done** | the third crate of single-decree Paxos, written by hand as the generator's template, on Longshore's simulator as it is; rules 1 to 5 checked on one machine | 4,000, planned as 1,500–2,000 | [it is](2026-12-17-one-node-on-a-simulated-disk.md): the number of states is known, and each deliberate bug is found |
-| **1. Move** | `ultrastate_sim` with chooser and disk; Longshore on its adapter | 3,800, planned as 500–1,000, and 4,600 moved | same hashes, same counts, same bugs found |
-| **2. Machines** | several machines, links, clocks, silent partitions, lost disks | 3,000–5,000 | the gaps above each have a test |
-| **3. Stage** | `gen` writes the third crate; both checks with their receipt, for all four protocols | 4,000–6,000 | an error planted in each rule is refused |
-| **4. `Disk`** | the module, its comparison with the simulator, the proof of `Files` | 1,500–3,000 | the proof passes the gate |
+| **1. Move, done** | `ultrastate_sim` with chooser and disk; Longshore on its adapter | 7,800, planned as 3,800, and 4,600 moved: 1,600 in the crate beside what moved, 5,500 of its tests, 700 in Longshore | same hashes, same counts, same bugs found |
+| **2. Machines** | several machines, links, clocks, silent partitions, lost disks | 6,000–10,000 | the gaps above each have a test |
+| **3. Stage** | `gen` writes the third crate; both checks with their receipt, for all four protocols | 8,000–12,000 | an error planted in each rule is refused |
+| **4. `Disk`** | the module, its comparison with the simulator, the proof of `Files` | 3,000–6,000 | the proof passes the gate |
 | **5. Tool** | generator, checks and proof gate usable from another repository | not estimated | a copy of the VSR example passes every check there |
 | **6. Store** | in UltraGraphDB: its own VSR with request, reply, clients, checkpoints and rolling updates, with proof; the key-value store | not estimated | the simulated group passes, and five processes survive the loss of two |
 | **7. Large objects** | the specification of object and reference, then the code | not estimated | no crash leaves a reference without an object |
 | **8. The graph's groups** | partitions, sequencer and metadata on the same replica | not estimated | UltraGraphDB's own tests |
+
+Steps 0 and 1 each took about twice the lines estimated, most of them tests; the estimates of steps 2 to 4 are
+doubled.
 
 The rest of Longshore runs beside these steps, in the order of its table.
 
