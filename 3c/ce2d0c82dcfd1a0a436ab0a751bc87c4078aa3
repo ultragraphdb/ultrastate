@@ -1,0 +1,82 @@
+book/src/multi-paxos.md
+  s_1d6ef74d3b6a64::t_8520b7411a2d3c 303-304
+  s_1d6ef74d3b6a64::t_1a07fbc348804b 22-23
+  s_1d6ef74d3b6a64::t_ff5797e387f44d 222
+  s_1d6ef74d3b6a64::t_71ebc8d438f8d3 252-254
+  s_1d6ef74d3b6a64::t_64b4303ef6ec61 261
+book/src/why-agreement-is-hard.md
+  s_1d6ef74d3b6a64::t_9ee4a7b1b0a89c 137-138,155-159
+book/src/viewstamped-replication.md
+  s_1d6ef74d3b6a64::t_929db4aa689e63 23
+  s_1d6ef74d3b6a64::t_5538640a69e56b 223-224
+  s_1d6ef74d3b6a64::t_33883809836be5 169-170
+  s_1d6ef74d3b6a64::t_9ee4a7b1b0a89c 171-172
+  s_1d6ef74d3b6a64::t_2818342fd03268 135-136
+book/src/commands-reference.md
+  s_1d6ef74d3b6a64::t_0e81cf8d81d3b7 178-180
+  s_1d6ef74d3b6a64::t_3c7cb0c7b39a00 1-177,181-185
+book/src/raft.md
+  s_1d6ef74d3b6a64::t_97d05148547b7d 185-186
+  s_1d6ef74d3b6a64::t_abd1f5b1b073b3 162
+  s_1d6ef74d3b6a64::t_c9356bd635afc2 468-470
+  s_1d6ef74d3b6a64::t_5d449ed6194246 293-294
+  s_1d6ef74d3b6a64::t_90a61fd7da8662 88-89
+  s_1d6ef74d3b6a64::t_5e7bd5721d8163 278-279
+  s_1d6ef74d3b6a64::t_46164e1553240f 240-242
+  s_1d6ef74d3b6a64::t_e5ed1b602b1f1d 163-165
+  s_1d6ef74d3b6a64::t_f58a5b705c3002 130-131
+  s_1d6ef74d3b6a64::t_4de7e8bbc24a08 170-171
+  s_1d6ef74d3b6a64::t_836c02b1106b84 201-202
+  s_1d6ef74d3b6a64::t_0716bb7d6382f0 261-262
+  s_1d6ef74d3b6a64::t_f587fa179c3ecd 92-93
+  s_1d6ef74d3b6a64::t_32bfd539d8792a 301
+  s_1d6ef74d3b6a64::t_4445308fe17a82 222-223
+  s_1d6ef74d3b6a64::t_9b1f5276aca8be 277
+  s_1d6ef74d3b6a64::t_71534fa02a8edd 489-490
+  s_1d6ef74d3b6a64::t_5e5d32cef59714 321-322
+  s_1d6ef74d3b6a64::t_4087c7d1120857 479-480
+  s_1d6ef74d3b6a64::t_e709d6aa2a6183 254
+  s_1d6ef74d3b6a64::t_d3be3468fca15e 243-245
+  s_1d6ef74d3b6a64::t_66fc0d708b64b4 226-228
+  s_1d6ef74d3b6a64::t_f9f9ec46f03c86 260
+book/src/comparing-raft-paxos-and-vsr.md
+  s_1d6ef74d3b6a64::t_1db6de2b1cfdd8 52-53
+  s_1d6ef74d3b6a64::t_c5951683926b28 36-38
+  s_1d6ef74d3b6a64::t_09cba699b71bbb 246-247
+  s_1d6ef74d3b6a64::t_9ee4a7b1b0a89c 7-9,248
+book/src/single-decree-paxos.md
+  s_1d6ef74d3b6a64::t_f10d9cb2fb9814 79-82
+  s_1d6ef74d3b6a64::t_026036d609e9bf 136-137
+  s_1d6ef74d3b6a64::t_afef078443dafe 316-318
+  s_1d6ef74d3b6a64::t_96ab62eea7bba9 135
+  s_1d6ef74d3b6a64::t_3745f0ab927fcf 43-44
+  s_1d6ef74d3b6a64::t_2354d62fe2dfab 339-341
+book/src/the-tla-subset.md
+  s_1d6ef74d3b6a64::t_bb523042397c65 19-21,42-45,127-130
+  s_1d6ef74d3b6a64::t_c61b74dd3de972 59,108-109,112,115
+  s_1d6ef74d3b6a64::t_284d757226e490 132
+  s_1d6ef74d3b6a64::t_9900943e638dde 1-18,22-41,46-58,60-107,110-111,113-114,116-126,131,133-184
+book/src/SUMMARY.md
+  s_1d6ef74d3b6a64::t_c61b74dd3de972 42
+  s_1d6ef74d3b6a64::t_74fade84c91fde 43-44
+book/src/glossary.md
+  s_1d6ef74d3b6a64::t_74fade84c91fde 58,71-73,87-88,110-111,163-164,176,178-180,182-186
+  s_1d6ef74d3b6a64::t_bb523042397c65 28-29,59-60,68-69
+  s_1d6ef74d3b6a64::t_d174bc41de46ca 1-27,30-57,61-67,70,74-86,89-109,112-162,165-175,177,181,187-192
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3cce2d0c82dcfd1a0a436ab0a751bc87c4078aa3",
+  "prompts": {},
+  "sessions": {
+    "s_1d6ef74d3b6a64": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "664f1c86-0ccf-4c37-833d-27bdae53678e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
