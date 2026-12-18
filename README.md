@@ -177,7 +177,7 @@ of its protocol, such as changing the group's members. Each example lists what i
 |----------------------------------------------------------|------------------------------------------------------------------------------|
 | [`crates/ultrastate_codegen`](crates/ultrastate_codegen) | The generator, `gen`                                                         |
 | [`crates/ultrastate_tla`](crates/ultrastate_tla)         | Reads specifications through `tla-rs`, and checks them before generation     |
-| [`crates/ultrastate_sweep`](crates/ultrastate_sweep)     | Explores every state of a model; a port of [stateright](https://github.com/stateright/stateright) |
+| [`crates/ultrastate_sweep`](crates/ultrastate_sweep)     | Explores every state of a model; its design follows [stateright](https://github.com/stateright/stateright) |
 | [`crates/ultrastate_statechart`](crates/ultrastate_statechart) | Hierarchical state machines declared in Rust; independent of the generator |
 | [`crates/ultrastate_sim`](crates/ultrastate_sim)         | A simulated disk, and the chooser of every random decision; for tests alone  |
 | [`examples`](examples)                                   | The four protocols: paper, specification, generated crates; and the book's example |
@@ -237,5 +237,5 @@ specification back to it:
 
 ## License
 
-[Apache 2.0](LICENSE). Files ported from stateright also keep its
-[MIT notice](crates/ultrastate_sweep/LICENSE-stateright).
+[Apache 2.0](LICENSE). `ultrastate_sweep`, whose design follows stateright, also carries stateright's
+[MIT licence](crates/ultrastate_sweep/LICENSE-stateright).
