@@ -1,0 +1,30 @@
+examples/paxos/paxos_single/paper/TRACEABILITY.md
+  s_c15091f91f5ab8::t_a5b9581a74aa8d 4,22,58,65-66,70-72,74,151-161
+examples/paxos/paxos_single/proof/proof.receipt.md
+  s_c15091f91f5ab8::t_67c8f76e064286 14,19,26,28,45
+examples/paxos/paxos_single/proof/README.md
+  s_c15091f91f5ab8::t_f76f8dae5b98c9 74
+examples/paxos/paxos_multi/paper/TRACEABILITY.md
+  s_c15091f91f5ab8::t_9d55ea612c0bb5 4,25,52,79,90-91,95-100,103,200-202,205-207
+examples/paxos/paxos_single/paper/README.md
+  s_c15091f91f5ab8::t_a9487a0704ad5d 38-39
+examples/paxos/paxos_single/proof/SynodMessages.tla
+  s_c15091f91f5ab8::t_e240eea4812fdc 27-28
+  s_c15091f91f5ab8::t_09891b3be257bb 29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "08211ff84ce8922a620a6285d14b0d23fc678caa",
+  "prompts": {},
+  "sessions": {
+    "s_c15091f91f5ab8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8c77c637-3ad0-4125-a94f-bcafbd1ec464",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
