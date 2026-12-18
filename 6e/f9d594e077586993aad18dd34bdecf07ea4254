@@ -1,0 +1,19 @@
+openspec/changes/move-the-simulator/tasks.md
+  s_ce6e3c551dabc7::t_80d93db49d42b0 7,9,11,13,15,17,19,21,46,68-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6ef9d594e077586993aad18dd34bdecf07ea4254",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
