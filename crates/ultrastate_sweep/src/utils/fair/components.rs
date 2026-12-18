@@ -7,7 +7,7 @@
 //! that a long path does not exhaust the stack.
 
 use super::graph::Graph;
-use super::Stopped;
+use super::stopped::Stopped;
 use crate::utils::watch::Watch;
 use crate::Model;
 use std::hash::Hash;

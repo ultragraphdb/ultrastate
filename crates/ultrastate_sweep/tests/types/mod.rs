@@ -20,6 +20,8 @@ mod digester;
 #[cfg(test)]
 mod fairness;
 #[cfg(test)]
+mod linearizability_tester;
+#[cfg(test)]
 pub mod path;
 #[cfg(test)]
 mod prng;

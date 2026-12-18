@@ -16,7 +16,7 @@
 use super::components::Components;
 use super::graph::Graph;
 use super::mask::{and_into, both_but, is_empty, meets, or_into};
-use super::Stopped;
+use super::stopped::Stopped;
 use crate::utils::watch::Watch;
 use crate::Model;
 use std::hash::Hash;

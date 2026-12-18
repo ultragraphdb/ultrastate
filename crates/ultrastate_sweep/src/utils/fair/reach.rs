@@ -7,7 +7,7 @@
 //! property does not hold, with a shortest path to each.
 
 use super::graph::Graph;
-use super::Stopped;
+use super::stopped::Stopped;
 use crate::utils::watch::Watch;
 use crate::Model;
 use std::collections::VecDeque;

@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-//! The market through which the checker's threads share their frontier:
+//! The pool through which the checker's threads share their frontier:
 //! the threads asked for take part, a frontier narrower than the threads
 //! waiting is kept whole, and breadth first, a level is offered only once
 //! the one before is done.

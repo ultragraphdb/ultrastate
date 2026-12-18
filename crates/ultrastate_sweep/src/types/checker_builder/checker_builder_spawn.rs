@@ -2,14 +2,12 @@
 //
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
-//
-// Ported from stateright 0.31 (MIT License, Copyright (c) 2018 Jonathan
-// Nadal and other Stateright contributors); see LICENSE-stateright.
 
 //! A run started from its settings.
 
-use crate::utils::settings::{Order, Settings};
-use crate::utils::shared::Shared;
+use crate::utils::order::Order;
+use crate::utils::plan::Plan;
+use crate::utils::run::Run;
 use crate::utils::sweep;
 use crate::{Checker, CheckerBuilder, ExpansionObserver, Model};
 use std::hash::Hash;
@@ -22,22 +20,22 @@ where
     M::Action: Clone + Send + Sync + 'static,
     O: ExpansionObserver<M> + Send + Sync + 'static,
 {
-    /// Starts a breadth-first run on background threads. With one thread,
-    /// the path to each discovery is a shortest one.
+    /// Starts a breadth-first run on background threads. The first path to each state, and so
+    /// each discovery of an `always` or `sometimes` property, is a shortest one.
     #[must_use = "a run that is dropped stops; call join()"]
     pub fn spawn_bfs(self) -> Checker<M> {
         self.spawn(Order::Breadth)
     }
 
-    /// Starts a depth-first run on background threads. Its frontier is
-    /// smaller than a breadth-first run's; its paths are not the shortest.
+    /// Starts a depth-first run on background threads. Its frontier is smaller than a
+    /// breadth-first run's; its paths are not the shortest.
     #[must_use = "a run that is dropped stops; call join()"]
     pub fn spawn_dfs(self) -> Checker<M> {
         self.spawn(Order::Depth)
     }
 
     fn spawn(self, order: Order) -> Checker<M> {
-        let settings = Settings {
+        let plan = Plan {
             order,
             symmetry: self.symmetry,
             max_states: self.max_states,
@@ -45,8 +43,8 @@ where
             timeout: self.timeout,
             threads: self.threads,
         };
-        let shared = Arc::new(Shared::new(self.model, settings));
-        let handles = sweep::spawn(&shared, self.observer);
-        Checker::new(shared, handles)
+        let run = Arc::new(Run::new(self.model, plan));
+        let threads = sweep::spawn(&run, self.observer);
+        Checker::new(run, threads)
     }
 }

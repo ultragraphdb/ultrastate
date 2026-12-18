@@ -2,78 +2,58 @@
 //
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
-//
-// Ported from stateright 0.31 (MIT License, Copyright (c) 2018 Jonathan
-// Nadal and other Stateright contributors); see LICENSE-stateright.
 
-//! The order of a sweep, its discoveries, symmetry reduction, and a panic
-//! on one of several threads.
+//! The order of a run, the paths it keeps, and a panic on one of several threads.
 
-use crate::utils_tests::linear_equation::{Guess, LinearEquation};
+use crate::utils_tests::dials::{Dials, Turn};
 use ultrastate_sweep::{Model, Property, SweepError};
 
 #[test]
-fn bfs_keeps_the_shortest_discovery_and_visits_every_state() {
-    let checker = LinearEquation { a: 2, b: 10, c: 14 }
-        .checker()
-        .spawn_bfs()
-        .join();
-    let receipt = checker.assert_properties().unwrap();
-    assert_eq!(receipt.states(), 256 * 256);
-    // (2*2 + 10*1) % 256 == 14
+fn breadth_first_keeps_a_shortest_path_and_visits_every_state() {
+    let checker = Dials { goal: Some((2, 1)) }.checker().spawn_bfs().join();
+    assert_eq!(checker.assert_properties().unwrap().states(), 256 * 256);
+    let found = checker.discovery("at the goal").unwrap().into_actions();
+    assert_eq!(found, vec![Turn::Left, Turn::Left, Turn::Right]);
     assert_eq!(
-        checker.discovery("solvable").unwrap().into_actions(),
-        vec![Guess::IncreaseX, Guess::IncreaseX, Guess::IncreaseY]
+        checker.assert_discovery("at the goal", &[Turn::Right, Turn::Left, Turn::Left]),
+        Ok(())
     );
-    // (2*0 + 10*27) % 256 == 14
-    checker
-        .assert_discovery("solvable", &[Guess::IncreaseY; 27])
-        .unwrap();
 }
 
 #[test]
-fn dfs_keeps_its_first_discovery_and_visits_every_state() {
-    let checker = LinearEquation { a: 2, b: 10, c: 14 }
-        .checker()
-        .spawn_dfs()
-        .join();
-    let receipt = checker.assert_properties().unwrap();
-    assert_eq!(receipt.states(), 256 * 256);
+fn depth_first_keeps_the_path_it_followed_and_visits_every_state() {
+    let checker = Dials { goal: Some((2, 1)) }.checker().spawn_dfs().join();
+    assert_eq!(checker.assert_properties().unwrap().states(), 256 * 256);
+    // The last action offered is followed first: right round the second dial, then on.
+    let mut followed = vec![Turn::Right; 255];
+    followed.extend([Turn::Left, Turn::Left, Turn::Right, Turn::Right]);
     assert_eq!(
-        checker.discovery("solvable").unwrap().into_actions(),
-        vec![Guess::IncreaseY; 27]
+        checker.discovery("at the goal").unwrap().into_actions(),
+        followed
     );
-    checker
-        .assert_discovery(
-            "solvable",
-            &[Guess::IncreaseX, Guess::IncreaseY, Guess::IncreaseX],
-        )
-        .unwrap();
+    assert_eq!(
+        checker.assert_discovery("at the goal", &[Turn::Left, Turn::Left, Turn::Right]),
+        Ok(())
+    );
 }
 
 #[test]
-fn bfs_and_dfs_complete_by_enumerating_all_states() {
+fn several_threads_visit_the_same_states_in_either_order() {
     for checker in [
-        LinearEquation { a: 2, b: 4, c: 7 }
-            .checker()
-            .spawn_bfs()
-            .join(),
-        LinearEquation { a: 2, b: 4, c: 7 }
-            .checker()
-            .spawn_dfs()
-            .join(),
+        Dials { goal: None }.checker().spawn_bfs().join(),
+        Dials { goal: None }.checker().spawn_dfs().join(),
+        Dials { goal: None }.checker().threads(4).spawn_bfs().join(),
+        Dials { goal: None }.checker().threads(4).spawn_dfs().join(),
     ] {
-        assert!(checker.is_done());
-        checker.assert_no_discovery("solvable").unwrap();
+        assert_eq!(checker.assert_no_discovery("at the goal"), Ok(()));
         assert_eq!(checker.outcome().unwrap().states(), 256 * 256);
     }
 }
 
-/// A count that each step adds 1 or 2 to, below 40.
-#[derive(Clone)]
-struct Steps;
+/// A count that a step raises by one or two, below 40.
+struct Count;
 
-impl Model for Steps {
+impl Model for Count {
     type State = u32;
     type Action = u32;
 
@@ -85,58 +65,77 @@ impl Model for Steps {
         actions.extend([1, 2]);
     }
 
-    fn next_state(&self, last: &u32, add: u32) -> Option<u32> {
-        Some(last + add)
+    fn next_state(&self, count: &u32, by: u32) -> Option<u32> {
+        Some(count + by)
     }
 
-    fn within_boundary(&self, state: &u32) -> bool {
-        *state < 40
+    fn within_boundary(&self, count: &u32) -> bool {
+        *count < 40
     }
 
     fn properties(&self) -> Vec<Property<Self>> {
         vec![
-            Property::always("below 4", |_, s| *s < 4),
-            Property::sometimes("at least 5", |_, s| *s >= 5),
+            Property::always("under 4", |_, count| *count < 4),
+            Property::sometimes("from 5", |_, count| *count >= 5),
         ]
     }
 }
 
 #[test]
-fn one_thread_keeps_the_shortest_path_to_each_discovery() {
-    let checker = Steps.checker().spawn_bfs().join();
-    let broken = checker.discovery("below 4").unwrap().into_actions();
-    assert_eq!(broken, vec![2, 2], "4 is 2 + 2");
-    let reached = checker.discovery("at least 5").unwrap().into_actions();
-    assert_eq!(reached.len(), 3, "5 takes three steps: {reached:?}");
+fn breadth_first_on_several_threads_keeps_a_shortest_path_to_each_discovery() {
+    for threads in [1, 4] {
+        let checker = Count.checker().threads(threads).spawn_bfs().join();
+        assert_eq!(
+            checker.discovery("under 4").unwrap().into_actions(),
+            vec![2, 2]
+        );
+        assert_eq!(checker.discovery("from 5").unwrap().len(), 3);
+        assert_eq!(checker.outcome().unwrap().depth(), 20);
+    }
 }
 
 #[test]
-fn several_threads_visit_the_same_states() {
-    let checker = LinearEquation { a: 2, b: 4, c: 7 }
-        .checker()
-        .threads(4)
-        .spawn_bfs()
-        .join();
-    assert_eq!(checker.outcome().unwrap().states(), 256 * 256);
-    let dfs = LinearEquation { a: 2, b: 4, c: 7 }
-        .checker()
-        .threads(4)
-        .spawn_dfs()
-        .join();
-    assert_eq!(dfs.outcome().unwrap().states(), 256 * 256);
+fn initial_states_are_visited_in_their_order_breadth_first_and_in_reverse_depth_first() {
+    let order = |checker: ultrastate_sweep::Checker<Starts>| {
+        checker.discovery("any").unwrap().into_states()
+    };
+    assert_eq!(order(Starts.checker().spawn_bfs().join()), vec![1]);
+    assert_eq!(order(Starts.checker().spawn_dfs().join()), vec![3]);
+}
+
+/// Three initial states and no action.
+struct Starts;
+
+impl Model for Starts {
+    type State = u8;
+    type Action = ();
+
+    fn init_states(&self) -> Vec<u8> {
+        vec![1, 2, 3]
+    }
+
+    fn actions(&self, _: &u8, _: &mut Vec<()>) {}
+
+    fn next_state(&self, _: &u8, (): ()) -> Option<u8> {
+        None
+    }
+
+    fn properties(&self) -> Vec<Property<Self>> {
+        vec![Property::sometimes("any", |_, _| true)]
+    }
 }
 
 #[test]
 pub fn a_panic_on_a_thread_that_shares_the_frontier_ends_the_run() {
-    // Every thread but the first panics at its first expansion, which it makes
-    // only once the first shares its frontier. The threads left must stop,
-    // or the first would wait for ever on the thread that panicked.
-    let checker = LinearEquation { a: 2, b: 4, c: 7 }
+    // Each thread but the first panics at its first expansion, which comes only once the first
+    // shares its frontier. The others must then stop, or the first would wait for ever.
+    let checker = Dials { goal: None }
         .checker()
         .threads(4)
-        .observer(|_: &(u8, u8), _: &[Guess]| {
+        .observer(|_: &(u8, u8), _: &[Turn]| {
+            let name = std::thread::current().name().map(str::to_owned);
             assert_eq!(
-                std::thread::current().name(),
+                name.as_deref(),
                 Some("sweep-0"),
                 "an expansion on another thread"
             );

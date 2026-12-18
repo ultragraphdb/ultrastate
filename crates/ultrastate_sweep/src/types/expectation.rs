@@ -2,31 +2,26 @@
 //
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
-//
-// Ported from stateright 0.31 (MIT License, Copyright (c) 2018 Jonathan
-// Nadal and other Stateright contributors); see LICENSE-stateright.
 
-//! Whether a property is to hold always, eventually or sometimes.
+//! What the checker looks for in a property.
 
-/// Whether a property is to hold always, eventually or sometimes.
+/// Whether a property is to hold always, eventually or sometimes; the terms are stateright's
+/// (<https://github.com/stateright/stateright>).
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub enum Expectation {
-    /// The property holds in every reachable state.
+    /// In every reachable state.
     Always,
-    /// Every path reaches a state in which the property holds.
+    /// On every behaviour, in some state of it.
     Eventually,
-    /// The property holds in at least one reachable state.
+    /// In some reachable state.
     Sometimes,
 }
 
 impl Expectation {
-    /// Whether a discovery for a property of this expectation is a
-    /// counterexample: true for `Always` and `Eventually`.
+    /// Whether a discovery breaks the property: for `Always` and `Eventually` it is a
+    /// counterexample, for `Sometimes` an example.
     #[must_use]
     pub const fn discovery_is_failure(self) -> bool {
-        match self {
-            Expectation::Always | Expectation::Eventually => true,
-            Expectation::Sometimes => false,
-        }
+        !matches!(self, Expectation::Sometimes)
     }
 }

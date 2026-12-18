@@ -8,7 +8,7 @@
 use super::graph::{classify, Graph};
 use super::mask::has;
 use super::part::summarize;
-use crate::utils::shared::Shared;
+use crate::utils::run::Run;
 use crate::{Model, Path, SweepError};
 use std::collections::{HashMap, VecDeque};
 use std::hash::Hash;
@@ -126,7 +126,7 @@ fn unwind(parent: &HashMap<usize, (usize, usize)>, from: usize, to: usize) -> Ve
 ///
 /// [`SweepError::Replay`] if no action replays a step.
 pub(super) fn replay<M>(
-    shared: &Shared<M>,
+    run: &Run<M>,
     graph: &Graph,
     lasso: &Lasso,
 ) -> Result<Path<M::State, M::Action>, SweepError>
@@ -140,7 +140,7 @@ where
                   actions or next states differ between calls"
             .to_owned(),
     };
-    let mut state = shared
+    let mut state = run
         .model
         .init_states()
         .into_iter()
@@ -148,7 +148,7 @@ where
         .ok_or_else(not_replayed)?;
     let mut steps = Vec::with_capacity(lasso.edges.len());
     for &edge in &lasso.edges {
-        let (action, next) = step(shared, graph, &state, edge).ok_or_else(not_replayed)?;
+        let (action, next) = step(run, graph, &state, edge).ok_or_else(not_replayed)?;
         steps.push((state, action));
         state = next;
     }
@@ -162,7 +162,7 @@ where
 /// The action that replays the step `edge` from `state`, and its next
 /// state.
 fn step<M>(
-    shared: &Shared<M>,
+    run: &Run<M>,
     graph: &Graph,
     state: &M::State,
     edge: usize,
@@ -172,18 +172,18 @@ where
     M::State: Hash + Clone,
     M::Action: Clone,
 {
-    let model = &shared.model;
+    let model = &run.model;
     let mut actions = Vec::new();
     model.actions(state, &mut actions);
     let key = graph.keys[graph.targets[edge]];
     let mut classes = vec![0; graph.words];
     let preferred = actions.get(graph.actions[edge]).cloned();
     preferred.into_iter().chain(actions).find_map(|action| {
-        classify(model, &shared.fairness, &action, &mut classes);
+        classify(model, &run.fairness, &action, &mut classes);
         if classes != graph.taken_by(edge) {
             return None;
         }
         let next = model.next_state(state, action.clone())?;
-        (model.within_boundary(&next) && shared.key(&next) == key).then_some((action, next))
+        (model.within_boundary(&next) && run.key(&next) == key).then_some((action, next))
     })
 }

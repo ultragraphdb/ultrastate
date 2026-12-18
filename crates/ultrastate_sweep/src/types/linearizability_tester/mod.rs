@@ -2,74 +2,67 @@
 //
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
-//
-// Ported from stateright 0.31 (MIT License, Copyright (c) 2018 Jonathan
-// Nadal and other Stateright contributors); see LICENSE-stateright.
 
 //! A tester of a concurrent history's linearizability.
+//!
+//! The tester's API follows stateright's `LinearizabilityTester`
+//! (<https://github.com/stateright/stateright>); this implementation is UltraState's own.
 
-mod linearizability_tester_consistency;
-mod linearizability_tester_serialize;
+mod linearizability_tester_record;
+mod linearizability_tester_search;
 
+use crate::types::call::Call;
 use crate::SequentialSpec;
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::BTreeMap;
 
-/// For each other thread, the index of the last operation it completed.
-type LastCompleted<T> = BTreeMap<T, usize>;
-/// A completed operation: what other threads had completed when it was
-/// invoked, the operation, and its return.
-type Complete<T, Op, Ret> = (LastCompleted<T>, Op, Ret);
-/// An operation in flight: what other threads had completed when it was
-/// invoked, and the operation.
-type InFlight<T, Op> = (LastCompleted<T>, Op);
-/// The completed operations of each thread, in order.
-type HistoryByThread<T, Op, Ret> = BTreeMap<T, VecDeque<Complete<T, Op, Ret>>>;
-
-/// Records a concurrent history of operations and tests whether it is
-/// [linearizable](https://en.wikipedia.org/wiki/Linearizability) with
-/// respect to a [`SequentialSpec`]: whether some total order of the
-/// operations is valid for the spec and keeps each operation after every
-/// operation that completed before it was invoked, on any thread.
+/// Records a concurrent history and tells whether it is
+/// [linearizable](https://en.wikipedia.org/wiki/Linearizability) with respect to a
+/// [`SequentialSpec`]: whether some order of its operations, one at a time on the
+/// specification, gives every completed operation its return and keeps real time, so that an
+/// operation that returned before another was invoked comes first. An operation still in flight
+/// takes effect with the return the specification gives, or not at all.
 ///
-/// When invoked, an operation records the index of the last operation each
-/// other thread completed; a total order that places it before one of those
-/// breaks real-time order and is rejected.
-#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+/// Each invocation and each return is stamped with the next tick of one clock, so real time is
+/// the order in which they were recorded.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct LinearizabilityTester<T, RefObj: SequentialSpec> {
-    init_ref_obj: RefObj,
-    history_by_thread: HistoryByThread<T, RefObj::Op, RefObj::Ret>,
-    in_flight_by_thread: BTreeMap<T, InFlight<T, RefObj::Op>>,
-    is_valid_history: bool,
+    /// The specification in its initial state.
+    reference: RefObj,
+    /// The operations, in the order invoked.
+    calls: Vec<Call<T, RefObj::Op, RefObj::Ret>>,
+    /// For each thread with an operation in flight, its index in `calls`.
+    in_flight: BTreeMap<T, usize>,
+    /// The next tick.
+    clock: usize,
+    /// False once a thread invoked twice without a return, or returned without an invocation.
+    valid: bool,
 }
 
 impl<T: Ord, RefObj: SequentialSpec> LinearizabilityTester<T, RefObj> {
-    /// A tester of an empty history against `init_ref_obj`.
+    /// A tester of an empty history on `init_ref_obj`, the specification in its initial state.
     pub fn new(init_ref_obj: RefObj) -> Self {
         Self {
-            init_ref_obj,
-            history_by_thread: BTreeMap::new(),
-            in_flight_by_thread: BTreeMap::new(),
-            is_valid_history: true,
+            reference: init_ref_obj,
+            calls: Vec::new(),
+            in_flight: BTreeMap::new(),
+            clock: 0,
+            valid: true,
         }
     }
 
-    /// The number of operations recorded, in flight or completed.
+    /// The operations recorded, in flight or returned.
     pub fn len(&self) -> usize {
-        self.in_flight_by_thread.len()
-            + self
-                .history_by_thread
-                .values()
-                .map(VecDeque::len)
-                .sum::<usize>()
+        self.calls.len()
     }
 
     /// Whether no operation is recorded.
     pub fn is_empty(&self) -> bool {
-        self.len() == 0
+        self.calls.is_empty()
     }
 }
 
 impl<T: Ord, RefObj: Default + SequentialSpec> Default for LinearizabilityTester<T, RefObj> {
+    /// A tester of an empty history on the specification's default.
     fn default() -> Self {
         Self::new(RefObj::default())
     }

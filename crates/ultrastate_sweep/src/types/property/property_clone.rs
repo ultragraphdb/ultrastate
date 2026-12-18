@@ -2,16 +2,14 @@
 //
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
-//
-// Ported from stateright 0.31 (MIT License, Copyright (c) 2018 Jonathan
-// Nadal and other Stateright contributors); see LICENSE-stateright.
 
-//! A property cloned without requiring the model to be `Clone`.
+//! A property cloned whether or not its model is `Clone`.
 
 use crate::{Model, Property};
 
 impl<M: Model> Clone for Property<M> {
+    /// The same name, expectation and condition; a condition is a function pointer.
     fn clone(&self) -> Self {
-        Property::new(self.expectation(), self.name(), self.condition())
+        Self::new(self.expectation(), self.name(), self.condition())
     }
 }

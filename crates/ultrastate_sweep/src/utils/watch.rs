@@ -5,7 +5,7 @@
 
 //! The clock and abort check of the passes that run after the search.
 
-use crate::utils::shared::Shared;
+use crate::utils::run::Run;
 use crate::{Bound, Model};
 use std::hash::Hash;
 use std::time::{Duration, Instant};
@@ -17,7 +17,7 @@ const BLOCK: usize = 1_024;
 /// Counts the steps of a pass and, every [`BLOCK`] steps, tells whether
 /// the pass must stop.
 pub(crate) struct Watch<'a, M: Model> {
-    shared: &'a Shared<M>,
+    run: &'a Run<M>,
     deadline: Option<(Instant, Duration)>,
     steps: usize,
 }
@@ -28,15 +28,15 @@ where
     M::State: Hash + Clone,
     M::Action: Clone,
 {
-    /// A watch over the run `shared`, its deadline the run's start plus its
+    /// A watch over `run`, its deadline the run's start plus its
     /// time bound.
-    pub(crate) fn new(shared: &'a Shared<M>) -> Self {
-        let deadline = shared
-            .settings
+    pub(crate) fn new(run: &'a Run<M>) -> Self {
+        let deadline = run
+            .plan
             .timeout
-            .map(|timeout| (shared.started + timeout, timeout));
+            .map(|timeout| (run.started + timeout, timeout));
         Self {
-            shared,
+            run,
             deadline,
             steps: 0,
         }
@@ -50,12 +50,12 @@ where
         if !self.steps.is_multiple_of(BLOCK) {
             return false;
         }
-        if self.shared.broker.aborted() {
+        if self.run.aborted() {
             return true;
         }
         match self.deadline {
             Some((deadline, timeout)) if Instant::now() >= deadline => {
-                self.shared.broker.stop(Bound::Time(timeout));
+                self.run.pool.stop(Bound::Time(timeout));
                 true
             }
             _ => false,

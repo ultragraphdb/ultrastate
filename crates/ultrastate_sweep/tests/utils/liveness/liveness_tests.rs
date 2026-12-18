@@ -6,20 +6,20 @@
 //! The check of `eventually` properties after the search: its bounds, its
 //! loops under symmetry, and how a panic or a dropped run stops it.
 
-use crate::utils_tests::dgraph::DGraph;
+use crate::utils_tests::arrows::Arrows;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 use ultrastate_sweep::{Bound, Model, Property, SweepError};
 
-fn eventually_odd() -> Property<DGraph> {
+fn eventually_odd() -> Property<Arrows> {
     Property::eventually("odd", |_, s| s % 2 == 1)
 }
 
 #[test]
 fn a_state_whose_next_states_were_cut_at_the_depth_bound_is_not_terminal() {
     // 0, 2, 4 at depths 0 to 2; 6, past the bound, closes the cycle 6, 4.
-    let checker = DGraph::with_property(eventually_odd())
-        .with_path(vec![0, 2, 4, 6, 4])
+    let checker = Arrows::new(vec![eventually_odd()])
+        .walk(&[0, 2, 4, 6, 4])
         .checker()
         .max_depth(2)
         .spawn_bfs()
@@ -36,8 +36,8 @@ fn a_state_whose_next_states_were_cut_at_the_depth_bound_is_not_terminal() {
 
 #[test]
 fn a_generated_state_left_unvisited_at_the_state_bound_is_not_terminal() {
-    let checker = DGraph::with_property(eventually_odd())
-        .with_path(vec![0, 2, 4, 6, 8, 10])
+    let checker = Arrows::new(vec![eventually_odd()])
+        .walk(&[0, 2, 4, 6, 8, 10])
         .checker()
         .max_states(2)
         .spawn_bfs()

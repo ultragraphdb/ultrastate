@@ -2,194 +2,117 @@
 //
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
-//
-// Ported from stateright 0.31 (MIT License, Copyright (c) 2018 Jonathan
-// Nadal and other Stateright contributors); see LICENSE-stateright.
 
-//! `eventually` properties: a path on which the property never holds that
-//! ends in a terminal state or loops is a counterexample.
+//! Counterexamples to `eventually` properties: paths that end at a terminal state or loop.
 
-use crate::utils_tests::dgraph::DGraph;
+use crate::utils_tests::arrows::Arrows;
 use ultrastate_sweep::{Model, Property};
 
-fn eventually_odd() -> Property<DGraph> {
-    Property::eventually("odd", |_, s| s % 2 == 1)
+/// "odd" on `walks`.
+fn odd(walks: &[&[u8]]) -> Arrows {
+    let property = Property::eventually("odd", |_, s: &u8| s % 2 == 1);
+    walks
+        .iter()
+        .fold(Arrows::new(vec![property]), |arrows, walk| {
+            arrows.walk(walk)
+        })
+}
+
+/// The states of the counterexample to "odd" on `walks`, found breadth first.
+fn counterexample(walks: &[&[u8]]) -> Option<Vec<u8>> {
+    Some(odd(walks).check().discovery("odd")?.into_states())
 }
 
 #[test]
-fn can_validate() {
-    let _receipt = DGraph::with_property(eventually_odd())
-        .with_path(vec![1]) // satisfied at terminal init
-        .with_path(vec![2, 3]) // satisfied at nonterminal init
-        .with_path(vec![2, 6, 7]) // satisfied at terminal next
-        .with_path(vec![4, 9, 10]) // satisfied at nonterminal next
-        .check()
-        .assert_properties()
-        .unwrap();
-    // Each again alone, so that no state is shared.
-    for path in [vec![1], vec![2, 3], vec![2, 6, 7], vec![4, 9, 10]] {
-        let _alone = DGraph::with_property(eventually_odd())
-            .with_path(path)
-            .check()
-            .assert_properties()
-            .unwrap();
+fn no_counterexample_where_every_behaviour_reaches_an_odd_state() {
+    for walks in [&[&[1][..]][..], &[&[2, 3]], &[&[2, 6, 7]], &[&[4, 9, 10]]] {
+        assert_eq!(counterexample(walks), None, "{walks:?}");
     }
+    let all: &[&[u8]] = &[&[1], &[2, 3], &[2, 6, 7], &[4, 9, 10]];
+    assert_eq!(odd(all).check().assert_properties().unwrap().states(), 8);
 }
 
 #[test]
-fn can_discover_counterexample() {
+fn a_terminal_state_ends_a_counterexample() {
+    assert_eq!(counterexample(&[&[0, 1], &[0, 2]]), Some(vec![0, 2]));
+    assert_eq!(counterexample(&[&[0, 1], &[2, 4]]), Some(vec![2, 4]));
+    // 2, 4, 6 is found before 2, 4, 8, which is as long.
     assert_eq!(
-        DGraph::with_property(eventually_odd())
-            .with_path(vec![0, 1])
-            .with_path(vec![0, 2])
-            .check()
-            .discovery("odd")
-            .unwrap()
-            .into_states(),
-        vec![0, 2]
-    );
-    assert_eq!(
-        DGraph::with_property(eventually_odd())
-            .with_path(vec![0, 1])
-            .with_path(vec![2, 4])
-            .check()
-            .discovery("odd")
-            .unwrap()
-            .into_states(),
-        vec![2, 4]
-    );
-    assert_eq!(
-        DGraph::with_property(eventually_odd())
-            .with_path(vec![0, 1, 4, 6])
-            .with_path(vec![2, 4, 8])
-            .check()
-            .discovery("odd")
-            .unwrap()
-            .into_states(),
-        // 2, 4, 6 is found first; 2, 4, 8 is as short.
-        vec![2, 4, 6]
+        counterexample(&[&[0, 1, 4, 6], &[2, 4, 8]]),
+        Some(vec![2, 4, 6])
     );
 }
 
 #[test]
-fn finds_a_counterexample_on_a_cycle() {
-    // 0, 2, 4, 2, 4, ... never satisfies "odd".
-    for checker in [
-        DGraph::with_property(eventually_odd())
-            .with_path(vec![0, 2, 4, 2])
-            .check(),
-        DGraph::with_property(eventually_odd())
-            .with_path(vec![0, 2, 4, 2])
-            .checker()
-            .spawn_dfs()
-            .join(),
-    ] {
+fn a_loop_ends_a_counterexample() {
+    let arrows = || odd(&[&[0, 2, 4, 2]]);
+    for checker in [arrows().check(), arrows().checker().spawn_dfs().join()] {
         let found = checker.discovery("odd").unwrap();
         assert_eq!(found.loop_start(), Some(1));
         assert_eq!(found.into_states(), vec![0, 2, 4, 2]);
         assert_eq!(checker.outcome().unwrap().states(), 3);
-        checker.assert_discovery("odd", &[2, 4, 2]).unwrap();
+        assert_eq!(checker.assert_discovery("odd", &[2, 4, 2]), Ok(()));
     }
-}
-
-#[test]
-fn finds_a_counterexample_on_a_self_loop() {
-    let checker = DGraph::with_property(eventually_odd())
-        .with_path(vec![0, 2, 2])
-        .check();
-    let found = checker.discovery("odd").unwrap();
+    let found = odd(&[&[0, 2, 2]]).check().discovery("odd").unwrap();
     assert_eq!(found.loop_start(), Some(1));
     assert_eq!(found.into_states(), vec![0, 2, 2]);
 }
 
 #[test]
-fn a_cycle_through_a_state_where_the_property_holds_is_no_counterexample() {
-    // 0, 2, 3, 0, ...: every lap passes 3.
-    let _receipt = DGraph::with_property(eventually_odd())
-        .with_path(vec![0, 2, 3, 0])
-        .check()
-        .assert_properties()
-        .unwrap();
+fn a_loop_that_passes_an_odd_state_or_follows_one_is_no_counterexample() {
+    assert_eq!(counterexample(&[&[0, 2, 3, 0]]), None);
+    assert_eq!(counterexample(&[&[1, 2, 4, 2]]), None);
 }
 
 #[test]
-fn a_cycle_after_the_property_held_is_no_counterexample() {
-    // 1 satisfies "odd" before the cycle 2, 4, 2, ... starts.
-    let _receipt = DGraph::with_property(eventually_odd())
-        .with_path(vec![1, 2, 4, 2])
-        .check()
-        .assert_properties()
-        .unwrap();
-}
-
-#[test]
-fn finds_a_counterexample_where_two_paths_meet() {
-    // 0 -> 1 -> 3 and 0 -> 2 -> 3, eventually "is 1": the path through 2
-    // reaches 3 with the property unsatisfied, after the path through 1
-    // reached it satisfied.
-    let model = || {
-        DGraph::with_property(Property::eventually("is 1", |_, s| *s == 1))
-            .with_path(vec![0, 1, 3])
-            .with_path(vec![0, 2, 3])
+fn a_state_reached_by_two_paths_is_one_state_and_still_ends_a_counterexample() {
+    // At 3, the path through 1 has held "at 1", the path through 2 has not.
+    let arrows = || {
+        Arrows::new(vec![Property::eventually("at 1", |_, s| *s == 1)])
+            .walk(&[0, 1, 3])
+            .walk(&[0, 2, 3])
     };
     for checker in [
-        model().check(),
-        model().checker().spawn_dfs().join(),
-        model().checker().threads(4).spawn_bfs().join(),
-        model().checker().threads(4).spawn_dfs().join(),
+        arrows().check(),
+        arrows().checker().spawn_dfs().join(),
+        arrows().checker().threads(4).spawn_bfs().join(),
+        arrows().checker().threads(4).spawn_dfs().join(),
     ] {
         assert_eq!(
-            checker.discovery("is 1").unwrap().into_states(),
+            checker.discovery("at 1").unwrap().into_states(),
             vec![0, 2, 3]
         );
-        // 3 is one state, though one path reached it satisfied and the
-        // other not.
         assert_eq!(checker.outcome().unwrap().states(), 4);
-        checker.assert_discovery("is 1", &[2, 3]).unwrap();
+        assert_eq!(checker.assert_discovery("at 1", &[2, 3]), Ok(()));
     }
 }
 
 #[test]
-fn finds_a_counterexample_through_a_state_another_path_satisfied() {
-    // 1, 4, 6 satisfies "odd" at 1; 0, 2, 4, 6 never does.
+fn a_state_an_odd_path_passed_ends_an_even_path_as_well() {
     assert_eq!(
-        DGraph::with_property(eventually_odd())
-            .with_path(vec![0, 2, 4])
-            .with_path(vec![1, 4, 6])
-            .check()
-            .discovery("odd")
-            .unwrap()
-            .into_states(),
-        vec![0, 2, 4, 6]
+        counterexample(&[&[0, 2, 4], &[1, 4, 6]]),
+        Some(vec![0, 2, 4, 6])
     );
 }
 
 #[test]
-fn finds_a_counterexample_ending_at_the_depth_bound() {
-    // 2, at depth 1, has no next state: the path 0, 2 ends there.
-    let checker = DGraph::with_property(eventually_odd())
-        .with_path(vec![0, 2])
-        .checker()
-        .max_depth(1)
-        .spawn_bfs()
-        .join();
+fn a_state_at_the_depth_bound_without_next_state_is_terminal() {
+    let checker = odd(&[&[0, 2]]).checker().max_depth(1).spawn_bfs().join();
     assert_eq!(checker.outcome().unwrap().states(), 2);
     assert_eq!(checker.discovery("odd").unwrap().into_states(), vec![0, 2]);
 }
 
 #[test]
-fn cannot_overwrite_discovery_when_having_other_properties() {
+fn another_property_does_not_change_the_counterexample() {
+    let checker = Arrows::new(vec![
+        Property::eventually("odd", |_, s| s % 2 == 1),
+        Property::always("from 10", |_, s| *s >= 10),
+    ])
+    .walk(&[12, 14])
+    .walk(&[12, 15])
+    .check();
     assert_eq!(
-        DGraph::with_properties(vec![
-            eventually_odd(),
-            Property::always("ge_0", |_, s| *s >= 10)
-        ])
-        .with_path(vec![12, 14])
-        .with_path(vec![12, 15])
-        .check()
-        .discovery("odd")
-        .unwrap()
-        .into_states(),
+        checker.discovery("odd").unwrap().into_states(),
         vec![12, 14]
     );
 }

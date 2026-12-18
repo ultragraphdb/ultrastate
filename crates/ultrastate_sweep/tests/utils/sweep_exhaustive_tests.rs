@@ -6,10 +6,10 @@
 //! A run ends only when its frontier is empty, or at a bound it names; it
 //! counts the states visited, the events offered and the steps taken.
 
-use crate::utils_tests::dgraph::DGraph;
+use crate::utils_tests::arrows::Arrows;
+use crate::utils_tests::dials::Dials;
+use crate::utils_tests::endless::Endless;
 use crate::utils_tests::grid::Grid;
-use crate::utils_tests::linear_equation::LinearEquation;
-use crate::utils_tests::unbounded::Unbounded;
 use std::time::Duration;
 use ultrastate_sweep::{Bound, Checker, Model, Property, Receipt, SweepError};
 
@@ -43,9 +43,9 @@ fn an_early_sometimes_example_does_not_end_the_run() {
 
 #[test]
 fn a_model_of_sometimes_properties_only_is_explored_to_the_end() {
-    // Stateright ended this run once "is 1" had its example.
-    let model = DGraph::with_property(Property::sometimes("is 1", |_, s| *s == 1))
-        .with_path(vec![0, 1, 2, 3, 4]);
+    // "is 1" has its example after two states; the run goes on to the end.
+    let model =
+        Arrows::new(vec![Property::sometimes("is 1", |_, s| *s == 1)]).walk(&[0, 1, 2, 3, 4]);
     let checker = model.check();
     assert_eq!(checker.discovery("is 1").unwrap().into_states(), vec![0, 1]);
     assert_eq!(counts(&checker), (5, 4, 4, 4));
@@ -53,22 +53,18 @@ fn a_model_of_sometimes_properties_only_is_explored_to_the_end() {
 
 #[test]
 fn a_model_without_properties_is_explored_to_the_end() {
-    // Stateright visited the initial states alone: with nothing awaiting a
-    // discovery, it expanded no state.
-    let checker = DGraph::with_properties(Vec::new())
-        .with_path(vec![0, 1, 2])
-        .with_path(vec![0, 3])
+    // With nothing awaiting a discovery, the run still expands every state.
+    let checker = Arrows::new(Vec::new())
+        .walk(&[0, 1, 2])
+        .walk(&[0, 3])
         .check();
     assert_eq!(counts(&checker), (4, 3, 3, 2));
 }
 
 #[test]
-fn the_linear_equation_is_explored_to_the_end_after_its_example() {
-    let checker = LinearEquation { a: 2, b: 10, c: 14 }
-        .checker()
-        .spawn_bfs()
-        .join();
-    assert!(checker.discovery("solvable").is_some());
+fn the_dials_are_explored_to_the_end_after_their_example() {
+    let checker = Dials { goal: Some((2, 1)) }.checker().spawn_bfs().join();
+    assert!(checker.discovery("at the goal").is_some());
     assert_eq!(counts(&checker), (65_536, 131_072, 131_072, 510));
 }
 
@@ -96,9 +92,9 @@ fn the_counts_equal_those_counted_by_hand() {
 #[test]
 fn a_join_of_two_paths_is_one_state_and_two_steps() {
     // 0 -> 1 -> 3 and 0 -> 2 -> 3: four states, four steps.
-    let checker = DGraph::with_properties(Vec::new())
-        .with_path(vec![0, 1, 3])
-        .with_path(vec![0, 2, 3])
+    let checker = Arrows::new(Vec::new())
+        .walk(&[0, 1, 3])
+        .walk(&[0, 2, 3])
         .check();
     assert_eq!(counts(&checker), (4, 4, 4, 2));
 }
@@ -106,9 +102,9 @@ fn a_join_of_two_paths_is_one_state_and_two_steps() {
 #[test]
 pub fn the_state_bound_ends_a_run_naming_it() {
     for checker in [
-        Unbounded.checker().max_states(100).spawn_bfs().join(),
-        Unbounded.checker().max_states(100).spawn_dfs().join(),
-        Unbounded
+        Endless.checker().max_states(100).spawn_bfs().join(),
+        Endless.checker().max_states(100).spawn_dfs().join(),
+        Endless
             .checker()
             .max_states(100)
             .threads(4)
@@ -173,8 +169,8 @@ fn the_depth_bound_at_the_depth_of_the_space_is_not_reached() {
 #[test]
 fn the_depth_bound_ignores_next_states_already_generated() {
     // 0 -> 1 -> 0: at depth 1, the only next state of 1 is 0, generated.
-    let checker = DGraph::with_properties(Vec::new())
-        .with_path(vec![0, 1, 0])
+    let checker = Arrows::new(Vec::new())
+        .walk(&[0, 1, 0])
         .checker()
         .max_depth(1)
         .spawn_bfs()
@@ -186,11 +182,7 @@ fn the_depth_bound_ignores_next_states_already_generated() {
 fn the_depth_bound_is_not_named_for_a_next_state_visited_later() {
     // 0 -> 2 -> 3 -> 4 and 0 -> 1 -> 4, depth 2: depth first expands 2
     // first, and 4, cut below 3, is visited later below 1.
-    let model = || {
-        DGraph::with_properties(Vec::new())
-            .with_path(vec![0, 2, 3, 4])
-            .with_path(vec![0, 1, 4])
-    };
+    let model = || Arrows::new(Vec::new()).walk(&[0, 2, 3, 4]).walk(&[0, 1, 4]);
     for threads in [1, 2, 4] {
         for checker in [
             model()
@@ -216,10 +208,10 @@ fn the_depth_bound_is_named_for_one_next_state_of_several_never_visited() {
     // As above, with 3 -> 5: depth first cuts 4 and 5 below 3; 4 is
     // visited later below 1, 5 never is.
     let model = || {
-        DGraph::with_properties(Vec::new())
-            .with_path(vec![0, 2, 3, 4])
-            .with_path(vec![0, 2, 3, 5])
-            .with_path(vec![0, 1, 4])
+        Arrows::new(Vec::new())
+            .walk(&[0, 2, 3, 4])
+            .walk(&[0, 2, 3, 5])
+            .walk(&[0, 1, 4])
     };
     for threads in [1, 4] {
         for checker in [
@@ -323,9 +315,9 @@ fn a_run_that_empties_its_frontier_after_the_timeout_is_complete() {
 fn the_time_bound_ends_a_run_naming_it() {
     let timeout = Duration::from_millis(100);
     for checker in [
-        Unbounded.checker().timeout(timeout).spawn_bfs().join(),
-        Unbounded.checker().timeout(timeout).spawn_dfs().join(),
-        Unbounded
+        Endless.checker().timeout(timeout).spawn_bfs().join(),
+        Endless.checker().timeout(timeout).spawn_dfs().join(),
+        Endless
             .checker()
             .timeout(timeout)
             .threads(4)
@@ -349,7 +341,7 @@ fn the_time_bound_ends_a_run_naming_it() {
 
 #[test]
 fn a_space_exhausted_before_the_timeout_is_complete() {
-    let checker = LinearEquation { a: 2, b: 4, c: 7 }
+    let checker = Dials { goal: None }
         .checker()
         .timeout(Duration::from_secs(60))
         .spawn_bfs()
@@ -361,7 +353,7 @@ fn a_space_exhausted_before_the_timeout_is_complete() {
 
 #[test]
 fn a_state_bound_reached_first_is_the_one_named() {
-    let checker = Unbounded
+    let checker = Endless
         .checker()
         .max_states(10)
         .max_depth(1_000)

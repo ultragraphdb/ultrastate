@@ -16,9 +16,9 @@ mod explore_tests;
 #[cfg(test)]
 mod fair;
 #[cfg(test)]
-mod job_broker_tests;
+mod liveness;
 #[cfg(test)]
-mod liveness_tests;
+mod pool_tests;
 #[cfg(test)]
 mod replay_tests;
 #[cfg(test)]

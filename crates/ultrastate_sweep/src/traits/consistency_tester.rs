@@ -2,49 +2,46 @@
 //
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
-//
-// Ported from stateright 0.31 (MIT License, Copyright (c) 2018 Jonathan
-// Nadal and other Stateright contributors); see LICENSE-stateright.
 
-//! A tester of a concurrent history's consistency.
+//! A tester of a concurrent history.
+//!
+//! The trait follows stateright's `ConsistencyTester` (<https://github.com/stateright/stateright>);
+//! this implementation is UltraState's own.
 
 use crate::SequentialSpec;
 
-/// Tests whether the history of a concurrent system, recorded as the
-/// operations its threads invoke and the values they return, is
-/// [consistent](https://en.wikipedia.org/wiki/Consistency_model) with a
-/// [`SequentialSpec`]. Implemented by
-/// [`LinearizabilityTester`](crate::LinearizabilityTester).
+/// Records the operations the threads of a concurrent system invoke and what they return, and
+/// tells whether that history is consistent with the [`SequentialSpec`] `RefObj`. Implemented
+/// by [`LinearizabilityTester`](crate::LinearizabilityTester).
 pub trait ConsistencyTester<T, RefObj>
 where
     RefObj: SequentialSpec,
     T: Copy,
 {
-    /// Records that `thread_id` invoked `op`.
+    /// Records that the thread `thread_id` invoked `op`.
     ///
     /// # Errors
     ///
-    /// If the history is invalid: the thread has an operation in flight, or
-    /// the history was invalid before. An inconsistent history is valid.
+    /// The history becomes invalid, and stays so, if the thread has an operation in flight; an
+    /// invalid history refuses every call. An inconsistent history is valid.
     fn on_invoke(&mut self, thread_id: T, op: RefObj::Op) -> Result<&mut Self, String>;
 
-    /// Records that the operation `thread_id` has in flight returned `ret`.
+    /// Records that the operation the thread `thread_id` has in flight returned `ret`.
     ///
     /// # Errors
     ///
-    /// If the history is invalid: the thread has no operation in flight, or
-    /// the history was invalid before.
+    /// The history becomes invalid, and stays so, if the thread has no operation in flight; an
+    /// invalid history refuses every call.
     fn on_return(&mut self, thread_id: T, ret: RefObj::Ret) -> Result<&mut Self, String>;
 
-    /// Whether the history recorded is consistent.
+    /// Whether the history is valid and consistent.
     fn is_consistent(&self) -> bool;
 
-    /// Records that `thread_id` invoked `op` and it returned `ret`.
+    /// Records that `thread_id` invoked `op` and that it returned `ret`.
     ///
     /// # Errors
     ///
-    /// As [`ConsistencyTester::on_invoke`] and
-    /// [`ConsistencyTester::on_return`].
+    /// Those of [`ConsistencyTester::on_invoke`] and [`ConsistencyTester::on_return`].
     fn on_invret(
         &mut self,
         thread_id: T,

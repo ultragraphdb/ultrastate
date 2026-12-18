@@ -7,9 +7,9 @@
 //! state enables and each step takes.
 
 use super::mask::{or_into, set};
-use super::Stopped;
-use crate::utils::fingerprint::BuildFingerprintHasher;
-use crate::utils::shared::Shared;
+use super::stopped::Stopped;
+use crate::utils::fingerprint::BuildKeyHasher;
+use crate::utils::run::Run;
 use crate::utils::watch::Watch;
 use crate::{Fairness, Model, Property, Strength};
 use std::collections::{HashMap, VecDeque};
@@ -83,11 +83,11 @@ pub(super) fn classify<M: Model>(
     }
 }
 
-/// Builds the graph of the states `shared`'s run generated, reachable from
+/// Builds the graph of the states `run` generated, reachable from
 /// its initial states, with whether each of `properties` holds in each.
 /// Stops, returning [`Stopped`], when `watch` says so.
 pub(super) fn build<M>(
-    shared: &Shared<M>,
+    run: &Run<M>,
     properties: &[&Property<M>],
     watch: &mut Watch<'_, M>,
 ) -> Result<Graph, Stopped>
@@ -96,13 +96,13 @@ where
     M::State: Hash + Clone,
     M::Action: Clone,
 {
-    let mut builder = Builder::new(shared, properties);
-    for (index, state) in shared.model.init_states().into_iter().enumerate() {
-        if !shared.model.within_boundary(&state) {
+    let mut builder = Builder::new(run, properties);
+    for (index, state) in run.model.init_states().into_iter().enumerate() {
+        if !run.model.within_boundary(&state) {
             continue;
         }
-        let key = shared.key(&state);
-        if shared.generated.contains(&key) && !builder.nodes.contains_key(&key) {
+        let key = run.key(&state);
+        if run.is_generated(key) && !builder.nodes.contains_key(&key) {
             builder.graph.inits.push((builder.graph.keys.len(), index));
             let _: usize = builder.add(key, state);
         }
@@ -117,10 +117,10 @@ where
 /// A graph being built breadth first: a state is numbered when it is
 /// first reached and expanded in the order of its number.
 struct Builder<'a, M: Model> {
-    shared: &'a Shared<M>,
+    run: &'a Run<M>,
     properties: &'a [&'a Property<M>],
     graph: Graph,
-    nodes: HashMap<u64, usize, BuildFingerprintHasher>,
+    nodes: HashMap<u64, usize, BuildKeyHasher>,
     queue: VecDeque<M::State>,
     /// The classes of the action being expanded.
     classes: Vec<u64>,
@@ -132,12 +132,12 @@ where
     M::State: Hash + Clone,
     M::Action: Clone,
 {
-    fn new(shared: &'a Shared<M>, properties: &'a [&'a Property<M>]) -> Self {
-        let classes = shared.fairness.len();
+    fn new(run: &'a Run<M>, properties: &'a [&'a Property<M>]) -> Self {
+        let classes = run.fairness.len();
         let words = classes.div_ceil(64);
         let mut weak = vec![0; words];
         let mut strong = vec![0; words];
-        for (bit, class) in shared.fairness.iter().enumerate() {
+        for (bit, class) in run.fairness.iter().enumerate() {
             match class.strength() {
                 Strength::Weak => set(&mut weak, bit),
                 Strength::Strong => set(&mut strong, bit),
@@ -159,7 +159,7 @@ where
             holds: vec![Vec::new(); properties.len()],
         };
         Self {
-            shared,
+            run,
             properties,
             graph,
             nodes: HashMap::default(),
@@ -180,7 +180,7 @@ where
     /// Records the properties of `state`, the next state in number order,
     /// the classes it enables, and its steps to generated states.
     fn expand(&mut self, state: &M::State, watch: &mut Watch<'_, M>) -> Result<(), Stopped> {
-        let model = &self.shared.model;
+        let model = &self.run.model;
         self.graph.first.push(self.graph.targets.len());
         for (holds, property) in self.graph.holds.iter_mut().zip(self.properties) {
             holds.push(property.holds(model, state));
@@ -193,7 +193,7 @@ where
             if watch.tick() {
                 return Err(Stopped);
             }
-            classify(model, &self.shared.fairness, &action, &mut self.classes);
+            classify(model, &self.run.fairness, &action, &mut self.classes);
             let Some(next) = model.next_state(state, action) else {
                 continue;
             };
@@ -202,8 +202,8 @@ where
                 continue;
             }
             has_step = true;
-            let key = self.shared.key(&next);
-            if !self.shared.generated.contains(&key) {
+            let key = self.run.key(&next);
+            if !self.run.is_generated(key) {
                 continue;
             }
             let target = match self.nodes.get(&key) {

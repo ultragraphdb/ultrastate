@@ -5,7 +5,7 @@
 
 //! A model's next steps and states, by default from its actions.
 
-use crate::utils_tests::dgraph::DGraph;
+use crate::utils_tests::arrows::Arrows;
 use crate::utils_tests::grid::{Grid, Move};
 use ultrastate_sweep::Model;
 
@@ -22,7 +22,7 @@ fn next_steps_pair_each_action_with_its_next_state() {
 
 #[test]
 fn every_state_lies_within_the_default_boundary() {
-    let graph = DGraph::with_properties(Vec::new()).with_path(vec![0, 1]);
+    let graph = Arrows::new(Vec::new()).walk(&[0, 1]);
     assert!(graph.within_boundary(&200));
     assert!(graph.properties().is_empty());
 }
