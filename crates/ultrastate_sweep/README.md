@@ -62,7 +62,8 @@ assert_eq!(replay(&scenario, &answers).broken(), [property]);
   (`below`, of a `Kind`) is asked of the chooser, seeded (`Prng`) or
   scripted (`Script`, a list of answers). The explorer's script answers 0
   past its list and records each decision, with the fault and order
-  budgets left.
+  budgets left. The chooser, its script and the `Digester` are
+  `ultrastate_sim`'s, which its simulated disk shares.
 - **Depth first over one world, copied only where a decision has answers
   left.** A decision with answers left waits on the nearest copy below
   it; when the walk first comes back to it, that copy is put back and the
@@ -112,8 +113,9 @@ read a stale value or take a second write, a link that numbers a resend
 anew, a ledger that credits twice, and more. The checker must find each, on the shortest path
 where it reports one, and must pass the model without it.
 `scripts/mutants.sh --crate ultrastate_sweep` mutates both engines: the
-frontier, the fingerprints and digests, the merge audit, the bounds, the
-counts, the arena and its copies, and the chooser.
+frontier, the fingerprints, the merge audit, the bounds, the counts, and
+the arena and its copies; `--crate ultrastate_sim` the chooser and the
+digest.
 
 ## Kept
 

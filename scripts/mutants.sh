@@ -8,9 +8,9 @@
 # the code (a comparison turned round, a function's body replaced by a
 # constant), built and run against its crate's tests. A mutant no test
 # catches, and one whose tests hang, fails the run. What is mutated is
-# ultrastate_statechart's checker of the notation and ultrastate_sweep's
-# engines, in the crates CRATES names below (.cargo/mutants.toml has the
-# files). Carried over from longshore.
+# ultrastate_statechart's checker of the notation, all of ultrastate_sim,
+# and ultrastate_sweep's engines, in the crates CRATES names below
+# (.cargo/mutants.toml has the files). Carried over from longshore.
 #
 #   scripts/mutants.sh              the mutants of the lines changed
 #                                        since this branch left main, in
@@ -50,7 +50,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 # The crates whose mutants are run, each against its own tests.
-CRATES="ultrastate_statechart ultrastate_sweep"
+CRATES="ultrastate_statechart ultrastate_sim ultrastate_sweep"
 # The oldest cargo-mutants that reads this script's options.
 NEEDS_MAJOR=27
 
@@ -134,8 +134,9 @@ mkdir -p "$out"
 # The features a crate's tests are run with, beyond its defaults, and the
 # test targets its mutants are run against where not all of them. A crate
 # that needs them is named here. ultrastate_statechart's coverage target has a
-# harness of its own, which cargo-nextest cannot list. ultrastate_sweep's
-# tests are its two test targets; the examples run inside the first.
+# harness of its own, which cargo-nextest cannot list. ultrastate_sim's
+# tests and ultrastate_sweep's are each crate's two test targets; the
+# sweep's examples run inside its first.
 features() {
     case "$1" in
         *) ;;
@@ -144,6 +145,7 @@ features() {
 tests() {
     case "$1" in
         ultrastate_statechart) echo "--cargo-arg=--test --cargo-arg=ultrastate_statechart_tests" ;;
+        ultrastate_sim) echo "--cargo-arg=--test --cargo-arg=ultrastate_sim_tests --cargo-arg=--test --cargo-arg=ultrastate_sim_sealed_tests" ;;
         ultrastate_sweep) echo "--cargo-arg=--test --cargo-arg=ultrastate_sweep_tests --cargo-arg=--test --cargo-arg=ultrastate_sweep_no_arena_tests" ;;
         *) ;;
     esac

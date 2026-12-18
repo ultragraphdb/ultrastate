@@ -24,23 +24,24 @@
 # fingerprints and the set of states generated, the bounds, and the counts
 # of the receipt. Of the exploration of a world, the walk, its copies and
 # the arena they live in, the merge by digest and its audit, the bounds and
-# budgets, the chooser and its script, the replays and the shortest list.
+# budgets, the replays and the shortest list.
+#
+# In ultrastate_sim, all of it: the chooser and its script, the random
+# numbers and the digest, which the explorer's walk and budgets rest on, and
+# the simulated disk, where a wrong offset or a flipped condition yields
+# bytes that look plausible rather than a crash.
 examine_globs = [
     "crates/ultrastate_statechart/src/types/graph/graph_check.rs",
     "crates/ultrastate_statechart/src/types/graph/graph_rules.rs",
     "crates/ultrastate_statechart/src/utils/check.rs",
+    "crates/ultrastate_sim/src/**/*.rs",
     "crates/ultrastate_sweep/src/types/arena/*.rs",
     "crates/ultrastate_sweep/src/types/arena_world/mod.rs",
     "crates/ultrastate_sweep/src/types/bounds/mod.rs",
     "crates/ultrastate_sweep/src/types/checker/mod.rs",
     "crates/ultrastate_sweep/src/types/checker_builder/mod.rs",
-    "crates/ultrastate_sweep/src/types/chooser/*.rs",
-    "crates/ultrastate_sweep/src/types/digester/*.rs",
     "crates/ultrastate_sweep/src/types/explore_report/mod.rs",
-    "crates/ultrastate_sweep/src/types/kind/mod.rs",
-    "crates/ultrastate_sweep/src/types/prng/mod.rs",
     "crates/ultrastate_sweep/src/types/receipt/mod.rs",
-    "crates/ultrastate_sweep/src/types/script/*.rs",
     "crates/ultrastate_sweep/src/types/seen/mod.rs",
     "crates/ultrastate_sweep/src/utils/arena_keeper.rs",
     "crates/ultrastate_sweep/src/utils/broke.rs",
@@ -107,6 +108,13 @@ build_timeout_multiplier = 50.0
 #       -f crates/ultrastate_statechart/src/utils/check.rs | sort > all.txt
 #   comm -13 kept.txt all.txt
 #
+# for ultrastate_sim, every file of its sources:
+#
+#   cargo mutants --list -p ultrastate_sim | sort > kept.txt
+#   cargo mutants --list -p ultrastate_sim --no-config \
+#       --file='crates/ultrastate_sim/src/**/*.rs' | sort > all.txt
+#   comm -13 kept.txt all.txt
+#
 # and for ultrastate_sweep, its globs above taken as they are:
 #
 #   cargo mutants --list -p ultrastate_sweep | sort > kept.txt
@@ -124,12 +132,14 @@ exclude_re = [
     # `s` itself, which would count only if its `up` were `s`; `up` is an
     # earlier row or NO_ROW (`parent_of`), and `s` < N ≤ NO_ROW.
     'replace \+ with \* in Graph<N>::has_substates$',
-    # ultrastate_sweep.
+    # ultrastate_sim.
     #
     # `((a as u128) << 64) | b as u128`: the first has its low 64 bits zero
     # and the second its high 64 bits zero, and on disjoint bits `|` and `^`
     # agree.
     'replace \| with \^ in Digester::digest$',
+    # ultrastate_sweep.
+    #
     # `self.broken | later.broken` as `^`: at every call `self` has broken
     # nothing, as the walk steps, and a replay goes on, only from a quiet
     # point that broke nothing; and `0 ^ x == 0 | x`. With

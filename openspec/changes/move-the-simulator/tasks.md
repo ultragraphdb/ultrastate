@@ -23,10 +23,10 @@ Groups 1 and 4 change Longshore and need the user's agreement there. Groups 1 an
 
 ## 2. UltraState: `ultrastate_sim`
 
-- [ ] 2.1 The crate: no dependencies, `publish = false`, this workspace's lints; built once with the Rust 1.89 it
+- [x] 2.1 The crate: no dependencies, `publish = false`, this workspace's lints; built once with the Rust 1.89 it
   promises; `NOTICE` (D9, D10)
-- [ ] 2.2 The joined chooser, the random numbers and the digest (D5, D7), with the tests of both sides
-- [ ] 2.3 `ultrastate_sweep` uses them and exports the same names; its tests pass unchanged, and `make check-receipts`
+- [x] 2.2 The joined chooser, the random numbers and the digest (D5, D7), with the tests of both sides
+- [x] 2.3 `ultrastate_sweep` uses them and exports the same names; its tests pass unchanged, and `make check-receipts`
   lists the same 13 current receipts as before; `.cargo/mutants.toml`, `scripts/mutants.sh` and the README's table of
   crates name the new places
 - [ ] 2.4 The disk by plain calls, with `DiskError` (D6): files and directories, what is written and what is durable

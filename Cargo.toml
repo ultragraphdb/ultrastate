@@ -4,6 +4,7 @@ resolver = "2"
 members = [
     "crates/ultrastate_statechart",
     "crates/ultrastate_bench",
+    "crates/ultrastate_sim",
     "crates/ultrastate_sweep",
     "crates/ultrastate_tla",
     "crates/ultrastate_reads",
@@ -37,6 +38,7 @@ license = "Apache-2.0"
 
 [workspace.dependencies]
 # Internal Dependencies.
+ultrastate_sim = { path = "crates/ultrastate_sim" }
 ultrastate_statechart = { path = "crates/ultrastate_statechart" }
 ultrastate_sweep = { path = "crates/ultrastate_sweep" }
 ultrastate_tla = { path = "crates/ultrastate_tla" }

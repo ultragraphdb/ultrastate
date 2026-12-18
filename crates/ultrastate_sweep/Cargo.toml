@@ -14,6 +14,8 @@ autoexamples = false
 publish = false
 
 [dependencies]
+# The chooser, its script and its random numbers, and the digest.
+ultrastate_sim.workspace = true
 # Hashes states to fingerprints with fixed seeds, and hashes the members of
 # `HashableHashSet` and `HashableHashMap`.
 ahash = "0.8"

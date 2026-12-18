@@ -166,6 +166,6 @@ impl Bounds {
     /// The script of the explorer's world: no answers listed, and every
     /// decision past them answered 0 and recorded.
     pub(crate) fn branching(&self) -> Script {
-        self.script(&[]).branching()
+        self.script(&[]).branching(|_, _| 0)
     }
 }

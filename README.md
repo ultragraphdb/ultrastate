@@ -179,6 +179,7 @@ of its protocol, such as changing the group's members. Each example lists what i
 | [`crates/ultrastate_tla`](crates/ultrastate_tla)         | Reads specifications through `tla-rs`, and checks them before generation     |
 | [`crates/ultrastate_sweep`](crates/ultrastate_sweep)     | Explores every state of a model; a port of [stateright](https://github.com/stateright/stateright) |
 | [`crates/ultrastate_statechart`](crates/ultrastate_statechart) | Hierarchical state machines declared in Rust; independent of the generator |
+| [`crates/ultrastate_sim`](crates/ultrastate_sim)         | A simulated disk, and the chooser of every random decision; for tests alone  |
 | [`examples`](examples)                                   | The four protocols: paper, specification, generated crates; and the book's example |
 | [`book`](book)                                           | [The book](https://ultragraphdb.github.io/ultrastate/); `mdbook serve book` shows it locally |
 | [`conformance`](conformance)                             | The models on which `tla-rs` is compared with TLC; the errors the checks must refuse |

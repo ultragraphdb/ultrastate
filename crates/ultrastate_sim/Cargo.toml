@@ -1,0 +1,25 @@
+[package]
+name = "ultrastate_sim"
+description = "A simulated disk, and the chooser that answers every random decision of a simulation or an exploration"
+edition.workspace = true
+# Longshore's tests depend on this crate, and Longshore promises 1.89.
+rust-version = "1.89"
+version.workspace = true
+license.workspace = true
+repository = "https://github.com/ultragraphdb/ultrastate"
+autotests = false
+# For tests alone: no published crate names it outside [dev-dependencies].
+publish = false
+
+[[test]]
+name = "ultrastate_sim_tests"
+path = "tests/mod.rs"
+
+# A binary of its own, as a global allocator is a binary's: the allocator
+# that aborts on any allocation in a sealed region.
+[[test]]
+name = "ultrastate_sim_sealed_tests"
+path = "tests/sealed/mod.rs"
+
+[lints]
+workspace = true
