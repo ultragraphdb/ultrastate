@@ -29,8 +29,16 @@
 //! depth. The first time a second list of answers reaches a quiet point's
 //! digest, the first list is replayed on a fresh world and the two worlds
 //! are compared whole ([`Scenario::same`]).
+//!
+//! Worlds that cannot be compared whole are compared by what they do
+//! next. The walk records the state each answer it tries leads to; a list
+//! that reaches a digest some state was visited from is followed on from
+//! a copy of the walk's world, and passes when every state it reaches is
+//! the one recorded. Only where the record does not settle it are both
+//! lists followed on fresh worlds.
 
 mod walk_back;
+mod walk_record;
 mod walk_step;
 mod walk_visit;
 
@@ -39,6 +47,7 @@ use crate::utils::broke::Broke;
 use crate::utils::first::First;
 use crate::utils::frame::Frame;
 use crate::utils::pos::Pos;
+use crate::utils::seeded::follow_on;
 use crate::utils::shortest::shortest;
 use crate::utils::snap::Snap;
 use crate::utils::tally::Tally;
@@ -64,6 +73,18 @@ pub(crate) struct Walk<'s, S: Scenario, K: Keeper<S>> {
     visited: HashMap<u128, u32>,
     /// The first list to reach each quiet point's digest.
     firsts: HashMap<u128, First>,
+    /// The state each answer tried led to, by the state answered from and
+    /// the answer, each folded to 64 bits; dropped once a first merge is
+    /// compared whole.
+    record: Option<HashMap<u64, u64>>,
+    /// The state last gone on from and the answer given there, as the
+    /// record's key, until the next state is visited.
+    parent: Option<u64>,
+    /// The key of the state last visited.
+    last: u128,
+    /// Whether first merges are compared by behaviour; `None` until one is
+    /// compared.
+    by_behaviour: Option<bool>,
     tally: Tally,
     /// The cases reached, one bit each.
     reached: u16,
@@ -94,12 +115,17 @@ pub(crate) struct Walk<'s, S: Scenario, K: Keeper<S>> {
 
 impl<'s, S: Scenario, K: Keeper<S>> Walk<'s, S, K> {
     fn new(scenario: &'s S, keeper: K) -> Self {
+        follow_on(None);
         Self {
             scenario,
             bounds: scenario.bounds(),
             keeper,
             visited: HashMap::new(),
             firsts: HashMap::new(),
+            record: Some(HashMap::new()),
+            parent: None,
+            last: 0,
+            by_behaviour: None,
             tally: Tally::default(),
             reached: 0,
             found: None,
@@ -161,6 +187,7 @@ impl<'s, S: Scenario, K: Keeper<S>> Walk<'s, S, K> {
             prefix: Vec::new(),
             steps: 0,
             audited: false,
+            visited: false,
         };
         let _: Option<First> = self.firsts.insert(self.quiet, first);
         let root = self.take_snap(self.pos());

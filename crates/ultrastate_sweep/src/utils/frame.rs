@@ -22,6 +22,8 @@ pub(crate) struct Frame {
     /// Where the walk stood at its quiet point.
     pub(crate) q: Pos,
     pub(crate) before: Vec<u16>,
+    /// The key of the state that asks the decision.
+    pub(crate) key: u128,
     pub(crate) decision: Decision,
     pub(crate) next: u16,
 }

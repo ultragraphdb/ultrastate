@@ -13,6 +13,7 @@ use super::Walk;
 use crate::traits::Keeper;
 use crate::utils::pos::Pos;
 use crate::utils::snap::Snap;
+use crate::utils::walk::walk_record::edge;
 use crate::utils::walk::walk_step::ROOM;
 use crate::utils::world_fns::{digest_of, script_of, step_caught};
 use crate::{ExploreError, Kept, Scenario};
@@ -45,6 +46,7 @@ impl<S: Scenario, K: Keeper<S>> Walk<'_, S, K> {
         self.queue.extend_from_slice(&frame.before);
         self.queue.push(answer);
         self.expect = Some(frame.decision);
+        self.parent = Some(edge(frame.key, answer));
         if frame.next == frame.decision.answers() {
             let _: Option<_> = self.frames.pop();
             self.snaps[snap].refs -= 1;
@@ -142,7 +144,7 @@ impl<S: Scenario, K: Keeper<S>> Walk<'_, S, K> {
 
     /// Put the copy `snap` in place of the world. False, with the failure,
     /// when the world cannot be brought back to it.
-    fn put_back(&mut self, snap: usize) -> bool {
+    pub(super) fn put_back(&mut self, snap: usize) -> bool {
         let copy = &self.snaps[snap];
         match self.keeper.put(self.scenario, &copy.copy) {
             Ok(()) => true,

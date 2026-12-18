@@ -144,7 +144,12 @@ fn worlds_that_behave_alike_pass_the_audit_by_behaviour() {
     let (whole, by_behaviour) = (explore(&Toy::new(30)), explore(&toy));
     let (whole, by_behaviour) = (whole.unwrap(), by_behaviour.unwrap());
     assert_eq!(whole.states(), by_behaviour.states());
-    assert_eq!(whole.audits(), by_behaviour.audits());
+    // Compared by behaviour, lists that merge where their runs end have
+    // nothing left to do, and are not audited.
+    assert!(
+        0 < by_behaviour.audits() && by_behaviour.audits() < whole.audits(),
+        "{whole}; {by_behaviour}"
+    );
 }
 
 #[test]

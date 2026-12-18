@@ -13,7 +13,7 @@ impl fmt::Display for ExploreReport {
         write!(
             f,
             "states={}, events={}, tried={}, steps={}, rerun={}, copies={}, audits={}, \
-             answers={}, depth={}, sec={}; within {}; kept {}",
+             recorded={}, answers={}, depth={}, sec={}; within {}; kept {}",
             self.states(),
             self.events(),
             self.tried(),
@@ -21,6 +21,7 @@ impl fmt::Display for ExploreReport {
             self.rerun(),
             self.copies(),
             self.audits(),
+            self.recorded(),
             self.answers(),
             self.depth(),
             self.elapsed().as_secs(),

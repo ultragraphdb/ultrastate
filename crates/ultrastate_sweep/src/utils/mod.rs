@@ -30,6 +30,7 @@ pub(crate) mod replay;
 pub(crate) mod replay_copy;
 pub(crate) mod replay_keeper;
 pub(crate) mod run;
+pub(crate) mod seeded;
 pub(crate) mod shortest;
 pub(crate) mod side_by_side;
 pub(crate) mod snap;

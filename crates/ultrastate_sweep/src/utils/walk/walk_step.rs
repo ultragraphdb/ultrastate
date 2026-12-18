@@ -13,6 +13,7 @@ use super::Walk;
 use crate::traits::Keeper;
 use crate::utils::broke::Broke;
 use crate::utils::frame::Frame;
+use crate::utils::walk::walk_record::edge;
 use crate::utils::world_fns::{digest_of, script_of, step_caught};
 use crate::{Decision, ExploreError, Kept, Scenario, Seen, Stepped};
 
@@ -73,6 +74,7 @@ impl<S: Scenario, K: Keeper<S>> Walk<'_, S, K> {
             }
             self.push_frame(decision);
             self.give(0);
+            self.parent = Some(edge(self.last, 0));
             self.tally.tried += 1;
         }
         self.after_step(stepped)
@@ -95,7 +97,11 @@ impl<S: Scenario, K: Keeper<S>> Walk<'_, S, K> {
         self.quiets.push(at);
         self.quiet = at;
         self.release_cur();
-        if !self.audit(at) {
+        let goes_on = !cycle
+            && stepped == Stepped::Going
+            && self.seen.broken_bits() == 0
+            && self.steps < self.bounds.depth_max();
+        if !self.audit(at, goes_on) {
             return false;
         }
         if !cycle && stepped == Stepped::Going {
@@ -133,6 +139,7 @@ impl<S: Scenario, K: Keeper<S>> Walk<'_, S, K> {
             lead,
             q: self.cur_q,
             before: self.since.clone(),
+            key: self.last,
             decision,
             next: 1,
         });

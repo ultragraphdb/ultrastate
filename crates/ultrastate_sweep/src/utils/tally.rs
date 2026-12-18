@@ -16,6 +16,7 @@ pub(crate) struct Tally {
     pub(crate) rerun: usize,
     pub(crate) copies: usize,
     pub(crate) audits: usize,
+    pub(crate) recorded: usize,
     pub(crate) answers: usize,
     pub(crate) depth: usize,
 }

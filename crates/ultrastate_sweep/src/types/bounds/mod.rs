@@ -9,6 +9,7 @@
 
 mod bounds_display;
 
+use crate::utils::seeded::past_the_list;
 use crate::{Kind, Script};
 use std::time::Duration;
 
@@ -120,6 +121,13 @@ impl Bounds {
     /// merge: the first answering 0 to every decision, each other answering
     /// from a seed of its own. The two must reach the same digests and see
     /// the same.
+    ///
+    /// Such a merge is audited where the walk goes on from it and a state
+    /// was visited from its quiet point: elsewhere nothing merges, or
+    /// nothing follows. The list that merged is first followed on from a
+    /// copy of the walk's world, and passes when each state it reaches is
+    /// the one the walk recorded for the same answer; only where the record
+    /// does not settle it are both lists followed on fresh worlds.
     #[must_use]
     pub const fn audit(mut self, runs: u32, steps: u32) -> Self {
         self.audit_runs = runs;
@@ -197,8 +205,9 @@ impl Bounds {
     }
 
     /// The script of the explorer's world: no answers listed, and every
-    /// decision past them answered 0 and recorded.
+    /// decision past them recorded and answered 0, or from an audit run's
+    /// seed while one follows the world on.
     pub(crate) fn branching(&self) -> Script {
-        self.script(&[]).branching(|_, _| 0)
+        self.script(&[]).branching(past_the_list)
     }
 }

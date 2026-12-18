@@ -77,10 +77,19 @@ impl ExploreReport {
         self.tally.copies
     }
 
-    /// The first merges audited.
+    /// The first merges audited. Worlds compared by behaviour are audited
+    /// only where the walk goes on from a quiet point some state was
+    /// visited from.
     #[must_use]
     pub const fn audits(&self) -> usize {
         self.tally.audits
+    }
+
+    /// The audits that passed against the walk's record of what each
+    /// answer led to, with no world built again.
+    #[must_use]
+    pub const fn recorded(&self) -> usize {
+        self.tally.recorded
     }
 
     /// The longest list of answers that led to a state.

@@ -99,7 +99,12 @@ assert_eq!(replay(&scenario, &answers).broken(), [property]);
   lists are followed on alike in `Bounds::audit` runs (by default four
   of 32 quiet points; the first answers 0, the others from seeds), which
   must reach the same digests and see the same
-  (`ExploreError::Diverged` otherwise).
+  (`ExploreError::Diverged` otherwise). Such a merge is audited where
+  the walk goes on from a quiet point some state was visited from, and
+  the list that merged is first followed on from a copy of the walk's
+  world: it passes, with no world built again, when each state it
+  reaches is the one the walk recorded for the same answer
+  (`ExploreReport::recorded` counts these).
 - **Bounds stated, exhaustive by construction.** `Bounds` bound the
   space (faults, departures from the first order, kinds taken as usual)
   and the run (depth, states, time). A run ends when every answer is

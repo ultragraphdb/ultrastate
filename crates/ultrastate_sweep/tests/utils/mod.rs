@@ -12,6 +12,8 @@ mod explore_bounds_tests;
 #[cfg(test)]
 mod explore_differential_tests;
 #[cfg(test)]
+mod explore_record_tests;
+#[cfg(test)]
 mod explore_tests;
 #[cfg(test)]
 mod fair;

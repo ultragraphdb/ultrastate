@@ -48,7 +48,9 @@ pub trait Scenario {
     ///
     /// `None` for worlds that cannot be compared whole, such as those that
     /// hold objects with no equality: the audit then compares what they do
-    /// instead, following both lists on as [`Bounds::audit`] says.
+    /// instead, as [`Bounds::audit`] says. A scenario gives `None` for
+    /// every two of its worlds or for none: once it has, later merges are
+    /// audited by behaviour without being asked.
     fn same(&self, a: &Self::World, b: &Self::World) -> Option<bool>;
 
     /// What `world` shows at a quiet point: invariants broken, cases

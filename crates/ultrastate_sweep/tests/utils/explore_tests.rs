@@ -314,8 +314,8 @@ fn a_report_names_its_counts_and_bounds() {
     assert!(report.elapsed().as_secs() < 60);
     assert_eq!(
         report.to_string(),
-        "states=7, events=6, tried=6, steps=6, rerun=2, copies=3, audits=0, answers=2, \
-         depth=2, sec=0; within faults=2, orders=any, depth=1000, states=10000000, sec=60; \
+        "states=7, events=6, tried=6, steps=6, rerun=2, copies=3, audits=0, recorded=0, \
+         answers=2, depth=2, sec=0; within faults=2, orders=any, depth=1000, states=10000000, sec=60; \
          kept in the arena"
     );
     assert!(explore_cloned(&Bits::new(2))
