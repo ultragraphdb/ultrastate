@@ -9,11 +9,11 @@
 //! A run: joined, its outcome, its discoveries.
 
 use crate::utils_tests::dgraph::DGraph;
-use crate::utils_tests::linear_equation::{Guess, LinearEquation};
+use crate::utils_tests::linear_equation::LinearEquation;
 use crate::utils_tests::panicker::Panicker;
 use crate::utils_tests::unbounded::Unbounded;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use ultrastate_sweep::{DiscoveryClassification, Model, Path, Property, Receipt, SweepError};
+use ultrastate_sweep::{DiscoveryClassification, Model, Property, Receipt, SweepError};
 
 #[test]
 fn a_run_not_joined_has_no_outcome() {
@@ -124,18 +124,4 @@ pub fn a_path_that_does_not_replay_fails_the_outcome() {
     let checker = Shifting(AtomicUsize::new(0)).checker().spawn_bfs().join();
     assert!(matches!(checker.outcome(), Err(SweepError::Replay { .. })));
     assert_eq!(checker.discovery("is 2"), None);
-}
-
-#[test]
-fn a_visitor_receives_the_path_to_each_state() {
-    let paths = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
-    let seen = std::sync::Arc::clone(&paths);
-    let checker = LinearEquation { a: 1, b: 1, c: 1 }
-        .checker()
-        .max_states(3)
-        .visitor(move |path: Path<(u8, u8), Guess>| seen.lock().unwrap().push(path.len()))
-        .spawn_bfs()
-        .join();
-    assert!(checker.outcome().is_err());
-    assert_eq!(*paths.lock().unwrap(), vec![0, 1, 1]);
 }

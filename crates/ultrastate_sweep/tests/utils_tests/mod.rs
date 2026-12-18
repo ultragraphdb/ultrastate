@@ -34,8 +34,6 @@ pub mod livelock;
 #[cfg(test)]
 pub mod panicker;
 #[cfg(test)]
-pub mod ping_pong;
-#[cfg(test)]
 pub mod program_world;
 #[cfg(test)]
 #[path = "../../../ultrastate_reads/tests/utils_tests/refused_errors.rs"]

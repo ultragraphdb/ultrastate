@@ -18,10 +18,8 @@
 //! taken, or [`SweepError::Bounded`] naming the bound. No run ends because
 //! each property has a discovery.
 //!
-//! Actor systems are modelled with [`Actor`] and [`ActorModel`] over a
-//! [`Network`] that may lose, duplicate and reorder messages; their
-//! histories are checked against a [`SequentialSpec`] by a
-//! [`ConsistencyTester`].
+//! A concurrent history is checked against a [`SequentialSpec`] by a
+//! [`LinearizabilityTester`].
 //!
 //! A world of real code, a [`Scenario`], is explored on one world, kept in
 //! the [`Arena`] ([`explore`]), cloned ([`explore_cloned`]) or replayed
@@ -38,34 +36,24 @@
 #![deny(unsafe_code)]
 
 mod errors;
-mod extensions;
 mod traits;
 mod types;
 mod utils;
 
 pub use errors::{ExploreError, SweepError};
 pub use traits::{
-    Actor, CheckerVisitor, ConsistencyTester, Digest, ExpansionObserver, KeptInArena, Model,
-    Reporter, Representative, Rewrite, Scenario, SequentialSpec,
+    ConsistencyTester, Digest, ExpansionObserver, KeptInArena, Model, Representative, Scenario,
+    SequentialSpec,
 };
 #[cfg(all(unix, target_pointer_width = "64"))]
 pub use types::Arena;
 pub use types::{
-    ActionClass, ActorBoundary, ActorCommand, ActorModel, ActorModelAction, ActorModelState, Asked,
-    Bound, Bounds, Checker, CheckerBuilder, Chooser, Command, Condition, Decision, DenseNatMap,
-    DenseNatMapIntoIter, Digester, DiscoveryClassification, Envelope, Expectation, ExploreReport,
-    Fairness, Fault, HashableHashMap, HashableHashSet, Id, Kept, Kind, LinearizabilityTester,
-    LossyNetwork, Network, NetworkDeliverableIter, NetworkIter, NoObserver, NoVisitor, OrlActor,
-    OrlMsg, OrlState, OrlStorage, OrlTimer, Out, Path, PathRecorder, Prng, Property, RandomChoices,
-    Receipt, RecordMsg, Register, RegisterActor, RegisterActorState, RegisterMsg, RegisterOp,
-    RegisterRet, Replayed, ReportDiscovery, RewritePlan, Script, Seen, Sequencer,
-    SequentialConsistencyTester, StateRecorder, Stepped, Strength, Timers, VecOp, VecRet,
-    VectorClock, WORegister, WORegisterActor, WORegisterActorState, WORegisterMsg, WORegisterOp,
-    WORegisterRet, WriteReporter, SEEN_MOST,
+    ActionClass, Asked, Bound, Bounds, Checker, CheckerBuilder, Chooser, Condition, Decision,
+    Digester, DiscoveryClassification, Expectation, ExploreReport, Fairness, Fault, Kept, Kind,
+    LinearizabilityTester, NoObserver, Path, Prng, Property, Receipt, Replayed, Script, Seen,
+    Stepped, Strength, SEEN_MOST,
 };
 pub use utils::explore::{explore, explore_cloned, explore_replayed};
-pub use utils::model_fns::{majority, model_peers, model_timeout, peer_ids};
-pub use utils::no_op::{is_no_op, is_no_op_with_timer};
 pub use utils::replay::replay;
 pub use utils::side_by_side::{side_by_side, side_by_side_on};
 pub use utils::world_fns::{NO_CYCLE, PANICKED, SETTLED};

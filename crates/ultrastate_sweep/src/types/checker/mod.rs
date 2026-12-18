@@ -11,7 +11,6 @@
 
 mod checker_assert;
 mod checker_drop;
-mod checker_report;
 
 use crate::utils::panic_message::panic_message;
 use crate::utils::shared::Shared;

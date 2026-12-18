@@ -3,11 +3,9 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-//! A panic of any payload fails the run, and a visitor that is no visitor
-//! does nothing.
+//! A panic of any payload fails the run.
 
-use crate::utils_tests::grid::Grid;
-use ultrastate_sweep::{CheckerVisitor, Model, NoVisitor, Path, SweepError};
+use ultrastate_sweep::{Model, SweepError};
 
 /// A model that panics on its first step, with a payload of `kind`.
 struct Panics {
@@ -50,14 +48,4 @@ fn a_panic_with_any_payload_fails_the_run() {
             message: "a panic without a message".to_owned()
         })
     );
-}
-
-#[test]
-fn no_visitor_visits_nothing() {
-    CheckerVisitor::<Grid>::visit(
-        &NoVisitor::default(),
-        &Grid { side: 0 },
-        Path::new(vec![], (0, 0)),
-    );
-    assert_eq!(NoVisitor::default(), NoVisitor::default());
 }

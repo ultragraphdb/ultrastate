@@ -15,10 +15,6 @@ static ALLOC: ultrastate_sweep::Arena<utils_tests::counted::Counted> =
 #[cfg(test)]
 mod errors;
 #[cfg(test)]
-mod examples;
-#[cfg(test)]
-mod extensions;
-#[cfg(test)]
 mod refused_errors_tests;
 #[cfg(test)]
 mod traits;

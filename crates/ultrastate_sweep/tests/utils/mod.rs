@@ -20,10 +20,6 @@ mod job_broker_tests;
 #[cfg(test)]
 mod liveness_tests;
 #[cfg(test)]
-mod model_fns_tests;
-#[cfg(test)]
-mod no_op_tests;
-#[cfg(test)]
 mod replay_tests;
 #[cfg(test)]
 mod shortest_tests;

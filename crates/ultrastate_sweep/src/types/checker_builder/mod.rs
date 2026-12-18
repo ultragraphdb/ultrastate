@@ -10,7 +10,7 @@
 
 mod checker_builder_spawn;
 
-use crate::{Model, NoObserver, NoVisitor, Representative};
+use crate::{Model, NoObserver, Representative};
 use std::time::Duration;
 
 /// A function from a state to the representative of its class.
@@ -24,20 +24,19 @@ pub(crate) type Representation<S> = fn(&S) -> S;
 /// it reaches one of the bounds set here; it never ends because each
 /// property has a discovery.
 #[must_use = "a builder starts no run; call spawn_bfs() or spawn_dfs()"]
-pub struct CheckerBuilder<M: Model, V = NoVisitor, O = NoObserver> {
+pub struct CheckerBuilder<M: Model, O = NoObserver> {
     model: M,
     symmetry: Option<Representation<M::State>>,
     max_states: Option<usize>,
     max_depth: Option<usize>,
     timeout: Option<Duration>,
     threads: usize,
-    visitor: Option<V>,
     observer: O,
 }
 
 impl<M: Model> CheckerBuilder<M> {
     /// The settings of a run of `model` on one thread, without bounds,
-    /// symmetry, visitor or observer.
+    /// symmetry or observer.
     pub fn new(model: M) -> Self {
         Self {
             model,
@@ -46,13 +45,12 @@ impl<M: Model> CheckerBuilder<M> {
             max_depth: None,
             timeout: None,
             threads: 1,
-            visitor: None,
             observer: NoObserver,
         }
     }
 }
 
-impl<M: Model, V, O> CheckerBuilder<M, V, O> {
+impl<M: Model, O> CheckerBuilder<M, O> {
     /// Visits one state of each class of states with the same
     /// [`Representative`].
     pub fn symmetry(self) -> Self
@@ -110,23 +108,9 @@ impl<M: Model, V, O> CheckerBuilder<M, V, O> {
         }
     }
 
-    /// Calls `visitor` with the path to each state visited.
-    pub fn visitor<W>(self, visitor: W) -> CheckerBuilder<M, W, O> {
-        CheckerBuilder {
-            model: self.model,
-            symmetry: self.symmetry,
-            max_states: self.max_states,
-            max_depth: self.max_depth,
-            timeout: self.timeout,
-            threads: self.threads,
-            visitor: Some(visitor),
-            observer: self.observer,
-        }
-    }
-
     /// Calls `observer` with each state expanded and the actions it offers
     /// ([`ExpansionObserver`](crate::ExpansionObserver)).
-    pub fn observer<P>(self, observer: P) -> CheckerBuilder<M, V, P> {
+    pub fn observer<P>(self, observer: P) -> CheckerBuilder<M, P> {
         CheckerBuilder {
             model: self.model,
             symmetry: self.symmetry,
@@ -134,7 +118,6 @@ impl<M: Model, V, O> CheckerBuilder<M, V, O> {
             max_depth: self.max_depth,
             timeout: self.timeout,
             threads: self.threads,
-            visitor: self.visitor,
             observer,
         }
     }

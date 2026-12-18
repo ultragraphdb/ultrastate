@@ -12,7 +12,7 @@ use crate::utils_tests::fn_model::FnModel;
 use crate::utils_tests::grid::{Grid, Move};
 use crate::utils_tests::linear_equation::{Guess, LinearEquation};
 use std::sync::atomic::{AtomicU8, Ordering};
-use ultrastate_sweep::{Model, Path, PathRecorder, Property, SweepError};
+use ultrastate_sweep::{Model, Path, Property, SweepError};
 
 #[test]
 fn can_build_path_from_action_indices() {
@@ -137,14 +137,4 @@ pub fn a_discovery_that_replays_to_another_state_fails_the_run() {
         }
         other => panic!("expected a replay error, got {other:?}"),
     }
-}
-
-#[test]
-fn a_visit_that_replays_to_another_state_fails_the_run() {
-    let checker = Drifting::default()
-        .checker()
-        .visitor(PathRecorder::new_with_accessor().0)
-        .spawn_bfs()
-        .join();
-    assert!(matches!(checker.outcome(), Err(SweepError::Replay { .. })));
 }

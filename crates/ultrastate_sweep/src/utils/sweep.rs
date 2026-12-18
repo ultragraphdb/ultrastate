@@ -17,7 +17,7 @@ use crate::utils::job::Job;
 use crate::utils::liveness;
 use crate::utils::settings::Order;
 use crate::utils::shared::Shared;
-use crate::{Bound, CheckerVisitor, ExpansionObserver, Expectation, Model, SweepError};
+use crate::{Bound, ExpansionObserver, Expectation, Model, SweepError};
 use std::collections::VecDeque;
 use std::hash::Hash;
 use std::sync::atomic::Ordering;
@@ -32,33 +32,22 @@ const BLOCK: usize = 1_500;
 /// Starts `shared.settings.threads` threads on the run `shared`. With
 /// `eventually` properties, returns instead the handle of the thread that
 /// joins them and then checks those properties.
-pub(crate) fn spawn<M, V, O>(
-    shared: &Arc<Shared<M>>,
-    visitor: Option<V>,
-    observer: O,
-) -> Vec<JoinHandle<()>>
+pub(crate) fn spawn<M, O>(shared: &Arc<Shared<M>>, observer: O) -> Vec<JoinHandle<()>>
 where
     M: Model + Send + Sync + 'static,
     M::State: Hash + Clone + Send + Sync + 'static,
     M::Action: Clone + Send + Sync + 'static,
-    V: CheckerVisitor<M> + Send + Sync + 'static,
     O: ExpansionObserver<M> + Send + Sync + 'static,
 {
-    let visitor = Arc::new(visitor);
     let observer = Arc::new(observer);
     let mut handles = Vec::with_capacity(shared.settings.threads);
     for thread in 0..shared.settings.threads {
         let shared_by_thread = Arc::clone(shared);
-        let visitor = Arc::clone(&visitor);
         let observer = Arc::clone(&observer);
         let spawned = std::thread::Builder::new()
             .name(format!("sweep-{thread}"))
             .spawn(move || {
-                let watchers = Watchers {
-                    visitor: visitor.as_ref().as_ref(),
-                    observer: observer.as_ref(),
-                };
-                work(&shared_by_thread, &watchers);
+                work(&shared_by_thread, observer.as_ref());
             });
         match spawned {
             Ok(handle) => handles.push(handle),
@@ -89,21 +78,13 @@ where
     }
 }
 
-/// What a thread shows the states to: the visitor, if any, each state
-/// visited, and the observer each state expanded.
-struct Watchers<'a, V, O> {
-    visitor: Option<&'a V>,
-    observer: &'a O,
-}
-
 /// A thread's loop: unless the time bound is reached, visit a block of
 /// states; share part of the frontier with waiting threads.
-fn work<M, V, O>(shared: &Shared<M>, watchers: &Watchers<'_, V, O>)
+fn work<M, O>(shared: &Shared<M>, observer: &O)
 where
     M: Model,
     M::State: Hash + Clone,
     M::Action: Clone,
-    V: CheckerVisitor<M>,
     O: ExpansionObserver<M>,
 {
     let _guard = AbortOnPanic(&shared.broker);
@@ -126,7 +107,7 @@ where
                 return;
             }
         }
-        visit_block(shared, watchers, &mut pending, &mut next);
+        visit_block(shared, observer, &mut pending, &mut next);
         if !shared.broker.is_open() {
             return;
         }
@@ -137,16 +118,15 @@ where
 }
 
 /// Visits up to [`BLOCK`] states of `pending`; see [`expand`] for `next`.
-fn visit_block<M, V, O>(
+fn visit_block<M, O>(
     shared: &Shared<M>,
-    watchers: &Watchers<'_, V, O>,
+    observer: &O,
     pending: &mut VecDeque<Job<M::State>>,
     next: &mut VecDeque<Job<M::State>>,
 ) where
     M: Model,
     M::State: Hash + Clone,
     M::Action: Clone,
-    V: CheckerVisitor<M>,
     O: ExpansionObserver<M>,
 {
     let mut counts = BlockCounts::default();
@@ -165,7 +145,7 @@ fn visit_block<M, V, O>(
         };
         visit(
             shared,
-            watchers,
+            observer,
             &job,
             &mut frontier,
             &mut actions,
@@ -178,9 +158,9 @@ fn visit_block<M, V, O>(
 
 /// Visits `job`'s state: shows it to the visitor, checks its properties,
 /// and expands it unless it lies at the depth bound.
-fn visit<M, V, O>(
+fn visit<M, O>(
     shared: &Shared<M>,
-    watchers: &Watchers<'_, V, O>,
+    observer: &O,
     job: &Job<M::State>,
     frontier: &mut Frontier<'_, M::State>,
     actions: &mut Vec<M::Action>,
@@ -189,16 +169,9 @@ fn visit<M, V, O>(
     M: Model,
     M::State: Hash + Clone,
     M::Action: Clone,
-    V: CheckerVisitor<M>,
     O: ExpansionObserver<M>,
 {
     let _: usize = shared.depth.fetch_max(job.depth, Ordering::Relaxed);
-    if let Some(visitor) = watchers.visitor {
-        match shared.path_to(job) {
-            Ok(path) => visitor.visit(&shared.model, path),
-            Err(error) => shared.record_error(error),
-        }
-    }
     check_properties(shared, job);
     let at_depth_bound = shared
         .settings
@@ -207,7 +180,7 @@ fn visit<M, V, O>(
     if at_depth_bound {
         note_cuts(shared, job, actions);
     } else {
-        expand(shared, watchers.observer, job, frontier, actions, counts);
+        expand(shared, observer, job, frontier, actions, counts);
     }
 }
 

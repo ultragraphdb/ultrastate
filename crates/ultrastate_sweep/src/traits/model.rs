@@ -15,8 +15,7 @@ use std::hash::Hash;
 /// A nondeterministic system's evolution: the states it starts in, the
 /// actions each state offers, and the state each action leads to.
 ///
-/// [`Model::checker`] starts a [`CheckerBuilder`] for the model. Actor
-/// systems implement it through [`ActorModel`](crate::ActorModel).
+/// [`Model::checker`] starts a [`CheckerBuilder`] for the model.
 ///
 /// A path to a discovery is kept as indices into [`Model::init_states`]
 /// and [`Model::actions`], so both must return the same values in the same

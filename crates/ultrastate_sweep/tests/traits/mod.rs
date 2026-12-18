@@ -6,8 +6,6 @@
 //! Tests of the traits.
 
 #[cfg(test)]
-mod actor;
-#[cfg(test)]
 pub mod expansion_observer_tests;
 #[cfg(test)]
 mod model_tests;

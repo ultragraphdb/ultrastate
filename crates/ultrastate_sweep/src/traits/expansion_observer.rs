@@ -11,8 +11,7 @@ use crate::Model;
 /// the checker applies them. A state at the depth bound is not expanded and not observed.
 ///
 /// The checker calls it from each of its threads, so a state is observed once, by one thread.
-/// Unlike a [`CheckerVisitor`](crate::CheckerVisitor), it is given the state and its actions
-/// rather than a path, which the checker would have to replay.
+/// It is given the state and its actions, not a path to the state.
 ///
 /// Implemented by every `Fn(&M::State, &[M::Action])`.
 pub trait ExpansionObserver<M: Model> {

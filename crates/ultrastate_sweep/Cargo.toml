@@ -10,18 +10,13 @@ license = "Apache-2.0 AND MIT"
 repository = "https://github.com/ultragraphdb/ultrastate"
 readme = "README.md"
 autotests = false
-autoexamples = false
 publish = false
 
 [dependencies]
 # The chooser, its script and its random numbers, and the digest.
 ultrastate_sim.workspace = true
-# Hashes states to fingerprints with fixed seeds, and hashes the members of
-# `HashableHashSet` and `HashableHashMap`.
+# Hashes states to fingerprints with fixed seeds.
 ahash = "0.8"
-# `Choice`, by which an `ActorModel` holds actors of several types under
-# static dispatch.
-choice = "0.0.2"
 # The set of fingerprints the checker's threads share.
 dashmap = "6.1"
 
@@ -34,46 +29,6 @@ path = "tests/mod.rs"
 [[test]]
 name = "ultrastate_sweep_no_arena_tests"
 path = "tests/no_arena/mod.rs"
-
-[[example]]
-name = "2pc"
-path = "examples/2pc.rs"
-
-[[example]]
-name = "increment"
-path = "examples/increment.rs"
-
-[[example]]
-name = "increment_lock"
-path = "examples/increment_lock.rs"
-
-[[example]]
-name = "interaction"
-path = "examples/interaction.rs"
-
-[[example]]
-name = "linearizable-register"
-path = "examples/linearizable-register.rs"
-
-[[example]]
-name = "lww-register"
-path = "examples/lww-register.rs"
-
-[[example]]
-name = "paxos"
-path = "examples/paxos.rs"
-
-[[example]]
-name = "raft"
-path = "examples/raft.rs"
-
-[[example]]
-name = "single-copy-register"
-path = "examples/single-copy-register.rs"
-
-[[example]]
-name = "timers"
-path = "examples/timers.rs"
 
 [lints]
 workspace = true

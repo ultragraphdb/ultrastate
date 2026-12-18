@@ -11,10 +11,6 @@
 /// Maps a state to the representative of its equivalence class, for
 /// symmetry reduction ([`CheckerBuilder::symmetry`](crate::CheckerBuilder::symmetry)):
 /// states with the same representative are visited once.
-///
-/// Typically the representative sorts the state's interchangeable parts
-/// with a [`RewritePlan`](crate::RewritePlan) and rewrites the
-/// identifiers that refer to them.
 pub trait Representative {
     /// The representative of `self`'s class.
     #[must_use]

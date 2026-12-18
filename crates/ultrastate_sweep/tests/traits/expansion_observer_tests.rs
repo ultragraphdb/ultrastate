@@ -101,20 +101,6 @@ fn a_state_at_the_depth_bound_is_not_expanded() {
 }
 
 #[test]
-fn an_observer_and_a_visitor_are_both_called() {
-    let (observer, seen) = recorder();
-    let (visitor, visited) = ultrastate_sweep::StateRecorder::new_with_accessor();
-    let _checker = Grid { side: 1 }
-        .checker()
-        .observer(observer)
-        .visitor(visitor)
-        .spawn_bfs()
-        .join();
-    assert_eq!(visited().len(), 4);
-    assert_eq!(seen.lock().unwrap().len(), 4);
-}
-
-#[test]
 fn no_observer_does_nothing() {
     let grid = Grid { side: 1 };
     NoObserver::default().expanded(&grid, &(0, 0), &[Move::Right]);

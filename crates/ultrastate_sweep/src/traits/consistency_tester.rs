@@ -14,8 +14,7 @@ use crate::SequentialSpec;
 /// operations its threads invoke and the values they return, is
 /// [consistent](https://en.wikipedia.org/wiki/Consistency_model) with a
 /// [`SequentialSpec`]. Implemented by
-/// [`LinearizabilityTester`](crate::LinearizabilityTester) and
-/// [`SequentialConsistencyTester`](crate::SequentialConsistencyTester).
+/// [`LinearizabilityTester`](crate::LinearizabilityTester).
 pub trait ConsistencyTester<T, RefObj>
 where
     RefObj: SequentialSpec,
