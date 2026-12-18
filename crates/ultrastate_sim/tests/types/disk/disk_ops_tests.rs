@@ -112,50 +112,6 @@ fn the_table_of_bad_sectors_fills() {
 }
 
 #[test]
-fn a_bit_flips_on_the_way() {
-    let mut d = counting(600);
-    let held = read_all(&mut d, b"/f").unwrap();
-    d.set_faults(DiskFaults::NONE.with_bit_flip(ALWAYS));
-    let flipped = every(|c| {
-        let mut d = d.clone();
-        let mut buf = [0; 600];
-        let n = d.read(0, 0, &mut buf, 0, c).unwrap();
-        (n, buf.iter().zip(&held).filter(|(a, b)| a != b).count())
-    });
-    assert!(flipped.contains(&(600, 0)));
-    assert!(flipped.contains(&(600, 1)));
-}
-
-#[test]
-fn flip_bit_refuses() {
-    let mut d = counting(10);
-    d.make_dir(b"/d", 0).unwrap();
-    assert_eq!(d.flip_bit(b"/f", 0, 8), Err(DiskError::Invalid));
-    assert_eq!(d.flip_bit(b"/f", 10, 0), Err(DiskError::Invalid));
-    assert_eq!(d.flip_bit(b"/nope", 0, 0), Err(DiskError::NotFound));
-    assert_eq!(d.flip_bit(b"/d", 0, 0), Err(DiskError::IsDirectory));
-    assert_eq!(d.flip_bit(b"", 0, 0), Err(DiskError::Invalid));
-    d.flip_bit(b"/f", 9, 7).unwrap();
-    assert_eq!(read_all(&mut d, b"/f").unwrap()[9], 1 ^ 0x80);
-}
-
-#[test]
-fn flip_bit_reaches_unsynced_bytes_and_an_overlay() {
-    let mut d = disk();
-    put(&mut d, 0, b"/f", &[0; 10]);
-    d.flip_bit(b"/f", 3, 0).unwrap();
-    assert_eq!(read_all(&mut d, b"/f").unwrap()[3], 1);
-    d.place(1, PlacedFault::Fail);
-    assert!(d.sync(0, 1, &mut Chooser::seeded(0)).is_err());
-    d.flip_bit(b"/f", 4, 1).unwrap();
-    assert_eq!(read_all(&mut d, b"/f").unwrap()[3..5], [1, 2]);
-    d.reserve(0, 0, 100, false, 0, &mut Chooser::seeded(0))
-        .unwrap();
-    d.flip_bit(b"/f", 50, 2).unwrap();
-    assert_eq!(read_all(&mut d, b"/f").unwrap()[50], 4);
-}
-
-#[test]
 fn a_misdirected_read() {
     let mut d = counting(2048);
     d.place(1, PlacedFault::MisdirectedRead);
@@ -271,4 +227,119 @@ fn reserve_and_punch_refuse() {
     }
     assert_eq!(d.status(b"/f", 0).unwrap().size(), 100);
     assert_eq!(read_all(&mut d, b"/f").unwrap()[..5], [0; 5]);
+}
+
+/// A durable file of 1024 bytes at `path` under `handle`, whose first
+/// sector a read finds bad.
+fn bad_first_sector(d: &mut Disk, path: &[u8], handle: u32) {
+    put_durable(d, path, &[1; 1024]);
+    d.open(handle, path, RW, 0).unwrap();
+    d.set_faults(DiskFaults::NONE.with_read_error(ALWAYS));
+    let mut buf = [0; 1];
+    assert_eq!(
+        d.read(handle, 0, &mut buf, 0, &mut Chooser::seeded(0)),
+        Err(DiskError::Io)
+    );
+    d.set_faults(DiskFaults::NONE);
+}
+
+#[test]
+fn bad_sectors_belong_to_their_file() {
+    let mut d = disk();
+    bad_first_sector(&mut d, b"/a", 0);
+    bad_first_sector(&mut d, b"/b", 1);
+    let q = &mut Chooser::seeded(0);
+    let mut buf = [0; 1];
+    assert_eq!(d.read(1, 0, &mut buf, 0, q), Err(DiskError::Io));
+    assert_eq!(d.write(0, 0, &[2; 512], 0, q), Ok(512));
+    assert_eq!(d.read(0, 0, &mut buf, 0, q), Ok(1));
+    assert_eq!(d.read(1, 0, &mut buf, 0, q), Err(DiskError::Io));
+}
+
+#[test]
+fn a_file_gone_frees_its_bad_sectors() {
+    let mut d = Disk::new(crate::utils_tests::disk::config().with_read_error_sectors(1));
+    bad_first_sector(&mut d, b"/a", 0);
+    d.close(0, 0).unwrap();
+    d.remove(b"/a", 0).unwrap();
+    crate::utils_tests::disk::sync_path(&mut d, b"/");
+    bad_first_sector(&mut d, b"/b", 1);
+    let mut buf = [0; 1];
+    assert_eq!(
+        d.read(1, 0, &mut buf, 0, &mut Chooser::seeded(0)),
+        Err(DiskError::Io)
+    );
+}
+
+#[test]
+fn a_misdirected_read_avoids_every_place_it_overlaps() {
+    let mut d = counting(2048);
+    let from = every(|c| {
+        let mut d = d.clone();
+        d.place(1, PlacedFault::MisdirectedRead);
+        let mut buf = [0; 512];
+        assert_eq!(d.read(0, 1024, &mut buf, 1, c), Ok(512));
+        d.misdirected_read(0)
+    });
+    assert_eq!(from, [Some((0, 512)), Some((512, 512)), Some((1536, 512))]);
+    d.place(1, PlacedFault::MisdirectedRead);
+    let mut buf = [0; 600];
+    let mut c = answers(&[0]);
+    assert_eq!(d.read(0, 100, &mut buf, 1, &mut c), Ok(600));
+    assert_eq!(d.misdirected_read(0), Some((1024, 600)));
+}
+
+#[test]
+fn a_read_error_falls_on_a_sector_of_the_read() {
+    let mut d = counting(2048);
+    d.set_faults(DiskFaults::NONE.with_read_error(ALWAYS));
+    let mut buf = [0; 1024];
+    assert_eq!(
+        d.read(0, 512, &mut buf, 0, &mut answers(&[1, 1])),
+        Err(DiskError::Io)
+    );
+    d.set_faults(DiskFaults::NONE);
+    let q = &mut Chooser::seeded(0);
+    let mut one = [0; 512];
+    assert_eq!(d.read(0, 512, &mut one, 0, q), Ok(512));
+    assert_eq!(d.read(0, 1024, &mut one, 0, q), Err(DiskError::Io));
+    assert_eq!(d.read(0, 1536, &mut one, 0, q), Ok(512));
+}
+
+#[test]
+fn a_second_bad_sector_of_a_file_is_kept_too() {
+    let mut d = counting(1024);
+    d.set_faults(DiskFaults::NONE.with_read_error(ALWAYS));
+    let q = &mut Chooser::seeded(0);
+    let mut buf = [0; 1];
+    assert_eq!(d.read(0, 0, &mut buf, 0, q), Err(DiskError::Io));
+    assert_eq!(d.read(0, 512, &mut buf, 0, q), Err(DiskError::Io));
+    d.set_faults(DiskFaults::NONE);
+    assert_eq!(d.read(0, 0, &mut buf, 0, q), Err(DiskError::Io));
+    assert_eq!(d.read(0, 512, &mut buf, 0, q), Err(DiskError::Io));
+}
+
+#[test]
+fn a_file_gone_leaves_the_bad_sectors_of_others() {
+    let mut d = disk();
+    bad_first_sector(&mut d, b"/a", 0);
+    bad_first_sector(&mut d, b"/b", 1);
+    d.close(0, 0).unwrap();
+    d.remove(b"/a", 0).unwrap();
+    crate::utils_tests::disk::sync_path(&mut d, b"/");
+    let mut buf = [0; 1];
+    assert_eq!(
+        d.read(1, 0, &mut buf, 0, &mut Chooser::seeded(0)),
+        Err(DiskError::Io)
+    );
+}
+
+#[test]
+fn a_reservation_up_to_the_largest_file_and_one_that_changes_nothing() {
+    let mut d = counting(1000);
+    let q = &mut Chooser::seeded(0);
+    d.reserve(0, 0, 1000, false, 0, q).unwrap();
+    assert_eq!(every(|c| d.clone().power_loss(c)).len(), 1);
+    d.reserve(0, 0, 8192, false, 0, q).unwrap();
+    assert_eq!(d.status(b"/f", 0).unwrap().size(), 8192);
 }

@@ -163,3 +163,93 @@ fn a_truncate_and_a_growth_are_kept_or_lost() {
     assert!(sizes.contains(&0));
     assert!(sizes.contains(&100));
 }
+
+/// For every answer to a power loss: how many sevens each of the regions
+/// `300..512`, `512..1024` and `1024..1400` holds, and anywhere else, after
+/// an unsynced write of 1100 sevens at 300 with `faults`.
+fn regions(faults: DiskFaults) -> Vec<[usize; 4]> {
+    every(|c| {
+        let mut d = disk();
+        put_durable(&mut d, b"/f", &[0; 2048]);
+        d.set_faults(faults);
+        d.open(0, b"/f", RW, 0).unwrap();
+        assert_eq!(
+            d.write(0, 300, &[7; 1100], 0, &mut Chooser::seeded(0)),
+            Ok(1100)
+        );
+        d.power_loss(c);
+        let b = read_all(&mut d, b"/f").unwrap();
+        let sevens = |r: &[u8]| r.iter().filter(|&&x| x == 7).count();
+        let outside = sevens(&b[..300]) + sevens(&b[1400..]);
+        [
+            sevens(&b[300..512]),
+            sevens(&b[512..1024]),
+            sevens(&b[1024..1400]),
+            outside,
+        ]
+    })
+}
+
+#[test]
+fn a_power_loss_keeps_a_write_whole_lost_or_up_to_a_sector() {
+    assert_eq!(
+        regions(DiskFaults::NONE),
+        [
+            [0, 0, 0, 0],
+            [212, 512, 376, 0],
+            [212, 0, 0, 0],
+            [212, 512, 0, 0]
+        ]
+    );
+}
+
+#[test]
+fn a_power_loss_with_any_sectors_keeps_each_sector_on_its_own() {
+    let mut seen = regions(DiskFaults::NONE.with_any_sectors(true));
+    seen.sort_unstable();
+    let mut all = Vec::new();
+    for first in [0, 212] {
+        for second in [0, 512] {
+            for third in [0, 376] {
+                all.push([first, second, third, 0]);
+            }
+        }
+    }
+    assert_eq!(seen, all);
+}
+
+/// What `/f`, durably `abcdef`, holds after an unsynced change `change` and
+/// a power loss given `answer`, with `faults`.
+fn after_loss(faults: DiskFaults, answer: &[u16], change: fn(&mut Disk)) -> Vec<u8> {
+    let mut d = disk();
+    put_durable(&mut d, b"/f", b"abcdefghijklmnopqrstuvwxyz");
+    d.open(0, b"/f", RW, 0).unwrap();
+    change(&mut d);
+    d.set_faults(faults);
+    d.power_loss(&mut crate::utils_tests::disk::answers(answer));
+    read_all(&mut d, b"/f").unwrap()
+}
+
+#[test]
+fn an_answer_of_one_keeps_an_unsynced_change() {
+    let write = |d: &mut Disk| {
+        assert_eq!(d.write(0, 1, b"XY", 0, &mut Chooser::seeded(0)), Ok(2));
+    };
+    let punch = |d: &mut Disk| assert!(d.punch(0, 1, 2, 0, &mut Chooser::seeded(0)).is_ok());
+    let none = DiskFaults::NONE;
+    assert_eq!(after_loss(none, &[1], write), b"aXYdefghijklmnopqrstuvwxyz");
+    assert_eq!(after_loss(none, &[0], write), b"abcdefghijklmnopqrstuvwxyz");
+    assert_eq!(
+        after_loss(none, &[1], punch),
+        b"a\0\0defghijklmnopqrstuvwxyz"
+    );
+    assert_eq!(after_loss(none, &[0], punch), b"abcdefghijklmnopqrstuvwxyz");
+    let any = DiskFaults::NONE.with_any_sectors(true);
+    let across = |d: &mut Disk| {
+        assert_eq!(d.write(0, 510, b"PQRS", 0, &mut Chooser::seeded(0)), Ok(4));
+    };
+    let kept = after_loss(any, &[1, 0], across);
+    assert_eq!((&kept[510..512], kept.len()), (&b"PQ"[..], 512));
+    let other = after_loss(any, &[0, 1], across);
+    assert_eq!((&other[510..514], other[26]), (&b"\0\0RS"[..], 0));
+}

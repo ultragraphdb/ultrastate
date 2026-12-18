@@ -5,6 +5,7 @@
 
 //! What a disk holds, taken as a value, and a disk started from it.
 
+use crate::utils_tests::disk::DIR;
 use crate::utils_tests::disk::{config, disk, every, put, put_durable, read_all, sync_path, RW};
 use ultrastate_sim::{Chooser, Contents, Disk, DiskConfig, DiskError, DiskFaults};
 
@@ -181,4 +182,50 @@ fn read_errors_are_not_contents() {
     d.set_faults(DiskFaults::NONE.with_read_error(1_000_000));
     assert_eq!(read_all(&mut d, b"/a"), Err(DiskError::Io));
     assert_eq!(d.contents(), before);
+}
+
+#[test]
+fn a_start_with_a_file_as_large_as_the_disk_allows() {
+    let small = config().with_max_bytes_per_file(4);
+    let mut c = Contents::new(small);
+    c.add_file(b"/f", b"abcd").unwrap();
+    let mut d = Disk::from_contents(small, &c).unwrap();
+    assert_eq!(read_all(&mut d, b"/f").unwrap(), b"abcd");
+}
+
+#[test]
+fn names_durable_by_number_but_not_by_path() {
+    let mut d = Disk::new(config().with_dir_log_entries(1));
+    put_durable(&mut d, b"/a", b"1");
+    put_durable(&mut d, b"/x", b"2");
+    d.rename(b"/a", b"/c", 0).unwrap();
+    d.open(0, b"/", DIR, 0).unwrap();
+    d.set_faults(DiskFaults::NONE.with_sync_fail(1_000_000));
+    assert_eq!(d.sync(0, 0, &mut Chooser::seeded(0)), Err(DiskError::Io));
+    d.set_faults(DiskFaults::NONE);
+    d.rename(b"/x", b"/y", 0).unwrap();
+    assert_eq!(d.forced_dir_changes(), 1);
+    d.sync(0, 0, &mut Chooser::seeded(0)).unwrap();
+    d.close(0, 0).unwrap();
+    assert!(!d.is_durable());
+    assert!(!d.contents().durable());
+    d.power_loss(&mut Chooser::seeded(0));
+    assert!(d.is_durable());
+    assert!(exists_all(&mut d, &[b"/a", b"/y"]));
+}
+
+fn exists_all(d: &mut Disk, paths: &[&[u8]]) -> bool {
+    paths.iter().all(|p| d.status(p, 0).is_ok())
+}
+
+#[test]
+fn a_failed_sync_of_a_punch_past_the_end_leaves_the_disk_durable() {
+    let mut d = disk();
+    put_durable(&mut d, b"/f", b"abc");
+    d.open(0, b"/f", RW, 0).unwrap();
+    let q = &mut Chooser::seeded(0);
+    assert!(d.punch(0, 10, 5, 0, q).is_ok());
+    d.place(1, ultrastate_sim::PlacedFault::Fail);
+    assert_eq!(d.sync(0, 1, q), Err(ultrastate_sim::DiskError::Io));
+    assert!(d.is_durable());
 }

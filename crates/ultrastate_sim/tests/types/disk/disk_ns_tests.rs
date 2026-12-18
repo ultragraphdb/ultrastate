@@ -147,9 +147,17 @@ fn status_tells_size_links_and_number() {
     put(&mut d, 0, b"/a", &[1; 300]);
     let s = d.status(b"a", 0).unwrap();
     assert!(!s.is_dir());
-    assert_eq!((s.size(), s.links()), (300, 1));
+    assert_eq!((s.size(), s.links(), s.ino()), (300, 1, 2));
+    put(&mut d, 1, b"/b", b"");
+    d.close(1, 0).unwrap();
+    assert_eq!(d.status(b"/b", 0).unwrap().ino(), 3);
+    d.make_dir(b"/d", 0).unwrap();
+    assert_eq!(d.status(b"/d", 0).unwrap().ino(), 4);
+
     assert_eq!(d.status(b"", 0), Err(DiskError::Invalid));
     let long = [b'x'; 100];
     assert_eq!(d.status(&long, 0), Err(DiskError::NameTooLong));
     assert!(d.status(b"/a\0", 0).is_ok());
+    d.remove(b"/a", 0).unwrap();
+    assert_eq!(d.status(b"/a", 0), Err(DiskError::NotFound));
 }

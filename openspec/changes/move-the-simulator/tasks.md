@@ -35,7 +35,7 @@ Groups 1 and 4 change Longshore and need the user's agreement there. Groups 1 an
 - [x] 2.6 The digest of the disk, and the test mode that compares kept digests with fresh ones
 - [x] 2.7 `contents()`, and a start from contents
 - [x] 2.8 The count of writes and directory changes made durable for want of room
-- [ ] 2.9 Tests for each scenario of the specification, under an allocator that aborts; coverage near 100%; mutation
+- [x] 2.9 Tests for each scenario of the specification, under an allocator that aborts; coverage near 100%; mutation
   testing of the new crate
 
 ## 3. The first comparison, before Longshore depends on it

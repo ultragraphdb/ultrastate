@@ -16,6 +16,8 @@ mod disk;
 #[cfg(test)]
 mod disk_config;
 #[cfg(test)]
+mod disk_fault_counters;
+#[cfg(test)]
 mod disk_faults;
 #[cfg(test)]
 mod fault;

@@ -85,3 +85,79 @@ fn a_file_removed_while_open_lives_until_closed() {
     put(&mut d, 0, b"/f", b"y");
     assert_eq!(read_all(&mut d, b"/f").unwrap(), b"y");
 }
+
+#[test]
+fn an_open_handle_keeps_a_file_whose_name_is_gone_for_good() {
+    let mut d = disk();
+    put_durable(&mut d, b"/old", b"kept");
+    d.open(0, b"/old", RW, 0).unwrap();
+    d.open(1, b"/new", NEW, 0).unwrap();
+    assert_eq!(d.write(1, 0, b"made", 0, &mut Chooser::seeded(0)), Ok(4));
+    crate::utils_tests::disk::sync_path(&mut d, b"/");
+    for (handle, path, held) in [(0, &b"/old"[..], b"kept"), (1, b"/new", b"made")] {
+        d.remove(path, 0).unwrap();
+        crate::utils_tests::disk::sync_path(&mut d, b"/");
+        let mut buf = [0; 4];
+        assert_eq!(
+            d.read(handle, 0, &mut buf, 0, &mut Chooser::seeded(0)),
+            Ok(4)
+        );
+        assert_eq!(&buf, held);
+    }
+}
+
+#[test]
+fn a_file_gone_frees_its_room() {
+    let mut d = Disk::new(config().with_max_files(1).with_max_dirs(0));
+    for round in 0..3u8 {
+        put_durable(&mut d, b"/f", &[round; 3]);
+        d.remove(b"/f", 0).unwrap();
+        crate::utils_tests::disk::sync_path(&mut d, b"/");
+    }
+    put_durable(&mut d, b"/g", b"last");
+    assert_eq!(read_all(&mut d, b"/g").unwrap(), b"last");
+}
+
+#[test]
+fn a_path_as_long_as_the_disk_allows() {
+    let mut d = disk();
+    let mut path = vec![b'/'];
+    path.extend([b'x'; 63]);
+    d.open(0, &path, NEW, 0).unwrap();
+    path.push(b'y');
+    assert_eq!(d.open(1, &path, NEW, 0), Err(DiskError::NameTooLong));
+}
+
+#[test]
+fn a_file_made_in_the_room_of_one_gone_starts_empty() {
+    let mut d = Disk::new(config().with_max_files(1));
+    put_durable(&mut d, b"/a", b"old");
+    d.open(0, b"/a", RW, 0).unwrap();
+    let q = &mut Chooser::seeded(0);
+    assert_eq!(d.write(0, 0, b"unsynced", 0, q), Ok(8));
+    assert_eq!(d.write(0, 20, b"poisoned", 0, q), Ok(8));
+    d.place(1, ultrastate_sim::PlacedFault::Fail);
+    assert_eq!(d.sync(0, 1, q), Err(DiskError::Io));
+    assert_eq!(d.write(0, 40, b"listed", 0, q), Ok(6));
+    d.close(0, 0).unwrap();
+    d.remove(b"/a", 0).unwrap();
+    crate::utils_tests::disk::sync_path(&mut d, b"/");
+    put(&mut d, 0, b"/b", b"");
+    assert_eq!(read_all(&mut d, b"/b").unwrap(), b"");
+    assert_eq!(d.status(b"/b", 0).unwrap().size(), 0);
+}
+
+#[test]
+fn a_nested_path_as_long_as_the_disk_allows() {
+    let mut d = disk();
+    d.make_dir(b"/d", 0).unwrap();
+    let mut path = b"/d/".to_vec();
+    path.extend([b'x'; 61]);
+    d.open(0, &path, NEW, 0).unwrap();
+    path.push(b'y');
+    assert_eq!(d.open(1, &path, NEW, 0), Err(DiskError::NameTooLong));
+    d.make_dir(b"/e", 0).unwrap();
+    assert_eq!(d.status(b"/e", 0).unwrap().ino(), 4);
+    d.make_dir(b"/g", 0).unwrap();
+    assert_eq!(d.status(b"/g", 0).unwrap().ino(), 5);
+}

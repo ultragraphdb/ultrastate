@@ -125,3 +125,60 @@ fn a_write_past_the_end_zeroes_the_gap() {
     d.power_loss(&mut Chooser::seeded(0));
     assert_eq!(read_all(&mut d, b"/f").unwrap(), b"ab\0\0\0z");
 }
+
+#[test]
+fn a_short_write_ends_only_at_a_boundary_inside_it() {
+    let short = every(|c| {
+        let mut d = zeros(DiskFaults::NONE.with_short_write(ALWAYS));
+        d.write(0, 0, &[7; 1024], 0, c)
+    });
+    assert_eq!(short, [Ok(1024), Ok(512)]);
+    let torn = every(|c| {
+        let mut d = zeros(DiskFaults::NONE.with_torn_silent(ALWAYS));
+        let _written: Result<usize, DiskError> = d.write(0, 0, &[7; 1536], 0, c);
+        sevens(&read_all(&mut d, b"/f").unwrap())
+    });
+    assert_eq!(torn, [1536, 512, 1024]);
+}
+
+#[test]
+fn a_short_write_of_pieces_keeps_their_order() {
+    let mut d = zeros(DiskFaults::NONE.with_short_write(ALWAYS));
+    let pieces: [&[u8]; 3] = [&[1; 300], &[2; 300], &[3; 424]];
+    let mut c = answers(&[1, 0]);
+    assert_eq!(d.write_gather(0, 0, &pieces, 0, &mut c), Ok(512));
+    let bytes = read_all(&mut d, b"/f").unwrap();
+    assert_eq!(bytes[..300], [1; 300]);
+    assert_eq!(bytes[300..512], [2; 212]);
+    assert_eq!(bytes[512..1024], [0; 512]);
+}
+
+#[test]
+fn each_misdirection_is_remembered_where_it_went() {
+    let mut d = zeros(DiskFaults::NONE.with_misdirected_write(ALWAYS));
+    for i in 0..10u16 {
+        assert_eq!(
+            d.write(0, 0, &[7; 512], 0, &mut answers(&[1, i % 3])),
+            Ok(512)
+        );
+    }
+    let went: Vec<Option<(u64, u64)>> = (0..11).map(|n| d.misdirected_write(n)).collect();
+    let mut want = vec![None, None];
+    want.extend((2..10).map(|n| Some((512 * (n % 3 + 1), 512))));
+    want.push(None);
+    assert_eq!(went, want);
+}
+
+#[test]
+fn a_write_as_long_as_the_file_past_its_end_can_land_at_its_start() {
+    let mut d = disk();
+    put_durable(&mut d, b"/f", &[1; 1024]);
+    d.open(0, b"/f", RW, 0).unwrap();
+    d.set_faults(DiskFaults::NONE.with_misdirected_write(ALWAYS));
+    assert_eq!(
+        d.write(0, 1024, &[7; 1024], 0, &mut answers(&[1, 0])),
+        Ok(1024)
+    );
+    assert_eq!(d.misdirected_write(0), Some((0, 1024)));
+    assert_eq!(read_all(&mut d, b"/f").unwrap(), [7; 1024]);
+}

@@ -3,9 +3,10 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-//! A small disk, the flags tests open with, and every answer to a run.
+//! A small disk, the flags tests open with, every answer to a run, and
+//! the steps the tests of directories repeat.
 
-use ultrastate_sim::{Chooser, Disk, DiskConfig, DiskError, OpenFlags, Script};
+use ultrastate_sim::{Chooser, Disk, DiskConfig, DiskError, DiskFaults, OpenFlags, Script};
 
 /// Open to read and write.
 pub const RW: OpenFlags = OpenFlags::NONE.with_read(true).with_write(true);
@@ -119,12 +120,92 @@ pub fn sync_path(disk: &mut Disk, path: &[u8]) {
 ///
 /// If a call fails.
 pub fn put_durable(disk: &mut Disk, path: &[u8], bytes: &[u8]) {
-    put(disk, 0, path, bytes);
-    disk.close(0, 0).expect("close");
+    put(disk, SPARE - 1, path, bytes);
+    disk.close(SPARE - 1, 0).expect("close");
     sync_path(disk, path);
     let parent = match path.iter().rposition(|&b| b == b'/') {
         Some(0) | None => b"/" as &[u8],
         Some(i) => &path[..i],
     };
     sync_path(disk, parent);
+}
+
+/// Create `path` under handle 0, write 16 bytes of `byte`, sync and close
+/// it; its name is not synced.
+///
+/// # Panics
+///
+/// If a call fails.
+pub fn create_write_sync(disk: &mut Disk, path: &[u8], byte: u8) {
+    put(disk, 0, path, &[byte; 16]);
+    disk.sync(0, 0, &mut Chooser::seeded(0)).expect("sync");
+    disk.close(0, 0).expect("close");
+}
+
+/// Create the empty file `path` and close it.
+///
+/// # Panics
+///
+/// If a call fails.
+pub fn create_empty(disk: &mut Disk, path: &[u8]) {
+    disk.open(0, path, NEW, 0).expect("open");
+    disk.close(0, 0).expect("close");
+}
+
+/// Sync the directory `path`, and have the sync fail.
+///
+/// # Panics
+///
+/// If a call does other than that.
+pub fn fail_dir_sync(disk: &mut Disk, path: &[u8]) {
+    disk.open(SPARE, path, DIR, 0).expect("open");
+    let faults = disk.faults();
+    disk.set_faults(DiskFaults::NONE.with_sync_fail(1_000_000));
+    assert_eq!(
+        disk.sync(SPARE, 0, &mut Chooser::seeded(0)),
+        Err(DiskError::Io)
+    );
+    disk.set_faults(faults);
+    disk.close(SPARE, 0).expect("close");
+}
+
+/// `n` renames back and forth between `a` and `b`, `a` to `b` first.
+///
+/// # Panics
+///
+/// If a rename fails.
+pub fn ping_pong(disk: &mut Disk, n: u64, a: &[u8], b: &[u8]) {
+    for i in 0..n {
+        let (from, to) = if i % 2 == 0 { (a, b) } else { (b, a) };
+        disk.rename(from, to, 0).expect("rename");
+    }
+}
+
+/// Whether `path` reads as 16 bytes of `byte`.
+pub fn holds(disk: &mut Disk, path: &[u8], byte: u8) -> bool {
+    read_all(disk, path).is_ok_and(|bytes| bytes == [byte; 16])
+}
+
+/// Whether `path` is a directory.
+pub fn is_dir(disk: &mut Disk, path: &[u8]) -> bool {
+    disk.status(path, 0).is_ok_and(|s| s.is_dir())
+}
+
+/// `check` on a copy of `disk` after a power loss, for every answer to it.
+pub fn after_every_loss(disk: &Disk, mut check: impl FnMut(&mut Disk)) {
+    let runs = every(|chooser| {
+        let mut after = disk.clone();
+        after.power_loss(chooser);
+        check(&mut after);
+    });
+    assert!(!runs.is_empty());
+}
+
+/// `check` on a copy of `disk` after a power loss, for 16 seeds.
+pub fn after_seeded_losses(disk: &Disk, mut check: impl FnMut(&mut Disk)) {
+    for seed in 0..16 {
+        let mut after = disk.clone();
+        after.power_loss(&mut Chooser::seeded(seed));
+        check(&mut after);
+    }
 }

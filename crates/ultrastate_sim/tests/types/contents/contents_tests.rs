@@ -24,6 +24,7 @@ fn entries_keep_the_order_of_their_paths() {
     c.add_dir(b"/a").unwrap();
     c.add_file(b"a/x", b"one").unwrap();
     assert_eq!(c.len(), 3);
+    assert!(!c.is_empty());
     let paths: Vec<&[u8]> = (0..3).map(|i| c.path(i)).collect();
     assert_eq!(paths, [&b"/a"[..], b"/a/x", b"/b"]);
     assert_eq!(c.bytes(0), None);
@@ -95,4 +96,11 @@ fn contents_not_all_durable_are_shown_so() {
     durable.add_file(b"/f", b"x").unwrap();
     assert_ne!(c, durable);
     assert_ne!(hash(&c), hash(&durable));
+}
+
+#[test]
+fn a_file_as_large_as_a_disk_allows() {
+    let mut c = Contents::new(config().with_max_bytes_per_file(4));
+    assert_eq!(c.add_file(b"/f", b"abcd"), Ok(()));
+    assert_eq!(c.add_file(b"/g", b"abcde"), Err(DiskError::NoSpace));
 }

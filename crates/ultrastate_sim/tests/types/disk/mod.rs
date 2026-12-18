@@ -10,7 +10,19 @@ mod disk_contents_tests;
 #[cfg(test)]
 mod disk_digest_tests;
 #[cfg(test)]
+mod disk_dirs_block_tests;
+#[cfg(test)]
+mod disk_dirs_long_tests;
+#[cfg(test)]
+mod disk_dirs_order_tests;
+#[cfg(test)]
+mod disk_dirs_reclaim_tests;
+#[cfg(test)]
 mod disk_dirs_tests;
+#[cfg(test)]
+mod disk_isolation_tests;
+#[cfg(test)]
+mod disk_log_read_tests;
 #[cfg(test)]
 mod disk_log_tests;
 #[cfg(test)]

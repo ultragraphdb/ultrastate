@@ -118,3 +118,23 @@ fn a_kept_digest_is_checked_and_dropped() {
     seen.dedup();
     assert!(seen.len() >= 5);
 }
+
+#[test]
+fn what_a_failed_sync_left_goes_in() {
+    let small = config().with_max_bytes_per_file(8);
+    let left = |bytes: &[u8]| {
+        let mut d = Disk::new(small);
+        put_durable(&mut d, b"/f", b"");
+        d.open(0, b"/f", RW, 0).unwrap();
+        assert_eq!(
+            d.write(0, 0, bytes, 0, &mut Chooser::seeded(0)),
+            Ok(bytes.len())
+        );
+        d.place(1, PlacedFault::Fail);
+        assert!(d.sync(0, 1, &mut Chooser::seeded(0)).is_err());
+        digest(&d)
+    };
+    assert_eq!(left(b"abcdefgh"), left(b"abcdefgh"));
+    assert_ne!(left(b"abcdefgh"), left(b"abcdefgz"));
+    assert_ne!(left(b"ab"), left(b"az"));
+}

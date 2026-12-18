@@ -166,3 +166,27 @@ fn every_placed_fault_on_a_write() {
         (1, 1, 1)
     );
 }
+
+#[test]
+fn a_fault_placed_again_after_it_struck_strikes_again() {
+    let mut d = disk();
+    d.place(1, PlacedFault::Fail);
+    assert_eq!(d.status(b"/", 1).map(|_| ()), Err(DiskError::Io));
+    d.place(1, PlacedFault::Fail);
+    assert_eq!(d.status(b"/", 1).map(|_| ()), Err(DiskError::Io));
+    assert_eq!(d.counters().placed_fail(), 2);
+}
+
+#[test]
+fn a_placed_misdirected_write_lands_elsewhere() {
+    let mut d = disk();
+    put_durable(&mut d, b"/f", &[0; 2048]);
+    d.open(0, b"/f", RW, 0).unwrap();
+    d.place(1, PlacedFault::MisdirectedWrite);
+    let mut c = crate::utils_tests::disk::answers(&[1]);
+    assert_eq!(d.write(0, 0, &[7; 512], 1, &mut c), Ok(512));
+    assert_eq!(d.misdirected_write(0), Some((1024, 512)));
+    let bytes = read_all(&mut d, b"/f").unwrap();
+    assert_eq!(bytes[..512], [0; 512]);
+    assert_eq!(bytes[1024..1536], [7; 512]);
+}
