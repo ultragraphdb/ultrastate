@@ -79,10 +79,9 @@ complete.
 - **THEN** its report says that states are missing, and names the limit
 
 ### Requirement: No dependency on Longshore
-No crate of UltraState's workspace SHALL depend on Longshore. A trial that uses Longshore SHALL be a workspace of its
-own, with the commit pinned.
+No crate of UltraState's workspace SHALL depend on Longshore.
 
 #### Scenario: The lock file
-- **WHEN** the trial is built
-- **THEN** UltraState's `Cargo.lock` does not change
+- **WHEN** UltraState's `Cargo.lock` is read
+- **THEN** it names no package of Longshore
 

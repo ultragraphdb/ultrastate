@@ -2,8 +2,8 @@
 
 ## Purpose
 `ultrastate_sim` simulates a disk for tests: files and directories, what is written and what is durable, power loss
-and faults, each decision drawn from a chooser that an exploration can enumerate. Longshore's simulator and the trial
-use it, and `ultrastate_sweep` takes its chooser from it.
+and faults, each decision drawn from a chooser that an exploration can enumerate. Longshore's simulator uses it, and
+`ultrastate_sweep` takes its chooser from it.
 
 ## Requirements
 ### Requirement: A crate for tests alone

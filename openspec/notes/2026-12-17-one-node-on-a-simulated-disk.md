@@ -12,8 +12,8 @@ step 0 of the plan for [simulated disks and networks](2026-12-17-simulated-disk-
 - **The program keeps rules 1 to 5** of [`PROOF_TRANSFER.md`](../../docs/PROOF_TRANSFER.md) within these bounds.
 - **The check finds what it should.** Each of fourteen planted bugs breaks the rule it was meant to break.
 - **Recommendation: move the simulator, as planned.** Both conditions set beforehand are met: level 2 closes within ten
-  minutes, and no planted bug is missed. The move was approved on 2026-12-17. The trial stays, to test the moved
-  simulator.
+  minutes, and no planted bug is missed. The move was approved on 2026-12-17. The trial tested the moved
+  simulator, and was retired on 2026-12-18.
 - **The Synod is the easiest case.** Two things that the other protocols need have not been tried: a message that waits
   for the store of its own step, and a log.
 
@@ -182,6 +182,6 @@ refused level 2: two runs reached one digest, and parted after the next fault wa
 
 ## To repeat it
 
-`make trial-synod-node` runs every level. `scripts/trial-planted.sh` plants the bugs one by one, in about seven minutes.
-Both need Longshore's repository at the commit named in `trials/synod_node/Cargo.toml`, and take `ultrastate_sim` from
-this working copy.
+The trial was retired on 2026-12-18. Commit `04c783f` holds it: there, `make trial-synod-node` runs every level, and
+`scripts/trial-planted.sh` plants the bugs one by one, in about seven minutes. Both need Longshore at the commit named in
+`trials/synod_node/Cargo.toml`.
