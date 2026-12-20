@@ -1,0 +1,14 @@
+"openspec/notes/2026-12-18-UltraGraphDB storage engine redesign.md"
+  h_080fb89ca1f0c4 1-668
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "37810a7a6f49d624cbbb2003e11e7bd793366fbf",
+  "prompts": {},
+  "humans": {
+    "h_080fb89ca1f0c4": {
+      "author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
