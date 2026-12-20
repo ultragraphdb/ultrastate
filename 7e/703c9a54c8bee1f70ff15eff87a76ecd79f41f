@@ -1,0 +1,26 @@
+crates/ultrastate_sweep/tests/utils_tests/graph_world.rs
+  s_ce6e3c551dabc7::t_354bf82c486656 38-40,52,94-95
+crates/ultrastate_sweep/tests/utils/explore_record_tests.rs
+  s_ce6e3c551dabc7::t_115eb75318d327 240-248,251,253-254,256,258-260,264,273-283,286-300,303-308,310,312-328
+  s_ce6e3c551dabc7::t_c45aecee912255 150-239,249-250,252,255,257,261-263,265-272,284-285,301-302,309,311,329-330
+openspec/changes/audit-against-the-walks-record/specs/ultrastate_sweep/spec.md
+  s_ce6e3c551dabc7::t_335fd671016c9a 34-35
+openspec/changes/audit-against-the-walks-record/tasks.md
+  s_ce6e3c551dabc7::t_95f460682b6090 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7e703c9a54c8bee1f70ff15eff87a76ecd79f41f",
+  "prompts": {},
+  "sessions": {
+    "s_ce6e3c551dabc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c1a1396d-7095-4d68-872b-9e26e40b7a30",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
