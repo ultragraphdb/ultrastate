@@ -1,0 +1,195 @@
+experiments/rocq/README.md
+  s_43e831c6b336f8::t_9f83b900b3dcee 1-50
+experiments/rocq/.gitignore
+  s_43e831c6b336f8::t_7894054f8e0e73 1-24
+experiments/rocq/COMPARISONS.md
+  s_43e831c6b336f8::t_f1b3a79e4ebcfe 1-69
+experiments/rocq/INVENTORY.md
+  s_43e831c6b336f8::t_63dc3692c97b35 1-111
+experiments/rocq/LESSONS.md
+  s_43e831c6b336f8::t_e3bbbee0f6c5d2 1-118
+experiments/rocq/paxos_multi/F0.v
+  s_43e831c6b336f8::t_7d15f5c6c24521 1-24
+experiments/rocq/paxos_multi/F1.v
+  s_43e831c6b336f8::t_96aa730cf21dfa 1-24
+experiments/rocq/paxos_multi/F2.v
+  s_43e831c6b336f8::t_62bf2a25495329 1-24
+experiments/rocq/paxos_multi/F3.v
+  s_43e831c6b336f8::t_a1b1d52cfdd01f 1-24
+experiments/rocq/paxos_multi/F4.v
+  s_43e831c6b336f8::t_8cd9b3f739809f 1-24
+experiments/rocq/paxos_multi/F5.v
+  s_43e831c6b336f8::t_8de35f6cba3bba 1-24
+experiments/rocq/paxos_multi/F6.v
+  s_43e831c6b336f8::t_d742b9c2741830 1-24
+experiments/rocq/paxos_multi/F7.v
+  s_43e831c6b336f8::t_99ac5cdebffb16 1-24
+experiments/rocq/paxos_multi/capped.sh
+  s_43e831c6b336f8::t_2cbb154e204b78 1-24
+experiments/rocq/paxos_multi/fmt.py
+  s_43e831c6b336f8::t_a5ec4a681549e6 1-13
+experiments/rocq/paxos_multi/lister/Cargo.toml
+  s_43e831c6b336f8::t_573676e5051378 1-10
+experiments/rocq/paxos_multi/lister/src/main.rs
+  s_43e831c6b336f8::t_e68fb69803ae79 1-55
+experiments/rocq/paxos_multi/sample.py
+  s_43e831c6b336f8::t_a5ec24f88f369c 1-49
+experiments/rocq/paxos_single/F0.v
+  s_43e831c6b336f8::t_96954127e9de75 1-36
+experiments/rocq/paxos_single/F1.v
+  s_43e831c6b336f8::t_a1c75e05eafcb7 1-36
+experiments/rocq/paxos_single/F2.v
+  s_43e831c6b336f8::t_22c4d75b49546e 1-36
+experiments/rocq/paxos_single/F3.v
+  s_43e831c6b336f8::t_5fb59c47723f29 1-36
+experiments/rocq/paxos_single/F4.v
+  s_43e831c6b336f8::t_6fbda1ac1b9728 1-36
+experiments/rocq/paxos_single/F5.v
+  s_43e831c6b336f8::t_57be81de29bb94 1-36
+experiments/rocq/paxos_single/F6.v
+  s_43e831c6b336f8::t_a9bf0391afc553 1-36
+experiments/rocq/paxos_single/F7.v
+  s_43e831c6b336f8::t_ad632f0b036904 1-36
+experiments/rocq/paxos_single/Fidelity.v
+  s_43e831c6b336f8::t_7e0a54fba0d4e1 1-35
+experiments/rocq/paxos_single/NodesSample.v
+  s_43e831c6b336f8::t_cd83361dcea0c0 1-406
+experiments/rocq/paxos_single/Synod.v
+  s_43e831c6b336f8::t_52ee968b1cf634 1-234
+experiments/rocq/paxos_single/Tac.v.in
+  s_43e831c6b336f8::t_4f54d2cf2938b3 1-142
+experiments/rocq/paxos_single/capped.sh
+  s_43e831c6b336f8::t_ced66e584e82b6 1-24
+experiments/rocq/paxos_single/fmt.py
+  s_43e831c6b336f8::t_6fee903aac2f7d 1-13
+experiments/rocq/paxos_single/hybrid.py
+  s_43e831c6b336f8::t_538ef7fa0b5dab 1-134
+experiments/rocq/paxos_single/lister/Cargo.toml
+  s_43e831c6b336f8::t_bef0feede725bd 1-10
+experiments/rocq/paxos_single/lister/src/main.rs
+  s_43e831c6b336f8::t_cafb588efb1dc5 1-53
+experiments/rocq/paxos_single/nodes.txt
+  s_43e831c6b336f8::t_a8995a05b207f9 1-400
+experiments/rocq/paxos_single/search/search.py
+  s_43e831c6b336f8::t_b7a1f1b1d4339a 1-147
+experiments/rocq/raft_reads/Fidelity.v
+  s_43e831c6b336f8::t_d0ec22a1220ae1 1-36
+experiments/rocq/raft_reads/RaftReads.v
+  s_43e831c6b336f8::t_b06e419cc2e330 1-165
+experiments/rocq/raft_reads/Tac.v.in
+  s_43e831c6b336f8::t_413538f0d6adc0 1-137
+experiments/rocq/raft_reads/capped.sh
+  s_43e831c6b336f8::t_4fd31dc4f71de0 1-24
+experiments/rocq/raft_reads/fmt.py
+  s_43e831c6b336f8::t_9033b3a26a1d80 1-14
+experiments/rocq/raft_reads/houdini.log
+  s_43e831c6b336f8::t_c35e14fba90f84 1-58
+experiments/rocq/raft_reads/houdini.py
+  s_43e831c6b336f8::t_19af8899994ec6 1-129
+experiments/rocq/raft_reads/kept.txt
+  s_43e831c6b336f8::t_f63b94d3091cf1 1-14
+experiments/rocq/raft_reads/lister/Cargo.toml
+  s_43e831c6b336f8::t_876e084fae1a96 1-10
+experiments/rocq/raft_reads/lister/src/main.rs
+  s_43e831c6b336f8::t_b98373e442b3dc 1-30
+experiments/rocq/raft_reads/search/search.log
+  s_43e831c6b336f8::t_ade8b6d31db8c8 1-209
+experiments/rocq/raft_reads/search/search.py
+  s_43e831c6b336f8::t_518660e4279f4e 1-95
+experiments/rocq/raft_reads/search/search2.py
+  s_43e831c6b336f8::t_6ac8a28a9a17a1 1-147
+experiments/rocq/raft_reads/search/survivors.txt
+  s_43e831c6b336f8::t_6a958e099db635 1-23
+experiments/rocq/raft_sessions/Fidelity.v
+  s_43e831c6b336f8::t_04b18f5bf68728 1-25
+experiments/rocq/raft_sessions/RaftSessions.v
+  s_43e831c6b336f8::t_01f0721c455b3e 1-136
+experiments/rocq/raft_sessions/Tac.v.in
+  s_43e831c6b336f8::t_b76d940c6ad873 1-155
+experiments/rocq/raft_sessions/capped.sh
+  s_43e831c6b336f8::t_e84d7d747c4335 1-24
+experiments/rocq/raft_sessions/fmt.py
+  s_43e831c6b336f8::t_d588b1858b0940 1-13
+experiments/rocq/raft_sessions/hybrid.log
+  s_43e831c6b336f8::t_806cce88c45e0d 1-21
+experiments/rocq/raft_sessions/hybrid.py
+  s_43e831c6b336f8::t_4985c1405f5641 1-76
+experiments/rocq/raft_sessions/lister/Cargo.toml
+  s_43e831c6b336f8::t_317e7fb1597d14 1-10
+experiments/rocq/raft_sessions/lister/src/main.rs
+  s_43e831c6b336f8::t_6821df4692be83 1-33
+experiments/rocq/raft_sessions/search/search.py
+  s_43e831c6b336f8::t_1a64bcffaea955 1-147
+experiments/rocq/raft_transfer/Fidelity.v
+  s_43e831c6b336f8::t_760ae70b580539 1-31
+experiments/rocq/raft_transfer/Proof.v
+  s_43e831c6b336f8::t_9e999f0524e6d0 1-56
+experiments/rocq/raft_transfer/RaftTransfer.v
+  s_43e831c6b336f8::t_813906d33f6b1b 1-123
+experiments/rocq/raft_transfer/Safety.v
+  s_43e831c6b336f8::t_5892a63e25328f 1-359
+experiments/rocq/raft_transfer/Tac.v.in
+  s_43e831c6b336f8::t_a56648d00ee852 1-111
+experiments/rocq/raft_transfer/capped.sh
+  s_43e831c6b336f8::t_ff918c1c24c907 1-24
+experiments/rocq/raft_transfer/fmt.py
+  s_43e831c6b336f8::t_777c22f8a9696d 1-13
+experiments/rocq/raft_transfer/houdini.py
+  s_43e831c6b336f8::t_e6d36d172faa25 1-85
+experiments/rocq/raft_transfer/houdini2.py
+  s_43e831c6b336f8::t_c4452ca2283424 1-108
+experiments/rocq/raft_transfer/kept.txt
+  s_43e831c6b336f8::t_5f4128936397a3 1-7
+experiments/rocq/raft_transfer/lister/Cargo.toml
+  s_43e831c6b336f8::t_704bec636c8bc6 1-10
+experiments/rocq/raft_transfer/lister/src/main.rs
+  s_43e831c6b336f8::t_2fe99172384789 1-33
+experiments/rocq/raft_transfer/search/search.py
+  s_43e831c6b336f8::t_44f0232af271ac 1-94
+experiments/rocq/raft_transfer/search/survivors.txt
+  s_43e831c6b336f8::t_bf37073b598d6a 1-9
+experiments/rocq/vsr/F0.v
+  s_43e831c6b336f8::t_cfcff62118f7c9 1-24
+experiments/rocq/vsr/F1.v
+  s_43e831c6b336f8::t_9e393c4995952a 1-24
+experiments/rocq/vsr/F2.v
+  s_43e831c6b336f8::t_4316d746717834 1-24
+experiments/rocq/vsr/F3.v
+  s_43e831c6b336f8::t_9e273694b9f338 1-24
+experiments/rocq/vsr/F4.v
+  s_43e831c6b336f8::t_9986ee53b41f55 1-24
+experiments/rocq/vsr/F5.v
+  s_43e831c6b336f8::t_4bb001674d9037 1-24
+experiments/rocq/vsr/F6.v
+  s_43e831c6b336f8::t_501a3fed683fae 1-24
+experiments/rocq/vsr/F7.v
+  s_43e831c6b336f8::t_761ab9330ede6c 1-24
+experiments/rocq/vsr/Vsr.v
+  s_43e831c6b336f8::t_d5ed9263d8412a 1-160
+experiments/rocq/vsr/capped.sh
+  s_43e831c6b336f8::t_d40c606fc54bcc 1-24
+experiments/rocq/vsr/fmt.py
+  s_43e831c6b336f8::t_365ff6a210c296 1-13
+experiments/rocq/vsr/lister/Cargo.toml
+  s_43e831c6b336f8::t_bd6d397cb41fc3 1-10
+experiments/rocq/vsr/lister/src/main.rs
+  s_43e831c6b336f8::t_882f38777151c3 1-70
+experiments/rocq/vsr/sample.py
+  s_43e831c6b336f8::t_9076e6fadeb5b2 1-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0fefc5360a5c60cef2cf3de600d79f6841deb4f2",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
