@@ -109,3 +109,35 @@ The cheapest fix for a cost in one step often sits in another.
   6 conjuncts for raft_reads against 971 lines of TLAPS proof. Translating a
   hand-written invariant and leaving only the proof to the machine is a
   hybrid that keeps most of the saving.
+
+## Carrying over the receipts
+
+Rocq is compute bound: a full hybrid run takes up to hours of CPU, and the
+5-minute cap is wall-clock time, so runs cannot share the machine without
+turning proofs into caps. When the pipeline moves into UltraState, a Rocq
+proof must therefore run again only when one of its inputs changed, by
+design, as the TLAPS proofs already do: `scripts/proof-gate.py` writes a
+proof record of SHA-256 hashes, and `make check-receipts` compares it with the
+checkout without running a prover.
+
+- **One entry per lemma.** Each lemma file is self-contained text: the
+  translation, the invariant's definitions, the tactic and the lemma. Its
+  SHA-256, with the Rocq version, is the exact key. A lemma whose key the
+  record already holds as proved is not compiled again; changing one
+  conjunct or one tactic rule reruns only the lemmas whose text changed.
+- **The inputs of the text are recorded too:** the TLA+ modules translated,
+  the TLAPS invariant module the conjuncts come from, `Tac.v.in` and the
+  driver. They don't decide whether a lemma is skipped (the lemma text does),
+  but they let `check-receipts` say which input made a record stale.
+- **The faithfulness check gets its own entry:** the translation, the
+  sample, the lister and the generated crate's step source. A change in the
+  generated Rust reruns the comparison, not the proofs.
+- **Only `Qed` is recorded.** A failed or capped lemma is not a result: it is
+  retried whenever its text changes or the cap is raised, and a cap is never
+  stored as "false" (the lesson from Houdini dropping true candidates).
+- **Content hashes only**, never git history or commit ids, and the hash of
+  `conformance/refused/proofs.txt` as in the TLAPS records, so a stricter
+  gate makes old records stale.
+- **Rocq's own `.vo` files are not the cache.** They speed up rebuilds on
+  one machine but are not portable across checkouts or CI, and they say
+  nothing about which lemmas the record claims.
