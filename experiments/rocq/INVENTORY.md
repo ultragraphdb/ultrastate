@@ -141,3 +141,14 @@ checkout without running a prover.
 - **Rocq's own `.vo` files are not the cache.** They speed up rebuilds on
   one machine but are not portable across checkouts or CI, and they say
   nothing about which lemmas the record claims.
+- **A Rust binary, not scripts.** Today the receipts and proof records are
+  written and checked by about 1,200 lines of Python under `scripts/`, which
+  only UltraState's own checkout has. A repository like Longshore that proves
+  its own code needs the hashing, the record format and the staleness check
+  as a binary it can install and pin, like tla-rs. So the record logic
+  belongs in a Rust crate with a command-line front end (write a record,
+  check a checkout against it, list what is stale and why), used by
+  UltraState's own make targets and by external repositories alike. The
+  open change `generate-for-another-repository` gives the Python scripts a
+  `--root`; that serves the TCP pilot, but the Rocq records should start on
+  the Rust implementation, with the TLAPS and crate receipts moving to it.
