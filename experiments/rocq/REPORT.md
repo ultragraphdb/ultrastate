@@ -23,7 +23,8 @@ without writing a TLAPS proof?
   needs a small library lemma per construct, written once.
 
 So the premise is sound for translation and for the mechanical bulk of the
-proof. It is not "TLA+ alone" for Paxos-class protocols: the inductive
+proof, and it fits distributed protocols, where TLA+ is the natural
+specification. It is not "TLA+ alone" for Paxos-class protocols: the inductive
 invariant has to be written, and a few construct lemmas with it.
 
 ## What was built
@@ -202,10 +203,18 @@ measurements.
    deterministic network and disk simulator joins the verification, with a
    proof that it matches the specification's model of network and disk.
 
-## Decisions for you
+## Decisions taken
 
-- Whether the hybrid (hand-written TLA+ invariant, machine proof) is the
-  target, given that TLAPS proofs already exist for all six specifications.
-- Whether the receipt binary becomes its own OpenSpec change, or part of the
-  Longshore pilot.
-- Whether to post this assessment on issue #2.
+- **The target is two routes, combined.** For distributed protocols, where
+  TLA+ shines, the TLA+ specification with its inductive invariant generates
+  the Rocq proof (the hybrid). Regular algorithms get Rocq written by hand or
+  by an LLM. Larger systems would combine the two: a protocol proved through
+  TLA+ and the algorithms it calls proved in Rocq, composed in one Rocq
+  development.
+- **TLAPS goes away eventually.** The hybrid needs only the inductive
+  invariant, which is plain TLA+ (`Promise`, `Safe` and the conjuncts), not
+  the TLAPS proof around it. The invariant stays as a module beside the
+  specification, checked by tla-rs on small models for being inductive; the
+  Rocq proof replaces the TLAPS proof modules, which can then be retired.
+- **The receipt binary becomes its own OpenSpec change.**
+- **This assessment is posted on issue #2.**
