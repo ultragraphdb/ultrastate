@@ -94,7 +94,11 @@ KINDS = {
   "SendVoted":       ("", "True", "SendVoted"),
   "Succeed":         ("", "True", "Succeed"),
   "Forget":          ("", "True", "Forget"),
-  "Deliver":         ("m", "net st m /\\ to_of m = p", "(of_message m)"),
+  "NextBallot":      ("b", "net st (NextBallot p b)", "ENextBallot p b"),
+  "LastVote":        ("b q vb vd", "net st (LastVote p b q vb vd)", "ELastVote p b q vb vd"),
+  "BeginBallot":     ("b d", "net st (BeginBallot p b d)", "EBeginBallot p b d"),
+  "Voted":           ("b q", "net st (Voted p b q)", "EVoted p b q"),
+  "Success":         ("d", "net st (Success p d)", "ESuccess p d"),
 }
 HDR = ("Hypothesis HN : 0 < N.\nHypothesis HB : 0 <= MaxBallot.\nHypothesis HD : 0 <= MaxDecree.\n"
        "Hypothesis NoBug : Buggy = false.\n")

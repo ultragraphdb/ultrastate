@@ -1,0 +1,6 @@
+stage 1 (own conjunct and TypeOK): 205 of 300 proved; 95 go to stage 2
+Terminated: 15             python3 hybrid.py $D $(cat dbg/keys.txt)
+
+real	41m4.445s
+user	45m36.307s
+sys	10m15.633s

@@ -1,0 +1,211 @@
+# TLA+ to Rocq: report
+
+Status of 2026-12-20, for review. It consolidates `LESSONS.md` (what made
+proofs work), `INVENTORY.md` (optimizations by step) and `COMPARISONS.md`
+(existing proofs). It follows issue #2.
+
+## The question and the short answer
+
+Can UltraState derive a Rocq safety proof from its TLA+ specification alone,
+without writing a TLAPS proof?
+
+- **The translation holds up.** Six specifications translate to Rocq by fixed
+  rules, and every translation matches the generated Rust `step` row for row.
+- **The proof holds up where the invariant is simple.** One specification,
+  raft_transfer, is proved safe for every size, with no proof line written for
+  it.
+- **Inferring the invariant does not scale.** It works for the two simplest
+  specifications and finds nothing useful from the third on.
+- **The hybrid is the practical route.** Translate the inductive invariant
+  that already exists in the TLAPS proof (a few dozen lines of TLA+), and let
+  a generic tactic prove it per transition. Most lemmas then prove in
+  seconds. What stays open is the quorum reasoning of Paxos (`Safe`), which
+  needs a small library lemma per construct, written once.
+
+So the premise is sound for translation and for the mechanical bulk of the
+proof. It is not "TLA+ alone" for Paxos-class protocols: the inductive
+invariant has to be written, and a few construct lemmas with it.
+
+## What was built
+
+One folder per specification under `experiments/rocq/`. The pipeline:
+
+1. **Translate** TLA+ to Rocq by numbered rules (R1 to R20).
+2. **Check the translation** against the generated Rust crate: a Rust lister
+   prints `step` on a table of nodes and events, Rocq computes the translated
+   `Step` on the same table, and the two outputs must be identical.
+3. **Find the invariant**, either by a search over the declared types filtered
+   by tla-rs (raft only), or by translating the TLAPS invariant (the hybrid).
+4. **Prove** one lemma per invariant conjunct and event kind, with one generic
+   tactic, every Rocq run capped at 4 GB and 5 minutes.
+
+## Results
+
+| Specification | TLA+ | TLAPS proof | Translation | Checked against Rust | Proof |
+|---|---:|---:|---|---|---|
+| raft_transfer | 141 | 179 | 123 lines, 10 rules | 1,296 of 1,296 rows | **proved, every size** |
+| raft_reads | 251 | 971 | 165 lines, +4 rules | 59,904 of 59,904 | 5 obligations open |
+| raft_sessions | 153 | 382 | 136 lines, +2 rules | 1,392 of 1,392 | hybrid: 54 of 75 lemmas |
+| paxos_single | 236 | 1,574 | 234 lines, +3 rules | 94,000 sampled rows | hybrid, stage 1: 218 of 315 lemmas |
+| paxos_multi | 323 | 1,870 | 238 lines, +1 rule | 78,800 sampled rows | smoke test: 18 of 18; full run not started |
+| vsr | 369 | 3,080 | 160 lines, no new rule | 97,200 sampled rows | not started |
+
+Lines are counted without the shared tactic (110 to 155 lines per
+specification, mostly the same text with the specification's names).
+
+### raft_transfer: the end-to-end proof
+
+```
+safety : forall N MaxTerm Buggy, 0 <= MaxTerm -> Buggy = false ->
+         forall st, Reachable N MaxTerm Buggy st -> EndsWithItsTerm N st /\ StandsWhenReady N st
+```
+
+`Print Assumptions safety` lists no axioms. The type-driven search found the
+inductive invariant (7 facts, the shape of the TLAPS invariant, including two
+facts the specification does not state), and 42 lemmas prove in under 3
+seconds each. Effort: 179 hand-written TLAPS lines against 0 hand-written
+proof lines (359 generated).
+
+### raft_reads: where inference stops paying
+
+The search found every TLAPS conjunct again, but needed three more shapes,
+and Houdini assumed 26 candidates at once; the volume took the memory. After
+canonical candidates, frame pruning and three verdicts (proved, failed,
+capped), five obligations remain: `TypeOK` on delivery (a tactic gap) and
+"a majority was still there" on four events (capped). The invariant itself
+is 6 conjuncts of TLA+, against 971 lines of TLAPS proof.
+
+### raft_sessions and paxos_single: past inference
+
+The search found nothing beyond `me = p`. raft_sessions needs "the table is
+what the log prefix yields"; Paxos needs `Promise` and `Safe`, nested
+quantifiers over votes and quorums. Both were then tried as the hybrid.
+Raft work stopped there, as decided, since the Raft example will be reworked.
+
+### paxos_single: the hybrid on Paxos
+
+The TLAPS invariant, written as 21 conjuncts, gives 315 lemmas (21
+conjuncts × the initial state and 14 event kinds). Stage 1 assumes only
+`TypeOK` and the claim's own conjunct; it took 41 minutes, and was stopped
+there for this review, before stage 2 (the full invariant for the open
+lemmas).
+
+| Conjuncts | Proved | Open |
+|---|---:|---|
+| L1–L4, S1, S3, S4 (ledger and slip of paper) | 105 of 105 | none |
+| TypeOK, S2, S6, P1, B2, B3, B4, V1 | 107 of 120 | 13, one or two per conjunct, each on the event that changes what the conjunct speaks of |
+| B5, V2 | 2 of 30 | all events: two tactic gaps |
+| O1, O2 (outcomes are chosen) | 2 of 30 | all events: a missing library lemma |
+| S5, B1 (`Safe`) | 2 of 30 | all events: a missing library lemma |
+
+The open lemmas fall into four classes, each with one fix:
+
+1. **Event-specific (13 lemmas).** These need facts beyond the conjunct
+   itself, such as "a ballot just tried is above every ballot sent". That is
+   what stage 2 is for.
+2. **Tactic gaps (28 lemmas, B5 and V2).** Checked on one lemma each.
+   B5's assumed conjunct has a nested quantifier
+   (`forall t b d, … -> forall t' d', …`), and the instantiation rules match a
+   fixed number of arguments, so it was never applied to the two messages in
+   the context. V2's goal `exists t, net st' (…)` keeps the new state,
+   because the next-state rewrite cannot reach under the binder. Fixes:
+   instantiate a universal by unifying its first premise with a hypothesis,
+   whatever its arity; and rewrite under binders (`setoid_rewrite`), or pick
+   the witness before rewriting. Both are generic, and the first is the price
+   of keeping TLA+'s quantifier nesting, which made L3 cheap.
+3. **History only grows (28 lemmas, O1 and O2).** `Chosen` says a majority
+   voted for the decree; votes are never removed, so every step preserves
+   it. The tactic cannot see this through the witness of `MajP` and caps. One
+   library lemma, `chosen_mono` (more votes keep a decree chosen), applied
+   where the step's votes equation is in the context.
+4. **`Safe` (28 lemmas, S5 and B1).** The same witness problem, plus an order
+   argument: a new vote is never between `c + 1` and `b - 1`. One library
+   lemma, `safe_stable`. This is the step TLAPS also needs dedicated lemmas
+   for, and the real test of the approach on Paxos.
+
+Classes 2 to 4 are three library lemmas and two tactic rules, all
+independent of this specification; after them, stage 2 decides what is left.
+
+## What made it work
+
+Five findings carry most of the weight; `LESSONS.md` has all ten with their
+measurements.
+
+1. **One lemma per conjunct and event kind**, as Verdi and CPDT do. A failure
+   names the fact and the event; one monolithic lemma left 476 goals and said
+   nothing.
+2. **A bounded tactic.** `firstorder` and `intuition` searched without bound
+   and took the memory. The replacement only takes goals apart along their
+   connectives and ends every branch in `lia`, `congruence` or `assumption`.
+3. **Instantiation that consumes nothing.** Modus ponens by `specialize`
+   re-added the same instance forever; adding the conclusion beside the
+   premise took one lemma from over 300 s to 0.05 s.
+4. **Volume control.** Every cap traced back to too many hypotheses: too many
+   candidates (raft_reads), the full invariant in the context (paxos_single:
+   21 conjuncts), fields the goal never mentions. The fixes are canonical
+   candidates, frame pruning, and two-stage relevance: assume only the
+   claim's own conjunct and `TypeOK` first, the full invariant only for the
+   lemmas that fail.
+5. **The shape of the TLA+ text matters.** Keeping TLA+'s quantifier nesting
+   (each bounded quantifier followed by its range) took L3 of Paxos from
+   capped on every event to 0.5 s each. Writing a typing fact as an
+   implication instead of a disjunction removed a case split.
+
+## Findings that change the design
+
+- **Translation scales per construct, not per specification.** 20 rules; each
+  specification needed 0 to 4 new ones. VSR, the largest, needed none. The
+  Rust generator already parses this TLA+, so the translation can be
+  generated rather than written (`INVENTORY.md`, C1).
+- **The check against Rust is cheap and decisive.** Seconds per table; it
+  never found a semantic difference, and it lets every later failure be
+  blamed on the proof, not the translation.
+- **Inference is the research problem, not the proof.** From the third
+  specification on, the inductive invariant has to come from a person. The
+  TLAPS invariants already exist and are short.
+- **Each construct needs a small library, once:** majorities meet, set
+  membership over ranges, modulus, `CHOOSE`, the prefix of decided numbers.
+  A few lemmas each, written by hand and reused, like TLAPS's
+  `FiniteSetTheorems`.
+- **Rocq is compute bound.** Runs take minutes to hours, and the cap is
+  wall-clock time, so runs cannot share the machine. Proofs must carry over
+  receipts: a lemma runs again only when its text changed (one SHA-256 per
+  lemma file plus the Rocq version; only `Qed` is recorded).
+- **The receipt logic needs a Rust binary.** The current receipts are Python
+  scripts that only UltraState's checkout has. Longshore, proving its own
+  code, needs the hashing and records as a binary it can pin.
+
+## Comparison with existing proofs
+
+- **Single-decree Paxos:** Aneris transcribes Lamport's `Paxos.tla` into Coq
+  by hand, with about 565 lines of proof. It is the closest comparison: same
+  source, same abstraction.
+- **Multi-Paxos:** Tulip (SOSP 2026) has 4,148 lines of Rocq protocol proof;
+  Grove has a VR-like Multi-Paxos in Coq. No Coq proof transcribes a TLA+
+  Multi-Paxos.
+- **VR:** no machine-checked proof was found in any prover. UltraState's TLAPS
+  proof is probably the first; a Rocq one would be the first in Rocq.
+
+## Open items, in order
+
+1. **Finish the Paxos hybrid:** the two tactic rules (instantiation by
+   unification, rewriting under binders) and the two library lemmas
+   (`chosen_mono`, `safe_stable`), then rerun the 97 open lemmas, and stage 2
+   for what stays open.
+2. **Multi-Paxos full run:** 30 conjuncts × 8 event kinds, ready to start.
+3. **VSR hybrid:** translation checked; the TLAPS invariant (`VsrInvariant.tla`)
+   still to be written as conjuncts.
+4. **Generate the translation** from the generator's parse of the TLA+,
+   with the tactic's names and the search's type table.
+5. **Receipts for Rocq proofs**, in a Rust crate with a binary.
+6. **The simulator in the verification stage** (next design stage): the
+   deterministic network and disk simulator joins the verification, with a
+   proof that it matches the specification's model of network and disk.
+
+## Decisions for you
+
+- Whether the hybrid (hand-written TLA+ invariant, machine proof) is the
+  target, given that TLAPS proofs already exist for all six specifications.
+- Whether the receipt binary becomes its own OpenSpec change, or part of the
+  Longshore pilot.
+- Whether to post this assessment on issue #2.

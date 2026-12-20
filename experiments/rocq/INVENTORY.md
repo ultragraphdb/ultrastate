@@ -58,6 +58,14 @@ failures, repeat, (5) assemble the safety theorem.
 | 4.9 Reuse a proved lemma in the next round when its proof used none of the dropped candidates | proposed | rounds 2 and 3 of raft_reads re-proved about 45 lemmas each |
 | 4.10 Instantiate only what the goal can use (relevance) | proposed | the majority step re-saturates a context of 34 hypotheses and hundreds of instances |
 | 4.11 Drop a candidate only on a counterexample to induction, found by tla-rs | proposed | separates refuted candidates from tactic gaps (C3) |
+| 4.12 Two-stage relevance: own conjunct and `TypeOK` first, the full invariant only for what fails | applied | paxos_single: the one-stage run capped `TypeOK` at 4 GB; stage 1 proved 218 of 315 lemmas in 41 minutes |
+| 4.13 The step without its stuttering guard (`TakeEq`) | applied | a stronger lemma that `Take` implies; the guard's disjunction no longer splits every goal |
+| 4.14 One event kind per message type, not one for delivery | applied | paxos_single `TypeOK`: the delivery lemma capped; split in five, three proved in 5 to 8 s |
+| 4.15 Keep TLA+'s quantifier nesting (a range right after its quantifier) | measured | paxos_single L3: capped on every event → 0.5 s each |
+| 4.16 Typing facts as implications, not disjunctions | measured | removed a case split per slot |
+| 4.17 Instantiate a universal by unifying its first premise, any arity | proposed | B5's nested quantifier was never applied (28 open lemmas with V2) |
+| 4.18 Rewrite under binders, or pick the witness first | proposed | V2's goal kept the new state under `exists t` |
+| 4.19 Library lemmas for history variables (`chosen_mono`) and quorum safety (`safe_stable`) | proposed | O1, O2, S5, B1: 56 lemmas open on every event |
 
 ### 5. Assembly
 

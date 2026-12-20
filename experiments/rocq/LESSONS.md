@@ -115,4 +115,9 @@ where the logic was trivial. What brought it down:
 
 ## raft_reads: result
 
-RESULT_PLACEHOLDER
+Not proved. The third run, with canonical candidates, frame pruning and three
+verdicts, took 24 minutes and left five obligations: `TypeOK` on delivery (a
+tactic gap) and "a majority was still there" on four events (capped by the
+majority step). Inference had found every conjunct of the TLAPS invariant;
+the proof is what remained open. That result is why the hybrid was tried
+next.
