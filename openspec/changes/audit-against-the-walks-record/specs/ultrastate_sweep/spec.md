@@ -31,5 +31,6 @@ with the shortest list of answers found, which replays as an ordinary test.
 - **THEN** the audit passes without building a world, and the report counts it as recorded
 
 #### Scenario: A merge by behaviour that the record does not settle
-- **WHEN** the list that merged reaches a state the walk did not record for its answer
+- **WHEN** the list that merged reaches a state the walk did not record for its answer, among them a list cut off at
+  the bound on depth or brought back to a quiet point it passed, which the walk records only where it stops
 - **THEN** the merge is audited on fresh worlds, and only that audit can fail the run

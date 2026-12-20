@@ -147,3 +147,184 @@ fn a_field_left_out_of_the_digest_does_not_follow_the_record() {
         );
     }
 }
+
+/// Node 6 digests as node 4, which it is not: from both, answer 0 goes to
+/// node 7, but answer 1 goes to node 7 from node 4 and to node 8 from
+/// node 6. Node 3 is reached twice first, which finds how worlds are
+/// compared.
+static WRONG_AT_ONE: [Node; 9] = [
+    Node::Ask(&[1, 2, 6]),
+    Node::Then(3),
+    Node::Then(3),
+    Node::Ask(&[4, 5]),
+    Node::Ask(&[7, 7]),
+    Node::End,
+    Node::Ask(&[7, 8]),
+    Node::End,
+    Node::End,
+];
+
+#[test]
+fn a_digest_only_a_seeded_audit_run_tells_apart_is_found_with_its_seed() {
+    // The first audit run answers 0, where nodes 4 and 6 agree; the run
+    // seeded with 1 answers 1 first, where they do not.
+    let graph = Graph {
+        by_behaviour: true,
+        alias: &[(6, 4)],
+        bounds: Bounds::new().audit(2, 4),
+        ..Graph::new(&WRONG_AT_ONE)
+    };
+    for found in [
+        explore(&graph),
+        explore_cloned(&graph),
+        explore_replayed(&graph),
+    ] {
+        let Err(ExploreError::Diverged {
+            first,
+            second,
+            seed,
+            at,
+            ..
+        }) = found
+        else {
+            panic!("{found:?}");
+        };
+        assert_eq!((first, second, seed, at), (vec![0, 0], vec![2], Some(1), 0));
+    }
+}
+
+/// As [`WRONG_AT_ONE`], with three answers, and nodes 4 and 6 disagreeing
+/// on answer 0 only.
+static WRONG_AT_ZERO: [Node; 9] = [
+    Node::Ask(&[1, 2, 6]),
+    Node::Then(3),
+    Node::Then(3),
+    Node::Ask(&[4, 5]),
+    Node::Ask(&[7, 7, 7]),
+    Node::End,
+    Node::Ask(&[8, 7, 7]),
+    Node::End,
+    Node::End,
+];
+
+#[test]
+fn the_first_audit_run_answers_zero_past_the_list() {
+    // One audit run, unseeded, answers 0 and finds the wrong digest. A run
+    // seeded with 0 answers 2 first, where nodes 4 and 6 agree.
+    let graph = Graph {
+        by_behaviour: true,
+        alias: &[(6, 4)],
+        bounds: Bounds::new().audit(1, 4),
+        ..Graph::new(&WRONG_AT_ZERO)
+    };
+    for found in [
+        explore(&graph),
+        explore_cloned(&graph),
+        explore_replayed(&graph),
+    ] {
+        let Err(ExploreError::Diverged {
+            first,
+            second,
+            seed,
+            at,
+            ..
+        }) = found
+        else {
+            panic!("{found:?}");
+        };
+        assert_eq!((first, second, seed, at), (vec![0, 0], vec![2], None, 0));
+    }
+}
+
+#[test]
+fn a_list_cut_off_at_the_depth_bound_where_the_record_ends_is_not_settled_by_it() {
+    // Node 10 digests as node 4 and node 11 as node 6, which they are not:
+    // [0, 0] reaches node 4 in three steps, and its answer ends the run at
+    // node 6; [2] reaches node 10 in four, and its answer goes on to node
+    // 11, which digests as that end. Followed on, [2] is cut off there at
+    // the bound on depth, which is not the end the record holds, so both
+    // lists are followed on fresh worlds, where they part.
+    static NODES: [Node; 13] = [
+        Node::Ask(&[1, 2, 5]),
+        Node::Then(3),
+        Node::Then(3),
+        Node::Ask(&[4, 9]),
+        Node::Ask(&[6, 6]),
+        Node::Then(7),
+        Node::End,
+        Node::Then(8),
+        Node::Then(10),
+        Node::End,
+        Node::Ask(&[11, 11]),
+        Node::Then(12),
+        Node::End,
+    ];
+    let graph = Graph {
+        by_behaviour: true,
+        alias: &[(10, 4), (11, 6)],
+        bounds: Bounds::new().depth(5),
+        ..Graph::new(&NODES)
+    };
+    for found in [
+        explore(&graph),
+        explore_cloned(&graph),
+        explore_replayed(&graph),
+    ] {
+        let Err(ExploreError::Diverged {
+            first,
+            second,
+            seed,
+            at,
+            ..
+        }) = found
+        else {
+            panic!("{found:?}");
+        };
+        assert_eq!((first, second, seed, at), (vec![0, 0], vec![2], None, 1));
+    }
+}
+
+/// [0, 0] reaches node 4, and its answer goes on to node 6 and ends at
+/// node 7. [2] reaches node 4 through node 8.
+static BACK_THROUGH: [Node; 10] = [
+    Node::Ask(&[1, 2, 5]),
+    Node::Then(3),
+    Node::Then(3),
+    Node::Ask(&[4, 9]),
+    Node::Ask(&[6, 6]),
+    Node::Then(8),
+    Node::Then(7),
+    Node::End,
+    Node::Then(4),
+    Node::End,
+];
+
+#[test]
+fn a_list_followed_back_to_a_quiet_point_it_passed_is_not_settled_by_the_record() {
+    // Node 8 digests as node 6. Followed on from node 4, [2] comes to
+    // node 6, whose digest it passed at node 8: its run stops there as a
+    // cycle, which is not the end the record holds, so both lists are
+    // followed on fresh worlds. With a sound digest, the record settles it.
+    let sound = Graph {
+        by_behaviour: true,
+        ..Graph::new(&BACK_THROUGH)
+    };
+    let aliased = Graph {
+        alias: &[(8, 6)],
+        ..sound
+    };
+    for (graph, recorded) in [(sound, 2), (aliased, 1)] {
+        for found in [
+            explore(&graph),
+            explore_cloned(&graph),
+            explore_replayed(&graph),
+        ] {
+            let report = found.unwrap();
+            assert_eq!(
+                (report.audits(), report.recorded()),
+                (3, recorded),
+                "{report}"
+            );
+        }
+    }
+}

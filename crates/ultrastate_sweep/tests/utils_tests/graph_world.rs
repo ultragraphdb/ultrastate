@@ -35,6 +35,9 @@ pub struct Graph {
     pub reached: &'static [usize],
     /// Its walkers are compared by what they do, not whole.
     pub by_behaviour: bool,
+    /// Pairs `(a, b)`: the walk standing on node `a` digests as on node
+    /// `b`, an unsound digest that leaves out which of the two it is.
+    pub alias: &'static [(usize, usize)],
     pub bounds: Bounds,
 }
 
@@ -46,6 +49,7 @@ impl Graph {
             broken: &[],
             reached: &[],
             by_behaviour: false,
+            alias: &[],
             bounds: Bounds::new(),
         }
     }
@@ -87,7 +91,8 @@ impl Scenario for Graph {
     }
 
     fn digest(&self, world: &Walker, d: &mut Digester) {
-        d.add(&world.at);
+        let at = self.alias.iter().find(|(a, _)| *a == world.at);
+        d.add(&at.map_or(world.at, |(_, b)| *b));
         world.chooser.digest(d);
     }
 
