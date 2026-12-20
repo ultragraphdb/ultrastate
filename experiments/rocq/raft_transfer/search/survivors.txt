@@ -1,0 +1,9 @@
+\A x \in net : \E q1 \in Server : <<x.term, q1, x.to>> \in begun
+\A x \in net : \E q1 \in Server, q2 \in Server : <<x.term, q1, q2>> \in begun
+\A x \in net : \E q0 \in Term, q1 \in Server : <<q0, q1, x.to>> \in begun
+\A x \in net : <<x.term, x.to>> \in held
+\A x \in net : \E q1 \in Server : <<x.term, q1>> \in held
+\A x \in net : \E q0 \in Term : <<q0, x.to>> \in held
+\A p \in Server : nodes[p].stand => <<nodes[p].term, nodes[p].me>> \in held
+\A p \in Server : nodes[p].stand => <<nodes[p].term, p>> \in held
+\A p \in Server : nodes[p].me = p

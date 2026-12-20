@@ -1,0 +1,7 @@
+TypeOK
+EndsWithItsTerm
+StandsWhenReady
+S3
+S6
+S7
+S8

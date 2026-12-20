@@ -1,0 +1,209 @@
+records ['LocalEvent', 'Message', 'Node', 'NodeOut']; tags {'Message': ['"Check"', '"Answer"'], 'LocalEvent': ['"Raft"', '"Ask"', '"Restart"']}; init {'me': 'p', 'term': '0', 'ready': '0', 'sent': '0', 'done': '0', 'index': '0', 'answers': '{}'}
+182 candidates
+fails  \A x \in net : <<x.to, x.term, x.read>> \in asked
+fails  \A x \in net : \E q2 \in Read : <<x.to, x.term, q2>> \in asked
+fails  \A x \in net : \E q1 \in Term : <<x.to, q1, x.read>> \in asked
+fails  \A x \in net : \E q1 \in Term, q2 \in Read : <<x.to, q1, q2>> \in asked
+fails  \A x \in net : <<x.from, x.term, x.read>> \in asked
+fails  \A x \in net : \E q2 \in Read : <<x.from, x.term, q2>> \in asked
+fails  \A x \in net : \E q1 \in Term : <<x.from, q1, x.read>> \in asked
+fails  \A x \in net : \E q1 \in Term, q2 \in Read : <<x.from, q1, q2>> \in asked
+HOLDS  \A x \in net : \E q0 \in Server : <<q0, x.term, x.read>> \in asked
+HOLDS  \A x \in net : \E q0 \in Server, q2 \in Read : <<q0, x.term, q2>> \in asked
+HOLDS  \A x \in net : \E q0 \in Server, q1 \in Term : <<q0, q1, x.read>> \in asked
+fails  \A x \in net : <<x.to, x.term, x.read, x.to>> \in still
+fails  \A x \in net : <<x.to, x.term, x.read, x.from>> \in still
+fails  \A x \in net : \E q3 \in Server : <<x.to, x.term, x.read, q3>> \in still
+fails  \A x \in net : \E q2 \in Read : <<x.to, x.term, q2, x.to>> \in still
+fails  \A x \in net : \E q2 \in Read : <<x.to, x.term, q2, x.from>> \in still
+fails  \A x \in net : \E q2 \in Read, q3 \in Server : <<x.to, x.term, q2, q3>> \in still
+fails  \A x \in net : \E q1 \in Term : <<x.to, q1, x.read, x.to>> \in still
+fails  \A x \in net : \E q1 \in Term : <<x.to, q1, x.read, x.from>> \in still
+fails  \A x \in net : \E q1 \in Term, q3 \in Server : <<x.to, q1, x.read, q3>> \in still
+fails  \A x \in net : \E q1 \in Term, q2 \in Read : <<x.to, q1, q2, x.to>> \in still
+fails  \A x \in net : \E q1 \in Term, q2 \in Read : <<x.to, q1, q2, x.from>> \in still
+fails  \A x \in net : \E q1 \in Term, q2 \in Read, q3 \in Server : <<x.to, q1, q2, q3>> \in still
+fails  \A x \in net : <<x.from, x.term, x.read, x.to>> \in still
+fails  \A x \in net : <<x.from, x.term, x.read, x.from>> \in still
+fails  \A x \in net : \E q3 \in Server : <<x.from, x.term, x.read, q3>> \in still
+fails  \A x \in net : \E q2 \in Read : <<x.from, x.term, q2, x.to>> \in still
+fails  \A x \in net : \E q2 \in Read : <<x.from, x.term, q2, x.from>> \in still
+fails  \A x \in net : \E q2 \in Read, q3 \in Server : <<x.from, x.term, q2, q3>> \in still
+fails  \A x \in net : \E q1 \in Term : <<x.from, q1, x.read, x.to>> \in still
+fails  \A x \in net : \E q1 \in Term : <<x.from, q1, x.read, x.from>> \in still
+fails  \A x \in net : \E q1 \in Term, q3 \in Server : <<x.from, q1, x.read, q3>> \in still
+fails  \A x \in net : \E q1 \in Term, q2 \in Read : <<x.from, q1, q2, x.to>> \in still
+fails  \A x \in net : \E q1 \in Term, q2 \in Read : <<x.from, q1, q2, x.from>> \in still
+fails  \A x \in net : \E q1 \in Term, q2 \in Read, q3 \in Server : <<x.from, q1, q2, q3>> \in still
+fails  \A x \in net : \E q0 \in Server : <<q0, x.term, x.read, x.to>> \in still
+fails  \A x \in net : \E q0 \in Server : <<q0, x.term, x.read, x.from>> \in still
+fails  \A x \in net : \E q0 \in Server, q3 \in Server : <<q0, x.term, x.read, q3>> \in still
+fails  \A x \in net : \E q0 \in Server, q2 \in Read : <<q0, x.term, q2, x.to>> \in still
+fails  \A x \in net : \E q0 \in Server, q2 \in Read : <<q0, x.term, q2, x.from>> \in still
+fails  \A x \in net : \E q0 \in Server, q2 \in Read, q3 \in Server : <<q0, x.term, q2, q3>> \in still
+fails  \A x \in net : \E q0 \in Server, q1 \in Term : <<q0, q1, x.read, x.to>> \in still
+fails  \A x \in net : \E q0 \in Server, q1 \in Term : <<q0, q1, x.read, x.from>> \in still
+fails  \A x \in net : \E q0 \in Server, q1 \in Term, q3 \in Server : <<q0, q1, x.read, q3>> \in still
+fails  \A x \in net : \E q0 \in Server, q1 \in Term, q2 \in Read : <<q0, q1, q2, x.to>> \in still
+fails  \A x \in net : \E q0 \in Server, q1 \in Term, q2 \in Read : <<q0, q1, q2, x.from>> \in still
+fails  \A x \in net : <<x.to, x.term, x.read>> \in answered
+fails  \A x \in net : \E q2 \in Read : <<x.to, x.term, q2>> \in answered
+fails  \A x \in net : \E q1 \in Term : <<x.to, q1, x.read>> \in answered
+fails  \A x \in net : \E q1 \in Term, q2 \in Read : <<x.to, q1, q2>> \in answered
+fails  \A x \in net : <<x.from, x.term, x.read>> \in answered
+fails  \A x \in net : \E q2 \in Read : <<x.from, x.term, q2>> \in answered
+fails  \A x \in net : \E q1 \in Term : <<x.from, q1, x.read>> \in answered
+fails  \A x \in net : \E q1 \in Term, q2 \in Read : <<x.from, q1, q2>> \in answered
+fails  \A x \in net : \E q0 \in Server : <<q0, x.term, x.read>> \in answered
+fails  \A x \in net : \E q0 \in Server, q2 \in Read : <<q0, x.term, q2>> \in answered
+fails  \A x \in net : \E q0 \in Server, q1 \in Term : <<q0, q1, x.read>> \in answered
+HOLDS  \A p \in Server : nodes[p].me = p
+fails  \A x \in net : x.tag = "Check" => <<x.to, x.term, x.read>> \in asked
+HOLDS  \A x \in net : x.tag = "Check" => <<x.from, x.term, x.read>> \in asked
+fails  \A x \in net : x.tag = "Check" => <<x.to, x.term, x.read, x.to>> \in still
+fails  \A x \in net : x.tag = "Check" => <<x.to, x.term, x.read, x.from>> \in still
+fails  \A x \in net : x.tag = "Check" => <<x.from, x.term, x.read, x.to>> \in still
+fails  \A x \in net : x.tag = "Check" => <<x.from, x.term, x.read, x.from>> \in still
+fails  \A x \in net : x.tag = "Check" => <<x.to, x.term, x.read>> \in answered
+fails  \A x \in net : x.tag = "Check" => <<x.from, x.term, x.read>> \in answered
+HOLDS  \A x \in net : x.tag = "Answer" => <<x.to, x.term, x.read>> \in asked
+fails  \A x \in net : x.tag = "Answer" => <<x.from, x.term, x.read>> \in asked
+fails  \A x \in net : x.tag = "Answer" => <<x.to, x.term, x.read, x.to>> \in still
+HOLDS  \A x \in net : x.tag = "Answer" => <<x.to, x.term, x.read, x.from>> \in still
+fails  \A x \in net : x.tag = "Answer" => <<x.from, x.term, x.read, x.to>> \in still
+fails  \A x \in net : x.tag = "Answer" => <<x.from, x.term, x.read, x.from>> \in still
+fails  \A x \in net : x.tag = "Answer" => <<x.to, x.term, x.read>> \in answered
+fails  \A x \in net : x.tag = "Answer" => <<x.from, x.term, x.read>> \in answered
+fails  \A p \in Server : nodes[p].term # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in asked
+fails  \A p \in Server : nodes[p].term # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done>> \in asked
+fails  \A p \in Server : nodes[p].term # 0 => <<p, nodes[p].term, nodes[p].sent>> \in asked
+fails  \A p \in Server : nodes[p].term # 0 => <<p, nodes[p].term, nodes[p].done>> \in asked
+fails  \A p \in Server : nodes[p].term # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].term # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent, p>> \in still
+fails  \A p \in Server : nodes[p].term # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].term # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done, p>> \in still
+fails  \A p \in Server : nodes[p].term # 0 => <<p, nodes[p].term, nodes[p].sent, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].term # 0 => <<p, nodes[p].term, nodes[p].sent, p>> \in still
+fails  \A p \in Server : nodes[p].term # 0 => <<p, nodes[p].term, nodes[p].done, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].term # 0 => <<p, nodes[p].term, nodes[p].done, p>> \in still
+fails  \A p \in Server : nodes[p].term # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in answered
+fails  \A p \in Server : nodes[p].term # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done>> \in answered
+fails  \A p \in Server : nodes[p].term # 0 => <<p, nodes[p].term, nodes[p].sent>> \in answered
+fails  \A p \in Server : nodes[p].term # 0 => <<p, nodes[p].term, nodes[p].done>> \in answered
+fails  \A p \in Server : nodes[p].ready # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in asked
+fails  \A p \in Server : nodes[p].ready # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done>> \in asked
+fails  \A p \in Server : nodes[p].ready # 0 => <<p, nodes[p].term, nodes[p].sent>> \in asked
+fails  \A p \in Server : nodes[p].ready # 0 => <<p, nodes[p].term, nodes[p].done>> \in asked
+fails  \A p \in Server : nodes[p].ready # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].ready # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent, p>> \in still
+fails  \A p \in Server : nodes[p].ready # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].ready # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done, p>> \in still
+fails  \A p \in Server : nodes[p].ready # 0 => <<p, nodes[p].term, nodes[p].sent, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].ready # 0 => <<p, nodes[p].term, nodes[p].sent, p>> \in still
+fails  \A p \in Server : nodes[p].ready # 0 => <<p, nodes[p].term, nodes[p].done, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].ready # 0 => <<p, nodes[p].term, nodes[p].done, p>> \in still
+fails  \A p \in Server : nodes[p].ready # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in answered
+fails  \A p \in Server : nodes[p].ready # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done>> \in answered
+fails  \A p \in Server : nodes[p].ready # 0 => <<p, nodes[p].term, nodes[p].sent>> \in answered
+fails  \A p \in Server : nodes[p].ready # 0 => <<p, nodes[p].term, nodes[p].done>> \in answered
+HOLDS  \A p \in Server : nodes[p].sent # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in asked
+fails  \A p \in Server : nodes[p].sent # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done>> \in asked
+HOLDS  \A p \in Server : nodes[p].sent # 0 => <<p, nodes[p].term, nodes[p].sent>> \in asked
+fails  \A p \in Server : nodes[p].sent # 0 => <<p, nodes[p].term, nodes[p].done>> \in asked
+fails  \A p \in Server : nodes[p].sent # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].sent # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent, p>> \in still
+fails  \A p \in Server : nodes[p].sent # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].sent # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done, p>> \in still
+fails  \A p \in Server : nodes[p].sent # 0 => <<p, nodes[p].term, nodes[p].sent, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].sent # 0 => <<p, nodes[p].term, nodes[p].sent, p>> \in still
+fails  \A p \in Server : nodes[p].sent # 0 => <<p, nodes[p].term, nodes[p].done, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].sent # 0 => <<p, nodes[p].term, nodes[p].done, p>> \in still
+fails  \A p \in Server : nodes[p].sent # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in answered
+fails  \A p \in Server : nodes[p].sent # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done>> \in answered
+fails  \A p \in Server : nodes[p].sent # 0 => <<p, nodes[p].term, nodes[p].sent>> \in answered
+fails  \A p \in Server : nodes[p].sent # 0 => <<p, nodes[p].term, nodes[p].done>> \in answered
+HOLDS  \A p \in Server : nodes[p].done # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in asked
+HOLDS  \A p \in Server : nodes[p].done # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done>> \in asked
+HOLDS  \A p \in Server : nodes[p].done # 0 => <<p, nodes[p].term, nodes[p].sent>> \in asked
+HOLDS  \A p \in Server : nodes[p].done # 0 => <<p, nodes[p].term, nodes[p].done>> \in asked
+fails  \A p \in Server : nodes[p].done # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].done # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent, p>> \in still
+fails  \A p \in Server : nodes[p].done # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].done # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done, p>> \in still
+fails  \A p \in Server : nodes[p].done # 0 => <<p, nodes[p].term, nodes[p].sent, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].done # 0 => <<p, nodes[p].term, nodes[p].sent, p>> \in still
+fails  \A p \in Server : nodes[p].done # 0 => <<p, nodes[p].term, nodes[p].done, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].done # 0 => <<p, nodes[p].term, nodes[p].done, p>> \in still
+HOLDS  \A p \in Server : nodes[p].done # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in answered
+HOLDS  \A p \in Server : nodes[p].done # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done>> \in answered
+HOLDS  \A p \in Server : nodes[p].done # 0 => <<p, nodes[p].term, nodes[p].sent>> \in answered
+HOLDS  \A p \in Server : nodes[p].done # 0 => <<p, nodes[p].term, nodes[p].done>> \in answered
+HOLDS  \A p \in Server : nodes[p].index # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in asked
+fails  \A p \in Server : nodes[p].index # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done>> \in asked
+HOLDS  \A p \in Server : nodes[p].index # 0 => <<p, nodes[p].term, nodes[p].sent>> \in asked
+fails  \A p \in Server : nodes[p].index # 0 => <<p, nodes[p].term, nodes[p].done>> \in asked
+fails  \A p \in Server : nodes[p].index # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].index # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent, p>> \in still
+fails  \A p \in Server : nodes[p].index # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].index # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done, p>> \in still
+fails  \A p \in Server : nodes[p].index # 0 => <<p, nodes[p].term, nodes[p].sent, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].index # 0 => <<p, nodes[p].term, nodes[p].sent, p>> \in still
+fails  \A p \in Server : nodes[p].index # 0 => <<p, nodes[p].term, nodes[p].done, nodes[p].me>> \in still
+fails  \A p \in Server : nodes[p].index # 0 => <<p, nodes[p].term, nodes[p].done, p>> \in still
+fails  \A p \in Server : nodes[p].index # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in answered
+fails  \A p \in Server : nodes[p].index # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done>> \in answered
+fails  \A p \in Server : nodes[p].index # 0 => <<p, nodes[p].term, nodes[p].sent>> \in answered
+fails  \A p \in Server : nodes[p].index # 0 => <<p, nodes[p].term, nodes[p].done>> \in answered
+fails  \A p \in Server : \A q \in nodes[p].answers : <<q, nodes[p].term, nodes[p].sent>> \in asked
+fails  \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<q, nodes[p].term, nodes[p].sent>> \in asked
+fails  \A p \in Server : \A q \in nodes[p].answers : <<q, nodes[p].term, nodes[p].done>> \in asked
+fails  \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<q, nodes[p].term, nodes[p].done>> \in asked
+fails  \A p \in Server : \A q \in nodes[p].answers : <<nodes[p].me, nodes[p].term, nodes[p].sent, q>> \in still
+HOLDS  \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<nodes[p].me, nodes[p].term, nodes[p].sent, q>> \in still
+fails  \A p \in Server : \A q \in nodes[p].answers : <<nodes[p].me, nodes[p].term, nodes[p].done, q>> \in still
+HOLDS  \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<nodes[p].me, nodes[p].term, nodes[p].done, q>> \in still
+fails  \A p \in Server : \A q \in nodes[p].answers : <<p, nodes[p].term, nodes[p].sent, q>> \in still
+HOLDS  \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<p, nodes[p].term, nodes[p].sent, q>> \in still
+fails  \A p \in Server : \A q \in nodes[p].answers : <<p, nodes[p].term, nodes[p].done, q>> \in still
+HOLDS  \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<p, nodes[p].term, nodes[p].done, q>> \in still
+fails  \A p \in Server : \A q \in nodes[p].answers : <<q, nodes[p].term, nodes[p].sent, nodes[p].me>> \in still
+fails  \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<q, nodes[p].term, nodes[p].sent, nodes[p].me>> \in still
+fails  \A p \in Server : \A q \in nodes[p].answers : <<q, nodes[p].term, nodes[p].sent, p>> \in still
+fails  \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<q, nodes[p].term, nodes[p].sent, p>> \in still
+fails  \A p \in Server : \A q \in nodes[p].answers : <<q, nodes[p].term, nodes[p].sent, q>> \in still
+fails  \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<q, nodes[p].term, nodes[p].sent, q>> \in still
+fails  \A p \in Server : \A q \in nodes[p].answers : <<q, nodes[p].term, nodes[p].done, nodes[p].me>> \in still
+fails  \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<q, nodes[p].term, nodes[p].done, nodes[p].me>> \in still
+fails  \A p \in Server : \A q \in nodes[p].answers : <<q, nodes[p].term, nodes[p].done, p>> \in still
+fails  \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<q, nodes[p].term, nodes[p].done, p>> \in still
+fails  \A p \in Server : \A q \in nodes[p].answers : <<q, nodes[p].term, nodes[p].done, q>> \in still
+fails  \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<q, nodes[p].term, nodes[p].done, q>> \in still
+fails  \A p \in Server : \A q \in nodes[p].answers : <<q, nodes[p].term, nodes[p].sent>> \in answered
+fails  \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<q, nodes[p].term, nodes[p].sent>> \in answered
+fails  \A p \in Server : \A q \in nodes[p].answers : <<q, nodes[p].term, nodes[p].done>> \in answered
+fails  \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<q, nodes[p].term, nodes[p].done>> \in answered
+
+23 of 182 hold on the model; 0 errors or capped
+   \A x \in net : \E q0 \in Server : <<q0, x.term, x.read>> \in asked
+   \A x \in net : \E q0 \in Server, q2 \in Read : <<q0, x.term, q2>> \in asked
+   \A x \in net : \E q0 \in Server, q1 \in Term : <<q0, q1, x.read>> \in asked
+   \A p \in Server : nodes[p].me = p
+   \A x \in net : x.tag = "Check" => <<x.from, x.term, x.read>> \in asked
+   \A x \in net : x.tag = "Answer" => <<x.to, x.term, x.read>> \in asked
+   \A x \in net : x.tag = "Answer" => <<x.to, x.term, x.read, x.from>> \in still
+   \A p \in Server : nodes[p].sent # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in asked
+   \A p \in Server : nodes[p].sent # 0 => <<p, nodes[p].term, nodes[p].sent>> \in asked
+   \A p \in Server : nodes[p].done # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in asked
+   \A p \in Server : nodes[p].done # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done>> \in asked
+   \A p \in Server : nodes[p].done # 0 => <<p, nodes[p].term, nodes[p].sent>> \in asked
+   \A p \in Server : nodes[p].done # 0 => <<p, nodes[p].term, nodes[p].done>> \in asked
+   \A p \in Server : nodes[p].done # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in answered
+   \A p \in Server : nodes[p].done # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done>> \in answered
+   \A p \in Server : nodes[p].done # 0 => <<p, nodes[p].term, nodes[p].sent>> \in answered
+   \A p \in Server : nodes[p].done # 0 => <<p, nodes[p].term, nodes[p].done>> \in answered
+   \A p \in Server : nodes[p].index # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in asked
+   \A p \in Server : nodes[p].index # 0 => <<p, nodes[p].term, nodes[p].sent>> \in asked
+   \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<nodes[p].me, nodes[p].term, nodes[p].sent, q>> \in still
+   \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<nodes[p].me, nodes[p].term, nodes[p].done, q>> \in still
+   \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<p, nodes[p].term, nodes[p].sent, q>> \in still
+   \A p \in Server : \A q \in nodes[p].answers : q = p \/ <<p, nodes[p].term, nodes[p].done, q>> \in still

@@ -1,0 +1,24 @@
+# What the scripts produce when rerun.
+target/
+hybrid/
+houdini/
+search/work/
+tla/
+*.vo
+*.vos
+*.vok
+*.glob
+.*.aux
+*.out
+.lia.cache
+__pycache__/
+a.txt
+b.txt
+*steps.txt
+Cargo.lock
+/paxos_multi/Sample.v
+/paxos_multi/nodes.txt
+/paxos_multi/events.txt
+/vsr/Sample.v
+/vsr/nodes.txt
+/vsr/events.txt

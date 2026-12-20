@@ -1,0 +1,58 @@
+23 survivors -> 12 after canonical form, 3 existentials deferred
+candidates: ['TypeOK', 'EndsWithItsTerm', 'MajorityWasStillThere', 'S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10', 'S11']
+init: {'TypeOK': ('ok', 0.5), 'EndsWithItsTerm': ('ok', 0.5), 'MajorityWasStillThere': ('ok', 0.5), 'S0': ('ok', 0.5), 'S1': ('ok', 0.5), 'S2': ('ok', 0.5), 'S3': ('ok', 0.5), 'S4': ('ok', 0.5), 'S5': ('ok', 0.5), 'S6': ('ok', 0.5), 'S7': ('ok', 0.5), 'S8': ('ok', 0.5), 'S9': ('ok', 0.5), 'S10': ('ok', 0.5), 'S11': ('ok', 0.5)}
+round 1 TypeOK: Raft=ok(8.9s) Ask=ok(14.3s) Restart=ok(3.0s) Deliver=FAIL(127.5s)
+round 1 EndsWithItsTerm: Raft=ok(3.0s) Ask=ok(8.1s) Restart=ok(1.2s) Deliver=ok(21.4s)
+round 1 MajorityWasStillThere: Raft=CAP(73.5s) Ask=CAP(301.2s) Restart=CAP(65.7s) Deliver=CAP(300.9s)
+round 1 S0: Raft=ok(0.5s) Ask=ok(0.7s) Restart=ok(0.5s) Deliver=ok(1.0s)
+round 1 S1: Raft=ok(4.9s) Ask=ok(9.3s) Restart=ok(1.7s) Deliver=ok(22.8s)
+round 1 S2: Raft=ok(9.3s) Ask=ok(17.6s) Restart=ok(3.4s) Deliver=ok(37.6s)
+round 1 S3: Raft=ok(0.7s) Ask=ok(0.7s) Restart=ok(0.5s) Deliver=ok(10.5s)
+round 1 S4: Raft=ok(2.9s) Ask=ok(8.3s) Restart=ok(1.2s) Deliver=ok(21.9s)
+round 1 S5: Raft=ok(4.4s) Ask=ok(38.0s) Restart=ok(1.7s) Deliver=ok(32.1s)
+round 1 S6: Raft=ok(4.7s) Ask=ok(38.2s) Restart=ok(1.8s) Deliver=ok(32.4s)
+round 1 S7: Raft=ok(4.7s) Ask=FAIL(23.4s) Restart=ok(1.8s) Deliver=ok(192.3s)
+round 1 S8: Raft=ok(4.8s) Ask=ok(22.5s) Restart=ok(1.8s) Deliver=ok(191.8s)
+round 1 S9: Raft=ok(3.2s) Ask=ok(8.2s) Restart=ok(1.2s) Deliver=ok(25.9s)
+round 1 S10: Raft=ok(263.4s) Ask=CAP(300.5s) Restart=ok(68.5s) Deliver=CAP(301.0s)
+round 1 S11: Raft=ok(242.0s) Ask=CAP(300.8s) Restart=ok(67.1s) Deliver=CAP(300.2s)
+round 1: unknown (capped) ['MajorityWasStillThere', 'S10', 'S11']
+round 1: dropped ['S7']
+round 2 TypeOK: Raft=ok(7.9s) Ask=ok(12.3s) Restart=ok(2.7s) Deliver=FAIL(128.0s)
+round 2 EndsWithItsTerm: Raft=ok(2.7s) Ask=ok(6.9s) Restart=ok(1.2s) Deliver=ok(19.5s)
+round 2 MajorityWasStillThere: Raft=CAP(84.1s) Ask=CAP(300.3s) Restart=CAP(90.6s) Deliver=CAP(301.0s)
+round 2 S0: Raft=ok(0.7s) Ask=ok(0.7s) Restart=ok(0.5s) Deliver=ok(1.0s)
+round 2 S1: Raft=ok(4.4s) Ask=ok(10.9s) Restart=ok(2.2s) Deliver=ok(27.8s)
+round 2 S2: Raft=ok(11.1s) Ask=ok(20.1s) Restart=ok(4.0s) Deliver=ok(46.0s)
+round 2 S3: Raft=ok(0.8s) Ask=ok(1.2s) Restart=ok(0.6s) Deliver=ok(11.5s)
+round 2 S4: Raft=ok(4.0s) Ask=ok(9.6s) Restart=ok(1.6s) Deliver=ok(27.7s)
+round 2 S5: Raft=ok(5.2s) Ask=ok(25.8s) Restart=ok(1.9s) Deliver=ok(33.9s)
+round 2 S6: Raft=ok(4.9s) Ask=ok(25.0s) Restart=ok(2.1s) Deliver=ok(34.4s)
+round 2 S8: Raft=ok(5.2s) Ask=ok(16.4s) Restart=ok(2.0s) Deliver=ok(135.8s)
+round 2 S9: Raft=ok(3.9s) Ask=ok(9.7s) Restart=ok(1.5s) Deliver=ok(27.8s)
+round 2 S10: Raft=ok(290.6s) Ask=CAP(300.8s) Restart=ok(76.7s) Deliver=CAP(301.2s)
+round 2 S11: Raft=ok(261.7s) Ask=CAP(300.9s) Restart=ok(77.2s) Deliver=CAP(300.6s)
+round 2: unknown (capped) ['MajorityWasStillThere', 'S10', 'S11']
+STOPPED: capped lemmas leave the set unproved
+
+INDUCTIVE SET:
+  TypeOK: TypeOK st
+  EndsWithItsTerm: EndsWithItsTerm st
+  MajorityWasStillThere: MajorityWasStillThere st
+  S0: forall p, Server p -> me (nodes st p) = p
+  S1: forall a b c d, net st (Check a b c d) -> asked st (b, c, d)
+  S2: forall a b c d, net st (Answer a b c d) -> asked st (a, c, d)
+  S3: forall a b c d, net st (Answer a b c d) -> still st (a, c, d, b)
+  S4: forall p, Server p -> sent (nodes st p) <> 0 -> asked st (p, term (nodes st p), sent (nodes st p))
+  S5: forall p, Server p -> done (nodes st p) <> 0 -> asked st (p, term (nodes st p), sent (nodes st p))
+  S6: forall p, Server p -> done (nodes st p) <> 0 -> asked st (p, term (nodes st p), done (nodes st p))
+  S8: forall p, Server p -> done (nodes st p) <> 0 -> answered st (p, term (nodes st p), done (nodes st p))
+  S9: forall p, Server p -> index (nodes st p) <> 0 -> asked st (p, term (nodes st p), sent (nodes st p))
+  S10: forall p, Server p -> forall q, answers (nodes st p) q = true -> q = p \/ still st (p, term (nodes st p), sent (nodes st p), q)
+  S11: forall p, Server p -> forall q, answers (nodes st p) q = true -> q = p \/ still st (p, term (nodes st p), done (nodes st p), q)
+open obligations (tactic gaps or capped): ['TypeOK/Deliver', 'MajorityWasStillThere/Raft', 'MajorityWasStillThere/Ask', 'MajorityWasStillThere/Restart', 'MajorityWasStillThere/Deliver']
+PROVED: False
+
+real	23m57.764s
+user	52m42.531s
+sys	5m33.615s

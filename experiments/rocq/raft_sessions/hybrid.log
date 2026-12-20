@@ -1,0 +1,21 @@
+TypeOK   init=ok(0.5s) Apply=FAIL(17.8s) Ship=FAIL(1.5s) Restart=FAIL(1.8s) Deliver=FAIL(3.1s)
+MeP      init=ok(0.5s) Apply=ok(1.0s) Ship=ok(0.5s) Restart=ok(0.5s) Deliver=ok(0.8s)
+N1       init=ok(0.5s) Apply=ok(5.1s) Ship=ok(0.5s) Restart=ok(0.8s) Deliver=ok(0.8s)
+N2a      init=ok(0.5s) Apply=FAIL(16.3s) Ship=ok(0.5s) Restart=ok(0.8s) Deliver=ok(0.8s)
+N2b      init=ok(0.5s) Apply=FAIL(36.5s) Ship=ok(1.3s) Restart=ok(1.0s) Deliver=ok(1.8s)
+N3       init=ok(0.5s) Apply=FAIL(7.3s) Ship=FAIL(0.8s) Restart=FAIL(0.8s) Deliver=FAIL(1.0s)
+M1       init=ok(0.5s) Apply=ok(2.9s) Ship=ok(0.5s) Restart=ok(0.5s) Deliver=ok(0.8s)
+M2a      init=ok(0.5s) Apply=ok(2.1s) Ship=ok(0.5s) Restart=ok(0.5s) Deliver=ok(0.8s)
+M2b      init=ok(0.5s) Apply=FAIL(23.7s) Ship=ok(1.3s) Restart=ok(0.8s) Deliver=ok(1.3s)
+M3       init=ok(0.5s) Apply=FAIL(3.9s) Ship=FAIL(0.8s) Restart=FAIL(0.8s) Deliver=FAIL(0.8s)
+R1       init=ok(0.5s) Apply=ok(4.8s) Ship=ok(0.8s) Restart=ok(0.5s) Deliver=ok(0.7s)
+R2       init=ok(0.5s) Apply=FAIL(43.4s) Ship=ok(16.8s) Restart=ok(7.8s) Deliver=ok(16.0s)
+S1       init=ok(0.5s) Apply=ok(4.8s) Ship=ok(0.5s) Restart=ok(0.5s) Deliver=ok(0.7s)
+S2       init=ok(0.5s) Apply=FAIL(5.5s) Ship=ok(0.5s) Restart=ok(0.5s) Deliver=ok(0.7s)
+S3       init=ok(0.5s) Apply=FAIL(24.6s) Ship=FAIL(18.7s) Restart=FAIL(3.7s) Deliver=FAIL(6.6s)
+
+54 of 75 lemmas proved; open: ['L_M2b_Apply', 'L_M3_Apply', 'L_M3_Deliver', 'L_M3_Restart', 'L_M3_Ship', 'L_N2a_Apply', 'L_N2b_Apply', 'L_N3_Apply', 'L_N3_Deliver', 'L_N3_Restart', 'L_N3_Ship', 'L_R2_Apply', 'L_S2_Apply', 'L_S3_Apply', 'L_S3_Deliver', 'L_S3_Restart', 'L_S3_Ship', 'L_TypeOK_Apply', 'L_TypeOK_Deliver', 'L_TypeOK_Restart', 'L_TypeOK_Ship']
+
+real	1m2.528s
+user	5m2.668s
+sys	0m18.990s

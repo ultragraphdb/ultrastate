@@ -1,0 +1,142 @@
+(* The generic tactics, instantiated with Synod's names. Constructs new in
+   this specification are marked NEW: a status enumeration, record-valued
+   slots, five message constructors, quorums as boolean functions, a history
+   variable of votes, and a generic witness rule for existentials. *)
+Ltac norm :=
+  repeat match goal with
+  | H : (_ =? _) = true |- _ => apply Z.eqb_eq in H
+  | H : (_ =? _) = false |- _ => apply Z.eqb_neq in H
+  | H : (_ <? _) = true |- _ => apply Z.ltb_lt in H
+  | H : (_ <? _) = false |- _ => apply Z.ltb_ge in H
+  | H : (_ <=? _) = true |- _ => apply Z.leb_le in H
+  | H : (_ <=? _) = false |- _ => apply Z.leb_gt in H
+  | H : st_eqb _ _ = true |- _ => apply st_eqb_eq in H                      (* NEW: enumeration *)
+  | H : st_eqb _ _ = false |- _ => rewrite <- not_true_iff_false, st_eqb_eq in H
+  | H : (_ && _)%bool = true |- _ => apply andb_true_iff in H
+  | H : (_ && _)%bool = false |- _ => apply andb_false_iff in H
+  | H : (_ || _)%bool = true |- _ => apply orb_true_iff in H
+  | H : (_ || _)%bool = false |- _ => apply orb_false_iff in H
+  | H : negb _ = true |- _ => apply negb_true_iff in H
+  | H : negb _ = false |- _ => apply negb_false_iff in H
+  | H : _ /\ _ |- _ => destruct H
+  | H : _ <-> _ |- _ => destruct H
+  | H : exists _, _ |- _ => destruct H
+  | H : _ \/ _ |- _ => destruct H
+  | H : True |- _ => clear H
+  | H : False |- _ => contradiction
+  | H : In _ [] |- _ => destruct H
+  | H : In _ (_ :: _) |- _ => simpl in H
+  | H : mkNode _ _ _ _ _ _ _ _ _ _ _ = mkNode _ _ _ _ _ _ _ _ _ _ _ |- _ => injection H as
+  | H : mkSlot _ _ _ = mkSlot _ _ _ |- _ => injection H as
+  | H : NextBallot _ _ = NextBallot _ _ |- _ => injection H as
+  | H : LastVote _ _ _ _ _ = LastVote _ _ _ _ _ |- _ => injection H as
+  | H : BeginBallot _ _ _ = BeginBallot _ _ _ |- _ => injection H as
+  | H : Voted _ _ _ = Voted _ _ _ |- _ => injection H as
+  | H : Success _ _ = Success _ _ |- _ => injection H as
+  | H : (_, _) = (_, _) |- _ => injection H as
+  | H : Idle = Trying |- _ => discriminate H
+  | m : Message |- _ => destruct m
+  | x : Status |- _ => destruct x
+  end; subst.
+
+Ltac add_once P :=
+  let T := type of P in
+  lazymatch goal with
+  | _ : T |- _ => fail
+  | _ => pose proof P
+  end.
+Ltac saturate :=
+  repeat match goal with
+  | H : forall x, Priest x -> _, Hx : Priest ?y |- _ => add_once (H y Hx)
+  | H : forall x, net ?s x -> _, Hx : net ?s ?y |- _ => add_once (H y Hx)
+  | H : forall a b, net ?s (NextBallot a b) -> _, Hx : net ?s (NextBallot ?a ?b) |- _ => add_once (H a b Hx)
+  | H : forall a b c d e, net ?s (LastVote a b c d e) -> _, Hx : net ?s (LastVote ?a ?b ?c ?d ?e) |- _ => add_once (H a b c d e Hx)
+  | H : forall a b c, net ?s (BeginBallot a b c) -> _, Hx : net ?s (BeginBallot ?a ?b ?c) |- _ => add_once (H a b c Hx)
+  | H : forall a b c, net ?s (Voted a b c) -> _, Hx : net ?s (Voted ?a ?b ?c) |- _ => add_once (H a b c Hx)
+  | H : forall a b, net ?s (Success a b) -> _, Hx : net ?s (Success ?a ?b) |- _ => add_once (H a b Hx)
+  (* NEW: the history variable *)
+  | H : forall a b d, votes ?s a (b, d) -> _, Hx : votes ?s ?a (?b, ?d) |- _ => add_once (H a b d Hx)
+  | H : forall b d, votes ?s ?a (b, d) -> _, Hx : votes ?s ?a (?b, ?d) |- _ => add_once (H b d Hx)
+  (* NEW: quorums as boolean functions *)
+  | H : forall q, ?f q = true -> _, Hx : ?f ?y = true |- _ => add_once (H y Hx)
+  | H : subsetb ?a ?b = true |- _ => add_once (subsetb_spec a b H)
+  | H : majb ?f = true |- _ => add_once (maj_b f H)
+  (* NEW: library facts for modulus and CHOOSE, added where the term occurs *)
+  | |- context [Owner ?b] => add_once (owner_ok b)
+  | H : context [Owner ?b] |- _ => add_once (owner_ok b)
+  | H : NodeOK ?s |- _ => add_once (maxvotedec_ok s H)
+  | H : ?A -> ?B, HA : ?A |- _ => add_once (H HA)
+  end.
+
+Ltac next_state :=
+  repeat match goal with
+  | H : forall q, nodes ?s q = _ |- context [nodes ?s ?x] => rewrite (H x)
+  | H : forall q, nodes ?s q = _, G : context [nodes ?s ?x] |- _ => rewrite (H x) in G
+  | H : nodes ?s ?x = _ |- context [nodes ?s ?x] => rewrite H
+  | H : nodes ?s ?x = _, G : context [nodes ?s ?x] |- _ => rewrite H in G
+  | H : forall x, net ?s x <-> _, G : net ?s _ |- _ => apply H in G
+  | H : forall x, net ?s x <-> _ |- context [net ?s _] => rewrite !H
+  | H : forall a x, votes ?s a x <-> _, G : votes ?s _ _ |- _ => apply H in G
+  | H : forall a x, votes ?s a x <-> _ |- context [votes ?s _ _] => rewrite !H
+  | H : forall x, ~ net ?s x, G : net ?s ?y |- _ => destruct (H y G)
+  | H : forall a x, ~ votes ?s a x, G : votes ?s ?a ?y |- _ => destruct (H a y G)
+  end.
+
+Ltac frame :=
+  repeat match goal with
+  | H : forall x, ?F ?s x <-> _ |- _ =>
+      assert_fails (clear H; match goal with
+                             | |- context [F s] => idtac
+                             | _ : context [F s] |- _ => idtac end);
+      clear H
+  | H : forall a x, ?F ?s a x <-> _ |- _ =>
+      assert_fails (clear H; match goal with
+                             | |- context [F s] => idtac
+                             | _ : context [F s] |- _ => idtac end);
+      clear H
+  end.
+
+Ltac split_ifs :=
+  repeat match goal with
+  | |- context [if ?c then _ else _] => destruct c eqn:?
+  | H : context [if ?c then _ else _] |- _ => destruct c eqn:?
+  end.
+
+Ltac goal_apart :=
+  repeat match goal with
+  | |- _ /\ _ => split
+  | |- forall _, _ => intro
+  | |- ~ _ => intro
+  | |- _ -> _ => intro
+  end.
+
+Ltac close :=
+  solve [ assumption | reflexivity | discriminate | contradiction | lia | congruence
+        | (split; close) | (left; close) | (right; close) | (eexists; close) ].
+
+Ltac discharge :=
+  repeat match goal with
+  | H : ?A -> ?B |- _ =>
+      let HA := fresh in assert (HA : A) by (first [ assumption | unfold Priest, Ballot, Decree in *; close ]);
+      specialize (H HA)
+  end.
+
+Ltac cases :=
+  try rewrite NoBug in *;
+  repeat progress (goal_apart; norm; frame; next_state;
+     unfold upd, Step, Quiet, Send, Blank, InitNode, NoVote, of_message, to_of in *;
+     simpl in *; split_ifs; norm).
+
+(* NEW: a generic witness rule. The first conjunct of the goal fixes the
+   witness by unification against a hypothesis; what remains is ordinary. *)
+Ltac finish :=
+  unfold NodeOK, SlotOK, MessageOK, OptB, OptD, NoBallot, NoDecree in *; goal_apart; norm; saturate; norm; discharge; norm;
+  first [ match goal with
+          | |- exists _, _ /\ _ => match goal with H : _ |- _ => eexists; split; [exact H | crush] end
+          | |- exists _, _ => match goal with H : _ |- _ => eexists; exact H end
+          end
+        | match goal with |- _ \/ _ => first [ left; solve [assumption | close] | right; finish ] end
+        | unfold Priest, Ballot, Decree in *; simpl in *; close ]
+with crush := cases; try solve [contradiction | congruence | discriminate];
+  saturate; norm; next_state; saturate; norm;
+  try solve [assumption | contradiction | congruence]; finish.

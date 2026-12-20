@@ -1,0 +1,10 @@
+[package]
+name = "lister"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+paxos_single = { path = "/Users/marvin/RustroverProjects/dcl/ultrastate/examples/paxos/paxos_single/out/paxos_single" }
+
+[workspace]

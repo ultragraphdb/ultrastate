@@ -1,0 +1,23 @@
+\A x \in net : \E q0 \in Server : <<q0, x.term, x.read>> \in asked
+\A x \in net : \E q0 \in Server, q2 \in Read : <<q0, x.term, q2>> \in asked
+\A x \in net : \E q0 \in Server, q1 \in Term : <<q0, q1, x.read>> \in asked
+\A p \in Server : nodes[p].me = p
+\A x \in net : x.tag = "Check" => <<x.from, x.term, x.read>> \in asked
+\A x \in net : x.tag = "Answer" => <<x.to, x.term, x.read>> \in asked
+\A x \in net : x.tag = "Answer" => <<x.to, x.term, x.read, x.from>> \in still
+\A p \in Server : nodes[p].sent # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in asked
+\A p \in Server : nodes[p].sent # 0 => <<p, nodes[p].term, nodes[p].sent>> \in asked
+\A p \in Server : nodes[p].done # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in asked
+\A p \in Server : nodes[p].done # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done>> \in asked
+\A p \in Server : nodes[p].done # 0 => <<p, nodes[p].term, nodes[p].sent>> \in asked
+\A p \in Server : nodes[p].done # 0 => <<p, nodes[p].term, nodes[p].done>> \in asked
+\A p \in Server : nodes[p].done # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in answered
+\A p \in Server : nodes[p].done # 0 => <<nodes[p].me, nodes[p].term, nodes[p].done>> \in answered
+\A p \in Server : nodes[p].done # 0 => <<p, nodes[p].term, nodes[p].sent>> \in answered
+\A p \in Server : nodes[p].done # 0 => <<p, nodes[p].term, nodes[p].done>> \in answered
+\A p \in Server : nodes[p].index # 0 => <<nodes[p].me, nodes[p].term, nodes[p].sent>> \in asked
+\A p \in Server : nodes[p].index # 0 => <<p, nodes[p].term, nodes[p].sent>> \in asked
+\A p \in Server : \A q \in nodes[p].answers : q = p \/ <<nodes[p].me, nodes[p].term, nodes[p].sent, q>> \in still
+\A p \in Server : \A q \in nodes[p].answers : q = p \/ <<nodes[p].me, nodes[p].term, nodes[p].done, q>> \in still
+\A p \in Server : \A q \in nodes[p].answers : q = p \/ <<p, nodes[p].term, nodes[p].sent, q>> \in still
+\A p \in Server : \A q \in nodes[p].answers : q = p \/ <<p, nodes[p].term, nodes[p].done, q>> \in still

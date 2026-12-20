@@ -1,0 +1,10 @@
+[package]
+name = "lister"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+raft_reads = { path = "/Users/marvin/RustroverProjects/dcl/ultrastate/examples/raft/raft_reads/out/raft_reads" }
+
+[workspace]
