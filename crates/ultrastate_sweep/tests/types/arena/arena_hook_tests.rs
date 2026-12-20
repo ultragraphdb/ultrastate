@@ -52,7 +52,6 @@ fn child() {
 }
 
 #[test]
-#[cfg_attr(miri, ignore = "runs a process")]
 fn what_the_panic_hook_keeps_outlives_the_worlds_explored_after_it() {
     if std::env::var_os(CHILD).is_some() {
         return child();

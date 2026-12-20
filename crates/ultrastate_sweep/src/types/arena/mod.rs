@@ -34,12 +34,7 @@ pub(crate) use arena_hook::wrap_panic_hook;
 pub(crate) use arena_region::{installed, off, on, reset, used};
 
 /// The address space a thread's region takes; pages are used as touched.
-#[cfg(not(miri))]
 pub(crate) const RESERVE: usize = 1 << 32;
-/// The address space a thread's region takes under Miri, which backs a
-/// mapping whole: 16 MiB.
-#[cfg(miri)]
-pub(crate) const RESERVE: usize = 1 << 24;
 
 /// The global allocator of a binary that explores worlds in the arena,
 /// around the allocator `A` that serves everything outside a thread's
