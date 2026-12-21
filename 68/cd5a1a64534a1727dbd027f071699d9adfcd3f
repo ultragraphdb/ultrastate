@@ -1,0 +1,29 @@
+openspec/changes/add-rocq-proof-gate/specs/rocq_proof_gate/spec.md
+  s_43e831c6b336f8::t_2ddf3044f11a21 3-19,21-23,26-27,30-31,38-39,43,45-47,50-51,53-55,58-59,62-63,67,70-71,74-75,78-79,81-82,85-88,90-92,95,99
+openspec/changes/add-rocq-proof-gate/design.md
+  s_43e831c6b336f8::t_f6a0c691fdd408 3-4,8-9,11-12,17-22,25-27,31-101,103-104,106-182,186-193,197-202,206-207
+openspec/changes/add-rocq-proof-gate/specs/ultrastate_receipts/spec.md
+  s_43e831c6b336f8::t_2ddf3044f11a21 4-8,10-12,15-16,18-20,22-24
+openspec/changes/add-rocq-proof-gate/tasks.md
+  s_43e831c6b336f8::t_2ddf3044f11a21 1-48
+openspec/changes/add-rocq-proof-gate/specs/rocq_translation/spec.md
+  s_43e831c6b336f8::t_2ddf3044f11a21 1-53
+openspec/changes/add-rocq-proof-gate/proposal.md
+  s_43e831c6b336f8::t_f6a0c691fdd408 3-4,6-14,18-38,43-46,49-50,54-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "68cd5a1a64534a1727dbd027f071699d9adfcd3f",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "unknown"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
