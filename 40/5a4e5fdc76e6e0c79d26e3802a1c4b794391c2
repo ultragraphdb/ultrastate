@@ -1,0 +1,310 @@
+crates/ultrastate_receipts/src/types/scheduled_receipt/scheduled_receipt_table.rs
+  s_43e831c6b336f8::t_66ba23a44124f9 11,29-35
+  s_43e831c6b336f8::t_8381f14146a469 1-10,12-28,36-70
+crates/ultrastate_receipts/src/errors/usage_error.rs
+  s_43e831c6b336f8::t_1c99be890acf1e 1-27
+crates/ultrastate_receipts/tests/fixtures/python/records/examples/toy/proof/proof.receipt.md.fixture
+  s_43e831c6b336f8::t_abd7e117566738 1-26
+crates/ultrastate_receipts/src/utils/paths.rs
+  s_43e831c6b336f8::t_66ba23a44124f9 21-24,35-37
+  s_43e831c6b336f8::t_11fc4e9fa1f18b 1-20,25-34,38-50
+crates/ultrastate_receipts/src/types/named_line.rs
+  s_43e831c6b336f8::t_c67690468094e3 1-49
+crates/ultrastate_receipts/src/types/mod.rs
+  s_43e831c6b336f8::t_ed47285fd68670 1-18
+crates/ultrastate_receipts/tests/types/checkout/checkout_list_tests.rs
+  s_43e831c6b336f8::t_b2bdc66d1c9209 1-8,10-33,61-72,83-84,90,96-108,125-131,142
+  s_43e831c6b336f8::t_4d02e6542b828b 34-60,109-124
+  s_43e831c6b336f8::t_66ba23a44124f9 9,73-82,85-89,91-95,132-141
+crates/ultrastate_receipts/tests/types/checkout/checkout_adopt_tests.rs
+  s_43e831c6b336f8::t_66ba23a44124f9 20-22,40-44,52-55,71-75,120-123,145-147
+  s_43e831c6b336f8::t_b2bdc66d1c9209 1-19,23-39,45-51,56-70,76-119,124-144,148-150
+crates/ultrastate_receipts/tests/types/status_tests.rs
+  s_43e831c6b336f8::t_192ab237cacde6 1-9,18,23-27,32-35
+  s_43e831c6b336f8::t_66ba23a44124f9 10-17,19-22,28-31
+crates/ultrastate_receipts/src/types/receipt_list/mod.rs
+  s_43e831c6b336f8::t_66ba23a44124f9 32-34,51-53
+  s_43e831c6b336f8::t_44327add76523e 1-31,35-50,54-102
+crates/ultrastate_receipts/src/types/kind.rs
+  s_43e831c6b336f8::t_c67690468094e3 1-66
+crates/ultrastate_receipts/tests/utils/paths_tests.rs
+  s_43e831c6b336f8::t_00f98c92d6aa93 1-13,19-29
+  s_43e831c6b336f8::t_23071bb972e482 30-33,44-45
+  s_43e831c6b336f8::t_66ba23a44124f9 14-18,34-43
+crates/ultrastate_receipts/src/types/crate_receipt/crate_receipt_proof.rs
+  s_43e831c6b336f8::t_a069665602b1b4 1-10,12-22,27-56,61-73,77-89
+  s_43e831c6b336f8::t_66ba23a44124f9 11,23-26,57-60,74-76
+crates/ultrastate_receipts/tests/types/mod.rs
+  s_43e831c6b336f8::t_eeb7bbf5792e33 1-7
+  s_43e831c6b336f8::t_00abb51b6f5094 9-10
+  s_43e831c6b336f8::t_ac224ff3c83ad9 8,11-27
+crates/ultrastate_receipts/tests/types/record/record_tests.rs
+  s_43e831c6b336f8::t_c3f1276ba721ca 1-5,7-14,19-63,69-77,82
+  s_43e831c6b336f8::t_66ba23a44124f9 6,15-18,64-68,78-81
+crates/ultrastate_receipts/tests/utils/pins_tests.rs
+  s_43e831c6b336f8::t_00f98c92d6aa93 1-27,32-37,46-64,69-79,84,89-90
+  s_43e831c6b336f8::t_66ba23a44124f9 28-31,38-45,65-68,80-83,85-88
+crates/ultrastate_receipts/tests/types/checkout/checkout_targets_tests.rs
+  s_43e831c6b336f8::t_b2bdc66d1c9209 1-8,10-16,27-34,40-47,53,58-80,85,90-102,107-114,125-134
+  s_43e831c6b336f8::t_66ba23a44124f9 9,17-26,35-39,48-52,54-57,81-84,86-89,103-106,115-124
+crates/ultrastate_receipts/src/types/status.rs
+  s_43e831c6b336f8::t_c67690468094e3 1-44
+crates/ultrastate_receipts/tests/utils/hash_tests.rs
+  s_43e831c6b336f8::t_00f98c92d6aa93 1-12,17-24,33-77,86-92,97-99,104-121,126-127,132-142
+  s_43e831c6b336f8::t_66ba23a44124f9 13-16,25-32,78-85,93-96,100-103,122-125,128-131
+  s_43e831c6b336f8::t_23071bb972e482 143-151
+crates/ultrastate_receipts/src/utils/pins.rs
+  s_43e831c6b336f8::t_66ba23a44124f9 11
+  s_43e831c6b336f8::t_a1a8d9f6f2b620 1-10,12-28,31-36,40,44-53,55-56,58-81
+  s_43e831c6b336f8::t_188ea97f84aaaf 29-30,37-39,41-43,54,57
+crates/ultrastate_receipts/tests/fixtures/python/records/conformance/scheduled.receipt.md.fixture
+  s_43e831c6b336f8::t_abd7e117566738 1-37
+crates/ultrastate_receipts/tests/fixtures/python/records/examples/toy/out/toy_far.exploration.md.fixture
+  s_43e831c6b336f8::t_abd7e117566738 1-16
+crates/ultrastate_receipts/tests/types/record/mod.rs
+  s_43e831c6b336f8::t_c3f1276ba721ca 1-9
+crates/ultrastate_receipts/src/bin/ultrastate_receipts.rs
+  s_43e831c6b336f8::t_ed47285fd68670 1-43
+crates/ultrastate_receipts/src/types/crate_receipt/mod.rs
+  s_43e831c6b336f8::t_b2e9d5bceeaa65 1-21,23-96,101,106-138,142-155,157-163,169,193-211,216-224,231-237
+  s_43e831c6b336f8::t_66ba23a44124f9 22,97-100,102-105,139-141,164-168,212-215,225-230
+  s_43e831c6b336f8::t_6f5a2b6de4c3ac 156,170-192
+crates/ultrastate_receipts/src/types/checkout/checkout_targets.rs
+  s_43e831c6b336f8::t_7c3f854375606d 1-60,63-69,75-85,91
+  s_43e831c6b336f8::t_3f6426ab5c6a14 61-62
+  s_43e831c6b336f8::t_66ba23a44124f9 70-74,86-90
+crates/ultrastate_receipts/tests/types/scheduled_receipt/mod.rs
+  s_43e831c6b336f8::t_ac224ff3c83ad9 1-7
+crates/ultrastate_receipts/src/types/checkout/mod.rs
+  s_43e831c6b336f8::t_b91d5b3aebbfe3 1-52,59-84
+  s_43e831c6b336f8::t_66ba23a44124f9 53-58
+crates/ultrastate_receipts/tests/fixtures/python/records/examples/plain/out/plain.receipt.md.fixture
+  s_43e831c6b336f8::t_abd7e117566738 1-15
+crates/ultrastate_receipts/src/utils/tla_scan.rs
+  s_43e831c6b336f8::t_7ec5be0ee4d0ca 1-132,134,136-138,160-172
+  s_43e831c6b336f8::t_eb9572cf7d006b 133,135,139-159
+crates/ultrastate_receipts/tests/mod.rs
+  s_43e831c6b336f8::t_ed47285fd68670 1-6
+  s_43e831c6b336f8::t_ac224ff3c83ad9 11-12
+  s_43e831c6b336f8::t_eeb7bbf5792e33 7-8,13-14,17
+  s_43e831c6b336f8::t_00f98c92d6aa93 15-16
+  s_43e831c6b336f8::t_a8ec1fe7e6aa8d 9-10
+crates/ultrastate_receipts/tests/utils_tests/toy_checkout.rs
+  s_43e831c6b336f8::t_d07f087e90024e 266-296,363,366
+  s_43e831c6b336f8::t_ec396b4dbfb66d 306
+  s_43e831c6b336f8::t_192ab237cacde6 196
+  s_43e831c6b336f8::t_6df7b3f5eb888b 1-13,15,17-133,202-203,225-234,238-243,249,254-265,297-305,311,316,321-323,336,357,362,367
+  s_43e831c6b336f8::t_66ba23a44124f9 16,151-154,183-194,198-200,235-237,244-248,250-253,307-310,312-315,317-320,324-335,337-356,358-361,364-365
+  s_43e831c6b336f8::t_2bc3759c94c097 134-150,155-161
+  s_43e831c6b336f8::t_2ce2bcb27dd596 14,162-182,195,197,201
+  s_43e831c6b336f8::t_12f49997b44444 204-224
+crates/ultrastate_receipts/src/errors/receipt_error.rs
+  s_43e831c6b336f8::t_1c99be890acf1e 1-52
+crates/ultrastate_receipts/tests/types/checkout/checkout_stale_tests.rs
+  s_43e831c6b336f8::t_12f49997b44444 6,8,171
+  s_43e831c6b336f8::t_66ba23a44124f9 9,12-16,106-109,111-114
+  s_43e831c6b336f8::t_4d02e6542b828b 46-55,60-77,82-92,119-134,139-165
+  s_43e831c6b336f8::t_094479999f53d1 1-5,7,10-11,17-45,56-59,78-81,93-105,110,115-118,135-138,166-170,172-176
+crates/ultrastate_receipts/tests/types/list_row_tests.rs
+  s_43e831c6b336f8::t_192ab237cacde6 1-8,10-13,18-28,33-34,39-41
+  s_43e831c6b336f8::t_66ba23a44124f9 9,14-17,29-32,35-38
+crates/ultrastate_receipts/tests/types/spec_paths/mod.rs
+  s_43e831c6b336f8::t_905e6b486fd6c8 1-7
+crates/ultrastate_receipts/tests/types/crate_receipt/crate_receipt_proof_tests.rs
+  s_43e831c6b336f8::t_66ba23a44124f9 9,13-15,22-25,27-30,32-43,50-69,72-75,82,84-85,87,89-90,93,95-96,98-105,107-108
+  s_43e831c6b336f8::t_d07f087e90024e 83,88,94,106
+  s_43e831c6b336f8::t_69977337927210 31,71
+  s_43e831c6b336f8::t_a6f4cf9f7a30e7 1-8,10-12,16-21,26,44-49,70,76-81,86,91-92,97,109
+crates/ultrastate_receipts/tests/utils/mod.rs
+  s_43e831c6b336f8::t_00f98c92d6aa93 1-19
+crates/ultrastate_receipts/tests/types/command/command_write_tests.rs
+  s_43e831c6b336f8::t_66ba23a44124f9 6,9,13-17,37-40,51-55,64-67,69-73,82-83,93-104,126-129,137-144,146-149,158-163,166-169,175-181,183-187,189-192,194-197,205-216,220-225,229-234
+  s_43e831c6b336f8::t_d07f087e90024e 77-79,123-125
+  s_43e831c6b336f8::t_256f237a5314a8 74-75
+  s_43e831c6b336f8::t_00abb51b6f5094 1-5,7-8,10-12,18-36,41-50,56-63,68,76,80-81,84-92,105-122,130-136,145,150-157,164-165,170-174,182,188,193,198-204,217-219,226-228,235-236
+crates/ultrastate_receipts/src/types/proof_record/mod.rs
+  s_43e831c6b336f8::t_e099efa10c69a6 161-163
+  s_43e831c6b336f8::t_fc747c6682564f 1-19,21-60,66-99,105-125,129,135-160,164-180,186-203
+  s_43e831c6b336f8::t_66ba23a44124f9 20,61-65,100-104,126-128,130-134,181-185
+crates/ultrastate_receipts/tests/fixtures/python/check.txt
+  s_43e831c6b336f8::t_abd7e117566738 1-19
+crates/ultrastate_receipts/tests/bin/mod.rs
+  s_43e831c6b336f8::t_a8ec1fe7e6aa8d 1-7
+crates/ultrastate_receipts/src/types/command/command_run.rs
+  s_43e831c6b336f8::t_66ba23a44124f9 37-42,46-50,78-81,84-88,103-104
+  s_43e831c6b336f8::t_8c6d0b44a38f44 1-10,12-36,43,45,51,53-77,82-83,89-102,105-107,109-129
+  s_43e831c6b336f8::t_410abee5eefb1d 11,44,52,108
+crates/ultrastate_receipts/src/utils/text_files.rs
+  s_43e831c6b336f8::t_0696f6ebae78af 1-44
+crates/ultrastate_receipts/src/types/command/command_write.rs
+  s_43e831c6b336f8::t_410abee5eefb1d 1-10,12-14,16-32,38-81,84-87,93-98,104-108
+  s_43e831c6b336f8::t_66ba23a44124f9 11,15,33-37,82-83,88-92,99-103
+crates/ultrastate_receipts/tests/types/named_line_tests.rs
+  s_43e831c6b336f8::t_192ab237cacde6 1-9,27
+  s_43e831c6b336f8::t_66ba23a44124f9 10-26
+crates/ultrastate_receipts/src/types/spec_paths/mod.rs
+  s_43e831c6b336f8::t_853b60967df035 1-11,13-116,123-124
+  s_43e831c6b336f8::t_66ba23a44124f9 12,117-122
+crates/ultrastate_receipts/src/errors/mod.rs
+  s_43e831c6b336f8::t_1c99be890acf1e 1-10
+crates/ultrastate_receipts/tests/types/checkout/checkout_report_tests.rs
+  s_43e831c6b336f8::t_d07f087e90024e 109-113
+  s_43e831c6b336f8::t_896d4307a897b1 1-7,12-14,20-21,25-31,37-47,52-108,114-118,137-140,156-169,176-182,202-216,219-222,257
+  s_43e831c6b336f8::t_4d02e6542b828b 119-136,141-155,183-201,224-233
+  s_43e831c6b336f8::t_72105322213edb 217
+  s_43e831c6b336f8::t_2ce2bcb27dd596 218
+  s_43e831c6b336f8::t_2bc3759c94c097 223,234-239,244-250,255-256
+  s_43e831c6b336f8::t_66ba23a44124f9 8-11,15-19,22-24,32-36,48-51,170-175,240-243,251-254
+crates/ultrastate_receipts/src/utils/modules.rs
+  s_43e831c6b336f8::t_66ba23a44124f9 12-13,37-41,48-52,107-108
+  s_43e831c6b336f8::t_a1a8d9f6f2b620 1-11,14-36,42-47,53-106,109-116
+crates/ultrastate_receipts/tests/types/command/command_tests.rs
+  s_43e831c6b336f8::t_76a7ed4417a4fa 1-12,17-23,27-33,57-61,106-120,134,159-162,172-174,195-209,215-216
+  s_43e831c6b336f8::t_66ba23a44124f9 13-16,24-26,34-56,62-105,121-133,135-158,163-171,175-194,210-214
+crates/ultrastate_receipts/src/types/checkout/checkout_report.rs
+  s_43e831c6b336f8::t_66ba23a44124f9 50-51,72-76,124-128,134-137,150-155,169-172
+  s_43e831c6b336f8::t_d937c78f13516d 1-38,40,42-49,52-71,77-123,129-133,138-149,156-168,173-175
+  s_43e831c6b336f8::t_eb9572cf7d006b 39,41
+crates/ultrastate_receipts/src/utils/mod.rs
+  s_43e831c6b336f8::t_bccbe8a2efd62c 1-12
+crates/ultrastate_receipts/src/types/command/mod.rs
+  s_43e831c6b336f8::t_d2f3ba812b744e 1-111,116,125-132,139-142,148-159,163-187,191-196,198-218,224-242
+  s_43e831c6b336f8::t_66ba23a44124f9 112-115,117-124,133-138,143-147,160-162,188-190,219-223
+  s_43e831c6b336f8::t_8c6d0b44a38f44 197
+crates/ultrastate_receipts/tests/errors/usage_error_tests.rs
+  s_43e831c6b336f8::t_192ab237cacde6 1-13
+crates/ultrastate_receipts/src/types/checkout/checkout_adopt.rs
+  s_43e831c6b336f8::t_7c3f854375606d 1-11,13,21,48-52,60,64-75,78-93
+  s_43e831c6b336f8::t_3f6426ab5c6a14 12,14-20,22-47,53-59,61-63
+  s_43e831c6b336f8::t_66ba23a44124f9 76-77
+Cargo.toml
+  s_43e831c6b336f8::t_ed47285fd68670 12
+crates/ultrastate_receipts/src/utils/hash.rs
+  s_43e831c6b336f8::t_0696f6ebae78af 1-12,14-87,91-113
+  s_43e831c6b336f8::t_66ba23a44124f9 13,88-90
+crates/ultrastate_receipts/tests/fixtures/python/targets-stale.json
+  s_43e831c6b336f8::t_abd7e117566738 1
+crates/ultrastate_receipts/tests/errors/receipt_error_tests.rs
+  s_43e831c6b336f8::t_192ab237cacde6 1-16,21-22
+  s_43e831c6b336f8::t_66ba23a44124f9 17-20
+crates/ultrastate_receipts/tests/types/spec_paths/spec_paths_tests.rs
+  s_43e831c6b336f8::t_905e6b486fd6c8 1-24,34-39,48-62,67,72-78,87-99,104-107,112-115,123-126
+  s_43e831c6b336f8::t_66ba23a44124f9 25-33,40-47,63-66,68-71,79-86,100-103,108-111,116-122
+crates/ultrastate_receipts/tests/types/scheduled_receipt/scheduled_receipt_tests.rs
+  s_43e831c6b336f8::t_ac224ff3c83ad9 1-7,9-40,45,50-53,67-82,87,92-97,102-105,110-115,123,128-129,133-142,148-151,157-173,179,184-185,191-195,206-209,249-254,263-265,271-279,301-304,321-328,341-351,361-369
+  s_43e831c6b336f8::t_4d02e6542b828b 196-205,210-248,280-300,305-320
+  s_43e831c6b336f8::t_23071bb972e482 370-374,384,389-391
+  s_43e831c6b336f8::t_66ba23a44124f9 8,41-44,46-49,54-66,83-86,88-91,98-101,106-109,116-122,124-127,130-132,143-147,152-156,174-178,180-183,186-190,255-262,266-270,329-340,352-360,375-383,385-388
+crates/ultrastate_receipts/tests/utils/text_files_tests.rs
+  s_43e831c6b336f8::t_00f98c92d6aa93 1-5,7-16,25-42,47-48,53-54,59
+  s_43e831c6b336f8::t_66ba23a44124f9 6,17-24,43-46,49-52,55-58
+crates/ultrastate_receipts/tests/errors/mod.rs
+  s_43e831c6b336f8::t_192ab237cacde6 1-9
+crates/ultrastate_receipts/tests/utils/modules_tests.rs
+  s_43e831c6b336f8::t_00f98c92d6aa93 1-5,7-12,17-21,27-29,39,50-51,56-60,65-67,73-79,81-82,94-97,102-103
+  s_43e831c6b336f8::t_66ba23a44124f9 6,13-16,22-26,30-38,40-49,52-55,61-64,68-72,83-92,98-101
+  s_43e831c6b336f8::t_92bfb72a6743f9 80
+  s_43e831c6b336f8::t_42991ce9052023 93
+crates/ultrastate_receipts/Cargo.toml
+  s_43e831c6b336f8::t_e3329437a8c2f8 1-24
+crates/ultrastate_receipts/tests/fixtures/python/targets-failing-stale.json
+  s_43e831c6b336f8::t_abd7e117566738 1
+crates/ultrastate_receipts/src/types/record/mod.rs
+  s_43e831c6b336f8::t_3dc97dcac0b400 1-86,91-111
+  s_43e831c6b336f8::t_66ba23a44124f9 87-90
+crates/ultrastate_receipts/src/utils/json.rs
+  s_43e831c6b336f8::t_bccbe8a2efd62c 1-33
+crates/ultrastate_receipts/tests/types/crate_receipt/crate_receipt_tests.rs
+  s_43e831c6b336f8::t_66ba23a44124f9 8,11,14-16,25-29,36-47,61-65,67-70,82-85,176-191
+  s_43e831c6b336f8::t_a6f4cf9f7a30e7 1-7,9-10,12-13,17-24,30-35,48-60,66,71-81,86-89,109-112,134-137,161-175,192-195
+  s_43e831c6b336f8::t_4d02e6542b828b 90-108,113-133,138-160
+crates/ultrastate_receipts/src/types/record/record_named.rs
+  s_43e831c6b336f8::t_3dc97dcac0b400 1-15,19-46
+  s_43e831c6b336f8::t_37e09075774305 16-18
+crates/ultrastate_receipts/tests/fixtures/python/targets-all.json
+  s_43e831c6b336f8::t_abd7e117566738 1
+crates/ultrastate_receipts/tests/types/crate_receipt/mod.rs
+  s_43e831c6b336f8::t_a6f4cf9f7a30e7 1-9
+crates/ultrastate_receipts/src/types/checkout/checkout_list.rs
+  s_43e831c6b336f8::t_66ba23a44124f9 18-22,27-31,51-56,69-71
+  s_43e831c6b336f8::t_b91d5b3aebbfe3 1-17,23-26,32-50,57-68,72-76
+crates/ultrastate_receipts/tests/fixtures/python/targets-failing-proofs.json
+  s_43e831c6b336f8::t_abd7e117566738 1
+crates/ultrastate_receipts/tests/types/command/mod.rs
+  s_43e831c6b336f8::t_76a7ed4417a4fa 1-11
+crates/ultrastate_receipts/tests/utils_tests/mod.rs
+  s_43e831c6b336f8::t_66ba23a44124f9 29-31,66-68
+  s_43e831c6b336f8::t_896d4307a897b1 8
+  s_43e831c6b336f8::t_6df7b3f5eb888b 1-7,9-28,32-65,69-70
+crates/ultrastate_receipts/tests/fixtures/python/check-failing.txt
+  s_43e831c6b336f8::t_abd7e117566738 1-31
+crates/ultrastate_receipts/tests/fixtures/python/targets-failing-all.json
+  s_43e831c6b336f8::t_abd7e117566738 1
+crates/ultrastate_receipts/tests/types/command/command_run_tests.rs
+  s_43e831c6b336f8::t_e803d00febfd02 1-11,13-19,28-51,56-63,74-91,97-99,104-113,131-136,144-147,152-163,167,171-176,180-182
+  s_43e831c6b336f8::t_66ba23a44124f9 12,20-27,52-55,64-73,92-96,100-103,114-130,137-143,148-151,164-166,168-170,177-179
+crates/ultrastate_receipts/tests/types/checkout/mod.rs
+  s_43e831c6b336f8::t_094479999f53d1 1-17
+crates/ultrastate_receipts/src/lib.rs
+  s_43e831c6b336f8::t_ed47285fd68670 1-21,23-24,26-28,30-36,38-40
+  s_43e831c6b336f8::t_66ba23a44124f9 22,25,29,37
+crates/ultrastate_receipts/tests/fixtures/python/records/examples/toy/out/toy_other.receipt.md.fixture
+  s_43e831c6b336f8::t_abd7e117566738 1-16
+crates/ultrastate_receipts/tests/types/proof_record/mod.rs
+  s_43e831c6b336f8::t_52a341460c9d5c 1-7
+crates/ultrastate_receipts/src/types/comparison.rs
+  s_43e831c6b336f8::t_c67690468094e3 1-21,27-53
+  s_43e831c6b336f8::t_66ba23a44124f9 22-26
+crates/ultrastate_receipts/tests/types/checkout/checkout_tests.rs
+  s_43e831c6b336f8::t_094479999f53d1 1-15,28-47,52
+  s_43e831c6b336f8::t_66ba23a44124f9 16-27,48-51
+crates/ultrastate_receipts/src/types/list_row.rs
+  s_43e831c6b336f8::t_44327add76523e 1-29,36-90
+  s_43e831c6b336f8::t_66ba23a44124f9 30-35
+crates/ultrastate_receipts/tests/fixtures/python/records/examples/toy/out/toy.receipt.md.fixture
+  s_43e831c6b336f8::t_abd7e117566738 1-16
+crates/ultrastate_receipts/src/types/scheduled_receipt/mod.rs
+  s_43e831c6b336f8::t_66ba23a44124f9 23,91-101,109-113,118-122,143-147,179-182,228-231,240-243
+  s_43e831c6b336f8::t_8381f14146a469 1-22,24-90,102-108,114-117,123-142,148-178,183-227,232-239,244
+crates/ultrastate_receipts/tests/types/kind_tests.rs
+  s_43e831c6b336f8::t_66ba23a44124f9 11-19
+  s_43e831c6b336f8::t_192ab237cacde6 1-10,20-27
+crates/ultrastate_receipts/tests/types/proof_record/proof_record_tests.rs
+  s_43e831c6b336f8::t_23071bb972e482 380-389,394
+  s_43e831c6b336f8::t_66ba23a44124f9 6,22-25,27-30,50-54,60-62,73-77,88-90,100-104,106-123,132-141,144-158,174-176,180-183,204-214,223-226,228-231,239-242,245-248,250-253,256-259,276-279,287-295,297-303,325-333,339-342,352-355,357-368,370-378,390-393
+  s_43e831c6b336f8::t_52a341460c9d5c 1-5,7-21,26,31-49,55-59,63-72,78-87,91-99,105,124-131,142-143,159-173,177-179,184-203,215-222,227,232-238,243-244,249,254-255,260-275,280-286,296,304-324,334-338,343-351,356,369,379
+crates/ultrastate_receipts/tests/utils/tla_scan_tests.rs
+  s_43e831c6b336f8::t_00f98c92d6aa93 1-18,23-25,27-57,62-65
+  s_43e831c6b336f8::t_66ba23a44124f9 19-22,58-61
+  s_43e831c6b336f8::t_42991ce9052023 26
+crates/ultrastate_receipts/tests/types/record/record_named_tests.rs
+  s_43e831c6b336f8::t_c3f1276ba721ca 1-18,28,35-40,49-56,64,66
+  s_43e831c6b336f8::t_905e6b486fd6c8 65
+  s_43e831c6b336f8::t_66ba23a44124f9 19-27,29-34,41-48,57-63
+crates/ultrastate_receipts/tests/utils/json_tests.rs
+  s_43e831c6b336f8::t_00f98c92d6aa93 1-16
+crates/ultrastate_receipts/tests/fixtures/python/targets-proofs.json
+  s_43e831c6b336f8::t_abd7e117566738 1
+crates/ultrastate_receipts/tests/bin/ultrastate_receipts_tests.rs
+  s_43e831c6b336f8::t_25b0ab4fbac5bb 103
+  s_43e831c6b336f8::t_a8ec1fe7e6aa8d 1-45,52-61,79-87,96,101-102,108-109,114-122,127-129,142-151,154-158
+  s_43e831c6b336f8::t_66ba23a44124f9 46-51,62-78,88-95,97-100,104-107,110-113,123-126,130-141,152-153
+Cargo.lock
+  s_43e831c6b336f8::t_85ac40c1fc9453 1140-1146
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "405a4e5fdc76e6e0c79d26e3802a1c4b794391c2",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
