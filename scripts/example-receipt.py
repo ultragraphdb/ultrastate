@@ -21,9 +21,11 @@ Exits with the status of the first step that fails.
 """
 import argparse
 
-import receipts
 import spec_paths
 from example_crates import ROOT, build, generator_of, step, target_folder
+
+# The list of the errors the checks refuse, which the check binary names in the receipt.
+CHECKS = "conformance/refused/checks.txt"
 
 
 def main():
@@ -51,7 +53,7 @@ def main():
     release = generated if args.config else target_folder() / "release"
     receipt = [release / f"{args.name}_check", "receipt",
                f"--receipt={spec_paths.read(ROOT / args.example)['out'] / args.name}.receipt.md",
-               f"--refused={ROOT / receipts.CHECKS}"]
+               f"--refused={ROOT / CHECKS}"]
     if args.control:
         receipt.append(f"--control={generated / f'{bug}_check'}")
     if args.threads:

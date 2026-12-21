@@ -24,7 +24,6 @@ spec = importlib.util.spec_from_file_location("proof_gate", SCRIPTS / "proof-gat
 gate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gate)
 text = gate.tla_text
-records = gate.proof_records
 
 OMITTED = '''Omitted proof at File "./M.tla", line 3, characters 3-9
 File "./M.tla", line 1, character 1 to line 7, character 4:
@@ -258,7 +257,7 @@ class RunTests(unittest.TestCase):
         return self.root / "examples" / name / "proof/proof.receipt.md"
 
     def status(self, name):
-        return records.compare(self.root / "examples" / name, self.root)
+        return gate.status_of(self.root / "examples" / name)
 
     def proved_examples(self):
         return sorted({name.split("/")[0] for name in self.proved})
@@ -268,7 +267,7 @@ class RunTests(unittest.TestCase):
         self.assertEqual(sorted(self.proved), ["a/P", "a/Q", "b/P", "b/Q"])
         self.assertEqual([self.status(name) for name in "ab"], [("current", [])] * 2)
         body = self.record("a").read_text(encoding="utf-8")
-        self.assertEqual([(kind, name) for kind, name, _ in gate.receipts.named(body)],
+        self.assertEqual([(kind, name) for kind, name, _ in gate.named(body)],
                          [("Proof", "P.tla"), ("Proof", "Q.tla"), ("Module", "L.tla"),
                           ("Module", "S.tla"), ("Version", "tlapm"), ("Version", "tla-rs"),
                           ("Refused errors", "conformance/refused/proofs.txt")])
@@ -384,6 +383,17 @@ class RunTests(unittest.TestCase):
                 self.during = lambda: None
                 (self.root / "examples/a/proof/R.tla").unlink(missing_ok=True)
 
+    def test_a_pin_that_cannot_be_read_stops_the_gate_or_its_record(self):
+        self.write("Cargo.toml", "")
+        code, out = self.run_gate()
+        self.assertEqual(code, "proof gate: Cargo.toml pins 0 commits of tla-rs, not one")
+        self.write("Cargo.toml", 'tla-tools-x = { git = "g", rev = "abc1" }\n')
+        self.during = lambda: self.write("Cargo.toml", "")
+        code, out = self.run_gate()
+        self.assertEqual(code, 1)
+        self.assertIn("a: no record: Cargo.toml pins 0 commits of tla-rs, not one", out)
+        self.assertFalse(self.record("a").exists())
+
     def test_an_example_with_a_module_left_out_gets_no_record(self):
         self.module("examples/a/proof/more/R.tla")
         code, out = self.run_gate()
@@ -396,7 +406,60 @@ class RunTests(unittest.TestCase):
 class ListTests(unittest.TestCase):
     def test_the_list_the_fixtures_and_the_gate_hold_the_same_cases(self):
         folders = {folder.name for folder in gate.FIXTURES.iterdir() if folder.name != "spec"}
-        self.assertEqual(records.case_problems(gate.REFUSALS, folders), [])
+        self.assertEqual(gate.case_problems(gate.REFUSALS, folders, gate.ROOT), [])
+
+
+class CaseTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = pathlib.Path(folder.name)
+        self.file = self.root / "conformance/refused/proofs.txt"
+        self.file.parent.mkdir(parents=True)
+
+    def problems(self, body, cases=("a", "b"), folders=("a", "b")):
+        self.file.write_text(body, encoding="utf-8")
+        return gate.case_problems(cases, folders, self.root)
+
+    def test_the_same_cases_in_all_three(self):
+        self.assertEqual(self.problems("# a note\n\na\tone\nb\ttwo\n"), [])
+
+    def test_a_case_missing_in_one_place(self):
+        listed = "a\tone\nb\ttwo\n"
+        self.assertEqual(self.problems("a\tone\n"), ["b is not in conformance/refused/proofs.txt"])
+        self.assertEqual(self.problems(listed, cases=["a"]), ["b is not in the gate's REFUSALS"])
+        self.assertEqual(self.problems(listed, folders=["a"]), ["b is not in the fixtures"])
+
+    def test_a_line_that_is_not_a_case_and_its_error(self):
+        for line in ("b", "b\t", "b\ttwo\tthree"):
+            with self.subTest(line):
+                self.assertEqual(len(self.problems(f"a\tone\n{line}\n")), 1)
+        self.assertEqual(self.problems("a\tone\nb\ttwo\nb\tthree\n"),
+                         ["conformance/refused/proofs.txt names b more than once"])
+
+    def test_no_list(self):
+        self.assertEqual(gate.case_problems(["a"], ["a"], self.root),
+                         ["no conformance/refused/proofs.txt"])
+
+
+class RecordTextTests(unittest.TestCase):
+    def test_a_proof_without_assumptions_says_so(self):
+        self.assertIn("rest on no assumption", gate.text_of("e", {"P": 1}, []))
+
+    def test_the_sources_take_the_place_of_one_whole_line(self):
+        lines = gate.text_of("e", {"P": 1}, ["PAssumptions"]).split("\n")
+        self.assertEqual(lines.count(gate.SOURCES), 1)
+        self.assertIn("in `PAssumptions`.", "\n".join(lines))
+
+    def test_what_changed_between_two_readings(self):
+        before = [("Module", "S.tla", "1"), ("Version", "tlapm", "a")]
+        self.assertEqual(gate.changed(before, list(before)), [])
+        after = [("Module", "S.tla", "2"), ("Module", "L.tla", "3"), ("Version", "tlapm", "a")]
+        self.assertEqual(gate.changed(before, after), ["Module `L.tla`", "Module `S.tla`"])
+
+    def test_the_named_lines_of_a_record(self):
+        body = "# R\n- Proof `P.tla`: `1`\n- Core `c`: `2`\n - Module `M.tla`: `3`\n- Version `tlapm`: `a`\n"
+        self.assertEqual(gate.named(body), [("Proof", "P.tla", "1"), ("Version", "tlapm", "a")])
 
 
 if __name__ == "__main__":

@@ -3,7 +3,8 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-//! The checkout of `scripts/tests/receipt_checkout.py`, with the records the Python wrote for it.
+//! A checkout with a receipt or record of each kind, whose records the Python scripts wrote under
+//! `tests/fixtures/python`.
 //!
 //! The example `toy` has a committed crate `toy`, a crate `toy_other` that is not committed, a
 //! further model `toy_far` and a proof; the example `plain` has a committed crate and no proof.

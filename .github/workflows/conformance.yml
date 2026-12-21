@@ -65,7 +65,7 @@ jobs:
           path: ~/.cargo/bin/tla-rs
           key: tla-rs-${{ runner.os }}-${{ env.TLA_RS_REV }}-${{ env.RUST_VERSION }}
       - name: Toolchain
-        if: steps.cache.outputs.cache-hit != 'true'
+        # Also for the tests of the scripts, which run the binary ultrastate_receipts.
         run: |
           rustup toolchain install "${RUST_VERSION}" --profile minimal --component rustfmt
           rustup default "${RUST_VERSION}"
@@ -96,6 +96,10 @@ jobs:
           path: ${{ env.KEPT }}
           key: receipts-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: receipts-
+      - name: Toolchain
+        run: |
+          rustup toolchain install "${RUST_VERSION}" --profile minimal
+          rustup default "${RUST_VERSION}"
       - name: Compare
         id: compare
         env:
@@ -127,6 +131,10 @@ jobs:
         with:
           path: ${{ env.KEPT }}
           key: ${{ needs.compare.outputs.kept }}
+      - name: Toolchain
+        run: |
+          rustup toolchain install "${RUST_VERSION}" --profile minimal --component rustfmt
+          rustup default "${RUST_VERSION}"
       - name: Take over the current ones
         # In the index, so that the step `New receipts` finds what the target writes.
         run: |
@@ -139,11 +147,6 @@ jobs:
         with:
           path: ~/.cargo/bin/tla-rs
           key: tla-rs-${{ runner.os }}-${{ env.TLA_RS_REV }}-${{ env.RUST_VERSION }}
-      - name: Toolchain
-        if: steps.tla-rs.outputs.cache-hit != 'true'
-        run: |
-          rustup toolchain install "${RUST_VERSION}" --profile minimal --component rustfmt
-          rustup default "${RUST_VERSION}"
       - name: tla-rs at the pinned commit
         if: >-
           (matrix.target == 'conformance' || matrix.target == 'conformance-all') &&

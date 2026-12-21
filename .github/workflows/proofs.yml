@@ -29,9 +29,9 @@ on:
     paths:
       - "conformance/fixtures/proofs/**"
       - "conformance/refused/proofs.txt"
+      - "crates/ultrastate_receipts/**"
       - "scripts/proof-gate.py"
-      - "scripts/proof_records.py"
-      - "scripts/receipts.py"
+      - "scripts/receipt_binary.py"
       - "scripts/spec_paths.py"
       - "scripts/tla_text.py"
       - "scripts/watchdog.py"
@@ -41,9 +41,9 @@ on:
     paths:
       - "conformance/fixtures/proofs/**"
       - "conformance/refused/proofs.txt"
+      - "crates/ultrastate_receipts/**"
       - "scripts/proof-gate.py"
-      - "scripts/proof_records.py"
-      - "scripts/receipts.py"
+      - "scripts/receipt_binary.py"
       - "scripts/spec_paths.py"
       - "scripts/tla_text.py"
       - "scripts/watchdog.py"
@@ -91,6 +91,10 @@ jobs:
           path: ${{ env.KEPT }}
           key: proof-records-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: proof-records-
+      - name: Toolchain
+        run: |
+          rustup toolchain install "${RUST_VERSION}" --profile minimal
+          rustup default "${RUST_VERSION}"
       - name: Compare
         id: compare
         env:
@@ -124,6 +128,11 @@ jobs:
         with:
           path: ${{ env.KEPT }}
           key: ${{ needs.compare.outputs.kept }}
+      - name: Toolchain
+        # The binary ultrastate_receipts compares and writes the records.
+        run: |
+          rustup toolchain install "${RUST_VERSION}" --profile minimal
+          rustup default "${RUST_VERSION}"
       - name: Take over the current ones
         # In the index, so that the step `New receipts` finds what the gate writes.
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -144,8 +153,6 @@ jobs:
       - name: tla-rs at the pinned commit
         if: steps.tla-rs.outputs.cache-hit != 'true'
         run: |
-          rustup toolchain install "${RUST_VERSION}" --profile minimal
-          rustup default "${RUST_VERSION}"
           cargo install --locked --git https://github.com/bbcvc/tla-rs \
             --rev "${{ steps.pins.outputs.tla_rs }}" tla-tools
       - name: Cached tlapm

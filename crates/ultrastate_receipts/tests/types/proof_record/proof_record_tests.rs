@@ -10,7 +10,7 @@ use crate::utils_tests::Scratch;
 const PATHS: &str = "spec = spec\nconfig = spec/config\nlib = spec/lib\npaper = paper\nout = out\n";
 const PROSE: &str = "# Proof record of `e`\n\n## Sources\n\n{sources}\n\nThe end.\n";
 
-/// The checkout of `proof_records_tests.py`: one example with a proof, its record not written.
+/// A checkout of one example with a proof, its record not written.
 struct Example {
     scratch: Scratch,
 }
