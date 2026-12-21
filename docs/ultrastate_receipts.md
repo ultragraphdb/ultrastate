@@ -9,6 +9,8 @@ The binary `ultrastate_receipts` does this comparison and writes the records. Ul
 `make check-receipts` and `scripts/proof-gate.py` call it, and another repository can install it
 from a pinned commit and run it on its own checkout with `--root`.
 
+[Generating a component in another repository](another_repository.md) shows the steps before it.
+
 ## Installing it
 
 ```sh

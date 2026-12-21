@@ -162,7 +162,8 @@ target/release/gen --multiple_out_files --check_crate --folder_out_name=paxos_si
 ```
 
 To specify a protocol of your own, start from [the examples' method](examples/README.md) and the
-[subset of TLA+](openspec/specs/tla_core/spec.md) the generator accepts.
+[subset of TLA+](openspec/specs/tla_core/spec.md) the generator accepts. To keep the specification and the crates in
+a repository of your own, follow [this guide](docs/another_repository.md).
 
 ## Status
 

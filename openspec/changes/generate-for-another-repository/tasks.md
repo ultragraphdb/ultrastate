@@ -20,6 +20,6 @@
 
 ## 4. Finish
 
-- [ ] 4.1 CI's regeneration check: the examples' output unchanged
-- [ ] 4.2 `docs/`: how another repository generates, checks and proves a component
-- [ ] 4.3 `make format && make fix && make build`; `make test` left to CI
+- [x] 4.1 CI's regeneration check: the examples' output unchanged
+- [x] 4.2 `docs/`: how another repository generates, checks and proves a component
+- [x] 4.3 `make format && make fix && make build`; `make test` left to CI
