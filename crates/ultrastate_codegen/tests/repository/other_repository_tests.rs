@@ -109,6 +109,31 @@ fn write_repository(root: &Path) {
     }
 }
 
+/// Adds the generated crates to the lock file of the repository `root`, with UltraState's crates
+/// from this checkout. Without these entries cargo asks the git repository that a manifest names
+/// although the workspace patches it, and an offline build fails where cargo holds no clone of it.
+/// Every manifest is afterwards as the generator wrote it.
+fn lock(root: &Path) {
+    let file = root.join("verify/table/out/table_model_check/Cargo.toml");
+    let generated = std::fs::read_to_string(&file).unwrap();
+    let source = "git = \"https://github.com/ultragraphdb/ultrastate\", branch = \"main\"";
+    let mut local = String::new();
+    for line in generated.lines() {
+        let name = line.split(' ').next().unwrap_or_default();
+        let path = format!("path = \"{}\"", own(&format!("crates/{name}")));
+        local.push_str(&line.replace(source, &path));
+        local.push('\n');
+    }
+    assert_ne!(local, generated, "the check crate names UltraState by git");
+    std::fs::write(&file, local).unwrap();
+    let _metadata = run(
+        root,
+        env!("CARGO"),
+        &["metadata", "--offline", "--format-version", "1"],
+    );
+    std::fs::write(&file, generated).unwrap();
+}
+
 /// The repository, with the two cores and the check crate generated and built.
 fn repository() -> &'static Path {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
@@ -133,6 +158,7 @@ fn repository() -> &'static Path {
         generate("Table.cfg", &checked, "verify/table/out");
         let shipped = ["--folder_out_name=table"];
         generate("TableProduction.cfg", &shipped, "crates");
+        lock(&root);
         build(&root);
         root
     })
