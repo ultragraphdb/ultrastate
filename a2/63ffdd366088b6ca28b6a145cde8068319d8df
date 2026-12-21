@@ -1,0 +1,200 @@
+crates/ultrastate_receipts/tests/types/gate/runner_tests.rs
+  s_43e831c6b336f8::t_47dc1c1bc01900 103-105
+  s_43e831c6b336f8::t_36865440509b38 1-95,106-170
+  s_43e831c6b336f8::t_2fd5bb8640d668 96-102
+crates/ultrastate_receipts/src/types/checkout/checkout_targets.rs
+  s_43e831c6b336f8::t_b9026231e1c1e7 8,22,24-25,29,35,37,63-70,89-94
+  s_43e831c6b336f8::t_1212f521a60e24 95-96
+crates/ultrastate_receipts/src/types/rocq_source.rs
+  s_43e831c6b336f8::t_21876e27e93eb2 1-27
+crates/ultrastate_receipts/src/types/command/mod.rs
+  s_43e831c6b336f8::t_1212f521a60e24 157,271-281
+  s_43e831c6b336f8::t_b9026231e1c1e7 21-22,61-62,70-71,86-87,159,180,190
+  s_43e831c6b336f8::t_23984b8490c0c8 35-37
+  s_43e831c6b336f8::t_242acc265d387b 282-283
+crates/ultrastate_receipts/src/types/rocq_text/mod.rs
+  s_43e831c6b336f8::t_21876e27e93eb2 1-165
+crates/ultrastate_receipts/src/types/gate/caps.rs
+  s_43e831c6b336f8::t_23984b8490c0c8 1-42
+crates/ultrastate_receipts/src/bin/ultrastate_receipts.rs
+  s_43e831c6b336f8::t_b9026231e1c1e7 10-11,13
+crates/ultrastate_receipts/tests/types/rocq_source_tests.rs
+  s_43e831c6b336f8::t_4ac33c59900f2b 1-23
+crates/ultrastate_receipts/tests/types/rocq_proof/mod.rs
+  s_43e831c6b336f8::t_4ac33c59900f2b 1-11
+crates/ultrastate_receipts/src/types/rocq_proof/mod.rs
+  s_43e831c6b336f8::t_21876e27e93eb2 1-51,53-55,64-96
+  s_43e831c6b336f8::t_b9026231e1c1e7 56-63
+  s_43e831c6b336f8::t_23984b8490c0c8 52
+crates/ultrastate_receipts/tests/types/command/command_tests.rs
+  s_43e831c6b336f8::t_61d8a798a3b281 36-39,44-45,51-52,71-72,79-80,94-95,189,245-282
+  s_43e831c6b336f8::t_66ba56b653bc6d 283-284
+crates/ultrastate_receipts/tests/types/rocq_record/rocq_record_accept_tests.rs
+  s_43e831c6b336f8::t_4ac33c59900f2b 1-35,39-83,88-96,99-112
+  s_43e831c6b336f8::t_36865440509b38 36-38,86-87,97-98
+  s_43e831c6b336f8::t_653850a762c688 84-85
+crates/ultrastate_receipts/tests/types/gate/job_report_tests.rs
+  s_43e831c6b336f8::t_36865440509b38 1-26
+crates/ultrastate_receipts/tests/utils_tests/processes.rs
+  s_43e831c6b336f8::t_36865440509b38 1-48
+crates/ultrastate_receipts/tests/types/rocq_claim/rocq_claim_parse_tests.rs
+  s_43e831c6b336f8::t_4ac33c59900f2b 1-58
+crates/ultrastate_receipts/tests/types/rocq_subject_tests.rs
+  s_43e831c6b336f8::t_4ac33c59900f2b 1-35
+crates/ultrastate_receipts/tests/types/gate/group_tests.rs
+  s_43e831c6b336f8::t_36865440509b38 1-89
+crates/ultrastate_receipts/src/lib.rs
+  s_43e831c6b336f8::t_21876e27e93eb2 12-16,25,29,36-41,49
+crates/ultrastate_receipts/src/types/gate/sample.rs
+  s_43e831c6b336f8::t_23984b8490c0c8 1-63
+crates/ultrastate_receipts/tests/types/gate/caps_tests.rs
+  s_43e831c6b336f8::t_36865440509b38 1-19
+crates/ultrastate_receipts/src/types/rocq_claim/rocq_claim_parse.rs
+  s_43e831c6b336f8::t_393e1bf5f7baf0 1-89
+crates/ultrastate_receipts/src/types/checkout/checkout_report.rs
+  s_43e831c6b336f8::t_1212f521a60e24 198
+  s_43e831c6b336f8::t_36865440509b38 179-183
+  s_43e831c6b336f8::t_b9026231e1c1e7 10,169,176-178,184-197
+crates/ultrastate_receipts/tests/types/rocq_record/rocq_record_tests.rs
+  s_43e831c6b336f8::t_36865440509b38 23-27,44-48,52-53,110-111,113-117,127-130,157-160
+  s_43e831c6b336f8::t_4ac33c59900f2b 1-22,28-43,49-51,54-109,112,118-126,131-156,161
+crates/ultrastate_receipts/src/types/rocq_proof/rocq_proof_files.rs
+  s_43e831c6b336f8::t_7d09a1a66d447d 12,69,77-86
+  s_43e831c6b336f8::t_21876e27e93eb2 1-11,13-68,70-76,87-123
+crates/ultrastate_receipts/src/types/command/command_run.rs
+  s_43e831c6b336f8::t_36865440509b38 14-16
+  s_43e831c6b336f8::t_b9026231e1c1e7 30-40,47-51,112-114,129-130
+crates/ultrastate_receipts/src/types/rocq_proof/rocq_proof_compare.rs
+  s_43e831c6b336f8::t_21876e27e93eb2 1-61
+crates/ultrastate_receipts/tests/types/rocq_proof/rocq_proof_compare_tests.rs
+  s_43e831c6b336f8::t_4ac33c59900f2b 1-36,42-47,78-79,95-108,113-123,132-133,139-147,172-177,180-186,195-212,215-245,248-257,266-273,276-283,299-300,304-312,315-336,345-356
+  s_43e831c6b336f8::t_1e7a12dd282b7c 262-265,301-303
+  s_43e831c6b336f8::t_36865440509b38 37-41,48-77,80-94,109-112,124-131,134-138,148-171,178-179,187-194,213-214,246-247,260-261,274-275,284-298,313-314,337-344
+  s_43e831c6b336f8::t_653850a762c688 258-259
+crates/ultrastate_receipts/src/types/kind.rs
+  s_43e831c6b336f8::t_393e1bf5f7baf0 9-10,21-22,27-28,35,40,43,55,58
+docs/ultrastate_receipts.md
+  s_43e831c6b336f8::t_1212f521a60e24 38-41,46,63,74-75,78-79,82,85-86,105-106,123-157,160-163
+  s_43e831c6b336f8::t_025e7ec4c14eb8 158-159
+  s_43e831c6b336f8::t_c7bdaeb8304f78 164
+crates/ultrastate_receipts/src/types/rocq_record/mod.rs
+  s_43e831c6b336f8::t_3cfca46b35e081 154
+  s_43e831c6b336f8::t_36865440509b38 16-18,150-153,182
+  s_43e831c6b336f8::t_21876e27e93eb2 1-15,19-149,155-181,183-199
+crates/ultrastate_receipts/src/types/mod.rs
+  s_43e831c6b336f8::t_21876e27e93eb2 10,17-24
+crates/ultrastate_receipts/tests/types/kind_tests.rs
+  s_43e831c6b336f8::t_393e1bf5f7baf0 16,19
+crates/ultrastate_receipts/src/types/gate/job.rs
+  s_43e831c6b336f8::t_23984b8490c0c8 1-52
+crates/ultrastate_receipts/tests/types/gate/runner_parent_tests.rs
+  s_43e831c6b336f8::t_36865440509b38 1-88
+crates/ultrastate_receipts/src/types/rocq_text/rocq_text_write.rs
+  s_43e831c6b336f8::t_36865440509b38 38-40,43-45
+  s_43e831c6b336f8::t_b9026231e1c1e7 92
+  s_43e831c6b336f8::t_21876e27e93eb2 1-37,41-42,46-91,93-100
+crates/ultrastate_receipts/src/types/rocq_values/mod.rs
+  s_43e831c6b336f8::t_21876e27e93eb2 1-48,50-100,102-111
+  s_43e831c6b336f8::t_a1dc8b68831c9f 49
+  s_43e831c6b336f8::t_36865440509b38 101
+crates/ultrastate_receipts/src/types/gate/runner.rs
+  s_43e831c6b336f8::t_61d8a798a3b281 62
+  s_43e831c6b336f8::t_de3b6bca2c96b8 173,177
+  s_43e831c6b336f8::t_a1dc8b68831c9f 9,140
+  s_43e831c6b336f8::t_23984b8490c0c8 1-8,10-61,63-139,141-172,174-176,178-237
+crates/ultrastate_receipts/tests/utils/pins_tests.rs
+  s_43e831c6b336f8::t_1212f521a60e24 144
+  s_43e831c6b336f8::t_4ac33c59900f2b 6,130-143
+crates/ultrastate_receipts/src/types/checkout/mod.rs
+  s_43e831c6b336f8::t_23984b8490c0c8 67-68,71
+  s_43e831c6b336f8::t_b9026231e1c1e7 10-12,22,30-32,40,63,69-70,72-74,98-106
+  s_43e831c6b336f8::t_1212f521a60e24 107
+crates/ultrastate_receipts/tests/types/checkout/checkout_rocq_tests.rs
+  s_43e831c6b336f8::t_4ac33c59900f2b 1-26,28,30-36,39-40,47,51-59,64-71,76-80,83-100,105-112,117-121,125-130
+  s_43e831c6b336f8::t_36865440509b38 27,29,37-38,41-46,48-50,60-63,72-75,81-82,101-104,113-116,122-124
+crates/ultrastate_receipts/tests/utils_tests/toy_rocq.rs
+  s_43e831c6b336f8::t_36865440509b38 27-30,38-41,43-46
+  s_43e831c6b336f8::t_39b713b8735a3c 1-26,31-37,42,47-196
+crates/ultrastate_receipts/src/types/record/mod.rs
+  s_43e831c6b336f8::t_1212f521a60e24 112
+  s_43e831c6b336f8::t_393e1bf5f7baf0 96,104-110
+  s_43e831c6b336f8::t_b0f1defb599fca 111
+crates/ultrastate_receipts/tests/types/gate/job_tests.rs
+  s_43e831c6b336f8::t_36865440509b38 1-15
+crates/ultrastate_receipts/src/types/rocq_claim/rocq_claim_display.rs
+  s_43e831c6b336f8::t_393e1bf5f7baf0 1-39
+crates/ultrastate_receipts/tests/types/rocq_proof/rocq_proof_files_tests.rs
+  s_43e831c6b336f8::t_653850a762c688 101,104-107
+  s_43e831c6b336f8::t_4ac33c59900f2b 1-45,50-62,66-72,81-98,102,111-113
+  s_43e831c6b336f8::t_5fa875d30a7017 103
+  s_43e831c6b336f8::t_36865440509b38 46-49,63-65,73-80,99-100
+  s_43e831c6b336f8::t_025e7ec4c14eb8 108-110
+crates/ultrastate_receipts/tests/types/gate/mod.rs
+  s_43e831c6b336f8::t_4ac33c59900f2b 1-17
+crates/ultrastate_receipts/src/types/gate/mod.rs
+  s_43e831c6b336f8::t_23984b8490c0c8 1-27
+crates/ultrastate_receipts/src/types/checkout/checkout_list.rs
+  s_43e831c6b336f8::t_b9026231e1c1e7 25
+crates/ultrastate_receipts/tests/types/rocq_claim/mod.rs
+  s_43e831c6b336f8::t_4ac33c59900f2b 1-9
+crates/ultrastate_receipts/src/types/proof_record/mod.rs
+  s_43e831c6b336f8::t_393e1bf5f7baf0 132,135
+crates/ultrastate_receipts/tests/types/mod.rs
+  s_43e831c6b336f8::t_61d8a798a3b281 13-14,25-35
+  s_43e831c6b336f8::t_1212f521a60e24 36
+crates/ultrastate_receipts/tests/types/rocq_record/mod.rs
+  s_43e831c6b336f8::t_4ac33c59900f2b 1-9
+crates/ultrastate_receipts/tests/utils_tests/mod.rs
+  s_43e831c6b336f8::t_61d8a798a3b281 10,16
+  s_43e831c6b336f8::t_36865440509b38 8
+crates/ultrastate_receipts/src/types/gate/job_end.rs
+  s_43e831c6b336f8::t_23984b8490c0c8 1-17
+crates/ultrastate_receipts/src/types/rocq_subject.rs
+  s_43e831c6b336f8::t_393e1bf5f7baf0 1-49
+crates/ultrastate_receipts/src/types/gate/group.rs
+  s_43e831c6b336f8::t_4a908056de5d13 27
+  s_43e831c6b336f8::t_23984b8490c0c8 1-26,28-77,79-81,83-165
+  s_43e831c6b336f8::t_a1dc8b68831c9f 78,82
+crates/ultrastate_receipts/src/types/rocq_pending.rs
+  s_43e831c6b336f8::t_21876e27e93eb2 1-41
+crates/ultrastate_receipts/tests/types/rocq_pending_tests.rs
+  s_43e831c6b336f8::t_36865440509b38 14-15,21-28
+  s_43e831c6b336f8::t_4ac33c59900f2b 1-13,16-20,29-31
+crates/ultrastate_receipts/tests/types/checkout/checkout_targets_tests.rs
+  s_43e831c6b336f8::t_61d8a798a3b281 132
+  s_43e831c6b336f8::t_36865440509b38 134-137
+crates/ultrastate_receipts/src/utils/pins.rs
+  s_43e831c6b336f8::t_1212f521a60e24 143-144
+  s_43e831c6b336f8::t_393e1bf5f7baf0 6-7,17-19,132-142
+crates/ultrastate_receipts/src/types/rocq_claim/mod.rs
+  s_43e831c6b336f8::t_21876e27e93eb2 14,26,106-109,111,119-122
+  s_43e831c6b336f8::t_393e1bf5f7baf0 1-13,15-25,27-105,110,112-113,115-118,123-150
+  s_43e831c6b336f8::t_101e1069e6293d 114
+crates/ultrastate_receipts/tests/types/rocq_proof/rocq_proof_tests.rs
+  s_43e831c6b336f8::t_4ac33c59900f2b 1-46
+crates/ultrastate_receipts/src/types/gate/job_report.rs
+  s_43e831c6b336f8::t_23984b8490c0c8 1-62
+crates/ultrastate_receipts/tests/types/rocq_claim/rocq_claim_tests.rs
+  s_43e831c6b336f8::t_36865440509b38 59-62,93-97
+  s_43e831c6b336f8::t_4ac33c59900f2b 1-58,63-92,98-117
+crates/ultrastate_receipts/tests/types/checkout/mod.rs
+  s_43e831c6b336f8::t_4ac33c59900f2b 13-14
+openspec/changes/add-rocq-proof-gate/tasks.md
+  s_43e831c6b336f8::t_6f3c00cb307004 36-38,42-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a263ffdd366088b6ca28b6a145cde8068319d8df",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
