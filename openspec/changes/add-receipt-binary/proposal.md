@@ -22,9 +22,13 @@ another repository can install and pin, as it pins tla-rs.
 - **Records unchanged:** every committed receipt and record stays byte for byte as it is and stays current. The migration
   is checked by comparing the Python and the Rust answers on the whole repository before the Python is removed.
 - **Rocq proof records:** a record holds one entry per proved lemma, the SHA-256 of the lemma's file with the Rocq
-  version. `rocq-known <file>` answers whether that exact text is recorded as proved, so a driver skips it;
+  version, and the SHA-256 of every file of the shared Rocq library the lemmas build on. `rocq-known <file>` answers
+  whether that exact text, on that exact library, is recorded as proved, so a driver skips it;
   `rocq-record <file>` adds the entry after Rocq accepted the file. Only a proof that Rocq accepted is recorded: a
   failure or a run stopped by a resource cap is never stored.
+- **Prerequisite:** the shared Rocq library (constructs, the generic tactic, protocol-family lemmas), extracted from the
+  experiment before the Rocq records are built, so that the records cover it from their first entry. A lemma whose
+  library changed is never taken as proved: a library change could otherwise pass a lemma unseen.
 - **Another repository:** every command takes `--root`; the binary finds specifications by `config.path` below it and
   reads the receipt list and the lists of refused errors from that root. It installs with `cargo install` from a pinned
   commit.

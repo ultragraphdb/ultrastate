@@ -31,10 +31,13 @@
 
 ## 5. Rocq proof records
 
-- [ ] 5.1 The Rocq record: one line per lemma file, the Rocq version, the refused proofs list, sealed
+- [ ] 5.0 Prerequisite: the shared Rocq library is extracted from `experiments/rocq/` and has its place in the repository
+- [ ] 5.1 The Rocq record: one line per lemma file, one per shared library file, the Rocq version, the refused proofs
+  list, sealed
 - [ ] 5.2 `rocq-known FILE` and `rocq-record FILE`, dropping lines of lemma files that no longer exist
-- [ ] 5.3 Tests: an unchanged lemma known, a changed tactic makes every lemma new, another Rocq version, a stricter
-  proofs list, nothing recorded for a failed or capped compile
+- [ ] 5.3 Tests: an unchanged lemma known, a changed tactic makes every lemma new, a changed, added or removed library
+  file makes every lemma new, another Rocq version, a stricter proofs list, nothing recorded for a failed or capped
+  compile
 
 ## 6. Another repository
 

@@ -63,10 +63,14 @@ fixture holds one record of each kind with its inputs, so the agreement stays pi
 
 **Rocq records.** One record per proof folder, `proof/rocq.receipt.md`, in the same format: a line
 `- Lemma \`<file name>\`: \`<sha256 of the file>\`` per proved lemma, a line `- Version \`rocq\`: \`<version>\``, the
-SHA-256 of `conformance/refused/proofs.txt`, and the sealing line. A lemma file is self-contained (translation,
-definitions, tactic, statement), so its hash is the exact key: changing one tactic rule makes every lemma that includes it
-new, and changing one conjunct makes only its lemmas new. `rocq-known` compares the file's hash and the installed Rocq
-version (`rocq --version`) with the record. `rocq-record` is called by the driver only after `rocq compile` exited 0;
+SHA-256 of `conformance/refused/proofs.txt`, a line `- Library \`<path>\`: \`<sha256>\`` per file of the shared Rocq
+library, and the sealing line. A lemma file holds its translation, invariant definitions and statement, and imports the
+shared library (constructs such as finite sets, majorities and `CHOOSE`, the generic tactic, protocol-family lemmas), so
+its key is its own hash together with the library's: changing one conjunct makes only its lemmas new, and changing any
+library file makes every lemma new. Taking the whole library, not the files a lemma happens to import, is deliberate: it
+costs reruns when the library changes, and in exchange no change below a lemma can leave it recorded as proved.
+`rocq-known` compares the file's hash, every library file's hash and the installed Rocq version (`rocq --version`) with
+the record; the library folder is given with `--library DIR` and every `.v` file below it counts, in sorted order. `rocq-record` is called by the driver only after `rocq compile` exited 0;
 nothing records a failure or a cap, since a capped proof is unknown, not false. A changed Rocq version makes every entry
 stale.
 
@@ -97,7 +101,7 @@ binary; files under 400 lines, private fields, static dispatch, no allocation co
 3. Implement `write`; reproduce every committed record byte for byte.
 4. Switch `check-receipts.py`, `proof-gate.py` and `example-receipt.py` to the binary; remove the Python modules and
    move their tests.
-5. Add the Rocq commands.
+5. Add the Rocq commands, after the shared Rocq library exists (it is extracted on `explore-rocq-from-tla`).
 
 Rollback: revert the change; the records are unchanged, so the Python reads them again.
 
@@ -107,3 +111,5 @@ Rollback: revert the change; the records are unchanged, so the Python reads them
   `--root` here, and its task for those scripts is closed by this change.
 - Where the Rocq record lives for an external repository whose proofs are not under `proof/`; the first user (Longshore)
   decides.
+- Where the shared Rocq library lives in UltraState, and how an external repository pins it; decided when it is
+  extracted from the experiment.
