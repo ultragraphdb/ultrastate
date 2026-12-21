@@ -67,6 +67,8 @@ fn a_pin_line_as_the_pattern_reads_it() {
             Some("ab"),
         ),
         ("tla-tools-x = { rev = \"ab\", rev = \"zz\" }\n", Some("ab")),
+        ("tla-tools-x = { rev = \"\" }\n", None),
+        ("tla-tools-x = { rev = \"ab\", rev = \"\" }\n", Some("ab")),
     ];
     for (text, wanted) in cases {
         let _file = scratch.put("Cargo.toml", text);

@@ -84,7 +84,7 @@ impl Gate {
             .lines()
             .find(|line| line.starts_with(&format!("{id}\t")))
             .unwrap();
-        let (folder, libraries) = if id == "First" {
+        let (folder, libraries) = if id != "Second" {
             (
                 root.join("conformance/m"),
                 vec![root.join("conformance/lib")],
@@ -388,4 +388,35 @@ fn the_later_of_two_rows_of_an_id_counts() {
     );
     gate.record(&BOTH);
     assert_eq!(gate.compare().0, Status::Current);
+}
+
+#[test]
+fn an_entry_starts_below_its_heading() {
+    let gate = Gate::new();
+    // The heading `## LongModel123` and its line break are as long as the line `- Row `a`: `b``
+    // and its own.
+    let long = "LongModel123";
+    let _model = gate
+        .scratch
+        .put(&format!("conformance/m/{long}.tla"), &module(long, ""));
+    let _config = gate
+        .scratch
+        .put(&format!("conformance/m/{long}.cfg"), "SPECIFICATION Spec\n");
+    let table = gate.scratch.read(TABLE);
+    let added = row(long, "conformance/m", "scheduled", 13, "-");
+    let _table = gate.scratch.put(TABLE, &format!("{table}{added}\n"));
+    gate.record(&["First", long, "Second"]);
+    assert_eq!(gate.compare().0, Status::Current);
+    let text = gate.scratch.read(ScheduledReceipt::FILE);
+    let body = &text[..text.rfind("Content: ").unwrap()];
+    let heading = format!("## {long}\n");
+    let above = body.replacen(
+        &format!("\n\n{heading}"),
+        &format!("\n- Row `a`: `b`\n{heading}"),
+        1,
+    );
+    let _file = gate
+        .scratch
+        .put(ScheduledReceipt::FILE, &Record::seal(&above).unwrap());
+    assert_eq!(gate.compare().2, ["First"]);
 }

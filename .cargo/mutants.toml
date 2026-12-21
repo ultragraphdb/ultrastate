@@ -31,11 +31,29 @@
 # numbers and the digest, which the explorer's walk and budgets rest on, and
 # the simulated disk, where a wrong offset or a flipped condition yields
 # bytes that look plausible rather than a crash.
+#
+# In ultrastate_receipts: the hashing and the comparison, where a wrong
+# byte or a flipped condition yields a record that looks current rather
+# than an error: the hashes, the record's format, the modules a model
+# reaches, the pins, and each kind of record's comparison and the report.
 examine_globs = [
     "crates/ultrastate_statechart/src/types/graph/graph_check.rs",
     "crates/ultrastate_statechart/src/types/graph/graph_rules.rs",
     "crates/ultrastate_statechart/src/utils/check.rs",
     "crates/ultrastate_sim/src/**/*.rs",
+    "crates/ultrastate_receipts/src/types/checkout/*.rs",
+    "crates/ultrastate_receipts/src/types/crate_receipt/*.rs",
+    "crates/ultrastate_receipts/src/types/proof_record/*.rs",
+    "crates/ultrastate_receipts/src/types/receipt_list/*.rs",
+    "crates/ultrastate_receipts/src/types/record/*.rs",
+    "crates/ultrastate_receipts/src/types/scheduled_receipt/*.rs",
+    "crates/ultrastate_receipts/src/types/list_row.rs",
+    "crates/ultrastate_receipts/src/utils/hash.rs",
+    "crates/ultrastate_receipts/src/utils/modules.rs",
+    "crates/ultrastate_receipts/src/utils/paths.rs",
+    "crates/ultrastate_receipts/src/utils/pins.rs",
+    "crates/ultrastate_receipts/src/utils/text_files.rs",
+    "crates/ultrastate_receipts/src/utils/tla_scan.rs",
     "crates/ultrastate_sweep/src/traits/consistency_tester.rs",
     "crates/ultrastate_sweep/src/traits/model.rs",
     "crates/ultrastate_sweep/src/traits/sequential_spec.rs",
@@ -135,6 +153,14 @@ build_timeout_multiplier = 50.0
 #       's|^ *"\(crates/ultrastate_sweep/[^"]*\)",$|--file=\1|p' \
 #       .cargo/mutants.toml) | sort > all.txt
 #   comm -13 kept.txt all.txt
+#
+# and for ultrastate_receipts, its globs above:
+#
+#   cargo mutants --list -p ultrastate_receipts | sort > kept.txt
+#   cargo mutants --list -p ultrastate_receipts --no-config $(sed -n \
+#       's|^ *"\(crates/ultrastate_receipts/[^"]*\)",$|--file=\1|p' \
+#       .cargo/mutants.toml) | sort > all.txt
+#   comm -13 kept.txt all.txt
 exclude_re = [
     # `j = up + 1` as `j = up * 1` starts the scan for states between a
     # parent and its child at the parent's own row, which `within` accepts
@@ -195,4 +221,13 @@ exclude_re = [
     # `u64`s, which `write_u64` takes, and never calls `write`; the tests
     # pass with it.
     'replace <impl Hasher for KeyHasher>::write with \(\)$',
+    # ultrastate_receipts.
+    #
+    # `Candidate::scheduled` as `true`: adoption also takes a receipt with
+    # fewer stale rows, and only the receipt of the scheduled models has
+    # any. `with_stale_rows` is called in `ScheduledReceipt::compare` alone
+    # (three calls); every other comparison is `Comparison::new`, whose
+    # stale rows are empty, so `fewer` is false for every other candidate.
+    # With the condition dropped, the crate's 157 tests pass.
+    "replace Candidate<'_>::scheduled -> bool with true$",
 ]

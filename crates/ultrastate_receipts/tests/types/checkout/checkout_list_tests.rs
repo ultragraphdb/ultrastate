@@ -140,3 +140,22 @@ fn the_rows_in_the_lists_order() {
         ]
     );
 }
+
+#[test]
+fn a_target_is_a_word_that_a_colon_follows() {
+    let checkout = ToyCheckout::new();
+    checkout.append("makefile", "verify-plain = 1\n:\n\tnothing\n");
+    for (old, new, sentence) in [
+        (
+            "verify-receipt-plain",
+            "verify-plain",
+            "has no target `verify-plain`",
+        ),
+        ("\treceipt-plain\t", "\t\t", "has no target ``"),
+    ] {
+        checkout.replace(ReceiptList::FILE, old, new);
+        let error = ReceiptList::read(checkout.root()).unwrap_err().to_string();
+        assert!(error.contains(sentence), "{error}");
+        checkout.replace(ReceiptList::FILE, new, old);
+    }
+}

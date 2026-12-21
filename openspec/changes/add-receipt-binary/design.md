@@ -21,11 +21,10 @@ rerun only when its text changed.
 - One implementation of the record format, the hashes and the comparison, in Rust, as a library and a binary.
 - Every committed receipt and record stays byte for byte as it is, and `make check-receipts` answers as before.
 - Any repository can install the binary from a pinned commit and run it with `--root`.
-- Rocq proof records with one entry per lemma, so an unchanged lemma is never compiled again.
 
 **Non-Goals:**
-- Running tlapm, tla-rs, Rocq or the check crates. `proof-gate.py` and `example-receipt.py` keep that; a Rocq proof
-  driver is a later change.
+- Running tlapm, tla-rs, Rocq or the check crates. `proof-gate.py` and `example-receipt.py` keep that.
+- Rocq proof records: they move to `add-rocq-proof-gate`, with the gate that uses them.
 - Changing the generated check crates' receipt templates.
 - Publishing to crates.io.
 - Pinning in Longshore; that is Longshore's change.
@@ -54,25 +53,15 @@ fixture holds one record of each kind with its inputs, so the agreement stays pi
 |---|---|---|
 | `check [--root R]` | compares every record, prints the report, exits 1 on the conditions `make check-receipts` fails on | `check-receipts.py` |
 | `stale [--root R] [--targets stale\|all\|proofs]` | one line of JSON for a workflow's matrix | `check-receipts.py --targets` |
-| `adopt FOLDER` | adds an example's receipt to the list | `check-receipts.py --adopt` |
-| `write KIND FILE --name N=PATH…` | hashes the named files and seals the record | `receipts.write` and the text builders |
-| `rocq-known FILE` | exit 0 when the lemma file's exact text is recorded as proved, 1 otherwise | new |
-| `rocq-record FILE` | adds the lemma's entry after Rocq accepted it | new |
+| `adopt FOLDER` | takes over each kept receipt or record that is current where the checkout's is not | `check-receipts.py --adopt` |
+| `status FILE` | the status of one receipt or record, and its problems | `proof_records.compare` in `proof-gate.py` |
+| `write proof EXAMPLE [--module NAME]… [--print]` | seals the proof record from the gate's text on standard input, with what the proofs rest on | `proof_records.sources`, `receipts.write` |
+| `write named FILE SOURCE…` | seals FILE from the text on standard input, a named line per `--file`, `--core`, `--value`, `--text` or `--pin` | `receipts.write` |
 
-`check-receipts.py` stays as a thin wrapper so the make target and CI keep their names, as the makefile calls scripts.
-
-**Rocq records.** One record per proof folder, `proof/rocq.receipt.md`, in the same format: a line
-`- Lemma \`<file name>\`: \`<sha256 of the file>\`` per proved lemma, a line `- Version \`rocq\`: \`<version>\``, the
-SHA-256 of `conformance/refused/proofs.txt`, a line `- Library \`<path>\`: \`<sha256>\`` per file of the shared Rocq
-library, and the sealing line. A lemma file holds its translation, invariant definitions and statement, and imports the
-shared library (constructs such as finite sets, majorities and `CHOOSE`, the generic tactic, protocol-family lemmas), so
-its key is its own hash together with the library's: changing one conjunct makes only its lemmas new, and changing any
-library file makes every lemma new. Taking the whole library, not the files a lemma happens to import, is deliberate: it
-costs reruns when the library changes, and in exchange no change below a lemma can leave it recorded as proved.
-`rocq-known` compares the file's hash, every library file's hash and the installed Rocq version (`rocq --version`) with
-the record; the library folder is given with `--library DIR` and every `.v` file below it counts, in sorted order. `rocq-record` is called by the driver only after `rocq compile` exited 0;
-nothing records a failure or a cap, since a capped proof is unknown, not false. A changed Rocq version makes every entry
-stale.
+`check-receipts.sh` takes the place of `check-receipts.py` as a thin wrapper, so the make target and CI keep their
+options, as the makefile calls scripts.
+The writer keeps a record's prose: the text on standard input holds one whole line `{sources}`, which `write` replaces
+with the named lines before it seals the text.
 
 **Another repository.** `--root` defaults to the current directory's repository root (the nearest folder with
 `conformance/`). Specifications are found by `config.path` below the root, as `spec_paths.py` does; the receipt list and
@@ -80,7 +69,7 @@ the refused lists are read from the root. Pins are read as today: tla-rs from th
 `scripts/proof-gate.py`; a repository without a pin gets "no pin" in the report, not a failure.
 
 **Code layout.** By the workspace's conventions: `src/errors/` (one file per error), `src/types/` (`Record`,
-`NamedLine`, `Status`, `CoreHash`, `RocqRecord`, `ReceiptList`), `src/utils/` (hashing, scanner), `src/bin/` for the
+`NamedLine`, `Status`, `CoreHash`, `ReceiptList`), `src/utils/` (hashing, scanner), `src/bin/` for the
 binary; files under 400 lines, private fields, static dispatch, no allocation concerns (not a data path).
 
 ## Risks / Trade-offs
@@ -89,8 +78,6 @@ binary; files under 400 lines, private fields, static dispatch, no allocation co
   migration check over the whole repository, and fixtures of each record kind with hashes computed by the Python.
 - [Two implementations while migrating] → the switch happens in one change; the Python modules are removed in the same
   change once the agreement holds.
-- [The Rocq record grows with every lemma ever proved, including lemmas whose text later changed] → `rocq-record` drops
-  entries whose file no longer exists or has another hash; the record holds only the current lemmas.
 - [External repositories without UltraState's layout] → `--root` plus finding specifications by `config.path`; the
   report says what it could not find instead of failing on it.
 
@@ -101,7 +88,6 @@ binary; files under 400 lines, private fields, static dispatch, no allocation co
 3. Implement `write`; reproduce every committed record byte for byte.
 4. Switch `check-receipts.py`, `proof-gate.py` and `example-receipt.py` to the binary; remove the Python modules and
    move their tests.
-5. Add the Rocq commands, after the shared Rocq library exists (it is extracted on `explore-rocq-from-tla`).
 
 Rollback: revert the change; the records are unchanged, so the Python reads them again.
 
@@ -109,7 +95,3 @@ Rollback: revert the change; the records are unchanged, so the Python reads them
 
 - Whether `generate-for-another-repository` lands first; if so, its `--root` for the receipt scripts becomes the binary's
   `--root` here, and its task for those scripts is closed by this change.
-- Where the Rocq record lives for an external repository whose proofs are not under `proof/`; the first user (Longshore)
-  decides.
-- Where the shared Rocq library lives in UltraState, and how an external repository pins it; decided when it is
-  extracted from the experiment.

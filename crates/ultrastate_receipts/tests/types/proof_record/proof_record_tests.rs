@@ -321,7 +321,7 @@ fn names_the_checkout_cannot_give() {
     example.record(&["S", "L"]);
     let text = example.scratch.read("examples/e/proof/proof.receipt.md");
     let body = &text[..text.rfind("Content: ").unwrap()];
-    let more = "- Version `other`: `1`\n- Core `c`: `1`\n- Refused errors `x`: `1`\n";
+    let more = "- Version `other`: `1`\n- Core `c`: `1`\n- Refused errors `Cargo.toml`: `1`\n";
     let _file = example.scratch.put(
         "examples/e/proof/proof.receipt.md",
         &Record::seal(&format!("{body}{more}")).unwrap(),
@@ -329,7 +329,7 @@ fn names_the_checkout_cannot_give() {
     example.assert_stale(&[
         "Version `other` is not in",
         "Core `c` is not in",
-        "Refused errors `x` is not in",
+        "Refused errors `Cargo.toml` is not in",
     ]);
 }
 

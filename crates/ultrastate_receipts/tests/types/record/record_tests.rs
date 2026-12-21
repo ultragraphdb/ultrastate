@@ -80,3 +80,51 @@ fn a_difference_shortens_by_characters() {
         ["Version `v` differs: the receipt names αααααααααααα, the checkout has β"]
     );
 }
+
+#[test]
+fn a_committed_record_of_each_kind_is_sealed_and_names_its_sources() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let kinds = |list: &[Kind]| list.to_vec();
+    let records = [
+        (
+            "examples/paxos/paxos_single/out/paxos_single.receipt.md",
+            kinds(&[
+                Kind::Configuration,
+                Kind::Module,
+                Kind::Core,
+                Kind::Version,
+                Kind::RefusedErrors,
+            ]),
+        ),
+        (
+            "examples/raft/raft_reads/out/raft_reads_terms.exploration.md",
+            kinds(&[
+                Kind::Configuration,
+                Kind::Module,
+                Kind::Core,
+                Kind::Version,
+                Kind::RefusedErrors,
+            ]),
+        ),
+        (
+            "examples/paxos/paxos_single/proof/proof.receipt.md",
+            kinds(&[
+                Kind::Proof,
+                Kind::Module,
+                Kind::Version,
+                Kind::RefusedErrors,
+            ]),
+        ),
+    ];
+    for (path, wanted) in records {
+        let record = Record::read(&root.join(path)).unwrap().unwrap();
+        assert_eq!(record.edited(), None, "{path}");
+        let mut found: Vec<Kind> = record
+            .named()
+            .iter()
+            .map(ultrastate_receipts::NamedLine::kind)
+            .collect();
+        found.dedup();
+        assert_eq!(found, wanted, "{path}");
+    }
+}

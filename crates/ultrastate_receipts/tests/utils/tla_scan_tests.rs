@@ -43,6 +43,7 @@ fn the_code_lies_between_the_header_and_the_end() {
     assert_eq!(module_code("---- MODULEM ----x"), "---- MODULEM ----x");
     assert_eq!(module_code("---- MODULE M ---x"), "---- MODULE M ---x");
     assert_eq!(module_code("---- MODUL"), "---- MODUL");
+    assert_eq!(module_code("---- MODULE -----x"), "---- MODULE -----x");
 }
 
 #[test]
