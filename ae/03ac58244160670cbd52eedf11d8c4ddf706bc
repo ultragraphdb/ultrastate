@@ -1,0 +1,19 @@
+crates/ultrastate_codegen/tests/repository/other_repository_tests.rs
+  s_43e831c6b336f8::t_4ed30872721947 112-136,161
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ae03ac58244160670cbd52eedf11d8c4ddf706bc",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
