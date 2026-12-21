@@ -1,0 +1,164 @@
+(* The library for TLA+'s CHOOSE of a greatest element over a finite set. *)
+Lemma max_exists : forall (l : list Z) (h : Z -> bool) (g : Z -> Z), (exists a, In a l /\ h a = true) ->
+  exists a, In a l /\ h a = true /\ forall b, In b l -> h b = true -> g b <= g a.
+Proof.
+  induction l as [|x l IH]; intros h g [a [Ha Hh]]; [destruct Ha|].
+  destruct (existsb h l) eqn:E.
+  - apply existsb_exists in E. destruct (IH h g E) as [m [Hm [Hhm Hmax]]].
+    destruct (h x) eqn:Ex; [destruct (Z.le_gt_cases (g x) (g m))|].
+    + exists m. split; [right; exact Hm|]. split; [exact Hhm|]. intros b [<-|Hb] Hb2; [lia | apply Hmax; assumption].
+    + exists x. split; [left; reflexivity|]. split; [exact Ex|]. intros b [<-|Hb] Hb2; [lia|]. specialize (Hmax b Hb Hb2). lia.
+    + exists m. split; [right; exact Hm|]. split; [exact Hhm|]. intros b [<-|Hb] Hb2; [congruence | apply Hmax; assumption].
+  - exists x. destruct Ha as [<-|Ha].
+    + split; [left; reflexivity|]. split; [exact Hh|]. intros b [<-|Hb] Hb2; [lia|].
+      assert (existsb h l = true) by (apply existsb_exists; eauto). congruence.
+    + assert (existsb h l = true) by (apply existsb_exists; eauto). congruence.
+Qed.
+Lemma least_exists : forall (P : Z -> bool) n, 0 <= n -> P n = true ->
+  exists m, 0 <= m <= n /\ P m = true /\ forall x, 0 <= x < m -> P x = false.
+Proof.
+  intros P n Hn. apply (Z_lt_induction (fun n => 0 <= n -> P n = true -> exists m, 0 <= m <= n /\ P m = true /\ forall x, 0 <= x < m -> P x = false)); [| exact Hn | exact Hn].
+  clear n Hn. intros n IH Hn HP.
+  destruct (existsb P (zr 0 (n - 1))) eqn:E.
+  - apply existsb_exists in E. destruct E as [y [Hy Hpy]]. apply zr_in in Hy.
+    destruct (IH y ltac:(lia) ltac:(lia) Hpy) as [m [Hm [Hpm Hl]]]. exists m. split; [lia|]. split; assumption.
+  - exists n. split; [lia|]. split; [exact HP|]. intros x Hx. destruct (P x) eqn:Ex; [|reflexivity].
+    assert (existsb P (zr 0 (n - 1)) = true) by (apply existsb_exists; exists x; rewrite zr_in; split; [lia | exact Ex]). congruence.
+Qed.
+Lemma find_true : forall (f : Z -> bool) l x, In x l -> f x = true -> exists y, find f l = Some y.
+Proof. intros f l x Hx Hf. destruct (find f l) eqn:E; [eauto|]. rewrite (find_none f l E x Hx) in Hf. discriminate. Qed.
+Lemma maxvote_is : forall s r, NodeOK s -> Priest r -> HasBal s r = true ->
+  Ballot (MaxVoteBal s) /\
+  (forall p, Priest p -> HasBal s p = true -> bal (prevVotes s p) <= MaxVoteBal s) /\
+  exists q, Priest q /\ HasBal s q = true /\ bal (prevVotes s q) = MaxVoteBal s /\ dec (prevVotes s q) = MaxVoteDec s.
+Proof.
+  intros s r Hs Hr Hh. unfold NodeOK, SlotOK, OptB, OptD in Hs. destruct Hs as [_ [_ [_ [_ [_ [_ [Hv _]]]]]]].
+  assert (Hb : forall p, Priest p -> HasBal s p = true -> Ballot (bal (prevVotes s p))).
+  { intros p Hp Hhp. unfold HasBal, NoBallot in Hhp. apply andb_true_iff in Hhp. destruct Hhp as [_ Hn].
+    apply negb_true_iff, Z.eqb_neq in Hn. destruct (Hv p Hp) as [H1 _]. unfold Ballot. lia. }
+  destruct (max_exists priests (HasBal s) (fun p => bal (prevVotes s p))) as [m [Hm [Hhm Hmax]]].
+  { exists r. rewrite priests_in. split; assumption. }
+  rewrite priests_in in Hm.
+  set (P := fun x => existsb (fun p => HasBal s p && (bal (prevVotes s p) =? x)) priests &&
+                     forallb (fun p => negb (HasBal s p) || (bal (prevVotes s p) <=? x)) priests).
+  assert (HP : forall x, P x = true ->
+    (exists p, Priest p /\ HasBal s p = true /\ bal (prevVotes s p) = x) /\
+    (forall p, Priest p -> HasBal s p = true -> bal (prevVotes s p) <= x)).
+  { intros x Hx. unfold P in Hx. apply andb_true_iff in Hx. destruct Hx as [H1 H2]. split.
+    - apply existsb_exists in H1. destruct H1 as [p [Hp Hq]]. apply andb_true_iff in Hq. destruct Hq as [Hq1 Hq2].
+      exists p. rewrite priests_in in Hp. apply Z.eqb_eq in Hq2. auto.
+    - intros p Hp Hhp. rewrite forallb_forall in H2. specialize (H2 p (proj2 (priests_in p) Hp)).
+      rewrite Hhp in H2. simpl in H2. apply Z.leb_le. exact H2. }
+  assert (HPm : P (bal (prevVotes s m)) = true).
+  { unfold P. apply andb_true_iff. split.
+    - apply existsb_exists. exists m. rewrite priests_in, Hhm, Z.eqb_refl. auto.
+    - apply forallb_forall. intros p Hp. destruct (HasBal s p) eqn:E; [|reflexivity]. simpl. apply Z.leb_le.
+      apply (Hmax p Hp E). }
+  assert (HMB : P (MaxVoteBal s) = true /\ Ballot (MaxVoteBal s)).
+  { unfold MaxVoteBal. assert (Ee : existsb (HasBal s) priests = true) by (apply existsb_exists; exists r; rewrite priests_in; auto).
+    rewrite Ee. destruct (find_true P ballots (bal (prevVotes s m))) as [y Hy].
+    { unfold ballots. rewrite zr_in. apply (Hb m Hm Hhm). } { exact HPm. }
+    unfold choose. fold P. rewrite Hy. apply find_some in Hy. destruct Hy as [Hy1 Hy2]. unfold ballots in Hy1.
+    rewrite zr_in in Hy1. split; [exact Hy2 | unfold Ballot; lia]. }
+  destruct HMB as [HMB HBal]. destruct (HP _ HMB) as [Hex Hle].
+  split; [exact HBal|]. split; [exact Hle|].
+  set (top := fun p => HasBal s p && (bal (prevVotes s p) =? MaxVoteBal s)).
+  destruct Hex as [p0 [Hp0 [Hh0 Hb0]]].
+  destruct (least_exists top p0 ltac:(unfold Priest in Hp0; lia)) as [q [Hq [Htq Hlq]]].
+  { unfold top. rewrite Hh0, Hb0, Z.eqb_refl. reflexivity. }
+  set (F := fun p => top p && forallb (fun x => negb (top x)) (zr 0 (p - 1))).
+  assert (HFq : F q = true).
+  { unfold F. rewrite Htq. simpl. apply forallb_forall. intros x Hx. rewrite zr_in in Hx. rewrite (Hlq x ltac:(lia)). reflexivity. }
+  unfold MaxVoteDec. cbv zeta. destruct (MaxVoteBal s =? NoBallot) eqn:E; [apply Z.eqb_eq in E; unfold NoBallot, Ballot in *; lia|].
+  unfold choose. match goal with |- context [find ?G priests] => change G with F end.
+  destruct (find F priests) as [z|] eqn:Ef.
+  - apply find_some in Ef. destruct Ef as [Hz1 Hz2]. rewrite priests_in in Hz1.
+    unfold F in Hz2. apply andb_true_iff in Hz2. destruct Hz2 as [Htz _]. unfold top in Htz. apply andb_true_iff in Htz.
+    destruct Htz as [Htz1 Htz2]. apply Z.eqb_eq in Htz2. exists z. auto.
+  - exfalso. rewrite (find_none F priests Ef q ltac:(rewrite priests_in; unfold Priest in *; lia)) in HFq. discriminate.
+Qed.
+(* The Paxos lemma: a majority of reports, each a promise for ballot b, shows
+   the decree that the highest reported vote carries (any decree if none) safe
+   at b. The counterpart of ReportsShowSafe in the TLAPS proof. *)
+Lemma maj_subset : forall a b, subsetb a b = true -> majb a = true -> majb b = true.
+Proof.
+  intros a b Hs Ha. unfold majb, card in *. apply Z.ltb_lt in Ha. apply Z.ltb_lt.
+  assert (length (filter a priests) <= length (filter b priests))%nat; [|lia].
+  unfold subsetb in Hs. rewrite forallb_forall in Hs. clear Ha. induction priests as [|x l IH]; [simpl; lia|].
+  simpl. pose proof (Hs x (or_introl eq_refl)) as Hx.
+  assert (IH' : (length (filter a l) <= length (filter b l))%nat) by (apply IH; intros y Hy; apply Hs; right; exact Hy).
+  destruct (a x), (b x); simpl in *; lia.
+Qed.
+Lemma reports_show_safe : forall st s b d,
+  NodeOK s -> (forall a w x, votes st a (x, w) -> Decree w) -> majb (Senders s) = true ->
+  (forall q, Priest q -> got (prevVotes s q) = true -> Promise st q b (bal (prevVotes s q)) (dec (prevVotes s q))) ->
+  (MaxVoteDec s = NoDecree \/ d = MaxVoteDec s) -> Safe st b d.
+Proof.
+  intros st s b d Hs Hd Hm Hp Hdec.
+  set (Q := fun a => (0 <=? a) && (a <=? N - 1) && Senders s a).
+  assert (HQ : forall a, Q a = true <-> Priest a /\ got (prevVotes s a) = true).
+  { intros a. unfold Q, Senders, Priest. rewrite !andb_true_iff, Z.leb_le, Z.leb_le. tauto. }
+  assert (HQp : forall a, Q a = true -> Promise st a b (bal (prevVotes s a)) (dec (prevVotes s a))).
+  { intros a Ha. apply HQ in Ha. apply Hp; tauto. }
+  assert (Hgot : forall a, Q a = true -> HasBal s a = false -> bal (prevVotes s a) = -1).
+  { intros a Ha Hh. apply HQ in Ha. destruct Ha as [_ Hg]. unfold HasBal, NoBallot in Hh. rewrite Hg in Hh.
+    simpl in Hh. apply negb_false_iff, Z.eqb_eq in Hh. exact Hh. }
+  exists Q. split.
+  { unfold majb, card in *. replace (filter Q priests) with (filter (Senders s) priests); [exact Hm|].
+    apply filter_ext_in. intros a Ha. apply priests_in in Ha. unfold Q, Priest in *.
+    rewrite (proj2 (Z.leb_le 0 a)), (proj2 (Z.leb_le a (N - 1))) by lia. reflexivity. }
+  split; [intros a Ha; apply HQ in Ha; tauto|]. split.
+  { intros a Ha. destruct (HQp a Ha) as [H _]. exact H. }
+  destruct (existsb (HasBal s) priests) eqn:Ex.
+  - apply existsb_exists in Ex. destruct Ex as [r [Hr Hh]]. apply priests_in in Hr.
+    destruct (maxvote_is s r Hs Hr Hh) as [HMB [Hmax [q [Hq [Hhq [Hbq Hdq]]]]]].
+    assert (HQq : Q q = true).
+    { apply HQ. split; [exact Hq|]. unfold HasBal in Hhq. apply andb_true_iff in Hhq. tauto. }
+    destruct (HQp q HQq) as [_ [Hlt [Hv _]]].
+    assert (Hne : bal (prevVotes s q) <> -1).
+    { unfold HasBal, NoBallot in Hhq. apply andb_true_iff in Hhq. destruct Hhq as [_ H]. apply negb_true_iff, Z.eqb_neq in H. exact H. }
+    exists (MaxVoteBal s). split; [unfold Ballot in HMB; lia|]. split.
+    + intros _. exists q. split; [exact HQq|]. specialize (Hv Hne). rewrite Hbq, Hdq in Hv.
+      destruct Hdec as [Hn|Hn]; [|rewrite Hn; exact Hv]. pose proof (Hd _ _ _ Hv) as HDw. rewrite Hn in HDw. unfold Decree, NoDecree in HDw. lia.
+    + intros a Ha x w Hvw Hr2. destruct (HQp a Ha) as [_ [_ [_ Hle]]]. specialize (Hle x w Hvw ltac:(lia)).
+      destruct (HasBal s a) eqn:Eh.
+      * pose proof (Hmax a (proj1 (proj1 (HQ a) Ha)) Eh). lia.
+      * rewrite (Hgot a Ha Eh) in Hle. unfold Ballot in HMB. lia.
+  - exists (-1). assert (Hall : forall a, Q a = true -> bal (prevVotes s a) = -1).
+    { intros a Ha. apply Hgot; [exact Ha|]. destruct (HasBal s a) eqn:E; [|reflexivity].
+      assert (existsb (HasBal s) priests = true) by (apply existsb_exists; exists a; rewrite priests_in; split; [apply HQ in Ha; tauto | exact E]).
+      congruence. }
+    assert (Hb0 : 0 <= b).
+    { (* a majority is nonempty, and each member promised vb < b with vb = -1 *)
+      unfold majb, card in Hm. apply Z.ltb_lt in Hm. destruct (filter (Senders s) priests) as [|a l] eqn:Ef; [simpl in Hm; lia|].
+      assert (Ha : In a (filter (Senders s) priests)) by (rewrite Ef; left; reflexivity).
+      apply filter_In in Ha. destruct Ha as [Ha1 Ha2]. apply priests_in in Ha1.
+      assert (HQa : Q a = true) by (apply HQ; split; assumption).
+      destruct (HQp a HQa) as [_ [Hlt _]]. rewrite (Hall a HQa) in Hlt. lia. }
+    split; [lia|]. split; [intros H; lia|].
+    intros a Ha x w Hvw Hr2. destruct (HQp a Ha) as [_ [_ [_ Hle]]]. specialize (Hle x w Hvw ltac:(lia)).
+    rewrite (Hall a Ha) in Hle. lia.
+Qed.
+(* S5 at StartPolling: the poller's new decree is safe at its ballot. *)
+Lemma L_S5_StartPolling : forall st st' p q d, (TypeOK st /\ C_S2 st /\ C_S5 st) -> Priest p ->
+  ((forall x, q x = true -> Priest x) /\ Decree d) -> TakeEq p (StartPolling q d) st st' -> C_S5 st'.
+Proof.
+  intros st st' p q d [HT [HS2 HS5]] Hp _ HTk.
+  destruct (take_facts _ _ _ _ HTk) as [F1 [F2 F3]]. destruct HTk as [Hn _].
+  unfold C_S5 in *. intros a Ha Hpol. rewrite Hn in *. unfold upd in *.
+  destruct (a =? p) eqn:E; [apply Z.eqb_eq in E; subst a|].
+  - simpl in Hpol |- *. destruct (st_eqb (status (nodes st p)) Trying && majb q && subsetb q (Senders (nodes st p))) eqn:G;
+      simpl in Hpol |- *.
+    + apply andb_true_iff in G. destruct G as [G Gs]. apply andb_true_iff in G. destruct G as [Gt Gm].
+      apply (safe_stable st st'); [| exact F1 | exact F2 | exact F3].
+      destruct HT as [Hno [_ Hvo]].
+      apply (reports_show_safe st (nodes st p)).
+      * exact (Hno p Hp).
+      * intros a w x Hx. exact (proj2 (proj2 (Hvo a x w Hx))).
+      * exact (maj_subset q _ Gs Gm).
+      * intros r Hr Hg. apply HS2; [exact Hp | | exact Hr | exact Hg].
+        apply st_eqb_eq in Gt. rewrite Gt. discriminate.
+      * destruct (MaxVoteDec (nodes st p) =? NoDecree) eqn:Em; [left; apply Z.eqb_eq; exact Em | right; reflexivity].
+    + apply (safe_stable st st'); [apply HS5; assumption | exact F1 | exact F2 | exact F3].
+  - apply (safe_stable st st'); [apply HS5; assumption | exact F1 | exact F2 | exact F3].
+Qed.

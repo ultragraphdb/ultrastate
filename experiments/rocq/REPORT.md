@@ -47,7 +47,7 @@ One folder per specification under `experiments/rocq/`. The pipeline:
 | raft_transfer | 141 | 179 | 123 lines, 10 rules | 1,296 of 1,296 rows | **proved, every size** |
 | raft_reads | 251 | 971 | 165 lines, +4 rules | 59,904 of 59,904 | 5 obligations open |
 | raft_sessions | 153 | 382 | 136 lines, +2 rules | 1,392 of 1,392 | hybrid: 54 of 75 lemmas |
-| paxos_single | 236 | 1,574 | 234 lines, +3 rules | 94,000 sampled rows | hybrid, stage 1: 218 of 315 lemmas |
+| paxos_single | 236 | 1,574 | 234 lines, +3 rules | 94,000 sampled rows | hybrid: 310 of 315 lemmas, one written by hand |
 | paxos_multi | 323 | 1,870 | 238 lines, +1 rule | 78,800 sampled rows | smoke test: 18 of 18; full run not started |
 | vsr | 369 | 3,080 | 160 lines, no new rule | 97,200 sampled rows | not started |
 
@@ -124,8 +124,43 @@ The open lemmas fall into four classes, each with one fix:
    lemma, `safe_stable`. This is the step TLAPS also needs dedicated lemmas
    for, and the real test of the approach on Paxos.
 
-Classes 2 to 4 are three library lemmas and two tactic rules, all
-independent of this specification; after them, stage 2 decides what is left.
+Classes 2 to 4 are library lemmas and tactic rules, all independent of this
+specification.
+
+**After the fixes** (second pass, 2026-12-21): 310 of the 315 lemmas are
+proved, against 218 after stage 1.
+
+| What was done | Effect |
+|---|---|
+| Instantiation by unification at any arity; rewriting under binders | B5 and V2: 28 lemmas, all proved |
+| `chosen_mono`, `safe_stable`, and three step facts derived from `TakeEq` before unfolding (votes only grow, `nextBal` never drops, a new vote is at or above its voter's `nextBal`) | O1, O2, S5, B1: 54 of 56 proved, most in 1 to 25 s; before, they hit the cap |
+| Stage 2, the full invariant | 12 of the 13 event-specific lemmas |
+| `TypeOK` split into three conjuncts | its message and vote parts proved for the two open events |
+| One hand-written lemma | S5 at StartPolling |
+
+**The one hand-written proof.** S5 at StartPolling is the step where the
+poller fixes its decree, the core of Paxos safety. It rests on the Paxos
+lemma `reports_show_safe` (about 50 lines): a majority of reports, each a
+promise for ballot b, shows the decree of the highest reported vote safe at
+b, or any decree if none reports a vote. It is the counterpart of
+`ReportsShowSafe` in the TLAPS proof. Beneath it sits a library for TLA+'s
+`CHOOSE` of a greatest element (about 70 lines), written once for the
+construct. The lemma itself is about 25 lines. This is the split the target
+foresees: the pipeline carries the constructs, and the protocol's central
+argument is written by hand or by an LLM. The driver takes it from
+`PaxosLemma.v.in` and never sends it through the tactic.
+
+**Still open, 5 lemmas,** all capped or failed with the full invariant:
+
+| Lemma | What it speaks of |
+|---|---|
+| `TypeOK` at delivering LastVote and Voted (the node part) | the two messages that change a poller's state; 87 goals after the case split |
+| S2 at StartPolling | the reports stay promises once the poller starts polling |
+| V1 at SendVoted | a sent Voted matches its vote |
+| O1 at Succeed | the outcome a priest writes is chosen |
+
+Each needs either a step fact of its own or a short hand-written lemma like
+S5's. None is a new kind of difficulty.
 
 ## What made it work
 
@@ -189,10 +224,8 @@ measurements.
 
 ## Open items, in order
 
-1. **Finish the Paxos hybrid:** the two tactic rules (instantiation by
-   unification, rewriting under binders) and the two library lemmas
-   (`chosen_mono`, `safe_stable`), then rerun the 97 open lemmas, and stage 2
-   for what stays open.
+1. **Finish the Paxos hybrid:** 5 lemmas left (TypeOK's node part at two
+   deliveries, S2 at StartPolling, V1 at SendVoted, O1 at Succeed).
 2. **Multi-Paxos full run:** 30 conjuncts × 8 event kinds, ready to start.
 3. **VSR hybrid:** translation checked; the TLAPS invariant (`VsrInvariant.tla`)
    still to be written as conjuncts.

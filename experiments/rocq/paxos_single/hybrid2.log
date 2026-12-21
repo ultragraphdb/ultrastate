@@ -1,0 +1,21 @@
+stage 1 (own conjunct and TypeOK): 78 of 96 proved; 18 go to stage 2
+TypeOK  LastVote=CAP(300.3s) Voted=CAP(300.3s)
+S2      StartPoll=CAP(300.3s) LastVote=ok(10.1s)
+S5      TryNewBal=ok(3.0s) SendNextB=ok(12.3s) SendBegin=ok(21.9s) SendSucce=ok(8.6s) StartPoll=FAIL(104.8s) SendLastV=ok(2.0s) SendVoted=ok(2.0s) Succeed=ok(4.7s) Forget=ok(1.2s) NextBallo=ok(2.2s) LastVote=ok(4.7s) BeginBall=ok(2.9s) Voted=ok(4.9s) Success=ok(2.2s)
+S6      Voted=ok(87.9s)
+P1      SendLastV=ok(2.7s)
+B1      TryNewBal=ok(0.7s) SendNextB=ok(2.0s) SendBegin=ok(78.6s) SendSucce=ok(1.5s) StartPoll=ok(1.0s) SendLastV=ok(0.7s) SendVoted=ok(0.7s) Succeed=ok(1.0s) Forget=ok(0.7s) NextBallo=ok(0.7s) LastVote=ok(1.0s) BeginBall=ok(0.7s) Voted=ok(1.0s) Success=ok(0.7s)
+B2      SendBegin=ok(19.6s)
+B3      TryNewBal=ok(1.7s) SendBegin=ok(1.5s)
+B4      SendBegin=ok(1.5s) StartPoll=ok(1.2s)
+B5      TryNewBal=ok(0.7s) SendNextB=ok(0.7s) SendBegin=ok(87.6s) SendSucce=ok(0.5s) StartPoll=ok(0.7s) SendLastV=ok(0.7s) SendVoted=ok(0.7s) Succeed=ok(0.7s) Forget=ok(0.5s) NextBallo=ok(0.5s) LastVote=ok(0.7s) BeginBall=ok(0.7s) Voted=ok(0.7s) Success=ok(0.5s)
+V1      SendVoted=CAP(300.6s)
+V2      TryNewBal=ok(25.3s) SendNextB=ok(108.4s) SendBegin=ok(172.9s) SendSucce=ok(71.5s) StartPoll=ok(48.7s) SendLastV=ok(16.4s) SendVoted=ok(16.7s) Succeed=ok(43.9s) Forget=ok(8.4s) NextBallo=ok(17.2s) LastVote=ok(40.3s) BeginBall=ok(27.6s) Voted=ok(38.8s) Success=ok(17.4s)
+O1      TryNewBal=ok(3.5s) SendNextB=ok(14.7s) SendBegin=ok(23.6s) SendSucce=ok(11.0s) StartPoll=ok(5.5s) SendLastV=ok(2.2s) SendVoted=ok(2.2s) Succeed=FAIL(65.6s) Forget=ok(1.5s) NextBallo=ok(2.2s) LastVote=ok(5.5s) BeginBall=ok(3.5s) Voted=ok(5.2s) Success=ok(21.3s)
+O2      TryNewBal=ok(1.0s) SendNextB=ok(2.0s) SendBegin=ok(3.0s) SendSucce=ok(25.4s) StartPoll=ok(1.2s) SendLastV=ok(0.7s) SendVoted=ok(0.7s) Succeed=ok(1.0s) Forget=ok(0.7s) NextBallo=ok(0.7s) LastVote=ok(1.0s) BeginBall=ok(1.0s) Voted=ok(1.0s) Success=ok(0.7s)
+
+90 of 96 lemmas proved; open: ['L_O1_Succeed', 'L_S2_StartPolling', 'L_S5_StartPolling', 'L_TypeOK_LastVote', 'L_TypeOK_Voted', 'L_V1_SendVoted']
+
+real	10m10.015s
+user	25m26.976s
+sys	1m58.938s

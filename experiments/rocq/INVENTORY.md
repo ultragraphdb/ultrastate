@@ -118,6 +118,22 @@ The cheapest fix for a cost in one step often sits in another.
   hand-written invariant and leaving only the proof to the machine is a
   hybrid that keeps most of the saving.
 
+## Measured in the second Paxos pass
+
+| # | Optimization | Status | Effect |
+|---|---|---|---|
+| 4.20 | Instantiation by unification with a message or vote, any arity | applied | B5: 14 lemmas, failed → 0.5 to 88 s |
+| 4.21 | Rewrite under binders (`setoid_rewrite`) | applied | V2: 14 lemmas, failed → 8 to 173 s |
+| 4.22 | Keep a library predicate folded and apply its monotonicity lemma whole (`chosen_mono`, `safe_stable`) | applied | O1, O2, S5, B1 on Forget: capped → under 2 s |
+| 4.23 | Derive the step facts (monotone history, `nextBal`, new vote's ballot) from `TakeEq` before unfolding, so the library lemmas take them by `assumption` | applied | needed by 4.22; folding alone hid the votes from frame pruning, which then dropped the equation the proof needed |
+| 4.24 | Split `TypeOK` into its node, message and vote parts | applied | message and vote parts proved at the two capped events; the node part stays open |
+| 4.25 | A middle stage between own-conjunct and full invariant: the conjuncts that share a state field with the claim | measured | 0 of 6: the open lemmas need facts from unrelated conjuncts too |
+| 4.26 | One hand-written lemma per protocol argument, kept out of the tactic (`HAND` in the driver) | applied | S5 at StartPolling: open → 0.7 s |
+
+Coupling: 4.22 and 4.23 belong together. A folded predicate saves the tactic
+from its witness, but takes away what frame pruning needs to keep; facts
+derived before unfolding give both.
+
 ## Carrying over the receipts
 
 Rocq is compute bound: a full hybrid run takes up to hours of CPU, and the

@@ -1,0 +1,15 @@
+stage 1 (own conjunct and TypeOK): 4 of 10 proved; 6 go to the middle stage
+middle stage (conjuncts sharing a field): 0 of 6 proved; 6 go to stage 2
+T1      LastVote=FAIL(97.9s) Voted=CAP(301.0s)
+T2      LastVote=ok(9.3s) Voted=ok(8.8s)
+T3      LastVote=ok(1.0s) Voted=ok(1.0s)
+S2      StartPoll=CAP(301.0s)
+S5      StartPoll=FAIL(111.4s)
+V1      SendVoted=CAP(301.0s)
+O1      Succeed=FAIL(67.8s)
+
+4 of 10 lemmas proved; open: ['L_O1_Succeed', 'L_S2_StartPolling', 'L_S5_StartPolling', 'L_T1_LastVote', 'L_T1_Voted', 'L_V1_SendVoted']
+
+real	10m45.283s
+user	8m53.458s
+sys	1m16.561s
