@@ -1,0 +1,107 @@
+# Receipts and proof records in another repository
+
+A check of a generated crate runs for hours and a TLAPS proof for minutes, so UltraState runs
+neither again while nothing it rests on changed. A receipt or a proof record names each file it
+rests on by its SHA-256 and ends in a line `Content: <sha256>` over the text above it. Comparing
+these hashes with the checkout tells which checks and proofs are due, without running any of them.
+
+The binary `ultrastate_receipts` does this comparison and writes the records. UltraState's
+`make check-receipts` and `scripts/proof-gate.py` call it, and another repository can install it
+from a pinned commit and run it on its own checkout with `--root`.
+
+## Installing it
+
+```sh
+cargo install --locked --git https://github.com/ultragraphdb/ultrastate \
+    --rev <commit> ultrastate_receipts
+```
+
+Pin the commit as you pin tla-rs: a newer binary may read a record differently, so the
+repositories that share records should run the same one. The crate depends on `sha2` alone and
+builds in seconds.
+
+## What the root holds
+
+`--root` names the repository's root. Without it, the root is the nearest folder at or above the
+current one that holds a folder `conformance`. Paths on the command line start at the current
+folder.
+
+| File                              | What the binary reads from it                                                                                           |
+|-----------------------------------|-------------------------------------------------------------------------------------------------------------------------|
+| `conformance/receipts.tsv`        | the receipts it compares: tab-separated columns `file`, `write`, `verify`, `push`, one line per receipt                 |
+| `makefile`                        | the targets the list names, each of which must exist                                                                    |
+| `<example>/config.path`           | one per specification: the folders `spec`, `config`, `lib`, `paper` and `out`, from the file's own folder               |
+| `conformance/refused/checks.txt`  | the errors the checks refuse; a crate's receipt names its SHA-256                                                       |
+| `conformance/refused/proofs.txt`  | the errors the proof gate refuses; a proof record names its SHA-256                                                     |
+| `Cargo.toml`                      | the tla-rs commit, from its lines `tla-tools-<name> = { ..., rev = "<commit>" }`, which must name one commit            |
+| `scripts/proof-gate.py`           | the tlapm commit, from its line `TLAPM_REV = "<commit>"`; read only for an example with a folder `proof/`               |
+
+In the list, `write` is the make target that writes the receipt again and `verify` the one that
+checks it against a current receipt, or `-`. The column `push` is `fails` for the receipt of a
+committed crate and `reports` for any other: a stale receipt of the first kind fails the check, of
+the second it is only reported.
+
+A receipt the root lacks a pin for is reported stale with the reason; the comparison goes on.
+
+## The commands
+
+| Command                                    | Does                                                                                         |
+|--------------------------------------------|----------------------------------------------------------------------------------------------|
+| `check`                                    | prints the status of every receipt and proof record and what differs; exits 1 on a failure   |
+| `stale [--targets stale\|all\|proofs]`     | prints one line of JSON, `[{"name", "target", "file"}, ...]`, for a workflow's matrix        |
+| `adopt FOLDER`                             | takes over each receipt or record kept in FOLDER that is current where the checkout's is not, and a receipt of the scheduled models with fewer stale rows |
+| `status FILE`                              | prints the status of one receipt or record, then one line for each problem                   |
+| `write proof EXAMPLE [--module NAME]... [--print]` | seals the proof record of EXAMPLE from the text on standard input                            |
+| `write named FILE SOURCE...`               | seals FILE, or standard output for `-`, from the text on standard input                      |
+
+A status is `current`, `edited` (the last line does not hold the SHA-256 of the text), `stale`
+(a file it names differs, is gone, or a file it should name is not named), `missing`, `unchecked`
+(a `proof/` without a record) or `none` (no `proof/`).
+
+`check` exits 1 when a receipt or record was edited, a receipt marked `fails` is stale or missing,
+a proof record is stale, or the list leaves out a receipt or a committed crate or marks one
+wrongly. `stale --targets stale` names the writing target of each receipt that is not current,
+`--targets all` every receipt, by its verifying target where it is current, and
+`--targets proofs` each proof record that is edited or stale. Every command exits 1 on an error
+it cannot report, such as an unreadable list, and 2 on a command line it does not take.
+
+## Writing a record
+
+The writer of a record keeps its prose; the binary adds the named lines and seals the text. The
+text on standard input holds one whole line `{sources}`, which the binary replaces with one line
+`` - <Kind> `<name>`: `<value>` `` per source, in order, before it appends the line `Content:`.
+
+`write named` takes the sources on its command line:
+
+| Source                     | Names                                                       |
+|----------------------------|-------------------------------------------------------------|
+| `--file KIND:NAME=PATH`    | the SHA-256 of the file at PATH                             |
+| `--core NAME=PATH`         | the hash of the generated crate's core in the folder PATH   |
+| `--value KIND:NAME=VALUE`  | VALUE as given                                              |
+| `--text KIND:NAME=TEXT`    | the SHA-256 of TEXT                                         |
+| `--pin NAME`               | the commit the root pins of `tla-rs` or `tlapm`             |
+
+A KIND is `Configuration`, `Module`, `Core`, `Proof`, `Row`, `Version` or `Refused errors`.
+The core hash leaves out each file's leading comment and blank lines, so that a regenerated header
+does not change it. A file is written whole or not at all: the binary writes `<file>.partial` and renames it.
+
+`write proof` finds what the proofs rest on by itself: each `.tla` and `.cfg` file of `proof/` and
+its `assumptions.txt`, the modules of the specification that `--module` names (found in `proof/`,
+then `spec`, then `lib`), both pins and the list of refused proof errors. With `--print` it prints
+the record instead of writing `proof/proof.receipt.md`.
+
+```sh
+printf '# Receipt of `m`\n\n{sources}\n' | ultrastate_receipts write named model/out/m.receipt.md \
+    --file Configuration:M.cfg=model/spec/M.cfg --file Module:M.tla=model/spec/M.tla \
+    --core m=model/out/m --pin tla-rs \
+    --file 'Refused errors:conformance/refused/checks.txt=conformance/refused/checks.txt'
+ultrastate_receipts check
+```
+
+## In UltraState
+
+`scripts/check-receipts.py` keeps the options of `make check-receipts` and the nightly workflows,
+`--adopt FOLDER`, `--targets` and `--root`, and calls the binary. `scripts/proof-gate.py` asks it
+for each record's status and sources, and has it seal the record from the gate's text.
+`scripts/receipt_binary.py` runs `ULTRASTATE_RECEIPTS` when that names a binary, and else builds
+the workspace's debug build once.
