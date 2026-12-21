@@ -176,10 +176,10 @@ fn constants(printer: &Printer<'_>) -> Result<Constants, GenError> {
         let code = if let Some((lo, hi)) = table.wide_span(name) {
             format!("/// {doc}.\npub const {name}: core::ops::RangeInclusive<i32> = {lo}..={hi};\n")
         } else {
-            let vs: Vec<String> = values.iter().map(i64::to_string).collect();
+            let vs: Vec<String> = values.iter().map(|value| value.to_string()).collect();
             format!(
                 "/// {doc}.\npub const {name}: [i32; {}] = [{}];\n",
-                values.len(),
+                values.count(),
                 vs.join(", ")
             )
         };

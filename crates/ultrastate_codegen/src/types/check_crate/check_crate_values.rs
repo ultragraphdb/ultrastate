@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use ultrastate_tla::{TlaType, UnionType};
+use ultrastate_tla::{IntSet, TlaType, UnionType};
 
 use super::CheckCrate;
 use super::check_crate_sizes::MOST;
@@ -284,20 +284,12 @@ fn single(values: &str) -> Option<&str> {
 
 /// The integers `values`, ascending, as a range when they are consecutive and more than one,
 /// else as an array.
-pub(super) fn ints(values: &[i64]) -> String {
-    match (values.first(), values.last()) {
-        (Some(lo), Some(hi))
-            if values.len() > 1 && usize::try_from(hi - lo).ok() == Some(values.len() - 1) =>
-        {
-            format!("{lo}..={hi}")
+pub(super) fn ints(values: &IntSet) -> String {
+    match values.span() {
+        Some((lo, hi)) if lo < hi => format!("{lo}..={hi}"),
+        _ => {
+            let all: Vec<String> = values.iter().map(|value| value.to_string()).collect();
+            format!("[{}]", all.join(", "))
         }
-        _ => format!(
-            "[{}]",
-            values
-                .iter()
-                .map(ToString::to_string)
-                .collect::<Vec<_>>()
-                .join(", ")
-        ),
     }
 }

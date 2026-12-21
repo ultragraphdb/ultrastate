@@ -262,7 +262,8 @@ impl<'m> Typer<'m> {
         self.definition_type(def)
     }
 
-    /// The integers `expr` evaluates to, with the sentinel `sentinel`.
+    /// The integers of the set `expr`, with the sentinel `sentinel`: an interval over constants
+    /// from its bounds, any other as `tla-rs` evaluates it.
     fn int_type(
         &self,
         ctx: DefId,
@@ -270,15 +271,16 @@ impl<'m> Typer<'m> {
         name: Option<&str>,
         sentinel: Option<Sentinel>,
     ) -> Result<TlaType, SubsetError> {
+        if let Some(values) = self.model.interval(expr) {
+            return Ok(TlaType::Int(IntDomain::new(name, values, sentinel)));
+        }
         let what = name.unwrap_or("a set");
         let refusal = |message: String| Refusal::UnsupportedType(format!("{what}: {message}"));
         let value = self
             .eval(ctx, expr)
             .map_err(|m| self.refuse(ctx, expr, refusal(m)))?;
-        let elements = value
-            .elements()
-            .map_err(|e| self.refuse(ctx, expr, refusal(e.0)))?;
-        match Elements::of(&elements) {
+        let elements = Elements::of(&value).map_err(|m| self.refuse(ctx, expr, refusal(m)))?;
+        match elements {
             Elements::Ints(values) => Ok(TlaType::Int(IntDomain::new(name, values, sentinel))),
             other @ (Elements::Strings(_)
             | Elements::Bools(_)
@@ -295,8 +297,7 @@ impl<'m> Typer<'m> {
             SubsetError::new(refusal, Some(module.definition_location(def)))
         };
         let value = self.model.eval_definition(def).map_err(refuse)?;
-        let elements = value.elements().map_err(|error| refuse(error.0))?;
-        match Elements::of(&elements) {
+        match Elements::of(&value).map_err(refuse)? {
             Elements::Ints(values) => Ok(TlaType::Int(IntDomain::new(Some(name), values, None))),
             Elements::Strings(strings) => Ok(TlaType::Enum(EnumType::new(Some(name), strings))),
             Elements::Bools(booleans) => Ok(TlaType::Bool(booleans)),

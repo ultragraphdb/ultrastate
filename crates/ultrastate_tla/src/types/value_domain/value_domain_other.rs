@@ -14,7 +14,7 @@ impl ValueDomain {
     /// components, part within part; any other value is one part. `None` for an empty domain.
     pub(crate) fn other(&self) -> Option<Value> {
         match &self.kind {
-            Kind::List(_) | Kind::Subset(_) | Kind::Union(_) | Kind::Seq { .. } => {
+            Kind::List(_) | Kind::Ints(_) | Kind::Subset(_) | Kind::Union(_) | Kind::Seq { .. } => {
                 self.get(1).or_else(|| self.get(0))
             }
             Kind::Function { keys, range } => {

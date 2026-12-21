@@ -148,7 +148,7 @@ fn node_ids(
     let constant = table.canonical(&upper(ids));
     let values = table.domains().get(&constant);
     let zero_based =
-        values.is_some_and(|v| v.len() == *count && (0_i64..).zip(v).all(|(i, x)| i == *x));
+        values.is_some_and(|v| v.is_zero_based() && usize::try_from(v.count()) == Ok(*count));
     if **entry != node || !zero_based {
         return Err(refused());
     }

@@ -16,6 +16,7 @@ impl ValueDomain {
         }
         match &self.kind {
             Kind::List(values) => values.get(usize::try_from(index).ok()?).cloned(),
+            Kind::Ints(values) => i32::try_from(values.nth(index)?).ok().map(Value::Int),
             Kind::Subset(elements) => {
                 let chosen = elements
                     .iter()

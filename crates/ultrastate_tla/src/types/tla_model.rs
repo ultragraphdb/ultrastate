@@ -10,14 +10,15 @@ use std::sync::Arc;
 use tla_tools_checker::load::{self, Library};
 use tla_tools_eval::{ConstBinding, Evaluator, Frames, SpecExpr, Value, bind_model};
 use tla_tools_parser::ModelConfig;
-use tla_tools_resolve::{DefId, Expr, Spec};
+use tla_tools_resolve::{ConstId, DefBody, DefId, Expr, Spec};
 
+use crate::utils::constant_int;
 use crate::utils::frame_reads::reads_outside;
 use crate::utils::process_guard;
 use crate::utils::reach;
 use crate::utils::typer::Typer;
 use crate::utils::unbound_read::{UnboundRead, unbound_read};
-use crate::{LoadError, ModelConstant, Replacement, SubsetError, TlaModule, TlaType};
+use crate::{IntSet, LoadError, ModelConstant, Replacement, SubsetError, TlaModule, TlaType};
 
 /// The definitions every generated core and its check crate read.
 const CORE: [&str; 9] = [
@@ -135,6 +136,35 @@ impl TlaModel {
         self.constants
             .iter()
             .find(|constant| constant.name() == name)
+    }
+
+    /// The integers of the set `expr` when it is written `a..b`, its bounds literals and integer
+    /// constants under `+`, `-` and `*`: computed from the constants, without `tla-rs` and
+    /// without listing them. `None` for any other set, which `tla-rs` evaluates.
+    #[must_use]
+    pub fn interval(&self, expr: &Expr) -> Option<IntSet> {
+        constant_int::interval(self, expr)
+    }
+
+    /// [`TlaModel::interval`] of the body of the definition `def`, which takes no parameters and
+    /// the configuration does not replace; `None` for any other definition.
+    #[must_use]
+    pub fn interval_named(&self, def: DefId) -> Option<IntSet> {
+        let info = self.module.spec().def(def);
+        match &info.body {
+            DefBody::Expr(body) if info.params.is_empty() && self.override_of(def).is_none() => {
+                self.interval(body)
+            }
+            DefBody::Expr(_) | DefBody::Function { .. } => None,
+        }
+    }
+
+    /// The value of the constant `id`, if it is an integer.
+    pub(crate) fn integer_constant(&self, id: ConstId) -> Option<i64> {
+        match self.bindings.get(id.index())? {
+            ConstBinding::Value(value) => value.as_int().map(i64::from),
+            ConstBinding::Def(_) | ConstBinding::Table(_) => None,
+        }
     }
 
     /// The definitions the configuration checks as invariants (`INVARIANT`), in its order.

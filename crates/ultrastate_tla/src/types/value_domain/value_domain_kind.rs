@@ -7,11 +7,14 @@ use tla_tools_eval::Value;
 use tla_tools_value::Symbol;
 
 use super::ValueDomain;
+use crate::IntSet;
 
 /// How a [`ValueDomain`] builds its values.
 pub(super) enum Kind {
-    /// Booleans, integers or strings, listed.
+    /// Booleans or strings, listed.
     List(Vec<Value>),
+    /// Integers, each an `i32`.
+    Ints(IntSet),
     /// The subsets of the listed elements, as bit patterns of the index.
     Subset(Vec<Value>),
     /// The functions from the listed keys into a range, as digits of the index.

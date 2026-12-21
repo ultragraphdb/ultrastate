@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use ultrastate_codegen::{GenError, IntRange, RustType, SetDomain, TypeKind, TypeTable};
+use ultrastate_tla::IntSet;
 
 use crate::utils_tests::synod_model;
 
@@ -31,14 +32,13 @@ fn reads_the_node_types_in_dependency_order() {
 #[test]
 fn reads_domains_and_the_integers_met() {
     let t = table();
-    let domains: Vec<(&str, &[i64])> = t
-        .domains()
-        .iter()
-        .map(|(n, v)| (n.as_str(), v.as_slice()))
-        .collect();
-    assert_eq!(domains, [("PRIEST", &[0, 1, 2][..])]);
+    let domains: Vec<(&str, &IntSet)> = t.domains().iter().map(|(n, v)| (n.as_str(), v)).collect();
+    assert_eq!(domains, [("PRIEST", &IntSet::interval(0, 2))]);
     assert_eq!(t.int_range(), IntRange::new(-1, 2));
-    assert_eq!(t.field_values("LastVote", "vbal"), Some(&[-1, 0, 1][..]));
+    assert_eq!(
+        t.field_values("LastVote", "vbal"),
+        Some(&IntSet::interval(-1, 1))
+    );
     assert_eq!(t.field_values("LastVote", "nothing"), None);
 }
 

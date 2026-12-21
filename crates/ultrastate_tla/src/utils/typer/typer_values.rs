@@ -6,11 +6,11 @@
 use tla_tools_eval::Value;
 use tla_tools_resolve::{Expr, ExprKind};
 
-use crate::{EnumType, IntDomain, RecordType, TlaType, UnionType};
+use crate::{EnumType, IntDomain, IntSet, RecordType, TlaType, UnionType};
 
 /// The elements of an evaluated set, by the kind they share.
 pub(super) enum Elements {
-    Ints(Vec<i64>),
+    Ints(IntSet),
     Strings(Vec<String>),
     Bools(Vec<bool>),
     Records,
@@ -18,15 +18,20 @@ pub(super) enum Elements {
 }
 
 impl Elements {
-    /// The kind `elements` share, with their values if they are integers, strings or booleans.
-    pub(super) fn of(elements: &[Value]) -> Self {
-        if let Some(values) = elements
-            .iter()
-            .map(Value::as_int)
-            .collect::<Option<Vec<_>>>()
-        {
-            return Self::Ints(values.into_iter().map(i64::from).collect());
+    /// The kind the elements of the set `value` share, with their values if they are integers,
+    /// strings or booleans.
+    ///
+    /// # Errors
+    /// `tla-rs`'s message when `value` is not a set it can enumerate.
+    pub(super) fn of(value: &Value) -> Result<Self, String> {
+        if let Some(values) = IntSet::of_value(value)? {
+            return Ok(Self::Ints(values));
         }
+        Ok(Self::of_others(&value.elements().map_err(|error| error.0)?))
+    }
+
+    /// [`Elements::of`] for the elements of a set, one of which is not an integer.
+    fn of_others(elements: &[Value]) -> Self {
         let strings = elements.iter().map(|element| {
             if let Value::Str(text) = element {
                 Some(text.as_str().to_owned())
@@ -78,7 +83,7 @@ pub(super) fn renamed(ty: TlaType, name: &str) -> TlaType {
     match ty {
         TlaType::Int(domain) => TlaType::Int(IntDomain::new(
             Some(name),
-            domain.values().to_vec(),
+            domain.values().clone(),
             domain.sentinel().cloned(),
         )),
         TlaType::Enum(strings) => {

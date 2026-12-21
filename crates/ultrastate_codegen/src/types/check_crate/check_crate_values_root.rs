@@ -3,6 +3,8 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+use ultrastate_tla::IntSet;
+
 use super::CheckCrate;
 use super::check_crate_sizes::{MOST, size_reason};
 use super::check_crate_values::{Enumerable, ints, used_helpers};
@@ -72,8 +74,8 @@ impl CheckCrate<'_> {
             skipped.push(("Int".to_owned(), size_reason(None)));
         }
         if let Some(set) = self.generated.set_values() {
-            let values: Vec<i64> = (set.lo()..=set.hi()).collect();
-            match subsets_size(values.len()) {
+            let values = IntSet::interval(set.lo(), set.hi());
+            match subsets_size(values.count()) {
                 Some(size) => rows.push(format!(
                     "alpha.values(oracle, (\"Set\", None), {size}, &subsets({}));",
                     ints(&values)
@@ -162,10 +164,10 @@ impl CheckCrate<'_> {
                 Some((format!("{prefix}{}::values()", snake(name)), size))
             }
             RustType::Bits(domain) => {
-                let values = domain.values();
+                let values = domain.values().into();
                 Some((
                     format!("subsets({})", ints(&values)),
-                    subsets_size(values.len())?,
+                    subsets_size(values.count())?,
                 ))
             }
             RustType::Opt(element) => {
@@ -249,7 +251,7 @@ fn collect(ty: &RustType, found: &mut Vec<RustType>) {
 }
 
 /// The number of subsets of `n` values; `None` beyond 2^16.
-fn subsets_size(n: usize) -> Option<u128> {
+fn subsets_size(n: u128) -> Option<u128> {
     2_u128
         .checked_pow(u32::try_from(n).ok()?)
         .filter(|size| *size <= MOST)

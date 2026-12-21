@@ -33,3 +33,20 @@ fn a_domain_past_two_to_the_128_is_refused_before_it_is_listed() {
     );
     assert!(peak_mb < 100, "{peak_mb} MB");
 }
+
+/// Listing the 2^31 values of `Time` would take 34 GB.
+#[test]
+fn the_values_of_an_interval_are_not_listed() {
+    let peak_mb = in_own_process(
+        module_path!(),
+        "the_values_of_an_interval_are_not_listed",
+        || {
+            let model = fixture_model("WideDomain");
+            let report = Obligations::new(&model, ObligationSettings::new())
+                .and_then(|obligations| obligations.check())
+                .unwrap();
+            assert_eq!(report.arms().len(), 1);
+        },
+    );
+    assert!(peak_mb < 100, "{peak_mb} MB");
+}

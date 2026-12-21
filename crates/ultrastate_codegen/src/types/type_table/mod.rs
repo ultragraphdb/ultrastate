@@ -23,7 +23,7 @@ mod type_table_wide;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use ultrastate_tla::{Location, RecordType, UnionType};
+use ultrastate_tla::{IntSet, Location, RecordType, UnionType};
 
 use crate::types::domain_source::DomainSource;
 use crate::types::type_table::type_table_new::Sentinel;
@@ -37,14 +37,14 @@ use crate::{GenError, IntRange, RustType, SetDomain, TypeDef, TypeField, TypeKin
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TypeTable {
     defs: Vec<TypeDef>,
-    domains: BTreeMap<String, Vec<i64>>,
+    domains: BTreeMap<String, IntSet>,
     sources: BTreeMap<String, DomainSource>,
     /// The constant names the specification's definitions and constants print as: no set that
     /// no definition names takes one.
     reserved: BTreeSet<String>,
     int_range: IntRange,
     set_values: Option<IntRange>,
-    field_values: HashMap<(String, String), Vec<i64>>,
+    field_values: HashMap<(String, String), IntSet>,
     anonymous: usize,
     /// The crate-private operations of each sequence struct the printed code calls.
     seq_ops: BTreeMap<String, BTreeSet<&'static str>>,
@@ -77,9 +77,9 @@ impl TypeTable {
         &self.defs
     }
 
-    /// The domain constants by name, each with its values ascending.
+    /// The domain constants by name, each with its values.
     #[must_use]
-    pub fn domains(&self) -> &BTreeMap<String, Vec<i64>> {
+    pub fn domains(&self) -> &BTreeMap<String, IntSet> {
         &self.domains
     }
 
@@ -91,10 +91,8 @@ impl TypeTable {
 
     /// The values of the integer field `field` of the variant `tag`.
     #[must_use]
-    pub fn field_values(&self, tag: &str, field: &str) -> Option<&[i64]> {
-        self.field_values
-            .get(&(tag.to_owned(), field.to_owned()))
-            .map(Vec::as_slice)
+    pub fn field_values(&self, tag: &str, field: &str) -> Option<&IntSet> {
+        self.field_values.get(&(tag.to_owned(), field.to_owned()))
     }
 
     /// The fields of the struct `name`.
@@ -146,9 +144,9 @@ impl TypeTable {
     }
 
     /// Notes `values` among the integers met.
-    pub(crate) fn note(&mut self, values: &[i64]) {
-        for value in values {
-            self.int_range = self.int_range.hull(&IntRange::point(*value));
+    pub(crate) fn note(&mut self, values: &IntSet) {
+        if let (Some(lo), Some(hi)) = (values.first(), values.last()) {
+            self.int_range = self.int_range.hull(&IntRange::new(lo, hi));
         }
     }
 
@@ -185,7 +183,7 @@ impl TypeTable {
         &mut self,
         name: &str,
         source: DomainSource,
-        values: Vec<i64>,
+        values: IntSet,
     ) -> Result<(), GenError> {
         if let Some(known) = self.sources.get(name) {
             if known.owner.is_some() && known.owner == source.owner {

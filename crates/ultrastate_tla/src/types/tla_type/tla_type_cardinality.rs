@@ -11,7 +11,7 @@ impl TlaType {
     pub fn cardinality(&self) -> Option<u128> {
         match self {
             Self::Bool(values) => u128::try_from(values.len()).ok(),
-            Self::Int(domain) => u128::try_from(domain.values().len()).ok(),
+            Self::Int(domain) => Some(domain.values().count()),
             Self::Enum(strings) => u128::try_from(strings.values().len()).ok(),
             Self::Subset(element) => {
                 let bits = u32::try_from(element.cardinality()?).ok()?;

@@ -12,20 +12,15 @@ pub(crate) const MOST_LISTED: usize = 1 << 16;
 
 impl TypeTable {
     /// The least and greatest value of the domain constant `name` when it holds every integer
-    /// between them, in ascending order.
+    /// between them.
     pub(crate) fn span(&self, name: &str) -> Option<(i64, i64)> {
-        let values = self.domains.get(name)?;
-        let (lo, hi) = (*values.first()?, *values.last()?);
-        (0_i64..)
-            .zip(values)
-            .all(|(i, v)| lo.checked_add(i) == Some(*v))
-            .then_some((lo, hi))
+        self.domains.get(name)?.span()
     }
 
     /// The span of the domain constant `name` when it has more than 65,536 values without a
     /// gap: the crate holds it as a range.
     pub(crate) fn wide_span(&self, name: &str) -> Option<(i64, i64)> {
-        let is_wide = self.domains.get(name)?.len() > MOST_LISTED;
+        let is_wide = self.domains.get(name)?.count() > u128::try_from(MOST_LISTED).ok()?;
         if is_wide { self.span(name) } else { None }
     }
 }

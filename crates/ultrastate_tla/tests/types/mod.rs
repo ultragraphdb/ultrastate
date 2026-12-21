@@ -18,6 +18,8 @@ mod cluster_types_tests;
 #[cfg(test)]
 mod int_domain_tests;
 #[cfg(test)]
+mod int_set;
+#[cfg(test)]
 pub mod model_check;
 #[cfg(test)]
 pub mod node_steps;

@@ -8,6 +8,8 @@ mod generated_crate_files;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+use ultrastate_tla::IntSet;
+
 use crate::{CrateSubject, FnItem, GeneratedCluster, IntRange, TypeDef, TypeItem};
 
 /// The items of a generated crate, before they are laid out in files: constants, type aliases,
@@ -27,7 +29,7 @@ pub struct GeneratedCrate {
     set_type: String,
     int_range: IntRange,
     set_values: Option<IntRange>,
-    domains: BTreeMap<String, Vec<i64>>,
+    domains: BTreeMap<String, IntSet>,
     cluster: Option<GeneratedCluster>,
     defs: Vec<TypeDef>,
     small_node: bool,
@@ -50,7 +52,7 @@ pub(crate) struct CrateItems {
     pub storage: (String, String),
     /// The values `Int` holds, those a `Set` holds if any set was met, and the domain
     /// constants by name with their values.
-    pub values: (IntRange, Option<IntRange>, BTreeMap<String, Vec<i64>>),
+    pub values: (IntRange, Option<IntRange>, BTreeMap<String, IntSet>),
     /// The cluster, when the root specification is one.
     pub cluster: Option<GeneratedCluster>,
     /// The definitions of the types, the cluster's included.
@@ -139,10 +141,10 @@ impl GeneratedCrate {
         self.set_values
     }
 
-    /// The domain constants by name, each with its values ascending. The crate holds one of
+    /// The domain constants by name, each with its values. The crate holds one of
     /// more than 65,536 values without a gap as a range.
     #[must_use]
-    pub fn domains(&self) -> &BTreeMap<String, Vec<i64>> {
+    pub fn domains(&self) -> &BTreeMap<String, IntSet> {
         &self.domains
     }
 

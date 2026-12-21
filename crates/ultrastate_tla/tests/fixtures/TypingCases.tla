@@ -55,4 +55,11 @@ Negative == BSeq(B, 0 - 1)
 LetCap == LET k == 1 IN BSeq(B, k)
 SeqNat == BSeq(Nat, 2)
 AllSeqs == Seq(B)
+Wider == 0..(Max * 1000000000 - 1)
+Shifted == (1 - Max)..(Max + -3 + 5)
+Backwards == 3..Max
+PastInt == 0..(Max * 2000000000)
+Computed == 0..(4000000000 \div (Max * 2))
+Halved == 0..(2000000000 \div Max)
+Gaps == {n \in 0..9 : n % 4 = 0} \cup 8..9
 ====

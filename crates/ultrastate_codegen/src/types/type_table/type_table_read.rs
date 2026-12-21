@@ -143,7 +143,7 @@ impl TypeTable {
                 },
             ),
         };
-        self.register_domain(&name, source, domain.values().to_vec())?;
+        self.register_domain(&name, source, domain.values().clone())?;
         Ok(name)
     }
 
@@ -166,7 +166,7 @@ impl TypeTable {
         };
         let _hull = self.note_set(IntRange::new(lo, hi), at)?;
         let _dom = self.domain_constant(model, domain, at)?;
-        SetDomain::of(domain.values().iter().copied())
+        SetDomain::of(domain.values().iter())
             .map(RustType::Bits)
             .ok_or_else(|| GenError::Internal("a set outside 0..64".to_owned()))
     }
@@ -184,22 +184,24 @@ impl TypeTable {
                 None,
             ));
         };
-        let zero_based = (0_i64..).zip(domain.values()).all(|(i, v)| i == *v);
-        if !zero_based {
+        if !domain.values().is_zero_based() {
             return Err(GenError::unsupported(
                 "a function over other than 0..n",
                 None,
             ));
         }
-        if domain.values().len() > MOST_LISTED {
-            return Err(GenError::unsupported(
-                format!("a function over more than {MOST_LISTED} values"),
-                Some(at.clone()),
-            ));
-        }
+        let len = usize::try_from(domain.values().count())
+            .ok()
+            .filter(|len| *len <= MOST_LISTED)
+            .ok_or_else(|| {
+                GenError::unsupported(
+                    format!("a function over more than {MOST_LISTED} values"),
+                    Some(at.clone()),
+                )
+            })?;
         let _dom = self.domain_constant(model, domain, at)?;
         let range = self.classify(model, function.range(), at)?;
-        Ok(RustType::Array(domain.values().len(), Box::new(range)))
+        Ok(RustType::Array(len, Box::new(range)))
     }
 
     /// The struct of `record`, defined after its fields' types.
@@ -243,7 +245,7 @@ impl TypeTable {
             for (field, typed) in variant.fields().iter().zip(&fields) {
                 if let (TlaType::Int(domain), true) = (field.ty(), typed.ty().is_int()) {
                     let key = (variant.tag().to_owned(), field.name().to_owned());
-                    let _previous = self.field_values.insert(key, domain.values().to_vec());
+                    let _previous = self.field_values.insert(key, domain.values().clone());
                 }
             }
             variants.push(TypeVariant::new(variant.tag(), fields));

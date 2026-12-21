@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use ultrastate_tla::{NodeTypes, TlaType};
+use ultrastate_tla::{IntSet, NodeTypes, TlaType};
 
 use crate::utils_tests::process::{fixture_model, in_own_process};
 use crate::utils_tests::synod_model;
@@ -50,7 +50,10 @@ fn node_admits_as_many_values_as_its_fields_multiply_to() {
 fn domains_carry_their_bounds_and_sentinels() {
     let types = synod();
     let priest = types.domain("Priest").unwrap();
-    assert_eq!((priest.values(), priest.sentinel()), (&[0, 1, 2][..], None));
+    assert_eq!(
+        (priest.values(), priest.sentinel()),
+        (&IntSet::interval(0, 2), None)
+    );
     let ballot = types.domain("OptBallot").unwrap();
     assert_eq!((ballot.lower(), ballot.upper()), (Some(-1), Some(1)));
     let sentinel = ballot.sentinel().unwrap();

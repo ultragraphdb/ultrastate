@@ -4,13 +4,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use tla_tools_value::{Symbol, Value};
-use ultrastate_tla::{Field, RecordType, TlaModel, TlaType};
+use ultrastate_tla::{Field, IntSet, RecordType, TlaModel, TlaType};
 
+use super::type_table_dense_code::ints;
 use super::type_table_domain::item_type;
 use super::type_table_names::locals;
 use crate::utils::names::{snake, variant_name};
 use crate::utils::wrap::method_doc;
-use crate::{GenError, IntRange, RustType, TypeDef, TypeField, TypeTable};
+use crate::{GenError, RustType, TypeDef, TypeField, TypeTable};
 
 /// A sentinel record: its definition's name and its fields, in the record's order, as Rust
 /// literals.
@@ -188,7 +189,7 @@ impl TypeTable {
 
     /// The condition that the `Set` `code` holds only elements of `values`; `None` when every
     /// bit of `Set` is one of them.
-    fn mask(&self, values: &[i64], code: &str) -> Option<String> {
+    fn mask(&self, values: &IntSet, code: &str) -> Option<String> {
         let positions = self.set_values.map_or(1, |r| r.hi().saturating_add(1));
         let width = match positions {
             i64::MIN..=8 => 8,
@@ -196,39 +197,22 @@ impl TypeTable {
             17..=32 => 32,
             _ => 64,
         };
-        let full = values.len() == width && within_bits(values, width);
+        let full = values.is_zero_based() && values.count() == width;
         let mask = values
             .iter()
-            .filter_map(|v| u32::try_from(*v).ok())
+            .filter_map(|v| u32::try_from(v).ok())
             .filter_map(|v| 1_u64.checked_shl(v))
             .fold(0_u64, |all, bit| all | bit);
         (!full).then(|| format!("({code} & !{mask}) == 0"))
     }
 }
 
-/// Whether `values` are exactly `0..width`.
-fn within_bits(values: &[i64], width: usize) -> bool {
-    (0_i64..).zip(values).take(width).all(|(i, v)| i == *v)
-}
-
-/// The condition that the `i32` `code` is one of `values`, ascending.
-fn within(values: &[i64], code: &str) -> String {
-    let range = IntRange::new(
-        values.first().copied().unwrap_or_default(),
-        values.last().copied().unwrap_or_default(),
-    );
-    let consecutive = usize::try_from(range.hi() - range.lo()).ok() == values.len().checked_sub(1);
-    match values {
-        [one] => format!("{code} == {one}"),
-        _ if consecutive => format!("({}..={}).contains(&{code})", range.lo(), range.hi()),
-        _ => format!(
-            "[{}].contains(&{code})",
-            values
-                .iter()
-                .map(ToString::to_string)
-                .collect::<Vec<_>>()
-                .join(", ")
-        ),
+/// The condition that the `i32` `code` is one of `values`.
+fn within(values: &IntSet, code: &str) -> String {
+    match values.span() {
+        Some((lo, hi)) if lo == hi => format!("{code} == {lo}"),
+        Some((lo, hi)) => format!("({lo}..={hi}).contains(&{code})"),
+        None => format!("{}.contains(&{code})", ints(values)),
     }
 }
 

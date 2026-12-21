@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use tla_tools_resolve::{DefId, Expr, ExprKind, Pattern, Scope};
+use ultrastate_tla::IntSet;
 
 use super::{Printed, Printer};
 use crate::types::bound_iter::BoundIter;
@@ -15,9 +16,12 @@ use crate::utils::names::{snake, upper};
 use crate::{GenError, IntRange, RustType, SetDomain};
 
 impl Printer<'_> {
-    /// The integers of the closed set `expr`, written in the definition `ctx`, as `tla-rs`
-    /// evaluates them.
-    fn int_values(&mut self, ctx: DefId, expr: &Expr) -> Result<Vec<i64>, GenError> {
+    /// The integers of the closed set `expr`, written in the definition `ctx`: an interval over
+    /// constants from its bounds, any other as `tla-rs` evaluates it.
+    fn int_values(&mut self, ctx: DefId, expr: &Expr) -> Result<IntSet, GenError> {
+        if let Some(values) = self.interval(expr) {
+            return Ok(values);
+        }
         let value = if let ExprKind::Call { def, args, .. } = &expr.kind
             && args.is_empty()
         {
@@ -30,12 +34,22 @@ impl Printer<'_> {
             what: what(),
             message,
         })?;
-        let elements = value.elements().map_err(|error| GenError::Evaluation {
+        let values = IntSet::of_value(&value).map_err(|message| GenError::Evaluation {
             what: what(),
-            message: error.0,
+            message,
         })?;
-        let values: Option<Vec<i64>> = elements.iter().map(|v| v.as_int().map(i64::from)).collect();
         values.ok_or_else(|| self.refuse(ctx, expr, "a bound over other than integers"))
+    }
+
+    /// The integers of the set `expr` when it, or the definition without parameters it calls, is
+    /// written `a..b` over constants.
+    fn interval(&self, expr: &Expr) -> Option<IntSet> {
+        if let ExprKind::Call { def, args, .. } = &expr.kind
+            && args.is_empty()
+        {
+            return self.model.interval_named(*def);
+        }
+        self.model.interval(expr)
     }
 
     /// The domain constant of the integer set `expr`, registered: named after the definition
@@ -85,7 +99,7 @@ impl Printer<'_> {
     fn domain_range(&self, name: &str) -> IntRange {
         let values = self.table.domains().get(name);
         match values.and_then(|v| v.first().zip(v.last())) {
-            Some((lo, hi)) => IntRange::new(*lo, *hi),
+            Some((lo, hi)) => IntRange::new(lo, hi),
             None => IntRange::point(0),
         }
     }
@@ -167,7 +181,7 @@ impl Printer<'_> {
                 return Ok(BoundIter {
                     code,
                     range: self.domain_range(&dom),
-                    values: SetDomain::of(values),
+                    values: SetDomain::of(values.iter()),
                     constant: Some(dom),
                 });
             }
@@ -288,7 +302,7 @@ impl Printer<'_> {
         let slot = self.one_slot(ctx, expr, &bound.pattern)?;
         let dom = self.domain(ctx, &bound.set)?;
         let values = self.table.domains().get(&dom).cloned().unwrap_or_default();
-        if !(0_i64..).zip(&values).all(|(i, v)| i == *v) {
+        if !values.is_zero_based() {
             return Err(self.refuse(ctx, expr, "a function over other than 0..n"));
         }
         if self.table.wide_span(&dom).is_some() {
@@ -314,7 +328,9 @@ impl Printer<'_> {
         } else {
             format!("{dom}.map(|_| {stored})")
         };
-        Ok((code, RustType::Array(values.len(), Box::new(t))))
+        let len = usize::try_from(values.count())
+            .map_err(|_| GenError::Internal("a function over a wide domain".to_owned()))?;
+        Ok((code, RustType::Array(len, Box::new(t))))
     }
 }
 

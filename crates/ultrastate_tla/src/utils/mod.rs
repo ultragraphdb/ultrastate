@@ -6,6 +6,7 @@
 pub(crate) mod agreement;
 pub(crate) mod bounded_seq;
 pub(crate) mod call_through_constant;
+pub(crate) mod constant_int;
 pub(crate) mod except_guard;
 pub(crate) mod frame_reads;
 pub(crate) mod intersection;

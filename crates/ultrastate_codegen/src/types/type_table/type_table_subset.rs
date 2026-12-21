@@ -180,7 +180,7 @@ fn tuple_element(items: &[TlaType]) -> Result<(SetElement, String), String> {
         let (Some(lo), Some(hi)) = (domain.lower(), domain.upper()) else {
             return Err("SUBSET of a product with an empty factor".to_owned());
         };
-        let len = i64::try_from(domain.values().len()).unwrap_or(i64::MAX);
+        let len = i64::try_from(domain.values().count()).unwrap_or(i64::MAX);
         if hi - lo + 1 != len {
             return Err("SUBSET of a product of a set of integers with gaps".to_owned());
         }

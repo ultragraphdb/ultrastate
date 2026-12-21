@@ -5,7 +5,7 @@
 
 //! The pieces of generated code the dense index of `type_table_dense` is built from.
 
-use ultrastate_tla::{IntDomain, TlaType};
+use ultrastate_tla::{IntDomain, IntSet, TlaType};
 
 use crate::GenError;
 use crate::utils::code::paren;
@@ -22,10 +22,7 @@ pub(super) fn count_of(tla: &TlaType) -> Result<i64, GenError> {
 
 /// Whether `domain`'s values have no gap.
 pub(super) fn is_contiguous(domain: &IntDomain) -> bool {
-    match (domain.lower(), domain.upper()) {
-        (Some(lo), Some(hi)) => i64::try_from(domain.values().len()).ok() == Some(hi - lo + 1),
-        _ => false,
-    }
+    domain.values().span().is_some()
 }
 
 /// The position of the integer `x` among the values of `domain`.
@@ -50,7 +47,7 @@ pub(super) fn int_index(domain: &IntDomain, x: &str) -> String {
 pub(super) fn int_value(domain: &IntDomain, r: &str, radix: i64) -> String {
     let lo = domain.lower().unwrap_or(0);
     if is_contiguous(domain) {
-        format!("digit({r}, {radix}, {}, {lo})", domain.values().len())
+        format!("digit({r}, {radix}, {}, {lo})", domain.values().count())
     } else {
         format!("int_at({r}, {radix}, &{})", ints(domain.values()))
     }
@@ -114,8 +111,8 @@ pub(super) fn set_values(element: &TlaType) -> Result<String, GenError> {
 }
 
 /// `values` as a Rust array literal.
-pub(super) fn ints(values: &[i64]) -> String {
-    let all: Vec<String> = values.iter().map(ToString::to_string).collect();
+pub(super) fn ints(values: &IntSet) -> String {
+    let all: Vec<String> = values.iter().map(|value| value.to_string()).collect();
     format!("[{}]", all.join(", "))
 }
 

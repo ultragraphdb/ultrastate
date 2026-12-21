@@ -11,18 +11,20 @@ use crate::{EnumType, IntDomain, TlaType};
 pub(crate) fn intersection(a: &TlaType, b: &TlaType) -> Option<TlaType> {
     match (a, b) {
         (TlaType::Int(x), TlaType::Int(y)) => {
-            let values = common(x.values(), y.values());
-            Some(TlaType::Int(
-                kept(x, y, &values, IntDomain::values)
-                    .map_or_else(|| IntDomain::new(None, values.clone(), None), Clone::clone),
-            ))
+            let values = x.values().intersection(y.values());
+            let kept = [x, y].into_iter().find(|side| *side.values() == values);
+            Some(TlaType::Int(kept.map_or_else(
+                || IntDomain::new(None, values.clone(), None),
+                Clone::clone,
+            )))
         }
         (TlaType::Enum(x), TlaType::Enum(y)) => {
             let values = common(x.values(), y.values());
-            Some(TlaType::Enum(
-                kept(x, y, &values, EnumType::values)
-                    .map_or_else(|| EnumType::new(None, values.clone()), Clone::clone),
-            ))
+            let kept = [x, y].into_iter().find(|side| *side.values() == values);
+            Some(TlaType::Enum(kept.map_or_else(
+                || EnumType::new(None, values.clone()),
+                Clone::clone,
+            )))
         }
         (TlaType::Bool(x), TlaType::Bool(y)) => Some(TlaType::Bool(common(x, y))),
         (TlaType::Subset(x), TlaType::Subset(y)) => {
@@ -38,14 +40,4 @@ fn common<T: PartialEq + Clone>(x: &[T], y: &[T]) -> Vec<T> {
         .filter(|value| y.contains(value))
         .cloned()
         .collect()
-}
-
-/// `x` or `y`, whichever holds exactly `values`.
-fn kept<'t, D, T: PartialEq>(
-    x: &'t D,
-    y: &'t D,
-    values: &[T],
-    values_of: impl Fn(&D) -> &[T],
-) -> Option<&'t D> {
-    [x, y].into_iter().find(|side| values_of(side) == values)
 }

@@ -8,7 +8,7 @@
 
 use std::collections::BTreeSet;
 
-use ultrastate_tla::{FunctionType, IntDomain, SeqType, TlaType};
+use ultrastate_tla::{FunctionType, IntDomain, IntSet, SeqType, TlaType};
 
 use crate::{GenError, RustType, TypeField, TypeKind, TypeTable};
 
@@ -29,18 +29,18 @@ impl TypeTable {
 
     /// The integers of a value of the type `rust` and the TLA+ type `tla` if known: those an
     /// integer may be, or the elements a `Set` may hold. `None` for another type.
-    pub(super) fn integers(&self, rust: &RustType, tla: Option<&TlaType>) -> Option<Vec<i64>> {
+    pub(super) fn integers(&self, rust: &RustType, tla: Option<&TlaType>) -> Option<IntSet> {
         match (rust, tla) {
-            (RustType::Int(_), Some(TlaType::Int(domain))) => Some(domain.values().to_vec()),
-            (RustType::Int(range), _) => Some((range.lo()..=range.hi()).collect()),
+            (RustType::Int(_), Some(TlaType::Int(domain))) => Some(domain.values().clone()),
+            (RustType::Int(range), _) => Some(IntSet::interval(range.lo(), range.hi())),
             (RustType::Bits(_), Some(TlaType::Subset(element))) => {
                 if let TlaType::Int(domain) = &**element {
-                    Some(domain.values().to_vec())
+                    Some(domain.values().clone())
                 } else {
                     None
                 }
             }
-            (RustType::Bits(domain), _) => Some(domain.values()),
+            (RustType::Bits(domain), _) => Some(domain.values().into()),
             _ => None,
         }
     }
@@ -65,13 +65,13 @@ impl TypeTable {
     fn holds(&self, tla: &TlaType, rust: &RustType) -> bool {
         match (tla, rust) {
             (TlaType::Int(domain), RustType::Int(range)) => {
-                let values = domain.values();
-                (range.lo()..=range.hi()).all(|x| values.binary_search(&x).is_ok())
+                let taken = IntSet::interval(range.lo(), range.hi());
+                domain.values().contains_all(&taken)
             }
             (TlaType::Bool(values), RustType::Bool) => values.len() == 2,
             (TlaType::Enum(_), RustType::Enum(_)) => true,
             (TlaType::Subset(element), RustType::Bits(set)) => {
-                matches!(&**element, TlaType::Int(domain) if holds_all(domain.values(), &set.values()))
+                matches!(&**element, TlaType::Int(domain) if domain.values().contains_all(&set.values().into()))
             }
             (TlaType::Function(function), RustType::Array(_, item)) => {
                 self.holds(function.range(), item)
@@ -102,11 +102,11 @@ impl TypeTable {
         match (rust, held) {
             (RustType::Int(_), TlaType::Int(domain)) => self
                 .integers(rust, own)
-                .is_some_and(|own| holds_all(&own, domain.values())),
+                .is_some_and(|own| own.contains_all(domain.values())),
             (RustType::Bits(_), TlaType::Subset(element)) => match (&**element, own) {
                 (TlaType::Int(domain), _) => self
                     .integers(rust, own)
-                    .is_none_or(|own| holds_all(&own, domain.values())),
+                    .is_none_or(|own| own.contains_all(domain.values())),
                 _ => true,
             },
             (RustType::Bool, TlaType::Bool(values)) => match own {
@@ -139,9 +139,9 @@ pub(super) fn item_type(tla: Option<&TlaType>) -> Option<&TlaType> {
 /// one Rust type are one definition's.
 pub(super) fn join(a: &TlaType, b: &TlaType) -> TlaType {
     match (a, b) {
-        (TlaType::Int(x), TlaType::Int(y)) if x.values() != y.values() => TlaType::Int(
-            IntDomain::new(None, [x.values(), y.values()].concat(), None),
-        ),
+        (TlaType::Int(x), TlaType::Int(y)) if x.values() != y.values() => {
+            TlaType::Int(IntDomain::new(None, x.values().union(y.values()), None))
+        }
         (TlaType::Bool(x), TlaType::Bool(y)) => {
             let both: BTreeSet<bool> = x.iter().chain(y).copied().collect();
             TlaType::Bool(both.into_iter().collect())
@@ -159,9 +159,4 @@ pub(super) fn join(a: &TlaType, b: &TlaType) -> TlaType {
 /// The sequences over the join of the elements of `s` and `t`, two types of one capacity.
 pub(super) fn joined(s: &SeqType, t: &SeqType) -> SeqType {
     SeqType::new(join(s.element(), t.element()), s.capacity())
-}
-
-/// Whether `own` holds every one of `values`; both ascend.
-fn holds_all(own: &[i64], values: &[i64]) -> bool {
-    values.iter().all(|v| own.binary_search(v).is_ok())
 }

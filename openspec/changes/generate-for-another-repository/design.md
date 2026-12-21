@@ -51,7 +51,8 @@ model's.
 
 - The generator reads the constants of `Production.cfg` itself, as `i64`. It gives integer constants only, each one that
   `Model.cfg` also gives; any other is refused.
-- An integer domain is an interval or a list of values. A domain written `a..b`, whose bounds are literals and integer
+- An integer domain is held as its runs of consecutive values, so an interval takes two numbers whatever its size and
+  a set with gaps a run for each part. A domain written `a..b`, whose bounds are literals and integer
   constants under `+`, `-` and `*`, is an interval, computed without tla-rs and never listed.
 - A definition that depends on a resized constant in any other way, such as a filtered set or an `IF` on a size, would
   be evaluated at the model's size. The generator refuses it and names the constant and the place.

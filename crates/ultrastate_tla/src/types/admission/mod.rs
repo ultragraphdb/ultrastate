@@ -51,7 +51,7 @@ impl Admission {
             TlaType::Bool(values) => value.as_bool().is_some_and(|b| values.contains(&b)),
             TlaType::Int(domain) => value
                 .as_int()
-                .is_some_and(|n| domain.values().binary_search(&i64::from(n)).is_ok()),
+                .is_some_and(|n| domain.values().contains(i64::from(n))),
             TlaType::Enum(strings) => {
                 matches!(value, Value::Str(text) if strings.values().iter().any(|s| s == text.as_str()))
             }

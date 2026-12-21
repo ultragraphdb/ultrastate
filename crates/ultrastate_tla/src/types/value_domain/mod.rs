@@ -39,12 +39,15 @@ impl ValueDomain {
                 Ok(Self::list(values.iter().map(|b| Value::Bool(*b)).collect()))
             }
             TlaType::Int(domain) => {
-                let values = domain.values().iter().map(|n| {
-                    i32::try_from(*n)
-                        .map(Value::Int)
-                        .map_err(|_| format!("{n} leaves i32"))
-                });
-                Ok(Self::list(values.collect::<Result<_, _>>()?))
+                let values = domain.values().clone();
+                let bounds = values.runs().iter().flat_map(|(lo, hi)| [*lo, *hi]);
+                if let Some(n) = bounds.into_iter().find(|n| i32::try_from(*n).is_err()) {
+                    return Err(format!("{n} leaves i32"));
+                }
+                Ok(Self {
+                    size: values.count(),
+                    kind: Kind::Ints(values),
+                })
             }
             TlaType::Enum(strings) => Ok(Self::list(
                 strings.values().iter().map(|s| Value::str(s)).collect(),
