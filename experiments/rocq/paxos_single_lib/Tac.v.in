@@ -1,0 +1,73 @@
+(* Synod's tactic: the shared parts from UltraState.Tactic, composed with
+   Synod's names. Everything here is a name of the specification: its
+   constructors, its fact predicates, the definitions to unfold, and the
+   Paxos-family lemmas. *)
+Ltac norm_spec :=
+  match goal with
+  | H : st_eqb _ _ = true |- _ => apply st_eqb_eq in H
+  | H : st_eqb _ _ = false |- _ => rewrite <- not_true_iff_false, st_eqb_eq in H
+  | H : mkNode _ _ _ _ _ _ _ _ _ _ _ = mkNode _ _ _ _ _ _ _ _ _ _ _ |- _ => injection H as
+  | H : mkSlot _ _ _ = mkSlot _ _ _ |- _ => injection H as
+  | H : NextBallot _ _ = NextBallot _ _ |- _ => injection H as
+  | H : LastVote _ _ _ _ _ = LastVote _ _ _ _ _ |- _ => injection H as
+  | H : BeginBallot _ _ _ = BeginBallot _ _ _ |- _ => injection H as
+  | H : Voted _ _ _ = Voted _ _ _ |- _ => injection H as
+  | H : Success _ _ = Success _ _ |- _ => injection H as
+  | H : Idle = Trying |- _ => discriminate H
+  | m : Message |- _ => destruct m
+  | x : Status |- _ => destruct x
+  end.
+Ltac norm := repeat first [ norm_core | norm_spec ]; subst.
+
+Ltac is_unary R := match R with Member _ => idtac | net _ => idtac end.
+Ltac is_fact T := match T with net _ _ => idtac | votes _ _ _ => idtac end.
+Ltac sat_spec :=
+  match goal with
+  | |- context [Owner ?b] => add_once (owner_ok b)
+  | H : context [Owner ?b] |- _ => add_once (owner_ok b)
+  | H : NodeOK ?s |- _ => add_once (maxvotedec_ok s H)
+  end.
+Ltac saturate := repeat first [ sat_unary is_unary | sat_core | sat_spec | sat_arity is_fact | sat_mp ].
+
+Ltac next_state :=
+  repeat match goal with
+  | H : forall q, nodes ?s q = _ |- context [nodes ?s ?x] => rewrite (H x)
+  | H : forall q, nodes ?s q = _, G : context [nodes ?s ?x] |- _ => rewrite (H x) in G
+  | H : nodes ?s ?x = _ |- context [nodes ?s ?x] => rewrite H
+  | H : nodes ?s ?x = _, G : context [nodes ?s ?x] |- _ => rewrite H in G
+  | H : forall x, net ?s x <-> _, G : net ?s _ |- _ => apply H in G
+  | H : forall x, net ?s x <-> _ |- context [net ?s _] => first [ rewrite !H | setoid_rewrite H ]
+  | H : forall a x, votes ?s a x <-> _, G : votes ?s _ _ |- _ => apply H in G
+  | H : forall a x, votes ?s a x <-> _ |- context [votes ?s _ _] => first [ rewrite !H | setoid_rewrite H ]
+  | H : forall x, ~ net ?s x, G : net ?s ?y |- _ => destruct (H y G)
+  | H : forall a x, ~ votes ?s a x, G : votes ?s ?a ?y |- _ => destruct (H a y G)
+  end.
+
+Ltac discharge :=
+  repeat match goal with
+  | H : ?A -> ?B |- _ =>
+      let HA := fresh in assert (HA : A) by (first [ assumption | unfold Member, Ballot, Decree in *; close ]);
+      specialize (H HA)
+  end.
+
+Ltac cases :=
+  try rewrite NoBug in *;
+  repeat progress (goal_apart; norm; frame; next_state;
+     unfold upd, Step, Quiet, Send, Blank, InitNode, NoVote, of_message, to_of in *;
+     simpl in *; split_ifs; norm).
+
+Ltac family :=
+  match goal with
+  | H : Chosen ?s ?v |- Chosen ?s2 ?v => exact (chosen_mono s s2 v ltac:(assumption) H)
+  | H : Safe ?s ?b ?d |- Safe ?s2 ?b ?d => exact (safe_stable s s2 b d H ltac:(assumption) ltac:(assumption) ltac:(assumption))
+  end.
+
+Ltac finish :=
+  unfold NodeOK, SlotOK, MessageOK, OptB, OptD, NoBallot, NoDecree in *; goal_apart; norm; saturate; norm; discharge; norm;
+  first [ family
+        | witness crush
+        | match goal with |- _ \/ _ => first [ left; solve [assumption | close] | right; finish ] end
+        | unfold Member, Ballot, Decree in *; simpl in *; close ]
+with crush := cases; try solve [contradiction | congruence | discriminate];
+  saturate; norm; next_state; saturate; norm;
+  try solve [assumption | contradiction | congruence]; finish.

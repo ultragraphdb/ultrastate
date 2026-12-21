@@ -247,6 +247,24 @@ measurements.
 - **VR:** no machine-checked proof was found in any prover. UltraState's TLAPS
   proof is probably the first; a Rocq one would be the first in Rocq.
 
+## The shared Rocq library
+
+`lib/` holds what every translation needs, written once: integer ranges and `CHOOSE` (`Ranges.v`), members,
+boolean sets and majorities with `majorities_meet` (`Majority.v`), function update (`Update.v`), and the
+specification-independent tactic (`Tactic.v`). `lib/README.md` says how a specification uses it.
+
+`paxos_single_lib/` is single-decree Paxos converted to the library: its translation drops its own copies of
+those definitions and names them with abbreviations, its tactic file shrinks from 153 to 72 lines and keeps only
+Synod's names, and its hand-written lemma loses the `CHOOSE` library and `maj_subset`.
+
+Result: 351 of 360 lemmas (360 because TypeOK comes as three parts). The 7 lemmas open before stay open. Two more
+are capped, V1 at BeginBallot and at Voted; the driver from before the library caps on them too, so the cause is
+the second-pass tactic, not the library. The first pass proved both with the earlier tactic; the second pass only
+reran the lemmas still open, so it never tried them.
+
+Not yet in the library: `chosen_mono`, `safe_stable` and the step facts, which are stated over each
+specification's own state record.
+
 ## Open items, in order
 
 Decided 2026-12-21:
