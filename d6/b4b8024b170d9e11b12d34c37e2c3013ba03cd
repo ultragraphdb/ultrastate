@@ -1,0 +1,26 @@
+openspec/changes/add-receipt-binary/proposal.md
+  s_43e831c6b336f8::t_e2abc7dd8db073 25-26,29-31
+openspec/changes/add-receipt-binary/specs/ultrastate_receipts/spec.md
+  s_43e831c6b336f8::t_e2abc7dd8db073 68-71,83-84
+  s_43e831c6b336f8::t_a4c4b50f90a46d 85-86
+openspec/changes/add-receipt-binary/design.md
+  s_43e831c6b336f8::t_e2abc7dd8db073 66-73,104,114-115
+openspec/changes/add-receipt-binary/tasks.md
+  s_43e831c6b336f8::t_e2abc7dd8db073 34-36,38-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d6b4b8024b170d9e11b12d34c37e2c3013ba03cd",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
