@@ -132,5 +132,10 @@ path = "tests/types/check_crate/check_crate_sizes_run_tests.rs"
 name = "check_crate_in_place_tests"
 path = "tests/types/check_crate/check_crate_in_place_tests.rs"
 
+# A process of its own: it generates, builds and checks the table in a repository outside this one.
+[[test]]
+name = "other_repository_tests"
+path = "tests/repository/other_repository_tests.rs"
+
 [lints]
 workspace = true

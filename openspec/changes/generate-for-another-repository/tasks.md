@@ -16,7 +16,7 @@
 - [x] 3.1 `--manifest=standalone` and `crate.toml` (D5)
 - [x] 3.2 `conformance/pins` in `ultrastate_receipts` (D6)
 - [x] 3.3 `--root` for `check-generated.py` and `proof-gate.py`, which refuse a root whose lists or pins differ (D6)
-- [ ] 3.4 A test that generates and checks the machine of 1.2 in a scratch repository outside UltraState's tree
+- [x] 3.4 A test that generates and checks the machine of 1.2 in a scratch repository outside UltraState's tree
 
 ## 4. Finish
 
