@@ -1,0 +1,66 @@
+crates/ultrastate_codegen/src/types/mod.rs
+  s_43e831c6b336f8::t_5114d6bd44187d 12-13,54-55
+crates/ultrastate_codegen/src/types/generated_crate/mod.rs
+  s_43e831c6b336f8::t_5114d6bd44187d 13-15,40,118,122-132
+  s_43e831c6b336f8::t_794866e839f040 133
+crates/ultrastate_codegen/src/types/check_crate/check_crate_root.rs
+  s_43e831c6b336f8::t_5114d6bd44187d 13,15,19,21-26
+crates/ultrastate_codegen/src/types/gen_command/gen_command_run.rs
+  s_43e831c6b336f8::t_5114d6bd44187d 16-17,62-63,76,89,93-96,101-116,133-135
+  s_43e831c6b336f8::t_f36015e52338f4 51,72,77-80,117-132
+crates/ultrastate_codegen/src/utils/rustfmt.rs
+  s_43e831c6b336f8::t_5114d6bd44187d 14-15,18,20,24
+crates/ultrastate_codegen/src/lib.rs
+  s_43e831c6b336f8::t_5114d6bd44187d 16-19
+crates/ultrastate_codegen/src/types/gen_command/mod.rs
+  s_43e831c6b336f8::t_5114d6bd44187d 17,35,39,106-110
+  s_43e831c6b336f8::t_f36015e52338f4 6,11,25,45,52,59,70,76,83,89,95,105,111,117,154
+crates/ultrastate_codegen/tests/types/mod.rs
+  s_43e831c6b336f8::t_045682cea28d61 9-10
+crates/ultrastate_codegen/src/types/crate_writer/crate_writer_publish.rs
+  s_43e831c6b336f8::t_5114d6bd44187d 44
+crates/ultrastate_codegen/src/bin/gen.rs
+  s_43e831c6b336f8::t_f36015e52338f4 10-11
+  s_43e831c6b336f8::t_5114d6bd44187d 28-31
+crates/ultrastate_codegen/src/utils/texts.rs
+  s_43e831c6b336f8::t_5114d6bd44187d 17-18
+crates/ultrastate_codegen/src/types/generated_crate/generated_crate_files.rs
+  s_43e831c6b336f8::t_5114d6bd44187d 107,109-111
+crates/ultrastate_codegen/tests/types/gen_command/gen_command_tests.rs
+  s_43e831c6b336f8::t_1a47e139e3a22d 187-190
+  s_43e831c6b336f8::t_045682cea28d61 182-186
+crates/ultrastate_codegen/tests/types/crate_settings_tests.rs
+  s_43e831c6b336f8::t_1a47e139e3a22d 38-43
+  s_43e831c6b336f8::t_045682cea28d61 1-37,44-103
+crates/ultrastate_codegen/src/types/crate_writer/mod.rs
+  s_43e831c6b336f8::t_5114d6bd44187d 11,27-28,37-46
+crates/ultrastate_codegen/src/types/crate_settings.rs
+  s_43e831c6b336f8::t_5114d6bd44187d 1-81,83-128
+  s_43e831c6b336f8::t_f36015e52338f4 82
+openspec/changes/generate-for-another-repository/design.md
+  s_43e831c6b336f8::t_4a66a1d8d038a3 136-144
+openspec/changes/generate-for-another-repository/tasks.md
+  s_43e831c6b336f8::t_4a66a1d8d038a3 16
+openspec/changes/generate-for-another-repository/specs/tla_generator/spec.md
+  s_43e831c6b336f8::t_4a66a1d8d038a3 88-90
+crates/ultrastate_codegen/src/types/crate_manifest.rs
+  s_43e831c6b336f8::t_5114d6bd44187d 1-70
+crates/ultrastate_codegen/src/types/gen_command/gen_command_options.rs
+  s_43e831c6b336f8::t_f36015e52338f4 1-105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6091880395dc9afb7c68dee883592ec5c118bf6a",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
