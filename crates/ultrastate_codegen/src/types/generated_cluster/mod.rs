@@ -62,6 +62,22 @@ impl GeneratedCluster {
         }
     }
 
+    /// The parts [`GeneratedCluster::new`] took.
+    pub(crate) fn into_parts(self) -> ClusterParts {
+        ClusterParts {
+            name: self.name,
+            source_module: self.source_module,
+            types: self.types,
+            state: self.state,
+            events: self.events,
+            impls: self.impls,
+            claims: self.claims,
+            left: self.left,
+            variables: self.variables,
+            nodes: self.nodes,
+        }
+    }
+
     /// The state struct's name.
     #[must_use]
     pub fn name(&self) -> &str {

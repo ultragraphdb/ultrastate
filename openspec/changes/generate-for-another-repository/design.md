@@ -85,6 +85,11 @@ stored value lies in `0..2^63-1` and an expression that may leave `i64` is refus
 A domain with a negative value is refused under `--unsigned`, and named. Both cores of D2 compute in the same type, so
 their arms are the same text. The option is off by default, and the examples keep their types.
 
+A field is read through the helper `widen`, since `i64` has no `From<u64>`, and `ultrastate_reads` follows a getter
+through that one function only. With `--unsigned` the bitset `Set` is a `u128` that admits elements in `0..64`, whatever
+the sets hold: the check crate implements a trait for `Int` and one for `Set`, so the two must differ, and a `Set` that
+followed the sizes would make the two cores of D2 differ in more than `Int`.
+
 *Alternative:* a storage type for each domain. Rejected for the pilot: the table's nodes hold times, and one smaller
 field beside 65,536 times saves nothing.
 

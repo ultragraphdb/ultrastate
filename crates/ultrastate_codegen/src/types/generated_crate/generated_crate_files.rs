@@ -40,10 +40,11 @@ impl GeneratedCrate {
         let text = format!(
             "{}, generated from `{}.tla`: its types, `step` and `init_node`. `no_std`, no heap, \
              no `unsafe`, and no implicit panic: a function is read through `at`, written \
-             through `at_mut`, and every integer is stored as `Int` and computed in `i32`. The \
+             through `at_mut`, and every integer is stored as `Int` and computed in `{}`. The \
              tests of the crate that explores it hold `step` to the specification's `Step`.",
             self.subject().title(),
-            self.source_module()
+            self.source_module(),
+            self.compute_type()
         );
         let cluster = self.cluster_doc();
         let cluster = if cluster.is_empty() {

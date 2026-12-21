@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 use ultrastate_tla::IntSet;
 
-use crate::{CrateSubject, FnItem, GeneratedCluster, IntRange, TypeDef, TypeItem};
+use crate::{CrateSubject, FnItem, GeneratedCluster, IntRange, IntStorage, TypeDef, TypeItem};
 
 /// The items of a generated crate, before they are laid out in files: constants, type aliases,
 /// types, functions and helpers, each named, with the subject its documentation names.
@@ -25,6 +25,7 @@ pub struct GeneratedCrate {
     fns: Vec<FnItem>,
     helpers: Vec<(String, String)>,
     multiple: bool,
+    integers: IntStorage,
     int_type: String,
     set_type: String,
     int_range: IntRange,
@@ -48,6 +49,8 @@ pub(crate) struct CrateItems {
     pub fns: Vec<FnItem>,
     /// The helpers the code calls.
     pub helpers: Vec<(String, String)>,
+    /// How the crate holds integers.
+    pub integers: IntStorage,
     /// The storage types of `Int` and `Set`.
     pub storage: (String, String),
     /// The values `Int` holds, those a `Set` holds if any set was met, and the domain
@@ -61,6 +64,25 @@ pub(crate) struct CrateItems {
     pub small_node: bool,
     /// What the crate leaves out and why, a sentence each.
     pub omitted: Vec<String>,
+}
+
+impl CrateItems {
+    /// Every text of the crate's code, the cluster's included.
+    pub(crate) fn texts(&self) -> impl Iterator<Item = &str> {
+        let cluster_types = self.cluster.iter().flat_map(GeneratedCluster::types);
+        let types = (self.types.iter().chain(cluster_types)).flat_map(|t| {
+            std::iter::once(t.def()).chain(t.impls().iter().map(|(_, c)| c.as_str()))
+        });
+        let cluster = self.cluster.iter().flat_map(|cluster| {
+            std::iter::once(cluster.state())
+                .chain(cluster.events().map(|(_, code)| code.as_str()))
+                .chain(cluster.impls().iter().map(|(_, code)| code.as_str()))
+        });
+        let named = [&self.constants, &self.aliases, &self.helpers];
+        let named = named.into_iter().flatten().map(|(_, code)| code.as_str());
+        let fns = self.fns.iter().map(FnItem::code);
+        named.chain(types).chain(fns).chain(cluster)
+    }
 }
 
 impl GeneratedCrate {
@@ -80,6 +102,7 @@ impl GeneratedCrate {
             fns: items.fns,
             helpers: items.helpers,
             multiple,
+            integers: items.integers,
             int_type: items.storage.0,
             set_type: items.storage.1,
             int_range: items.values.0,
@@ -116,7 +139,19 @@ impl GeneratedCrate {
         self.multiple
     }
 
-    /// The storage type of `Int`: `i8`, `i16` or `i32`.
+    /// The type expressions compute in: `i32`, or `i64` where `Int` is unsigned.
+    #[must_use]
+    pub fn compute_type(&self) -> &'static str {
+        self.integers.compute()
+    }
+
+    /// How the crate holds integers.
+    #[must_use]
+    pub fn integers(&self) -> IntStorage {
+        self.integers
+    }
+
+    /// The storage type of `Int`: `i8`, `i16` or `i32`, or `u8`, `u16`, `u32` or `u64`.
     #[must_use]
     pub fn int_type(&self) -> &str {
         &self.int_type

@@ -6,20 +6,24 @@
 use crate::types::const_value::ConstValue;
 use crate::types::generated_crate::CrateItems;
 use crate::utils::names::cite;
-use crate::{GenError, GeneratedCluster, IntRange, Printer};
+use crate::{GenError, GeneratedCluster, IntRange, IntStorage, Printer};
 
-/// The aliases `Int`, the type `int_type` holding `range`, and `Set`, the type `set_type` of
-/// `set_bits` bits.
+/// The aliases `Int`, the type `int_type` of `storage` holding `range`, and `Set`, the type
+/// `set_type` of sets over `0..set_bits`.
 fn aliases(
     range: IntRange,
-    int_type: &str,
+    (storage, int_type): (IntStorage, &str),
     (set_type, set_bits): (&str, u32),
 ) -> Vec<(String, String)> {
+    let sign = match storage {
+        IntStorage::Signed => "signed",
+        IntStorage::Unsigned => "unsigned",
+    };
     vec![
         (
             "Int".to_owned(),
             format!(
-                "/// An integer as a field stores it: the smallest signed type holding every value of the\n\
+                "/// An integer as a field stores it: the smallest {sign} type holding every value of the\n\
                  /// model's integer domains, {}..={}. Expressions compute in `i32`.\npub type Int = {int_type};\n",
                 range.lo(),
                 range.hi()
@@ -47,12 +51,16 @@ pub(super) fn items(
 ) -> Result<CrateItems, GenError> {
     let table = printer.table();
     let range = table.int_range();
-    let int_type = int_type(range)?;
+    let storage = table.storage();
+    let int_type = int_type(range, storage)?;
     // Bit `x` holds the value `x`, so `Set` needs a bit for every value up to the greatest.
     let positions = table
         .set_values()
         .map_or(1, |values| values.hi().saturating_add(1));
-    let (set_type, set_bits) = set_type(positions);
+    let (set_type, set_bits) = match storage {
+        IntStorage::Signed => set_type(positions),
+        IntStorage::Unsigned => WIDE_SET,
+    };
     let mut constants = constants(printer)?;
     if let Some(local_events) = local_events {
         claim(
@@ -64,7 +72,7 @@ pub(super) fn items(
     }
     let constants: Vec<(String, String)> =
         constants.into_iter().map(|(n, (_, c))| (n, c)).collect();
-    let aliases = aliases(range, int_type, (set_type, set_bits));
+    let aliases = aliases(range, (storage, int_type), (set_type, set_bits));
     let mut types = table.type_items(if multiple { "pub(crate) " } else { "" })?;
     types.truncate(first_type);
     if let Some(index) = index
@@ -100,6 +108,7 @@ pub(super) fn items(
         types,
         fns,
         helpers: printer.helpers(&all_code, set_bits),
+        integers: storage,
         storage: (int_type.to_owned(), set_type.to_owned()),
         values: (range, table.set_values(), table.domains().clone()),
         cluster: None,
@@ -203,22 +212,23 @@ fn claim(constants: &mut Constants, name: &str, owner: &str, code: String) -> Re
     Ok(())
 }
 
-/// The smallest signed type holding `range`.
-fn int_type(range: IntRange) -> Result<&'static str, GenError> {
-    let within = |lo: i64, hi: i64| lo <= range.lo() && range.hi() <= hi;
-    if within(i8::MIN.into(), i8::MAX.into()) {
-        Ok("i8")
-    } else if within(i16::MIN.into(), i16::MAX.into()) {
-        Ok("i16")
-    } else if range.fits_i32() {
-        Ok("i32")
-    } else {
-        Err(GenError::Range {
-            what: format!("integer domains {}..={}, past i32", range.lo(), range.hi()),
-            location: None,
-        })
-    }
+/// The narrowest type of `storage` holding `range`.
+fn int_type(range: IntRange, storage: IntStorage) -> Result<&'static str, GenError> {
+    storage.narrowest(&range).ok_or_else(|| GenError::Range {
+        what: format!(
+            "integer domains {}..={}, past {}",
+            range.lo(),
+            range.hi(),
+            storage.compute()
+        ),
+        location: None,
+    })
 }
+
+/// `Set` beside an unsigned `Int`, and the elements it admits. The check crate implements a trait for
+/// each of the two, so `Set` is a type no `Int` is; one that varied with the sizes would make the
+/// cores of two sizes differ in more than `Int`.
+const WIDE_SET: (&str, u32) = ("u128", 64);
 
 /// The smallest unsigned type with at least `bits` bits, and its bits.
 fn set_type(bits: i64) -> (&'static str, u32) {

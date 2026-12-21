@@ -110,5 +110,11 @@ path = "tests/types/check_crate/check_crate_fixtures_tests.rs"
 name = "check_crate_machine_tests"
 path = "tests/types/check_crate/check_crate_machine_tests.rs"
 
+# A process of its own: it builds the check crates of unsigned cores in a workspace of their own and
+# runs them against tla-rs.
+[[test]]
+name = "check_crate_unsigned_tests"
+path = "tests/types/check_crate/check_crate_unsigned_tests.rs"
+
 [lints]
 workspace = true

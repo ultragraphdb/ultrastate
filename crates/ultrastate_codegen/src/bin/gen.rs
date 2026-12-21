@@ -7,7 +7,7 @@
 //!
 //! ```text
 //! gen [--multiple_out_files] [--skip_obligations] [--obligation_budget=<n>] [--check_crate]
-//!     --folder_out_name=<name> <spec folder> <model config> <out folder>
+//!     [--unsigned] --folder_out_name=<name> <spec folder> <model config> <out folder>
 //! ```
 //!
 //! It checks the model's obligations, then writes the crate `<out folder>/<name>`: one
@@ -15,7 +15,8 @@
 //! `--skip_obligations` it writes the crate unchecked, and the header says so.
 //! `--obligation_budget` sets the obligations' budget of evaluations a check, 200000000 by
 //! default, which the header records. With `--check_crate` it also writes the check crate
-//! `<out folder>/<name>_check`.
+//! `<out folder>/<name>_check`. With `--unsigned` the crate stores integers unsigned, up to `u64`,
+//! and computes in `i64`; a domain with a negative value is refused.
 
 use std::process::ExitCode;
 

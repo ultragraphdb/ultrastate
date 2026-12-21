@@ -44,7 +44,7 @@ impl TypeTable {
             ));
         }
         ops.push(self.seq_constructor(name, (element, &compute), held));
-        ops.extend(getters(element, &compute));
+        ops.extend(getters(element, &compute, self.storage.compute()));
         // `item` takes the sequence by value up to 256 bytes, the most
         // `clippy::large_types_passed_by_value` admits, and by reference past it, where
         // `clippy::trivially_copy_pass_by_ref` does not object.
@@ -107,16 +107,18 @@ impl TypeTable {
     }
 }
 
-/// The public getters of a sequence of `element`, computed as `compute`.
-fn getters(element: &RustType, compute: &str) -> [String; 4] {
+/// The public getters of a sequence of `element`, computed as `compute`; its length is an `int`.
+fn getters(element: &RustType, compute: &str, int: &str) -> [String; 4] {
     let load = if element.is_int() {
         format!(".map(|x| {})", element.load("*x"))
     } else {
         ".copied()".to_owned()
     };
     [
-        "    /// `Len(q)`.\n    #[must_use]\n    pub fn len(&self) -> i32 {\n        i32::from(self.len)\n    }"
-            .to_owned(),
+        format!(
+            "    /// `Len(q)`.\n    #[must_use]\n    pub fn len(&self) -> {int} {{\n        \
+             {int}::from(self.len)\n    }}"
+        ),
         "    /// `q = <<>>`.\n    #[must_use]\n    pub fn is_empty(&self) -> bool {\n        self.len == 0\n    }"
             .to_owned(),
         format!(

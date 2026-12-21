@@ -8,12 +8,17 @@ mod generator_cluster_code;
 mod generator_cluster_items;
 mod generator_items;
 mod generator_values;
+mod generator_widen;
 
 use ultrastate_tla::{SubsetCheck, TlaModel, TlaModule};
 
+use self::generator_widen::widened;
 use crate::types::type_table::MOST_LISTED;
 use crate::utils::modules::module_file;
-use crate::{CrateSubject, GenError, GeneratedCrate, Printer, RustType, TypeTable};
+use crate::{
+    CrateSubject, GenError, GeneratedCrate, IntStorage, Printer, RustType, TypeField, TypeKind,
+    TypeTable,
+};
 
 /// The generator: the crate of a `TLA-core` node specification's model. It prints `Step(s, e)`
 /// as `step` and `InitNode(p)`, or a single machine's `InitNode`, as `init_node`, with every operator they call, the node's types,
@@ -23,13 +28,24 @@ use crate::{CrateSubject, GenError, GeneratedCrate, Printer, RustType, TypeTable
 pub struct Generator<'m> {
     model: &'m TlaModel,
     multiple: bool,
+    storage: IntStorage,
 }
 
 impl<'m> Generator<'m> {
     /// The generator of `model`'s crate, laid out one module per type and arm if `multiple`.
     #[must_use]
     pub fn new(model: &'m TlaModel, multiple: bool) -> Self {
-        Self { model, multiple }
+        Self {
+            model,
+            multiple,
+            storage: IntStorage::Signed,
+        }
+    }
+
+    /// This generator, whose crate holds integers as `storage` says.
+    #[must_use]
+    pub fn with_storage(self, storage: IntStorage) -> Self {
+        Self { storage, ..self }
     }
 
     /// The crate's items. The module that defines `Step` must pass the subset check of a node
@@ -43,8 +59,8 @@ impl<'m> Generator<'m> {
     /// - [`GenError::Subset`] for the first construct the subset check refuses in that module;
     /// - [`GenError::Subset`] or [`GenError::Unsupported`] when a type or construct has no Rust
     ///   form here, or `InitNode` is not a `Node`;
-    /// - [`GenError::Range`] when an integer may leave `i32`, or the domains need more than
-    ///   `i32` to store;
+    /// - [`GenError::Range`] when an integer may leave the type expressions compute in, or the
+    ///   crate's storage does not hold a domain;
     /// - [`GenError::Evaluation`] when `tla-rs` cannot evaluate a domain or a set of values.
     pub fn generate(&self) -> Result<GeneratedCrate, GenError> {
         let model = self.model;
@@ -63,7 +79,7 @@ impl<'m> Generator<'m> {
         if let Some(refusal) = check.refusals().first() {
             return Err(GenError::Subset(refusal.clone()));
         }
-        let table = TypeTable::read(model)?;
+        let table = TypeTable::read_as(model, self.storage)?;
         let mut omitted = Vec::new();
         let index = self.message_index(&table, &mut omitted)?;
         let mut printer = Printer::new(model, table)?;
@@ -102,6 +118,10 @@ impl<'m> Generator<'m> {
         )?;
         items.cluster = cluster;
         items.omitted = omitted;
+        if self.storage == IntStorage::Unsigned {
+            check_stored(printer.table())?;
+            items = widened(items)?;
+        }
         Ok(GeneratedCrate::new(
             CrateSubject::of(&source),
             (&source, &source_file),
@@ -164,5 +184,46 @@ impl<'m> Generator<'m> {
     /// Whether the model's root specification declares variables, as a cluster does.
     fn has_variables(&self) -> bool {
         !self.model.module().spec().variables.is_empty()
+    }
+}
+
+/// Refuses a struct field that may hold a negative integer, which an unsigned `Int` does not store.
+/// The table refuses a negative domain; this finds a field whose type the printed code fixes.
+fn check_stored(table: &TypeTable) -> Result<(), GenError> {
+    for def in table.defs() {
+        let TypeKind::Struct(fields) = def.kind() else {
+            continue;
+        };
+        if let Some(field) = fields.iter().find(|field| holds_negative(field.ty())) {
+            return Err(negative_field(def.name(), field));
+        }
+    }
+    Ok(())
+}
+
+/// Whether a value of `ty` may hold a negative integer in itself, an array or an `Option`.
+fn holds_negative(ty: &RustType) -> bool {
+    match ty {
+        RustType::Array(_, element) | RustType::Opt(element) => holds_negative(element),
+        RustType::Int(range) => range.lo() < 0,
+        RustType::Bool
+        | RustType::Enum(_)
+        | RustType::Bits(_)
+        | RustType::Struct(..)
+        | RustType::Union(..)
+        | RustType::Seq(..)
+        | RustType::Subset(..)
+        | RustType::Unknown => false,
+    }
+}
+
+/// The refusal of the field `field` of the struct `name`.
+fn negative_field(name: &str, field: &TypeField) -> GenError {
+    GenError::Range {
+        what: format!(
+            "the field {} of {name}, which may hold a negative value: --unsigned stores none",
+            field.name()
+        ),
+        location: Some(field.location().clone()),
     }
 }

@@ -6,8 +6,8 @@
 use std::collections::HashMap;
 
 use syn::{
-    Block, Expr, FieldPat, Fields, ImplItem, ImplItemFn, Item, ItemEnum, ItemImpl, Member, Pat,
-    Path, Stmt, Type,
+    Block, Expr, FieldPat, Fields, ImplItem, ImplItemFn, Item, ItemEnum, ItemFn, ItemImpl, Member,
+    Pat, Path, ReturnType, Stmt, Type,
 };
 
 /// The names of the fields of each struct, by its name, and of each variant, as `Enum::Variant`.
@@ -46,7 +46,9 @@ fn names(fields: &Fields) -> Vec<String> {
 /// The first method of `methods` that has the name of a field of its type but does not give that
 /// field alone, or is named `case` and does not give the one field of its type; or the conversion
 /// that changes a variant or a field.
-pub(super) fn unfaithful(shapes: &Shapes, methods: &ItemImpl) -> Option<String> {
+///
+/// `widens` says that the function `widen` gives the integer it takes.
+pub(super) fn unfaithful(shapes: &Shapes, widens: bool, methods: &ItemImpl) -> Option<String> {
     let Type::Path(of) = &*methods.self_ty else {
         return None;
     };
@@ -63,9 +65,9 @@ pub(super) fn unfaithful(shapes: &Shapes, methods: &ItemImpl) -> Option<String> 
         let faithful = if converts {
             keeps_every_case(&method.block, &name)
         } else if called == "case" {
-            gives(method, "0")
+            gives(method, "0", widens)
         } else {
-            !fields.contains(&called) || gives(method, &called)
+            !fields.contains(&called) || gives(method, &called, widens)
         };
         if !faithful {
             return Some(format!("{name}::{called}"));
@@ -83,9 +85,29 @@ fn only(block: &Block) -> Option<&Expr> {
     }
 }
 
-/// Whether `method` takes `self` alone and its body is `self.field`, `&self.field` or
-/// `i32::from(self.field)`.
-fn gives(method: &ImplItemFn, field: &str) -> bool {
+/// The one function a core that computes in `i64` reads a field through.
+const WIDEN: &str = r"
+fn widen(x: Int) -> i64 {
+    i64::try_from(u128::from(x)).unwrap_or(i64::MAX)
+}
+";
+
+/// Whether `function` is [`WIDEN`], whatever its visibility and documentation.
+pub(super) fn gives_its_argument(function: &ItemFn) -> bool {
+    syn::parse_str::<ItemFn>(WIDEN)
+        .is_ok_and(|widen| function.sig == widen.sig && function.block == widen.block)
+}
+
+/// Whether `method` gives an integer of the type `name`.
+fn returns(method: &ImplItemFn, name: &str) -> bool {
+    matches!(&method.sig.output, ReturnType::Type(_, of)
+        if matches!(&**of, Type::Path(path) if path.path.is_ident(name)))
+}
+
+/// Whether `method` takes `self` alone and its body is `self.field`, `&self.field`,
+/// `i32::from(self.field)`, or in a method that gives an `i64` `i64::from(self.field)` or, if
+/// `widens`, `widen(self.field)`.
+fn gives(method: &ImplItemFn, field: &str, widens: bool) -> bool {
     let is_field = |expr: &Expr| match expr {
         Expr::Field(access) => {
             let named = match &access.member {
@@ -100,10 +122,16 @@ fn gives(method: &ImplItemFn, field: &str) -> bool {
     alone
         && only(&method.block).is_some_and(|body| match body {
             Expr::Call(call) => {
-                let widens = matches!(&*call.func, Expr::Path(callee)
-                    if callee.path.segments.iter().map(|part| part.ident.to_string())
-                        .eq(["i32", "from"]));
-                widens && call.args.len() == 1 && call.args.iter().all(is_field)
+                let converts = |callee: &Path| {
+                    let is = |path: &[&str]| {
+                        let parts = callee.segments.iter().map(|part| part.ident.to_string());
+                        parts.eq(path.iter().copied())
+                    };
+                    let wide = is(&["i64", "from"]) || (widens && is(&["widen"]));
+                    is(&["i32", "from"]) || (wide && returns(method, "i64"))
+                };
+                let kept = matches!(&*call.func, Expr::Path(callee) if converts(&callee.path));
+                kept && call.args.len() == 1 && call.args.iter().all(is_field)
             }
             Expr::Reference(shared) if shared.mutability.is_none() => is_field(&shared.expr),
             body => is_field(body),

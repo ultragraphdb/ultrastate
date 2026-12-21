@@ -123,9 +123,10 @@ impl CheckCrate<'_> {
              event: Event,\n}}\n\nimpl Action {{\n    /// The machine taking `event`.\n    \
              pub(crate) fn new(event: Event) -> Self {{\n        Self {{ event }}\n    }}\n\n    /// \
              The position of the machine's node among the nodes of its state.\n    #[must_use]\n    \
-             pub fn node(self) -> i32 {{\n        0\n    }}\n\n    /// The event.\n    \
+             pub fn node(self) -> {int} {{\n        0\n    }}\n\n    /// The event.\n    \
              #[must_use]\n    pub fn event(self) -> Event {{\n        self.event\n    }}\n}}\n",
-            core = self.core
+            core = self.core,
+            int = self.generated.compute_type()
         )
     }
 

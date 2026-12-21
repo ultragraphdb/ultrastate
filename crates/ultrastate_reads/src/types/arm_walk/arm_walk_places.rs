@@ -97,8 +97,11 @@ fn of_a_sequence(member: &Member) -> bool {
     matches!(member, Member::Named(name) if name == "len" || name == "items")
 }
 
-/// Whether `function` is [`PLACE`], whatever its visibility and documentation.
+/// Whether `function` is [`PLACE`], or the one of a core that computes in `i64`, whatever its
+/// visibility and documentation.
 fn gives_a_place(function: &ItemFn) -> bool {
-    syn::parse_str::<ItemFn>(PLACE)
-        .is_ok_and(|place| function.sig == place.sig && function.block == place.block)
+    [PLACE, &PLACE.replace("i: i32", "i: i64")]
+        .into_iter()
+        .filter_map(|place| syn::parse_str::<ItemFn>(place).ok())
+        .any(|place| function.sig == place.sig && function.block == place.block)
 }

@@ -28,8 +28,13 @@ const CORE: &str = "
 /// The fields an arm of value `body` reads, separated by spaces, in a core that also holds
 /// `items`; after a `!`, why the whole node counts as read.
 fn reads_with(items: &str, body: &str) -> String {
+    reads_in(CORE, items, body)
+}
+
+/// [`reads_with`], the operators those of `core`.
+fn reads_in(core: &str, items: &str, body: &str) -> String {
     let step = format!("fn step(s: Node, e: E) -> Out {{ match e {{ E::A {{ x }} => {body} }} }}");
-    let files = [("core.rs", CORE), ("items.rs", items), ("step.rs", &step)];
+    let files = [("core.rs", core), ("items.rs", items), ("step.rs", &step)];
     let arms = CoreSource::parse(&files).unwrap().arm_reads().unwrap();
     let fields: Vec<&str> = arms[0].fields().iter().map(String::as_str).collect();
     let whole = arms[0].whole().map(|why| format!("! {why}"));

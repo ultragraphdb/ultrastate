@@ -27,6 +27,25 @@ impl TypeItem {
         }
     }
 
+    /// This type, each of its texts as `rewrite` gives it.
+    ///
+    /// # Errors
+    /// The first error of `rewrite`.
+    pub(crate) fn rewritten<E>(
+        &self,
+        rewrite: impl Fn(&str) -> Result<String, E>,
+    ) -> Result<Self, E> {
+        let impls = self.impls.iter();
+        Ok(Self {
+            name: self.name.clone(),
+            def: rewrite(&self.def)?,
+            impls: impls
+                .map(|(suffix, code)| Ok((suffix.clone(), rewrite(code)?)))
+                .collect::<Result<_, E>>()?,
+            defines: self.defines.clone(),
+        })
+    }
+
     /// The type's name.
     #[must_use]
     pub fn name(&self) -> &str {

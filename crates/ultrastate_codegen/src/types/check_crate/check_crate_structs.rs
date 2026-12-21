@@ -10,7 +10,7 @@ use super::check_crate_sizes::sequences;
 use super::check_crate_values::{Enumerable, field_values, variant_fields};
 use crate::utils::names::snake;
 use crate::utils::wrap::item_doc;
-use crate::{IntRange, RustType, SetElement, TypeField, TypeVariant};
+use crate::{IntRange, IntStorage, RustType, SetElement, TypeField, TypeVariant};
 
 /// The most combinations of candidate field values the check crate passes to a struct's
 /// `try_new`: 2^22.
@@ -109,12 +109,15 @@ impl CheckCrate<'_> {
         }
     }
 
-    /// Every integer of the model and one beyond either end, as a range of `i32`, and their
+    /// Every integer of the model and one beyond either end, as a range of integers as
+    /// the core computes them, and their
     /// number.
     fn probe_ints(&self) -> Option<(String, u128)> {
         let range = self.generated.int_range();
-        let lo = range.lo().checked_sub(1)?.max(i64::from(i32::MIN));
-        let hi = range.hi().checked_add(1)?.min(i64::from(i32::MAX));
+        let (mut lo, mut hi) = (range.lo().checked_sub(1)?, range.hi().checked_add(1)?);
+        if self.generated.integers() == IntStorage::Signed {
+            (lo, hi) = (lo.max(i64::from(i32::MIN)), hi.min(i64::from(i32::MAX)));
+        }
         Some((format!("{lo}..={hi}"), u128::try_from(hi - lo + 1).ok()?))
     }
 }

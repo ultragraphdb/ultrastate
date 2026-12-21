@@ -132,10 +132,11 @@ impl Printer<'_> {
         code: String,
         range: Option<IntRange>,
     ) -> Result<Printed, GenError> {
-        match range.filter(IntRange::fits_i32) {
+        let storage = self.table.storage();
+        match range.filter(|range| storage.computes(range)) {
             Some(range) => Ok((code, RustType::Int(range))),
             None => Err(GenError::Range {
-                what: format!("`{code}` may take values outside i32"),
+                what: format!("`{code}` may take values outside {}", storage.compute()),
                 location: Some(self.at(ctx, expr)),
             }),
         }

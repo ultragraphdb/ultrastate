@@ -98,6 +98,43 @@ pub fn the_case_of_an_event_is_the_one_it_holds() {
     );
 }
 
+/// The core's `widen` with the body `body`.
+fn widen(body: &str) -> String {
+    format!("/// Widens.\npub(crate) fn widen(x: Int) -> i64 {{ {body} }}")
+}
+
+const WIDEN: &str = "i64::try_from(u128::from(x)).unwrap_or(i64::MAX)";
+const WIDE_LEN: &str = "impl Out { fn len(&self) -> i64 { widen(self.len) } }";
+
+#[test]
+pub fn a_getter_that_computes_in_i64_gives_the_field() {
+    let wide = "impl Out { fn len(&self) -> i64 { i64::from(self.len) } }";
+    assert_eq!(refused(wide), None);
+    assert_eq!(refused(&format!("{WIDE_LEN} {}", widen(WIDEN))), None);
+}
+
+#[test]
+pub fn only_the_one_function_known_widens_a_field() {
+    let known = widen(WIDEN);
+    let other = widen("i64::try_from(u128::from(x)).unwrap_or(0) + 1");
+    for text in [
+        WIDE_LEN.to_owned(),
+        format!("{WIDE_LEN} {other}"),
+        format!(
+            "{} {known}",
+            WIDE_LEN.replace("widen(self.len)", "widen(self.node)")
+        ),
+        format!("{} {known}", WIDE_LEN.replace("i64 {", "i32 {")),
+    ] {
+        assert_unfaithful(&text, "Out::len");
+    }
+    let types = format!("{TYPES} {WIDE_LEN}");
+    for (a, b) in [(&known, &other), (&other, &known)] {
+        let files = [("a.rs", types.as_str()), ("b.rs", a), ("c.rs", b)];
+        assert!(CoreSource::parse(&files).is_err(), "{a} {b}");
+    }
+}
+
 /// The conversion of a `Note` into an `Event` by `body`.
 fn conversion(body: &str) -> String {
     format!("impl From<Note> for Event {{ fn from(n: Note) -> Self {{ {body} }} }}")

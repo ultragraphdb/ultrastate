@@ -9,12 +9,12 @@ use std::path::{Path, PathBuf};
 
 use ultrastate_tla::ObligationSettings;
 
-use crate::GenError;
+use crate::{GenError, IntStorage};
 
 /// How `gen` is called.
 pub(crate) const USAGE: &str = "usage: gen [--multiple_out_files] [--skip_obligations] \
-[--obligation_budget=<n>] [--check_crate] --folder_out_name=<name> <spec folder> <model config> \
-<out folder>";
+[--obligation_budget=<n>] [--check_crate] [--unsigned] --folder_out_name=<name> <spec folder> \
+<model config> <out folder>";
 
 /// A run of `gen`, as its command line gives it: the flags, the folder that holds the module
 /// defining `Step`, the model's configuration, and the existing folder that receives the crate
@@ -26,6 +26,7 @@ pub struct GenCommand {
     skip_obligations: bool,
     budget: u64,
     check_crate: bool,
+    unsigned: bool,
     crate_name: String,
     spec_dir: PathBuf,
     config: PathBuf,
@@ -34,7 +35,7 @@ pub struct GenCommand {
 
 impl GenCommand {
     /// The run `args` describe: flags (`--multiple_out_files`, `--skip_obligations`,
-    /// `--obligation_budget=<n>`, `--check_crate`, `--folder_out_name=<name>`) in any position,
+    /// `--obligation_budget=<n>`, `--check_crate`, `--unsigned`, `--folder_out_name=<name>`) in any position,
     /// then the spec folder, the model config and the out path.
     ///
     /// # Errors
@@ -48,6 +49,7 @@ impl GenCommand {
         let mut skip_obligations = false;
         let mut budget = ObligationSettings::new().budget();
         let mut check_crate = false;
+        let mut unsigned = false;
         let mut crate_name = None;
         for flag in &flags {
             if flag == "--multiple_out_files" {
@@ -60,6 +62,8 @@ impl GenCommand {
                 })?;
             } else if flag == "--check_crate" {
                 check_crate = true;
+            } else if flag == "--unsigned" {
+                unsigned = true;
             } else if let Some(name) = flag.strip_prefix("--folder_out_name=") {
                 let valid = name.starts_with(|c: char| c.is_ascii_lowercase())
                     && name
@@ -92,6 +96,7 @@ impl GenCommand {
             skip_obligations,
             budget,
             check_crate,
+            unsigned,
             crate_name,
             spec_dir: PathBuf::from(spec_dir),
             config: PathBuf::from(config),
@@ -122,6 +127,16 @@ impl GenCommand {
     #[must_use]
     pub fn writes_check_crate(&self) -> bool {
         self.check_crate
+    }
+
+    /// How the crate holds integers: with `--unsigned`, stored unsigned and computed in `i64`.
+    #[must_use]
+    pub fn storage(&self) -> IntStorage {
+        if self.unsigned {
+            IntStorage::Unsigned
+        } else {
+            IntStorage::Signed
+        }
     }
 
     /// The crate's name, and its folder's below the out folder.

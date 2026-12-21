@@ -13,7 +13,7 @@ use syn::{Arm, Expr, Fields, FnArg, ImplItem, Item, ItemFn, ItemImpl, Pat, Stmt,
 use crate::types::arm_walk::ArmWalk;
 use crate::{ArmReads, SourceError};
 use core_source_guard::Guard;
-use core_source_shapes::{add_shapes, unfaithful, Shapes};
+use core_source_shapes::{add_shapes, gives_its_argument, unfaithful, Shapes};
 
 /// The parsed source of a generated core.
 pub struct CoreSource {
@@ -25,6 +25,9 @@ pub struct CoreSource {
     getters: HashMap<String, Expr>,
     /// The fields of every struct and variant.
     shapes: Shapes,
+    /// Whether every function `widen` is the generator's, which gives the integer it takes; `None`
+    /// without one.
+    widens: Option<bool>,
 }
 
 impl CoreSource {
@@ -44,6 +47,7 @@ impl CoreSource {
             fields: Vec::new(),
             getters: HashMap::new(),
             shapes: Shapes::new(),
+            widens: None,
         };
         let names: Vec<&str> = files.iter().map(|(name, _)| *name).collect();
         let mut parsed = Vec::with_capacity(files.len());
@@ -139,7 +143,8 @@ impl CoreSource {
         walk.into_reads()
     }
 
-    /// Adds the fields of the structs and enums of `items`, modules within included.
+    /// Adds the fields of the structs and enums of `items` and notes the functions `widen`, modules
+    /// within included.
     fn add_types(&mut self, items: &[Item]) -> Result<(), SourceError> {
         for item in items {
             add_shapes(&mut self.shapes, item)
@@ -147,6 +152,11 @@ impl CoreSource {
             if let Item::Mod(module) = item {
                 let inner = module.content.as_ref().map_or(&[][..], |(_, inner)| inner);
                 self.add_types(inner)?;
+            }
+            if let Item::Fn(function) = item {
+                if function.sig.ident == "widen" {
+                    self.widens = Some(self.widens != Some(false) && gives_its_argument(function));
+                }
             }
         }
         Ok(())
@@ -176,7 +186,9 @@ impl CoreSource {
                     }
                 }
                 Item::Impl(methods) => {
-                    if let Some(name) = unfaithful(&self.shapes, &methods) {
+                    if let Some(name) =
+                        unfaithful(&self.shapes, self.widens == Some(true), &methods)
+                    {
                         let what = format!("{name} gives another value than its name says");
                         return Err(SourceError::Shape(what));
                     }

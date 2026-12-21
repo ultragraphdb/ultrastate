@@ -8,7 +8,17 @@ use super::check_crate_decode_root::decode_root;
 use crate::utils::code::constructor_name;
 use crate::utils::names::{cite, snake, variant_name};
 use crate::utils::wrap::inner_doc;
-use crate::{RustType, SetElement, TypeDef, TypeField, TypeKind, TypeVariant};
+use crate::{IntStorage, RustType, SetElement, TypeDef, TypeField, TypeKind, TypeVariant};
+
+/// What the texts of `decode` say of a core that computes in `i64` in place of what they say of
+/// one that computes in `i32`. `tla-rs` holds an integer as an `i32` whatever the core does.
+const WIDE: [(&str, &str); 5] = [
+    ("i32::decode(", "i64::decode("),
+    ("<i32 as Decode>", "<i64 as Decode>"),
+    ("impl Decode for i32", "impl Decode for i64"),
+    ("DecodeError::new(\"i32\"", "DecodeError::new(\"i64\""),
+    ("Ok(*n)", "Ok(i64::from(*n))"),
+];
 
 impl CheckCrate<'_> {
     /// The files of the module `decode` below `src/`: its root, with the inverse of α of the
@@ -27,7 +37,8 @@ impl CheckCrate<'_> {
             .collect();
         let modules: Vec<String> = defs.iter().map(|def| snake(def.name())).collect();
         let text: String = files.iter().map(|(_, body)| body.as_str()).collect();
-        let ints = (self.generated.int_type() != "i32").then(|| self.generated.int_range());
+        let compute = self.generated.compute_type();
+        let ints = (self.generated.int_type() != compute).then(|| self.generated.int_range());
         let root = decode_root(
             &self.core,
             &modules,
@@ -35,6 +46,13 @@ impl CheckCrate<'_> {
             &text,
         );
         files.insert(0, ("decode/mod.rs".to_owned(), root));
+        if self.generated.integers() == IntStorage::Unsigned {
+            for (_, body) in &mut files {
+                for (of_i32, of_i64) in WIDE {
+                    *body = body.replace(of_i32, of_i64);
+                }
+            }
+        }
         files
     }
 

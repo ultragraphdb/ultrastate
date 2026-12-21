@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use super::{reads, reads_with};
+use super::{reads, reads_in, reads_with, CORE};
 
 /// An arm that binds a place by `at` and runs `write`.
 fn place(at: &str, write: &str) -> String {
@@ -16,6 +16,15 @@ const VOTES: &str = "at_mut(&mut r.votes, x)";
 fn an_item_or_its_field_is_written_without_a_read() {
     assert_eq!(reads(&place(VOTES, "*slot = x;")), "");
     assert_eq!(reads(&place(VOTES, "slot.got = true;")), "");
+}
+
+#[test]
+fn a_core_that_computes_in_i64_writes_an_item_without_a_read() {
+    let wide = CORE.replace("i32", "i64");
+    assert_eq!(reads_in(&wide, "", &place(VOTES, "*slot = x;")), "");
+    let other = wide.replace("a.get_mut(k)", "a.get_mut(0)");
+    let read = reads_in(&other, "", &place(VOTES, "*slot = x;"));
+    assert_eq!(read, "! an expression is not followed");
 }
 
 #[test]

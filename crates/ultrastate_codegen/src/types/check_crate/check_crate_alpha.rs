@@ -7,7 +7,7 @@ use super::CheckCrate;
 use crate::utils::code::{case_name, case_variant};
 use crate::utils::names::{cite, snake, variant_name};
 use crate::utils::wrap::inner_doc;
-use crate::{SetElement, TypeDef, TypeField, TypeKind, TypeVariant};
+use crate::{IntStorage, SetElement, TypeDef, TypeField, TypeKind, TypeVariant};
 
 /// The names a file of α of the type `name`, defined by `def`, imports from the core: the type,
 /// and for a union the enum of its variants and the storage types their fields name.
@@ -73,6 +73,8 @@ impl CheckCrate<'_> {
             "/// An integer as itself.\nimpl Alpha for Int {\n".to_owned()
                 + &signature("_")
                 + "        Ok(Value::Int(*self))\n    }\n}\n"
+        } else if self.generated.integers() == IntStorage::Unsigned {
+            WIDE_INTS.to_owned()
         } else {
             "/// An integer as stored, as itself.\nimpl Alpha for Int {\n".to_owned()
                 + &signature("_")
@@ -158,6 +160,29 @@ impl CheckCrate<'_> {
         )
     }
 }
+
+/// α of the integers of a core that computes in `i64`. `tla-rs` holds an integer as an `i32`, as the
+/// model's integers are.
+const WIDE_INTS: &str = "/// An integer as stored, as itself.
+impl Alpha for Int {
+    fn alpha(&self, _: &Oracle) -> Result<Value, OracleError> {
+        narrow(i32::try_from(u64::from(*self)).ok(), self)
+    }
+}
+
+/// An integer as computed, as itself.
+impl Alpha for i64 {
+    fn alpha(&self, _: &Oracle) -> Result<Value, OracleError> {
+        narrow(i32::try_from(*self).ok(), self)
+    }
+}
+
+/// The integer `n`, or the error that `tla-rs` holds no integer `of`.
+fn narrow(n: Option<i32>, of: &impl core::fmt::Display) -> Result<Value, OracleError> {
+    n.map(Value::Int)
+        .ok_or_else(|| OracleError::Value(format!(\"{of}, past the integers of tla-rs\")))
+}
+";
 
 /// α of the Booleans, sets of integers, arrays and `Option`s.
 const PRIMITIVES: &str = "/// A Boolean as itself.

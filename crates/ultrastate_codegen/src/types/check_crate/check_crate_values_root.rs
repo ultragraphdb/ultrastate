@@ -10,7 +10,7 @@ use super::check_crate_sizes::{MOST, size_reason};
 use super::check_crate_values::{Enumerable, ints, used_helpers};
 use crate::utils::names::snake;
 use crate::utils::wrap::inner_doc;
-use crate::{RustType, TypeKind};
+use crate::{IntStorage, RustType, TypeKind};
 
 /// The checks of α in `alpha_check`, one statement each, and the types it skips, each with the
 /// reason.
@@ -59,7 +59,12 @@ impl CheckCrate<'_> {
             }
         });
         if let Some(len) = nodes {
-            rows.push(format!("alpha.init_nodes(oracle, 0..{len}, init_node);"));
+            let init = if self.generated.integers() == IntStorage::Unsigned {
+                "|p| init_node(i64::from(p))"
+            } else {
+                "init_node"
+            };
+            rows.push(format!("alpha.init_nodes(oracle, 0..{len}, {init});"));
         }
         if self.is_machine() {
             rows.push("alpha.init_nodes(oracle, 0..1, |_| init_node());".to_owned());
@@ -177,15 +182,27 @@ impl CheckCrate<'_> {
             }
             RustType::Opt(element) => {
                 let (values, size) = self.rust_values(element, enumerable, prefix)?;
-                Some((format!("options({values})"), size.checked_add(1)?))
+                let of = if self.states_int(element) {
+                    "::<Int>"
+                } else {
+                    ""
+                };
+                Some((format!("options{of}({values})"), size.checked_add(1)?))
             }
             RustType::Array(len, element) => {
                 let (values, size) = self.rust_values(element, enumerable, prefix)?;
                 let all = size.checked_pow(u32::try_from(*len).ok()?)?;
-                Some((format!("arrays::<_, {len}>({values})"), all))
+                let of = if self.states_int(element) { "Int" } else { "_" };
+                Some((format!("arrays::<{of}, {len}>({values})"), all))
             }
             RustType::Unknown => None,
         }
+    }
+
+    /// Whether the values of an array or `Option` of `element` state the type of their integers:
+    /// Rust takes an integer of no stated type for an `i32`, which an unsigned core has none of.
+    fn states_int(&self, element: &RustType) -> bool {
+        self.generated.integers() == IntStorage::Unsigned && matches!(element, RustType::Int(_))
     }
 
     /// The root of the module `values`: its `modules`, and `alpha_check` of `rows`, which calls

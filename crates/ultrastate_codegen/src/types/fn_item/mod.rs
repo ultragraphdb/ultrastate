@@ -27,6 +27,20 @@ impl FnItem {
         }
     }
 
+    /// This function, its code as `rewrite` gives it.
+    ///
+    /// # Errors
+    /// The error of `rewrite`.
+    pub(crate) fn rewritten<E>(
+        &self,
+        rewrite: impl Fn(&str) -> Result<String, E>,
+    ) -> Result<Self, E> {
+        Ok(Self {
+            code: rewrite(&self.code)?,
+            ..self.clone()
+        })
+    }
+
     /// The function's Rust name.
     #[must_use]
     pub fn name(&self) -> &str {

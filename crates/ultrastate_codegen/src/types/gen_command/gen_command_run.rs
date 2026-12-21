@@ -49,7 +49,9 @@ impl GenCommand {
         let models = config.parent().unwrap_or(&spec_dir);
         let paths = write_default_paths(&spec_dir, models, &canonical(self.out())?)?;
         let model = TlaModel::load(self.config())?;
-        let generated = Generator::new(&model, self.is_multiple()).generate()?;
+        let generated = Generator::new(&model, self.is_multiple())
+            .with_storage(self.storage())
+            .generate()?;
         let source = canonical(generated.source_file())?;
         if !source.starts_with(&spec_dir) {
             return Err(GenError::Usage(format!(

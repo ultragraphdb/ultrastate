@@ -29,13 +29,16 @@ use crate::types::domain_source::DomainSource;
 use crate::types::type_table::type_table_new::Sentinel;
 pub(crate) use crate::types::type_table::type_table_wide::MOST_LISTED;
 use crate::utils::names::pascal;
-use crate::{GenError, IntRange, RustType, SetDomain, TypeDef, TypeField, TypeKind, TypeVariant};
+use crate::{
+    GenError, IntRange, IntStorage, RustType, SetDomain, TypeDef, TypeField, TypeKind, TypeVariant,
+};
 
 /// The types a generated crate defines, in the order they were met, with the integer domains the
 /// generated code names as constants, the range of every integer domain met, and the values any
 /// bitset may hold.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TypeTable {
+    storage: IntStorage,
     defs: Vec<TypeDef>,
     domains: BTreeMap<String, IntSet>,
     sources: BTreeMap<String, DomainSource>,
@@ -81,6 +84,12 @@ impl TypeTable {
     #[must_use]
     pub fn domains(&self) -> &BTreeMap<String, IntSet> {
         &self.domains
+    }
+
+    /// How the crate stores and computes integers.
+    #[must_use]
+    pub fn storage(&self) -> IntStorage {
+        self.storage
     }
 
     /// The least and greatest value of every integer domain met, and 0.
@@ -143,11 +152,29 @@ impl TypeTable {
         self.sources.get(name)
     }
 
-    /// Notes `values` among the integers met.
-    pub(crate) fn note(&mut self, values: &IntSet) {
+    /// Notes `values`, those of the domain `name` if it has one, among the integers met.
+    ///
+    /// # Errors
+    /// [`GenError::Range`] at `at` for a negative value the crate's storage does not hold.
+    pub(crate) fn note(
+        &mut self,
+        values: &IntSet,
+        name: Option<&str>,
+        at: Option<&Location>,
+    ) -> Result<(), GenError> {
         if let (Some(lo), Some(hi)) = (values.first(), values.last()) {
+            if self.storage == IntStorage::Unsigned && lo < 0 {
+                let domain = name.map_or_else(|| "a set".to_owned(), |n| format!("the domain {n}"));
+                return Err(GenError::Range {
+                    what: format!(
+                        "{domain}, which holds {lo}: --unsigned stores no negative value"
+                    ),
+                    location: at.cloned(),
+                });
+            }
             self.int_range = self.int_range.hull(&IntRange::new(lo, hi));
         }
+        Ok(())
     }
 
     /// Notes `range` among the values a bitset holds, and returns the domain of them; refused
@@ -198,7 +225,7 @@ impl TypeTable {
                 Some(source.at),
             ));
         }
-        self.note(&values);
+        self.note(&values, source.owner.as_deref(), Some(&source.at))?;
         let first = self
             .same_values
             .values()

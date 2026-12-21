@@ -9,7 +9,7 @@ use crate::utils::wrap::inner_doc;
 /// The root of the module `decode` of a check crate of `core`: its modules `modules`, the
 /// inverse of α of the integers, Booleans, sets of integers, arrays and `Option`s, and the
 /// helpers among [`HELPERS`] that `text`, the files of the types, or the root calls. `ints` is
-/// the range of `Int`, the model's integers, when `Int` is not `i32`, which gets its own inverse;
+/// the range of `Int`, the model's integers, when `Int` is not the type the core computes in, which gets its own inverse;
 /// `sets`, the values a `Set` holds, `None` when no set was met. Each refuses a value outside
 /// them.
 pub(super) fn decode_root(

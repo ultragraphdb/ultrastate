@@ -14,7 +14,8 @@ use super::MOST_LISTED;
 use crate::types::domain_source::DomainSource;
 use crate::utils::names::{is_variant_name, upper, variant_name};
 use crate::{
-    GenError, IntRange, RustType, SetDomain, TypeDef, TypeField, TypeKind, TypeTable, TypeVariant,
+    GenError, IntRange, IntStorage, RustType, SetDomain, TypeDef, TypeField, TypeKind, TypeTable,
+    TypeVariant,
 };
 
 impl TypeTable {
@@ -28,8 +29,18 @@ impl TypeTable {
     ///   or enumeration, a tuple, a subset of other than integers in `0..64`, or a function over
     ///   other than `0..n`.
     pub fn read(model: &TlaModel) -> Result<Self, GenError> {
+        Self::read_as(model, IntStorage::Signed)
+    }
+
+    /// [`TypeTable::read`] for a crate that holds integers as `storage` says.
+    ///
+    /// # Errors
+    /// The errors of [`TypeTable::read`], and [`GenError::Range`] for an integer domain with a
+    /// negative value that `storage` does not hold.
+    pub fn read_as(model: &TlaModel, storage: IntStorage) -> Result<Self, GenError> {
         let types = NodeTypes::read(model)?;
         let mut table = Self {
+            storage,
             defs: Vec::new(),
             domains: BTreeMap::new(),
             sources: BTreeMap::new(),
@@ -88,7 +99,7 @@ impl TypeTable {
     ) -> Result<RustType, GenError> {
         match ty {
             TlaType::Bool(_) => Ok(RustType::Bool),
-            TlaType::Int(domain) => self.int_type(domain),
+            TlaType::Int(domain) => self.int_type(domain, at),
             TlaType::Enum(strings) => {
                 let name = named(strings.name(), "a set of strings")?;
                 self.check_unlike_seq(model, name)?;
@@ -111,11 +122,11 @@ impl TypeTable {
     }
 
     /// `Int` over `domain`, whose values join the integers met.
-    fn int_type(&mut self, domain: &IntDomain) -> Result<RustType, GenError> {
+    fn int_type(&mut self, domain: &IntDomain, at: &Location) -> Result<RustType, GenError> {
         let (Some(lo), Some(hi)) = (domain.lower(), domain.upper()) else {
             return Err(GenError::unsupported("an empty set of integers", None));
         };
-        self.note(domain.values());
+        self.note(domain.values(), domain.name(), Some(at))?;
         Ok(RustType::Int(IntRange::new(lo, hi)))
     }
 

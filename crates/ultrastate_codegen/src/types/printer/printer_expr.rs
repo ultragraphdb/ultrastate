@@ -93,9 +93,10 @@ impl Printer<'_> {
     /// An integer literal.
     fn int_literal(&self, ctx: DefId, expr: &Expr, value: i64) -> Result<Printed, GenError> {
         let range = IntRange::point(value);
-        if !range.fits_i32() {
+        let storage = self.table.storage();
+        if !storage.computes(&range) {
             return Err(GenError::Range {
-                what: format!("the literal {value}, outside i32"),
+                what: format!("the literal {value}, outside {}", storage.compute()),
                 location: Some(self.at(ctx, expr)),
             });
         }
