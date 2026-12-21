@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Compare every receipt and proof record of the repository with the files in the checkout.
 
-    scripts/check-receipts.py [--adopt FOLDER] [--targets stale|all|proofs]
+    scripts/check-receipts.py [--adopt FOLDER] [--targets stale|all|proofs] [--root DIR]
 
 `conformance/receipts.tsv` lists the receipts of the generated crates, the files of the further
 models explored and the receipt of the conformance gate's scheduled models. The records of the
@@ -36,6 +36,8 @@ a workflow, and exits 0 if it could compare:
 `--adopt` first copies receipts and records from FOLDER, which holds them at their paths in the
 checkout, over those of the checkout: each one that is current where the checkout's is not, and a
 receipt of the scheduled models also when it has fewer stale rows. FOLDER need not exist.
+
+`--root` compares the records of another repository, with its own list and refused lists.
 """
 import argparse
 import pathlib
@@ -53,13 +55,15 @@ def main(arguments=None, root=ROOT):
                         help="first take over the better receipts of this folder")
     parser.add_argument("--targets", choices=("stale", "all", "proofs"),
                         help="print the make targets to run, as JSON")
+    parser.add_argument("--root", type=pathlib.Path, default=root,
+                        help="the repository's root, UltraState's by default")
     args = parser.parse_args(arguments)
     if args.adopt:
-        adopted = receipt_binary.run(["adopt", args.adopt.resolve()], root)
+        adopted = receipt_binary.run(["adopt", args.adopt.resolve()], args.root)
         if adopted.returncode:
             sys.exit(adopted.returncode)
     command = ["stale", "--targets", args.targets] if args.targets else ["check"]
-    sys.exit(receipt_binary.run(command, root).returncode)
+    sys.exit(receipt_binary.run(command, args.root).returncode)
 
 
 if __name__ == "__main__":

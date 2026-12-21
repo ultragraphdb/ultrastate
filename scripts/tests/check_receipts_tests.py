@@ -51,6 +51,10 @@ class WrapperTests(unittest.TestCase):
         self.assertEqual(self.main("--targets", "proofs"), 0)
         self.assertEqual(self.calls, [(["stale", "--targets", "proofs"], pathlib.Path("/r"))])
 
+    def test_another_root(self):
+        self.assertEqual(self.main("--root", "/other"), 0)
+        self.assertEqual(self.calls, [(["check"], pathlib.Path("/other"))])
+
     def test_adopt_comes_first_and_a_failure_ends_the_run(self):
         self.assertEqual(self.main("--adopt", "kept", "--targets", "all"), 0)
         self.assertEqual([arguments for arguments, _ in self.calls],
