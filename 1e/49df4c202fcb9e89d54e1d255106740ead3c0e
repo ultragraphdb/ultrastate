@@ -1,0 +1,45 @@
+scripts/same-but-constants.py
+  s_43e831c6b336f8::t_681c9f7d163242 1-246,252-282,284-289,291-323
+  s_43e831c6b336f8::t_9e7fb8b27a260a 247-251,283,290
+crates/ultrastate_reads/tests/types/core_source/core_source_guard_tests.rs
+  s_43e831c6b336f8::t_9e7fb8b27a260a 68
+openspec/changes/generate-for-another-repository/specs/tla_generator/spec.md
+  s_43e831c6b336f8::t_9e7fb8b27a260a 38-41,51-53
+  s_43e831c6b336f8::t_9bf4c177eeb0c8 54
+crates/ultrastate_codegen/src/types/in_place/in_place_read.rs
+  s_43e831c6b336f8::t_0502d3c9937695 16-17
+openspec/changes/generate-for-another-repository/tasks.md
+  s_43e831c6b336f8::t_9e7fb8b27a260a 12
+openspec/changes/generate-for-another-repository/design.md
+  s_43e831c6b336f8::t_9e7fb8b27a260a 84-87,91-94
+  s_43e831c6b336f8::t_bcc436165895c3 95
+crates/ultrastate_codegen/src/types/generator/mod.rs
+  s_43e831c6b336f8::t_0502d3c9937695 240
+scripts/tests/rust_tokens_tests.py
+  s_43e831c6b336f8::t_9334c2111f2c2b 1-51
+scripts/tests/same_but_constants_tests.py
+  s_43e831c6b336f8::t_9334c2111f2c2b 1-76,105-161,164-181,184-190,192-231
+  s_43e831c6b336f8::t_9e7fb8b27a260a 77-104,162-163,182-183,191
+scripts/rust_tokens.py
+  s_43e831c6b336f8::t_681c9f7d163242 1-81
+crates/ultrastate_codegen/src/types/in_place/mod.rs
+  s_43e831c6b336f8::t_0502d3c9937695 35,80,229-231,253-256,263
+crates/ultrastate_reads/src/types/core_source/core_source_guard.rs
+  s_43e831c6b336f8::t_0502d3c9937695 10-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1e49df4c202fcb9e89d54e1d255106740ead3c0e",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
