@@ -1,0 +1,23 @@
+openspec/changes/generate-for-another-repository/tasks.md
+  s_43e831c6b336f8::t_fde51ff5fe9778 16-17
+scripts/check-receipts.py
+  s_43e831c6b336f8::t_f90a6b87ca1e45 8,39-40,58-59,62,66
+scripts/tests/check_receipts_tests.py
+  s_43e831c6b336f8::t_f90a6b87ca1e45 54-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fac485cebbc9deb78d4039af3d8d1d6d2a42199e",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
