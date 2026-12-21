@@ -40,18 +40,20 @@ tactic needs.
 
 ### D2 The files of a proof
 
+Beside a specification's `spec/`:
+
 ```
-proof/rocq/<Name>Invariant.tla      by hand: the inductive invariant, and the ASSUMEs on the constants
-proof/rocq/proof.txt                by hand: the invariant's name, the properties, the configurations to compare at
-proof/rocq/Facts.v                  by hand, optional: lemmas of this protocol and tactics that use them
-proof/rocq/hand/<Lemma>.v           by hand, optional: proves a lemma in the place of the generated attempts
-proof/rocq/out/Spec.v               the translation: constants, types, Step, Init, Next, assumptions, properties
-proof/rocq/out/Exec.v               the executable form, with its proofs of equivalence
-proof/rocq/out/inv/<Conjunct>.v     one conjunct of the invariant
-proof/rocq/out/Tactic.v             the shared tactic with this specification's names
-proof/rocq/out/attempt<n>/<Lemma>.v the attempts at one lemma
-proof/rocq/out/Safety.v             the theorem, from the lemmas
-proof/rocq/rocq.receipt.md          the record
+rocq/<Name>Invariant.tla      by hand: the inductive invariant, and the ASSUMEs on the constants
+rocq/proof.txt                by hand: the invariant's name, the properties, the configurations to compare at
+rocq/Facts.v                  by hand, optional: lemmas of this protocol and tactics that use them
+rocq/hand/<Lemma>.v           by hand, optional: proves a lemma in the place of the generated attempts
+rocq/out/Spec.v               the translation: constants, types, Step, Init, Next, assumptions, properties
+rocq/out/Exec.v               the executable form, with its proofs of equivalence
+rocq/out/inv/<Conjunct>.v     one conjunct of the invariant
+rocq/out/Tactic.v             the shared tactic with this specification's names
+rocq/out/attempt<n>/<Lemma>.v the attempts at one lemma
+rocq/out/Safety.v             the theorem, from the lemmas
+rocq/rocq.receipt.md               the record
 ```
 
 `out/` belongs to the generator, which replaces it as a whole and touches nothing outside it; `rocq_gen --check` compares it
@@ -59,7 +61,8 @@ without writing, as `check-generated.py` does for the Rust. The experiment copie
 Here all import one `Spec.v`, so the text compared is the text proved.
 
 The invariant gets a module of its own because `Inv` stands in the TLAPS proof modules today, which extend `TLAPS` and will
-go. Existing modules stay as they are, so no TLAPS record becomes stale.
+go. Existing modules stay as they are, and the Rocq files get a folder beside `proof/`, not in it: a TLAPS record names every
+`.tla` file below `proof/`, and that folder can later be removed as a whole.
 
 ### D3 The translation
 

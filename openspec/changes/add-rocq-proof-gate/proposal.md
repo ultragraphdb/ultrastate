@@ -60,5 +60,5 @@ Not in this change:
 - `crates/ultrastate_receipts`: the record and the gate. No new dependency.
 - `rocq/`, `rocq-version`, `rocq-axioms.txt`, `conformance/refused/rocq.txt`, `conformance/fixtures/rocq/`.
 - `scripts/rocq-gate.sh`, a make target and a CI workflow.
-- `proof/rocq/` beside the specifications of the examples.
+- `rocq/` beside the specifications of the examples.
 - `ultrastate_codegen`, the generated Rust, every receipt and every TLAPS record stay as they are.
