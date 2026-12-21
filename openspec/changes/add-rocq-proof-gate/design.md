@@ -121,6 +121,12 @@ rule cannot shape them.
 executable form over states whose sets are lists, and proves for every size that it agrees with `Spec.v`. Both are
 generated. The gate states the equivalences itself, so an `Exec.v` that computes something else is refused.
 
+**Equal states.** A field such as `prevVotes` is a function on all integers in Rocq, and on the members alone in TLA+. Rocq's
+`=` on such nodes says more than TLA+'s: it can be neither proved nor computed for two functions that agree on every member.
+`Take` tests it (`r.node # nodes[p]`), and an event such as `StartPolling(q, d)` carries a set. So the translation compares
+nodes field by field over their domains, and the equivalences hold up to that relation, which `Step` must respect. The
+library holds the relation for functions and sets; that `Step` respects it is a generated lemma for each specification.
+
 **Cases that tell something.** On reachable states every property is true, so one translated as `True` would agree. The
 chosen states are therefore reachable ones and changed copies of them, one field, message or history entry altered within
 its type. `rocq_gen` refuses to write cases unless
@@ -234,7 +240,8 @@ The list is a file of its own: TLAPS records name `proofs.txt`, and a new line t
   above, written once by hand and proved; the generator must then reproduce it. For single-decree Paxos, eight lemmas that
   the experiment proved, one for each kind of conjunct, are compared without the full run.
 - [The proofs of equivalence in `Exec.v` do not follow a fixed pattern] → the general part is in the library, over lists and
-  sets; the hand-written target shows it before the generator is built. If one specification resists, its equivalence can be
+  sets; the hand-written targets show it before the generator is built: `raft_transfer`, and single-decree Paxos, whose
+  nodes hold functions and whose events hold sets, as `raft_transfer`'s do not. If one specification resists, its equivalence can be
   proved by hand in `Facts.v`.
 - [Rocq computes too slowly for many cases] → `vm_compute`, case files that run as jobs under the caps, a limit on pairs. The
   experiment printed 94,000 rows in eight blocks; computing without printing is cheaper (I 2).

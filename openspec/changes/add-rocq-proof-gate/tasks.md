@@ -4,7 +4,8 @@
   rules R1 to R20 in `rocq/README.md` (D3, D12)
 - [ ] 1.2 `raft_transfer` in the layout of D2, from the experiment's text: `RaftTransferInvariant.tla`, `proof.txt`,
   `Spec.v`, conjuncts, tactic, attempts, `Safety.v`; Rocq accepts the theorem as D8 states it
-- [ ] 1.3 `Exec.v` with its equivalences, the general part in the library; measure how many cases of `Step` and `Next` Rocq
+- [ ] 1.3 `Exec.v` with its equivalences for `raft_transfer` and for single-decree Paxos, whose nodes hold functions and
+  whose events hold sets (D5); the general part in the library; measure how many cases of `Step` and `Next` Rocq
   computes in a minute, and settle the limits
 
 ## 2. The generator: the translation
