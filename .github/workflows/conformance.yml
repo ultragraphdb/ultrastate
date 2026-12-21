@@ -9,7 +9,7 @@
 # against TLC's recorded results on the models of the `ci` tier, within three minutes.
 #
 # The nightly run and a manual run start with the job `compare`. It compares every receipt that
-# conformance/receipts.tsv lists with the files the receipt names (scripts/check-receipts.py) and
+# conformance/receipts.tsv lists with the files the receipt names (scripts/check-receipts.sh) and
 # passes on the make targets that write the stale and missing ones. The job `receipts` runs each of
 # them. If nothing is stale, the run ends after the comparison. A manual run with `everything` runs a
 # target for every receipt, the verifying one where the receipt is current.
@@ -105,7 +105,7 @@ jobs:
         env:
           WHICH: ${{ inputs.everything && 'all' || 'stale' }}
         run: |
-          targets=$(scripts/check-receipts.py --adopt "${KEPT}" --targets "${WHICH}")
+          targets=$(scripts/check-receipts.sh --adopt "${KEPT}" --targets "${WHICH}")
           echo "targets=${targets}" >> "${GITHUB_OUTPUT}"
           {
             echo "To run:"
@@ -138,7 +138,7 @@ jobs:
       - name: Take over the current ones
         # In the index, so that the step `New receipts` finds what the target writes.
         run: |
-          scripts/check-receipts.py --adopt "${KEPT}" --targets stale
+          scripts/check-receipts.sh --adopt "${KEPT}" --targets stale
           git add -- examples conformance
       - name: Cached tla-rs
         id: tla-rs

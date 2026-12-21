@@ -2,12 +2,11 @@
 #
 # Licensed under the Apache License, Version 2.0 (the "License").
 # SPDX-License-Identifier: Apache-2.0
-"""Tests of scripts/check-receipts.py and scripts/receipt_binary.py: the command lines they give
+"""Tests of scripts/check-receipts.sh and scripts/receipt_binary.py: the command lines they give
 the binary `ultrastate_receipts`, whose own tests are those of the crate.
 
     python3 -m unittest discover -s scripts/tests -p '*_tests.py'
 """
-import importlib.util
 import os
 import pathlib
 import subprocess
@@ -21,49 +20,57 @@ SCRIPTS = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SCRIPTS))
 import receipt_binary  # noqa: E402
 
-spec = importlib.util.spec_from_file_location("check_receipts", SCRIPTS / "check-receipts.py")
-check = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(check)
+# A binary that logs its arguments, one call a line, and exits with the next status in `codes`.
+FAKE = """#!/bin/sh
+echo "$@" >> "{folder}/calls"
+code=$(head -n 1 "{folder}/codes" 2>/dev/null)
+sed -i.old 1d "{folder}/codes" 2>/dev/null
+exit "${{code:-0}}"
+"""
 
 
 class WrapperTests(unittest.TestCase):
     def setUp(self):
-        self.calls, self.codes = [], []
-        patch = mock.patch.object(check.receipt_binary, "run", self.fake_run)
-        patch.start()
-        self.addCleanup(patch.stop)
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = pathlib.Path(folder.name)
+        fake = self.folder / "receipts"
+        fake.write_text(FAKE.format(folder=self.folder), encoding="utf-8")
+        fake.chmod(0o755)
+        self.environment = {**os.environ, "ULTRASTATE_RECEIPTS": str(fake)}
 
-    def fake_run(self, arguments, root):
-        self.calls.append(([str(argument) for argument in arguments], root))
-        return subprocess.CompletedProcess(arguments, self.codes.pop(0) if self.codes else 0)
+    def main(self, *arguments, codes=()):
+        (self.folder / "codes").write_text("".join(f"{code}\n" for code in codes),
+                                           encoding="utf-8")
+        done = subprocess.run([SCRIPTS / "check-receipts.sh", *arguments], cwd=self.folder,
+                              env=self.environment, capture_output=True, text=True, check=False)
+        calls = self.folder / "calls"
+        found = calls.read_text(encoding="utf-8").splitlines() if calls.exists() else []
+        calls.unlink(missing_ok=True)
+        return done.returncode, found
 
-    def main(self, *arguments):
-        with self.assertRaises(SystemExit) as end:
-            check.main(list(arguments), root=pathlib.Path("/r"))
-        return end.exception.code
-
-    def test_without_options_it_checks(self):
-        self.codes = [1]
-        self.assertEqual(self.main(), 1)
-        self.assertEqual(self.calls, [(["check"], pathlib.Path("/r"))])
+    def test_without_options_it_checks_ultrastates_root(self):
+        self.assertEqual(self.main(codes=[1]), (1, [f"check --root {SCRIPTS.parent}"]))
 
     def test_targets_print_the_matrix(self):
-        self.assertEqual(self.main("--targets", "proofs"), 0)
-        self.assertEqual(self.calls, [(["stale", "--targets", "proofs"], pathlib.Path("/r"))])
+        self.assertEqual(self.main("--targets", "proofs"),
+                         (0, [f"stale --targets proofs --root {SCRIPTS.parent}"]))
+        self.assertEqual(self.main("--targets=all"),
+                         (0, [f"stale --targets all --root {SCRIPTS.parent}"]))
 
     def test_another_root(self):
-        self.assertEqual(self.main("--root", "/other"), 0)
-        self.assertEqual(self.calls, [(["check"], pathlib.Path("/other"))])
+        self.assertEqual(self.main("--root", "/other"), (0, ["check --root /other"]))
 
     def test_adopt_comes_first_and_a_failure_ends_the_run(self):
-        self.assertEqual(self.main("--adopt", "kept", "--targets", "all"), 0)
-        self.assertEqual([arguments for arguments, _ in self.calls],
-                         [["adopt", str(pathlib.Path("kept").resolve())],
-                          ["stale", "--targets", "all"]])
-        self.calls.clear()
-        self.codes = [1]
-        self.assertEqual(self.main("--adopt", "kept"), 1)
-        self.assertEqual(len(self.calls), 1)
+        self.assertEqual(self.main("--adopt", "kept", "--targets", "all", "--root", "r"),
+                         (0, ["adopt kept --root r", "stale --targets all --root r"]))
+        self.assertEqual(self.main("--adopt", "kept", codes=[3]),
+                         (3, [f"adopt kept --root {SCRIPTS.parent}"]))
+
+    def test_a_command_line_it_does_not_take(self):
+        for arguments in (["--targets", "some"], ["--root"], ["--other"], ["check"]):
+            with self.subTest(arguments):
+                self.assertEqual(self.main(*arguments), (2, []))
 
 
 class BinaryTests(unittest.TestCase):

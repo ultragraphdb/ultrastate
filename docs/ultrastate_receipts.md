@@ -100,8 +100,8 @@ ultrastate_receipts check
 
 ## In UltraState
 
-`scripts/check-receipts.py` keeps the options of `make check-receipts` and the nightly workflows,
+`scripts/check-receipts.sh` keeps the options of `make check-receipts` and the nightly workflows,
 `--adopt FOLDER`, `--targets` and `--root`, and calls the binary. `scripts/proof-gate.py` asks it
 for each record's status and sources, and has it seal the record from the gate's text.
-`scripts/receipt_binary.py` runs `ULTRASTATE_RECEIPTS` when that names a binary, and else builds
-the workspace's debug build once.
+Both run `ULTRASTATE_RECEIPTS` when that names a binary, and else build the workspace's debug
+build; `proof-gate.py` through `scripts/receipt_binary.py`.

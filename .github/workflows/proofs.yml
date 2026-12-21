@@ -11,7 +11,7 @@
 # record.
 #
 # The nightly run and a manual run first compare the records with the files they name
-# (scripts/check-receipts.py) and end there if none is stale. Otherwise the gate checks the proofs
+# (scripts/check-receipts.sh) and end there if none is stale. Otherwise the gate checks the proofs
 # whose record is stale. It leaves out a proof without a record. A manual run with `everything` checks
 # every proof.
 #
@@ -103,7 +103,7 @@ jobs:
         run: |
           run=true flags=
           if [[ ${EVENT} == schedule || ${EVENT} == workflow_dispatch ]]; then
-            stale=$(scripts/check-receipts.py --adopt "${KEPT}" --targets proofs)
+            stale=$(scripts/check-receipts.sh --adopt "${KEPT}" --targets proofs)
             flags=--recorded
             if [[ ${EVERYTHING} == true ]]; then
               flags=--all
@@ -137,7 +137,7 @@ jobs:
         # In the index, so that the step `New receipts` finds what the gate writes.
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
-          scripts/check-receipts.py --adopt "${KEPT}" --targets proofs
+          scripts/check-receipts.sh --adopt "${KEPT}" --targets proofs
           git add -- examples
       - name: Pinned commits
         id: pins

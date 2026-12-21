@@ -94,7 +94,7 @@ check-generated:
 
 .PHONY: check-receipts
 check-receipts:
-	@scripts/check-receipts.py
+	@scripts/check-receipts.sh
 
 .PHONY: ci-election
 ci-election:

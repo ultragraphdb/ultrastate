@@ -13,7 +13,7 @@
 ## 3. Another repository
 
 - [ ] 3.1 `--manifest=standalone` and `crate.toml` (D5)
-- [ ] 3.2 `--root` for `check-generated.py` and `proof-gate.py` (D6); `check-receipts.py` and the records the gate
+- [ ] 3.2 `--root` for `check-generated.py` and `proof-gate.py` (D6); `check-receipts.sh` and the records the gate
   writes take the `--root` of the binary `ultrastate_receipts` (change `add-receipt-binary`)
 - [ ] 3.3 A test that generates, checks and proves the fixture of 1.2 in a scratch repository outside UltraState's tree
 
