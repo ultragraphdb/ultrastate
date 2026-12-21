@@ -1,0 +1,20 @@
+docs/ultrastate_receipts.md
+  s_43e831c6b336f8::t_c9dff3fd591ce3 52,54,72,85-86
+  s_43e831c6b336f8::t_7cb5bdaca1ddf3 1-51,53,55-71,73-84,87-107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7987d77b64009a606c38a210e82a8544140054d0",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
