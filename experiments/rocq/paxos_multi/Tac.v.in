@@ -68,6 +68,10 @@ Ltac saturate :=
   | |- context [Owner ?b] => add_once (owner_ok b)
   | H : context [Owner ?b] |- _ => add_once (owner_ok b)
   | H : Number ?k, G : ?k <= Prefix ?s |- _ => add_once (prefix_spec s k H G)
+  | H : forall _, _, Hx : net _ _ |- _ =>
+      first [ add_once (H _ Hx) | add_once (H _ _ Hx) | add_once (H _ _ _ Hx) | add_once (H _ _ _ _ Hx) | add_once (H _ _ _ _ _ Hx) ]
+  | H : forall _, _, Hx : votes _ _ _ _ |- _ =>
+      first [ add_once (H _ Hx) | add_once (H _ _ Hx) | add_once (H _ _ _ Hx) | add_once (H _ _ _ _ Hx) ]
   | H : ?A -> ?B, HA : ?A |- _ => add_once (H HA)
   end.
 
@@ -78,9 +82,9 @@ Ltac next_state :=
   | H : nodes ?s ?x = _ |- context [nodes ?s ?x] => rewrite H
   | H : nodes ?s ?x = _, G : context [nodes ?s ?x] |- _ => rewrite H in G
   | H : forall x, net ?s x <-> _, G : net ?s _ |- _ => apply H in G
-  | H : forall x, net ?s x <-> _ |- context [net ?s _] => rewrite !H
+  | H : forall x, net ?s x <-> _ |- context [net ?s _] => first [ rewrite !H | setoid_rewrite H ]
   | H : forall a k x, votes ?s a k x <-> _, G : votes ?s _ _ _ |- _ => apply H in G
-  | H : forall a k x, votes ?s a k x <-> _ |- context [votes ?s _ _ _] => rewrite !H
+  | H : forall a k x, votes ?s a k x <-> _ |- context [votes ?s _ _ _] => first [ rewrite !H | setoid_rewrite H ]
   | H : forall x, ~ net ?s x, G : net ?s ?y |- _ => destruct (H y G)
   | H : forall a k x, ~ votes ?s a k x, G : votes ?s ?a ?k ?y |- _ => destruct (H a k y G)
   end.
@@ -135,7 +139,12 @@ Ltac cases :=
 Ltac finish :=
   unfold NodeOK, VoteOK, MessageOK, OptB, OptD, OptN, OliveDay in *; goal_apart; norm; saturate; norm; discharge; norm;
   first [ match goal with
+          | H : Chosen ?s ?k ?v |- Chosen ?s2 ?k ?v => exact (chosen_mono s s2 k v ltac:(assumption) H)
+          | H : Safe ?s ?k ?b ?d |- Safe ?s2 ?k ?b ?d => exact (safe_stable s s2 k b d H ltac:(assumption) ltac:(assumption) ltac:(assumption))
+          end
+        | match goal with
           | |- exists _, _ /\ _ => match goal with H : _ |- _ => eexists; split; [exact H | crush] end
+          | |- exists _, (_ \/ _) => match goal with H : _ |- _ => eexists; left; exact H end
           | |- exists _, _ => match goal with H : _ |- _ => eexists; exact H end
           | |- exists _ _, _ => match goal with H : _ |- _ => eexists; eexists; exact H end
           end

@@ -7,7 +7,7 @@
 Rocq by the translation rules, each conjunct proved preserved per event kind
 by the generic tactic. Nothing is dropped; a failing lemma is an open
 obligation. Usage: hybrid.py DIR [conjunct ...]"""
-import subprocess, sys, pathlib, time, concurrent.futures as cf
+import os, subprocess, sys, pathlib, time, concurrent.futures as cf
 X = pathlib.Path(sys.argv[1]); out = X / "hybrid"; out.mkdir(exist_ok=True)
 base = (X / "Parliament.v").read_text().rsplit("End Spec.", 1)[0]
 tac = (X / "Tac.v.in").read_text()
@@ -48,6 +48,54 @@ Definition Shows (st : State) (k : Z) (Q : Z -> bool) (b d : Z) : Prop :=
 Definition Safe (st : State) (k b d : Z) : Prop :=
   exists Q, majb Q = true /\ (forall a, Q a = true -> Legislator a) /\ Shows st k Q b d.
 Definition Chosen (st : State) (k d : Z) : Prop := Decree d /\ exists b, Ballot b /\ MajP (fun a => votes st a k (b, d)).
+(* The library for the history variable and quorum safety, per instance. *)
+Lemma chosen_mono : forall s s2 k v, (forall a k x, votes s a k x -> votes s2 a k x) -> Chosen s k v -> Chosen s2 k v.
+Proof.
+  unfold Chosen. intros s s2 k v H [Hd [b [Hb Hm]]]. split; [exact Hd|]. exists b. split; [exact Hb|].
+  revert Hm. apply maj_mono. intros q _ Hq. apply H. exact Hq.
+Qed.
+Lemma safe_stable : forall s s2 k b d, Safe s k b d ->
+  (forall a k x, votes s a k x -> votes s2 a k x) ->
+  (forall a, nextBal (nodes s a) <= nextBal (nodes s2 a)) ->
+  (forall a k x w, votes s2 a k (x, w) -> votes s a k (x, w) \/ nextBal (nodes s a) <= x) ->
+  Safe s2 k b d.
+Proof.
+  intros s s2 k b d [Q [Sm [Sp [Sb [c [Sc [Sv Sn]]]]]]] S2 S1 S3.
+  exists Q. split; [exact Sm|]. split; [exact Sp|]. split.
+  - intros a Ha. specialize (Sb a Ha). specialize (S1 a). lia.
+  - exists c. split; [exact Sc|]. split.
+    + intros Sc1. destruct (Sv Sc1) as [a [Ha Hva]]. exists a. split; [exact Ha | apply S2; exact Hva].
+    + intros a Ha x w Hvw Hr. destruct (S3 a k x w Hvw) as [Ho|Hge].
+      * exact (Sn a Ha x w Ho Hr).
+      * specialize (Sb a Ha). lia.
+Qed.
+(* Facts of every step, derived from TakeEq before anything is unfolded. *)
+Ltac destruct_all_events := match goal with e : Event |- _ => destruct e end.
+Ltac step_cases := intros; destruct_all_events; unfold Step, Quiet, Send, Blank, Moved, updf in *; cbv zeta in *; simpl in *;
+  repeat match goal with |- context [if ?c then _ else _] => destruct c eqn:? end; simpl in *;
+  repeat match goal with H : (_ && _)%bool = true |- _ => apply andb_true_iff in H; destruct H end;
+  repeat match goal with H : (_ || _)%bool = true |- _ => apply orb_true_iff in H; destruct H end;
+  repeat match goal with H : negb _ = true |- _ => apply negb_true_iff in H end;
+  repeat match goal with H : (_ =? _) = true |- _ => apply Z.eqb_eq in H | H : (_ =? _) = false |- _ => apply Z.eqb_neq in H
+                       | H : (_ <? _) = true |- _ => apply Z.ltb_lt in H end;
+  try rewrite NoBug in *; simpl in *;
+  repeat match goal with |- context [if ?c then _ else _] => destruct c eqn:? end; try lia; try congruence.
+Lemma step_nextbal : forall s e, nextBal s <= nextBal (node (Step s e)).
+Proof. step_cases. Qed.
+Lemma step_moved : forall s e k, Moved (node (Step s e)) s k = true -> nextBal s <= prevBal (node (Step s e)) k.
+Proof. step_cases. Qed.
+Lemma take_facts : forall p e st st', TakeEq p e st st' ->
+  (forall a k x, votes st a k x -> votes st' a k x) /\
+  (forall a, nextBal (nodes st a) <= nextBal (nodes st' a)) /\
+  (forall a k x w, votes st' a k (x, w) -> votes st a k (x, w) \/ nextBal (nodes st a) <= x).
+Proof.
+  intros p e st st' [Hn [_ Hv]]. split; [|split].
+  - intros a k x H. apply Hv. destruct (_ && _)%bool; [left|]; exact H.
+  - intros a. rewrite Hn. unfold upd. destruct (a =? p) eqn:E; [apply Z.eqb_eq in E; subst; apply step_nextbal | lia].
+  - intros a k x w H. apply Hv in H. destruct ((a =? p) && Moved _ _ k)%bool eqn:E; [|left; exact H].
+    apply andb_true_iff in E. destruct E as [E1 E2]. apply Z.eqb_eq in E1. subst.
+    destruct H as [H|H]; [left; exact H|right]. injection H as -> ->. apply step_moved. exact E2.
+Qed.
 (* The library for modulus and CHOOSE: what lia cannot see into. *)
 Lemma owner_ok : forall b, 0 <= Owner b <= N - 1.
 Proof. intros b. unfold Owner. pose proof (Z.mod_pos_bound b N HN). lia. Qed.
@@ -118,7 +166,7 @@ HDR = ("Hypothesis HN : 0 < N.\nHypothesis HB : 0 <= MaxBallot.\nHypothesis HD :
 keys = list(C)
 defs = DEFS + "".join(f"Definition C_{k} (st : State) : Prop := {C[k]}.\n" for k in keys) \
      + "Definition Inv (st : State) : Prop := " + " /\\ ".join(f"C_{k} st" for k in keys) + ".\n"
-unf = ", ".join(f"C_{k}" for k in keys) + ", TypeOK, Promise, Covers, Safe, Shows, Chosen, IsImportant, OptB, OptD, OptN"
+unf = ", ".join(f"C_{k}" for k in keys) + ", TypeOK, Promise, Covers, IsImportant, OptB, OptD, OptN"
 def compile_(name, body):
     f = out / f"{name}.v"; f.write_text(base + HDR + defs + tac + body + "End Spec.\n")
     t = time.time()
@@ -130,7 +178,8 @@ def compile_(name, body):
 def lemma(name, k, kind, hyp):
     args, pre, ev = KINDS[kind]
     return (name, f"Lemma {name} : forall st st' p {args}, {hyp} -> Legislator p -> {pre} -> TakeEq p ({ev}) st st' -> C_{k} st'.\n"
-                  f"Proof. intros. unfold Inv, TakeEq, {unf} in *. crush. Qed.\n")
+                  f"Proof. intros. match goal with HT : TakeEq _ _ _ _ |- _ => pose proof (take_facts _ _ _ _ HT) end.\n"
+                  f"  unfold Inv, TakeEq, {unf} in *. crush. Qed.\n")
 def run(jobs):
     with cf.ThreadPoolExecutor(max_workers=6) as ex:
         fut = {ex.submit(compile_, n, b): n for n, b in jobs}
@@ -139,13 +188,16 @@ sel = [k for k in keys if not only or k in only]
 jobs = [(f"I_{k}", f"Lemma I_{k} : forall st, Init st -> C_{k} st.\nProof. intros st H. unfold Init, {unf} in *. crush. Qed.\n") for k in sel]
 own = lambda k: "TypeOK st" if k == "TypeOK" else f"TypeOK st -> C_{k} st"
 jobs += [lemma(f"L_{k}_{kind}", k, kind, own(k)) for k in sel for kind in KINDS]
+keep = set((X / os.environ["OPEN"]).read_text().split()) if os.environ.get("OPEN") else None
+if keep is not None: jobs = [j for j in jobs if j[0] in keep]
 res = run(jobs)
 stage1 = {n for n, (v, _) in res.items() if v == "ok"}
-again = [(k, kind) for k in sel for kind in KINDS if f"L_{k}_{kind}" not in stage1]
+again = [(k, kind) for k in sel for kind in KINDS if f"L_{k}_{kind}" in res and f"L_{k}_{kind}" not in stage1]
 print(f"stage 1 (own conjunct and TypeOK): {len(stage1)} of {len(res)} proved; {len(again)} go to stage 2", flush=True)
 res.update(run([lemma(f"L_{k}_{kind}", k, kind, "Inv st") for k, kind in again]))
 for k in keys:
     if only and k not in only: continue
-    print(f"{k:7} init={res[f'I_{k}'][0]} " + " ".join(f"{kind[:9]}={res[f'L_{k}_{kind}'][0]}({res[f'L_{k}_{kind}'][1]}s)" for kind in KINDS), flush=True)
+    row = ([f"init={res[f'I_{k}'][0]}"] if f'I_{k}' in res else []) + [f"{kind[:9]}={res[f'L_{k}_{kind}'][0]}({res[f'L_{k}_{kind}'][1]}s)" for kind in KINDS if f'L_{k}_{kind}' in res]
+    if row: print(f"{k:7} " + " ".join(row), flush=True)
 bad = [n for n, (v, _) in res.items() if v != "ok"]
 print(f"\n{len(res) - len(bad)} of {len(res)} lemmas proved; open: {sorted(bad) or 'none'}")

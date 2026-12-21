@@ -48,7 +48,7 @@ One folder per specification under `experiments/rocq/`. The pipeline:
 | raft_reads | 251 | 971 | 165 lines, +4 rules | 59,904 of 59,904 | 5 obligations open |
 | raft_sessions | 153 | 382 | 136 lines, +2 rules | 1,392 of 1,392 | hybrid: 54 of 75 lemmas |
 | paxos_single | 236 | 1,574 | 234 lines, +3 rules | 94,000 sampled rows | hybrid: 310 of 315 lemmas, one written by hand |
-| paxos_multi | 323 | 1,870 | 238 lines, +1 rule | 78,800 sampled rows | smoke test: 18 of 18; full run not started |
+| paxos_multi | 323 | 1,870 | 238 lines, +1 rule | 78,800 sampled rows | hybrid: 222 of 270 lemmas; paused in stage 2 |
 | vsr | 369 | 3,080 | 160 lines, no new rule | 97,200 sampled rows | not started |
 
 Lines are counted without the shared tactic (110 to 155 lines per
@@ -162,6 +162,31 @@ argument is written by hand or by an LLM. The driver takes it from
 Each needs either a step fact of its own or a short hand-written lemma like
 S5's. None is a new kind of difficulty.
 
+### paxos_multi: the hybrid on Multi-Paxos (paused)
+
+The TLAPS invariant as 30 conjuncts gives 270 lemmas (30 × the initial state
+and 8 event kinds). The second-pass fixes were ported first: the two tactic
+rules, `chosen_mono` and `safe_stable` per instance, and the step facts, which
+Rocq proves over all 8 events by one generic case split. Stage 1 proved 213 of
+270; stage 2 had added 9 more (222) when the run was paused on request.
+
+| Conjuncts | Result |
+|---|---|
+| L1–L6, H1, W1, W2, P1, P2, X1, R1, B2–B4 (15) | all 135 lemmas |
+| H2, P4, B1, B5, O2, O3 | 8 of 9 each |
+| H3, P3, V1, O1 | 6 or 7 of 9 |
+| TypeOK, F1, R2 | initial state only; every event capped |
+| V2 | initial state only; every event failed |
+
+The 32 lemmas of TypeOK, F1, R2 and V2 fail on every event, Forget included,
+so the cause is the tactic: TypeOK's node part has 11 fields, several of them
+functions over decree numbers (split it, as in single-decree Paxos); F1 and R2
+are the longest conjuncts, with nested quantifiers over decree numbers and a
+three-way disjunction; V2 claims two existentials, one more than the witness
+rule handles. The other 16 are event-specific, mostly at LastVote, Propose and
+Voted. `paxos_multi/open1.txt` lists the 48 unproved lemmas; the run resumes
+on those alone.
+
 ## What made it work
 
 Five findings carry most of the weight; `LESSONS.md` has all ten with their
@@ -224,17 +249,23 @@ measurements.
 
 ## Open items, in order
 
-1. **Finish the Paxos hybrid:** 5 lemmas left (TypeOK's node part at two
-   deliveries, S2 at StartPolling, V1 at SendVoted, O1 at Succeed).
-2. **Multi-Paxos full run:** 30 conjuncts × 8 event kinds, ready to start.
-3. **VSR hybrid:** translation checked; the TLAPS invariant (`VsrInvariant.tla`)
-   still to be written as conjuncts.
-4. **Generate the translation** from the generator's parse of the TLA+,
-   with the tactic's names and the search's type table.
-5. **Receipts for Rocq proofs**, in a Rust crate with a binary.
-6. **The simulator in the verification stage** (next design stage): the
-   deterministic network and disk simulator joins the verification, with a
-   proof that it matches the specification's model of network and disk.
+Decided 2026-12-21:
+
+1. **Multi-Paxos full run**, with the second-pass fixes ported.
+2. **The shared Rocq library**, extracted from the experiments: constructs
+   (integer ranges as finite sets, majorities, `CHOOSE` of a least or greatest
+   element, function update, sequences), the generic tactic with its
+   specification names generated from the translation, and protocol-family
+   lemmas (monotone history, quorum safety, step facts). It is a prerequisite
+   of the Rocq records in `add-receipt-binary`, whose key holds every library
+   file's SHA-256.
+3. **UltraState's tools for external crates** (`generate-for-another-repository`)
+   and **the receipt binary** (`add-receipt-binary`).
+4. **TCP deadlines in Longshore**, the first external check: a small TLA+
+   specification whose slot bound (65,536) only a proof covers.
+5. **VSR**, on the shared library.
+6. The five open Paxos lemmas, and generating the translation itself, alongside.
+7. **The simulator in the verification stage** (next design stage).
 
 ## Decisions taken
 

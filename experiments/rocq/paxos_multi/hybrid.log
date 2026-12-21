@@ -1,0 +1,8 @@
+stage 1 (own conjunct and TypeOK): 213 of 270 proved; 57 go to stage 2
+Terminated: 15             python3 hybrid.py $D
+
+real	43m44.768s
+user	34m30.956s
+sys	10m20.156s
+PAUSED 2026-12-21 during stage 2 by request. Proved lemmas have a .vo in hybrid/; the unproved ones are listed
+in open1.txt. Resume with: OPEN=open1.txt python3 hybrid.py <this folder>  (stage 1, then stage 2, for those only).
