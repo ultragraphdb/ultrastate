@@ -1,0 +1,27 @@
+openspec/changes/add-rocq-proof-gate/design.md
+  s_43e831c6b336f8::t_e08f60c9c667b8 240-255
+openspec/changes/add-rocq-proof-gate/proposal.md
+  s_43e831c6b336f8::t_e16836d7ec8df1 18-22,34-35,46
+openspec/changes/add-rocq-proof-gate/specs/rocq_generation/spec.md
+  s_43e831c6b336f8::t_aa6d04b0cf80cb 23-30
+openspec/changes/add-rocq-proof-gate/specs/rocq_proof_gate/spec.md
+  s_43e831c6b336f8::t_44f5fb1d98761a 5,20-32
+openspec/changes/add-rocq-proof-gate/tasks.md
+  s_43e831c6b336f8::t_5a3106ed28a527 57-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2e6c5fe1ec41f6ad1e193d203049895457175ba0",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "unknown"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
