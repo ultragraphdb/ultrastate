@@ -47,7 +47,7 @@ write nothing.
 ### Requirement: One lemma per conjunct and kind of event
 The generator SHALL split the invariant into conjuncts and write one lemma for each conjunct at the initial state and at
 each kind of event, a kind for each type of message. Each lemma SHALL have a first attempt from the typing facts and its own
-conjunct and a second from the whole invariant, both ending in the same statement.
+conjunct and a second from the whole invariant, both with the same conclusion.
 
 #### Scenario: A failure names its cause
 - **WHEN** a conjunct is not preserved by one type of message
@@ -55,7 +55,7 @@ conjunct and a second from the whole invariant, both ending in the same statemen
 
 ### Requirement: Lemmas by hand
 A file `hand/<Lemma>.v` SHALL take the place of the generated attempts at that lemma, and SHALL be accepted only with the
-generated statement. The generator SHALL leave hand-written files untouched and refuse one that names no generated lemma.
+generated conclusion. The generator SHALL leave hand-written files untouched and refuse one that names no generated lemma.
 
 #### Scenario: A conjunct was renamed
 - **WHEN** `hand/` holds a lemma of a conjunct that the invariant no longer has

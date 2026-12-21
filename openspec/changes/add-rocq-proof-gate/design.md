@@ -50,7 +50,8 @@ rocq/hand/<Lemma>.v           by hand, optional: proves a lemma in the place of 
 rocq/out/Spec.v               the translation: constants, types, Step, Init, Next, assumptions, properties
 rocq/out/Exec.v               the executable form, with its proofs of equivalence
 rocq/out/inv/<Conjunct>.v     one conjunct of the invariant
-rocq/out/Tactic.v             the shared tactic with this specification's names
+rocq/out/Crush.v              the shared tactic with this specification's names
+rocq/out/Inv.v                the whole invariant
 rocq/out/attempt<n>/<Lemma>.v the attempts at one lemma
 rocq/out/Safety.v             the theorem, from the lemmas
 rocq/rocq.receipt.md               the record
@@ -66,8 +67,7 @@ go. Existing modules stay as they are, and the Rocq files get a folder beside `p
 
 ### D3 The translation
 
-The rules R1 to R20 of the experiment, one per construct, go into `rocq/README.md` and into the generator, one module per
-rule. A range stays an expression: `0..MaxTerm` becomes `0 <= x <= MaxTerm`. A construct without a rule stops the generator
+The rules, one per construct, stand in `rocq/README.md` and in the generator, one module per rule. A range stays an expression: `0..MaxTerm` becomes `0 <= x <= MaxTerm`. A construct without a rule stops the generator
 with its name and place, and nothing is written. Names that Rocq reserves are renamed as the Rust generator renames them
 (`at_value`).
 
@@ -94,10 +94,10 @@ writes it in the shape that worked:
 Rocq proves each reshaped form from `Spec.v`, or the theorem would not follow.
 
 **Attempts.** The first assumes `TypeOK` and the conjunct itself, the second the whole invariant (I 4.12). The middle stage
-of the experiment proved none of six (I 4.25) and is left out. Every attempt ends in the same statement, from the whole
-invariant, so `Safety.v` uses a lemma without knowing which attempt proved it.
+of the experiment proved none of six (I 4.25) and is left out. Both conclude the same, and assume
+nothing of the state but conjuncts of the invariant, so `Safety.v` uses a lemma without knowing which attempt proved it.
 
-**By hand.** `hand/<Lemma>.v` replaces the attempts of that lemma and must end in the same statement. `Facts.v` holds what
+**By hand.** `hand/<Lemma>.v` replaces the attempts of that lemma and must conclude the same. `Facts.v` holds what
 belongs to the protocol, such as `chosen_mono` for Paxos (I 4.22, 4.26). A file in `hand/` that names no generated lemma is
 refused, so that a renamed conjunct cannot leave one behind unnoticed.
 
@@ -126,9 +126,19 @@ generated. The gate states the equivalences itself, so an `Exec.v` that computes
 
 **Equal states.** A field such as `prevVotes` is a function on all integers in Rocq, and on the members alone in TLA+. Rocq's
 `=` on such nodes says more than TLA+'s: it can be neither proved nor computed for two functions that agree on every member.
-`Take` tests it (`r.node # nodes[p]`), and an event such as `StartPolling(q, d)` carries a set. So the translation compares
-nodes field by field over their domains, and the equivalences hold up to that relation, which `Step` must respect. The
-library holds the relation for functions and sets; that `Step` respects it is a generated lemma for each specification.
+Two rules avoid it. `Take`, which tests `r.node # nodes[p]`, compares nodes field by field over their domains; no lemma needs
+that guard. An event that carries a set, such as `StartPolling(q, d)`, ranges over one function for each subset. With them
+the equivalence holds for `raft_transfer` and for single-decree Paxos, whose nodes hold functions and whose events hold sets,
+by general tactics, in 0.7 and 1.2 seconds and without an axiom.
+
+**Replacements.** Lamport's `Voting` says `\E b \in Ballot` with `Ballot == Nat`, which no enumeration decides. The model
+replaces it, `Ballot <-[Voting] MCBallot`, and `tla-rs` evaluates the replacement. The translation takes the same
+replacements, and the record names them.
+
+**How many.** Computing costs nothing: 5,000 cases of Paxos' `Step` take 0.04 seconds, the successors of 300 of its states
+0.2, comparing them 6. Reading the values costs: 5,000 cases take 6 seconds in lists of 100, and pass the memory cap in one
+list. So a case file holds at most 5,000 cases in lists of 100, and names each distinct node once; a successor is written as
+what changed. By default a configuration gives at most 40,000 pairs of `Step` and 2,000 states.
 
 **Cases that tell something.** On reachable states every property is true, so one translated as `True` would agree. The
 chosen states are therefore reachable ones and changed copies of them, one field, message or history entry altered within
@@ -248,6 +258,10 @@ properties:
 - *each type states its domain:* `NodeOK`, `MessageOK` and `EventOK` give the bounds of every field, from which a generator
   can choose the storage at given sizes, as it does from the TLA+ types today.
 
+The equivalence of that Rust and the Rocq follows the check that exists for TLA+: an oracle evaluates the specification at
+small sizes, every arm is compared, planted errors must be caught, and `same-but-constants.py` ties the shipped core to the
+checked one. Rocq itself, computing `Step`, is the oracle then.
+
 A specification written in Rocq has the same shape: `Spec.v` in `rocq/` itself, with `Assumptions`, `Init`, `Next` and the
 properties, and lemmas and a theorem by hand. Its `proof.txt` says `source rocq`. The gate checks the theorem as D8 states
 it and makes no comparison, as there is nothing to compare with; the record says that the specification is the Rocq text.
@@ -258,10 +272,9 @@ A folder that holds a TLA+ module cannot say so.
 - [The generated text proves less than the hand-written] → the generator's first target is `raft_transfer` in the layout
   above, written once by hand and proved; the generator must then reproduce it. For single-decree Paxos, eight lemmas that
   the experiment proved, one for each kind of conjunct, are compared without the full run.
-- [The proofs of equivalence in `Exec.v` do not follow a fixed pattern] → the general part is in the library, over lists and
-  sets; the hand-written targets show it before the generator is built: `raft_transfer`, and single-decree Paxos, whose
-  nodes hold functions and whose events hold sets, as `raft_transfer`'s do not. If one specification resists, its equivalence can be
-  proved by hand in `Facts.v`.
+- [The proofs of equivalence in `Exec.v` do not follow a fixed pattern for some specification] → they do for the two targets,
+  one of them with functions and sets in its nodes and events. If another resists, its equivalence can be proved by hand in
+  `Facts.v`.
 - [Rocq computes too slowly for many cases] → `vm_compute`, case files that run as jobs under the caps, a limit on pairs. The
   experiment printed 94,000 rows in eight blocks; computing without printing is cheaper (I 2).
 - [Hundreds of small generated files in the repository] → a lemma file is a few lines, as it imports the rest; `out/` is
@@ -281,5 +294,4 @@ The full run of single-decree Paxos (23.5 minutes in the experiment) needs the u
 
 ## Open Questions
 
-- The limit on pairs and the sizes Rocq computes in reasonable time; settled by the measurement in task 1.3.
 - The runner and `--jobs` in CI, settled with the workflow's first run.

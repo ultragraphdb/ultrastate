@@ -1,0 +1,14 @@
+(* Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License").
+ * SPDX-License-Identifier: Apache-2.0
+ *)
+From Stdlib Require Import ZArith Lia List Bool.
+From UltraState Require Import Ranges Majority Update Finite Cluster Tactic.
+From Proof Require Import Spec Crush Inv TypeOK_nodes TypeOK_net TypeOK_begun TypeOK_held Inv_2 EndsWithItsTerm_all StandsWhenReady_all Inv_5.
+Import ListNotations.
+Open Scope Z_scope.
+
+Lemma L_Inv_5_Raft : forall C : Constants, Assumptions -> forall st st' p a b,
+  Invariant st -> Server p -> 0 <= a <= MaxTerm -> Moves p (Raft a b) st st' -> Inv_5 st'.
+Proof. intros. unfold Assumptions, Moves, Invariant, TypeOK_nodes, TypeOK_net, TypeOK_begun, TypeOK_held, Inv_2, EndsWithItsTerm_all, StandsWhenReady_all, Inv_5 in *. crush. Qed.

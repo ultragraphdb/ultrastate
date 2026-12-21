@@ -1,10 +1,10 @@
 ## 1. The target, by hand
 
-- [ ] 1.1 The shared library from the experiment in `rocq/lib/`; `rocq-version` (`9.3.1`), an empty `rocq-axioms.txt`, the
-  rules R1 to R20 in `rocq/README.md` (D3, D12)
-- [ ] 1.2 `raft_transfer` in the layout of D2, from the experiment's text: `RaftTransferInvariant.tla`, `proof.txt`,
+- [x] 1.1 The shared library from the experiment in `rocq/lib/`; `rocq-version` (`9.3.1`), an empty `rocq-axioms.txt`, the
+  rules of translation in `rocq/README.md` (D3, D12)
+- [x] 1.2 `raft_transfer` in the layout of D2, from the experiment's text: `RaftTransferInvariant.tla`, `proof.txt`,
   `Spec.v`, conjuncts, tactic, attempts, `Safety.v`; Rocq accepts the theorem as D8 states it
-- [ ] 1.3 `Exec.v` with its equivalences for `raft_transfer` and for single-decree Paxos, whose nodes hold functions and
+- [x] 1.3 `Exec.v` with its equivalences for `raft_transfer` and for single-decree Paxos, whose nodes hold functions and
   whose events hold sets (D5); the general part in the library; measure how many cases of `Step` and `Next` Rocq
   computes in a minute, and settle the limits
 

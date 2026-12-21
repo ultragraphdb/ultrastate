@@ -1,0 +1,7 @@
+# What rocq_gen generates the Rocq proof from, and compares the translation at.
+module RaftTransferInvariant
+invariant Inv
+property EndsWithItsTerm
+property StandsWhenReady
+configuration config/Two.cfg
+configuration config/ThreeBuggy.cfg
