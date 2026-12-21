@@ -104,11 +104,11 @@ impl GeneratedCrate {
     fn manifest(&self, crate_name: &str) -> String {
         format!(
             "[package]\nname = \"{crate_name}\"\ndescription = \"{}, generated from {}.tla: \
-             no_std, no heap, no unsafe\"\nedition.workspace = true\nrust-version.workspace = \
-             true\nversion.workspace = true\nlicense = \"Apache-2.0\"\npublish = false\n\n\
-             [lints]\nworkspace = true\n",
+             no_std, no heap, no unsafe\"\n{}{}",
             self.subject().plain_title(),
-            self.source_module()
+            self.source_module(),
+            self.manifest_kind().package(),
+            self.manifest_kind().lints()
         )
     }
 

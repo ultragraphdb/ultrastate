@@ -14,8 +14,8 @@ pub(crate) const LICENSE: &str = "// Copyright (c) 2026. Marvin Hansen. All Righ
 // Licensed under the Apache License, Version 2.0 (the \"License\").\n\
 // SPDX-License-Identifier: Apache-2.0\n";
 
-/// The edition rustfmt formats with: the workspace's, which the generated manifest inherits, so
-/// `cargo fmt` leaves the output as it is.
+/// The edition of UltraState's workspace, which a generated manifest inherits unless it stands alone.
+/// rustfmt formats for the crate's edition, so `cargo fmt` leaves the output as it is.
 pub(crate) const EDITION: &str = "2021";
 
 /// The marker every generated file carries in its header.

@@ -85,7 +85,9 @@ which it compares `step` with tla-rs.
 ### Requirement: A manifest that stands alone
 With `--manifest=standalone` the generator SHALL write manifests that inherit nothing from the host's workspace: they
 SHALL take `edition`, `rust-version`, `version`, `license` and `publish` from `crate.toml` beside the specification's
-`config.path`, and name UltraState's crates by git and the branch `main`. The core SHALL have no dependency.
+`config.path`, and name UltraState's crates by git and the branch `main`. The core SHALL have no dependency. Neither a
+check crate nor a core printed with `--sizes` and `--check_crate` SHALL be published, whatever `crate.toml` states. The
+generator SHALL refuse a `crate.toml` that does not state each of the five keys once.
 
 #### Scenario: Built in a workspace that declares nothing
 - **WHEN** the core and its check crate are generated with `--manifest=standalone` into a workspace without

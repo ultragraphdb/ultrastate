@@ -10,18 +10,20 @@ use crate::utils::names::snake;
 use crate::utils::wrap::inner_doc;
 
 impl CheckCrate<'_> {
-    /// The manifest, below its header.
+    /// The manifest, below its header. A check crate is never published.
     pub(super) fn manifest(&self) -> String {
+        let manifest = self.generated.manifest_kind();
         format!(
             "[package]\nname = \"{name}\"\ndescription = \"The conformance checks of {core}, \
              generated from {source}.tla: alpha, the {kind} as an ultrastate_sweep model, step \
-             agreement and successor sets against tla-rs\"\nedition.workspace = true\n\
-             rust-version.workspace = true\nversion.workspace = true\nlicense = \
-             \"Apache-2.0\"\npublish = false\nautotests = false\n\n[[test]]\nname = \
+             agreement and successor sets against tla-rs\"\n{package}autotests = false\n\n[[test]]\nname = \
              \"{name}_tests\"\npath = \"tests/mod.rs\"\n\n[dependencies]\n{core} = {{ path = \
-             \"../{core}\" }}\ndashmap = \"6.1\"\nsha2 = \"0.11\"\nultrastate_reads.workspace = true\n\
-             ultrastate_sweep.workspace = true\n\
-             ultrastate_tla.workspace = true\n\n[lints]\nworkspace = true\n",
+             \"../{core}\" }}\ndashmap = \"6.1\"\nsha2 = \"0.11\"\n{reads}{sweep}{tla}{lints}",
+            package = manifest.clone().unpublished().package(),
+            reads = manifest.dependency("ultrastate_reads"),
+            sweep = manifest.dependency("ultrastate_sweep"),
+            tla = manifest.dependency("ultrastate_tla"),
+            lints = manifest.lints(),
             name = self.name(),
             core = self.core,
             source = self.cluster.source_module(),

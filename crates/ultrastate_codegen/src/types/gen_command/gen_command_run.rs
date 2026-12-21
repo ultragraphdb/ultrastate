@@ -13,8 +13,8 @@ use crate::utils::default_paths::write_default_paths;
 use crate::utils::git::git;
 use crate::utils::modules::module_files;
 use crate::{
-    CheckCrate, CrateWriter, GenCommand, GenError, GenReport, GeneratedCrate, GeneratedFile,
-    Generator, Provenance,
+    CheckCrate, CrateManifest, CrateSettings, CrateWriter, GenCommand, GenError, GenReport,
+    GeneratedCrate, GeneratedFile, Generator, Provenance,
 };
 
 impl GenCommand {
@@ -48,6 +48,7 @@ impl GenCommand {
         let config = canonical(self.config())?;
         let models = config.parent().unwrap_or(&spec_dir);
         let paths = write_default_paths(&spec_dir, models, &canonical(self.out())?)?;
+        let (manifest, stated) = self.manifest(&spec_dir)?;
         let model = TlaModel::load(self.config())?;
         let sizes = self.model_sizes(&config, &model)?;
         let resized = match &sizes {
@@ -58,7 +59,8 @@ impl GenCommand {
         let generated = Generator::new(printed, self.is_multiple())
             .with_storage(self.storage())
             .with_in_place(self.steps_in_place())
-            .generate()?;
+            .generate()?
+            .with_manifest(manifest.clone());
         let source = canonical(generated.source_file())?;
         if !source.starts_with(&spec_dir) {
             return Err(GenError::Usage(format!(
@@ -67,23 +69,15 @@ impl GenCommand {
                 source.display()
             )));
         }
-        let checked = !self.skips_obligations();
-        if checked {
+        if !self.skips_obligations() {
             let settings = ObligationSettings::new().with_budget(self.obligation_budget());
             let _report = Obligations::new(&model, settings)?.check()?;
         }
-        let inputs = self.inputs(config, &model)?;
-        let top = PathBuf::from(git(&spec_dir, &["rev-parse", "--show-toplevel"]));
-        let provenance = Provenance::collect(
-            &spec_dir,
-            &source,
-            &inputs,
-            &model_line(&model),
-            &self.command_line(&top),
-        )?
-        .with_obligations(checked)
-        .with_budget(self.obligation_budget())
-        .with_sizes(resized.as_ref().map(model_line).as_deref());
+        let mut inputs = self.inputs(config, &model)?;
+        inputs.extend(stated);
+        let provenance = self
+            .provenance((&spec_dir, &source), &inputs, &model)?
+            .with_sizes(resized.as_ref().map(model_line).as_deref());
         let storage = (
             generated.int_type().to_owned(),
             generated.set_type().to_owned(),
@@ -92,15 +86,53 @@ impl GenCommand {
             Some(to) => Some((self.check_files(&generated, &model)?, to)),
             None => None,
         };
+        let writer = writer.with_edition(manifest.edition());
         let report = writer.write(&generated.crate_files(self.crate_name()), &provenance)?;
         let mut gen_report = GenReport::new(writer.dir(), storage, report).with_paths(paths);
         if let Some((files, to)) = check {
-            gen_report = gen_report.with_check(to.write(&files, &provenance)?);
+            gen_report = gen_report.with_check(
+                to.with_edition(manifest.edition())
+                    .write(&files, &provenance)?,
+            );
         }
         Ok(gen_report)
     }
 
-    /// The files the run reads: the model's configuration `config`, the sizes' file, and every module.
+    /// How the crates' manifests state what a workspace can give them, and the file that says so, if
+    /// one does. A core printed at the model's own sizes for its check crate is a copy of the one
+    /// that is shipped, so it is not published.
+    fn manifest(&self, spec: &Path) -> Result<(CrateManifest, Option<PathBuf>), GenError> {
+        if !self.stands_alone() {
+            return Ok((CrateManifest::Workspace, None));
+        }
+        let file = CrateSettings::file_of(spec)?;
+        let manifest = CrateManifest::Standalone(CrateSettings::read(&file)?);
+        let is_copy = self.writes_check_crate() && self.sizes().is_some();
+        let manifest = if is_copy {
+            manifest.unpublished()
+        } else {
+            manifest
+        };
+        Ok((manifest, Some(file)))
+    }
+
+    /// The provenance of the run's crates: `model`, read with the files `inputs`, whose module
+    /// `source` in the folder `spec_dir` defines `Step`.
+    fn provenance(
+        &self,
+        (spec_dir, source): (&Path, &Path),
+        inputs: &[PathBuf],
+        model: &TlaModel,
+    ) -> Result<Provenance, GenError> {
+        let top = PathBuf::from(git(spec_dir, &["rev-parse", "--show-toplevel"]));
+        let (model, command) = (model_line(model), self.command_line(&top));
+        let provenance = Provenance::collect(spec_dir, source, inputs, &model, &command)?;
+        Ok(provenance
+            .with_obligations(!self.skips_obligations())
+            .with_budget(self.obligation_budget()))
+    }
+
+    /// The files the run reads but `crate.toml`: the model's configuration `config`, the sizes' file, and every module.
     fn inputs(&self, config: PathBuf, model: &TlaModel) -> Result<Vec<PathBuf>, GenError> {
         let mut inputs = vec![config];
         if let Some(sizes) = self.sizes() {

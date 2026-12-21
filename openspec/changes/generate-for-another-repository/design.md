@@ -133,10 +133,15 @@ the derivation.
 
 ### D5 The standalone manifest
 
-`--manifest=standalone` writes `edition`, `rust-version`, `version`, `license` and `publish` from the production
-configuration's companion file `crate.toml`, beside `config.path`, and names `ultrastate_tla`, `ultrastate_sweep` and
-`ultrastate_reads` by `git = "https://github.com/ultragraphdb/ultrastate", branch = "main"`. The core keeps no
-dependency at all, so a published crate can depend on it.
+`--manifest=standalone` writes `edition`, `rust-version`, `version`, `license` and `publish` from the file `crate.toml`
+beside the specification's `config.path`, and names `ultrastate_tla`, `ultrastate_sweep` and `ultrastate_reads` by
+`git = "https://github.com/ultragraphdb/ultrastate", branch = "main"`. The core keeps no dependency at all, so a
+published crate can depend on it. The manifests state no lints, and the code is formatted for the stated edition, 2021
+or 2024, so the other repository's `cargo fmt` leaves it as it is.
+
+`crate.toml` gives each key once, as a line of a manifest does. Its hash enters the headers' `Inputs:` line, so an edit
+shows up as a crate to generate again. `publish` holds for the shipped core: a check crate is never published, nor is the
+core that `--sizes` and `--check_crate` print at the model's sizes, a copy of the shipped one for the checks.
 
 ### D6 Scripts take a root
 

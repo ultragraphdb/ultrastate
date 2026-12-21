@@ -8,6 +8,7 @@ mod crate_writer_publish;
 use std::path::{Path, PathBuf};
 
 use crate::utils::files::{files_below, is_generated};
+use crate::utils::texts::EDITION;
 use crate::{GenError, GeneratedFile, Provenance, PublishReport};
 
 /// The folders of a crate that hold generated files only, beside its `Cargo.toml`.
@@ -23,6 +24,8 @@ const GENERATED_FOLDERS: [&str; 2] = ["src", "tests"];
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CrateWriter {
     dir: PathBuf,
+    /// The edition to format for.
+    edition: String,
 }
 
 impl CrateWriter {
@@ -31,6 +34,16 @@ impl CrateWriter {
     pub fn new(dir: &Path) -> Self {
         Self {
             dir: dir.to_path_buf(),
+            edition: EDITION.to_owned(),
+        }
+    }
+
+    /// This writer, of a crate of the edition `edition`; of UltraState's workspace's otherwise.
+    #[must_use]
+    pub fn with_edition(self, edition: &str) -> Self {
+        Self {
+            edition: edition.to_owned(),
+            ..self
         }
     }
 

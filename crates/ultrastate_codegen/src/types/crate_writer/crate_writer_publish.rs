@@ -41,7 +41,7 @@ impl CrateWriter {
             let root = staging.join(root);
             if root.exists() {
                 // rustfmt follows the `mod` declarations of a root into every module file.
-                rustfmt(&root, &staging.join("rustfmt.toml"))?;
+                rustfmt(&root, &staging.join("rustfmt.toml"), &self.edition)?;
             }
         }
         Ok(staging)

@@ -10,7 +10,9 @@ use std::path::{Path, PathBuf};
 
 use ultrastate_tla::IntSet;
 
-use crate::{CrateSubject, FnItem, GeneratedCluster, IntRange, IntStorage, TypeDef, TypeItem};
+use crate::{
+    CrateManifest, CrateSubject, FnItem, GeneratedCluster, IntRange, IntStorage, TypeDef, TypeItem,
+};
 
 /// The items of a generated crate, before they are laid out in files: constants, type aliases,
 /// types, functions and helpers, each named, with the subject its documentation names.
@@ -35,6 +37,7 @@ pub struct GeneratedCrate {
     defs: Vec<TypeDef>,
     small_node: bool,
     omitted: Vec<String>,
+    manifest: CrateManifest,
 }
 
 /// The parts [`GeneratedCrate::new`] takes, by name.
@@ -112,7 +115,20 @@ impl GeneratedCrate {
             defs: items.defs,
             small_node: items.small_node,
             omitted: items.omitted,
+            manifest: CrateManifest::default(),
         }
+    }
+
+    /// This crate, whose manifest, and that of its check crate, is `manifest`; one that inherits
+    /// from UltraState's workspace otherwise.
+    #[must_use]
+    pub fn with_manifest(self, manifest: CrateManifest) -> Self {
+        Self { manifest, ..self }
+    }
+
+    /// How the crate's manifest states what a workspace can give it.
+    pub(crate) fn manifest_kind(&self) -> &CrateManifest {
+        &self.manifest
     }
 
     /// The module of the specification the crate implements, which defines `Step`.

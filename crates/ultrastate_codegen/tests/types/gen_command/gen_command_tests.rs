@@ -179,6 +179,15 @@ fn replays_the_sizes_from_the_repository_root() {
     assert!(!plain.steps_in_place());
     let in_place = parse(&["--in_place", "--folder_out_name=p", "s", "c", "o"]).unwrap();
     assert!(in_place.steps_in_place());
+    let alone = "--manifest=standalone";
+    let standalone = parse(&[alone, "--folder_out_name=p", "s", "c", "o"]).unwrap();
+    assert!(standalone.stands_alone() && !plain.stands_alone());
+    let other = parse(&["--manifest=own", "--folder_out_name=p", "s", "c", "o"]);
+    let said = other.unwrap_err().to_string();
+    assert!(
+        said.starts_with("--manifest=own: the manifests inherit"),
+        "{said}"
+    );
 }
 
 #[test]

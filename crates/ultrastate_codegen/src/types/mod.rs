@@ -9,6 +9,8 @@ pub(crate) mod bound_iter;
 mod check_crate;
 pub(crate) mod const_item;
 pub(crate) mod const_value;
+mod crate_manifest;
+mod crate_settings;
 mod crate_subject;
 mod crate_writer;
 pub(crate) mod domain_source;
@@ -49,6 +51,8 @@ pub(crate) mod variant_digits;
 pub(crate) mod variant_index;
 
 pub use check_crate::CheckCrate;
+pub use crate_manifest::CrateManifest;
+pub use crate_settings::CrateSettings;
 pub use crate_subject::CrateSubject;
 pub use crate_writer::CrateWriter;
 pub use fn_group::FnGroup;

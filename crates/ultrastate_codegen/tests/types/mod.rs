@@ -6,6 +6,8 @@
 #[cfg(test)]
 mod check_crate;
 #[cfg(test)]
+mod crate_settings_tests;
+#[cfg(test)]
 mod crate_subject;
 #[cfg(test)]
 mod crate_writer;

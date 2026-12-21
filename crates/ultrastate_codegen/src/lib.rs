@@ -13,8 +13,8 @@ mod utils;
 
 pub use errors::GenError;
 pub use types::{
-    CheckCrate, CrateSubject, CrateWriter, FnGroup, FnItem, GenCommand, GenReport,
-    GeneratedCluster, GeneratedCrate, GeneratedFile, Generator, IntRange, IntStorage, PanicCheck,
-    Printer, Provenance, PublishReport, RustType, SetDomain, SetElement, TypeDef, TypeField,
-    TypeItem, TypeKind, TypeTable, TypeVariant,
+    CheckCrate, CrateManifest, CrateSettings, CrateSubject, CrateWriter, FnGroup, FnItem,
+    GenCommand, GenReport, GeneratedCluster, GeneratedCrate, GeneratedFile, Generator, IntRange,
+    IntStorage, PanicCheck, Printer, Provenance, PublishReport, RustType, SetDomain, SetElement,
+    TypeDef, TypeField, TypeItem, TypeKind, TypeTable, TypeVariant,
 };

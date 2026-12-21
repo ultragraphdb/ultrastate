@@ -10,19 +10,18 @@ use std::process::Command;
 
 use crate::GenError;
 use crate::utils::files::write;
-use crate::utils::texts::EDITION;
 
-/// Formats `file` and every module file its `mod` declarations reach, in place, with the
-/// generator's own configuration: written to `config`, used, then removed. Every option that may
+/// Formats `file` and every module file its `mod` declarations reach, in place, for `edition`, with
+/// the generator's own configuration: written to `config`, used, then removed. Every option that may
 /// differ between hosts is fixed, so no `rustfmt.toml` of the host or of a folder above the
 /// output changes the code.
-pub(crate) fn rustfmt(file: &Path, config: &Path) -> Result<(), GenError> {
+pub(crate) fn rustfmt(file: &Path, config: &Path, edition: &str) -> Result<(), GenError> {
     let options = format!(
-        "edition = \"{EDITION}\"\nstyle_edition = \"{EDITION}\"\nnewline_style = \"Unix\"\n"
+        "edition = \"{edition}\"\nstyle_edition = \"{edition}\"\nnewline_style = \"Unix\"\n"
     );
     write(config, &options)?;
     let output = Command::new("rustfmt")
-        .args(["--edition", EDITION, "--config-path"])
+        .args(["--edition", edition, "--config-path"])
         .arg(config)
         .arg(file)
         .output();
