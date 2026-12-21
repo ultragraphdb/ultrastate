@@ -10,6 +10,7 @@ use super::{Printed, Printer};
 use crate::types::bound_iter::BoundIter;
 use crate::types::domain_source::DomainSource;
 use crate::types::env::Env;
+use crate::types::type_table::MOST_LISTED;
 use crate::utils::closed::is_closed;
 use crate::utils::code::{bare, paren, uses};
 use crate::utils::names::{snake, upper};
@@ -285,7 +286,8 @@ impl Printer<'_> {
         Ok((code, RustType::Bits(found.values.unwrap_or(hull))))
     }
 
-    /// `[x \in S |-> e]` as `S.map(...)`, an array over the domain `S`, which is `0..len`.
+    /// `[x \in S |-> e]` as `S.map(...)`, an array over the domain `S`, which is `0..len`; with
+    /// sizes, which list no domain, as the array of the values at each position.
     pub(crate) fn function(
         &mut self,
         ctx: DefId,
@@ -305,7 +307,9 @@ impl Printer<'_> {
         if !values.is_zero_based() {
             return Err(self.refuse(ctx, expr, "a function over other than 0..n"));
         }
-        if self.table.wide_span(&dom).is_some() {
+        let is_listed = self.table.wide_span(&dom).is_none();
+        let most = u128::try_from(MOST_LISTED).unwrap_or(u128::MAX);
+        if !is_listed && (values.count() > most || !self.table.is_resized()) {
             return Err(self.refuse(ctx, expr, "a function over more than 65536 values"));
         }
         let name = self.bound_name(ctx, env, &bound.set)?;
@@ -321,7 +325,14 @@ impl Printer<'_> {
         let call = stored
             .strip_suffix(&format!("({name})"))
             .filter(|f| is_path(f));
-        let code = if let Some(f) = call {
+        let code = if !is_listed && !uses(&b, &name) {
+            format!("core::array::from_fn(|_| {stored})")
+        } else if !is_listed {
+            format!(
+                "core::array::from_fn(|{name}| {{\n    let {name} = \
+                 i32::try_from({name}).unwrap_or(i32::MAX);\n    {stored}\n}})"
+            )
+        } else if let Some(f) = call {
             format!("{dom}.map({f})")
         } else if uses(&b, &name) {
             format!("{dom}.map(|{name}| {stored})")

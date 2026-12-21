@@ -6,7 +6,7 @@
 use std::path::{Path, PathBuf};
 
 use tla_tools_resolve::RootName;
-use ultrastate_tla::{ModelConstant, ObligationSettings, Obligations, TlaModel};
+use ultrastate_tla::{ModelConstant, ModelSizes, ObligationSettings, Obligations, TlaModel};
 
 use super::USAGE;
 use crate::utils::default_paths::write_default_paths;
@@ -49,7 +49,13 @@ impl GenCommand {
         let models = config.parent().unwrap_or(&spec_dir);
         let paths = write_default_paths(&spec_dir, models, &canonical(self.out())?)?;
         let model = TlaModel::load(self.config())?;
-        let generated = Generator::new(&model, self.is_multiple())
+        let sizes = self.model_sizes(&config, &model)?;
+        let resized = match &sizes {
+            Some(sizes) => Some(model.with_sizes(sizes)?),
+            None => None,
+        };
+        let printed = resized.as_ref().unwrap_or(&model);
+        let generated = Generator::new(printed, self.is_multiple())
             .with_storage(self.storage())
             .generate()?;
         let source = canonical(generated.source_file())?;
@@ -65,10 +71,7 @@ impl GenCommand {
             let settings = ObligationSettings::new().with_budget(self.obligation_budget());
             let _report = Obligations::new(&model, settings)?.check()?;
         }
-        let mut inputs = vec![config];
-        for file in module_files(&model) {
-            inputs.push(canonical(&file)?);
-        }
+        let inputs = self.inputs(config, &model)?;
         let top = PathBuf::from(git(&spec_dir, &["rev-parse", "--show-toplevel"]));
         let provenance = Provenance::collect(
             &spec_dir,
@@ -78,7 +81,8 @@ impl GenCommand {
             &self.command_line(&top),
         )?
         .with_obligations(checked)
-        .with_budget(self.obligation_budget());
+        .with_budget(self.obligation_budget())
+        .with_sizes(resized.as_ref().map(model_line).as_deref());
         let storage = (
             generated.int_type().to_owned(),
             generated.set_type().to_owned(),
@@ -93,6 +97,47 @@ impl GenCommand {
             gen_report = gen_report.with_check(to.write(&files, &provenance)?);
         }
         Ok(gen_report)
+    }
+
+    /// The files the run reads: the model's configuration `config`, the sizes' file, and every module.
+    fn inputs(&self, config: PathBuf, model: &TlaModel) -> Result<Vec<PathBuf>, GenError> {
+        let mut inputs = vec![config];
+        if let Some(sizes) = self.sizes() {
+            let file = canonical(sizes)?;
+            if !inputs.contains(&file) {
+                inputs.push(file);
+            }
+        }
+        for file in module_files(model) {
+            inputs.push(canonical(&file)?);
+        }
+        Ok(inputs)
+    }
+
+    /// The sizes the run prints the crate for: those of the file `--sizes` names, or the model's own
+    /// when it names the model's configuration `config`.
+    ///
+    /// # Errors
+    /// [`GenError::Load`] when the file does not give sizes, and [`GenError::Usage`] when the run
+    /// writes a check crate at other sizes than the model's, which `tla-rs` explores.
+    fn model_sizes(&self, config: &Path, model: &TlaModel) -> Result<Option<ModelSizes>, GenError> {
+        let Some(path) = self.sizes() else {
+            return Ok(None);
+        };
+        let own = model.own_sizes();
+        if canonical(path)? == config {
+            return Ok(Some(own));
+        }
+        let sizes = ModelSizes::read(path)?;
+        if self.writes_check_crate() && sizes.values() != own.values() {
+            return Err(GenError::Usage(format!(
+                "--check_crate at the sizes of {}, which are not the model's: tla-rs explores the \
+                 model, so its core takes --sizes={}",
+                path.display(),
+                self.config().display()
+            )));
+        }
+        Ok(Some(sizes))
     }
 
     /// The files of the check crate of `generated`, generated from `model`. Its oracle loads

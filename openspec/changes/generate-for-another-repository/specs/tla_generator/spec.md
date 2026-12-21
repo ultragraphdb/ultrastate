@@ -18,7 +18,9 @@ receipt SHALL name the machine's model.
 With `--sizes=<configuration>` the generator SHALL load, type and check the model from its own configuration, and print
 the core with the integer constants of the given one. It SHALL read a domain `a..b` over literals and integer constants as
 an interval without listing its values, and SHALL refuse every other definition that depends on a resized constant,
-naming the constant and the place. Without the option the generated code SHALL be what it is today.
+naming the constant and the place. The given configuration SHALL hold an integer for each integer constant of the model
+and nothing else. With `--check_crate` the generator SHALL refuse sizes other than the model's own, which
+`--sizes=<the model's configuration>` gives. Without the option the generated code SHALL be what it is today.
 
 #### Scenario: A table for production
 - **WHEN** the core of the table is generated with 65,536 slots and times `0..2^63-1` as its production sizes
@@ -27,6 +29,10 @@ naming the constant and the place. Without the option the generated code SHALL b
 #### Scenario: A set that a size filters
 - **WHEN** a definition the core uses is `{t \in 0..MaxTime : t % 2 = 0}` and `--sizes` changes `MaxTime`
 - **THEN** the generator refuses it and names `MaxTime`
+
+#### Scenario: The checked core prints as the shipped one
+- **WHEN** the generator runs with `--check_crate` and `--sizes` names the model's own configuration
+- **THEN** it writes the core in the form of the production core at the model's sizes, and the check crate's modes pass
 
 ### Requirement: The same code at both sizes
 `scripts/same-but-constants.py` SHALL generate the core at the production sizes and at the model's with the same options,

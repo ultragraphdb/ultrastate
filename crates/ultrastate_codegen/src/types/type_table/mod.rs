@@ -39,6 +39,11 @@ use crate::{
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TypeTable {
     storage: IntStorage,
+    /// Whether the model's constants have sizes of their own: no text may then list what a size
+    /// changes.
+    is_resized: bool,
+    /// Each union that reads a resized constant, with where it does.
+    resized_unions: BTreeMap<String, String>,
     defs: Vec<TypeDef>,
     domains: BTreeMap<String, IntSet>,
     sources: BTreeMap<String, DomainSource>,

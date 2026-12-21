@@ -3,22 +3,23 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+mod tla_model_eval;
+mod tla_model_sizes;
+
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
 
 use tla_tools_checker::load::{self, Library};
-use tla_tools_eval::{ConstBinding, Evaluator, Frames, SpecExpr, Value, bind_model};
+use tla_tools_eval::{ConstBinding, Evaluator, Value, bind_model};
 use tla_tools_parser::ModelConfig;
 use tla_tools_resolve::{ConstId, DefBody, DefId, Expr, Spec};
 
 use crate::utils::constant_int;
-use crate::utils::frame_reads::reads_outside;
 use crate::utils::machine;
 use crate::utils::process_guard;
 use crate::utils::reach;
 use crate::utils::typer::Typer;
-use crate::utils::unbound_read::{UnboundRead, unbound_read};
 use crate::{IntSet, LoadError, ModelConstant, Replacement, SubsetError, TlaModule, TlaType};
 
 /// The definitions every generated core and its check crate read.
@@ -40,6 +41,8 @@ pub struct TlaModel {
     properties: Vec<String>,
     config: Arc<ModelConfig>,
     variable_order: Option<Vec<String>>,
+    /// The integer constants given other sizes than the configuration's, and those sizes.
+    sizes: Option<Arc<HashMap<ConstId, i64>>>,
 }
 
 impl TlaModel {
@@ -123,6 +126,7 @@ impl TlaModel {
             properties,
             config: Arc::new(config),
             variable_order,
+            sizes: None,
         })
     }
 
@@ -167,8 +171,8 @@ impl TlaModel {
     }
 
     /// The integers of the set `expr` when it is written `a..b`, its bounds literals and integer
-    /// constants under `+`, `-` and `*`: computed from the constants, without `tla-rs` and
-    /// without listing them. `None` for any other set, which `tla-rs` evaluates.
+    /// constants under `+`, `-` and `*`: computed from the constants, at their sizes in a model
+    /// with sizes, without `tla-rs` and without listing them. `None` for any other set, which `tla-rs` evaluates.
     #[must_use]
     pub fn interval(&self, expr: &Expr) -> Option<IntSet> {
         constant_int::interval(self, expr)
@@ -187,8 +191,11 @@ impl TlaModel {
         }
     }
 
-    /// The value of the constant `id`, if it is an integer.
+    /// The value of the constant `id`, if it is an integer: its size, in a model with sizes.
     pub(crate) fn integer_constant(&self, id: ConstId) -> Option<i64> {
+        if let Some(size) = self.resized(id) {
+            return Some(size);
+        }
         match self.bindings.get(id.index())? {
             ConstBinding::Value(value) => value.as_int().map(i64::from),
             ConstBinding::Def(_) | ConstBinding::Table(_) => None,
@@ -286,60 +293,9 @@ impl TlaModel {
         Typer::new(self).named(name)
     }
 
-    /// The value of the definition `def`, which takes no parameters.
-    ///
-    /// # Errors
-    /// `tla-rs`'s message when the evaluation fails.
-    pub fn eval_definition(&self, def: DefId) -> Result<Value, String> {
-        self.evaluator
-            .eval_def(def, None)
-            .map_err(|error| error.message)
-    }
-
-    /// The value of `expr`, written in the body of the definition `def`, which must not read
-    /// what only a call of `def` binds: a parameter of `def`, a variable bound around `expr`,
-    /// or a frame around `def`'s own. `def` may be defined inside another definition, as a `LET`
-    /// definition is.
-    ///
-    /// # Errors
-    /// A message when `expr` is not part of `def`; when it reads a parameter of `def` or a
-    /// variable bound around it, naming it as the module writes it; when it applies a `LET`
-    /// definition, a `LAMBDA` or an operator of a parameterized `INSTANCE`, which read the
-    /// frame they are written in; when `def` is defined inside another definition and `expr`
-    /// reads its locals; `tla-rs`'s message when the evaluation fails.
-    pub fn eval_in(&self, def: DefId, expr: &Expr) -> Result<Value, String> {
-        let handle = self.handle(def, expr)?;
-        let info = self.module.spec().def(def);
-        if reads_outside(expr) {
-            return Err(if info.depth > 0 {
-                format!(
-                    "{} is defined inside another definition, whose locals the expression reads",
-                    info.name
-                )
-            } else {
-                format!(
-                    "the expression applies a LET definition, LAMBDA or instance operator of {}, \
-                     which reads its frame",
-                    info.name
-                )
-            });
-        }
-        if let Some(read) = unbound_read(expr, info.params.len()) {
-            let (local, what, outside) = match read {
-                UnboundRead::Parameter(local) => (local, "a parameter of", "a call"),
-                UnboundRead::Variable(local) => {
-                    (local, "a variable bound around it in", "its binder")
-                }
-            };
-            let written = self.module.written(def, local).unwrap_or("a local");
-            return Err(format!(
-                "the expression reads `{written}`, {what} {}, which has no value outside {outside}",
-                info.name
-            ));
-        }
-        self.evaluator
-            .eval_in(&self.evaluator.module_frames(def), &handle, None, None)
-            .map_err(|error| error.message)
+    /// What the configuration binds the constant `id` to.
+    pub(crate) fn binding(&self, id: ConstId) -> Option<&ConstBinding> {
+        self.bindings.get(id.index())
     }
 
     /// The definition, or the value, the configuration replaces the definition `def` with.
@@ -348,55 +304,6 @@ impl TlaModel {
             .iter()
             .rev()
             .find_map(|(replaced, binding)| (*replaced == def).then_some(binding))
-    }
-
-    /// The frame of the module-level definition `def`, with no parameter bound.
-    pub(crate) fn module_frames(&self, def: DefId) -> Result<Frames, String> {
-        let info = self.module.spec().def(def);
-        if info.depth > 0 {
-            return Err(format!(
-                "{} is defined inside another definition",
-                info.name
-            ));
-        }
-        Ok(self.evaluator.module_frames(def))
-    }
-
-    /// The frames of the definition `def` applied by the call `call`, written in the body of
-    /// `ctx`, whose frames are `caller`.
-    pub(crate) fn call_frames(
-        &self,
-        caller: &Frames,
-        ctx: DefId,
-        call: &Expr,
-        def: DefId,
-    ) -> Result<Frames, String> {
-        let handle = self.handle(ctx, call)?;
-        self.evaluator
-            .call_frames(caller, &handle, def)
-            .map_err(|error| error.message)
-    }
-
-    /// The value of `expr`, written in the body of `ctx`, in `ctx`'s frames `frames`.
-    pub(crate) fn eval_with(
-        &self,
-        frames: &Frames,
-        ctx: DefId,
-        expr: &Expr,
-    ) -> Result<Value, String> {
-        let handle = self.handle(ctx, expr)?;
-        self.evaluator
-            .eval_in(frames, &handle, None, None)
-            .map_err(|error| error.message)
-    }
-
-    fn handle(&self, def: DefId, expr: &Expr) -> Result<SpecExpr, String> {
-        self.evaluator.spec_expr(def, expr).ok_or_else(|| {
-            format!(
-                "the expression is not part of {}",
-                self.module.definition_name(def)
-            )
-        })
     }
 }
 

@@ -22,6 +22,8 @@ mod int_set;
 #[cfg(test)]
 pub mod model_check;
 #[cfg(test)]
+pub mod model_sizes;
+#[cfg(test)]
 pub mod node_steps;
 #[cfg(test)]
 mod node_types_tests;
@@ -56,7 +58,7 @@ mod step_arm;
 #[cfg(test)]
 pub mod subset_check;
 #[cfg(test)]
-pub mod tla_model_tests;
+pub mod tla_model;
 #[cfg(test)]
 mod tla_module_tests;
 #[cfg(test)]

@@ -6,7 +6,7 @@
 //! What the index of a union refuses: more values than a set of them holds, and a field it
 //! numbers no values of.
 
-use ultrastate_tla::TlaType;
+use ultrastate_tla::{Location, TlaType};
 
 use crate::{GenError, TypeDef, TypeTable};
 
@@ -15,7 +15,7 @@ use crate::{GenError, TypeDef, TypeTable};
 const MOST_INDEXED: usize = 1 << 20;
 
 impl TypeTable {
-    /// Why no index numbers the values of the union `of`: it has more than 2^20, or a field
+    /// Why no index numbers the values of the union `of`: a size changes them, it has more than 2^20, or a field
     /// holds a tagged union or a set of other than integers. `None` when an index does.
     ///
     /// # Errors
@@ -31,8 +31,8 @@ impl TypeTable {
     /// The number of values of the union `of`, whose index numbers them.
     ///
     /// # Errors
-    /// - [`GenError::Unsupported`] at the union's definition when it has more than 2^20 values,
-    ///   naming their number, or at a field that holds a tagged union or a set of other than
+    /// - [`GenError::Unsupported`] at the union's definition when it reads a resized constant, or
+    ///   has more than 2^20 values, naming their number, or at a field that holds a tagged union or a set of other than
     ///   integers;
     /// - [`GenError::Internal`] when no union is named `of`.
     pub(super) fn indexed_count(&self, of: &str) -> Result<usize, GenError> {
@@ -40,6 +40,12 @@ impl TypeTable {
             .unions
             .get(of)
             .ok_or_else(|| GenError::Internal(format!("no union {of}")))?;
+        if let Some(read) = self.resized_unions.get(of) {
+            return Err(GenError::unsupported(
+                format!("{of}, whose values an index would number at one size: {read}"),
+                self.definition_of(of),
+            ));
+        }
         let values = TlaType::Union(union.clone()).cardinality();
         let count = values
             .and_then(|n| usize::try_from(n).ok())
@@ -73,12 +79,16 @@ impl TypeTable {
                 "{of}, a type of {number} values: an index numbers at most 2^20 ({MOST_INDEXED}), \
                  as a set of them takes a bit per value"
             ),
-            self.defs
-                .iter()
-                .find(|def| def.name() == of)
-                .map(TypeDef::location)
-                .cloned(),
+            self.definition_of(of),
         )
+    }
+
+    /// Where the specification defines the type `of`.
+    fn definition_of(&self, of: &str) -> Option<Location> {
+        let mut defs = self.defs.iter();
+        defs.find(|def| def.name() == of)
+            .map(TypeDef::location)
+            .cloned()
     }
 }
 

@@ -15,6 +15,13 @@ pub enum LoadError {
     /// The file `config.path` that names the specification's folders cannot be used: which file,
     /// and why.
     Paths(String),
+    /// The sizes of a core cannot be used.
+    Sizes {
+        /// The file that gives them.
+        file: String,
+        /// Why.
+        message: String,
+    },
     /// The process already holds another model: `tla-rs` orders strings for the whole process.
     SecondModel {
         /// The configuration of the model the process holds.

@@ -17,10 +17,19 @@ impl TypeTable {
         self.domains.get(name)?.span()
     }
 
-    /// The span of the domain constant `name` when it has more than 65,536 values without a
-    /// gap: the crate holds it as a range.
+    /// The span of the domain constant `name` when the crate holds it as a range: it has no gap,
+    /// and more than 65,536 values or, in a model with sizes, any number of them.
     pub(crate) fn wide_span(&self, name: &str) -> Option<(i64, i64)> {
         let is_wide = self.domains.get(name)?.count() > u128::try_from(MOST_LISTED).ok()?;
-        if is_wide { self.span(name) } else { None }
+        if is_wide || self.is_resized {
+            self.span(name)
+        } else {
+            None
+        }
+    }
+
+    /// Whether the model's constants have sizes of their own.
+    pub(crate) fn is_resized(&self) -> bool {
+        self.is_resized
     }
 }

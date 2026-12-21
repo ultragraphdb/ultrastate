@@ -29,7 +29,7 @@ use crate::types::read_analyzer::{
 };
 use crate::types::read_set::read_set_tests as read_set;
 use crate::types::subset_check::subset_check_walk_tests as constructs;
-use crate::types::tla_model_tests as model;
+use crate::types::tla_model::tla_model_tests as model;
 use crate::types::value_key::value_key_eq_tests as keys;
 use crate::utils::{
     bounded_seq_tests as bounded_seq, except_guard_tests as except_guard,

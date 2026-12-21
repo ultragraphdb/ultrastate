@@ -35,6 +35,12 @@ impl TypeTable {
                 };
                 (SetElement::Union(name.clone()), name)
             }
+            TlaType::Tuple(_) if self.is_resized => {
+                return Err(refuse(
+                    "SUBSET of tuples with --sizes, whose bits number the tuples at one size"
+                        .to_owned(),
+                ));
+            }
             TlaType::Tuple(items) => tuple_element(items).map_err(refuse)?,
             TlaType::Bool(_)
             | TlaType::Int(_)

@@ -116,5 +116,11 @@ path = "tests/types/check_crate/check_crate_machine_tests.rs"
 name = "check_crate_unsigned_tests"
 path = "tests/types/check_crate/check_crate_unsigned_tests.rs"
 
+# A process of its own: it builds the cores of other sizes than the model's in a workspace of their
+# own.
+[[test]]
+name = "check_crate_sizes_run_tests"
+path = "tests/types/check_crate/check_crate_sizes_run_tests.rs"
+
 [lints]
 workspace = true

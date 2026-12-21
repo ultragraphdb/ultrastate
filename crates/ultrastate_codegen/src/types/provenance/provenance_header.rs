@@ -15,6 +15,8 @@ impl Provenance {
         } else {
             "not checked"
         };
+        let sizes = (self.sizes.as_ref())
+            .map_or_else(String::new, |sizes| format!("// Sizes:      {sizes}\n"));
         format!(
             "// {GENERATED_MARK}: changes are lost when the file is generated again.\n\
              //\n\
@@ -24,7 +26,7 @@ impl Provenance {
              // Source:     {}\n\
              // Inputs:     sha256 {}\n\
              // Commit:     {} (for information)\n\
-             // Model:      {}\n\
+             // Model:      {}\n{sizes}\
              // Obligations: {obligations}, budget {}\n\
              // Command:    {}\n\n",
             self.generated,

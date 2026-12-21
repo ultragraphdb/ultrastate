@@ -6,7 +6,7 @@
 use tla_tools_resolve::{DefId, Expr, ExprKind};
 
 use super::Typer;
-use crate::utils::bounded_seq;
+use crate::utils::{bounded_seq, resized};
 use crate::{Refusal, SeqType, SubsetError, TlaType};
 
 impl Typer<'_> {
@@ -44,6 +44,11 @@ impl Typer<'_> {
         if !bounded_seq::is_constant(module, expr) {
             return Err(refuse());
         }
+        resized::refuse(self.model, ctx, expr).map_err(|why| {
+            let written = module.written(ctx, expr).unwrap_or("?");
+            let refusal = Refusal::UnsupportedType(format!("BSeq of capacity {written}: {why}"));
+            self.refuse(ctx, expr, refusal)
+        })?;
         let value = self.eval(ctx, expr).map_err(|_| refuse())?;
         value
             .as_int()

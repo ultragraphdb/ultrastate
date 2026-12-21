@@ -13,8 +13,8 @@ use crate::{GenError, IntStorage};
 
 /// How `gen` is called.
 pub(crate) const USAGE: &str = "usage: gen [--multiple_out_files] [--skip_obligations] \
-[--obligation_budget=<n>] [--check_crate] [--unsigned] --folder_out_name=<name> <spec folder> \
-<model config> <out folder>";
+[--obligation_budget=<n>] [--check_crate] [--unsigned] [--sizes=<config>] \
+--folder_out_name=<name> <spec folder> <model config> <out folder>";
 
 /// A run of `gen`, as its command line gives it: the flags, the folder that holds the module
 /// defining `Step`, the model's configuration, and the existing folder that receives the crate
@@ -27,6 +27,7 @@ pub struct GenCommand {
     budget: u64,
     check_crate: bool,
     unsigned: bool,
+    sizes: Option<PathBuf>,
     crate_name: String,
     spec_dir: PathBuf,
     config: PathBuf,
@@ -35,7 +36,7 @@ pub struct GenCommand {
 
 impl GenCommand {
     /// The run `args` describe: flags (`--multiple_out_files`, `--skip_obligations`,
-    /// `--obligation_budget=<n>`, `--check_crate`, `--unsigned`, `--folder_out_name=<name>`) in any position,
+    /// `--obligation_budget=<n>`, `--check_crate`, `--unsigned`, `--sizes=<config>`, `--folder_out_name=<name>`) in any position,
     /// then the spec folder, the model config and the out path.
     ///
     /// # Errors
@@ -50,6 +51,7 @@ impl GenCommand {
         let mut budget = ObligationSettings::new().budget();
         let mut check_crate = false;
         let mut unsigned = false;
+        let mut sizes = None;
         let mut crate_name = None;
         for flag in &flags {
             if flag == "--multiple_out_files" {
@@ -64,6 +66,8 @@ impl GenCommand {
                 check_crate = true;
             } else if flag == "--unsigned" {
                 unsigned = true;
+            } else if let Some(path) = flag.strip_prefix("--sizes=") {
+                sizes = Some(PathBuf::from(path));
             } else if let Some(name) = flag.strip_prefix("--folder_out_name=") {
                 let valid = name.starts_with(|c: char| c.is_ascii_lowercase())
                     && name
@@ -97,6 +101,7 @@ impl GenCommand {
             budget,
             check_crate,
             unsigned,
+            sizes,
             crate_name,
             spec_dir: PathBuf::from(spec_dir),
             config: PathBuf::from(config),
@@ -139,6 +144,12 @@ impl GenCommand {
         }
     }
 
+    /// The file that gives the sizes the crate is printed for, if not the model's: `--sizes`.
+    #[must_use]
+    pub fn sizes(&self) -> Option<&Path> {
+        self.sizes.as_deref()
+    }
+
     /// The crate's name, and its folder's below the out folder.
     #[must_use]
     pub fn crate_name(&self) -> &str {
@@ -164,7 +175,7 @@ impl GenCommand {
     }
 
     /// The run as a command from the repository's root `top`, which `make check-generated`
-    /// replays: `gen`, the flags as given, and each path from `top` where it lies below it.
+    /// replays: `gen`, the flags as given, and each path, that of `--sizes` included, from `top` where it lies below it.
     #[must_use]
     pub fn command_line(&self, top: &Path) -> String {
         let from_top = |p: &Path| {
@@ -173,7 +184,10 @@ impl GenCommand {
                 .map_or_else(|_| p.display().to_string(), |r| r.display().to_string())
         };
         let mut words = vec!["gen".to_owned()];
-        words.extend(self.flags.iter().cloned());
+        words.extend(self.flags.iter().map(|flag| match &self.sizes {
+            Some(sizes) if flag.starts_with("--sizes=") => format!("--sizes={}", from_top(sizes)),
+            Some(_) | None => flag.clone(),
+        }));
         words.extend([
             from_top(&self.spec_dir),
             from_top(&self.config),

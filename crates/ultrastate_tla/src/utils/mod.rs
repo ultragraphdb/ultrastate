@@ -14,6 +14,7 @@ pub(crate) mod machine;
 pub(crate) mod patterns;
 pub(crate) mod process_guard;
 pub(crate) mod reach;
+pub(crate) mod resized;
 pub(crate) mod rewrite;
 pub(crate) mod search;
 pub(crate) mod standard;

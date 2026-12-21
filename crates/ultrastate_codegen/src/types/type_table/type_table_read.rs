@@ -41,6 +41,8 @@ impl TypeTable {
         let types = NodeTypes::read(model)?;
         let mut table = Self {
             storage,
+            is_resized: model.is_resized(),
+            resized_unions: BTreeMap::new(),
             defs: Vec::new(),
             domains: BTreeMap::new(),
             sources: BTreeMap::new(),
@@ -247,6 +249,9 @@ impl TypeTable {
             if let Ok(TlaType::Union(joined)) = model.type_of(&part) {
                 let _joined = self.union_type(model, &joined)?;
             }
+        }
+        if let Some(read) = model.resized_read(name) {
+            let _new = self.resized_unions.insert(name.to_owned(), read);
         }
         let at = definition_at(model, name);
         check_variant_names(name, union.variants().iter().map(|v| v.tag()), &at)?;

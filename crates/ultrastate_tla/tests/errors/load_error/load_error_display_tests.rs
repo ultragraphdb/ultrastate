@@ -30,4 +30,9 @@ fn each_error_names_its_cause() {
         second.to_string(),
         "the process holds the model A.cfg; B.cfg needs a process of its own"
     );
+    let sizes = LoadError::Sizes {
+        file: "P.cfg".to_owned(),
+        message: "no size of N".to_owned(),
+    };
+    assert_eq!(sizes.to_string(), "the sizes of P.cfg: no size of N");
 }

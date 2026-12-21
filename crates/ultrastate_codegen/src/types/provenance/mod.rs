@@ -22,6 +22,7 @@ pub struct Provenance {
     inputs: String,
     commit: String,
     model: String,
+    sizes: Option<String>,
     checked: bool,
     budget: u64,
     command: String,
@@ -67,6 +68,7 @@ impl Provenance {
             inputs: inputs.to_owned(),
             commit: "unknown".to_owned(),
             model: model.to_owned(),
+            sizes: None,
             checked: false,
             budget: ObligationSettings::new().budget(),
             command: command.to_owned(),
@@ -88,6 +90,15 @@ impl Provenance {
     #[must_use]
     pub fn with_obligations(self, checked: bool) -> Self {
         Self { checked, ..self }
+    }
+
+    /// This provenance, of a crate printed for the constants `sizes`, if not for the model's.
+    #[must_use]
+    pub fn with_sizes(self, sizes: Option<&str>) -> Self {
+        Self {
+            sizes: sizes.map(str::to_owned),
+            ..self
+        }
     }
 
     /// This provenance, with the obligations' budget of `budget` evaluations a check.

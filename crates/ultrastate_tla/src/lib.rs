@@ -46,8 +46,8 @@ pub use tla_tools_value::Value;
 pub use types::{
     AdmittedPair, ArmClasses, ArmPairs, ArmReport, ClassOutcome, ClusterShape, ClusterTypes,
     ClusterVariable, EnumType, Field, FunctionType, IntDomain, IntSet, Location, ModelCheck,
-    ModelConstant, NodeSteps, NodeTypes, ObligationFailure, ObligationReport, ObligationSettings,
-    ObligationSubject, Obligations, OperatorReport, Oracle, PairKind, PairVisit, RecordType,
-    Refusal, Replacement, Sentinel, SeqType, SpecPaths, StateSetComparison, StepArm, SubsetCheck,
-    TlaModel, TlaModule, TlaType, UnionType, ValueKey, Variant, Violation,
+    ModelConstant, ModelSizes, NodeSteps, NodeTypes, ObligationFailure, ObligationReport,
+    ObligationSettings, ObligationSubject, Obligations, OperatorReport, Oracle, PairKind,
+    PairVisit, RecordType, Refusal, Replacement, Sentinel, SeqType, SpecPaths, StateSetComparison,
+    StepArm, SubsetCheck, TlaModel, TlaModule, TlaType, UnionType, ValueKey, Variant, Violation,
 };

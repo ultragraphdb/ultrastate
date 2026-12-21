@@ -15,6 +15,7 @@ impl fmt::Display for LoadError {
             Self::Paths(message) => {
                 write!(f, "the specification's folders are not known: {message}")
             }
+            Self::Sizes { file, message } => write!(f, "the sizes of {file}: {message}"),
             Self::SecondModel { held, requested } => write!(
                 f,
                 "the process holds the model {held}; {requested} needs a process of its own"

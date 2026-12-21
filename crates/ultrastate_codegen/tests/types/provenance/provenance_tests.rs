@@ -58,6 +58,15 @@ fn header_tells_the_obligations_budget() {
 }
 
 #[test]
+fn header_names_the_sizes_after_the_model() {
+    let sized = provenance().with_sizes(Some("N = 65536")).header();
+    let model = HEADER.lines().find(|l| l.starts_with("// Model:")).unwrap();
+    let both = format!("{model}\n// Sizes:      N = 65536");
+    assert_eq!(sized, HEADER.replace(model, &both));
+    assert_eq!(provenance().with_sizes(None).header(), HEADER);
+}
+
+#[test]
 fn header_names_the_commit_for_information() {
     let header = provenance().with_commit("named").header();
     assert_eq!(

@@ -22,6 +22,8 @@ mod generator;
 #[cfg(test)]
 mod int_range;
 #[cfg(test)]
+mod int_storage_tests;
+#[cfg(test)]
 mod panic_check;
 #[cfg(test)]
 mod printer;

@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use ultrastate_codegen::{GenCommand, GenError};
+use ultrastate_codegen::{GenCommand, GenError, IntStorage};
 
 use crate::utils_tests::{fixture, repo, scratch, synod_config, synod_model};
 
@@ -157,6 +157,25 @@ fn replays_from_the_repository_root() {
          crates/ultrastate_codegen/tests/fixtures/clusters \
          crates/ultrastate_codegen/tests/fixtures/clusters/TinyCluster.cfg /nowhere/out"
     );
+}
+
+/// The replay reads the sizes' file from the root too.
+#[test]
+fn replays_the_sizes_from_the_repository_root() {
+    let top = std::fs::canonicalize(repo()).unwrap();
+    let machines = repo().join("crates/ultrastate_codegen/tests/fixtures/machines");
+    let sizes = machines.join("TableProduction.cfg").display().to_string();
+    let flag = format!("--sizes={sizes}");
+    let command = parse(&[&flag, "--unsigned", "--folder_out_name=p", "s", "c", "o"]).unwrap();
+    assert_eq!(command.sizes(), Some(Path::new(&sizes)));
+    assert_eq!(command.storage(), IntStorage::Unsigned);
+    let line = command.command_line(&top);
+    let shown = "gen --sizes=crates/ultrastate_codegen/tests/fixtures/machines/TableProduction.cfg \
+                 --unsigned --folder_out_name=p ";
+    assert!(line.starts_with(shown), "{line}");
+
+    let plain = parse(&["--folder_out_name=p", "s", "c", "o"]).unwrap();
+    assert_eq!((plain.sizes(), plain.storage()), (None, IntStorage::Signed));
 }
 
 #[test]

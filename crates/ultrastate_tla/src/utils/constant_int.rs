@@ -23,7 +23,7 @@ pub(crate) fn interval(model: &TlaModel, expr: &Expr) -> Option<IntSet> {
 
 /// The value of `expr` when it is a literal, an integer constant, or `+`, `-` or `*` over such
 /// expressions. `None` for any other expression, and for one that has a value outside `i32`,
-/// which `tla-rs` does not hold.
+/// which `tla-rs` does not hold, unless the model has sizes: then outside `i64`.
 fn constant_int(model: &TlaModel, expr: &Expr) -> Option<i64> {
     let value = if let ExprKind::Int(value) = &expr.kind {
         *value
@@ -38,7 +38,8 @@ fn constant_int(model: &TlaModel, expr: &Expr) -> Option<i64> {
             _ => return None,
         }
     };
-    i32::try_from(value).ok().map(i64::from)
+    let is_held = model.is_resized() || i32::try_from(value).is_ok();
+    is_held.then_some(value)
 }
 
 /// The name and arguments of the standard operator `expr` applies, unless the configuration

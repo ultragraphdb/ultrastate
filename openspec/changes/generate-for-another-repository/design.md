@@ -55,15 +55,31 @@ refuses a larger one; and the generator lists every value of an integer domain, 
 checks the obligations from `Model.cfg`, then prints the core with the constants of `Production.cfg` in place of the
 model's.
 
-- The generator reads the constants of `Production.cfg` itself, as `i64`. It gives integer constants only, each one that
-  `Model.cfg` also gives; any other is refused.
+- The generator reads the constants of `Production.cfg` itself, as `i64`. The file gives every integer constant that
+  `Model.cfg` gives and nothing else; a missing or an additional constant is refused, so none keeps the model's value
+  unseen.
 - An integer domain is held as its runs of consecutive values, so an interval takes two numbers whatever its size and
   a set with gaps a run for each part. A domain written `a..b`, whose bounds are literals and integer
   constants under `+`, `-` and `*`, is an interval, computed without tla-rs and never listed.
 - A definition that depends on a resized constant in any other way, such as a filtered set or an `IF` on a size, would
-  be evaluated at the model's size. The generator refuses it and names the constant and the place.
-- A core printed with `--sizes` lists no domain and has no dense positions (`COUNT`, `index`, `from_index`) of a type
-  that a resized constant sizes.
+  be evaluated at the model's size. The generator refuses it and names the constant and the place. A definition reached
+  through another counts, so `Slot == 0..Last` with `Last == MaxSlots - 1` is refused and `Slot == 0..(MaxSlots - 1)`
+  is not. As a second guard, the evaluator of a resized model holds a text in place of each resized constant, with which
+  tla-rs refuses to calculate. In the arms of `Step` a constant is a Rust constant, which may be used freely.
+- A core printed with `--sizes` holds every domain without a gap as a range, whatever its size, and has no dense
+  positions (`COUNT`, `index`, `from_index`) of a type that a resized constant sizes. A cluster whose messages a size
+  changes is refused, as its set of messages needs those positions.
+
+A core printed with `--sizes` differs in its text from one printed without, so the checked core is printed with the option
+too, at the model's own sizes: `--sizes=Model.cfg` names the configuration itself. `--check_crate` is refused at any
+other sizes, since tla-rs explores the model. So two runs write two cores with names of their own, and no workspace
+holds two packages of one name:
+
+- `gen --sizes=Model.cfg --check_crate --folder_out_name=x_model … Model.cfg verify/x/out` writes the checked core
+  `x_model` and its check crate `x_model_check`, neither published;
+- `gen --sizes=Production.cfg --folder_out_name=x … Model.cfg crates` writes the shipped core `x`.
+
+The generator does not check an `ASSUME` at the production sizes; the proof states what it assumes of the constants.
 
 The script `same-but-constants` runs the generator with the same options twice, with `Production.cfg` and with a copy
 that holds the model's own values, and compares the two cores token by token. An integer literal may differ only as one

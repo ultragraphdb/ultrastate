@@ -151,13 +151,22 @@ impl<'m> Generator<'m> {
     }
 
     /// The constant that lists the values of `LocalEvent`, if the model defines it. `None` for a
-    /// model without a cluster when they are more than a constant lists, and `omitted` says so.
+    /// model without a cluster when a size changes them or they are more than a constant lists, and
+    /// `omitted` says so.
     fn local_events(
         &self,
         printer: &Printer<'_>,
         omitted: &mut Vec<String>,
     ) -> Result<Option<String>, GenError> {
         if self.model.module().definition("LocalEvent").is_none() {
+            return Ok(None);
+        }
+        if !self.has_variables()
+            && let Some(read) = self.model.resized_read("LocalEvent")
+        {
+            omitted.push(format!(
+                "It leaves out the list of the values of `LocalEvent`, which a size changes: {read}."
+            ));
             return Ok(None);
         }
         let most = u128::try_from(MOST_LISTED).unwrap_or(u128::MAX);

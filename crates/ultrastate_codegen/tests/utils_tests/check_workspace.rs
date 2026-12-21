@@ -58,13 +58,15 @@ pub fn generate(spec: &Path, dir: &Path, config: &str, name: &str, flags: &[&str
 }
 
 /// Writes the manifest of a workspace in `dir` whose members are the crates `names` and their
-/// check crates, and the repository's lock file beside it.
+/// check crates, those that `dir` holds, and the repository's lock file beside it.
 pub fn write_workspace(dir: &Path, names: &[&str]) {
     let root = std::fs::read_to_string(repo().join("Cargo.toml")).unwrap();
     let lints = &root[root.find("[workspace.lints.rust]").unwrap()..root.find("[profile").unwrap()];
     let members: Vec<String> = names
         .iter()
-        .flat_map(|n| [format!("\"{n}\""), format!("\"{n}_check\"")])
+        .flat_map(|n| [(*n).to_owned(), format!("{n}_check")])
+        .filter(|name| dir.join(name).is_dir())
+        .map(|name| format!("\"{name}\""))
         .collect();
     let crates = repo().join("crates").canonicalize().unwrap();
     let manifest = format!(
