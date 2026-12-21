@@ -20,6 +20,11 @@ Lemma d_false : decides False false.
 Proof. unfold decides. split; [tauto | discriminate]. Qed.
 Lemma d_bool : forall b, decides (b = true) b.
 Proof. unfold decides. tauto. Qed.
+Lemma d_negb : forall b, decides (b = false) (negb b).
+Proof. unfold decides. intros []; simpl; split; congruence. Qed.
+(* A proposition of another form that says the same. *)
+Lemma d_same : forall P Q b, decides Q b -> (P <-> Q) -> decides P b.
+Proof. unfold decides. tauto. Qed.
 Lemma d_and : forall P Q a b, decides P a -> decides Q b -> decides (P /\ Q) (a && b).
 Proof. unfold decides. intros. rewrite andb_true_iff. tauto. Qed.
 Lemma d_or : forall P Q a b, decides P a -> decides Q b -> decides (P \/ Q) (a || b).
@@ -167,7 +172,10 @@ Proof. intros l k H. exists k. auto. Qed.
    each of which its own domain holds. in_dom closes the domains. *)
 Ltac in_dom :=
   first [ apply bools_in | apply zr_in; assumption | apply members_in; assumption | assumption
-        | apply zr_in; unfold Member in *; lia | simpl; tauto ].
+        | apply zr_in; unfold Member in *; lia | simpl; tauto
+        | match goal with x : _ |- In ?x _ => destruct x; simpl; tauto end
+        | apply in_app_iff; first [ left; in_dom | right; in_dom ]
+        | simpl; intuition (subst; auto) ].
 Ltac in_comprehension :=
   lazymatch goal with
   | |- In _ (flat_map _ _) => apply in_flat_map; eexists; split; cycle 1; [ in_comprehension | in_dom ]
@@ -198,13 +206,15 @@ Ltac in_domains :=
 
 (* Decides a proposition by its structure, with a function of the same
    structure; eq closes the equality of a type the specification declares. *)
-Ltac decide_by eq :=
-  intros; repeat first
-    [ apply d_all_member; intros | apply d_ex_member; intros | apply d_all_range; intros | apply d_ex_range; intros
-    | apply d_all_subset; intros | apply d_ex_subset; intros | apply d_all_in; intros | apply d_ex_in; intros
-    | apply d_maj; intros | apply d_and | apply d_or | apply d_not | apply d_impl | apply d_iff
-    | apply d_true | apply d_false | apply d_eq | apply d_lt | apply d_le | apply d_bool | apply d_eq_bool
-    | eq | apply d_in; eq ].
+Ltac decide_step eq := first
+    [ progress intros | eq
+    | apply d_all_member | apply d_ex_member | apply d_all_range | apply d_ex_range
+    | apply d_all_subset | apply d_ex_subset | apply d_all_in | apply d_ex_in
+    | apply d_maj | apply d_and | apply d_or | apply d_not | apply d_impl | apply d_iff
+    | apply d_true | apply d_false | apply d_eq | apply d_lt | apply d_le | apply d_bool | apply d_negb | apply d_eq_bool
+    | apply d_in
+    | match goal with |- decides (match ?e with _ => _ end) _ => destruct e end ].
+Ltac decide_by eq := cbv zeta; repeat decide_step eq.
 
 (* Equality of the values of an inductive type decided constructor by
    constructor. *)
@@ -220,3 +230,12 @@ Ltac decide_constructors :=
   [ .. | equalities; congruence ];
   try (injection H; intros; subst; rewrite ?Z.eqb_refl, ?eqb_reflx; auto 9);
   equalities; congruence.
+(* The same where the parts have types of their own, whose equality eq decides:
+   two values are equal if their parts are. *)
+Ltac decide_fields eq :=
+  let a := fresh "a" in let b := fresh "b" in
+  intros a b; destruct a, b; simpl;
+  try (solve [ unfold decides; split; discriminate | unfold decides; tauto ]);
+  (eapply d_same; [ repeat first [ progress intros | apply d_and | eq | apply d_eq | apply d_eq_bool ]
+                  | split; [ let H := fresh "H" in intro H; injection H; intros; subst; repeat split
+                           | intros; repeat match goal with H : _ /\ _ |- _ => destruct H end; subst; reflexivity ] ]).

@@ -1,0 +1,19 @@
+[package]
+name = "ultrastate_rocq"
+description = "Rocq from a TLA+ specification and its invariant: the translation, its executable form, the lemmas and the theorem"
+edition = "2024"
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+repository = "https://github.com/ultragraphdb/ultrastate"
+autotests = false
+publish = false
+
+[dependencies]
+tla-tools-ast.workspace = true
+tla-tools-parser.workspace = true
+tla-tools-resolve.workspace = true
+ultrastate_tla.workspace = true
+
+[lints]
+workspace = true

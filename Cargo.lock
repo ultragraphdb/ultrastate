@@ -1148,6 +1148,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ultrastate_rocq"
+version = "0.1.0"
+dependencies = [
+ "tla-tools-ast",
+ "tla-tools-parser",
+ "tla-tools-resolve",
+ "ultrastate_tla",
+]
+
+[[package]]
 name = "ultrastate_sim"
 version = "0.1.0"
 

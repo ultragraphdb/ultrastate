@@ -51,3 +51,4 @@ pub use types::{
     PairVisit, RecordType, Refusal, Replacement, Sentinel, SeqType, SpecPaths, StateSetComparison,
     StepArm, SubsetCheck, TlaModel, TlaModule, TlaType, UnionType, ValueKey, Variant, Violation,
 };
+pub use utils::tree::children;

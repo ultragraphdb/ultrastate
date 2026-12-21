@@ -8,7 +8,8 @@
 use tla_tools_resolve::{ExceptKey, ExceptUpdate, Expr, ExprKind};
 
 /// The direct subexpressions of `expr`, in the order they are written.
-pub(crate) fn children(expr: &Expr) -> Vec<&Expr> {
+#[must_use]
+pub fn children(expr: &Expr) -> Vec<&Expr> {
     let mut out: Vec<&Expr> = Vec::new();
     match &expr.kind {
         ExprKind::Bool(_)

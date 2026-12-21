@@ -57,6 +57,8 @@ Ltac initial :=
   intros; first
     [ solve [ auto ]
     | split; intros; exfalso; first [ contradiction | match goal with H : _ |- _ => solve [ eapply H; eassumption ] end ] ].
+(* The next state's value at the indices of the goal, as the action gives it. *)
+Ltac rewrite_next := match goal with H : _ |- _ => rewrite H end.
 Ltac conjuncts := repeat match goal with |- _ /\ _ => split end.
 (* Takes the conjunction H apart, and no other hypothesis. *)
 Ltac apart H := repeat match type of H with _ /\ _ => let A := fresh in destruct H as [A H] end.
