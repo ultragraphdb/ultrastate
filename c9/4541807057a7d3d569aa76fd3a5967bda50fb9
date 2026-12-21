@@ -1,0 +1,25 @@
+docs/ultrastate_receipts.md
+  s_43e831c6b336f8::t_ac3d901b683ca9 12-13
+README.md
+  s_43e831c6b336f8::t_bb9d2a49bc65f9 165-166
+docs/another_repository.md
+  s_43e831c6b336f8::t_82eb7a0d431732 1-171
+openspec/changes/generate-for-another-repository/tasks.md
+  s_43e831c6b336f8::t_bb9d2a49bc65f9 23-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c94541807057a7d3d569aa76fd3a5967bda50fb9",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
