@@ -11,8 +11,8 @@ process tree). Lessons from the experiment that this design keeps:
 - load from other work on the machine made the wall-clock cap stop lemmas that prove alone;
 - escalation helps: a lemma tried first with few hypotheses, then with the full invariant, proves more and faster.
 
-`add-receipt-binary` defines the Rocq record (`proof/rocq.receipt.md`) and `rocq-known` / `rocq-record`. This change adds
-the runner around them.
+`add-receipt-binary` gives the record format, its hashes and its comparison. This change adds the Rocq record
+(`proof/rocq.receipt.md`, `rocq-known`, `rocq-record`) and the runner around it.
 
 ## Goals / Non-Goals
 
@@ -28,6 +28,19 @@ the runner around them.
 - Choosing invariants or tactics.
 
 ## Decisions
+
+**Rocq records.** One record per proof folder, `proof/rocq.receipt.md`, in the same format: a line
+`- Lemma \`<file name>\`: \`<sha256 of the file>\`` per proved lemma, a line `- Version \`rocq\`: \`<version>\``, the
+SHA-256 of `conformance/refused/proofs.txt`, a line `- Library \`<path>\`: \`<sha256>\`` per file of the shared Rocq
+library, and the sealing line. A lemma file holds its translation, invariant definitions and statement, and imports the
+shared library (constructs such as finite sets, majorities and `CHOOSE`, the generic tactic, protocol-family lemmas), so
+its key is its own hash together with the library's: changing one conjunct makes only its lemmas new, and changing any
+library file makes every lemma new. Taking the whole library, not the files a lemma happens to import, is deliberate: it
+costs reruns when the library changes, and in exchange no change below a lemma can leave it recorded as proved.
+`rocq-known` compares the file's hash, every library file's hash and the installed Rocq version (`rocq --version`) with
+the record; the library folder is given with `--library DIR` and every `.v` file below it counts, in sorted order. `rocq-record` is called by the gate only after `rocq compile` exited 0;
+nothing records a failure or a cap, since a capped proof is unknown, not false. A changed Rocq version makes every entry
+stale.
 
 **A command of `ultrastate_receipts`, not a new crate.** The gate's skip and record steps are the record code itself;
 as a command it calls them as functions, with no second binary to pin. The command lives in its own module tree
@@ -100,6 +113,8 @@ an external repository is decided in `add-receipt-binary`.
   refuses a file whose lemma it cannot find.
 - [A library axiom (for example functional extensionality) would make every lemma `open`] → it is named in
   `rocq-axioms.txt`, deliberately and visibly.
+- [The Rocq record grows with every lemma ever proved, including lemmas whose text later changed] → `rocq-record` drops
+  entries whose file no longer exists or has another hash; the record holds only the current lemmas.
 
 ## Migration Plan
 
@@ -116,3 +131,7 @@ an external repository is decided in `add-receipt-binary`.
 - Whether the gate should also run the faithfulness check (Rocq's `Step` against the generated Rust `step`), which has its
   own record entry in the experiment's note; it is cheap but is a check of the translation, not a proof.
 - The CI runner size and `--jobs` there, decided with the first workflow run.
+- Where the Rocq record lives for an external repository whose proofs are not under `proof/`; the first user (Longshore)
+  decides.
+- Where the shared Rocq library lives in UltraState, and how an external repository pins it; decided when it is
+  extracted from the experiment.

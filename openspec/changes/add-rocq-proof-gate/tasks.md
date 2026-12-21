@@ -1,8 +1,14 @@
-## 1. Prerequisites
+## 1. Prerequisites and the Rocq record
 
-- [ ] 1.1 `add-receipt-binary` group 5 is done: the Rocq record, `rocq-known`, `rocq-record`, and the shared library in
-      the repository
-- [ ] 1.2 `rocq-version` at the root (`9.3.1`) and an empty `rocq-axioms.txt`
+- [ ] 1.0 `add-receipt-binary` is archived (the record format, hashes and comparison)
+- [ ] 1.1 The shared Rocq library is extracted from `experiments/rocq/lib/` and has its place in the repository
+- [ ] 1.2 The Rocq record: one line per lemma file, one per shared library file, the Rocq version, the refused proofs
+  list, sealed
+- [ ] 1.3 `rocq-known FILE --library DIR` and `rocq-record FILE`, dropping lines of lemma files that no longer exist
+- [ ] 1.4 Tests: an unchanged lemma known, a changed tactic makes every lemma new, a changed, added or removed library
+  file makes every lemma new, another Rocq version, a stricter proofs list, nothing recorded for a failed or capped
+  compile
+- [ ] 1.5 `rocq-version` at the root (`9.3.1`) and an empty `rocq-axioms.txt`
 
 ## 2. Planning and skipping
 

@@ -14,21 +14,15 @@ another repository can install and pin, as it pins tla-rs.
   what differs.
 - **Commands of the binary:** `check` compares every receipt and record below `--root` and exits as
   `make check-receipts` does today; `stale` prints what to rerun as JSON for a workflow; `write` seals a record from the
-  hashes of the files it names; `rocq-known` and `rocq-record` serve Rocq proofs (below).
+  hashes of the files it names.
 - **The Python comparison moves to Rust:** `receipts.py`, `proof_records.py`, `crate_receipts.py` and the comparing part
   of `check-receipts.py` are replaced by calls to the binary. `make check-receipts` keeps its behaviour and output.
   `proof-gate.py` and `example-receipt.py` keep running tlapm, tla-rs and the check crates, and call the binary to write
   their records.
 - **Records unchanged:** every committed receipt and record stays byte for byte as it is and stays current. The migration
   is checked by comparing the Python and the Rust answers on the whole repository before the Python is removed.
-- **Rocq proof records:** a record holds one entry per proved lemma, the SHA-256 of the lemma's file with the Rocq
-  version, and the SHA-256 of every file of the shared Rocq library the lemmas build on. `rocq-known <file>` answers
-  whether that exact text, on that exact library, is recorded as proved, so a driver skips it;
-  `rocq-record <file>` adds the entry after Rocq accepted the file. Only a proof that Rocq accepted is recorded: a
-  failure or a run stopped by a resource cap is never stored.
-- **Prerequisite:** the shared Rocq library (constructs, the generic tactic, protocol-family lemmas), extracted from the
-  experiment before the Rocq records are built, so that the records cover it from their first entry. A lemma whose
-  library changed is never taken as proved: a library change could otherwise pass a lemma unseen.
+- **Rocq proof records** (`rocq-known`, `rocq-record`) move to `add-rocq-proof-gate`, which needs them first and
+  waits for the shared Rocq library.
 - **Another repository:** every command takes `--root`; the binary finds specifications by `config.path` below it and
   reads the receipt list and the lists of refused errors from that root. It installs with `cargo install` from a pinned
   commit.
@@ -37,7 +31,7 @@ another repository can install and pin, as it pins tla-rs.
 
 ### New Capabilities
 - `ultrastate_receipts`: the record format, the hashes, the comparison of records with a checkout, the commands of the
-  binary, Rocq proof records, and use from another repository.
+  binary, and use from another repository.
 
 ### Modified Capabilities
 None. The requirements on receipts in `tla_conformance`, `tla_proofs`, `tla_toolchain` and `protocol_examples` keep their

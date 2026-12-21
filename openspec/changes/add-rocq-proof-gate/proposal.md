@@ -6,8 +6,8 @@ the work around a Rocq run exists only in the experiment (`experiments/rocq/` on
 driver plans and runs the lemmas, and `capped.sh` caps each run's memory and time. Neither exists in an external
 repository, and neither skips a lemma that was already proved.
 
-`add-receipt-binary` gives the Rocq record and the commands `rocq-known` and `rocq-record`. This change adds the gate that
-uses them: it plans the jobs, skips what the record holds, runs the rest under caps, and records what Rocq accepts. It is
+`add-receipt-binary` gives the record format and its comparison. This change adds the Rocq record (`rocq-known`,
+`rocq-record`) and the gate that uses it: it plans the jobs, skips what the record holds, runs the rest under caps, and records what Rocq accepts. It is
 the Rocq counterpart of `scripts/proof-gate.py`, written in Rust so an external repository can pin and install it.
 
 ## What Changes
@@ -34,12 +34,11 @@ the Rocq counterpart of `scripts/proof-gate.py`, written in Rust so an external 
   repository and in external ones.
 
 ### Modified Capabilities
-<!-- None: ultrastate_receipts' Rocq record and commands are defined by add-receipt-binary, which this change uses as is. -->
+- `ultrastate_receipts`: adds the Rocq proof record and the commands `rocq-known` and `rocq-record`.
 
 ## Impact
 
-- **Prerequisites:** `add-receipt-binary` with its group 5 (the Rocq record, `rocq-known`, `rocq-record`), and the shared
-  Rocq library placed in the repository (task 5.0 there).
+- **Prerequisites:** `add-receipt-binary` archived, and the shared Rocq library placed in the repository.
 - **Code:** `crates/ultrastate_receipts` gains the gate, or a new crate depends on it; a make target and a CI workflow run
   the gate on changed proof folders.
 - **Dependencies:** none beyond the standard library and `sha2`; process groups and resource sampling through `libc` on
