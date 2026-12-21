@@ -1,0 +1,31 @@
+.github/workflows/proofs.yml
+  s_43e831c6b336f8::t_6a6642d4322f43 14,106,140
+openspec/changes/generate-for-another-repository/tasks.md
+  s_43e831c6b336f8::t_6a6642d4322f43 16
+makefile
+  s_43e831c6b336f8::t_6a6642d4322f43 97
+scripts/check-receipts.sh
+  s_43e831c6b336f8::t_d069eec5ee604a 1-110
+.github/workflows/conformance.yml
+  s_43e831c6b336f8::t_6a6642d4322f43 12,108,141
+docs/ultrastate_receipts.md
+  s_43e831c6b336f8::t_6a6642d4322f43 103,106-107
+scripts/tests/check_receipts_tests.py
+  s_43e831c6b336f8::t_044e6d0f9ccbce 5,23-29,34-40,42-50,52-53,56-59,62,65-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "35bb275b4af74fef6d31cb37e1349e84107e7a27",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
