@@ -1,0 +1,24 @@
+crates/ultrastate_codegen/Cargo.toml
+  s_43e831c6b336f8::t_1a47e139e3a22d 135-139
+crates/ultrastate_codegen/tests/repository/other_repository_tests.rs
+  s_43e831c6b336f8::t_1a47e139e3a22d 1-38,40-95,97-255
+  s_43e831c6b336f8::t_d3ad9bed7deca0 39,96
+openspec/changes/generate-for-another-repository/tasks.md
+  s_43e831c6b336f8::t_3aa752364dd960 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "94ce4c11fe6cb822226095da451dabef8b48bf22",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
