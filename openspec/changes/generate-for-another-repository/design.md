@@ -35,6 +35,12 @@ Step(node, e).node`. The check crate explores it with `ultrastate_sweep` like a 
 names
 the machine's model instead of a cluster's.
 
+The model is a module `<Root>Machine` that extends the root and holds the variable `node`, `Init`, `Next` and the
+invariant `TypeOK == node \in Node`. `ultrastate_tla` builds it in memory (`TlaModel::load_machine`), so no file holds it
+and the configuration names no `INIT`, `NEXT` or `SPECIFICATION`. `InitNode` takes no parameter: a machine has one initial
+state, and the generator refuses a check crate for an `InitNode(p)` without a cluster. The state and the action of the
+exploration live in the check crate, so the core holds nothing but the machine.
+
 *Alternative:* require every specification to wrap its machine in a cluster of one. Rejected: it adds a message set that
 means nothing for a table, and every receipt would claim checks of it.
 

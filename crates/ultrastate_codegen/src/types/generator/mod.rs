@@ -16,7 +16,7 @@ use crate::utils::modules::module_file;
 use crate::{CrateSubject, GenError, GeneratedCrate, Printer, RustType, TypeTable};
 
 /// The generator: the crate of a `TLA-core` node specification's model. It prints `Step(s, e)`
-/// as `step` and `InitNode(p)` as `init_node`, with every operator they call, the node's types,
+/// as `step` and `InitNode(p)`, or a single machine's `InitNode`, as `init_node`, with every operator they call, the node's types,
 /// the model's constants, the local events and the index of `Message`. When the model's root
 /// specification is a `TLA-core` cluster, the crate holds the cluster too: its state, `init`,
 /// its actions, `next`, and the invariants the printer translates.
@@ -71,7 +71,12 @@ impl<'m> Generator<'m> {
         let (step_fn, _) =
             printer.print_definition("Step", &[node.clone(), RustType::union("Event")])?;
         let storage = RustType::Int(printer.table().int_range());
-        let (_, init) = printer.print_definition("InitNode", &[storage])?;
+        let ids: &[RustType] = if self.is_parameterless("InitNode") {
+            &[]
+        } else {
+            &[storage]
+        };
+        let (_, init) = printer.print_definition("InitNode", ids)?;
         if init != node {
             return Err(GenError::unsupported(
                 "InitNode, whose value is not a Node",
@@ -148,6 +153,12 @@ impl<'m> Generator<'m> {
             return Ok(None);
         }
         generator_values::values_const(printer, "LocalEvent", "Event").map(Some)
+    }
+
+    /// Whether the model defines `name` without parameters.
+    fn is_parameterless(&self, name: &str) -> bool {
+        let module = self.model.module();
+        (module.definition(name)).is_some_and(|def| module.spec().def(def).params.is_empty())
     }
 
     /// Whether the model's root specification declares variables, as a cluster does.

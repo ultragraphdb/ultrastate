@@ -104,5 +104,11 @@ path = "tests/types/type_table/type_table_index_tests.rs"
 name = "check_crate_fixtures_tests"
 path = "tests/types/check_crate/check_crate_fixtures_tests.rs"
 
+# A process of its own: it builds the check crate of a single state machine in a workspace of its
+# own and runs it against tla-rs.
+[[test]]
+name = "check_crate_machine_tests"
+path = "tests/types/check_crate/check_crate_machine_tests.rs"
+
 [lints]
 workspace = true

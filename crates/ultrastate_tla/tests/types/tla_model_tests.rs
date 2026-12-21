@@ -6,7 +6,7 @@
 use std::path::{Path, PathBuf};
 
 use tla_tools_resolve::{DefBody, DefId, Expr, ExprKind};
-use ultrastate_tla::{LoadError, ModelConstant, TlaModel};
+use ultrastate_tla::{LoadError, ModelCheck, ModelConstant, Oracle, TlaModel, Value};
 
 use crate::utils_tests::process::{fixture_model, in_own_process};
 use crate::utils_tests::{fixture, synod_model};
@@ -208,4 +208,58 @@ fn the_tla_rs_commit_is_the_workspace_pin() {
         pins.iter().all(|pin| *pin == TlaModel::TLA_RS_REV),
         "{pins:?}"
     );
+}
+
+/// The configuration of the machine fixture `name`.
+fn machine_config(name: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/machine")
+        .join(format!("{name}.cfg"))
+}
+
+#[test]
+fn a_machine_is_a_model_of_one_node() {
+    let case = || {
+        let model = TlaModel::load_machine(&machine_config("Counter")).unwrap();
+        assert_eq!(model.invariants(), ["TypeOK"]);
+        let modules: Vec<&str> = model.module().sources().iter().map(|(m, _)| *m).collect();
+        assert_eq!(
+            modules,
+            ["Counter"],
+            "no file holds the module CounterMachine"
+        );
+
+        let oracle = Oracle::new(&model).unwrap();
+        assert_eq!(oracle.variables(), ["node"]);
+        let init = oracle.init_node(&Value::Int(7)).unwrap();
+        assert_eq!(init.to_string(), "[n |-> 0]");
+        let check = ModelCheck::run(&model, 1);
+        assert_eq!((check.status(), check.distinct()), ("success", Some(5)));
+        assert!(check.explores_init_and_next());
+
+        let other = TlaModel::load(&machine_config("Counter"));
+        assert!(matches!(other, Err(LoadError::SecondModel { .. })));
+    };
+    let _peak = in_own_process(module_path!(), "a_machine_is_a_model_of_one_node", case);
+}
+
+/// The message with which the machine fixture `name` does not load.
+fn machine_refusal(name: &str) -> String {
+    match TlaModel::load_machine(&machine_config(name)) {
+        Err(LoadError::Load(message)) => message,
+        Err(error) => panic!("{name}: {error}"),
+        Ok(_) => panic!("{name} loaded"),
+    }
+}
+
+#[test]
+fn a_machine_that_states_a_behaviour_itself_is_refused() {
+    let case = || {
+        let named = machine_refusal("CounterNamed");
+        assert!(named.starts_with("the configuration names INIT, NEXT or"));
+        assert!(machine_refusal("CounterInit").contains("Init"));
+        assert!(!machine_refusal("Absent").is_empty());
+    };
+    let name = "a_machine_that_states_a_behaviour_itself_is_refused";
+    let _peak = in_own_process(module_path!(), name, case);
 }

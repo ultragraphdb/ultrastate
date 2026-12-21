@@ -20,12 +20,21 @@ impl CheckCrate<'_> {
         } else {
             ticked.join(", ")
         };
+        let kind = self.kind();
         let doc = item_doc(&format!(
-            "The cluster of `{}.tla` as an `ultrastate_sweep` model: `{state}::init`, the \
+            "The {kind} of `{}.tla` as an `ultrastate_sweep` model: `{state}::init`, the \
              actions of a state and `next`, with the invariants the core translates as \
              properties: {properties}.",
             self.cluster.source_module()
         ));
+        let declared = if self.is_machine() {
+            "The variable of the machine's model.".to_owned()
+        } else {
+            format!(
+                "The variables of `{}.tla`, in the order it declares them.",
+                self.cluster.source_module()
+            )
+        };
         let vars: Vec<String> = self
             .cluster
             .variables()
@@ -57,17 +66,15 @@ impl CheckCrate<'_> {
              {import};\n\n{doc}#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]\n\
              #[non_exhaustive]\npub struct {model};\n\nimpl {model} {{\n    /// The file name \
              of the model's configuration.\n    pub const CONFIG: &'static \
-             str = {config:?};\n\n    /// The variables of `{module}.tla`, in the order it \
-             declares them.\n    pub const VARIABLES: [&'static str; {count}] = [{vars}];\n}}\
+             str = {config:?};\n\n    /// {declared}\n    pub const VARIABLES: [&'static str; {count}] = [{vars}];\n}}\
              \n\nimpl Model for {model} {{\n    type State = {state};\n    type Action = \
              Action;\n\n    fn init_states(&self) -> Vec<{state}> {{\n        \
              vec![{state}::init()]\n    }}\n\n    fn actions(&self, state: &{state}, actions: \
              &mut Vec<Action>) {{\n        actions.extend(state.actions());\n    }}\n\n    fn \
              next_state(&self, last_state: &{state}, action: Action) -> Option<{state}> {{\n        \
              last_state.next(action)\n    }}{method}\n}}\n",
-            core = self.core,
+            core = self.states(),
             config = self.config,
-            module = self.cluster.source_module(),
             count = vars.len(),
             vars = vars.join(", "),
         )

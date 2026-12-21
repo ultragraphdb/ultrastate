@@ -139,8 +139,12 @@ impl CheckCrate<'_> {
             .collect();
         let slots: Vec<String> = (0..vars.len()).map(|i| format!("v{i}")).collect();
         let decoded: Vec<String> = (vars.iter().zip(&slots))
-            .map(|((field, _, _), slot)| format!("self.{field}().decoded_from({slot})?"))
+            .map(|((field, _, _), slot)| format!("self.{field}().decoded_from({slot})"))
             .collect();
+        let decoded = match decoded.as_slice() {
+            [one] => one.clone(),
+            all => format!("Ok({}?)", all.join("? && ")),
+        };
         format!(
             "{doc}\nuse std::sync::Arc;\n\nuse {core}::{name};\nuse ultrastate_tla::{{Oracle, \
              OracleError, Value}};\n\nuse crate::{{Alpha, AlphaState, Decode, DecodeError}};\n\n\
@@ -148,10 +152,9 @@ impl CheckCrate<'_> {
              Result<Arc<[Value]>, OracleError> {{\n        Ok(Arc::from(vec![\n{values}        \
              ]))\n    }}\n\n    fn state_decoded_from(&self, state: &[Value]) -> Result<bool, \
              DecodeError> {{\n        let [{slots}] = state else {{\n            return \
-             Ok(false);\n        }};\n        Ok({decoded})\n    }}\n}}\n",
-            core = self.core,
-            slots = slots.join(", "),
-            decoded = decoded.join(" && ")
+             Ok(false);\n        }};\n        {decoded}\n    }}\n}}\n",
+            core = self.states(),
+            slots = slots.join(", ")
         )
     }
 }

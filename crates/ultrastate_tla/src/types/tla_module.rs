@@ -18,6 +18,7 @@ use crate::{LoadError, Location, SpecPaths};
 pub struct TlaModule {
     spec: Arc<Spec>,
     root: PathBuf,
+    is_machine: bool,
 }
 
 impl TlaModule {
@@ -61,7 +62,22 @@ impl TlaModule {
         Self {
             spec: Arc::new(spec),
             root: root.to_path_buf(),
+            is_machine: false,
         }
+    }
+
+    /// The machine's model `spec` of the module at `root`: its first module is the one that makes
+    /// the machine a model.
+    pub(crate) fn from_machine(spec: Spec, root: &Path) -> Self {
+        Self {
+            is_machine: true,
+            ..Self::from_spec(spec, root)
+        }
+    }
+
+    /// Whether this is the model of a single state machine, whose first module no file holds.
+    pub(crate) fn is_machine(&self) -> bool {
+        self.is_machine
     }
 
     /// The resolved specification.
@@ -81,10 +97,12 @@ impl TlaModule {
     }
 
     /// The name and text of each module the specification holds that is not one of `tla-rs`'s
-    /// standard modules, in the order `tla-rs` holds them.
+    /// standard modules, in the order `tla-rs` holds them. The module that makes a single state
+    /// machine a model is not among them: no file holds it.
     #[must_use]
     pub fn sources(&self) -> Vec<(&str, &str)> {
         (self.spec.modules.iter())
+            .skip(usize::from(self.is_machine))
             .filter(|info| !info.is_standard)
             .map(|info| (info.name.as_str(), &*info.source))
             .collect()

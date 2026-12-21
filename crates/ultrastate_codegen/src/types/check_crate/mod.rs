@@ -8,17 +8,21 @@ mod check_crate_combine;
 mod check_crate_decode;
 mod check_crate_decode_root;
 mod check_crate_files;
+mod check_crate_machine;
 mod check_crate_model;
+mod check_crate_root;
 mod check_crate_sizes;
 mod check_crate_sources;
 mod check_crate_structs;
 mod check_crate_values;
 mod check_crate_values_root;
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use ultrastate_tla::{NodeTypes, ObligationSettings, Replacement, TlaModel, TlaType};
 
+use self::check_crate_machine::machine;
 use crate::utils::names::snake;
 use crate::{GenError, GeneratedCluster, GeneratedCrate};
 
@@ -30,7 +34,8 @@ use crate::{GenError, GeneratedCluster, GeneratedCrate};
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CheckCrate<'g> {
     generated: &'g GeneratedCrate,
-    cluster: &'g GeneratedCluster,
+    /// The core's cluster, or the machine as a cluster of one node.
+    cluster: Cow<'g, GeneratedCluster>,
     core: String,
     config: String,
     tla_types: BTreeMap<String, TlaType>,
@@ -46,23 +51,19 @@ impl<'g> CheckCrate<'g> {
     /// oracle loads the model configuration named `config`, from the folder `SpecPaths` gives.
     ///
     /// # Errors
-    /// [`GenError::Unsupported`] when the crate holds no cluster, or [`GenError::Subset`] when
-    /// the model's types cannot be read.
+    /// [`GenError::Subset`] when the model's types cannot be read. For a crate without a cluster,
+    /// which is a single state machine, [`GenError::Unsupported`] when `InitNode` takes a parameter
+    /// or the check crate cannot build every value of `Event`.
     pub fn new(
         generated: &'g GeneratedCrate,
         model: &TlaModel,
         core: &str,
         config: &str,
     ) -> Result<Self, GenError> {
-        let cluster = generated.cluster().ok_or_else(|| {
-            GenError::unsupported(
-                format!(
-                    "a check crate of {}.tla, which is not a cluster: the checks explore one",
-                    generated.source_module()
-                ),
-                None,
-            )
-        })?;
+        let cluster = match generated.cluster() {
+            Some(cluster) => Cow::Borrowed(cluster),
+            None => Cow::Owned(machine(generated, model)?),
+        };
         // The TLA+ type of each type a definition of the model names: what enumerating its
         // values rests on. The core's `NodeOut` is the one the specification writes, so where
         // the configuration replaces it, its values are counted from the Rust type. The core
@@ -73,18 +74,30 @@ impl<'g> CheckCrate<'g> {
             .filter(|def| def.name() != "NodeOut" || !model.overrides(def.name()))
             .filter_map(|def| Some((def.name().to_owned(), model.type_of(def.name()).ok()?)))
             .collect();
-        Ok(Self {
+        let replacements = model.replacements(cluster.claims());
+        let check = Self {
             generated,
             cluster,
             core: core.to_owned(),
             config: config.to_owned(),
             tla_types,
             budget: ObligationSettings::new().budget(),
-            replacements: (model.replacements(cluster.claims()).into_iter())
+            replacements: (replacements.into_iter())
                 .filter(|replaced| !(replaced.in_core() && replaced.name() == "NodeOut"))
                 .collect(),
             capacity_written: NodeTypes::read(model)?.capacity_is_written(),
-        })
+        };
+        if check.is_machine() && !check.enumerable().contains_key("Event") {
+            return Err(GenError::unsupported(
+                format!(
+                    "a check crate of {}.tla, whose events are more than 2^16 or hold a value it \
+                     cannot build: a machine's model applies every event in every state",
+                    generated.source_module()
+                ),
+                None,
+            ));
+        }
+        Ok(check)
     }
 
     /// This check crate, whose obligations' checks run with at most `budget` evaluations a

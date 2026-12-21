@@ -1,7 +1,7 @@
 ## 1. A single state machine
 
-- [ ] 1.1 The check crate for a root module without a cluster: the machine's model, its modes and its receipt (D1)
-- [ ] 1.2 A small machine among the generator's test fixtures, with its check crate built and its modes run in tests
+- [x] 1.1 The check crate for a root module without a cluster: the machine's model, its modes and its receipt (D1)
+- [x] 1.2 A small machine among the generator's test fixtures, with its check crate built and its modes run in tests
 
 ## 2. Production sizes
 

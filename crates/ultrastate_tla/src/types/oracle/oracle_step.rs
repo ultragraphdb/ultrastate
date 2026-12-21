@@ -22,11 +22,15 @@ impl Oracle {
         self.step.apply(&[node.clone(), event.clone()])
     }
 
-    /// `InitNode(id)`: the initial state of node `id`.
+    /// `InitNode(id)`: the initial state of node `id`; of a machine's model `InitNode`, whatever
+    /// `id` is.
     ///
     /// # Errors
     /// [`OracleError::Evaluation`] when `InitNode` does not evaluate on `id`.
     pub fn init_node(&self, id: &Value) -> Result<Value, OracleError> {
+        if self.model.module().is_machine() {
+            return self.init_node.apply(&[]);
+        }
         self.init_node.apply(std::slice::from_ref(id))
     }
 

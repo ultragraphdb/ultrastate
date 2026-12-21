@@ -49,7 +49,7 @@ fn refuses_an_out_path_that_is_not_a_folder() {
 }
 
 #[test]
-fn a_check_crate_needs_a_cluster() {
+fn a_check_crate_without_a_cluster_needs_one_initial_node() {
     let dir = scratch("gen_check_needs_cluster");
     let spec = fixture("");
     let config = fixture("Constructs.cfg");
@@ -62,7 +62,10 @@ fn a_check_crate_needs_a_cluster() {
     ]);
     assert_eq!(output.status.code(), Some(1));
     assert!(
-        stderr(&output).contains("a check crate of Constructs.tla, which is not a cluster"),
+        stderr(&output).contains(
+            "a check crate of Constructs.tla, whose InitNode takes a parameter: without a cluster \
+             Constructs is a single state machine, whose InitNode takes none"
+        ),
         "{}",
         stderr(&output)
     );

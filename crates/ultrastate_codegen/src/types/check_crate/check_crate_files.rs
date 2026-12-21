@@ -7,9 +7,9 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::CheckCrate;
+use super::check_crate_machine::MACHINE;
 use crate::GeneratedFile;
 use crate::utils::files::sha256;
-use crate::utils::wrap::inner_doc;
 
 /// The files of a check crate that do not depend on the specification but through the names
 /// they substitute, by path below `src/`. The texts are in `templates/check/`.
@@ -231,7 +231,8 @@ impl CheckCrate<'_> {
             .into_iter()
             .chain(self.decode_files())
             .chain(self.values_files())
-            .chain(self.source_files());
+            .chain(self.source_files())
+            .chain(self.machine_files());
         for (path, body) in generated {
             add(&path, body);
         }
@@ -272,7 +273,8 @@ impl CheckCrate<'_> {
     /// `__CORE__`, `__MODEL__`, `__CLUSTER__` and `__NODES__`, and the obligations' budget, as
     /// `200_000_000`, in place of `__BUDGET__`; `__CAPACITY__` and `__REPLACED__` give way to what
     /// the receipt says of the definitions the configuration replaces, `__REFUSED__` to the SHA-256
-    /// of the list of refused errors, and `__REF__` to how a function takes a `Node`.
+    /// of the list of refused errors, and `__REF__` to how a function takes a `Node`. Of a machine
+    /// it says what [`MACHINE`] lists.
     fn substitute(&self, text: &str) -> String {
         let [written, replaced] = CAPACITY;
         let capacity = if self.capacity_written {
@@ -280,6 +282,12 @@ impl CheckCrate<'_> {
         } else {
             replaced
         };
+        let mut text = text.to_owned();
+        if self.is_machine() {
+            for (of_cluster, of_machine) in MACHINE {
+                text = text.replace(of_cluster, of_machine);
+            }
+        }
         text.replace("__CAPACITY__", capacity)
             .replace("__REPLACED__", &self.replaced())
             .replace("__REFUSED__", &sha256(REFUSED))
@@ -316,78 +324,6 @@ impl CheckCrate<'_> {
                 format!("\n        gaps.push({gap:?}.to_owned());")
             })
             .collect()
-    }
-
-    /// The manifest, below its header.
-    fn manifest(&self) -> String {
-        format!(
-            "[package]\nname = \"{name}\"\ndescription = \"The conformance checks of {core}, \
-             generated from {source}.tla: alpha, the cluster as an ultrastate_sweep model, step \
-             agreement and successor sets against tla-rs\"\nedition.workspace = true\n\
-             rust-version.workspace = true\nversion.workspace = true\nlicense = \
-             \"Apache-2.0\"\npublish = false\nautotests = false\n\n[[test]]\nname = \
-             \"{name}_tests\"\npath = \"tests/mod.rs\"\n\n[dependencies]\n{core} = {{ path = \
-             \"../{core}\" }}\ndashmap = \"6.1\"\nsha2 = \"0.11\"\nultrastate_reads.workspace = true\n\
-             ultrastate_sweep.workspace = true\n\
-             ultrastate_tla.workspace = true\n\n[lints]\nworkspace = true\n",
-            name = self.name(),
-            core = self.core,
-            source = self.cluster.source_module(),
-        )
-    }
-
-    /// `src/lib.rs`: the crate's documentation, its modules and its exports.
-    fn lib_file(&self) -> String {
-        let doc = inner_doc(&format!(
-            "The conformance checks of `{core}`, generated from `{source}.tla`: α of each type \
-             of the core to its `tla-rs` value and its inverse, the cluster as an \
-             `ultrastate_sweep` model, α checked against `InitNode` and over every value of each \
-             small type, step agreement with `Step` on the pairs the exploration applies and on \
-             those the obligations admit, and equal successor sets against `Next`, through \
-             `ultrastate_tla`'s oracle, the receipt that runs them all, and the binary `{name}` \
-             that runs them. The core stays free of `tla-rs` and of `std`.",
-            core = self.core,
-            source = self.cluster.source_module(),
-            name = self.name(),
-        ));
-        format!(
-            "{doc}\nmod alpha;\nmod decode;\nmod errors;\nmod traits;\nmod types;\nmod utils;\n\
-             mod values;\n\npub use errors::{{CheckError, DecodeError}};\npub use \
-             traits::{{Alpha, AlphaState, Decode}};\npub use types::{{AlphaCheck, AlphaCount, \
-             CheckArgs, CheckMode, CheckReport, ConformanceReceipt, ControlRun, EdgeCounts, \
-             ObligationSteps, ReceiptSources, StepAgreement, StepReads, SuccessorSets, \
-             {model}}};\npub use \
-             utils::receipt::{{verify_receipt, write_receipt}};\npub use utils::run::run;\n",
-            model = self.model_name()
-        )
-    }
-
-    /// `src/types/mod.rs`: a module per type.
-    fn types_file(&self) -> String {
-        let mut modules = vec![
-            ("alpha_check", "AlphaCheck".to_owned()),
-            ("alpha_count", "AlphaCount".to_owned()),
-            ("check_args", "CheckArgs".to_owned()),
-            ("check_mode", "CheckMode".to_owned()),
-            ("check_report", "CheckReport".to_owned()),
-            ("conformance_receipt", "ConformanceReceipt".to_owned()),
-            ("control_run", "ControlRun".to_owned()),
-            ("edge_counts", "EdgeCounts".to_owned()),
-            ("obligation_steps", "ObligationSteps".to_owned()),
-            ("receipt_sources", "ReceiptSources".to_owned()),
-            ("step_agreement", "StepAgreement".to_owned()),
-            ("step_reads", "StepReads".to_owned()),
-            ("successor_sets", "SuccessorSets".to_owned()),
-        ];
-        let model_module = self.model_module();
-        modules.push((&model_module, self.model_name()));
-        modules.sort();
-        let mods: String = modules.iter().map(|(m, _)| format!("mod {m};\n")).collect();
-        let uses: String = modules
-            .iter()
-            .map(|(m, t)| format!("pub use {m}::{t};\n"))
-            .collect();
-        format!("//! The types of the checks, one module each.\n\n{mods}\n{uses}")
     }
 }
 

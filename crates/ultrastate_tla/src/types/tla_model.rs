@@ -14,6 +14,7 @@ use tla_tools_resolve::{ConstId, DefBody, DefId, Expr, Spec};
 
 use crate::utils::constant_int;
 use crate::utils::frame_reads::reads_outside;
+use crate::utils::machine;
 use crate::utils::process_guard;
 use crate::utils::reach;
 use crate::utils::typer::Typer;
@@ -65,23 +66,50 @@ impl TlaModel {
         let root = config.with_extension("tla");
         let files = process_guard::files_of(config, &TlaModule::library_of(&root)?);
         process_guard::load_once(&key.display().to_string(), files, || {
-            Self::load_unguarded(config)
+            let loaded = load::load(&root, config, &Library::new(&TlaModule::library_of(&root)?))
+                .map_err(|error| LoadError::Load(error.message().to_owned()))?;
+            let module = TlaModule::from_spec(loaded.spec, &root);
+            Self::bound(module, loaded.config, loaded.variable_order)
         })
     }
 
-    fn load_unguarded(config: &Path) -> Result<Self, LoadError> {
+    /// The model of the single state machine the root module of the configuration `config` defines
+    /// with `Node`, `Event`, `Step` and `InitNode`, which takes no parameter. Its one variable,
+    /// `node`, holds the machine's state: `Init` is `node = InitNode`, `Next` is
+    /// `\E e \in Event : node' = Step(node, e).node`, and the invariant `TypeOK` is
+    /// `node \in Node`. The process holds it as [`TlaModel::load`] holds a model, and as another
+    /// one than that of the root module alone.
+    ///
+    /// # Errors
+    /// The errors of [`TlaModel::load`]; [`LoadError::Load`] also when the root module defines
+    /// one of these names itself, and when the configuration names `INIT`, `NEXT` or
+    /// `SPECIFICATION`.
+    pub fn load_machine(config: &Path) -> Result<Self, LoadError> {
+        let key = std::fs::canonicalize(config).unwrap_or_else(|_| config.to_path_buf());
         let root = config.with_extension("tla");
-        let loaded = load::load(&root, config, &Library::new(&TlaModule::library_of(&root)?))
-            .map_err(|error| LoadError::Load(error.message().to_owned()))?;
-        let bound = bind_model(&loaded.spec, &loaded.config)
-            .map_err(|error| LoadError::Bind(error.message))?;
-        let invariants: Vec<String> = (loaded.config.invariants.iter())
+        let library = TlaModule::library_of(&root)?;
+        let files = process_guard::files_of(config, &library);
+        let key = format!("{} as a machine", key.display());
+        process_guard::load_once(&key, files, || {
+            let (spec, config, variable_order) = machine::load(&root, config, &library)?;
+            Self::bound(TlaModule::from_machine(spec, &root), config, variable_order)
+        })
+    }
+
+    /// The model of `module` under `config`, its constants bound.
+    fn bound(
+        module: TlaModule,
+        config: ModelConfig,
+        variable_order: Option<Vec<String>>,
+    ) -> Result<Self, LoadError> {
+        let bound =
+            bind_model(module.spec(), &config).map_err(|error| LoadError::Bind(error.message))?;
+        let invariants: Vec<String> = (config.invariants.iter())
             .map(|name| name.as_str().to_owned())
             .collect();
-        let properties: Vec<String> = (loaded.config.properties.iter())
+        let properties: Vec<String> = (config.properties.iter())
             .map(|name| name.as_str().to_owned())
             .collect();
-        let module = TlaModule::from_spec(loaded.spec, &root);
         let constants = constants(&module, &bound.constants);
         let evaluator = Evaluator::new(module.shared_spec(), bound.constants.clone())
             .with_overrides(bound.overrides.clone());
@@ -93,8 +121,8 @@ impl TlaModel {
             overrides: bound.overrides,
             invariants,
             properties,
-            config: Arc::new(loaded.config),
-            variable_order: loaded.variable_order,
+            config: Arc::new(config),
+            variable_order,
         })
     }
 

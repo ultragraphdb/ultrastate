@@ -61,6 +61,9 @@ impl CheckCrate<'_> {
         if let Some(len) = nodes {
             rows.push(format!("alpha.init_nodes(oracle, 0..{len}, init_node);"));
         }
+        if self.is_machine() {
+            rows.push("alpha.init_nodes(oracle, 0..1, |_| init_node());".to_owned());
+        }
         rows.push("alpha.values(oracle, (\"bool\", None), 2, &[false, true]);".to_owned());
         let range = self.generated.int_range();
         let ints_size = u128::try_from(range.hi() - range.lo() + 1).unwrap_or(u128::MAX);
@@ -93,10 +96,12 @@ impl CheckCrate<'_> {
                 ));
             }
         }
-        skipped.push((
-            self.cluster.name().to_owned(),
-            size_reason(self.state_size()),
-        ));
+        if !self.is_machine() {
+            skipped.push((
+                self.cluster.name().to_owned(),
+                size_reason(self.state_size()),
+            ));
+        }
         for ty in self.composites() {
             let name = ty.storage_type().unwrap_or_default();
             match self.rust_values(&ty, enumerable, "") {
@@ -198,7 +203,7 @@ impl CheckCrate<'_> {
         ));
         let mods: String = modules.iter().map(|m| format!("mod {m};\n")).collect();
         let mut names: Vec<&str> = Vec::new();
-        if rows.iter().any(|r| r.contains("init_node);")) {
+        if rows.iter().any(|r| r.contains("init_node")) {
             names.push("init_node");
         }
         if rows.iter().any(|r| r.contains("Vec<Int>")) {
@@ -213,6 +218,15 @@ impl CheckCrate<'_> {
             [] => String::new(),
             [one] => format!("use self::combine::{one};\n"),
             many => format!("use self::combine::{{{}}};\n", many.join(", ")),
+        };
+        let (event, events) = if self.is_machine() {
+            (
+                format!("use {}::Event;\n", self.core),
+                "\n/// Every value of `Event`, which the machine's model applies in every state.\n\
+                 pub(crate) fn events() -> Vec<Event> {\n    event::values()\n}\n",
+            )
+        } else {
+            (String::new(), "")
         };
         let body: String = rows.iter().map(|r| format!("    {r}\n")).collect();
         let (call, skips) = if skipped.is_empty() {
@@ -231,11 +245,11 @@ impl CheckCrate<'_> {
             )
         };
         format!(
-            "{doc}\n{mods}\n{core}use ultrastate_tla::Oracle;\n\n{helpers}use crate::AlphaCheck;\n\n\
+            "{doc}\n{mods}\n{core}{event}use ultrastate_tla::Oracle;\n\n{helpers}use crate::AlphaCheck;\n\n\
              /// α checked against `InitNode` for each node id and over every value of each type \
              with at most\n/// 2^16 values this crate can build, with the types it does not \
              enumerate and why.\npub(crate) fn alpha_check(oracle: &Oracle) -> AlphaCheck {{\n    \
-             let mut alpha = AlphaCheck::default();\n{body}{call}    alpha\n}}\n{skips}"
+             let mut alpha = AlphaCheck::default();\n{body}{call}    alpha\n}}\n{events}{skips}"
         )
     }
 }

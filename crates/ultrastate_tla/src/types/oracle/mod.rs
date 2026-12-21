@@ -50,11 +50,13 @@ impl Oracle {
     ///   `Init`, `Next`, `Node` or `Event`;
     /// - [`OracleError::NotApplicable`] when `Step` or `InitNode` cannot be applied to values;
     /// - [`OracleError::Arity`] when `Step` does not take two parameters, `InitNode` one, or
-    ///   `Init`, `Next`, `Node` or `Event` takes any;
+    ///   `Init`, `Next`, `Node` or `Event` takes any; the `InitNode` of a machine's model
+    ///   ([`TlaModel::load_machine`]) takes none;
     /// - [`OracleError::Evaluation`] when `Node` or `Event` does not evaluate.
     pub fn new(model: &TlaModel) -> Result<Self, OracleError> {
         let step = AppliedOperator::new(model, "Step")?.with_arity(2)?;
-        let init_node = AppliedOperator::new(model, "InitNode")?.with_arity(1)?;
+        let init_node = AppliedOperator::new(model, "InitNode")?
+            .with_arity(usize::from(!model.module().is_machine()))?;
         let variables = model
             .module()
             .spec()

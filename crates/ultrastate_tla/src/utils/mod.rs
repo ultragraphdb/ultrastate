@@ -10,6 +10,7 @@ pub(crate) mod constant_int;
 pub(crate) mod except_guard;
 pub(crate) mod frame_reads;
 pub(crate) mod intersection;
+pub(crate) mod machine;
 pub(crate) mod patterns;
 pub(crate) mod process_guard;
 pub(crate) mod reach;

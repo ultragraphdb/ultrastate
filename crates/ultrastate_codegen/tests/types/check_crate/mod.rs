@@ -5,6 +5,7 @@
 
 // `check_crate_fixtures_tests.rs` is a test target of its own, with its modules
 // `check_crate_fixtures_edges.rs`, `check_crate_fixtures_pairs.rs` and `check_crate_bug_control.rs`.
+// `check_crate_machine_tests.rs` is one too.
 
 #[cfg(test)]
 mod check_crate_decode_tests;
