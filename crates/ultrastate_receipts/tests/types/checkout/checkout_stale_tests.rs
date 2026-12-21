@@ -166,6 +166,18 @@ fn the_versions_and_the_lists_of_refused_errors() {
 }
 
 #[test]
+fn a_root_that_states_its_pins_in_their_file() {
+    let checkout = ToyCheckout::new();
+    let before = checkout.states();
+    let _pins = checkout.put("conformance/pins", "tla-rs = aaaa\ntlapm = bbbb\n");
+    checkout.replace("scripts/proof-gate.py", "bbbb", "dddd");
+    checkout.replace("Cargo.toml", "aaaa", "dddd");
+    assert_eq!(checkout.states(), before);
+    checkout.replace("conformance/pins", "bbbb", "eeee");
+    checkout.assert_not_current(&[RECORD], "stale");
+}
+
+#[test]
 fn a_stale_row_of_the_gate() {
     let checkout = ToyCheckout::new();
     checkout.keep_entries(&["MCToy"]);

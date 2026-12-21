@@ -3,9 +3,9 @@
 ### Requirement: A binary for another repository
 The crate SHALL build a binary, `ultrastate_receipts`, that installs with `cargo install` from a pinned commit of this
 repository. Every command SHALL take `--root`, find specifications by `config.path` below it, and read the receipt list
-and the lists of refused errors from that root. It SHALL read
-the pinned commits of tla-rs and tlapm from the root's `conformance/pins` where that file exists, else from the places
-UltraState holds them. A pin the root does not have SHALL be reported, not fail the comparison.
+and the lists of refused errors from that root. It SHALL read the pinned commits of tla-rs and tlapm from the root's
+`conformance/pins` where that file exists, else from the places UltraState holds them, and print them with `pins`. A pin
+the root does not have SHALL be reported, not fail the comparison.
 
 #### Scenario: Run from another checkout
 - **WHEN** the binary runs with `--root` set to a repository that holds one specification with a receipt

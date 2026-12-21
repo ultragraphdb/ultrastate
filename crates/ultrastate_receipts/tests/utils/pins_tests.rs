@@ -49,6 +49,43 @@ fn no_pin_and_two_pins_are_refused() {
 }
 
 #[test]
+fn a_root_that_states_its_pins_is_read_there_alone() {
+    let scratch = Scratch::new();
+    let _cargo = scratch.put("Cargo.toml", &pin("a", "1"));
+    let _gate = scratch.put("scripts/proof-gate.py", "TLAPM_REV = \"2\"\n");
+    let _pins = scratch.put(
+        "conformance/pins",
+        "# the tools\n\ntla-rs = 0af\n  tlapm=0be \n",
+    );
+    assert_eq!(tla_rs_pin(scratch.root()).unwrap(), "0af");
+    assert_eq!(tlapm_pin(scratch.root()).unwrap(), "0be");
+    let cases = [
+        (
+            "tlapm = 1\n",
+            "conformance/pins pins 0 commits of tla-rs, not one",
+        ),
+        (
+            "tla-rs = 1\ntla-rs = 1\n",
+            "conformance/pins pins 2 commits of tla-rs, not one",
+        ),
+        ("tla-rs = \n", "conformance/pins: `` is no commit of tla-rs"),
+        (
+            "tla-rs = main\n",
+            "conformance/pins: `main` is no commit of tla-rs",
+        ),
+        (
+            "#tla-rs = 1\n",
+            "conformance/pins pins 0 commits of tla-rs, not one",
+        ),
+    ];
+    for (text, wanted) in cases {
+        let _file = scratch.put("conformance/pins", text);
+        let error = tla_rs_pin(scratch.root()).unwrap_err().to_string();
+        assert_eq!(error, wanted, "{text}");
+    }
+}
+
+#[test]
 fn a_pin_line_as_the_pattern_reads_it() {
     let scratch = Scratch::new();
     let cases = [

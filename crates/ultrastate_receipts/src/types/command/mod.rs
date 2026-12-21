@@ -30,7 +30,8 @@ usage: ultrastate_receipts <command> [--root DIR] ...
   seal FILE                   seal the text on standard input into FILE (- for standard output)
   names model EXAMPLE CONFIG [--core NAME=PATH]
                               the named lines of a receipt of the model CONFIG of EXAMPLE
-  names scheduled             the named lines of the receipt of the scheduled models, by row";
+  names scheduled             the named lines of the receipt of the scheduled models, by row
+  pins [NAME]...              the commits the root pins, of tla-rs and tlapm unless named";
 
 /// The value of one named line of a record that `write named` writes.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -115,6 +116,13 @@ pub enum Command {
         /// The checkout's root.
         root: PathBuf,
     },
+    /// Print the commits the root pins.
+    Pins {
+        /// The checkout's root.
+        root: PathBuf,
+        /// The tools whose commits to print; every one when empty.
+        tools: Vec<String>,
+    },
     /// Seal a record whose named lines the sources give.
     WriteNamed {
         /// The checkout's root.
@@ -145,6 +153,10 @@ impl Command {
                 file: (*file != "-").then(|| path(file)),
             },
             ["names", "scheduled"] => Self::NamesScheduled { root },
+            ["pins", tools @ ..] => Self::Pins {
+                root,
+                tools: tools.iter().map(|&tool| tool.to_owned()).collect(),
+            },
             ["names", "model", example, configuration, rest @ ..] => {
                 names_model(root, example, configuration, rest, cwd)?
             }

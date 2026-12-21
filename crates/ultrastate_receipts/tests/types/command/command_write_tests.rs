@@ -266,3 +266,31 @@ fn seal(checkout: &ToyCheckout, file: &str, text: &str) -> Result<String, Receip
     assert_eq!(status, 0);
     Ok(String::from_utf8(out).unwrap())
 }
+
+/// What `pins` printed for `tools`, or its error.
+fn pins(checkout: &ToyCheckout, tools: &str) -> Result<String, ReceiptError> {
+    let args: Vec<String> = format!("pins {tools}")
+        .split_whitespace()
+        .map(str::to_owned)
+        .collect();
+    let command = Command::parse(&args, checkout.root()).unwrap();
+    let mut out = Vec::new();
+    let _status = command.run(&mut "".as_bytes(), &mut out, &mut Vec::new())?;
+    Ok(String::from_utf8(out).unwrap())
+}
+
+#[test]
+fn pins_prints_what_a_root_states_them_with() {
+    let checkout = ToyCheckout::new();
+    let both = pins(&checkout, "").unwrap();
+    assert_eq!(both.lines().last(), Some("tlapm = bbbb"));
+    assert_eq!(pins(&checkout, "tla-rs tlapm").unwrap(), both);
+    assert_eq!(pins(&checkout, "tlapm").unwrap(), "tlapm = bbbb\n");
+    let _pins = checkout.put("conformance/pins", &both);
+    checkout.replace("scripts/proof-gate.py", "bbbb", "dddd");
+    assert_eq!(pins(&checkout, "").unwrap(), both);
+    assert_eq!(
+        pins(&checkout, "rocq").unwrap_err().to_string(),
+        "no pin of `rocq`: tla-rs or tlapm"
+    );
+}

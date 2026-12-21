@@ -9,7 +9,7 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
 use super::command_names::names_of_model;
-use super::command_write::{seal, write_named, write_proof};
+use super::command_write::{pins, seal, write_named, write_proof};
 use crate::utils::paths::join;
 use crate::{Checkout, Command, CrateReceipt, ProofRecord, ReceiptError, ScheduledReceipt};
 
@@ -56,6 +56,7 @@ impl Command {
             Self::NamesScheduled { root } => {
                 text = ScheduledReceipt::new(canonical(root)?).names()?
             }
+            Self::Pins { root, tools } => text = pins(&canonical(root)?, tools)?,
             Self::WriteProof {
                 root,
                 example,

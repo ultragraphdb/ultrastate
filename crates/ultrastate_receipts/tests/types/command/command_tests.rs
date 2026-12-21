@@ -216,6 +216,25 @@ fn a_source_it_does_not_take() {
 }
 
 #[test]
+fn the_command_that_prints_the_pins() {
+    let (cwd, root) = (Path::new("/c"), PathBuf::from("/r"));
+    assert_eq!(
+        parse("pins --root /r", cwd),
+        Command::Pins {
+            root: root.clone(),
+            tools: Vec::new()
+        }
+    );
+    assert_eq!(
+        parse("pins tlapm --root /r", cwd),
+        Command::Pins {
+            root,
+            tools: vec!["tlapm".to_owned()]
+        }
+    );
+}
+
+#[test]
 fn the_commands_that_seal_and_name() {
     let (cwd, root) = (Path::new("/c"), PathBuf::from("/r"));
     assert_eq!(

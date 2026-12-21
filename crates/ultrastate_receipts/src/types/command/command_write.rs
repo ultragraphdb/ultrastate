@@ -10,7 +10,7 @@ use std::path::Path;
 use super::command_run::canonical_file;
 use super::Source;
 use crate::utils::hash::{core_sha256, sha256, sha256_of};
-use crate::utils::pins::{tla_rs_pin, tlapm_pin};
+use crate::utils::pins::{pin, TOOLS};
 use crate::utils::text_files::write_whole;
 use crate::{Kind, NamedLine, ProofRecord, ReceiptError, Record};
 
@@ -92,19 +92,19 @@ fn named_line(root: &Path, source: &Source) -> Result<NamedLine, ReceiptError> {
         ),
         Source::Value(kind, name, value) => NamedLine::new(*kind, name, value),
         Source::Text(kind, name, text) => NamedLine::new(*kind, name, sha256(text)),
-        Source::Pin(tool) => {
-            let pin = match tool.as_str() {
-                "tla-rs" => tla_rs_pin(root)?,
-                "tlapm" => tlapm_pin(root)?,
-                _ => {
-                    return Err(ReceiptError::invalid(format!(
-                        "no pin of `{tool}`: tla-rs or tlapm"
-                    )))
-                }
-            };
-            NamedLine::new(Kind::Version, tool, pin)
-        }
+        Source::Pin(tool) => NamedLine::new(Kind::Version, tool, pin(root, tool)?),
     })
+}
+
+/// One line `<tool> = <commit>` for each of `tools` that the root pins, every tool when empty, as
+/// `conformance/pins` holds them.
+pub fn pins(root: &Path, tools: &[String]) -> Result<String, ReceiptError> {
+    let all = TOOLS.map(str::to_owned);
+    let tools = if tools.is_empty() { &all } else { tools };
+    tools
+        .iter()
+        .map(|tool| Ok(format!("{tool} = {}\n", pin(root, tool)?)))
+        .collect()
 }
 
 /// `text` sealed: written to `file` and nothing printed, or printed without a file.

@@ -33,8 +33,14 @@ folder.
 | `<example>/config.path`           | one per specification: the folders `spec`, `config`, `lib`, `paper` and `out`, from the file's own folder               |
 | `conformance/refused/checks.txt`  | the errors the checks refuse; a crate's receipt names its SHA-256                                                       |
 | `conformance/refused/proofs.txt`  | the errors the proof gate refuses; a proof record names its SHA-256                                                     |
-| `Cargo.toml`                      | the tla-rs commit, from its lines `tla-tools-<name> = { ..., rev = "<commit>" }`, which must name one commit            |
-| `scripts/proof-gate.py`           | the tlapm commit, from its line `TLAPM_REV = "<commit>"`; read only for an example with a folder `proof/`               |
+| `conformance/pins`                | the commits of the tools, one line `tla-rs = <commit>` and one `tlapm = <commit>`                                       |
+| `Cargo.toml`                      | without `conformance/pins`, the tla-rs commit, from its lines `tla-tools-<name> = { ..., rev = "<commit>" }`, which must name one commit |
+| `scripts/proof-gate.py`           | without `conformance/pins`, the tlapm commit, from its line `TLAPM_REV = "<commit>"`                                    |
+
+The tlapm commit is read only for a specification with a folder `proof/`. UltraState has no
+`conformance/pins`; another repository writes its own from the UltraState checkout it uses, with
+`ultrastate_receipts pins --root <ultrastate> > conformance/pins`, and copies the two lists of
+refused errors from there.
 
 In the list, `write` is the make target that writes the receipt again and `verify` the one that
 checks it against a current receipt, or `-`. The column `push` is `fails` for the receipt of a
@@ -57,6 +63,7 @@ A receipt the root lacks a pin for is reported stale with the reason; the compar
 | `seal FILE`                                | seals the text on standard input as it is into FILE, or standard output for `-`              |
 | `names model EXAMPLE CONFIG [--core NAME=PATH]` | prints the named lines of a receipt or exploration of the model CONFIG of EXAMPLE        |
 | `names scheduled`                          | prints the named lines of the receipt of the scheduled models: those above the entries, then for each scheduled row `## <id>` and its entry's, or `! <why>` |
+| `pins [NAME]...`                           | prints the commits the root pins, as `conformance/pins` holds them; those of NAME alone when given |
 
 A status is `current`, `edited` (the last line does not hold the SHA-256 of the text), `stale`
 (a file it names differs, is gone, or a file it should name is not named), `missing`, `unchecked`
