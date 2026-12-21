@@ -1,14 +1,14 @@
 ## ADDED Requirements
 
-### Requirement: Regeneration and receipts on another root
-`scripts/check-generated.py`, `scripts/check-receipts.py` and `scripts/receipts.py` SHALL take `--root`, whose default
-is UltraState's root. Below the root they SHALL find specifications by their `config.path` and read the receipt list
-`conformance/receipts.tsv`; they SHALL read the refused-errors list and the tla-rs pin from UltraState's checkout.
+### Requirement: Regeneration on another root
+`scripts/check-generated.py` SHALL take `--root`, whose default is UltraState's root. Below another root it SHALL check
+the generated crates of every specification it finds by its `config.path`, and run each crate's recorded command from
+that root.
 
-#### Scenario: Another repository's receipts
-- **WHEN** `check-receipts.py --root <repo>` runs on a repository that holds one generated component and its receipt
-- **THEN** it compares that receipt with the files it names and reports it current
+#### Scenario: A crate of another repository
+- **WHEN** `check-generated.py --root <repo>` runs on a repository that holds one generated component
+- **THEN** it checks that component's files and none of UltraState's
 
 #### Scenario: UltraState unchanged
-- **WHEN** the scripts run without `--root`
-- **THEN** they report what they reported before this change
+- **WHEN** the script runs without `--root`
+- **THEN** it reports what it reported before this change

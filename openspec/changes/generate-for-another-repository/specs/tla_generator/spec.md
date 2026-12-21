@@ -15,26 +15,44 @@ receipt SHALL name the machine's model.
 - **THEN** the check crate is the same as before this change
 
 ### Requirement: The core for production sizes
-The generator SHALL write the core from a specification's production configuration as from its checked configuration.
-A check SHALL generate both and refuse the pair when the two cores differ anywhere but in `constants.rs` and in the type
-aliases that the constants size.
+With `--sizes=<configuration>` the generator SHALL load, type and check the model from its own configuration, and print
+the core with the integer constants of the given one. It SHALL read a domain `a..b` over literals and integer constants as
+an interval without listing its values, and SHALL refuse every other definition that depends on a resized constant,
+naming the constant and the place. Without the option the generated code SHALL be what it is today.
+
+#### Scenario: A table for production
+- **WHEN** the core of the table is generated with 65,536 slots and times `0..2^63-1` as its production sizes
+- **THEN** the generator finishes within its tests' memory and time limits, and the core's table holds 65,536 slots
+
+#### Scenario: A set that a size filters
+- **WHEN** a definition the core uses is `{t \in 0..MaxTime : t % 2 = 0}` and `--sizes` changes `MaxTime`
+- **THEN** the generator refuses it and names `MaxTime`
+
+### Requirement: The same code at both sizes
+`scripts/same-but-constants.py` SHALL generate the core at the production sizes and at the model's with the same options,
+and refuse the pair unless they differ only in the type `Int` stores and in integer literals that give the same constant
+or the same interval bound in the two configurations.
 
 #### Scenario: Only the sizes differ
-- **WHEN** the core is generated from `Model.cfg` and from `Production.cfg` of the same specification
-- **THEN** the check passes, and the production core's table holds as many slots as `Production.cfg` declares
+- **WHEN** the script runs on the table's two configurations
+- **THEN** it passes
 
-#### Scenario: A specification that branches on a size
-- **WHEN** a test plants a change that makes the two cores differ in a step arm
-- **THEN** the check fails and names the file and the line
+#### Scenario: A step arm differs
+- **WHEN** a test plants a difference in a step arm of one core
+- **THEN** the script fails and names the file and the line
 
 ### Requirement: Unsigned storage
-With `--unsigned` the generator SHALL store a domain whose least value is 0 in the narrowest unsigned type that holds
-it, up to `u64`, and keep intermediates in signed types wide enough for every value they reach. Without the option the
-generated code SHALL be what it is today.
+With `--unsigned` the generator SHALL store integers in the narrowest unsigned type that holds every stored value, up to
+`u64`, and compute in `i64`. It SHALL refuse a stored domain with a negative value and an expression that may leave
+`i64`. Without the option the generated code SHALL be what it is today.
 
 #### Scenario: A time in nanoseconds
 - **WHEN** a field's domain is `0..2^63-1` and the generator runs with `--unsigned`
 - **THEN** the field is a `u64`
+
+#### Scenario: A negative sentinel
+- **WHEN** a field's domain holds `-1` and the generator runs with `--unsigned`
+- **THEN** the generator refuses the domain and names it
 
 #### Scenario: The examples are unchanged
 - **WHEN** every example is generated without `--unsigned`

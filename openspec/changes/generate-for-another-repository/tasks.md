@@ -5,17 +5,18 @@
 
 ## 2. Production sizes
 
-- [ ] 2.1 `--unsigned`: storage in the narrowest unsigned type for domains that start at 0, up to `u64` (D3)
-- [ ] 2.2 `--in_place`: `step_in_place` and the generated test that compares it with `step` (D4)
-- [ ] 2.3 `same-but-constants`: generate from `Model.cfg` and `Production.cfg`, and refuse any difference outside the
-  constants and the types they size (D2)
+- [ ] 2.1 Integer domains as intervals or lists in `ultrastate_tla`, the examples' output unchanged (D2)
+- [ ] 2.2 `--unsigned`: one unsigned storage type up to `u64`, computed in `i64`; a negative domain refused (D3)
+- [ ] 2.3 `--sizes`: the production constants in the printed core; every other use of a resized constant refused (D2)
+- [ ] 2.4 `--in_place`: `step_in_place` and the generated test that compares it with `step` (D4)
+- [ ] 2.5 `scripts/same-but-constants.py`, with planted differences that it refuses (D2)
 
 ## 3. Another repository
 
 - [ ] 3.1 `--manifest=standalone` and `crate.toml` (D5)
-- [ ] 3.2 `--root` for `check-generated.py` and `proof-gate.py` (D6); `check-receipts.sh` and the records the gate
-  writes take the `--root` of the binary `ultrastate_receipts` (change `add-receipt-binary`)
-- [ ] 3.3 A test that generates, checks and proves the fixture of 1.2 in a scratch repository outside UltraState's tree
+- [ ] 3.2 `conformance/pins` in `ultrastate_receipts` (D6)
+- [ ] 3.3 `--root` for `check-generated.py` and `proof-gate.py`, which refuse a root whose lists or pins differ (D6)
+- [ ] 3.4 A test that generates and checks the machine of 1.2 in a scratch repository outside UltraState's tree
 
 ## 4. Finish
 

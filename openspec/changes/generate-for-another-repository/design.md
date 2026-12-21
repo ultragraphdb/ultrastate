@@ -41,20 +41,45 @@ means nothing for a table, and every receipt would claim checks of it.
 ### D2 One specification, two configurations
 
 The checked configuration (`Model.cfg`) keeps the state space small enough to explore: for the table, three slots and
-times 0..3. The production configuration (`Production.cfg`) sets the constants the program needs. The generator writes
-the core from either with the same options. The check `same-but-constants` generates both into a scratch folder and
-compares them: only `constants.rs` and the type aliases that the constants size may differ. The proofs cover every size,
-the exploration covers the small one, and this check ties the shipped code to the checked code.
+times 0..3. The production configuration (`Production.cfg`) gives the integer constants the program needs.
+
+The production sizes cannot go through the model. The pinned tla-rs holds an integer as an `i32`, as TLC does, and
+refuses a larger one; and the generator lists every value of an integer domain, so a domain of 2^31 values took more than
+50 GB and did not finish. So one run reads both: `gen --sizes=Production.cfg … Model.cfg …` loads the model, types it and
+checks the obligations from `Model.cfg`, then prints the core with the constants of `Production.cfg` in place of the
+model's.
+
+- The generator reads the constants of `Production.cfg` itself, as `i64`. It gives integer constants only, each one that
+  `Model.cfg` also gives; any other is refused.
+- An integer domain is an interval or a list of values. A domain written `a..b`, whose bounds are literals and integer
+  constants under `+`, `-` and `*`, is an interval, computed without tla-rs and never listed.
+- A definition that depends on a resized constant in any other way, such as a filtered set or an `IF` on a size, would
+  be evaluated at the model's size. The generator refuses it and names the constant and the place.
+- A core printed with `--sizes` lists no domain and has no dense positions (`COUNT`, `index`, `from_index`) of a type
+  that a resized constant sizes.
+
+The script `same-but-constants` runs the generator with the same options twice, with `Production.cfg` and with a copy
+that holds the model's own values, and compares the two cores token by token. An integer literal may differ only as one
+bound does: the pair must be the value of the same constant, or of the same interval bound, in the two configurations.
+The storage type of `Int` may differ. Anything else is refused. The proofs cover every size, the exploration and the
+obligations cover the small one, and this check ties the shipped code to the checked code.
 
 *Alternative:* const generics in the generated code. Rejected for now: the sizes also choose the integer types, which
 const generics cannot.
 
-### D3 Unsigned integers
+*Alternative:* wider integers in tla-rs. Rejected: it is another project's choice to agree with TLC, and the domains
+would still be listed.
 
-A domain whose least value is 0 is stored in the narrowest unsigned type that holds it; intermediates keep the signed
-interval arithmetic of today, widened where a value reaches past `i64`. For UltraState's examples, every domain that
-starts at 0 already fits the signed type chosen today, and the examples keep their signed types: the option
-`--unsigned` turns this on, and is off by default.
+### D3 Unsigned storage, computed in `i64`
+
+A core has one storage type, the alias `Int`, and computes in `i32`; an expression that may leave `i32` is refused. With
+`--unsigned`, `Int` is the narrowest unsigned type that holds every stored value, and expressions compute in `i64`, so a
+stored value lies in `0..2^63-1` and an expression that may leave `i64` is refused as one that may leave `i32` is today.
+A domain with a negative value is refused under `--unsigned`, and named. Both cores of D2 compute in the same type, so
+their arms are the same text. The option is off by default, and the examples keep their types.
+
+*Alternative:* a storage type for each domain. Rejected for the pilot: the table's nodes hold times, and one smaller
+field beside 65,536 times saves nothing.
 
 ### D4 The step in place
 
@@ -71,21 +96,32 @@ dependency at all, so a published crate can depend on it.
 
 ### D6 Scripts take a root
 
-`--root` defaults to UltraState's root, so nothing changes for UltraState. Below it, the scripts find specifications by
-`config.path`, and the receipt list is `<root>/conformance/receipts.tsv`. The proof gate reads the same `proof/` layout
-as for the examples. The refused-errors list and the tla-rs pin belong to UltraState's checks, so the scripts read both
-from the UltraState checkout that Cargo already holds for the check crate: both repositories check against the same
-tla-rs and refuse the same errors.
+`--root` defaults to UltraState's root, so nothing changes for UltraState. Below another root, the scripts find
+specifications by `config.path`, wherever they lie, leaving out `target` and hidden folders; in UltraState they keep to
+`examples/`. The proof gate reads the same `proof/` layout as for the examples.
+
+The binary `ultrastate_receipts` reads the receipt list, the lists of refused errors and the pins from the root, so a
+record can be compared without an UltraState checkout. Another repository has neither tla-rs in its `Cargo.toml` nor
+`scripts/proof-gate.py`, so it states the pins in `conformance/pins`, a line `tla-rs = <commit>` and a line
+`tlapm = <commit>`; the binary reads that file where it exists, else the two places UltraState has.
+
+Both repositories must still check with the same tools and refuse the same errors. So the root holds byte-for-byte copies
+of `conformance/refused/checks.txt` and `proofs.txt`, and the scripts, which run from an UltraState checkout, refuse a
+root whose lists or pins differ from that checkout's, naming the file. The gate plants its errors from UltraState's own
+fixtures, whatever the root.
 
 ## Risks / Trade-offs
 
 - [Generated code for the examples changes by accident] → every new behaviour sits behind an option that is off by
   default; CI's regeneration check refuses any difference.
 - [The production core differs from the checked one in more than its sizes] → the `same-but-constants` check in D2.
-- [Unsigned arithmetic hides an underflow] → intermediates stay signed; the obligations already prove that every stored
-  value lies in its domain.
+- [Unsigned arithmetic hides an underflow] → intermediates stay signed (D3); the obligations check at the model's sizes,
+  and the proof's type invariant at every size, that a stored value lies in its domain.
+- [Reading a domain as an interval changes the examples' code] → an interval and the list of its values print the same
+  code without `--sizes`; CI's regeneration check refuses any difference.
+- [A resized constant reaches tla-rs at the model's size unseen] → the generator refuses every such definition (D2), and
+  a test plants one.
 
 ## Open Questions
 
-- Whether `same-but-constants` belongs in the generator or in a script. It runs the generator twice, so a script is
-  simpler; the pilot decides.
+- Whether the pilot's scans over 65,536 slots print to code that is fast enough. The pilot's benchmark answers it.
