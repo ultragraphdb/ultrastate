@@ -6,11 +6,16 @@
 """Check the TLAPS proofs of the examples, refuse one that only looks proved, and record the others.
 
     TLA_RS=/path/to/tla-rs [TLAPM=/path/to/tlapm] scripts/proof-gate.py
-        [--all | --recorded] [--jobs N] [--stretch 2] [--cap-mb 6000] [--seconds 3600]
+        [--root DIR] [--all | --recorded] [--jobs N] [--stretch 2] [--cap-mb 6000] [--seconds 3600]
     scripts/proof-gate.py --print-rev      the pinned commit of tlapm, and nothing else
 
 TLAPM names the prover; without it, `tlapm` is looked up on PATH and in ~/.local/opt/tlapm/bin,
 where scripts/install-tlapm.sh puts it. Its commit must be TLAPM_REV.
+
+`--root` checks the proofs of another repository: those beside each `config.path` below DIR, outside
+folders named `target` and hidden ones. The list of refused errors and the pinned tools at DIR must
+be those of this checkout, else the gate names what differs and proves nothing. It plants its errors
+from this checkout's fixtures.
 
 An example's proofs are the modules in `proof/` beside its `config.path`. Once they pass, the gate
 writes their record, `proof/proof.receipt.md`, through the binary `ultrastate_receipts`
@@ -35,7 +40,7 @@ TLAPS's own library is trusted, and found before a module of the same name elsew
 First, each case in conformance/fixtures/proofs must be refused for its own reason, and
 conformance/refused/proofs.txt must list the same cases, or the gate fails and writes no record.
 `--stretch` multiplies the provers' time limits, for a slow or busy machine. Outputs are in
-target/proofs.
+target/proofs of the root.
 """
 import argparse
 import concurrent.futures
@@ -49,6 +54,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "scripts"))
+import other_root  # noqa: E402
 import receipt_binary  # noqa: E402
 import spec_paths  # noqa: E402
 import tla_text  # noqa: E402
@@ -58,9 +64,8 @@ import watchdog  # noqa: E402
 # with a passing gate.
 TLAPM_REV = "bfa23dc41e1bd4a2a3f1018c0594bf8754fb331e"
 INSTALLED = pathlib.Path.home() / ".local" / "opt" / "tlapm" / "bin" / "tlapm"
-EXAMPLES = ROOT / "examples"
 FIXTURES = ROOT / "conformance" / "fixtures" / "proofs"
-WORK = ROOT / "target" / "proofs"
+WORK = pathlib.Path("target") / "proofs"
 # The list of the assumptions, and what the names of the modules that evaluate them end in.
 LIST, MODEL = "assumptions.txt", "Assumptions"
 # An example's record in `proof/`, and the list of the errors the gate refuses.
@@ -99,14 +104,14 @@ class Proofs:
         self.modules = [name for name in found if name not in self.models]
 
 
-def examples():
-    """The proofs of each example that has any."""
-    found = []
-    for file in sorted(EXAMPLES.rglob(spec_paths.FILE)):
+def examples(root):
+    """The proofs of each example below `root` that has any."""
+    found, searched = [], other_root.searched(root, ROOT)
+    for file in other_root.files(searched, spec_paths.FILE):
         folder = file.parent / "proof"
         if folder.is_dir():
             paths = spec_paths.read(file.parent)
-            found.append(Proofs(str(file.parent.relative_to(EXAMPLES)), folder,
+            found.append(Proofs(str(file.parent.relative_to(searched)), folder,
                                 [paths["spec"], paths["lib"]]))
     return found
 
@@ -118,13 +123,14 @@ def module_file(name, folders):
     return next((file for file in files if file.is_file()), None)
 
 
-def left_out(found):
-    """One sentence for each module in a folder `proof` of the examples that no proofs hold."""
+def left_out(found, root):
+    """One sentence for each module in a folder `proof` below `root` that no proofs hold."""
+    searched = other_root.searched(root, ROOT)
     held = {proofs.folder / f"{name}.tla" for proofs in found
             for name in proofs.modules + proofs.models}
-    return [f"{file.relative_to(ROOT)} is not checked: no `proof/` beside a {spec_paths.FILE} "
-            "holds it" for file in sorted(EXAMPLES.rglob("*.tla"))
-            if "proof" in file.relative_to(EXAMPLES).parts[:-1] and file not in held]
+    return [f"{file.relative_to(root)} is not checked: no `proof/` beside a {spec_paths.FILE} "
+            "holds it" for file in other_root.files(searched, "*.tla")
+            if "proof" in file.relative_to(searched).parts[:-1] and file not in held]
 
 
 def fixture(case):
@@ -213,7 +219,7 @@ def refusals(report, folder):
 
 def prove(tlapm, proofs, module, args):
     """Check one module from an empty cache: its failures, its obligations and the outcome."""
-    work = WORK / re.sub(r"\W+", "-", proofs.name) / module
+    work = args.root / WORK / re.sub(r"\W+", "-", proofs.name) / module
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
     command = [tlapm, "--strict", "--prefer-stdlib", "--cache-dir", str(work / "cache"),
@@ -232,7 +238,7 @@ def prove(tlapm, proofs, module, args):
     if not failures and (outcome.status != 0 or len(proved) != 1 or "[ERROR]" in report):
         errors = [line for line in report.splitlines() if line.startswith("Error: ")]
         failures.append(f"{module}: tlapm: {errors[0] if errors else outcome.sentence()}; see "
-                        f"{(work / 'tlapm.log').relative_to(ROOT)}")
+                        f"{(work / 'tlapm.log').relative_to(args.root)}")
     return failures, int(proved[0]) if len(proved) == 1 else 0, outcome
 
 
@@ -240,7 +246,7 @@ def evaluate_assumptions(tla_rs, proofs, args):
     """The failures of tla-rs on the models of the proofs' assumptions."""
     out = []
     for model in proofs.models:
-        work = WORK / re.sub(r"\W+", "-", proofs.name)
+        work = args.root / WORK / re.sub(r"\W+", "-", proofs.name)
         work.mkdir(parents=True, exist_ok=True)
         command = [tla_rs, f"{model}.tla", "--config", f"{model}.cfg", "--workers", "1"]
         for folder in proofs.libraries:
@@ -285,14 +291,14 @@ def named(text):
     return NAMED.findall(text)
 
 
-def write_record(proofs, modules, text, keep=True):
+def write_record(proofs, modules, text, root, keep=True):
     """The record of the proofs, which reach the `modules` of the specification, sealed by the
-    binary from `text`: written to its file when `keep`, else returned; ValueError with the
+    binary from `text` on the checkout `root`: written to its file when `keep`, else returned; ValueError with the
     binary's reason when it cannot write it."""
     arguments = ["write", "proof", proofs.folder.parent]
     for module in sorted(modules):
         arguments += ["--module", module]
-    return receipt_binary.output(arguments + ["--print"] * (not keep), ROOT, text)
+    return receipt_binary.output(arguments + ["--print"] * (not keep), root, text)
 
 
 def reached(proofs, library):
@@ -301,10 +307,11 @@ def reached(proofs, library):
     return set(codes) - set(proofs.modules) - set(proofs.models)
 
 
-def sources(proofs, library):
-    """What the proofs depend on, as their record names it: kind, name and value of each thing;
+def sources(proofs, library, root):
+    """What the proofs depend on in the checkout `root`, as their record names it: kind, name and value of each thing;
     ValueError when the checkout lacks one or a pin cannot be read."""
-    return named(write_record(proofs, reached(proofs, library), f"{SOURCES}\n", keep=False))
+    return named(write_record(proofs, reached(proofs, library), f"{SOURCES}\n", root,
+                              keep=False))
 
 
 def changed(before, after):
@@ -312,9 +319,9 @@ def changed(before, after):
     return sorted({f"{kind} `{name}`" for kind, name, _ in set(before) ^ set(after)})
 
 
-def status_of(example):
+def status_of(example, root):
     """The status of the example's record, as the binary compares it, and its problems."""
-    done = receipt_binary.run(["status", pathlib.Path(example) / "proof" / RECORD], ROOT,
+    done = receipt_binary.run(["status", pathlib.Path(example) / "proof" / RECORD], root,
                               capture=True)
     if done.returncode:
         sys.exit(f"proof gate: {done.stderr.strip()}")
@@ -378,7 +385,7 @@ def to_prove(found, args):
     """The proofs of `found` that the options ask for; prints why each other one is left out."""
     due = []
     for proofs in found:
-        status, problems = status_of(proofs.folder.parent)
+        status, problems = status_of(proofs.folder.parent, args.root)
         if status == "current" and not args.all:
             print(f"{proofs.name}: the record is current")
         elif status == "unchecked" and args.recorded:
@@ -398,14 +405,15 @@ def prove_and_record(tools, proofs, before, args, writes):
         return failures
     modules = reached(proofs, tools[2])
     try:
-        after = named(write_record(proofs, modules, f"{SOURCES}\n", keep=False))
+        after = named(write_record(proofs, modules, f"{SOURCES}\n", args.root, keep=False))
         if differ := changed(before, after):
             return [f"{proofs.name}: no record: changed while the gate ran: {', '.join(differ)}"]
-        write_record(proofs, modules, text_of(proofs.name, obligations, proofs.models))
+        write_record(proofs, modules, text_of(proofs.name, obligations, proofs.models),
+                     args.root)
     except ValueError as error:
         return [f"{proofs.name}: no record: {error}"]
     file = proofs.folder / RECORD
-    print(f"{proofs.name}: wrote {file.relative_to(ROOT)}", flush=True)
+    print(f"{proofs.name}: wrote {file.relative_to(args.root)}", flush=True)
     return []
 
 
@@ -459,6 +467,8 @@ def find_tools():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--root", type=pathlib.Path, default=ROOT,
+                        help="the repository whose proofs to check; this one by default")
     parser.add_argument("--print-rev", action="store_true", help="print the pinned commit")
     choice = parser.add_mutually_exclusive_group()
     choice.add_argument("--all", action="store_true", help="prove every example")
@@ -473,27 +483,30 @@ def main():
     if args.print_rev:
         print(TLAPM_REV)
         return
-    found = examples()
+    args.root = args.root.resolve()
+    if differing := other_root.differences(args.root, ROOT, [PROOFS], ["tla-rs", "tlapm"]):
+        sys.exit("\n".join(f"proof gate: {line}" for line in differing))
+    found = examples(args.root)
     due = to_prove(found, args)
     if args.recorded and not due:
         print("proof gate: no record to renew")
         return
     tools = find_tools()
     try:
-        before = [sources(proofs, tools[2]) for proofs in due]
+        before = [sources(proofs, tools[2], args.root) for proofs in due]
     except ValueError as error:
         sys.exit(f"proof gate: {error}")
     print(f"proof gate: {tools[0]} ({TLAPM_REV[:7]}), {args.jobs} modules at once", flush=True)
     failures = self_tests(tools, args)
-    sound, strays = not failures, left_out(found)
+    sound, strays = not failures, left_out(found, args.root)
     failures += strays if found else ["no example has proofs", *strays]
     for proofs, read in zip(due, before):
         # An example with a module that no proofs hold gets no record.
-        own = f"{proofs.folder.relative_to(ROOT)}/"
+        own = f"{proofs.folder.relative_to(args.root)}/"
         complete = not any(line.startswith(own) for line in strays)
         failures += prove_and_record(tools, proofs, read, args, sound and complete)
     if failures:
-        print(f"\nproof gate failed ({len(failures)}); outputs in {WORK.relative_to(ROOT)}:")
+        print(f"\nproof gate failed ({len(failures)}); outputs in {WORK}:")
         for line in failures:
             print(f"  {line}")
         sys.exit(1)

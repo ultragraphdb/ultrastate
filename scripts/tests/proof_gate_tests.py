@@ -12,6 +12,7 @@ import contextlib
 import importlib.util
 import io
 import pathlib
+import shutil
 import sys
 import tempfile
 import types
@@ -185,14 +186,14 @@ class GateTests(unittest.TestCase):
         self.assertEqual(gate.refusals(report, self.root), [])
 
     def test_the_example_with_proofs_is_found(self):
-        found = {proofs.name: proofs.modules for proofs in gate.examples()}
+        found = {proofs.name: proofs.modules for proofs in gate.examples(gate.ROOT)}
         self.assertIn("SynodProof", found["paxos/paxos_single"])
         self.assertNotIn("SynodAssumptions", found["paxos/paxos_single"])
 
     def test_no_proof_is_left_out(self):
-        found = gate.examples()
-        self.assertEqual(gate.left_out(found), [])
-        self.assertIn("SynodProof.tla is not checked", " ".join(gate.left_out([])))
+        found = gate.examples(gate.ROOT)
+        self.assertEqual(gate.left_out(found, gate.ROOT), [])
+        self.assertIn("SynodProof.tla is not checked", " ".join(gate.left_out([], gate.ROOT)))
 
 
 class RunTests(unittest.TestCase):
@@ -202,7 +203,7 @@ class RunTests(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.root = pathlib.Path(folder.name)
+        self.root = pathlib.Path(folder.name).resolve()
         self.write("Cargo.toml", 'tla-tools-x = { git = "g", rev = "abc1" }\n')
         self.write("scripts/proof-gate.py", f'TLAPM_REV = "{gate.TLAPM_REV}"\n')
         self.write("conformance/refused/proofs.txt", "bad\tan error\n")
@@ -219,9 +220,8 @@ class RunTests(unittest.TestCase):
         self.find_tools = mock.Mock(return_value=("tlapm", "tla-rs", {"TLAPS", "Naturals"}))
         fixtures = self.root / "conformance/fixtures/proofs"
         patch = mock.patch.multiple(
-            gate, ROOT=self.root, EXAMPLES=self.root / "examples", FIXTURES=fixtures,
-            WORK=self.root / "target", REFUSALS={"bad": "refused"}, find_tools=self.find_tools,
-            prove=self.prove, evaluate_assumptions=lambda *_: [])
+            gate, ROOT=self.root, FIXTURES=fixtures, REFUSALS={"bad": "refused"},
+            find_tools=self.find_tools, prove=self.prove, evaluate_assumptions=lambda *_: [])
         patch.start()
         self.addCleanup(patch.stop)
 
@@ -257,7 +257,7 @@ class RunTests(unittest.TestCase):
         return self.root / "examples" / name / "proof/proof.receipt.md"
 
     def status(self, name):
-        return gate.status_of(self.root / "examples" / name)
+        return gate.status_of(self.root / "examples" / name, self.root)
 
     def proved_examples(self):
         return sorted({name.split("/")[0] for name in self.proved})
@@ -401,6 +401,50 @@ class RunTests(unittest.TestCase):
         self.assertIn("examples/a/proof/more/R.tla is not checked", out)
         self.assertFalse(self.record("a").exists())
         self.assertEqual(self.status("b")[0], "current")
+
+    def other_root(self):
+        """Another repository with one specification in `verify/c`, and the same list and pins."""
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        other = pathlib.Path(folder.name).resolve()
+        shutil.copytree(self.root / "examples/a", other / "verify/c")
+        for skipped in ("target", ".cache"):
+            shutil.copytree(self.root / "examples/b", other / skipped / "b")
+        (other / "conformance/refused").mkdir(parents=True)
+        shutil.copy(self.root / gate.PROOFS, other / gate.PROOFS)
+        (other / "conformance/pins").write_text(f"tla-rs = abc1\ntlapm = {gate.TLAPM_REV}\n",
+                                                encoding="utf-8")
+        return other
+
+    def test_the_proofs_of_another_root_alone(self):
+        other = self.other_root()
+        code, out = self.run_gate("--root", str(other))
+        self.assertEqual((code, sorted(self.proved)), (0, ["verify/c/P", "verify/c/Q"]), out)
+        self.assertIn("self-test: refused: fixture bad: Bad: refused", out)
+        self.assertEqual(gate.status_of(other / "verify/c", other), ("current", []))
+        self.assertFalse(self.record("a").exists())
+        self.module("examples/a/proof/more/R.tla")
+        self.assertEqual(self.run_gate("--root", str(other))[0], 0)
+
+    def test_another_root_with_a_module_left_out(self):
+        other = self.other_root()
+        (other / "verify/proof").mkdir()
+        shutil.copy(other / "verify/c/proof/P.tla", other / "verify/proof")
+        code, out = self.run_gate("--root", str(other))
+        self.assertEqual(code, 1)
+        self.assertIn("verify/proof/P.tla is not checked", out)
+
+    def test_another_root_that_refuses_or_pins_otherwise_is_not_proved(self):
+        other = self.other_root()
+        (other / gate.PROOFS).write_text("# older\n", encoding="utf-8")
+        (other / "conformance/pins").write_text("tla-rs = abc2\n", encoding="utf-8")
+        code, out = self.run_gate("--root", str(other))
+        self.assertEqual(code.split("\n"), [
+            f"proof gate: {gate.PROOFS} in {other} differs from the one in {self.root}",
+            f"proof gate: {other} pins tla-rs = abc2, {self.root} pins tla-rs = abc1",
+            f"proof gate: {other}: conformance/pins pins 0 commits of tlapm, not one"])
+        self.assertEqual((out, self.proved), ("", []))
+        self.find_tools.assert_not_called()
 
 
 class ListTests(unittest.TestCase):

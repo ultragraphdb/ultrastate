@@ -18,6 +18,8 @@ import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "scripts/tests"))
+import record_text  # noqa: E402
 
 
 def check(*folders, generator=None):
@@ -79,25 +81,27 @@ class Regeneration(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             crate = pathlib.Path(tmp) / "out" / "core"
             crate.mkdir(parents=True)
-            found = self.module.check_regenerated("gen spec M.cfg out", [crate], "unused")
-        self.assertEqual(found, ({crate: ["Cargo.toml: no config.path above the crate"]}, {}))
+            found = self.module.check_regenerated("gen spec M.cfg out", [crate], "unused",
+                                                  pathlib.Path(tmp))
+        self.assertEqual(found, ({crate: ["Cargo.toml: no config.path above the crate, and none "
+                                          "names the specification spec"]}, {}))
 
     def test_the_command_of_another_program_is_a_problem(self):
         crate = pathlib.Path("core")
-        found = self.module.check_regenerated("cp a b", [crate], "unused")
+        found = self.module.check_regenerated("cp a b", [crate], "unused", ROOT)
         self.assertEqual(found, ({crate: ["Cargo.toml: a command for cp, not gen"]}, {}))
 
 
-class Fresh(unittest.TestCase):
-    """What a run says of committed crates that differ from a fresh generation. The stand-in for the
-    generator records its arguments and copies the folder `fresh`."""
+class StandIn(unittest.TestCase):
+    """A small checkout with one specification and its two crates. The stand-in for the generator
+    records its arguments and copies the folder `fresh`."""
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = pathlib.Path(folder.name).resolve()
         (self.root / "scripts").mkdir()
-        for name in ("check-generated.py", "spec_paths.py"):
+        for name in ("check-generated.py", "other_root.py", "receipt_binary.py", "spec_paths.py"):
             shutil.copy(ROOT / "scripts" / name, self.root / "scripts")
         self.write("examples/e/config.path",
                    "spec = spec\nconfig = spec\nlib = lib\npaper = paper\nout = out\n")
@@ -121,6 +125,10 @@ class Fresh(unittest.TestCase):
                  f"Obligations: {obligations}", f"Command:    gen --check_crate {flags}spec M.cfg out",
                  f"Content:    sha256 {sha}"]
         self.write(path, "".join(f"{mark} {line}\n" for line in lines) + f"\n{code}")
+
+
+class Fresh(StandIn):
+    """What a run says of committed crates that differ from a fresh generation."""
 
     def check(self):
         """The exit code, the output and the generator's arguments of a run."""
@@ -201,6 +209,79 @@ class Fresh(unittest.TestCase):
         code, out, _ = self.check()
         self.assertEqual(code, 1, out)
         self.assertIn("the generator failed:\nbroken", out)
+
+
+class OtherRoot(StandIn):
+    """Runs from the small checkout on another repository, whose specification lies in `verify/x`
+    and whose crates lie in `crates`."""
+
+    def setUp(self):
+        super().setUp()
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.own, self.root = self.root, pathlib.Path(folder.name).resolve()
+        record_text.use_the_binary()
+        for root in (self.own, self.root):
+            (root / "conformance/refused").mkdir(parents=True)
+            (root / record_text.CHECKS).write_text("a\tb\tan error\n", encoding="utf-8")
+            (root / "conformance/pins").write_text("tla-rs = abc1\n", encoding="utf-8")
+        for name in ("x", "y"):
+            self.write(f"verify/{name}/config.path", "spec = spec\nconfig = config\nlib = lib\n"
+                       "paper = paper\nout = out\n")
+        self.command = "gen --sizes=old/config/P.cfg verify/x/spec old/config/M.cfg crates"
+        for crate in ("core", "core_check"):
+            for place in ("crates", "target/crates", ".hidden"):
+                self.recorded(f"{place}/{crate}")
+
+    def recorded(self, crate):
+        """Writes a crate that names the command of this repository."""
+        self.generated(f"{crate}/Cargo.toml", "[package]\n", "#")
+        self.generated(f"{crate}/src/lib.rs", "fn f() {}\n")
+        file = self.root / crate / "Cargo.toml"
+        lines = file.read_text(encoding="utf-8").split("\n")
+        file.write_text("\n".join(f"# Command:    {self.command}" if "Command:" in line else line
+                                  for line in lines), encoding="utf-8")
+
+    def check(self, *folders):
+        run = subprocess.run([sys.executable, self.own / "scripts/check-generated.py", "--root",
+                              self.root, *folders],
+                             env={**os.environ, "ULTRASTATE_GENERATOR": str(self.own / "gen")},
+                             capture_output=True, text=True, check=False)
+        calls = self.own / "calls"
+        return run.returncode, run.stdout, calls.read_text().splitlines() if calls.exists() else []
+
+    def test_its_crates_from_the_specification_their_command_names(self):
+        code, out, calls = self.check()
+        self.assertEqual(code, 0, out)
+        self.assertEqual([line.split(":")[0] for line in out.splitlines()],
+                         ["crates/core", "crates/core_check"])
+        self.assertEqual(out.count("hashes and regeneration match"), 2)
+        x = self.root / "verify/x"
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(calls[0].startswith(f"--sizes={x}/config/P.cfg --skip_obligations "
+                                            f"{x}/spec {x}/config/M.cfg "), calls)
+
+    def test_a_folder_below_it(self):
+        self.assertEqual(self.check("crates")[0], 0)
+        self.assertEqual(self.check("examples")[:2],
+                         (1, "no generated crates under examples\n"))
+
+    def test_no_specification_the_command_names(self):
+        shutil.rmtree(self.root / "verify/x")
+        code, out, _ = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("crates/core/Cargo.toml: no config.path above the crate, and none names the "
+                      "specification verify/x/spec", out)
+
+    def test_other_refused_errors_or_another_pin_stop_it(self):
+        self.write(record_text.CHECKS, "a\tb\tan error \n")
+        self.write("conformance/pins", "tla-rs = abc2\n")
+        self.assertEqual(self.check(), (1, "\n".join([
+            f"{record_text.CHECKS} in {self.root} differs from the one in {self.own}",
+            f"{self.root} pins tla-rs = abc2, {self.own} pins tla-rs = abc1", ""]), []))
+        (self.root / record_text.CHECKS).unlink()
+        self.assertIn(f"{self.root} has no {record_text.CHECKS}; copy it from {self.own}",
+                      self.check()[1])
 
 
 if __name__ == "__main__":
