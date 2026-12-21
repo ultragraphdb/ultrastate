@@ -1,0 +1,21 @@
+openspec/changes/add-rocq-proof-gate/design.md
+  s_43e831c6b336f8::t_b76bea6e194d64 43-44,46-56,64-65
+openspec/changes/add-rocq-proof-gate/proposal.md
+  s_43e831c6b336f8::t_5975e0396eba38 63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e680cfbae7b292baf5ccd389cc13bc8686fafd7b",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "unknown"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
