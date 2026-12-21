@@ -1123,8 +1123,11 @@ version = "0.1.0"
 dependencies = [
  "paxos_single",
  "paxos_single_check",
+ "proc-macro2",
+ "quote",
  "regex",
  "sha2",
+ "syn 2.0.119",
  "tla-tools-resolve",
  "tla-tools-value",
  "ultrastate_tla",

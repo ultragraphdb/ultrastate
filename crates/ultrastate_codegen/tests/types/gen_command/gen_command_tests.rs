@@ -176,6 +176,9 @@ fn replays_the_sizes_from_the_repository_root() {
 
     let plain = parse(&["--folder_out_name=p", "s", "c", "o"]).unwrap();
     assert_eq!((plain.sizes(), plain.storage()), (None, IntStorage::Signed));
+    assert!(!plain.steps_in_place());
+    let in_place = parse(&["--in_place", "--folder_out_name=p", "s", "c", "o"]).unwrap();
+    assert!(in_place.steps_in_place());
 }
 
 #[test]

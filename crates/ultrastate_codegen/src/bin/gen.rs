@@ -7,7 +7,8 @@
 //!
 //! ```text
 //! gen [--multiple_out_files] [--skip_obligations] [--obligation_budget=<n>] [--check_crate]
-//!     [--unsigned] [--sizes=<config>] --folder_out_name=<name> <spec folder> <model config> <out folder>
+//!     [--unsigned] [--sizes=<config>] [--in_place] --folder_out_name=<name> \
+//!     <spec folder> <model config> <out folder>
 //! ```
 //!
 //! It checks the model's obligations, then writes the crate `<out folder>/<name>`: one
@@ -22,7 +23,9 @@
 //! the integer constants `<config>` gives, up to `i64`: the sizes of the program. A set written `a..b`
 //! takes the sizes; a definition that depends on a resized constant in another way is refused. A
 //! check crate explores the model, so with `--check_crate` the sizes are those of `<model config>`,
-//! which may name itself: `--sizes=<model config>`.
+//! which may name itself: `--sizes=<model config>`. With `--in_place` the crate also holds
+//! `step_in_place`, which changes the node where it lies and gives the output alone; the check crate
+//! compares it with `step` on every pair of node and event it checks `step` on.
 
 use std::process::ExitCode;
 

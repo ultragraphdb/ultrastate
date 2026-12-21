@@ -23,6 +23,7 @@ mod generated_cluster;
 mod generated_crate;
 mod generated_file;
 mod generator;
+mod in_place;
 pub(crate) mod index_names;
 mod int_range;
 mod int_storage;

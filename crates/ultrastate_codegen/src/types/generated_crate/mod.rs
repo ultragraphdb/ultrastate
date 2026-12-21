@@ -133,6 +133,12 @@ impl GeneratedCrate {
         &self.subject
     }
 
+    /// Whether the crate also steps in place, through `step_in_place`.
+    #[must_use]
+    pub fn steps_in_place(&self) -> bool {
+        self.fns.iter().any(|f| f.name() == "step_in_place")
+    }
+
     /// Whether the crate is laid out one module per type and arm.
     #[must_use]
     pub fn is_multiple(&self) -> bool {

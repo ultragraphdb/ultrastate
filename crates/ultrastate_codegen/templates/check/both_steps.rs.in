@@ -1,0 +1,20 @@
+//! `step_in_place` held to `step`.
+
+use __CORE__::{step, step_in_place, Event, Node, NodeOut};
+
+/// What `step` gives on `node` taking `event`.
+///
+/// # Errors
+/// The difference, when `step_in_place` leaves another node or gives another output.
+pub(crate) fn both_steps(node: Node, event: Event) -> Result<NodeOut, String> {
+    let given = step(node, event);
+    let mut changed = node;
+    let out = step_in_place(&mut changed, event);
+    if (changed, out) == (given.node(), given.out()) {
+        return Ok(given);
+    }
+    Err(format!(
+        "step_in_place and step disagree\nnode: {node:?}\nevent: {event:?}\nin place: \
+         {changed:?}\n  and {out:?}\nstep: {given:?}"
+    ))
+}

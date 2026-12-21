@@ -8,6 +8,7 @@ mod check_crate_combine;
 mod check_crate_decode;
 mod check_crate_decode_root;
 mod check_crate_files;
+mod check_crate_in_place;
 mod check_crate_machine;
 mod check_crate_model;
 mod check_crate_root;

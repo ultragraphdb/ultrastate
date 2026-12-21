@@ -13,11 +13,13 @@ mod generator_widen;
 use ultrastate_tla::{SubsetCheck, TlaModel, TlaModule};
 
 use self::generator_widen::widened;
+use crate::types::generated_crate::CrateItems;
+use crate::types::in_place::{InPlace, OUT};
 use crate::types::type_table::MOST_LISTED;
 use crate::utils::modules::module_file;
 use crate::{
-    CrateSubject, GenError, GeneratedCrate, IntStorage, Printer, RustType, TypeField, TypeKind,
-    TypeTable,
+    CrateSubject, GenError, GeneratedCluster, GeneratedCrate, IntStorage, Printer, RustType,
+    TypeField, TypeKind, TypeTable,
 };
 
 /// The generator: the crate of a `TLA-core` node specification's model. It prints `Step(s, e)`
@@ -29,6 +31,7 @@ pub struct Generator<'m> {
     model: &'m TlaModel,
     multiple: bool,
     storage: IntStorage,
+    in_place: bool,
 }
 
 impl<'m> Generator<'m> {
@@ -39,6 +42,7 @@ impl<'m> Generator<'m> {
             model,
             multiple,
             storage: IntStorage::Signed,
+            in_place: false,
         }
     }
 
@@ -46,6 +50,13 @@ impl<'m> Generator<'m> {
     #[must_use]
     pub fn with_storage(self, storage: IntStorage) -> Self {
         Self { storage, ..self }
+    }
+
+    /// This generator, whose crate also steps in place if `in_place`: `step_in_place` changes the
+    /// node where it lies.
+    #[must_use]
+    pub fn with_in_place(self, in_place: bool) -> Self {
+        Self { in_place, ..self }
     }
 
     /// The crate's items. The module that defines `Step` must pass the subset check of a node
@@ -118,6 +129,9 @@ impl<'m> Generator<'m> {
         )?;
         items.cluster = cluster;
         items.omitted = omitted;
+        if self.in_place {
+            add_in_place(printer.table(), &mut items)?;
+        }
         if self.storage == IntStorage::Unsigned {
             check_stored(printer.table())?;
             items = widened(items)?;
@@ -194,6 +208,38 @@ impl<'m> Generator<'m> {
     fn has_variables(&self) -> bool {
         !self.model.module().spec().variables.is_empty()
     }
+}
+
+/// Adds `step_in_place`, the functions it calls and the type `Out` it gives to `items`, whose types
+/// are those of `table`.
+///
+/// # Errors
+/// [`GenError::Unsupported`] when `Step` gives another record than of `node` and `out`, or the
+/// specification gives a name that `--in_place` does.
+fn add_in_place(table: &TypeTable, items: &mut CrateItems) -> Result<(), GenError> {
+    let refuse = |what: String| Err(GenError::unsupported(what, None));
+    let name = "NodeOut";
+    let fields = table.struct_fields(name).unwrap_or_default();
+    let field = |wanted: &str| fields.iter().find(|field| field.name() == wanted);
+    let (Some(_), Some(out), 2) = (field("node"), field("out"), fields.len()) else {
+        return refuse(
+            "a Step that gives another record than [node, out], with --in_place".to_owned(),
+        );
+    };
+    let cluster_types = items.cluster.iter().flat_map(GeneratedCluster::types);
+    if (items.types.iter().chain(cluster_types)).any(|item| item.name() == OUT) {
+        return refuse(format!(
+            "a type {OUT}, the name --in_place gives the output"
+        ));
+    }
+    let code = format!(
+        "/// What `step_in_place` gives: the field `out` of a `{name}`.\npub type {OUT} = {};\n",
+        out.ty().storage_type()?
+    );
+    items.aliases.push((OUT.to_owned(), code));
+    let derived = InPlace::derive(&items.fns, name, items.small_node)?;
+    items.fns.extend(derived);
+    Ok(())
 }
 
 /// Refuses a struct field that may hold a negative integer, which an unsigned `Int` does not store.

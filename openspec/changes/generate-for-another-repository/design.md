@@ -112,8 +112,18 @@ field beside 65,536 times saves nothing.
 ### D4 The step in place
 
 `step_in_place(&mut Node, Event) -> Out` is the same arms as `step`, written to assign the fields they change instead of
-building a new node; `Out` is `NodeOut` without the node. `step` stays and is what the checks compare with tla-rs; a
-generated test compares the two on every node and event the check crate builds. The option `--in_place` turns it on.
+building a new node; `Out` is `NodeOut` without the node. `step` stays and is what the checks compare with tla-rs. The
+option `--in_place` turns it on.
+
+The generator derives it from the functions of `step`: a function that gives a `NodeOut` gets a version that takes
+`&mut Node`, and one that reads a node gets a version that takes `&Node`. A field that an update reads after writing it
+is read before the first update. A next node without a form of its own, such as one bound by a `LET`, is computed as
+`step` computes it and assigned whole, which copies the node; the table of longshore's pilot has none.
+
+Wherever the check crate compares `step` with tla-rs, it also compares `step_in_place` with `step`: on every pair an
+exploration applies, and on every pair the obligations admit. The generated tests of the check crate run the first,
+bounded. `ultrastate_reads` analyses `step` alone, so for a pair that no check builds, the agreement of the two rests on
+the derivation.
 
 ### D5 The standalone manifest
 

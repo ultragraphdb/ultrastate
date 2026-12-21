@@ -14,8 +14,12 @@ name = "gen"
 path = "src/bin/gen.rs"
 
 [dependencies]
+proc-macro2 = "1"
+quote = "1"
 regex.workspace = true
 sha2.workspace = true
+# The parser of the functions that `--in_place` derives the step in place from.
+syn = { version = "2", features = ["extra-traits", "full", "visit", "visit-mut"] }
 tla-tools-resolve.workspace = true
 tla-tools-value.workspace = true
 ultrastate_tla.workspace = true
@@ -121,6 +125,12 @@ path = "tests/types/check_crate/check_crate_unsigned_tests.rs"
 [[test]]
 name = "check_crate_sizes_run_tests"
 path = "tests/types/check_crate/check_crate_sizes_run_tests.rs"
+
+# A process of its own: it builds the cores that step in place in a workspace of their own and holds
+# them to `tla-rs`.
+[[test]]
+name = "check_crate_in_place_tests"
+path = "tests/types/check_crate/check_crate_in_place_tests.rs"
 
 [lints]
 workspace = true

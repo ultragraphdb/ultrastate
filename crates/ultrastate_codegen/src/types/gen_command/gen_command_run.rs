@@ -57,6 +57,7 @@ impl GenCommand {
         let printed = resized.as_ref().unwrap_or(&model);
         let generated = Generator::new(printed, self.is_multiple())
             .with_storage(self.storage())
+            .with_in_place(self.steps_in_place())
             .generate()?;
         let source = canonical(generated.source_file())?;
         if !source.starts_with(&spec_dir) {

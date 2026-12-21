@@ -236,8 +236,8 @@ impl CheckCrate<'_> {
         for (path, body) in generated {
             add(&path, body);
         }
-        for (path, text) in TEMPLATES {
-            add(path, self.substitute(text));
+        for (path, text) in TEMPLATES.into_iter().chain(self.in_place_file()) {
+            add(path, self.substitute(&self.in_place(path, text)));
         }
         for (path, text) in TEST_TEMPLATES {
             files.push(GeneratedFile::new(

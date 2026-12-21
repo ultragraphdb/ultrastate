@@ -14,7 +14,7 @@ use crate::{GenError, IntStorage};
 /// How `gen` is called.
 pub(crate) const USAGE: &str = "usage: gen [--multiple_out_files] [--skip_obligations] \
 [--obligation_budget=<n>] [--check_crate] [--unsigned] [--sizes=<config>] \
---folder_out_name=<name> <spec folder> <model config> <out folder>";
+[--in_place] --folder_out_name=<name> <spec folder> <model config> <out folder>";
 
 /// A run of `gen`, as its command line gives it: the flags, the folder that holds the module
 /// defining `Step`, the model's configuration, and the existing folder that receives the crate
@@ -27,6 +27,7 @@ pub struct GenCommand {
     budget: u64,
     check_crate: bool,
     unsigned: bool,
+    in_place: bool,
     sizes: Option<PathBuf>,
     crate_name: String,
     spec_dir: PathBuf,
@@ -36,7 +37,8 @@ pub struct GenCommand {
 
 impl GenCommand {
     /// The run `args` describe: flags (`--multiple_out_files`, `--skip_obligations`,
-    /// `--obligation_budget=<n>`, `--check_crate`, `--unsigned`, `--sizes=<config>`, `--folder_out_name=<name>`) in any position,
+    /// `--obligation_budget=<n>`, `--check_crate`, `--unsigned`, `--sizes=<config>`, `--in_place`,
+    /// `--folder_out_name=<name>`) in any position,
     /// then the spec folder, the model config and the out path.
     ///
     /// # Errors
@@ -51,6 +53,7 @@ impl GenCommand {
         let mut budget = ObligationSettings::new().budget();
         let mut check_crate = false;
         let mut unsigned = false;
+        let mut in_place = false;
         let mut sizes = None;
         let mut crate_name = None;
         for flag in &flags {
@@ -66,6 +69,8 @@ impl GenCommand {
                 check_crate = true;
             } else if flag == "--unsigned" {
                 unsigned = true;
+            } else if flag == "--in_place" {
+                in_place = true;
             } else if let Some(path) = flag.strip_prefix("--sizes=") {
                 sizes = Some(PathBuf::from(path));
             } else if let Some(name) = flag.strip_prefix("--folder_out_name=") {
@@ -101,6 +106,7 @@ impl GenCommand {
             budget,
             check_crate,
             unsigned,
+            in_place,
             sizes,
             crate_name,
             spec_dir: PathBuf::from(spec_dir),
@@ -142,6 +148,12 @@ impl GenCommand {
         } else {
             IntStorage::Signed
         }
+    }
+
+    /// Whether the crate also steps in place.
+    #[must_use]
+    pub fn steps_in_place(&self) -> bool {
+        self.in_place
     }
 
     /// The file that gives the sizes the crate is printed for, if not the model's: `--sizes`.

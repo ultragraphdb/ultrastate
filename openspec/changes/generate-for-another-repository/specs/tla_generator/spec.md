@@ -66,12 +66,16 @@ With `--unsigned` the generator SHALL store integers in the narrowest unsigned t
 
 ### Requirement: The step in place
 With `--in_place` the generator SHALL also write `step_in_place(&mut Node, Event) -> Out`, which changes the node where
-it lies and gives the output `step` gives, and a test in the check crate SHALL compare the two on every node and event
-it builds.
+it lies and gives the output `step` gives, and the check crate SHALL compare the two on every pair of node and event on
+which it compares `step` with tla-rs.
 
 #### Scenario: Both steps agree
 - **WHEN** the check crate's tests run on a core generated with `--in_place`
-- **THEN** for every node and event, `step_in_place` leaves the node `step` returns and gives the same output
+- **THEN** for every pair of node and event they apply, `step_in_place` leaves the node `step` returns and gives the same output
+
+#### Scenario: A step in place that differs
+- **WHEN** a test plants a missing assignment in `step_in_place`
+- **THEN** the check crate's modes `steps` and `obligation_steps` fail and name the node and the event
 
 ### Requirement: A manifest that stands alone
 With `--manifest=standalone` the generator SHALL write manifests that inherit nothing from the host's workspace: they

@@ -216,13 +216,13 @@ impl<'c> Layout<'c> {
             "`step`: a {}'s next state and outgoing message for one event, one module per event.",
             g.subject().noun()
         );
-        let step_code = in_group(FnGroup::Step).map(FnItem::code).collect();
+        let step_code: Vec<&str> = in_group(FnGroup::Step).map(FnItem::code).collect();
         mods.push(ModFile::new(
             &["step"],
             true,
             &step_doc,
             in_group(FnGroup::Step).map(named).collect(),
-            step_code,
+            step_code.join("\n"),
         ));
         for f in in_group(FnGroup::Arm) {
             let module = f
