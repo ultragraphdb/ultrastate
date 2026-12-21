@@ -1,56 +1,48 @@
-## 1. Prerequisites and the Rocq record
+## 1. The library and the measurement
 
-- [ ] 1.0 `add-receipt-binary` is archived (the record format, hashes and comparison)
-- [ ] 1.1 The shared Rocq library is extracted from `experiments/rocq/lib/` and has its place in the repository
-- [ ] 1.2 The Rocq record: one line per lemma file, one per shared library file, the Rocq version, the refused proofs
-  list, sealed
-- [ ] 1.3 `rocq-known FILE --library DIR` and `rocq-record FILE`, dropping lines of lemma files that no longer exist
-- [ ] 1.4 Tests: an unchanged lemma known, a changed tactic makes every lemma new, a changed, added or removed library
-  file makes every lemma new, another Rocq version, a stricter proofs list, nothing recorded for a failed or capped
-  compile
-- [ ] 1.5 `rocq-version` at the root (`9.3.1`) and an empty `rocq-axioms.txt`
+- [ ] 1.1 The shared library from the experiment in `rocq/lib/`; `rocq-version` (`9.3.1`), an empty `rocq-axioms.txt`, and
+  the rules of translation in `rocq/README.md` (D2, D10)
+- [ ] 1.2 `raft_transfer`'s `Spec.v` and a first `Exec.v` with its equivalence lemmas, the general part in the library (D2)
+- [ ] 1.3 Measure how many cases of `Step` and `Next` Rocq computes in a minute; settle the limits in the design
 
-## 2. Planning and skipping
+## 2. The translation check
 
-- [ ] 2.1 Find the lemmas of a proof folder and their attempts in `attempt<n>` order
-- [ ] 2.2 Hash the library once per run; skip each lemma with a current recorded attempt
-- [ ] 2.3 `--only FILE…` restricts a run to named lemmas
-- [ ] 2.4 Tests: nothing changed starts no Rocq; one changed lemma runs alone; a library change runs all; a recorded
-      later attempt skips the earlier one
+- [ ] 2.1 `rocq_cases`: types to Rocq terms by the rules, `InitNode` and `Step` cases (D2)
+- [ ] 2.2 `Init`, `Next` with the network and the history variables, and the properties on chosen states
+- [ ] 2.3 The refusals of cases that tell nothing: arms, actions, properties, conjuncts, one value of a constant
+- [ ] 2.4 Tests that plant each error of the translation listed in D11 and see the comparison fail
 
-## 3. Capped runs
+## 3. The record
 
-- [ ] 3.1 Run `rocq compile` in its own process group, output into the build folder, library compiled first
-- [ ] 3.2 The monitor: memory of each group by one `ps` sample for all groups, time per job, kill of the group
-- [ ] 3.3 Kill every running group on SIGINT and SIGTERM
-- [ ] 3.4 `--jobs`, `--memory-mb`, `--seconds`, `--build`
-- [ ] 3.5 Tests with a stand-in command for Rocq: memory cap, time cap, a child that forks, interruption leaves nothing
+- [ ] 3.1 The Rocq record: its named lines, its sealing, and what makes a lemma known (D6)
+- [ ] 3.2 `check` and `stale` compare Rocq records, with `--library`; a specification is proved only when all parts are
+  current
+- [ ] 3.3 Tests: each named thing changed, added or removed; a changed specification reruns the comparison and no lemma
 
-## 4. Acceptance and recording
+## 4. Capped runs
 
-- [ ] 4.1 The assumption probe: `Print Assumptions <lemma>`, closed or only listed axioms
-- [ ] 4.2 Record after each accepted lemma; drop lines of vanished files at the end
-- [ ] 4.3 The version check against `rocq-version`, exit 2 on mismatch
-- [ ] 4.4 The report and the exit status (0, 1, 2)
-- [ ] 4.5 Tests: Admitted is `open`; an axiom outside the list is `open`; a listed axiom is accepted; refused and capped
-      lemmas leave the record unchanged
+- [ ] 4.1 A job as a process group led by a shell that ends it when the gate's pipe closes (D8)
+- [ ] 4.2 The monitor: memory of all groups by one `ps`, time per job, `--jobs`, `--memory-mb`, `--seconds`, `--build`
+- [ ] 4.3 Tests with a stand-in for Rocq: each cap, a job that forks, the gate ended by SIGINT and by SIGKILL
 
-## 5. Planted errors
+## 5. The gate
 
-- [ ] 5.1 Fixtures in `conformance/fixtures/rocq/`: a false lemma, an `Admitted` lemma, an `Axiom`, a memory cap, a time
-      cap
-- [ ] 5.2 Their lines in `conformance/refused/proofs.txt`; `gate --self-test`
-- [ ] 5.3 Plant each error against a weakened gate and see the self-test fail (CLAUDE.md, closing a hole in a check)
+- [ ] 5.1 Planning: the version check, the library compiled once, attempts in order, known lemmas skipped, `--only`
+- [ ] 5.2 Acceptance by `Print Assumptions`, and the record written after each accepted lemma (D5)
+- [ ] 5.3 The gate's statements for `Exec.v` and the theorem, and `spec.txt` (D2, D4)
+- [ ] 5.4 The report and the exit status: 0 proved, 1 not proved, 2 could not run
+- [ ] 5.5 `conformance/fixtures/rocq/`, `conformance/refused/rocq.txt` and `gate --self-test`; each case passes a gate
+  without its check (D11)
 
-## 6. External repositories and wiring
+## 6. The first specification, other repositories, wiring
 
-- [ ] 6.1 `--root` and `--library`; a test that a run on another root writes only there and in the build folder
-- [ ] 6.2 `scripts/rocq-gate.sh` and a make target; a CI workflow on proof folders whose record is not current
-- [ ] 6.3 Docs: running the gate in UltraState and from a pinned install in another repository
+- [ ] 6.1 `raft_transfer` proved by the gate: comparison, lemmas, theorem, record; a second run starts no Rocq
+- [ ] 6.2 `--root` and `--library`, with a test on a scratch repository; `scripts/other_root.py` knows the new list
+- [ ] 6.3 `scripts/rocq-gate.sh`, a make target, and a CI workflow for records that are not current
+- [ ] 6.4 Documentation: the gate, what a record claims and what it does not, and the steps in
+  `docs/another_repository.md`
 
-## 7. Migration and verification
+## 7. Finish
 
-- [ ] 7.1 Copy the experiment's single-decree Paxos lemmas into `examples/paxos/paxos_single/proof/rocq/attempt1|2/` and
-      compare the gate's outcomes with the experiment's driver; a second run skips every lemma
-- [ ] 7.2 Coverage of the gate near 100%; `scripts/mutants.sh` on the skipping, the caps and the acceptance
-- [ ] 7.3 `make format && make fix && make build`; `make test` left to CI
+- [ ] 7.1 Mutation testing of the skipping, the caps, the acceptance and the choice of cases
+- [ ] 7.2 `make format && make fix && make build`; `make test` left to CI

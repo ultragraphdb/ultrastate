@@ -1,137 +1,207 @@
 ## Context
 
-The TLA+ to Rocq experiment (`experiments/rocq/` on `explore-rocq-from-tla`) proves a protocol with one lemma file per
-invariant conjunct and event kind: 315 lemmas for single-decree Paxos, 270 for Multi-Paxos. Each file is self-contained
-(translation, invariant, tactic, lemma) except for the shared Rocq library, which it imports. Its driver, `hybrid.py`,
-does two jobs: it writes the lemma files, and it runs them, six at a time, each through `capped.sh` (4 GB, 300 s over the
-process tree). Lessons from the experiment that this design keeps:
+The experiment proves a protocol with one lemma file per invariant conjunct and event kind: 360 for single-decree Paxos,
+270 for Multi-Paxos. Its translations follow fixed rules and were written by hand. Lessons that this design keeps:
 
 - a capped lemma is unknown, not false; recording it as refused once threw away true invariants;
 - stopping the driver left Rocq workers running until the cap followed the whole process tree;
-- load from other work on the machine made the wall-clock cap stop lemmas that prove alone;
-- escalation helps: a lemma tried first with few hypotheses, then with the full invariant, proves more and faster.
+- load from other work made the wall-clock cap stop lemmas that prove alone;
+- a lemma tried first with few hypotheses, then with the full invariant, proves more and faster.
 
-`add-receipt-binary` gives the record format, its hashes and its comparison. This change adds the Rocq record
-(`proof/rocq.receipt.md`, `rocq-known`, `rocq-record`) and the runner around it.
+UltraState already ties generated Rust to its specification: `tla-rs` evaluates the specification, and the check crate
+compares. The translation check does the same for Rocq.
 
 ## Goals / Non-Goals
 
 **Goals:**
-- An unchanged lemma never runs again: in a local run, in CI, and in an external repository.
-- Every run of Rocq is capped in memory and time, and a stopped gate leaves no Rocq process behind.
-- Nothing is recorded that Rocq did not accept, and nothing accepted rests on an unlisted axiom or an `Admitted`.
-- Works in an external repository from a pinned install, with no Python.
+- A record of a Rocq proof means: this theorem, about this translation, which agrees with this TLA+ specification on every
+  case compared.
+- An unchanged lemma never runs again.
+- Nothing is recorded that Rocq did not accept, or that rests on an unlisted axiom or an unfinished proof.
+- Every run of Rocq is capped, and a gate that ends for any reason leaves no Rocq process behind.
+- It works for another repository, without Python in the gate.
 
 **Non-Goals:**
-- Writing lemma files. The generator emits them; the experiment's `hybrid.py` does it until then.
-- The TLAPS proofs: `proof-gate.py` keeps them until they are retired.
-- Choosing invariants or tactics.
+- Writing translations, invariants, tactics or lemma files.
+- A proof that the translation is right at every size (see D3).
+- The TLAPS proofs.
 
 ## Decisions
 
-**Rocq records.** One record per proof folder, `proof/rocq.receipt.md`, in the same format: a line
-`- Lemma \`<file name>\`: \`<sha256 of the file>\`` per proved lemma, a line `- Version \`rocq\`: \`<version>\``, the
-SHA-256 of `conformance/refused/proofs.txt`, a line `- Library \`<path>\`: \`<sha256>\`` per file of the shared Rocq
-library, and the sealing line. A lemma file holds its translation, invariant definitions and statement, and imports the
-shared library (constructs such as finite sets, majorities and `CHOOSE`, the generic tactic, protocol-family lemmas), so
-its key is its own hash together with the library's: changing one conjunct makes only its lemmas new, and changing any
-library file makes every lemma new. Taking the whole library, not the files a lemma happens to import, is deliberate: it
-costs reruns when the library changes, and in exchange no change below a lemma can leave it recorded as proved.
-`rocq-known` compares the file's hash, every library file's hash and the installed Rocq version (`rocq --version`) with
-the record; the library folder is given with `--library DIR` and every `.v` file below it counts, in sorted order. `rocq-record` is called by the gate only after `rocq compile` exited 0;
-nothing records a failure or a cap, since a capped proof is unknown, not false. A changed Rocq version makes every entry
-stale.
+### D1 The files of a proof
 
-**A command of `ultrastate_receipts`, not a new crate.** The gate's skip and record steps are the record code itself;
-as a command it calls them as functions, with no second binary to pin. The command lives in its own module tree
-(`src/types/gate/`, `src/bin/` dispatch), so the receipt code does not grow into it. Alternative: a sibling crate
-`ultrastate_rocq` depending on `ultrastate_receipts`; rejected for now because an external repository would pin and
-install two binaries. It can split later without changing the command line.
-
-**Layout of a proof folder.**
 ```
-proof/rocq/attempt1/L_S5_StartPolling.v     first attempt of each lemma
-proof/rocq/attempt2/L_S5_StartPolling.v     a later attempt, only where the generator writes one
-proof/rocq.receipt.md                       the record (add-receipt-binary)
+proof/rocq/Spec.v                   the translation: constants, types, Step, Init, Next, the properties
+proof/rocq/Exec.v                   the executable form of Init, Next and the properties, proved equivalent
+proof/rocq/Cases.v                  generated: what tla-rs finds on small models
+proof/rocq/attempt1/<Lemma>.v       the first attempt of each lemma
+proof/rocq/attempt2/<Lemma>.v       a later attempt, only where one is written
+proof/rocq/Safety.v                 the theorem, from the lemmas
+proof/rocq/spec.txt                 the configurations of the cases, the properties and the assumptions on constants
+proof/rocq/rocq.receipt.md          the record
 ```
-A lemma is the file name; its attempts are the folders `attempt<n>` in numeric order. The gate tries a lemma's attempts in
-order and stops at the first that Rocq accepts. A lemma counts as proved, and is skipped, when any of its attempt files is
-recorded with its current hash. This keeps the experiment's escalation without the gate knowing what an attempt contains,
-and an attempt that failed once does not run again once a later attempt is recorded.
 
-**Skipping.** Before any run, the gate hashes the shared library folder once and asks the record, per lemma, whether an
-attempt is current (the `rocq-known` logic: file hash, every library file's hash, Rocq version). A run where nothing
-changed compiles nothing and exits 0 within seconds.
+There is one `Spec.v`, which every other file imports. The experiment copied the translation into each lemma file; then
+nothing says that the text compared is the text proved, and no theorem can use the lemmas, as each copy declares types of
+its own.
 
-**Caps over a process group.** Each `rocq compile` starts in its own process group (`CommandExt::process_group(0)`). A
-monitor samples the group's resident memory every 200 ms and kills the whole group (`kill(-pgid, SIGKILL)`) above the
-memory cap or past the time cap. Memory is read with `ps -o rss= -g <pgid>` on macOS and Linux, which needs no platform
-code and no `libc`; one `ps` per running job per sample costs well under the cap's resolution. On SIGINT or SIGTERM the
-gate kills every running group before it exits. Defaults: 4096 MB and 300 s, set with `--memory-mb` and `--seconds`.
-Alternative: `setrlimit` in the child; rejected because macOS does not enforce `RLIMIT_AS`, and a limit does not reach
-workers that Rocq might start in another way.
+### D2 How the translation is compared
 
-**Parallelism.** `--jobs N`, default half the available cores. The time cap is wall-clock, so a loaded machine can stop a
-lemma that proves alone; the report says which lemmas were capped so a rerun of only those (`--only FILE…`) settles it.
+`gen`'s crate gains the binary `rocq_cases <spec folder> <config>... <out>`. It reads the specification as `gen` does, has
+`tla-rs` evaluate it at each configuration, and writes `Cases.v`: the cases, the expected results, and a lemma that a
+Boolean function over all of them is true, proved by computation in Rocq's kernel. It never reads `Spec.v`, so an error
+there cannot shape the cases. It compares
 
-**Version check.** The repository pins the Rocq version in `rocq-version` at its root, one line (`9.3.1`). The gate
-compares `rocq --version` with it before running anything and refuses to run on a mismatch. The record holds the
-version too, so a changed pin makes every lemma new.
+- `InitNode` for every node;
+- `Step` on pairs of node and event: all of them while they number at most 200,000, else a seeded sample;
+- `Init`: that the specification's initial states are the translation's;
+- `Next`: for each chosen cluster state, that both sides give the same set of successors, with the network and every
+  history variable;
+- each property named in `spec.txt`: its truth value on each chosen state.
 
-**Accepted means closed.** `rocq compile` exits 0 on a file whose lemma ends in `Admitted`, or that declares an
-`Axiom`. So after a lemma compiles, the gate compiles a probe that imports it and runs `Print Assumptions <lemma>`, and
-accepts the lemma only when the output is "Closed under the global context" or lists only axioms named in
-`rocq-axioms.txt` at the root (empty by default). The lemma's name is its file name. Only then is it recorded.
-Alternative: scanning the text for `Admitted`; rejected because comments, notations and the library would defeat it.
+The names and shapes in `Cases.v` come from the TLA+ types and the rules of translation: a record is `mk<Name>` with its
+fields in order, a tagged union an inductive with one constructor a tag, a string set an inductive, a function an
+application compared at every element of its domain. These rules are written down in `rocq/README.md`. A translation that
+does not follow them does not compile with its cases, and is refused.
 
-**Build output stays out of the checkout.** The library and each lemma compile into a build folder (`--build DIR`,
-default `target/rocq/` under the root), never beside the sources, so `.vo` files are neither committed nor hashed.
+**Prop and computation.** `Spec.v` states sets and `Next` as propositions, which proofs need and Rocq cannot compute.
+`Exec.v` gives the executable form, over states whose sets are lists: `init_x`, `next_x : State_x -> list State_x` and one
+Boolean function for each property. It also proves, for every size, that they agree with `Init`, `Next` and the properties
+of `Spec.v`. The gate writes the statements of these lemmas itself and lets Rocq check them against `Exec.v`, so an
+`Exec.v` that computes something else than `Spec.v` states is refused. It needs no trust.
 
-**Recording as it goes.** The main thread writes the record after each accepted lemma, so an interrupted run keeps what
-it proved. Lines of lemma files that no longer exist are dropped when the run ends (`rocq-record`'s rule).
+**Cases that tell something.** On reachable states every invariant is true, so an invariant translated as `True` would
+agree. So the chosen states are reachable ones and changed copies of them, with one field, message or history entry
+altered within its type. `rocq_cases` refuses to write a file unless
 
-**Report and exit status.** One line per lemma: `proved`, `known` (skipped), `refused` (Rocq's first error line),
-`open` (an assumption outside the list), `capped-memory`, `capped-time`. Exit 0 only when every lemma is proved or
-known; 1 otherwise; 2 when the gate could not run (version mismatch, missing library, bad arguments).
+- every arm of `Step` and every action of `Next` is taken in one case and not enabled in another;
+- every property is false in at least one case and true in another;
+- every conjunct of a property that `/\` joins at its top is false in a case in which the others are true, or the file
+  names that conjunct, and the gate reports it;
+- the configurations give each constant at least two values. A translation with 3 in the place of `N` agrees at `N = 3`
+  alone.
 
-**Planted errors.** Fixtures under `conformance/fixtures/rocq/<case>/` each hold a proof folder that the gate must not
-pass: a false lemma, an `Admitted` lemma, a lemma resting on an `Axiom`, a lemma that exceeds the memory cap, one that
-exceeds the time cap. `gate --self-test` runs them with small caps; each case and its expected outcome is a line in
-`conformance/refused/proofs.txt`, whose hash every Rocq record holds.
+*Alternative:* compare with the generated Rust, as the experiment did. Rejected: the Rust core holds `Step` alone, and
+the comparison with `tla-rs` has one link less.
 
-**External repositories.** `--root DIR` takes the proof folders, `rocq-version`, `rocq-axioms.txt`, the refused list and
-the build folder from DIR. The shared library is given with `--library DIR` (as for `rocq-known`); where it comes from in
-an external repository is decided in `add-receipt-binary`.
+*Alternative:* generate the translation and trust the generator. Not instead but as well, in a later change: the check
+tells whether the generator is right.
+
+### D3 What the comparison shows, and what it does not
+
+At the compared sizes, on the compared cases, the translation is the specification. For other sizes and cases it is
+evidence and no proof: TLA+ has no formal semantics here that Rocq could reason about. An error that shows only from five
+nodes on, with three and four compared, would pass. The record therefore names the configurations and the numbers of
+cases, says how many pairs of `Step` were left out, and claims no more. Generating the translation from the specification
+closes most of this gap, since one rule then covers every size.
+
+### D4 The theorem
+
+The gate writes a probe that states, from the names in `spec.txt`,
+
+```
+Check (safety : forall <constants>, <assumptions> -> forall st, Reachable st -> <Property> st).
+Print Assumptions safety.
+```
+
+where `Reachable` is the shared library's, over `Init` and `Next` of `Spec.v`. The assumptions on the constants, such as
+`0 < N` and `Buggy = false`, are the lines of `spec.txt`; the gate prints them in the record beside the specification's
+`ASSUME`s for the reader to compare. A theorem with another hypothesis does not have the stated type and is refused.
+Lemmas without a theorem are reported as `n of m lemmas`, never as a proved specification.
+
+### D5 Accepted means closed
+
+`rocq compile` exits 0 on a lemma that ends in `Admitted`, or on a file that declares an `Axiom`. So for each compiled
+lemma the gate runs `Print Assumptions`, and accepts it only when the output is `Closed under the global context` or names
+only axioms listed in `rocq-axioms.txt`, empty by default. The same holds for `Exec.v`, `Cases.v` and the theorem. A
+lemma's name is its file's name. *Alternative:* search the text for `Admitted`. Rejected: comments, notations and the
+library would defeat it.
+
+### D6 The record
+
+`rocq.receipt.md`, in the format of the other records, names by SHA-256 each module and configuration of the TLA+
+specification, `Spec.v`, `Exec.v`, `Cases.v`, `Safety.v`, `spec.txt`, each file of the shared library, each proved lemma,
+`rocq-axioms.txt` and `conformance/refused/rocq.txt`, and the versions of Rocq and `tla-rs`. It ends in the sealing line.
+
+A lemma is known, and does not run, when the record holds one of its attempts with its current hash and `Spec.v`, the
+library, the axioms, the list and Rocq's version are unchanged. Every library file counts, whether a lemma imports it or
+not: that costs reruns when the library changes, and no change below a lemma can leave it recorded as proved. A change to
+the TLA+ specification alone reruns the comparison and no lemma, as the lemmas are about `Spec.v`.
+
+The record states the specification as proved only when the comparison, `Exec.v`, every lemma the theorem uses and the
+theorem are all current. The lines of accepted lemmas are written as they come, so an interrupted run keeps them.
+
+### D7 Attempts
+
+A lemma is a file name; its attempts are the folders `attempt<n>` in numeric order. The gate stops at the first that Rocq
+accepts, and records that one. The gate need not know what an attempt contains.
+
+### D8 Caps, and no process left behind
+
+Each `rocq compile` runs in a process group of its own. The gate samples all groups with one `ps` every 200 ms and kills a
+group above the memory cap or past the time cap: 4096 MB and 300 s by default, `--memory-mb` and `--seconds`.
+
+Rust's standard library catches no signal, and the crate forbids `unsafe`. So a small `sh` leads each group, starts
+`rocq` and waits on a pipe that only the gate holds open. When the gate ends, by Ctrl-C, by an error or by `kill -9`, the
+pipe closes and the shell kills its group. *Alternative:* a signal handler. Rejected: it needs a dependency, and does not
+run on `kill -9`. *Alternative:* `setrlimit`. Rejected: macOS does not enforce `RLIMIT_AS`, and a limit holds for one
+process, not for a group.
+
+`--jobs N` defaults to half the cores. The time cap is wall-clock time, so a loaded machine can stop a lemma that proves
+alone. The report names the capped lemmas, and `--only NAME...` runs them again.
+
+### D9 A command of `ultrastate_receipts`
+
+The gate skips and records through the record code, so it is a command of the same binary, in a module tree of its own
+(`src/types/gate/`), and another repository installs one binary. `rocq_cases` needs `tla-rs` and stays in the generator's
+crate, so the receipt binary keeps its one dependency. The gate does not run `rocq_cases`: it compares the hashes of the
+specification that `Cases.v` names with the checkout, and refuses an outdated or edited file.
+
+### D10 The library, the version and other repositories
+
+The library lies in `rocq/lib/`, under the logical name `UltraState`. `rocq-version` at the root pins Rocq in one line,
+and the gate exits before running anything when `rocq --version` differs. Compiled files go to `target/rocq/` or
+`--build DIR`, never beside a source.
+
+`--root DIR` takes the proofs, the version, the axioms, the list and the build folder from another repository. `--library
+DIR` names the library there: the folder in the UltraState checkout that the repository pins for the generator and the
+scripts. `check --root` reports a record as stale, with the reason, when it finds no library to compare. The root's
+`rocq.txt` must be UltraState's byte for byte, as `scripts/other_root.py` requires of the other lists.
+
+### D11 Planted errors
+
+`conformance/fixtures/rocq/<case>/` holds small proofs that the gate must not pass, and `gate --self-test` runs them. Each
+is a line of `conformance/refused/rocq.txt` with the outcome it must have:
+
+- *in the translation:* a guard of `Step` reversed, a history variable not updated, an action missing from `Next`, an
+  additional initial state, an invariant translated as `True`, a number in the place of a constant, an `Exec.v` that
+  differs from `Spec.v`, a `Cases.v` of an older specification;
+- *in the proofs:* a false lemma, an `Admitted` lemma, an unlisted axiom, a theorem with an additional hypothesis, a
+  lemma over the memory cap, one over the time cap.
+
+The list is a file of its own: TLAPS records name `proofs.txt`, and a new line there would make every one of them stale.
 
 ## Risks / Trade-offs
 
-- [`ps` per sample is slow with many jobs] → one `ps -o pgid=,rss= -A` per sample for all groups; measured before the
-  first release.
-- [Wall-clock caps vary with load, so CI and a laptop may disagree] → only accepted lemmas are recorded, so the
-  disagreement costs a rerun, never a wrong record; CI runs with `--jobs` sized to its runner.
-- [A lemma's name must equal its file name for the assumption probe] → the generator writes them that way; the gate
-  refuses a file whose lemma it cannot find.
-- [A library axiom (for example functional extensionality) would make every lemma `open`] → it is named in
-  `rocq-axioms.txt`, deliberately and visibly.
-- [The Rocq record grows with every lemma ever proved, including lemmas whose text later changed] → `rocq-record` drops
-  entries whose file no longer exists or has another hash; the record holds only the current lemmas.
+- [`Exec.v` is work for each specification, and its lemmas may be hard] → the shared library gives the general part, for
+  sets as lists and for a cluster of nodes and messages; `raft_transfer` comes first and shows what remains.
+- [Rocq computes too slowly for many cases] → `vm_compute`, `Cases.v` split into files that run as jobs under the caps, and
+  the limit on pairs. Measured on `raft_transfer` before the format is fixed.
+- [The rules of translation are read differently by the translator and by `rocq_cases`] → the file then does not compile
+  or disagrees; it cannot agree by mistake, as the expected values are `tla-rs`'s.
+- [`tla-rs` has an error] → it would mislead this check as it would the Rust's; the conformance gate compares it with TLC.
+- [Wall-clock caps vary with load] → only accepted lemmas are recorded, so a difference costs a rerun, never a wrong record.
 
 ## Migration Plan
 
-1. After `add-receipt-binary` group 5 and the shared library are in place, add the gate behind `gate`.
-2. Run it on the experiment's single-decree Paxos folder copied into `examples/paxos/paxos_single/proof/rocq/`, and
-   compare its outcomes with the experiment's driver: the same lemmas proved, the record written, a second run skipping
-   all of them.
-3. A make target and a script (`scripts/rocq-gate.sh`) run it; a CI workflow runs it on proof folders whose record is not
-   current.
-4. `capped.sh` and the running half of `hybrid.py` are no longer used; the experiment branch keeps them as history.
+1. The library, the record, the gate and the comparison, tested on fixtures and with a stand-in for Rocq.
+2. `raft_transfer`: `Spec.v` from the experiment, `Exec.v`, the cases, the theorem, the record. Its Rocq run takes 43 s in
+   the experiment.
+3. Single-decree Paxos stays in the experiment: 9 of its 360 lemmas are open, and the run takes 23.5 minutes. Moving it is
+   a decision of its own.
+4. The experiment's branch keeps `hybrid.py` and `capped.sh` as history.
 
 ## Open Questions
 
-- Whether the gate should also run the faithfulness check (Rocq's `Step` against the generated Rust `step`), which has its
-  own record entry in the experiment's note; it is cheap but is a check of the translation, not a proof.
-- The CI runner size and `--jobs` there, decided with the first workflow run.
-- Where the Rocq record lives for an external repository whose proofs are not under `proof/`; the first user (Longshore)
-  decides.
-- Where the shared Rocq library lives in UltraState, and how an external repository pins it; decided when it is
-  extracted from the experiment.
+- The number of cases and the sizes that Rocq computes in reasonable time; settled by the measurement on `raft_transfer`.
+- The runner and `--jobs` in CI, settled with the workflow's first run.

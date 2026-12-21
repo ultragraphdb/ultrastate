@@ -1,85 +1,99 @@
 ## ADDED Requirements
 
+### Requirement: A specification is proved by its theorem
+The gate SHALL report and record a specification as proved only when its translation agrees with the TLA+ specification,
+and Rocq accepts the theorem, as the gate states it, that every state reachable from `Init` by `Next` satisfies the
+property. The assumptions on the constants SHALL be those that `spec.txt` lists, and the record SHALL print them.
+
+#### Scenario: Lemmas without a theorem
+- **WHEN** every lemma of a folder is proved and there is no theorem
+- **THEN** the gate reports the number of lemmas proved, does not call the specification proved, and exits 1
+
+#### Scenario: An additional hypothesis
+- **WHEN** the theorem assumes something that `spec.txt` does not list
+- **THEN** the gate refuses it
+
+#### Scenario: A wrong translation
+- **WHEN** every lemma and the theorem are proved and the comparison fails
+- **THEN** the gate does not call the specification proved, and exits 1
+
 ### Requirement: Unchanged lemmas never run again
-The gate SHALL skip every lemma for which an attempt file is recorded as proved with its current SHA-256, the current
-SHA-256 of every file of the shared Rocq library, and the installed Rocq version, and SHALL NOT start Rocq for it.
+The gate SHALL skip every lemma of which the record holds an attempt with its current SHA-256, while `Spec.v`, every file
+of the shared library, the listed axioms, the list of refused errors and Rocq's version are those the record names. It
+SHALL NOT start Rocq for such a lemma.
 
 #### Scenario: Nothing changed
-- **WHEN** the gate runs on a proof folder whose every lemma is recorded with current hashes and version
-- **THEN** it starts no `rocq compile`, reports every lemma as `known`, and exits 0
+- **WHEN** the gate runs on a folder whose record is current
+- **THEN** it compiles nothing, reports every lemma as known, and exits 0
 
 #### Scenario: One lemma changed
-- **WHEN** one lemma file's text changed since it was recorded
-- **THEN** the gate runs only that lemma and reports the others as `known`
+- **WHEN** the text of one lemma file changed since it was recorded
+- **THEN** the gate runs that lemma and the theorem, and reports the other lemmas as known
 
 #### Scenario: The library changed
 - **WHEN** a file of the shared library is changed, added or removed
 - **THEN** the gate runs every lemma of the folder
 
 ### Requirement: Attempts in order
-The gate SHALL try a lemma's attempt files in the numeric order of their folders `attempt<n>`, SHALL stop at the first
-attempt Rocq accepts, and SHALL record only that attempt.
+The gate SHALL try a lemma's attempts in the numeric order of their folders `attempt<n>`, stop at the first that Rocq
+accepts, and record that one alone.
 
 #### Scenario: A later attempt proves the lemma
 - **WHEN** `attempt1/L.v` is refused and `attempt2/L.v` is accepted
-- **THEN** the record holds `attempt2/L.v` and the lemma is reported `proved`
+- **THEN** the record holds `attempt2/L.v`, and the next run tries neither
 
-#### Scenario: A recorded later attempt
-- **WHEN** `attempt2/L.v` is recorded with its current hash
-- **THEN** the gate runs neither `attempt1/L.v` nor `attempt2/L.v`
-
-### Requirement: Capped runs over the process tree
-The gate SHALL run each `rocq compile` in its own process group, SHALL kill the whole group when its resident memory
-exceeds the memory cap or its run exceeds the time cap, and SHALL kill every running group when it is interrupted.
+### Requirement: Capped runs that leave no process behind
+The gate SHALL kill every process a lemma's compilation started when their memory together exceeds the memory cap or the
+run exceeds the time cap. When the gate itself ends, for whatever reason, no process of its runs SHALL remain.
 
 #### Scenario: A lemma exceeds the memory cap
-- **WHEN** a lemma's compilation exceeds the memory cap
-- **THEN** its process group is killed, the lemma is reported `capped-memory`, and it is not recorded
+- **WHEN** a lemma's processes together exceed the memory cap
+- **THEN** they are killed, the lemma is reported as capped by memory, and it is not recorded
 
-#### Scenario: The gate is interrupted
-- **WHEN** the gate receives SIGINT while lemmas are compiling
-- **THEN** no process of any of their groups is left running after the gate exits
+#### Scenario: The gate is killed
+- **WHEN** the gate is ended by SIGINT or SIGKILL while lemmas compile
+- **THEN** no process of these compilations remains
 
 ### Requirement: Only closed proofs are recorded
-The gate SHALL record a lemma only when `rocq compile` exits 0 and `Print Assumptions` on the lemma reports it closed
-under the global context or resting only on axioms listed in `rocq-axioms.txt`.
+The gate SHALL record a lemma only when Rocq compiled it and `Print Assumptions` reports it closed under the global context
+or resting only on axioms that `rocq-axioms.txt` lists. It SHALL report a capped lemma as unknown, never as refused.
 
 #### Scenario: An Admitted lemma
-- **WHEN** a lemma file compiles but the lemma ends in `Admitted`
-- **THEN** the lemma is reported `open` and is not recorded
+- **WHEN** a lemma file compiles and its lemma ends in `Admitted`
+- **THEN** the lemma is reported as open and is not recorded
 
 #### Scenario: A capped or refused lemma
 - **WHEN** a lemma is refused by Rocq or capped
-- **THEN** the record does not change for that lemma
+- **THEN** the record holds no line for it
 
 ### Requirement: Pinned Rocq version
-The gate SHALL compare the installed Rocq version with the version in `rocq-version` at the root before running any
-lemma, and SHALL exit 2 without running anything when they differ.
+The gate SHALL compare the installed Rocq with the version in `rocq-version` at the root, and exit 2 without compiling
+anything when they differ.
 
 #### Scenario: Version mismatch
-- **WHEN** `rocq --version` reports a version other than the pinned one
-- **THEN** the gate names both versions and exits 2
+- **WHEN** `rocq --version` reports another version than the pinned one
+- **THEN** the gate names both and exits 2
 
 ### Requirement: Planted errors are refused
-`gate --self-test` SHALL run every Rocq case listed in `conformance/refused/proofs.txt` and SHALL fail unless each case
-ends with the outcome the list names.
+`gate --self-test` SHALL run every case of `conformance/refused/rocq.txt`, errors in a translation and in a proof, and fail
+unless each ends in the outcome the list names. The list, the fixtures and the gate SHALL hold the same cases.
 
-#### Scenario: A false lemma passes
-- **WHEN** a weakened gate records the planted false lemma
+#### Scenario: A weakened gate
+- **WHEN** the gate lacks the check that refuses a planted case
 - **THEN** `gate --self-test` fails and names the case
 
-### Requirement: External repositories
-With `--root DIR`, the gate SHALL take the proof folders, `rocq-version`, `rocq-axioms.txt`, the refused list and the
-build folder from DIR, and SHALL write nothing outside DIR except where `--build` points.
+### Requirement: The gate on another root
+With `--root DIR` the gate SHALL take the proofs, `rocq-version`, `rocq-axioms.txt`, the list of refused errors and the
+build folder from DIR, and the shared library from `--library`. It SHALL refuse a root whose list differs from
+UltraState's.
 
-#### Scenario: Longshore runs the gate
-- **WHEN** the gate runs with `--root` set to a Longshore checkout and `--library` set to the pinned shared library
-- **THEN** it reads and writes Longshore's records only
+#### Scenario: Another repository
+- **WHEN** the gate runs with `--root` set to another repository and `--library` to the library of an UltraState checkout
+- **THEN** it reads and writes that repository's records only
 
 ### Requirement: Build output outside the sources
-The gate SHALL write every compiled file into the build folder and SHALL NOT write any file beside a lemma or library
-source.
+The gate SHALL write compiled files into the build folder and none beside a source.
 
 #### Scenario: After a run
 - **WHEN** the gate has compiled lemmas
-- **THEN** the proof folder holds no `.vo`, `.vok`, `.vos` or `.glob` file
+- **THEN** neither the proof folder nor the library holds a compiled file
