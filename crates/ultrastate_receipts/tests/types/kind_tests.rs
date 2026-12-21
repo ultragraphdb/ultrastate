@@ -13,8 +13,10 @@ fn each_kind_is_written_and_read_by_its_name() {
         "Module",
         "Core",
         "Proof",
+        "Library",
         "Row",
         "Version",
+        "Axioms",
         "Refused errors",
     ];
     assert_eq!(names, wanted);

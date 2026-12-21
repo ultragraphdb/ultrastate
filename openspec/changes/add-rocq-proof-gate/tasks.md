@@ -33,14 +33,14 @@
 
 ## 5. The record
 
-- [ ] 5.1 The three kinds of claims, what each names, the sealing, and when a claim is known (D10)
-- [ ] 5.2 `check` and `stale` compare Rocq records, with `--library`
-- [ ] 5.3 Tests: each named thing changed, added or removed; which claims become stale and which do not
+- [x] 5.1 The three kinds of claims, what each names, the sealing, and when a claim is known (D10)
+- [x] 5.2 `check` and `stale` compare Rocq records, with `--library`
+- [x] 5.3 Tests: each named thing changed, added or removed; which claims become stale and which do not
 
 ## 6. The gate
 
-- [ ] 6.1 A job as a process group led by a shell that ends it when the gate's pipe closes; the caps (D11)
-- [ ] 6.2 Tests with a stand-in for Rocq: each cap, a job that forks, the gate ended by SIGINT and by SIGKILL
+- [x] 6.1 A job as a process group led by a shell that ends it when the gate's pipe closes; the caps (D11)
+- [x] 6.2 Tests with a stand-in for Rocq: each cap, a job that forks, the gate ended by SIGINT and by SIGKILL
 - [ ] 6.3 Planning: the version check, shared files compiled once, attempts in order, known claims skipped, `--only`
 - [ ] 6.4 Acceptance by `Print Assumptions`, the gate's statements, the record written claim by claim (D8, D9)
 - [ ] 6.5 The report and the exit status: 0 proved, 1 not proved, 2 could not run

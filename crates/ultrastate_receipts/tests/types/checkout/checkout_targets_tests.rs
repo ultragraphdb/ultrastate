@@ -129,6 +129,10 @@ fn a_choice_by_its_name() {
     assert_eq!(Targets::parse("stale").unwrap(), Targets::Stale);
     assert_eq!(Targets::parse("all").unwrap(), Targets::All);
     assert_eq!(Targets::parse("proofs").unwrap(), Targets::Proofs);
+    assert_eq!(Targets::parse("rocq").unwrap(), Targets::Rocq);
     let error = Targets::parse("some").unwrap_err().to_string();
-    assert_eq!(error, "--targets takes stale, all or proofs, not `some`");
+    assert_eq!(
+        error,
+        "--targets takes stale, all, proofs or rocq, not `some`"
+    );
 }

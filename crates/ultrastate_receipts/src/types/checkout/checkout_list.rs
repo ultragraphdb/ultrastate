@@ -22,6 +22,7 @@ impl Checkout {
             .collect();
         let mut known = listed.clone();
         known.extend(self.proof_records().iter().map(|record| record.file()));
+        known.extend(self.rocq_proofs().iter().map(|proof| proof.file()));
         let mut out = Vec::new();
         for kind in CrateReceipt::KINDS {
             for file in self

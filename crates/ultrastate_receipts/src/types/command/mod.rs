@@ -18,7 +18,8 @@ use crate::{Kind, Targets, UsageError};
 pub const USAGE: &str = "\
 usage: ultrastate_receipts <command> [--root DIR] ...
   check                       compare every receipt and proof record; exit 1 on a failure
-  stale [--targets WHICH]     the make targets to run, as one line of JSON (stale, all, proofs)
+  stale [--targets WHICH]     the make targets to run, as one line of JSON (stale, all, proofs,
+                              rocq)
   stale --rows                the scheduled rows without a current entry, one a line
   adopt FOLDER                take over the better receipts and records kept in FOLDER
   status FILE                 the status of one receipt or record, and its problems
@@ -31,7 +32,9 @@ usage: ultrastate_receipts <command> [--root DIR] ...
   names model EXAMPLE CONFIG [--core NAME=PATH]
                               the named lines of a receipt of the model CONFIG of EXAMPLE
   names scheduled             the named lines of the receipt of the scheduled models, by row
-  pins [NAME]...              the commits the root pins, of tla-rs and tlapm unless named";
+  pins [NAME]...              the commits the root pins, of tla-rs and tlapm unless named
+check, stale and status take --library DIR, the folder of the shared Rocq library, instead of the
+root's rocq/lib";
 
 /// The value of one named line of a record that `write named` writes.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -55,6 +58,8 @@ pub enum Command {
     Check {
         /// The checkout's root.
         root: PathBuf,
+        /// The folder of the shared Rocq library, where it is not the root's own.
+        library: Option<PathBuf>,
     },
     /// Print the entries of a workflow's matrix.
     Stale {
@@ -62,6 +67,8 @@ pub enum Command {
         root: PathBuf,
         /// Which receipts the matrix holds.
         targets: Targets,
+        /// The folder of the shared Rocq library, where it is not the root's own.
+        library: Option<PathBuf>,
     },
     /// Take over the better receipts and records kept in a folder.
     Adopt {
@@ -76,6 +83,8 @@ pub enum Command {
         root: PathBuf,
         /// The receipt or record.
         file: PathBuf,
+        /// The folder of the shared Rocq library, where it is not the root's own.
+        library: Option<PathBuf>,
     },
     /// Seal the proof record of an example.
     WriteProof {
@@ -145,8 +154,9 @@ impl Command {
             None => default_root(cwd)?,
         };
         let path = |text: &str| join(cwd, text);
+        let library = take_library(&mut args)?.map(path);
         let command = match args.as_slice() {
-            ["check"] => Self::Check { root },
+            ["check"] => Self::Check { root, library },
             ["stale", "--rows"] => Self::StaleRows { root },
             ["seal", file] => Self::Seal {
                 root,
@@ -167,6 +177,7 @@ impl Command {
                 Self::Stale {
                     root,
                     targets: Targets::parse(targets)?,
+                    library,
                 }
             }
             ["adopt", folder] => Self::Adopt {
@@ -176,6 +187,7 @@ impl Command {
             ["status", file] => Self::Status {
                 root,
                 file: path(file),
+                library,
             },
             ["write", "proof", example, rest @ ..] => {
                 let mut rest = rest.to_vec();
@@ -254,6 +266,19 @@ fn take_option<'a>(args: &mut Vec<&'a str>, name: &str) -> Result<Option<&'a str
     };
     let _removed: Vec<&str> = args.drain(at..at + 2).collect();
     Ok(Some(value))
+}
+
+/// Removes `--library` with its value from `args` and returns the value; an error where the
+/// command reads no Rocq record.
+fn take_library<'a>(args: &mut Vec<&'a str>) -> Result<Option<&'a str>, UsageError> {
+    let library = take_option(args, "--library")?;
+    let compares = matches!(args.first(), Some(&("check" | "stale" | "status")))
+        && args[..] != ["stale", "--rows"];
+    if library.is_some() && !compares {
+        let why = "--library goes with check, stale and status";
+        return Err(UsageError::new(why));
+    }
+    Ok(library)
 }
 
 /// Removes every `name` from `args`, and whether there was one.

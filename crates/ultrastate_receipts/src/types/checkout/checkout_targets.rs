@@ -5,7 +5,7 @@
 
 //! The entries of a workflow's matrix.
 
-use crate::types::checkout::PROVE;
+use crate::types::checkout::{PROVE, PROVE_ROCQ};
 use crate::utils::json::json_string;
 use crate::utils::paths::shown;
 use crate::{Checkout, ListRow, ReceiptError, Status, UsageError};
@@ -19,19 +19,22 @@ pub enum Targets {
     /// writing target; the scheduled models' always by their verifying target, which checks
     /// every model and writes the receipt.
     All,
-    /// Each proof record that is edited or stale.
+    /// Each TLAPS proof record that is edited or stale.
     Proofs,
+    /// Each Rocq proof record that is edited or stale.
+    Rocq,
 }
 
 impl Targets {
-    /// The choice named `name`: `stale`, `all` or `proofs`.
+    /// The choice named `name`: `stale`, `all`, `proofs` or `rocq`.
     pub fn parse(name: &str) -> Result<Self, UsageError> {
         match name {
             "stale" => Ok(Self::Stale),
             "all" => Ok(Self::All),
             "proofs" => Ok(Self::Proofs),
+            "rocq" => Ok(Self::Rocq),
             _ => Err(UsageError::new(format!(
-                "--targets takes stale, all or proofs, not `{name}`"
+                "--targets takes stale, all, proofs or rocq, not `{name}`"
             ))),
         }
     }
@@ -57,10 +60,14 @@ impl Checkout {
                 let status = record.compare(&self.root)?.status();
                 if status == Status::Edited || status == Status::Stale {
                     let file = shown(&record.file(), &self.root);
-                    let parts: Vec<&str> = file.split('/').collect();
-                    let between = parts.get(1..parts.len().saturating_sub(2));
-                    let name = between.unwrap_or_default().join("-");
-                    out.push(entry(&name, PROVE, &file));
+                    out.push(entry(&name_of_proof(&file), PROVE, &file));
+                }
+            }
+        } else if which == Targets::Rocq {
+            for proof in self.rocq_proofs() {
+                if proof.compare()?.status() != Status::Current {
+                    let file = shown(&proof.file(), &self.root);
+                    out.push(entry(&name_of_proof(&file), PROVE_ROCQ, &file));
                 }
             }
         } else {
@@ -77,6 +84,14 @@ impl Checkout {
         }
         Ok(format!("[{}]", out.join(", ")))
     }
+}
+
+/// The name of the matrix entry of the proof record `file`: the folders between the first one and
+/// the proof's, joined by `-`.
+fn name_of_proof(file: &str) -> String {
+    let parts: Vec<&str> = file.split('/').collect();
+    let between = parts.get(1..parts.len().saturating_sub(2));
+    between.unwrap_or_default().join("-")
 }
 
 /// The target of the matrix entry of `row`, whose receipt is `current` or not.

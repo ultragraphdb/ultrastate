@@ -10,6 +10,8 @@ mod command;
 #[cfg(test)]
 mod crate_receipt;
 #[cfg(test)]
+mod gate;
+#[cfg(test)]
 mod kind_tests;
 #[cfg(test)]
 mod list_row_tests;
@@ -19,6 +21,18 @@ mod named_line_tests;
 mod proof_record;
 #[cfg(test)]
 mod record;
+#[cfg(test)]
+mod rocq_claim;
+#[cfg(test)]
+mod rocq_pending_tests;
+#[cfg(test)]
+mod rocq_proof;
+#[cfg(test)]
+mod rocq_record;
+#[cfg(test)]
+mod rocq_source_tests;
+#[cfg(test)]
+mod rocq_subject_tests;
 #[cfg(test)]
 mod scheduled_receipt;
 #[cfg(test)]

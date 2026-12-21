@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use crate::types::checkout::PROVE;
+use crate::types::checkout::{PROVE, PROVE_ROCQ};
 use crate::utils::paths::{join, shown};
 use crate::utils::text_files::read_text;
 use crate::{Checkout, CrateReceipt, Kind, ListRow, ProofRecord, ReceiptError, Status};
@@ -166,10 +166,34 @@ impl Checkout {
                 }
             }
         }
+        self.report_rocq(&mut text, &mut failures)?;
         text.push_str(&format!(
             "\n{count} of {} receipts are current\n",
             self.rows.len()
         ));
         Ok(Report { text, failures })
+    }
+
+    /// Appends the state of every Rocq proof record to `text`: below a current one what it
+    /// proves, below another what differs. One that is not current goes to `failures`.
+    fn report_rocq(
+        &self,
+        text: &mut String,
+        failures: &mut Vec<String>,
+    ) -> Result<(), ReceiptError> {
+        for proof in self.rocq_proofs() {
+            let name = shown(&proof.file(), &self.root);
+            let comparison = proof.compare()?;
+            let status = comparison.status();
+            let mut lines = comparison.problems().to_vec();
+            if status == Status::Current {
+                lines.push(proof.summary()?);
+            } else {
+                lines.push(format!("check the proof again: make {PROVE_ROCQ}"));
+                failures.push(format!("{name} is {status}: make {PROVE_ROCQ}"));
+            }
+            entry(text, status.as_str(), &name, &lines);
+        }
+        Ok(())
     }
 }

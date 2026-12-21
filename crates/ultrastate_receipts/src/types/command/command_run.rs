@@ -11,7 +11,9 @@ use std::path::{Path, PathBuf};
 use super::command_names::names_of_model;
 use super::command_write::{pins, seal, write_named, write_proof};
 use crate::utils::paths::join;
-use crate::{Checkout, Command, CrateReceipt, ProofRecord, ReceiptError, ScheduledReceipt};
+use crate::{
+    Checkout, Command, CrateReceipt, ProofRecord, ReceiptError, RocqProof, ScheduledReceipt,
+};
 
 impl Command {
     /// Runs the command: reads the text of a record to write from `input`, prints what it
@@ -25,16 +27,28 @@ impl Command {
     ) -> Result<u8, ReceiptError> {
         let mut text = String::new();
         match self {
-            Self::Check { root } => return check(&Checkout::open(root)?, out),
-            Self::Stale { root, targets } => {
-                text = format!("{}\n", Checkout::open(root)?.targets(*targets)?);
+            Self::Check { root, library } => {
+                let checkout = Checkout::open(root)?.with_library(library.clone());
+                return check(&checkout, out);
+            }
+            Self::Stale {
+                root,
+                targets,
+                library,
+            } => {
+                let checkout = Checkout::open(root)?.with_library(library.clone());
+                text = format!("{}\n", checkout.targets(*targets)?);
             }
             Self::Adopt { root, folder } => {
                 for line in Checkout::open(root)?.adopt(folder)? {
                     emit(errors, &format!("{line}\n"))?;
                 }
             }
-            Self::Status { root, file } => text = status(&canonical(root)?, file)?,
+            Self::Status {
+                root,
+                file,
+                library,
+            } => text = status(&canonical(root)?, file, library.as_deref())?,
             Self::StaleRows { root } => {
                 let compared = ScheduledReceipt::new(canonical(root)?).compare()?;
                 text = compared
@@ -95,8 +109,9 @@ fn check(checkout: &Checkout, out: &mut impl Write) -> Result<u8, ReceiptError> 
     Ok(u8::from(!failures.is_empty()))
 }
 
-/// The status of the receipt or record `file` and one line for each problem.
-fn status(root: &Path, file: &Path) -> Result<String, ReceiptError> {
+/// The status of the receipt or record `file` and one line for each problem, that of a Rocq proof
+/// over the shared library in the folder `library`, or the root's own.
+fn status(root: &Path, file: &Path, library: Option<&Path>) -> Result<String, ReceiptError> {
     let file = canonical_file(file);
     let in_proof = file
         .parent()
@@ -111,6 +126,8 @@ fn status(root: &Path, file: &Path) -> Result<String, ReceiptError> {
     {
         let example = file.parent().and_then(Path::parent).unwrap_or(root);
         ProofRecord::new(example).compare(root)?
+    } else if let Some(proof) = RocqProof::of_record(&file, root, library) {
+        proof.compare()?
     } else {
         CrateReceipt::new(&file).compare(root)?
     };

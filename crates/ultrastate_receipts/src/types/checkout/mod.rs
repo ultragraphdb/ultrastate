@@ -7,8 +7,9 @@
 //!
 //! The receipt list, `conformance/receipts.tsv`, names the receipts of the generated crates, the
 //! files of the further models explored and the receipt of the conformance gate's scheduled
-//! models. The records of the proofs, `proof/proof.receipt.md`, are found beside each
-//! specification's `config.path`. Nothing here runs a check, builds or reads git.
+//! models. The records of the TLAPS proofs, `proof/proof.receipt.md`, are found beside each
+//! specification's `config.path`, and those of the Rocq proofs, `rocq/rocq.receipt.md`, anywhere
+//! in the checkout. Nothing here runs a check, builds or reads git.
 
 mod checkout_adopt;
 mod checkout_list;
@@ -18,13 +19,16 @@ mod checkout_targets;
 use std::path::{Path, PathBuf};
 
 use crate::utils::paths::repository_files;
-use crate::{ListRow, ProofRecord, ReceiptError, ReceiptList, SpecPaths};
+use crate::{ListRow, ProofRecord, ReceiptError, ReceiptList, RocqProof, SpecPaths};
 
 pub use checkout_report::Report;
 pub use checkout_targets::Targets;
 
 /// The make target that checks the proofs and writes their records.
 pub const PROVE: &str = "check-proofs";
+
+/// The make target that checks the Rocq proofs and writes their records.
+pub const PROVE_ROCQ: &str = "check-rocq-proofs";
 
 /// The receipts and the specifications of the checkout at a root.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -33,6 +37,7 @@ pub struct Checkout {
     rows: Vec<ListRow>,
     examples: Vec<PathBuf>,
     files: Vec<PathBuf>,
+    library: Option<PathBuf>,
 }
 
 impl Checkout {
@@ -55,7 +60,16 @@ impl Checkout {
             rows,
             examples,
             files,
+            library: None,
         })
+    }
+
+    /// The checkout with its Rocq proofs over the shared library in the folder `library`, where one
+    /// is given, instead of the root's own.
+    #[must_use]
+    pub fn with_library(mut self, library: Option<PathBuf>) -> Self {
+        self.library = library;
+        self
     }
 
     /// The root, as an absolute path without links.
@@ -80,5 +94,15 @@ impl Checkout {
     #[must_use]
     pub fn proof_records(&self) -> Vec<ProofRecord> {
         self.examples.iter().map(ProofRecord::new).collect()
+    }
+
+    /// Each Rocq proof with a record, in the order of paths. A folder `rocq/` without a record is
+    /// none of them.
+    #[must_use]
+    pub fn rocq_proofs(&self) -> Vec<RocqProof> {
+        self.files
+            .iter()
+            .filter_map(|file| RocqProof::of_record(file, &self.root, self.library.as_deref()))
+            .collect()
     }
 }
