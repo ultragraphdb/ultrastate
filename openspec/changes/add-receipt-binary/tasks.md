@@ -49,4 +49,4 @@ Moved to `add-rocq-proof-gate` (its group 1), with the gate that uses them.
   `.cargo/mutants.toml`. The full run after them tested 593 of the 596, with `adopt`'s condition dropped: 561 caught,
   32 unviable, none missed or timed out; its other two mutants are caught with the condition back, applied by hand.
   Not mutated: the command line, the binary, `spec_paths`, the JSON quoting, the errors)
-- [ ] 7.2 `make format && make fix && make build`; `make test` left to CI
+- [x] 7.2 `make format && make fix && make build`; `make test` left to CI
