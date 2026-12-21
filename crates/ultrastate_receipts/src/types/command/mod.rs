@@ -5,6 +5,7 @@
 
 //! The commands of the binary `ultrastate_receipts`, parsed from its arguments.
 
+mod command_names;
 mod command_run;
 mod command_write;
 
@@ -18,13 +19,18 @@ pub const USAGE: &str = "\
 usage: ultrastate_receipts <command> [--root DIR] ...
   check                       compare every receipt and proof record; exit 1 on a failure
   stale [--targets WHICH]     the make targets to run, as one line of JSON (stale, all, proofs)
+  stale --rows                the scheduled rows without a current entry, one a line
   adopt FOLDER                take over the better receipts and records kept in FOLDER
   status FILE                 the status of one receipt or record, and its problems
   write proof EXAMPLE [--module NAME]... [--print]
                               seal the proof record of EXAMPLE from the text on standard input
   write named FILE SOURCE...  seal FILE (- for standard output) from the text on standard input;
                               a SOURCE is --file KIND:NAME=PATH, --core NAME=PATH,
-                              --value KIND:NAME=VALUE, --text KIND:NAME=TEXT or --pin NAME";
+                              --value KIND:NAME=VALUE, --text KIND:NAME=TEXT or --pin NAME
+  seal FILE                   seal the text on standard input into FILE (- for standard output)
+  names model EXAMPLE CONFIG [--core NAME=PATH]
+                              the named lines of a receipt of the model CONFIG of EXAMPLE
+  names scheduled             the named lines of the receipt of the scheduled models, by row";
 
 /// The value of one named line of a record that `write named` writes.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -81,6 +87,34 @@ pub enum Command {
         /// Whether to print the record instead of writing it.
         print: bool,
     },
+    /// Print the scheduled rows without a current entry.
+    StaleRows {
+        /// The checkout's root.
+        root: PathBuf,
+    },
+    /// Seal the text on standard input.
+    Seal {
+        /// The checkout's root.
+        root: PathBuf,
+        /// The record's file, or `None` to print it.
+        file: Option<PathBuf>,
+    },
+    /// Print the named lines of a receipt or exploration of a model.
+    NamesModel {
+        /// The checkout's root.
+        root: PathBuf,
+        /// The example's folder, which holds its `config.path`.
+        example: PathBuf,
+        /// The model's configuration, by file name.
+        configuration: String,
+        /// The core's name and folder, where the record names one.
+        core: Option<(String, PathBuf)>,
+    },
+    /// Print the named lines of the receipt of the scheduled models.
+    NamesScheduled {
+        /// The checkout's root.
+        root: PathBuf,
+    },
     /// Seal a record whose named lines the sources give.
     WriteNamed {
         /// The checkout's root.
@@ -105,6 +139,15 @@ impl Command {
         let path = |text: &str| join(cwd, text);
         let command = match args.as_slice() {
             ["check"] => Self::Check { root },
+            ["stale", "--rows"] => Self::StaleRows { root },
+            ["seal", file] => Self::Seal {
+                root,
+                file: (*file != "-").then(|| path(file)),
+            },
+            ["names", "scheduled"] => Self::NamesScheduled { root },
+            ["names", "model", example, configuration, rest @ ..] => {
+                names_model(root, example, configuration, rest, cwd)?
+            }
             ["stale", rest @ ..] => {
                 let mut rest = rest.to_vec();
                 let targets = take_option(&mut rest, "--targets")?.unwrap_or("stale");
@@ -150,6 +193,33 @@ impl Command {
         };
         Ok(command)
     }
+}
+
+/// The command `names model` of `example` and `configuration`, with the options `rest`.
+fn names_model(
+    root: PathBuf,
+    example: &str,
+    configuration: &str,
+    rest: &[&str],
+    cwd: &Path,
+) -> Result<Command, UsageError> {
+    let mut rest = rest.to_vec();
+    let core = match take_option(&mut rest, "--core")? {
+        Some(value) => {
+            let (name, folder) = value.split_once('=').ok_or_else(|| missing_equals(value))?;
+            Some((name.to_owned(), join(cwd, folder)))
+        }
+        None => None,
+    };
+    no_more(&rest)?;
+    let example = join(cwd, example);
+    let configuration = configuration.to_owned();
+    Ok(Command::NamesModel {
+        root,
+        example,
+        configuration,
+        core,
+    })
 }
 
 /// The nearest folder at or above `cwd` that holds a folder `conformance`.

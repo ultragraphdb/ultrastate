@@ -49,6 +49,7 @@ examine_globs = [
     "crates/ultrastate_receipts/src/types/scheduled_receipt/*.rs",
     "crates/ultrastate_receipts/src/types/list_row.rs",
     "crates/ultrastate_receipts/src/utils/hash.rs",
+    "crates/ultrastate_receipts/src/utils/model_sources.rs",
     "crates/ultrastate_receipts/src/utils/modules.rs",
     "crates/ultrastate_receipts/src/utils/paths.rs",
     "crates/ultrastate_receipts/src/utils/pins.rs",

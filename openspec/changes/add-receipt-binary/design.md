@@ -57,6 +57,10 @@ fixture holds one record of each kind with its inputs, so the agreement stays pi
 | `status FILE` | the status of one receipt or record, and its problems | `proof_records.compare` in `proof-gate.py` |
 | `write proof EXAMPLE [--module NAME]… [--print]` | seals the proof record from the gate's text on standard input, with what the proofs rest on | `proof_records.sources`, `receipts.write` |
 | `write named FILE SOURCE…` | seals FILE from the text on standard input, a named line per `--file`, `--core`, `--value`, `--text` or `--pin` | `receipts.write` |
+| `seal FILE` | seals the text on standard input as it is | `receipts.sealed`, `receipts.write` |
+| `names model EXAMPLE CONFIG [--core NAME=PATH]` | the named lines of a receipt or exploration of a model | `exploration_record.depends` |
+| `names scheduled` | the named lines of the receipt of the scheduled models, by row | `scheduled_models.Checkout` |
+| `stale --rows` | the scheduled rows without a current entry | `scheduled_models.compare` |
 
 `check-receipts.sh` takes the place of `check-receipts.py` as a thin wrapper, so the make target and CI keep their
 options, as the makefile calls scripts.

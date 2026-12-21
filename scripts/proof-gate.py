@@ -292,10 +292,7 @@ def write_record(proofs, modules, text, keep=True):
     arguments = ["write", "proof", proofs.folder.parent]
     for module in sorted(modules):
         arguments += ["--module", module]
-    done = receipt_binary.run(arguments + ["--print"] * (not keep), ROOT, text, capture=True)
-    if done.returncode:
-        raise ValueError(done.stderr.strip().removeprefix(f"{receipt_binary.NAME}: "))
-    return done.stdout
+    return receipt_binary.output(arguments + ["--print"] * (not keep), ROOT, text)
 
 
 def reached(proofs, library):

@@ -5,6 +5,7 @@
 
 pub mod hash;
 pub mod json;
+pub mod model_sources;
 pub mod modules;
 pub mod paths;
 pub mod pins;

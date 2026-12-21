@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #[cfg(test)]
+mod command_names_tests;
+#[cfg(test)]
 mod command_run_tests;
 #[cfg(test)]
 mod command_tests;

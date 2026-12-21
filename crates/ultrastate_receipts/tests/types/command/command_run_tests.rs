@@ -180,3 +180,26 @@ fn an_input_or_output_that_fails() {
     let mut flushed = Broken;
     assert!(flushed.flush().is_ok());
 }
+
+#[test]
+fn stale_rows_prints_the_rows_without_a_current_entry() {
+    let checkout = ToyCheckout::new();
+    assert_eq!(
+        run(&checkout, "stale --rows"),
+        (0, String::new(), String::new())
+    );
+    checkout.edit(SCHEDULED);
+    assert_eq!(
+        run(&checkout, "stale --rows"),
+        (0, "MCToy\nMCOther\n".to_owned(), String::new())
+    );
+}
+
+#[test]
+fn names_scheduled_prints_what_the_receipt_names() {
+    let checkout = ToyCheckout::new();
+    let (status, out, _) = run(&checkout, "names scheduled");
+    assert_eq!(status, 0);
+    assert!(out.starts_with("- Version `tla-rs`: `aaaa`\n"), "{out}");
+    assert!(out.contains("## MCOther\n- Row `MCOther`: `"), "{out}");
+}

@@ -97,7 +97,7 @@ class Fresh(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = pathlib.Path(folder.name).resolve()
         (self.root / "scripts").mkdir()
-        for name in ("check-generated.py", "receipts.py", "spec_paths.py", "tla_text.py"):
+        for name in ("check-generated.py", "spec_paths.py"):
             shutil.copy(ROOT / "scripts" / name, self.root / "scripts")
         self.write("examples/e/config.path",
                    "spec = spec\nconfig = spec\nlib = lib\npaper = paper\nout = out\n")

@@ -15,10 +15,7 @@ mod crate_receipt_proof;
 
 use std::path::{Path, PathBuf};
 
-use crate::utils::hash::{core_sha256, sha256_of};
-use crate::utils::modules::modules;
-use crate::utils::paths::join;
-use crate::utils::pins::tla_rs_pin;
+use crate::utils::model_sources::model_sources;
 use crate::{Comparison, Kind, ReceiptError, Record, SpecPaths, Status};
 
 /// The list of the errors the checks behind a receipt refuse, from the root.
@@ -77,35 +74,12 @@ impl CrateReceipt {
                 SpecPaths::FILE
             )));
         };
-        let config = join(paths.config(), configuration);
-        let model = with_tla_suffix(&config);
-        if !model.is_file() {
-            let name = model.file_name().unwrap_or_default().to_string_lossy();
-            return Err(ReceiptError::invalid(format!(
-                "no module {name} in {}'s folder `config`",
-                SpecPaths::FILE
-            )));
-        }
-        let mut found = vec![(
-            (Kind::Configuration, configuration.to_owned()),
-            sha256_of(&config)?,
-        )];
-        for (module, source) in modules(&model, &paths.library())? {
-            found.push(((Kind::Module, format!("{module}.tla")), sha256_of(&source)?));
-        }
         let crate_folder = self.crate_folder();
         let name = crate_folder
             .file_name()
             .unwrap_or_default()
             .to_string_lossy();
-        found.push(((Kind::Core, name.into_owned()), core_sha256(&crate_folder)?));
-        found.push((
-            (Kind::Version, "tla-rs".to_owned()),
-            Some(tla_rs_pin(root)?),
-        ));
-        let checks = sha256_of(&root.join(CHECKS))?;
-        found.push(((Kind::RefusedErrors, CHECKS.to_owned()), checks));
-        Ok(found)
+        model_sources(&paths, configuration, Some((&name, &crate_folder)), root)
     }
 
     /// The status of the receipt and one sentence for each problem: missing without the file,
@@ -229,9 +203,4 @@ fn without_two_suffixes(name: &str) -> String {
         .map(|each| each.len() + 1)
         .sum();
     name[..name.len() - cut].to_owned()
-}
-
-/// `file` with its last suffix replaced by `.tla`, or `.tla` added where it has none.
-fn with_tla_suffix(file: &Path) -> PathBuf {
-    file.with_extension("tla")
 }

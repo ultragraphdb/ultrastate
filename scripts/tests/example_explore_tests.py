@@ -18,10 +18,10 @@ import unittest
 sys.dont_write_bytecode = True
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import receipts  # noqa: E402
+import record_text  # noqa: E402
 
 SCRIPTS = ("example-explore.py", "example-receipt.py", "example_crates.py", "exploration_record.py",
-           "receipts.py", "spec_paths.py", "tla_text.py", "watchdog.py")
+           "receipt_binary.py", "spec_paths.py", "watchdog.py")
 # Writes the crate that `--folder_out_name` names and its check crate below the last argument.
 GENERATOR = """#!/bin/sh
 echo "gen $*" >> "{root}/calls"
@@ -72,6 +72,7 @@ class Checkout(unittest.TestCase):
     """The checkout, with one example `e` and its model `M`."""
 
     def setUp(self):
+        record_text.use_the_binary()
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = pathlib.Path(folder.name).resolve()
@@ -81,14 +82,14 @@ class Checkout(unittest.TestCase):
         self.write("Cargo.toml", '[workspace]\nmembers = ["a"]\n\n[workspace.dependencies]\n'
                                  'tla-tools-eval = { git = "https://x", rev = "aaa111" }\n')
         self.write("Cargo.lock", "")
-        self.write(receipts.CHECKS, "crate\tcheck\terror\n")
+        self.write(record_text.CHECKS, "crate\tcheck\terror\n")
         self.write("e/config.path",
                    "spec = spec\nconfig = spec/config\nlib = spec/lib\npaper = paper\nout = out\n")
         self.write("e/spec/config/M.tla", "---- MODULE M ----\nEXTENDS Node, Naturals\n====\n")
         self.write("e/spec/config/M.cfg", "SPECIFICATION Spec\n")
         self.write("e/spec/Node.tla", "---- MODULE Node ----\n====\n")
         (self.root / "e/out").mkdir()
-        self.programs(self.hash_of(receipts.CHECKS))
+        self.programs(self.hash_of(record_text.CHECKS))
         for mode, text in REPORTS.items():
             self.write(f"{mode}.report", text)
         self.file = self.root / "e/out/model.exploration.md"
@@ -105,7 +106,7 @@ class Checkout(unittest.TestCase):
             (self.root / name).chmod(0o755)
 
     def hash_of(self, path):
-        return receipts.sha256_of(self.root / path)
+        return record_text.sha256_of(self.root / path)
 
     def script(self, name, *args):
         """The exit code and the output of the script, and the programs' calls."""
@@ -127,7 +128,7 @@ class Explore(Checkout):
         code, out, _ = self.script("example-explore.py", "M.cfg", "--record", *flags)
         self.assertEqual(code, 0, out)
         text = self.file.read_text(encoding="utf-8")
-        self.assertIsNone(receipts.edited(text))
+        self.assertTrue(record_text.sealed(text))
         return text
 
     def writes_nothing(self, problem, *flags):
@@ -149,13 +150,13 @@ class Explore(Checkout):
 
     def test_the_file_names_what_the_run_depends_on(self):
         text = self.recorded()
-        core = receipts.core_sha256(self.root / "e/.receipt/model")
-        self.assertEqual(receipts.named(text), [
+        core = record_text.core_sha256(self.root / "e/.receipt/model")
+        self.assertEqual(record_text.named(text), [
             ("Configuration", "M.cfg", self.hash_of("e/spec/config/M.cfg")),
             ("Module", "M.tla", self.hash_of("e/spec/config/M.tla")),
             ("Module", "Node.tla", self.hash_of("e/spec/Node.tla")),
             ("Core", "model", core), ("Version", "tla-rs", "aaa111"),
-            ("Refused errors", receipts.CHECKS, self.hash_of(receipts.CHECKS))])
+            ("Refused errors", record_text.CHECKS, self.hash_of(record_text.CHECKS))])
 
     def test_the_file_states_the_claims_and_how_far_step_was_compared(self):
         text = self.recorded()
@@ -208,12 +209,12 @@ class Explore(Checkout):
 
     def test_a_file_that_changes_during_the_run_stops_the_record(self):
         for path in ("e/spec/Node.tla", "e/spec/config/M.cfg", "e/.receipt/model/src/lib.rs",
-                     receipts.CHECKS):
+                     record_text.CHECKS):
             with self.subTest(path):
                 self.write("hook", f"echo '# more' >> '{self.root / path}'\n")
                 self.writes_nothing("a file it names changed during the run")
                 (self.root / "hook").unlink()
-                self.programs(self.hash_of(receipts.CHECKS))
+                self.programs(self.hash_of(record_text.CHECKS))
 
     def test_a_file_that_changes_while_the_generator_runs_stops_the_record(self):
         generator = self.root / "gen"
@@ -238,7 +239,7 @@ class Receipt(Checkout):
         code, out, calls = self.script("example-receipt.py", "--config=M.cfg", "--verify")
         self.assertEqual(code, 0, out)
         self.assertEqual(calls[-1], f"check receipt --receipt={self.root}/e/out/model.receipt.md "
-                                    f"--refused={self.root}/{receipts.CHECKS} --verify")
+                                    f"--refused={self.root}/{record_text.CHECKS} --verify")
 
 
 if __name__ == "__main__":

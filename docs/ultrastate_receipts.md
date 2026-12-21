@@ -49,10 +49,14 @@ A receipt the root lacks a pin for is reported stale with the reason; the compar
 |--------------------------------------------|----------------------------------------------------------------------------------------------|
 | `check`                                    | prints the status of every receipt and proof record and what differs; exits 1 on a failure   |
 | `stale [--targets stale\|all\|proofs]`     | prints one line of JSON, `[{"name", "target", "file"}, ...]`, for a workflow's matrix        |
+| `stale --rows`                             | prints each scheduled row without a current entry in the receipt of the scheduled models     |
 | `adopt FOLDER`                             | takes over each receipt or record kept in FOLDER that is current where the checkout's is not, and a receipt of the scheduled models with fewer stale rows |
 | `status FILE`                              | prints the status of one receipt or record, then one line for each problem                   |
 | `write proof EXAMPLE [--module NAME]... [--print]` | seals the proof record of EXAMPLE from the text on standard input                            |
 | `write named FILE SOURCE...`               | seals FILE, or standard output for `-`, from the text on standard input                      |
+| `seal FILE`                                | seals the text on standard input as it is into FILE, or standard output for `-`              |
+| `names model EXAMPLE CONFIG [--core NAME=PATH]` | prints the named lines of a receipt or exploration of the model CONFIG of EXAMPLE        |
+| `names scheduled`                          | prints the named lines of the receipt of the scheduled models: those above the entries, then for each scheduled row `## <id>` and its entry's, or `! <why>` |
 
 A status is `current`, `edited` (the last line does not hold the SHA-256 of the text), `stale`
 (a file it names differs, is gone, or a file it should name is not named), `missing`, `unchecked`
@@ -103,5 +107,7 @@ ultrastate_receipts check
 `scripts/check-receipts.sh` keeps the options of `make check-receipts` and the nightly workflows,
 `--adopt FOLDER`, `--targets` and `--root`, and calls the binary. `scripts/proof-gate.py` asks it
 for each record's status and sources, and has it seal the record from the gate's text.
-Both run `ULTRASTATE_RECEIPTS` when that names a binary, and else build the workspace's debug
-build; `proof-gate.py` through `scripts/receipt_binary.py`.
+`scripts/conformance-gate.py` asks it which scheduled rows have no current entry and what an entry
+names, and `scripts/example-explore.py` what an exploration depends on; both have it seal the text
+they write. All run `ULTRASTATE_RECEIPTS` when that names a binary, and else build the workspace's
+debug build; the Python scripts through `scripts/receipt_binary.py`.

@@ -54,7 +54,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "scripts"))
-import receipts  # noqa: E402
+import receipt_binary  # noqa: E402
 import scheduled_models  # noqa: E402
 import watchdog  # noqa: E402
 from scheduled_models import NOT_RECORDED, folders, load  # noqa: E402
@@ -107,12 +107,15 @@ def validate(rows, path):
 
 def listed():
     """One sentence for each error that the list of refused errors or the self-tests lack."""
-    if not (ROOT / receipts.GATE).is_file():
-        return [f"{receipts.GATE} does not exist"]
-    lines = receipts.refused(receipts.GATE, ROOT)
-    return ([f"{receipts.GATE} does not list: {': '.join(test)}" for test in SELF_TESTS
+    gate = scheduled_models.GATE
+    if not (ROOT / gate).is_file():
+        return [f"{gate} does not exist"]
+    text = (ROOT / gate).read_text(encoding="utf-8")
+    lines = [tuple(line.split("\t")) for line in text.split("\n")
+             if line.strip() and line[0] != "#"]
+    return ([f"{gate} does not list: {': '.join(test)}" for test in SELF_TESTS
              if test not in lines]
-            + [f"no self-test plants the error of {receipts.GATE}: {': '.join(line)}"
+            + [f"no self-test plants the error of {gate}: {': '.join(line)}"
                for line in lines if line not in SELF_TESTS])
 
 
@@ -248,8 +251,8 @@ def write_receipt(before, stale, checked, passed, only):
     except (OSError, ValueError) as error:
         return [f"{scheduled_models.FILE}: not written: {error}"]
     if after.top != before.top:
-        return [f"{scheduled_models.FILE}: not written, the pin of tla-rs or {receipts.GATE} "
-                "changed during the run"]
+        return [f"{scheduled_models.FILE}: not written, the pin of tla-rs or "
+                f"{scheduled_models.GATE} changed during the run"]
     wanted = [name for name in before.rows
               if name in passed or name not in stale and name not in checked]
     held = [name for name in wanted
@@ -264,8 +267,8 @@ def write_receipt(before, stale, checked, passed, only):
         print(f"{scheduled_models.FILE}: not written, it would lose {', '.join(sorted(lost))}")
         return failures
     new = scheduled_models.text_of(before, held)
-    if receipts.sealed(new) != old and (held or old is not None):
-        receipts.write(file, new)
+    if receipt_binary.output(["seal", "-"], ROOT, new) != old and (held or old is not None):
+        receipt_binary.seal(file, new)
         print(f"{scheduled_models.FILE}: written, {len(held)} of {len(before.rows)} scheduled "
               "models have an entry")
     return failures
@@ -299,9 +302,9 @@ def main():
     # Read before the table, so that the receipt names no row that the gate did not hold tla-rs to.
     try:
         before = scheduled_models.Checkout(ROOT)
+        stale = scheduled_models.stale(ROOT)
     except ValueError as error:
         sys.exit(f"conformance gate: {error}")
-    _, _, stale = scheduled_models.compare(ROOT, before)
     table = load(TABLE)
     failures = validate(table, TABLE) + pins(CARGO.read_text(), WORKFLOW.read_text()) + listed()
     failures += self_tests(tla_rs, table, args.workers)

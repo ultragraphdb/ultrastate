@@ -5,3 +5,6 @@
 
 #[cfg(test)]
 mod scheduled_receipt_tests;
+
+#[cfg(test)]
+mod scheduled_receipt_names_tests;

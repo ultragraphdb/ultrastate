@@ -5,12 +5,18 @@
 """The file `out/<name>.exploration.md` that scripts/example-explore.py writes: what it depends on,
 read from the checkout, and its text, from the reports of the check binary.
 
-A report is the lines `<name>: <value>` a run of the check binary prints.
+A report is the lines `<name>: <value>` a run of the check binary prints. The binary
+`ultrastate_receipts` (scripts/receipt_binary.py) gives what the file depends on.
 """
 import re
 
-import receipts
+import receipt_binary
 from example_crates import ROOT
+
+CHECKS = "conformance/refused/checks.txt"
+CORE = "Core"
+ERRORS = "Refused errors"
+NAMED = re.compile(r"^- ([^`]+) `([^`]+)`: `([^`]+)`$", re.MULTILINE)
 
 # The core's claims as the check crate gives them to the exploration, and the hash of the list of
 # refused errors its generator was built with.
@@ -23,27 +29,19 @@ def report(output):
     return dict(line.split(": ", 1) for line in output.splitlines() if ": " in line)
 
 
-def depends(paths, config, core):
+def depends(example, config, core):
     """What an exploration of the model `config` depends on, as the checkout holds it: each kind,
-    name and value. `paths` are the folders of the example, and `core` is the folder of the core, or
+    name and value. `example` is the example's folder, and `core` is the folder of the core, or
     None to leave it out. ValueError when a file is missing."""
-    file = paths["config"] / config
-    if not file.is_file():
-        raise ValueError(f"no file {file}")
-    root = file.with_suffix(".tla")
-    if not root.is_file():
-        raise ValueError(f"no file {root}")
-    modules = receipts.modules(root, receipts.library_of(paths)).values()
-    cores = [(receipts.CORE, core.name, receipts.core_sha256(core))] if core else []
-    named = [(receipts.CONFIGURATION, config, receipts.sha256_of(file)),
-             *((receipts.MODULE, module.name, receipts.sha256_of(module)) for module in modules),
-             *cores,
-             (receipts.VERSION, "tla-rs", receipts.tla_rs_pin(ROOT)),
-             (receipts.ERRORS, receipts.CHECKS, receipts.sha256_of(ROOT / receipts.CHECKS))]
-    missing = [name for _, name, value in named if value is None]
-    if missing:
-        raise ValueError(f"the checkout has no {', '.join(missing)}")
-    return named
+    arguments = ["names", "model", example, config]
+    if core:
+        arguments += ["--core", f"{core.name}={core}"]
+    return NAMED.findall(receipt_binary.output(arguments, ROOT))
+
+
+def line(kind, name, value):
+    """The line that names one thing the file depends on."""
+    return f"- {kind} `{name}`: `{value}`"
 
 
 def sources_of(check_crate):
@@ -148,7 +146,7 @@ def text_of(name, config, named, bounds, claims, reports, must=None):
         "## Sources", "",
         "The claims depend on the specification, the core and the errors the checks refuse, each "
         "by its SHA-256, and on `tla-rs`, by its commit:", "",
-        *(receipts.line(*thing) for thing in named), "",
+        *(line(*thing) for thing in named), "",
         "A file of the specification counts whole, comments included; the core counts by the code "
         "below the headers of its files.", "",
         "## Run", "",

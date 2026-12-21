@@ -8,6 +8,8 @@ mod hash_tests;
 #[cfg(test)]
 mod json_tests;
 #[cfg(test)]
+mod model_sources_tests;
+#[cfg(test)]
 mod modules_tests;
 #[cfg(test)]
 mod paths_tests;

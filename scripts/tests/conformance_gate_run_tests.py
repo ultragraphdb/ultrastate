@@ -13,7 +13,7 @@ import unittest
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-import receipts  # noqa: E402
+import record_text  # noqa: E402
 from gate_checkout import GateCheckout  # noqa: E402
 
 CI = ["TCommit", "PaxosCommit"]
@@ -76,7 +76,7 @@ class Receipt(Gate):
     def test_it_is_sealed_and_names_neither_the_run_nor_the_machine(self):
         self.passes()
         text = self.checkout.receipt.read_text(encoding="utf-8")
-        self.assertIsNone(receipts.edited(text))
+        self.assertTrue(record_text.sealed(text))
         self.assertIn("pass, 11 distinct states, 22 generated. Recorded by TLC.", text)
         self.assertIn("The version of `tla-rs` is the one `Cargo.toml` pins.", text)
         self.assertNotIn(str(self.checkout.root), text)

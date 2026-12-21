@@ -106,3 +106,13 @@ fn named_line(root: &Path, source: &Source) -> Result<NamedLine, ReceiptError> {
         }
     })
 }
+
+/// `text` sealed: written to `file` and nothing printed, or printed without a file.
+pub fn seal(file: Option<&Path>, text: &str) -> Result<String, ReceiptError> {
+    let sealed = Record::seal(text)?;
+    let Some(file) = file else {
+        return Ok(sealed);
+    };
+    write_whole(file, sealed.as_bytes())?;
+    Ok(String::new())
+}

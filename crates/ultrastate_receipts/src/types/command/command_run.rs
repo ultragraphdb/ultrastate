@@ -8,7 +8,8 @@
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
-use super::command_write::{write_named, write_proof};
+use super::command_names::names_of_model;
+use super::command_write::{seal, write_named, write_proof};
 use crate::utils::paths::join;
 use crate::{Checkout, Command, CrateReceipt, ProofRecord, ReceiptError, ScheduledReceipt};
 
@@ -34,6 +35,27 @@ impl Command {
                 }
             }
             Self::Status { root, file } => text = status(&canonical(root)?, file)?,
+            Self::StaleRows { root } => {
+                let compared = ScheduledReceipt::new(canonical(root)?).compare()?;
+                text = compared
+                    .stale_rows()
+                    .iter()
+                    .map(|id| format!("{id}\n"))
+                    .collect();
+            }
+            Self::Seal { file, .. } => text = seal(file.as_deref(), &read_input(input)?)?,
+            Self::NamesModel {
+                root,
+                example,
+                configuration,
+                core,
+            } => {
+                let example = canonical_file(example);
+                text = names_of_model(&canonical(root)?, &example, configuration, core.as_ref())?;
+            }
+            Self::NamesScheduled { root } => {
+                text = ScheduledReceipt::new(canonical(root)?).names()?
+            }
             Self::WriteProof {
                 root,
                 example,

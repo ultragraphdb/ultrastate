@@ -234,3 +234,35 @@ fn a_source_the_checkout_lacks() {
     .unwrap_err();
     assert_eq!(error.to_string(), "the checkout has no Module `Gone.tla`");
 }
+
+#[test]
+fn seal_reproduces_each_record_the_python_wrote_and_writes_it() {
+    let checkout = ToyCheckout::new();
+    for name in [TOY, OTHER, FAR, PLAIN, RECORD, SCHEDULED] {
+        let record = python_fixture(&format!("records/{name}.fixture"));
+        let text = &record[..=record.trim_end().rfind('\n').unwrap()];
+        assert_eq!(seal(&checkout, "-", text).unwrap(), record, "{name}");
+    }
+    let record = python_fixture(&format!("records/{TOY}.fixture"));
+    let text = &record[..=record.trim_end().rfind('\n').unwrap()];
+    assert_eq!(seal(&checkout, "sealed.md", text).unwrap(), "");
+    assert_eq!(checkout.read("sealed.md"), record);
+    let unsealed = seal(&checkout, "-", "no line break").unwrap_err();
+    assert!(unsealed.to_string().contains("line break"), "{unsealed}");
+}
+
+/// What `seal` printed from `text`, or its error.
+fn seal(checkout: &ToyCheckout, file: &str, text: &str) -> Result<String, ReceiptError> {
+    let root = checkout.root().display().to_string();
+    let args = [
+        "--root".to_owned(),
+        root,
+        "seal".to_owned(),
+        file.to_owned(),
+    ];
+    let command = Command::parse(&args, checkout.root()).unwrap();
+    let mut out = Vec::new();
+    let status = command.run(&mut text.as_bytes(), &mut out, &mut Vec::new())?;
+    assert_eq!(status, 0);
+    Ok(String::from_utf8(out).unwrap())
+}

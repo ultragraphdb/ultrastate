@@ -11,6 +11,7 @@
 //! `## <row id>` that names the row, the configuration and each module the model reads. An entry
 //! is current when all of these have the values the receipt names.
 
+mod scheduled_receipt_names;
 mod scheduled_receipt_table;
 
 use std::path::{Path, PathBuf};

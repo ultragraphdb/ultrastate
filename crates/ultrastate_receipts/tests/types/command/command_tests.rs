@@ -214,3 +214,72 @@ fn a_source_it_does_not_take() {
         );
     }
 }
+
+#[test]
+fn the_commands_that_seal_and_name() {
+    let (cwd, root) = (Path::new("/c"), PathBuf::from("/r"));
+    assert_eq!(
+        parse("--root /r stale --rows", cwd),
+        Command::StaleRows { root: root.clone() }
+    );
+    assert_eq!(
+        parse("--root /r seal -", cwd),
+        Command::Seal {
+            root: root.clone(),
+            file: None
+        }
+    );
+    assert_eq!(
+        parse("--root /r seal out/a.md", cwd),
+        Command::Seal {
+            root: root.clone(),
+            file: Some(cwd.join("out/a.md"))
+        }
+    );
+    assert_eq!(
+        parse("--root /r names scheduled", cwd),
+        Command::NamesScheduled { root: root.clone() }
+    );
+    assert_eq!(
+        parse("--root /r names model e M.cfg", cwd),
+        Command::NamesModel {
+            root: root.clone(),
+            example: cwd.join("e"),
+            configuration: "M.cfg".to_owned(),
+            core: None
+        }
+    );
+    assert_eq!(
+        parse("--root /r names model e M.cfg --core m=e/.receipt/m", cwd),
+        Command::NamesModel {
+            root: root.clone(),
+            example: cwd.join("e"),
+            configuration: "M.cfg".to_owned(),
+            core: Some(("m".to_owned(), cwd.join("e/.receipt/m")))
+        }
+    );
+    for text in [
+        "--root /r seal",
+        "--root /r seal a b",
+        "--root /r names model e",
+        "--root /r names",
+    ] {
+        assert_eq!(refused(text), USAGE, "{text}");
+    }
+    assert_eq!(
+        refused("--root /r names model e M.cfg --core m"),
+        "`m` has no `=`"
+    );
+    assert_eq!(
+        refused("--root /r names model e M.cfg --core"),
+        "--core needs a value"
+    );
+    assert_eq!(
+        refused("--root /r names model e M.cfg x"),
+        format!("unknown argument `x`\n{USAGE}")
+    );
+    assert_eq!(
+        refused("--root /r stale --rows x"),
+        format!("unknown argument `--rows`\n{USAGE}")
+    );
+}

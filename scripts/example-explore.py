@@ -27,7 +27,7 @@ import argparse
 import sys
 
 import exploration_record as record
-import receipts
+import receipt_binary
 import spec_paths
 from example_crates import ROOT, build, generator_of, output_of
 
@@ -47,7 +47,7 @@ def depends(args, core=None):
     """What the file of the run depends on, as the checkout holds it, with the core in the folder
     `core` if given; ends the script when that cannot be told."""
     try:
-        return record.depends(spec_paths.read(ROOT / args.example), args.config, core)
+        return record.depends(ROOT / args.example, args.config, core)
     except (OSError, ValueError) as error:
         sys.exit(f"no exploration file for {args.name}: {error}")
 
@@ -90,20 +90,20 @@ def main():
     check_crate = core.with_name(f"{args.name}_check")
     if args.record:
         named = depends(args, core)
-        if (receipts.ERRORS, receipts.CHECKS, record.refused_of(check_crate)) not in named:
+        if (record.ERRORS, record.CHECKS, record.refused_of(check_crate)) not in named:
             sys.exit(f"no exploration file for {args.name}: the generator was built with another "
-                     f"{receipts.CHECKS}")
+                     f"{record.CHECKS}")
     reports = explore(args, [ROOT / "scripts/watchdog.py", "--cap-mb", args.cap_mb, "--seconds",
                              args.seconds, "--", release / f"{args.name}_check"])
     if not args.record:
         return
-    if [thing for thing in named if thing[0] != receipts.CORE] != read \
+    if [thing for thing in named if thing[0] != record.CORE] != read \
             or depends(args, core) != named:
         sys.exit(f"no exploration file for {args.name}: a file it names changed during the run")
     file = spec_paths.read(ROOT / args.example)["out"] / f"{args.name}.exploration.md"
-    receipts.write(file, record.text_of(args.name, args.config, named, record.bounds_of(core),
-                                        record.claims_of(check_crate), reports,
-                                        args.violates))
+    receipt_binary.seal(file, record.text_of(args.name, args.config, named,
+                                             record.bounds_of(core), record.claims_of(check_crate),
+                                             reports, args.violates))
     print(f"exploration: written to {file}")
 
 

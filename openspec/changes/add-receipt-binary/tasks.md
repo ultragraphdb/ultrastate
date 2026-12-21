@@ -25,9 +25,7 @@
 - [x] 4.1 `check-receipts.py` calls the binary; `make check-receipts` and the nightly workflow keep their names and
   output; CI builds the binary first
 - [x] 4.2 `proof-gate.py` and `example-receipt.py` write their records through the binary
-- [ ] 4.3 Remove `receipts.py`, `proof_records.py`, `crate_receipts.py`; their tests move to Rust tests
-  (`proof_records.py` and `crate_receipts.py` are removed; `receipts.py` stays while `check-generated.py`,
-  `conformance-gate.py`, `scheduled_models.py`, `exploration_record.py` and `example-explore.py` import it)
+- [x] 4.3 Remove `receipts.py`, `proof_records.py`, `crate_receipts.py`; their tests move to Rust tests
 - [x] 4.4 Coordinate with `generate-for-another-repository`: its `--root` task for the receipt and proof scripts is
   served here
 

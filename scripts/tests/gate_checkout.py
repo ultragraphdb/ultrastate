@@ -19,9 +19,11 @@ import subprocess
 import sys
 import tempfile
 
+import record_text
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-SCRIPTS = ("conformance-gate.py", "scheduled_models.py", "receipts.py", "tla_text.py",
-           "spec_paths.py", "watchdog.py")
+SCRIPTS = ("conformance-gate.py", "scheduled_models.py", "receipt_binary.py", "spec_paths.py",
+           "watchdog.py")
 HEADER = ("id dir spec config library verdict property distinct generated depth trace tier origin "
           "reference").split()
 REPORT = """Model checking completed. No error has been found.
@@ -47,6 +49,7 @@ class GateCheckout:
     """The checkout, in the temporary folder `root`."""
 
     def __init__(self, case):
+        record_text.use_the_binary()
         folder = tempfile.TemporaryDirectory()
         case.addCleanup(folder.cleanup)
         self.root = pathlib.Path(folder.name).resolve()

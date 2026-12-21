@@ -2,7 +2,8 @@
 #
 # Licensed under the Apache License, Version 2.0 (the "License").
 # SPDX-License-Identifier: Apache-2.0
-"""Tests of scripts/scheduled_models.py in a small checkout, without tla-rs:
+"""Tests of scripts/scheduled_models.py in a small checkout, without tla-rs; the binary
+`ultrastate_receipts` compares the receipt, and its own tests hold the reasons it gives:
 
     python3 -m unittest discover -s scripts/tests -p '*_tests.py'
 """
@@ -12,7 +13,8 @@ import unittest
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-import receipts  # noqa: E402
+import receipt_binary  # noqa: E402
+import record_text  # noqa: E402
 import scheduled_models as models  # noqa: E402
 from gate_checkout import GateCheckout  # noqa: E402
 
@@ -20,91 +22,55 @@ TABLE = "conformance/expected.tsv"
 BOTH = ["First", "Second"]
 
 
-class Compare(unittest.TestCase):
-    """Whether the receipt is current after a change to the checkout."""
+class Stale(unittest.TestCase):
+    """The rows without a current entry after a change to the checkout, in a receipt that the
+    module's text and the binary's seal wrote."""
 
     def setUp(self):
         self.checkout = GateCheckout(self)
         self.record(BOTH)
 
     def record(self, ids):
-        receipts.write(self.checkout.receipt,
-                       models.text_of(models.Checkout(self.checkout.root), ids))
+        receipt_binary.seal(self.checkout.receipt,
+                            models.text_of(models.Checkout(self.checkout.root), ids))
 
-    def compare(self):
-        return models.compare(self.checkout.root)
+    def stale(self):
+        return models.stale(self.checkout.root)
 
-    def stale(self, *problems):
-        """The stale ids of a receipt that must be stale for `problems`, parts of the sentences."""
-        status, found, ids = self.compare()
-        self.assertEqual((status, len(found)), ("stale", len(problems)), found)
-        for part, sentence in zip(problems, found):
-            self.assertIn(part, sentence)
-        return ids
+    def test_a_receipt_it_writes_is_current(self):
+        self.assertEqual(self.stale(), [])
 
-    def test_current(self):
-        self.assertEqual(self.compare(), ("current", [], []))
-
-    def test_missing(self):
-        self.checkout.receipt.unlink()
-        self.assertEqual(self.compare(),
-                         ("missing", ["conformance/scheduled.receipt.md does not exist"], BOTH))
-
-    def test_edited(self):
+    def test_a_missing_or_edited_receipt(self):
         self.checkout.replace("conformance/scheduled.receipt.md", "11 distinct", "10 distinct")
-        status, problems, ids = self.compare()
-        self.assertEqual((status, ids), ("edited", BOTH))
-        self.assertIn("its text does not have the SHA-256", problems[0])
+        self.assertEqual(self.stale(), BOTH)
+        self.checkout.receipt.unlink()
+        self.assertEqual(self.stale(), BOTH)
 
-    def test_a_changed_row(self):
-        self.checkout.replace(TABLE, "\t11\t", "\t10\t")
-        self.assertEqual(self.stale("First: Row `First` differs"), ["First"])
-
-    def test_a_row_of_the_other_tier_changes_nothing(self):
+    def test_a_changed_row_and_a_row_of_the_other_tier(self):
         self.checkout.replace(TABLE, "\t34\t", "\t33\t")
-        self.assertEqual(self.compare()[0], "current")
-
-    def test_a_changed_configuration(self):
-        self.checkout.write("examples/second/spec/config/Second.cfg", "")
-        self.assertEqual(self.stale("Second: Configuration `Second.cfg` differs"), ["Second"])
-
-    def test_a_comment_in_a_module_that_the_model_extends(self):
-        self.checkout.replace("conformance/lib/Shared.tla", "====", "\\* A comment.\n====")
-        self.assertEqual(self.stale("First: Module `Shared.tla` differs"), ["First"])
-
-    def test_a_module_found_in_an_earlier_folder(self):
-        self.checkout.write("conformance/m/Shared.tla", "---- MODULE Shared ----\nA == 1\n====\n")
-        self.assertEqual(self.stale("First: Module `Shared.tla` differs"), ["First"])
-
-    def test_a_further_module(self):
-        self.checkout.replace("conformance/m/First.tla", "Shared", "Shared, TCommit")
-        self.assertEqual(self.stale("First: Module `First.tla` differs",
-                                    "First: Module `TCommit.tla` is not named"), ["First"])
-
-    def test_a_file_that_is_gone(self):
-        for path, problem in [
-                ("conformance/lib/Shared.tla", "First: no module Shared"),
-                ("conformance/m/First.cfg", "First: no file conformance/m/First.cfg")]:
-            with self.subTest(path):
-                self.setUp()
-                (self.checkout.root / path).unlink()
-                self.assertEqual(self.stale(problem), ["First"])
+        self.assertEqual(self.stale(), [])
+        self.checkout.replace(TABLE, "\t11\t", "\t10\t")
+        self.assertEqual(self.stale(), ["First"])
 
     def test_another_tla_rs(self):
         self.checkout.replace("Cargo.toml", "aaa111", "bbb222")
-        self.assertEqual(self.stale("Version `tla-rs` differs"), BOTH)
-
-    def test_another_list_of_refused_errors(self):
-        self.checkout.write(receipts.GATE, "")
-        self.assertEqual(self.stale("Refused errors `conformance/refused/gate.txt` differs"), BOTH)
+        self.assertEqual(self.stale(), BOTH)
 
     def test_a_row_without_an_entry(self):
         self.record(["Second"])
-        self.assertEqual(self.stale("First: no entry"), ["First"])
+        self.assertEqual(self.stale(), ["First"])
 
-    def test_an_entry_whose_row_is_not_scheduled(self):
-        self.checkout.replace(TABLE, "scheduled\there\tTLC\nSecond", "ci\there\tTLC\nSecond")
-        self.assertEqual(self.stale("First: an entry, but no scheduled row"), [])
+    def test_a_file_that_is_gone(self):
+        (self.checkout.root / "conformance/m/First.cfg").unlink()
+        checkout = models.Checkout(self.checkout.root)
+        self.assertEqual((list(checkout.entries), list(checkout.unread)), (["Second"], ["First"]))
+        self.assertIn("First.cfg", checkout.unread["First"])
+        self.assertEqual(self.stale(), ["First"])
+
+    def test_a_checkout_without_the_list_of_refused_errors(self):
+        (self.checkout.root / models.GATE).unlink()
+        with self.assertRaises(ValueError):
+            models.Checkout(self.checkout.root)
 
 
 class Text(unittest.TestCase):
@@ -118,14 +84,20 @@ class Text(unittest.TestCase):
                       "generated, depth 7, a counterexample of 6 states. Recorded by TLC 2.19.",
                       models.entry(row, []))
 
-    def test_the_hash_of_a_row_is_that_of_its_line(self):
+    def test_the_checkout_gives_the_named_lines_of_each_part(self):
         checkout = GateCheckout(self)
         text = (checkout.root / TABLE).read_text(encoding="utf-8")
         line = next(line for line in text.split("\n") if line.startswith("First\t"))
-        self.assertEqual(models.Checkout(checkout.root).entries["First"][0],
-                         ("Row", "First", receipts.sha256(line)))
+        found = models.Checkout(checkout.root)
+        self.assertEqual(found.top, [
+            "- Version `tla-rs`: `aaa111`",
+            f"- Refused errors `{models.GATE}`: "
+            f"`{record_text.sha256_of(checkout.root / models.GATE)}`"])
+        self.assertEqual(list(found.rows), BOTH)
+        self.assertEqual(found.entries["First"][0], f"- Row `First`: `{record_text.sha256(line)}`")
 
     def test_the_committed_table_names_files_that_exist(self):
+        record_text.use_the_binary()
         checkout = models.Checkout()
         self.assertEqual(checkout.unread, {})
         self.assertGreater(len(checkout.entries), 0)

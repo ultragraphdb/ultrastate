@@ -2,25 +2,27 @@
 #
 # Licensed under the Apache License, Version 2.0 (the "License").
 # SPDX-License-Identifier: Apache-2.0
-"""The receipt of the scheduled models, `conformance/scheduled.receipt.md`: its text, and whether it
-is current.
+"""The receipt of the scheduled models, `conformance/scheduled.receipt.md`: its text, and which
+rows have no current entry.
 
 scripts/conformance-gate.py writes it. It names the pinned version of tla-rs and the list of the
 errors the gate refuses, and holds an entry for each scheduled row of `conformance/expected.tsv`
 whose model passed: a section `## <row id>` that names the row, the configuration and each module
 the model reads. An entry is current when all of these have the values the receipt names.
 
-`compare` only reads files: it runs no tla-rs and no git.
+The binary `ultrastate_receipts` (scripts/receipt_binary.py) gives what an entry names and which
+entries are current; it runs no tla-rs and no git.
 """
 import csv
 import re
 
-import receipts
+import receipt_binary
 import spec_paths
-from receipts import ROOT
+from receipt_binary import ROOT
 
 FILE = "conformance/scheduled.receipt.md"
 TABLE = "conformance/expected.tsv"
+GATE = "conformance/refused/gate.txt"
 NOT_RECORDED = "-"
 SCHEDULED = "scheduled"
 ENTRY = re.compile(r"^## (.+)$", re.MULTILINE)
@@ -67,37 +69,31 @@ def folders(row, root=ROOT):
     return folder, [] if library == NOT_RECORDED else [root / library]
 
 
-def named_by(line, row, root):
-    """What the entry of `row`, which `line` holds, names: each kind, name and value. ValueError
-    when a file of the model is missing."""
-    model, libraries = folders(row, root)
-    config, spec = model / row["config"], model / row["spec"]
-    for file in (config, spec):
-        if not file.is_file():
-            raise ValueError(f"no file {file.relative_to(root)}")
-    modules = receipts.modules(spec, [model, *libraries]).values()
-    return [(receipts.ROW, row["id"], receipts.sha256(line)),
-            (receipts.CONFIGURATION, config.name, receipts.sha256_of(config)),
-            *((receipts.MODULE, file.name, receipts.sha256_of(file)) for file in modules)]
-
-
 class Checkout:
-    """What the files of the checkout `root` give the receipt to name: `top`, above the entries;
-    by the id of each scheduled row, in the table's order, its `rows`, and what its entry names in
-    `entries`, or why that cannot be told in `unread`."""
+    """What the files of the checkout `root` give the receipt to name: `top`, the named lines above
+    the entries; by the id of each scheduled row, in the table's order, its `rows`, and the named
+    lines of its entry in `entries`, or why they cannot be told in `unread`. ValueError when the pin
+    of tla-rs, the list of refused errors or the table cannot be read."""
 
     def __init__(self, root=ROOT):
-        self.top = [(receipts.VERSION, "tla-rs", receipts.tla_rs_pin(root)),
-                    (receipts.ERRORS, receipts.GATE, receipts.sha256_of(root / receipts.GATE))]
-        self.rows, self.entries, self.unread = {}, {}, {}
-        for line, row in lines_and_rows(root / TABLE):
-            if row["tier"] != SCHEDULED:
-                continue
-            self.rows[row["id"]] = row
-            try:
-                self.entries[row["id"]] = named_by(line, row, root)
-            except (OSError, ValueError) as error:
-                self.unread[row["id"]] = str(error)
+        sections = re.split(r"^## (.+)\n", receipt_binary.output(["names", "scheduled"], root),
+                            flags=re.MULTILINE)
+        self.top = sections[0].splitlines()
+        self.rows = {row["id"]: row for _, row in lines_and_rows(root / TABLE)
+                     if row["tier"] == SCHEDULED}
+        self.entries, self.unread = {}, {}
+        for name, text in zip(sections[1::2], sections[2::2]):
+            if text.startswith("! "):
+                self.unread[name] = text[2:].strip()
+            else:
+                self.entries[name] = text.splitlines()
+
+
+def stale(root=ROOT):
+    """The scheduled rows of the checkout `root` without a current entry in its receipt, in the
+    table's order: every one of them when the receipt is missing or edited, or when the version of
+    tla-rs or the list of refused errors differs. ValueError when the binary cannot tell."""
+    return receipt_binary.output(["stale", "--rows"], root).split()
 
 
 def split(text):
@@ -106,59 +102,11 @@ def split(text):
     return parts[0], dict(zip(parts[1::2], parts[2::2]))
 
 
-def problems_of(where, text, now):
-    """One sentence for each difference between what `text`, the part `where` of a receipt, names
-    and `now`, what the checkout gives it to name; none when they are equal."""
-    if receipts.named(text) == now:
-        return []
-    values = {(kind, name): value for kind, name, value in now}
-    found = receipts.differences(text, lambda kind, name: values.get((kind, name)))
-    named = {(kind, name) for kind, name, _ in receipts.named(text)}
-    found += [f"{kind} `{name}` is not named" for kind, name, _ in now if (kind, name) not in named]
-    return [f"{where}{problem}" for problem in found or ["what it names is in another order"]]
-
-
-def compare(root=ROOT, checkout=None):
-    """Whether the receipt of the checkout `root` is current: `(status, problems, stale_ids)`.
-
-    The status is "missing", "edited" when its last line does not hold the hash of its text,
-    "stale", or "current". The problems are sentences. `stale_ids` are the scheduled rows without a
-    current entry, in the table's order: every one of them when the receipt is missing or edited, or
-    when the version of tla-rs or the list of refused errors differs. A receipt with an entry for a
-    row that is not scheduled is stale too. `checkout` is `Checkout(root)` where the caller holds
-    it."""
-    checkout = checkout or Checkout(root)
-    every = list(checkout.rows)
-    file = root / FILE
-    if not file.is_file():
-        return "missing", [f"{FILE} does not exist"], every
-    # The bytes as they are: reading as text would hide a changed line break.
-    text = file.read_bytes().decode("utf-8", errors="replace")
-    if why := receipts.edited(text):
-        return "edited", [f"{FILE} was edited: {why}"], every
-    top, entries = split(text)
-    problems = problems_of("", top, checkout.top)
-    stale = set(every) if problems else set()
-    for name in every:
-        if name in checkout.unread:
-            found = [f"{name}: {checkout.unread[name]}"]
-        elif name not in entries:
-            found = [f"{name}: no entry"]
-        else:
-            found = problems_of(f"{name}: ", entries[name], checkout.entries[name])
-        if found:
-            stale.add(name)
-            problems += found
-    problems += [f"{name}: an entry, but no scheduled row" for name in entries
-                 if name not in checkout.rows]
-    return ("stale" if problems else "current"), problems, [n for n in every if n in stale]
-
-
 def entry(row, named):
-    """The section of one row, whose model passed and which depends on `named`."""
+    """The section of one row, whose model passed and which depends on `named`, its named lines."""
     figures = [form.format(f"{int(row[field]):,}" if row[field].isdecimal() else row[field])
                for field, form in FIGURES if row[field] != NOT_RECORDED]
-    lines = "\n".join(receipts.line(*thing) for thing in named)
+    lines = "\n".join(named)
     return (f"\n## {row['id']}\n\n`{row['spec']}` with `{row['config']}` of `{row['dir']}`: "
             f"{', '.join([row['verdict'], *figures])}. Recorded by {row['reference']}.\n\n"
             f"{lines}\n")
@@ -167,7 +115,7 @@ def entry(row, named):
 def text_of(checkout, ids):
     """The text of the receipt with an entry for each row of `ids`, in the table's order, without
     the line of its own hash."""
-    top = "\n".join(receipts.line(*thing) for thing in checkout.top)
+    top = "\n".join(checkout.top)
     held = "".join(entry(checkout.rows[name], checkout.entries[name]) for name in checkout.rows
                    if name in ids)
     return f"{HEAD}\n{top}\n{held}\n"

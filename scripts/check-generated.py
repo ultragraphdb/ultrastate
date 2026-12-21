@@ -33,6 +33,7 @@ skipped, and the script says so.
 
 Exits 1 if it finds a problem, or if a folder named holds no generated crate.
 """
+import hashlib
 import itertools
 import os
 import pathlib
@@ -43,16 +44,34 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "scripts"))
-import receipts  # noqa: E402
 import spec_paths  # noqa: E402
 
 MARK = "GENERATED CODE. DO NOT EDIT"
 SKIP = "--skip_obligations"
 
 
+def is_comment(text):
+    """Whether `text` is a line of a generated file's header."""
+    return text in ("//", "#") or text.startswith(("// ", "# "))
+
+
+def code_of(text):
+    """The code of a generated file below its header, which is the leading comment lines and the
+    blank lines after them, as the generator hashes it."""
+    lines = text.split("\n")
+    if lines[-1] == "":
+        lines.pop()
+    start = 0
+    while start < len(lines) and is_comment(lines[start]):
+        start += 1
+    while start < len(lines) and lines[start] == "":
+        start += 1
+    return "\n".join(lines[start:]) + "\n"
+
+
 def header_of(text):
     """The header of a generated file: its leading comment lines."""
-    return list(itertools.takewhile(receipts.is_comment, text.split("\n")))
+    return list(itertools.takewhile(is_comment, text.split("\n")))
 
 
 def field(header, name):
@@ -101,7 +120,7 @@ def check_hashes(crate):
             problems.append(f"{rel}: not generated")
             continue
         recorded = recorded_hash(header)
-        actual = receipts.sha256(receipts.code_of(text))
+        actual = hashlib.sha256(code_of(text).encode("utf-8")).hexdigest()
         if recorded != actual:
             problems.append(f"{rel}: edited by hand (recorded {recorded}, actual {actual})")
     return problems
