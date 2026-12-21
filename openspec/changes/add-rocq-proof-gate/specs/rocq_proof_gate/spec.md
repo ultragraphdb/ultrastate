@@ -2,37 +2,36 @@
 
 ### Requirement: A specification is proved by its theorem
 The gate SHALL report and record a specification as proved only when its translation agrees with the TLA+ specification,
-and Rocq accepts the theorem, as the gate states it, that every state reachable from `Init` by `Next` satisfies the
-property. The assumptions on the constants SHALL be those that `spec.txt` lists, and the record SHALL print them.
+and Rocq accepts the theorem, as the gate states it, that under the specification's assumptions on its constants every state
+reachable from `Init` by `Next` satisfies the listed properties.
 
 #### Scenario: Lemmas without a theorem
 - **WHEN** every lemma of a folder is proved and there is no theorem
 - **THEN** the gate reports the number of lemmas proved, does not call the specification proved, and exits 1
 
 #### Scenario: An additional hypothesis
-- **WHEN** the theorem assumes something that `spec.txt` does not list
+- **WHEN** the theorem assumes something that the specification does not
 - **THEN** the gate refuses it
 
 #### Scenario: A wrong translation
 - **WHEN** every lemma and the theorem are proved and the comparison fails
 - **THEN** the gate does not call the specification proved, and exits 1
 
-### Requirement: Unchanged lemmas never run again
-The gate SHALL skip every lemma of which the record holds an attempt with its current SHA-256, while `Spec.v`, every file
-of the shared library, the listed axioms, the list of refused errors and Rocq's version are those the record names. It
-SHALL NOT start Rocq for such a lemma.
+### Requirement: What is unchanged never runs again
+The gate SHALL skip the comparison, a lemma or the theorem while the record holds it and every file it rests on, the listed
+axioms, the list of refused errors and the versions of its tools are those the record names. It SHALL NOT start Rocq for it.
 
 #### Scenario: Nothing changed
 - **WHEN** the gate runs on a folder whose record is current
 - **THEN** it compiles nothing, reports every lemma as known, and exits 0
 
-#### Scenario: One lemma changed
-- **WHEN** the text of one lemma file changed since it was recorded
-- **THEN** the gate runs that lemma and the theorem, and reports the other lemmas as known
+#### Scenario: One conjunct changed
+- **WHEN** one conjunct of the invariant changes
+- **THEN** the gate runs that conjunct's lemmas and those that rest on the whole invariant, and no other lemma
 
-#### Scenario: The library changed
-- **WHEN** a file of the shared library is changed, added or removed
-- **THEN** the gate runs every lemma of the folder
+#### Scenario: The specification changed and its translation did not
+- **WHEN** a comment in the TLA+ specification changes
+- **THEN** the gate runs the comparison and no lemma
 
 ### Requirement: Attempts in order
 The gate SHALL try a lemma's attempts in the numeric order of their folders `attempt<n>`, stop at the first that Rocq
