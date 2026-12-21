@@ -174,14 +174,15 @@ Rejected: comments, notations and the library would defeat it.
 ### D10 The record, and what runs again
 
 The record is `rocq.receipt.md`, in the format of the other records, sealed. It names Rocq's version, `tla-rs`'s, the
-axioms and `conformance/refused/rocq.txt`, and by SHA-256 every file of three kinds of claims:
+axioms and `conformance/refused/rocq.txt`, and by SHA-256 every file of the shared library and of three kinds of claims:
 
 - *the comparison:* the TLA+ modules and configurations, `proof.txt`, `Spec.v`, `Exec.v`, and the numbers of cases. The case
   files themselves are large, stay in the build folder, and are not named;
-- *each proved lemma:* its file, and the files of the proof and the library that it rests on, as `rocq dep` lists them;
+- *each proved lemma:* its file, and the files of the proof that it rests on, as `rocq dep` lists them;
 - *the theorem:* `Safety.v` and what it rests on.
 
-A claim is known, and does not run, while what it names is unchanged. A changed conjunct so reruns its own lemmas and the
+A claim is known, and does not run, while what it names and the library are unchanged. Every file of the library counts,
+whether a lemma uses it or not: that costs reruns when the library changes, and no change below a lemma can go unnoticed. A changed conjunct so reruns its own lemmas and the
 second attempts, not the first attempts of the others. A change to the specification that leaves `Spec.v` alone reruns the
 comparison and no lemma. A lemma that failed or was capped is not recorded, as that is no result (L10). The gate writes a
 claim as soon as it is accepted, so an interrupted run keeps what it proved.

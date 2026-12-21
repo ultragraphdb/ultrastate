@@ -18,8 +18,8 @@ reachable from `Init` by `Next` satisfies the listed properties.
 - **THEN** the gate does not call the specification proved, and exits 1
 
 ### Requirement: What is unchanged never runs again
-The gate SHALL skip the comparison, a lemma or the theorem while the record holds it and every file it rests on, the listed
-axioms, the list of refused errors and the versions of its tools are those the record names. It SHALL NOT start Rocq for it.
+The gate SHALL skip the comparison, a lemma or the theorem while the record holds it and every file it rests on, every file of the
+shared library, the listed axioms, the list of refused errors and the versions of its tools are those the record names. It SHALL NOT start Rocq for it.
 
 #### Scenario: Nothing changed
 - **WHEN** the gate runs on a folder whose record is current
@@ -28,6 +28,10 @@ axioms, the list of refused errors and the versions of its tools are those the r
 #### Scenario: One conjunct changed
 - **WHEN** one conjunct of the invariant changes
 - **THEN** the gate runs that conjunct's lemmas and those that rest on the whole invariant, and no other lemma
+
+#### Scenario: The library changed
+- **WHEN** a file of the shared library is changed, added or removed
+- **THEN** the gate runs every lemma, the comparison and the theorem
 
 #### Scenario: The specification changed and its translation did not
 - **WHEN** a comment in the TLA+ specification changes
