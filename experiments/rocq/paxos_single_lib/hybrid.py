@@ -1,3 +1,8 @@
+# Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License").
+# SPDX-License-Identifier: Apache-2.0
+
 """The hybrid for paxos_single: SynodInvariant.tla's invariant, written in
 Rocq by the translation rules, each conjunct proved preserved per event kind
 by the generic tactic. Nothing is dropped; a failing lemma is an open

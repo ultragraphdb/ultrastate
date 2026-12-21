@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License").
+# SPDX-License-Identifier: Apache-2.0
 # Runs a command and kills it with all its descendants when their resident
 # memory together passes CAP_MB (default 4096), or after CAP_S seconds (300).
 # Follows the process tree by parent id, so it needs no process group.
