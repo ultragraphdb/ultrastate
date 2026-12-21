@@ -1,0 +1,303 @@
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_held_TimeoutNow.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/RaftTransferInvariant.tla
+  s_43e831c6b336f8::t_8aefb2b467146c 1-21
+examples/raft/raft_transfer/rocq/out/attempt1/L_StandsWhenReady_all_Restart.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_held_Raft.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_net_Holds.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_held_TimeoutNow.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_Inv_5_Raft.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt2/L_Inv_2_Abort.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_Inv_5_Abort.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/inv/Inv_2.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-13
+examples/raft/raft_transfer/rocq/out/attempt1/L_Inv_2_Abort.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_held_Transfer.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/Inv.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_net_Restart.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/inv/TypeOK_begun.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-13
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_held_Restart.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_begun_Holds.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/L_EndsWithItsTerm_all_TimeoutNow.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_Inv_2_Raft.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_StandsWhenReady_all_TimeoutNow.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt2/L_EndsWithItsTerm_all_Abort.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_StandsWhenReady_all_Restart.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/inv/Inv_5.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-13
+examples/raft/raft_transfer/rocq/out/attempt1/I_Inv_2.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-13
+examples/raft/raft_transfer/rocq/out/attempt1/L_EndsWithItsTerm_all_Restart.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_Inv_2_Holds.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_net_Abort.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_nodes_Abort.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_begun_Transfer.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_begun_Transfer.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt2/L_Inv_5_TimeoutNow.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_begun_Holds.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/inv/TypeOK_held.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-13
+examples/raft/raft_transfer/rocq/out/inv/TypeOK_nodes.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-13
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_held_Raft.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/Spec.v
+  s_43e831c6b336f8::t_8aefb2b467146c 1-131
+examples/raft/raft_transfer/rocq/out/attempt2/L_Inv_2_Holds.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/L_Inv_5_Abort.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt2/L_Inv_5_Holds.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+rocq/lib/Ranges.v
+  s_43e831c6b336f8::t_a0092be1af3b71 1-60
+examples/raft/raft_transfer/rocq/out/attempt2/L_EndsWithItsTerm_all_Raft.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_EndsWithItsTerm_all_Restart.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_Inv_5_Restart.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/L_Inv_5_Restart.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_Inv_5_Transfer.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt2/L_Inv_2_Restart.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_StandsWhenReady_all_Raft.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_nodes_Abort.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/Crush.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-78
+rocq/lib/Majority.v
+  s_43e831c6b336f8::t_a0092be1af3b71 1-84
+examples/paxos/paxos_single/rocq/out/Spec.v
+  s_43e831c6b336f8::t_48f8ff17a38363 1-214,216-225
+  s_43e831c6b336f8::t_faa58abde483f2 215
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_held_Abort.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_begun_Restart.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+openspec/changes/add-rocq-proof-gate/design.md
+  s_43e831c6b336f8::t_48f8ff17a38363 261-264
+  s_43e831c6b336f8::t_540ab2d0925602 53-54,70,97-98,100,129-141,275-277
+rocq/lib/Update.v
+  s_43e831c6b336f8::t_a0092be1af3b71 1-10
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_begun_Abort.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_net_Raft.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_EndsWithItsTerm_all_Abort.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_nodes_Restart.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt2/L_EndsWithItsTerm_all_Holds.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+rocq/lib/Tactic.v
+  s_43e831c6b336f8::t_a0092be1af3b71 1-124
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_net_Holds.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt2/L_StandsWhenReady_all_Abort.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/inv/StandsWhenReady_all.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-13
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_held_Transfer.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/I_TypeOK_net.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-13
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_nodes_Holds.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/I_TypeOK_held.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-13
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_nodes_TimeoutNow.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_begun_Restart.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_nodes_TimeoutNow.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_StandsWhenReady_all_TimeoutNow.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_EndsWithItsTerm_all_Transfer.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/L_Inv_5_TimeoutNow.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_held_Abort.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_nodes_Raft.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_nodes_Transfer.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_Inv_5_Transfer.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/L_StandsWhenReady_all_Raft.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_begun_Raft.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_nodes_Transfer.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/I_Inv_5.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-13
+examples/raft/raft_transfer/rocq/out/Safety.v
+  s_43e831c6b336f8::t_7ed01469f0f256 75-82,88-95,101-108,114-121,127-134,140-147,153-160,166-170,172
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-74,83-86,96-99,109-112,122-125,135-138,148-151,161-165,171,173-185
+  s_43e831c6b336f8::t_2f23b15ebc2585 87,100,113,126,139,152
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_begun_Raft.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/inv/TypeOK_net.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-13
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_net_Restart.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_net_Abort.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_nodes_Holds.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_held_Holds.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_Inv_5_Holds.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_Inv_2_Restart.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_Inv_2_Transfer.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_nodes_Raft.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_EndsWithItsTerm_all_Holds.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/inv/EndsWithItsTerm_all.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/L_EndsWithItsTerm_all_Raft.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_StandsWhenReady_all_Holds.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_net_TimeoutNow.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_net_Raft.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_held_Holds.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_begun_TimeoutNow.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+rocq/lib/Finite.v
+  s_43e831c6b336f8::t_8a0541882c4f5e 140-148
+  s_43e831c6b336f8::t_2f25add3fbde89 177-180,213
+  s_43e831c6b336f8::t_dbe7b9231b4c36 218-219,221
+  s_43e831c6b336f8::t_f98603ffe7c56b 206
+  s_43e831c6b336f8::t_635e8f7977f6c7 158-176,181-197,212,216
+  s_43e831c6b336f8::t_a0092be1af3b71 1-139,149,153,155-157
+  s_43e831c6b336f8::t_e38975eae72df6 215
+  s_43e831c6b336f8::t_0091fc1ecc98f3 150-152,154,198-205,207-211,214,217,220,222
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_net_Transfer.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/I_StandsWhenReady_all.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-13
+examples/raft/raft_transfer/rocq/out/attempt1/L_Inv_2_TimeoutNow.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt2/L_Inv_2_TimeoutNow.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_net_Transfer.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/Exec.v
+  s_43e831c6b336f8::t_635e8f7977f6c7 33-37,79,81
+  s_43e831c6b336f8::t_8aefb2b467146c 1-32,38-70,72-78,82-91,94-99,101-104,106,109-123,126-132
+  s_43e831c6b336f8::t_2f25add3fbde89 80
+  s_43e831c6b336f8::t_ba9d76d0b99a96 71,92-93,100,105,107-108,124-125
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_nodes_Restart.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_Inv_2_Raft.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+rocq/lib/Cluster.v
+  s_43e831c6b336f8::t_ac0d09d84aef37 59
+  s_43e831c6b336f8::t_a0092be1af3b71 1-49
+  s_43e831c6b336f8::t_3000b9dc8d4483 50-58,60-62
+examples/raft/raft_transfer/rocq/out/attempt2/L_Inv_5_Raft.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/L_EndsWithItsTerm_all_Transfer.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt2/L_Inv_2_Transfer.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/I_TypeOK_begun.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-13
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_held_Restart.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_net_TimeoutNow.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_StandsWhenReady_all_Holds.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/I_TypeOK_nodes.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-13
+examples/raft/raft_transfer/rocq/out/attempt2/L_EndsWithItsTerm_all_TimeoutNow.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt2/L_TypeOK_begun_TimeoutNow.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/I_EndsWithItsTerm_all.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-13
+examples/paxos/paxos_single/rocq/out/Exec.v
+  s_43e831c6b336f8::t_2f25add3fbde89 92
+  s_43e831c6b336f8::t_8a0541882c4f5e 143
+  s_43e831c6b336f8::t_e3b85b94d8ab84 1-91,93-142,144-147
+examples/raft/raft_transfer/rocq/out/attempt1/L_StandsWhenReady_all_Abort.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt2/L_StandsWhenReady_all_Transfer.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-14
+examples/raft/raft_transfer/rocq/out/attempt1/L_StandsWhenReady_all_Transfer.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/out/attempt1/L_TypeOK_begun_Abort.v
+  s_43e831c6b336f8::t_5d8ca0fe71f81e 1-15
+examples/raft/raft_transfer/rocq/config/ThreeBuggy.cfg
+  s_43e831c6b336f8::t_136ac5375830ab 1-4
+examples/raft/raft_transfer/rocq/config/Two.cfg
+  s_43e831c6b336f8::t_586123087ac0fb 1-4
+examples/raft/raft_transfer/rocq/proof.txt
+  s_43e831c6b336f8::t_1cf5c19e01e8b7 1-7
+openspec/changes/add-rocq-proof-gate/specs/rocq_generation/spec.md
+  s_43e831c6b336f8::t_a15ec0ed2ec60e 50,58
+openspec/changes/add-rocq-proof-gate/tasks.md
+  s_43e831c6b336f8::t_36f69b17723321 3-5,7
+rocq-version
+  s_43e831c6b336f8::t_27d14ed6832cbf 1
+rocq/README.md
+  s_43e831c6b336f8::t_a38306ae9c60a8 1-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2943ecc9920af8cec9d92cd1aec43ea920d9960a",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
