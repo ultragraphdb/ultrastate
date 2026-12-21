@@ -15,6 +15,11 @@ property translated as `True` would have been proved and believed.
 **Nothing runs the proofs outside the experiment.** One lemma takes from under a second to the five-minute cap, and a
 specification has hundreds. A Python driver runs them and skips none that was proved before.
 
+**Where this leads.** Rocq becomes the centre of UltraState. A complex protocol is written in TLA+, or its existing TLA+ is
+kept, an invariant is added, and the Rocq text is generated and proved, without TLAPS. A simpler component is written in
+Rocq by hand or by an agent and proved. In both cases the Rust is then generated from the proved Rocq, and shown to be
+equivalent to it. This change builds the way into proved Rocq; the way from Rocq to Rust is the next change.
+
 ## What Changes
 
 - **A generator, `rocq_gen`**, in a crate of its own, `ultrastate_rocq`. From a TLA+ specification and its inductive
@@ -26,7 +31,8 @@ specification has hundreds. A Python driver runs them and skips none that was pr
 - **A gate**, a command of the binary `ultrastate_receipts`: it skips what the record holds as proved, runs the rest in
   parallel under memory and time caps, and records only what Rocq accepted without an unlisted axiom. A specification counts
   as proved by its theorem, which the gate states itself.
-- **What a person writes** is the inductive invariant in TLA+ and, where the tactic does not suffice, single lemmas in Rocq
+- **A specification written in Rocq**, without TLA+, is proved by the same gate and gets the same record, which says so.
+- **What a person writes** for a TLA+ specification is the inductive invariant in TLA+ and, where the tactic does not suffice, single lemmas in Rocq
   that take the place of generated ones.
 - **Planted errors**, in translations and in proofs, that must be refused, listed in `conformance/refused/rocq.txt`.
 - **The shared Rocq library** gets its place in the repository, `rocq/lib/`.
@@ -37,6 +43,7 @@ compared, not proved.
 
 Not in this change:
 
+- generating Rust from Rocq, and the equivalence of the two; until then the Rust is generated from the TLA+ as today;
 - finding the inductive invariant: from the third specification on, the experiment's search found nothing useful;
 - proving Paxos, Multi-Paxos and VSR, and the lemmas of the experiment that are still open;
 - retiring the TLAPS proofs, which `scripts/proof-gate.py` keeps until then.

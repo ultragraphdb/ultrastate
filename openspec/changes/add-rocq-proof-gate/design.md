@@ -237,6 +237,22 @@ of `conformance/refused/rocq.txt` with the outcome it must have:
 
 The list is a file of its own: TLAPS records name `proofs.txt`, and a new line there would make every one of them stale.
 
+### D14 Rocq as the source of the Rust
+
+The next change generates the Rust from the proved Rocq. What this change writes must serve it, so `Spec.v` keeps two
+properties:
+
+- *`InitNode`, `Step` and what they use are programs, not propositions:* records, inductives, `Z`, `bool`, lists, `if`,
+  `match`, `let`, and functions of the library, each of which can have a counterpart in Rust. `Prop` begins with the states
+  of the cluster.
+- *each type states its domain:* `NodeOK`, `MessageOK` and `EventOK` give the bounds of every field, from which a generator
+  can choose the storage at given sizes, as it does from the TLA+ types today.
+
+A specification written in Rocq has the same shape: `Spec.v` in `rocq/` itself, with `Assumptions`, `Init`, `Next` and the
+properties, and lemmas and a theorem by hand. Its `proof.txt` says `source rocq`. The gate checks the theorem as D8 states
+it and makes no comparison, as there is nothing to compare with; the record says that the specification is the Rocq text.
+A folder that holds a TLA+ module cannot say so.
+
 ## Risks / Trade-offs
 
 - [The generated text proves less than the hand-written] → the generator's first target is `raft_transfer` in the layout

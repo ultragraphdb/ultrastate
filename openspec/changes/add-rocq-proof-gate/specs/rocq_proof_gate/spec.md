@@ -2,7 +2,7 @@
 
 ### Requirement: A specification is proved by its theorem
 The gate SHALL report and record a specification as proved only when its translation agrees with the TLA+ specification,
-and Rocq accepts the theorem, as the gate states it, that under the specification's assumptions on its constants every state
+where it has one, and Rocq accepts the theorem, as the gate states it, that under the specification's assumptions on its constants every state
 reachable from `Init` by `Next` satisfies the listed properties.
 
 #### Scenario: Lemmas without a theorem
@@ -16,6 +16,19 @@ reachable from `Init` by `Next` satisfies the listed properties.
 #### Scenario: A wrong translation
 - **WHEN** every lemma and the theorem are proved and the comparison fails
 - **THEN** the gate does not call the specification proved, and exits 1
+
+### Requirement: Specifications written in Rocq
+The gate SHALL prove a specification written in Rocq, without a TLA+ specification, by the same theorem and the same rules
+for lemmas. Its record SHALL say that no TLA+ specification was compared. The gate SHALL refuse a folder that declares this
+and holds a TLA+ module.
+
+#### Scenario: A component without TLA+
+- **WHEN** a folder declares its specification to be the Rocq text and Rocq accepts its theorem
+- **THEN** the gate exits 0, and the record names no comparison and says why
+
+#### Scenario: A comparison left out
+- **WHEN** a folder with a TLA+ invariant module declares its specification to be the Rocq text
+- **THEN** the gate refuses it
 
 ### Requirement: What is unchanged never runs again
 The gate SHALL skip the comparison, a lemma or the theorem while the record holds it and every file it rests on, every file of the

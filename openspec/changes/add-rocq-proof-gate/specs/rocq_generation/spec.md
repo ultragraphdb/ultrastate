@@ -20,6 +20,14 @@ The generated text SHALL keep the specification's constants symbolic. No number 
 - **WHEN** a configuration's sizes change
 - **THEN** the generated translation, lemmas and theorem do not change
 
+### Requirement: Step stays a program
+The generated `InitNode`, `Step` and the definitions they use SHALL be computable and free of propositions, and each type
+SHALL come with a predicate that states the domain of every field.
+
+#### Scenario: Step is computed
+- **WHEN** Rocq evaluates the translated `Step` on a node and an event
+- **THEN** it yields the next node and the messages, without an axiom or a proof in the way
+
 ### Requirement: A construct without a rule is refused
 `rocq_gen` SHALL refuse a specification that uses a construct it has no rule for, name the construct and its place, and
 write nothing.
