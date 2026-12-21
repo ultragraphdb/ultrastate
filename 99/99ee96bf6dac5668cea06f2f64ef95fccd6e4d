@@ -1,0 +1,45 @@
+crates/ultrastate_receipts/tests/utils/pins_tests.rs
+  s_43e831c6b336f8::t_e9de78c0c959d8 52-87
+  s_43e831c6b336f8::t_c89f32497a0f95 51
+crates/ultrastate_receipts/src/types/command/command_write.rs
+  s_43e831c6b336f8::t_f2fc0628f9e2e8 13,95,99-107
+  s_43e831c6b336f8::t_2e76a078684ae6 108-109
+crates/ultrastate_receipts/src/types/command/mod.rs
+  s_43e831c6b336f8::t_f2fc0628f9e2e8 33-34,119-125,156-159
+crates/ultrastate_receipts/tests/types/command/command_tests.rs
+  s_43e831c6b336f8::t_fd40a623f0345e 221,223,228-230
+  s_43e831c6b336f8::t_db9d754858badc 218-220,222,224-227,231-236
+crates/ultrastate_receipts/src/types/command/command_run.rs
+  s_43e831c6b336f8::t_e9de78c0c959d8 12,59
+crates/ultrastate_receipts/tests/types/command/command_write_tests.rs
+  s_43e831c6b336f8::t_e9de78c0c959d8 269-288,290-296
+  s_43e831c6b336f8::t_c6f46895329d78 289
+crates/ultrastate_receipts/src/utils/pins.rs
+  s_43e831c6b336f8::t_f2fc0628f9e2e8 13-64,66-68,113-114,116-118,123
+crates/ultrastate_receipts/tests/types/checkout/checkout_stale_tests.rs
+  s_43e831c6b336f8::t_c6f46895329d78 172
+  s_43e831c6b336f8::t_fd40a623f0345e 169-171,173-179
+  s_43e831c6b336f8::t_c860d2d409d565 168
+docs/ultrastate_receipts.md
+  s_43e831c6b336f8::t_bee37bcbe91959 36-43,66
+openspec/changes/generate-for-another-repository/specs/ultrastate_receipts/spec.md
+  s_43e831c6b336f8::t_265deee3944159 6-8
+openspec/changes/generate-for-another-repository/tasks.md
+  s_43e831c6b336f8::t_d6fb0b75dd93e1 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9999ee96bf6dac5668cea06f2f64ef95fccd6e4d",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
