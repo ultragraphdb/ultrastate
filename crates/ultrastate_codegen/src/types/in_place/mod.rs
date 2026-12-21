@@ -32,13 +32,11 @@ pub(crate) const OUT: &str = "Out";
 ///
 /// Each function that gives a `NodeOut` gets a version that takes the node as `&mut Node`, assigns
 /// the fields its results change, and gives the output alone. Each function that reads a node gets
-/// a version that takes it as `&Node`, unless a node is so small that it is copied. A result the derivation has no form for is computed as
+/// a version that takes it as `&Node`. A result the derivation has no form for is computed as
 /// `step` computes it and assigned whole.
 pub(crate) struct InPlace<'f> {
     functions: BTreeMap<String, (ItemFn, &'f FnItem)>,
     node_out: &'f str,
-    /// Whether a node may be so small that a function takes it by value.
-    small_node: bool,
     made: Vec<FnItem>,
     /// The version of each function that changes the node, once derived.
     changing: HashMap<String, Changing>,
@@ -79,7 +77,7 @@ impl Place {
 
 impl<'f> InPlace<'f> {
     /// `step_in_place` and the functions it calls, derived from `functions`, those of `step`, which
-    /// gives a `node_out`; a `small_node` is read as a copy.
+    /// gives a `node_out`.
     ///
     /// # Errors
     /// [`GenError::Unsupported`] when the specification gives a function the name of a derived one;
@@ -88,7 +86,6 @@ impl<'f> InPlace<'f> {
     pub(crate) fn derive(
         functions: &'f [FnItem],
         node_out: &'f str,
-        small_node: bool,
     ) -> Result<Vec<FnItem>, GenError> {
         let mut parsed = BTreeMap::new();
         for item in functions {
@@ -99,7 +96,6 @@ impl<'f> InPlace<'f> {
         let mut derived = Self {
             functions: parsed,
             node_out,
-            small_node,
             made: Vec::new(),
             changing: HashMap::new(),
             reading: BTreeSet::new(),
@@ -230,6 +226,9 @@ impl<'f> InPlace<'f> {
         }
         function.sig.ident = ident.clone();
         let doc = format!("/// `{name}`, which reads the node where it lies.\n");
+        // Clippy wants a node of a few bytes by value, but for a function that is always inlined. A
+        // resized model's code must not depend on how many bytes its node takes.
+        function.attrs = vec![parse_quote!(#[inline(always)])];
         self.push(&doc, &function, FnGroup::Op, false);
         Ok(ident)
     }
@@ -251,15 +250,17 @@ impl<'f> InPlace<'f> {
 
     /// Adds `function`, documented by `doc`.
     fn push(&mut self, doc: &str, function: &ItemFn, group: FnGroup, public: bool) {
-        let must_use = (function.attrs.iter()).any(|attr| attr.path().is_ident("must_use"));
-        let must_use = if must_use { "#[must_use]\n" } else { "" };
+        let attributes: String = (function.attrs.iter())
+            .filter(|attribute| !attribute.path().is_ident("doc"))
+            .map(|attribute| token_text(attribute.to_token_stream()) + "\n")
+            .collect();
         let visible = if matches!(function.vis, Visibility::Public(_)) {
             "pub "
         } else {
             ""
         };
         let code = format!(
-            "{doc}{must_use}{visible}{}{}\n",
+            "{doc}{attributes}{visible}{}{}\n",
             token_text(function.sig.to_token_stream()),
             token_text(function.block.to_token_stream())
         );

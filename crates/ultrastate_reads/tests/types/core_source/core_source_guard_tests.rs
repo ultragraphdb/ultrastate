@@ -65,6 +65,7 @@ pub fn an_attribute_is_known() {
         ("#[track_caller] fn f() {}", "the attribute track_caller"),
         ("struct A { #[cfg(test)] a: u8 }", "the attribute cfg"),
     ]);
+    assert_eq!(refused("#[inline(always)] fn f() {}"), None);
 }
 
 #[test]

@@ -35,9 +35,10 @@ and nothing else. With `--check_crate` the generator SHALL refuse sizes other th
 - **THEN** it writes the core in the form of the production core at the model's sizes, and the check crate's modes pass
 
 ### Requirement: The same code at both sizes
-`scripts/same-but-constants.py` SHALL generate the core at the production sizes and at the model's with the same options,
-and refuse the pair unless they differ only in the type `Int` stores and in integer literals that give the same constant
-or the same interval bound in the two configurations.
+`scripts/same-but-constants.py` SHALL compare the checked core with the shipped one, and refuse the pair unless both come
+from the same specification, model and options and differ only in comments, layout, the type `Int` stores, and integer
+literals that give the same constant, the same interval bound or the same interval's number of values in the two
+configurations.
 
 #### Scenario: Only the sizes differ
 - **WHEN** the script runs on the table's two configurations
@@ -46,6 +47,10 @@ or the same interval bound in the two configurations.
 #### Scenario: A step arm differs
 - **WHEN** a test plants a difference in a step arm of one core
 - **THEN** the script fails and names the file and the line
+
+#### Scenario: A literal of another constant
+- **WHEN** two constants are equal in the model and a test plants the production value of one in the place of the other
+- **THEN** the script fails and names both literals and those that the sizes give
 
 ### Requirement: Unsigned storage
 With `--unsigned` the generator SHALL store integers in the narrowest unsigned type that holds every stored value, up to

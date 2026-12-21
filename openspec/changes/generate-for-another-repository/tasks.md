@@ -9,7 +9,7 @@
 - [x] 2.2 `--unsigned`: one unsigned storage type up to `u64`, computed in `i64`; a negative domain refused (D3)
 - [x] 2.3 `--sizes`: the production constants in the printed core; every other use of a resized constant refused (D2)
 - [x] 2.4 `--in_place`: `step_in_place` and the generated test that compares it with `step` (D4)
-- [ ] 2.5 `scripts/same-but-constants.py`, with planted differences that it refuses (D2)
+- [x] 2.5 `scripts/same-but-constants.py`, with planted differences that it refuses (D2)
 
 ## 3. Another repository
 

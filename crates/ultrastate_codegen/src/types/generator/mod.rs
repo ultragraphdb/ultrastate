@@ -237,7 +237,7 @@ fn add_in_place(table: &TypeTable, items: &mut CrateItems) -> Result<(), GenErro
         out.ty().storage_type()?
     );
     items.aliases.push((OUT.to_owned(), code));
-    let derived = InPlace::derive(&items.fns, name, items.small_node)?;
+    let derived = InPlace::derive(&items.fns, name)?;
     items.fns.extend(derived);
     Ok(())
 }

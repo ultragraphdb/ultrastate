@@ -81,11 +81,17 @@ holds two packages of one name:
 
 The generator does not check an `ASSUME` at the production sizes; the proof states what it assumes of the constants.
 
-The script `same-but-constants` runs the generator with the same options twice, with `Production.cfg` and with a copy
-that holds the model's own values, and compares the two cores token by token. An integer literal may differ only as one
-bound does: the pair must be the value of the same constant, or of the same interval bound, in the two configurations.
+The script `same-but-constants.py` takes the folders of these two cores, `x_model` and `x`, refuses them unless they come
+from the same specification, model and options, and compares them token by token, without comments and layout. An integer
+literal may differ only as one size does: the pair must be the value of the same constant, of the same bound of an
+interval `a..b`, or the number of values of the same interval, which is an array's length, in the two configurations.
 The storage type of `Int` may differ. Anything else is refused. The proofs cover every size, the exploration and the
 obligations cover the small one, and this check ties the shipped code to the checked code.
+
+A pair of numbers does not say which constant it belongs to: with `MaxSlots = MaxTime = 3` in the model, 3 and 65,536
+would pass in the place of `MaxTime`. So the script generates a third core into a temporary folder, at sizes that give
+every constant, bound and length a number of its own. The number in the third core says what the place stands for, and
+the two other literals must be its values. The check does not regenerate the two cores: `check-generated.py` does.
 
 *Alternative:* const generics in the generated code. Rejected for now: the sizes also choose the integer types, which
 const generics cannot.

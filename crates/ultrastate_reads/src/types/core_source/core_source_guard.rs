@@ -7,8 +7,8 @@ use syn::visit::{self, Visit};
 use syn::{Attribute, File, Ident, Item, ItemImpl, ItemMod, ItemUse, Macro, Path, Type, UseTree};
 
 /// The attributes of generated cores.
-const ATTRIBUTES: [&str; 7] = [
-    "doc", "derive", "must_use", "no_std", "forbid", "deny", "expect",
+const ATTRIBUTES: [&str; 8] = [
+    "doc", "derive", "must_use", "inline", "no_std", "forbid", "deny", "expect",
 ];
 
 /// A search for the forms that the analysis would misread: state outside a function's arguments,

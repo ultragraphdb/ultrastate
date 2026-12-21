@@ -13,8 +13,8 @@ use super::in_place_syntax::{identifiers, is_variable};
 use crate::GenError;
 
 /// Rewrites the uses of the variables `nodes`, which are references to nodes: a field is read
-/// through the reference, a function of the core that takes the node takes the reference, unless a
-/// node is small, and any other use copies the node.
+/// through the reference, a function of the core that takes the node takes the reference, and any
+/// other use copies the node.
 struct Reader<'a, 'f> {
     in_place: &'a mut InPlace<'f>,
     nodes: &'a [Ident],
@@ -104,7 +104,6 @@ impl VisitMut for Reader<'_, '_> {
         }
         if let Expr::Call(call) = expr
             && let Some(name) = self.in_place.callee(&call.func)
-            && !self.in_place.small_node
             && !self.in_place.nodes(&name).is_empty()
         {
             self.call(&name, call);
