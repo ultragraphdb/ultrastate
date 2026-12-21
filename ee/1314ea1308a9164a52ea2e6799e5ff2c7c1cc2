@@ -1,0 +1,21 @@
+experiments/rocq/raft_transfer_lib/Safety.v
+  s_43e831c6b336f8::t_60e98165a137fd 1-303
+experiments/rocq/REPORT.md
+  s_43e831c6b336f8::t_ff8c68457e5cee 265-269
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ee1314ea1308a9164a52ea2e6799e5ff2c7c1cc2",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
