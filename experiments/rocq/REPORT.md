@@ -262,6 +262,11 @@ are capped, V1 at BeginBallot and at Voted; the driver from before the library c
 the second-pass tactic, not the library. The first pass proved both with the earlier tactic; the second pass only
 reran the lemmas still open, so it never tried them.
 
+`raft_transfer_lib/Safety.v` is the end-to-end raft_transfer proof on the same library, a second and different
+user of it: the servers are the library's members, the update is the library's, and the tactic composes the
+library's parts with raft_transfer's names (55 lines in place of 111). It compiles in 43 seconds, and Rocq checks
+`safety` closed under the global context, as before the library.
+
 Not yet in the library: `chosen_mono`, `safe_stable` and the step facts, which are stated over each
 specification's own state record.
 
