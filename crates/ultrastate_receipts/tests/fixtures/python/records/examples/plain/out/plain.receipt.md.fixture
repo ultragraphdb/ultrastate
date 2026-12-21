@@ -1,0 +1,15 @@
+# Receipt
+
+- Bounds: N = 3, Buggy = FALSE
+
+- Configuration `MCPlain.cfg`: `50e10ffa840edca9be7533df8cc49bbc06d82a734ac12b5f3902b89ab49756f5`
+- Module `MCPlain.tla`: `da2226855bde4185f9a9565c22c8b6754bf0895a137b9b9eeaf38120af21a9ab`
+- Module `Plain.tla`: `73f8a63be43e5356b6775fa03900fb8f83ab381e61ec25a7a3a6a4fb7ac78f8d`
+- Core `plain`: `dd35bed256dccfb58c9c4b7262739542c293ffa70ed13c00eabfd0c1e69f97e4`
+- Version `tla-rs`: `aaaa`
+- Refused errors `conformance/refused/checks.txt`: `03d26f9f66a5aa2baa60bec3cbeedd34b230ad973592ebbab3ca73d9775e3c5a`
+
+## Run
+
+- Threads: 1
+Content: dde3226ebdb0664ef8308ad24d36098057ea1750d3d1ef5a9e876815cda46574

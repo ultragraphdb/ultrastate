@@ -1,0 +1,129 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+
+//! Running a command of the binary.
+
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+
+use super::command_write::{write_named, write_proof};
+use crate::utils::paths::join;
+use crate::{Checkout, Command, CrateReceipt, ProofRecord, ReceiptError, ScheduledReceipt};
+
+impl Command {
+    /// Runs the command: reads the text of a record to write from `input`, prints what it
+    /// reports on `out` and what it took over on `errors`, and returns the exit status, 1 when
+    /// the comparison fails.
+    pub fn run(
+        &self,
+        input: &mut impl Read,
+        out: &mut impl Write,
+        errors: &mut impl Write,
+    ) -> Result<u8, ReceiptError> {
+        let mut text = String::new();
+        match self {
+            Self::Check { root } => return check(&Checkout::open(root)?, out),
+            Self::Stale { root, targets } => {
+                text = format!("{}\n", Checkout::open(root)?.targets(*targets)?);
+            }
+            Self::Adopt { root, folder } => {
+                for line in Checkout::open(root)?.adopt(folder)? {
+                    emit(errors, &format!("{line}\n"))?;
+                }
+            }
+            Self::Status { root, file } => text = status(&canonical(root)?, file)?,
+            Self::WriteProof {
+                root,
+                example,
+                modules,
+                print,
+            } => {
+                let template = read_input(input)?;
+                text = write_proof(&canonical(root)?, example, modules, &template, *print)?;
+            }
+            Self::WriteNamed {
+                root,
+                file,
+                sources,
+            } => {
+                let template = read_input(input)?;
+                text = write_named(&canonical(root)?, file.as_deref(), sources, &template)?;
+            }
+        }
+        emit(out, &text)?;
+        Ok(0)
+    }
+}
+
+/// Prints the report of `checkout` and its failures; 1 when there are any.
+fn check(checkout: &Checkout, out: &mut impl Write) -> Result<u8, ReceiptError> {
+    let report = checkout.report()?;
+    let mut text = report.text().to_owned();
+    let failures = report.failures();
+    if !failures.is_empty() {
+        text.push_str(&format!("\ncheck-receipts failed ({}):\n", failures.len()));
+        for line in failures {
+            text.push_str(&format!("  {line}\n"));
+        }
+    }
+    emit(out, &text)?;
+    Ok(u8::from(!failures.is_empty()))
+}
+
+/// The status of the receipt or record `file` and one line for each problem.
+fn status(root: &Path, file: &Path) -> Result<String, ReceiptError> {
+    let file = canonical_file(file);
+    let in_proof = file
+        .parent()
+        .and_then(Path::file_name)
+        .is_some_and(|name| name == "proof");
+    let comparison = if file == join(root, ScheduledReceipt::FILE) {
+        ScheduledReceipt::new(root).compare()?
+    } else if in_proof
+        && file
+            .file_name()
+            .is_some_and(|name| name == ProofRecord::RECORD)
+    {
+        let example = file.parent().and_then(Path::parent).unwrap_or(root);
+        ProofRecord::new(example).compare(root)?
+    } else {
+        CrateReceipt::new(&file).compare(root)?
+    };
+    let mut text = format!("{}\n", comparison.status());
+    for problem in comparison.problems() {
+        text.push_str(&format!("{problem}\n"));
+    }
+    Ok(text)
+}
+
+/// `root` as an absolute path without links.
+fn canonical(root: &Path) -> Result<PathBuf, ReceiptError> {
+    root.canonicalize()
+        .map_err(|error| ReceiptError::io(root, &error))
+}
+
+/// `file` with the links of its folder resolved, whether or not the file exists.
+pub(super) fn canonical_file(file: &Path) -> PathBuf {
+    let folder = file.parent().and_then(|parent| parent.canonicalize().ok());
+    match (folder, file.file_name()) {
+        (Some(folder), Some(name)) => folder.join(name),
+        _ => file.to_path_buf(),
+    }
+}
+
+/// The whole of `input` as text.
+fn read_input(input: &mut impl Read) -> Result<String, ReceiptError> {
+    let mut text = String::new();
+    let _length = input
+        .read_to_string(&mut text)
+        .map_err(|error| ReceiptError::io(Path::new("standard input"), &error))?;
+    Ok(text)
+}
+
+/// Writes `text` to `out`.
+fn emit(out: &mut impl Write, text: &str) -> Result<(), ReceiptError> {
+    out.write_all(text.as_bytes())
+        .map_err(|error| ReceiptError::io(Path::new("standard output"), &error))
+}

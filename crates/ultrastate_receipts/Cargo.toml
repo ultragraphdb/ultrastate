@@ -1,0 +1,24 @@
+[package]
+name = "ultrastate_receipts"
+description = "Receipts and proof records: the record format, the hashes, and the comparison of each record with a checkout"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+repository = "https://github.com/ultragraphdb/ultrastate"
+publish = false
+autotests = false
+
+[[bin]]
+name = "ultrastate_receipts"
+path = "src/bin/ultrastate_receipts.rs"
+
+[dependencies]
+sha2.workspace = true
+
+[[test]]
+name = "ultrastate_receipts_tests"
+path = "tests/mod.rs"
+
+[lints]
+workspace = true

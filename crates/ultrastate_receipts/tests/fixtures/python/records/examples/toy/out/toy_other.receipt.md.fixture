@@ -1,0 +1,16 @@
+# Receipt
+
+- Bounds: N = 3, Buggy = FALSE
+
+- Configuration `MCOther.cfg`: `50e10ffa840edca9be7533df8cc49bbc06d82a734ac12b5f3902b89ab49756f5`
+- Module `MCOther.tla`: `f957b4ae185e328f3ba30457eef08f70b564a71cfd0ce676afcc84be63165e79`
+- Module `Toy.tla`: `bf158daeaefdb88d19663f3ea67349359edd6b990e32ffdb6e29237a9571058a`
+- Module `Lib.tla`: `952b5e5d7379cc5ffe189bc93c87508508cbdd2b04cd2784594d00bdb9be5395`
+- Core `toy_other`: `cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc`
+- Version `tla-rs`: `aaaa`
+- Refused errors `conformance/refused/checks.txt`: `03d26f9f66a5aa2baa60bec3cbeedd34b230ad973592ebbab3ca73d9775e3c5a`
+
+## Run
+
+- Threads: 1
+Content: 1e84393e42f70eb503ced2d15e342c0289d1e0137641a8658ea504ca7118f1cf

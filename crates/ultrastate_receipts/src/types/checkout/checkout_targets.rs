@@ -1,0 +1,91 @@
+// Copyright (c) 2026. Marvin Hansen. All Rights Reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License").
+// SPDX-License-Identifier: Apache-2.0
+
+//! The entries of a workflow's matrix.
+
+use crate::types::checkout::PROVE;
+use crate::utils::json::json_string;
+use crate::utils::paths::shown;
+use crate::{Checkout, ListRow, ReceiptError, Status, UsageError};
+
+/// Which receipts a workflow's matrix holds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Targets {
+    /// The writing target of each receipt that is not current.
+    Stale,
+    /// Every receipt: by its verifying target where it is current and has one, else by its
+    /// writing target; the scheduled models' always by their verifying target, which checks
+    /// every model and writes the receipt.
+    All,
+    /// Each proof record that is edited or stale.
+    Proofs,
+}
+
+impl Targets {
+    /// The choice named `name`: `stale`, `all` or `proofs`.
+    pub fn parse(name: &str) -> Result<Self, UsageError> {
+        match name {
+            "stale" => Ok(Self::Stale),
+            "all" => Ok(Self::All),
+            "proofs" => Ok(Self::Proofs),
+            _ => Err(UsageError::new(format!(
+                "--targets takes stale, all or proofs, not `{name}`"
+            ))),
+        }
+    }
+}
+
+/// One entry of the matrix as JSON.
+fn entry(name: &str, target: &str, file: &str) -> String {
+    format!(
+        "{{\"name\": {}, \"target\": {}, \"file\": {}}}",
+        json_string(name),
+        json_string(target),
+        json_string(file)
+    )
+}
+
+impl Checkout {
+    /// The matrix of a workflow, as one line of JSON: a list of objects with the keys `name`,
+    /// `target` and `file`.
+    pub fn targets(&self, which: Targets) -> Result<String, ReceiptError> {
+        let mut out = Vec::new();
+        if which == Targets::Proofs {
+            for record in self.proof_records() {
+                let status = record.compare(&self.root)?.status();
+                if status == Status::Edited || status == Status::Stale {
+                    let file = shown(&record.file(), &self.root);
+                    let parts: Vec<&str> = file.split('/').collect();
+                    let between = parts.get(1..parts.len().saturating_sub(2));
+                    let name = between.unwrap_or_default().join("-");
+                    out.push(entry(&name, PROVE, &file));
+                }
+            }
+        } else {
+            for row in &self.rows {
+                let current = row.compare(&self.root)?.status() == Status::Current;
+                if which == Targets::All || !current {
+                    out.push(entry(
+                        row.name(),
+                        target_of(row, current, which),
+                        row.file(),
+                    ));
+                }
+            }
+        }
+        Ok(format!("[{}]", out.join(", ")))
+    }
+}
+
+/// The target of the matrix entry of `row`, whose receipt is `current` or not.
+fn target_of(row: &ListRow, current: bool, which: Targets) -> &str {
+    let verify = row.verify() != ListRow::NO_TARGET
+        && (current || (which == Targets::All && row.scheduled()));
+    if verify {
+        row.verify()
+    } else {
+        row.write()
+    }
+}

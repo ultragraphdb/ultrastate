@@ -1,0 +1,37 @@
+# Receipt of the scheduled models
+
+Written by `scripts/conformance-gate.py`. Each section below is a scheduled row of
+`conformance/expected.tsv` whose model `tla-rs` checked with the figures TLC recorded.
+
+An entry is current while the row, the configuration, each module the model reads, the version of
+`tla-rs` and the list of the errors the gate refuses have the values named here.
+`scripts/conformance-gate.py` checks the scheduled rows without a current entry, and with `--all`
+every row.
+
+The version of `tla-rs` is the one `Cargo.toml` pins. The gate does not read it from the binary it
+runs, which names no commit.
+
+- Version `tla-rs`: `aaaa`
+- Refused errors `conformance/refused/gate.txt`: `67e65c485d0b460ae57f09b8401886e660d6afc04a5ef1865618c65ff6cb9406`
+
+## MCToy
+
+`MCToy.tla` with `MCToy.cfg` of `examples/toy`: pass, 9 distinct states, 9 generated, depth 3. Recorded by TLC 2.19.
+
+- Row `MCToy`: `cdf7fe6db39677026cdef8783da7450ad32212a57864a7278798e1289bf6dbd2`
+- Configuration `MCToy.cfg`: `50e10ffa840edca9be7533df8cc49bbc06d82a734ac12b5f3902b89ab49756f5`
+- Module `MCToy.tla`: `0dafd30c704f8f594baa903ccfdb375e73404cce4ae408d8406f0911aeb9af28`
+- Module `Toy.tla`: `bf158daeaefdb88d19663f3ea67349359edd6b990e32ffdb6e29237a9571058a`
+- Module `Lib.tla`: `952b5e5d7379cc5ffe189bc93c87508508cbdd2b04cd2784594d00bdb9be5395`
+
+## MCOther
+
+`MCOther.tla` with `MCOther.cfg` of `examples/toy`: pass, 9 distinct states, 9 generated, depth 3. Recorded by TLC 2.19.
+
+- Row `MCOther`: `1681e20d6fbbefe1c0e956d4b9a5696c6fc804a6f4bbd41d68b493698211d9b4`
+- Configuration `MCOther.cfg`: `50e10ffa840edca9be7533df8cc49bbc06d82a734ac12b5f3902b89ab49756f5`
+- Module `MCOther.tla`: `f957b4ae185e328f3ba30457eef08f70b564a71cfd0ce676afcc84be63165e79`
+- Module `Toy.tla`: `bf158daeaefdb88d19663f3ea67349359edd6b990e32ffdb6e29237a9571058a`
+- Module `Lib.tla`: `952b5e5d7379cc5ffe189bc93c87508508cbdd2b04cd2784594d00bdb9be5395`
+
+Content: 316ffb99e67d91236f3304a9715e816a6a35ef8868d6798dcd94b5a5a526453e

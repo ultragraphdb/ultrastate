@@ -9,6 +9,7 @@ members = [
     "crates/ultrastate_tla",
     "crates/ultrastate_reads",
     "crates/ultrastate_codegen",
+    "crates/ultrastate_receipts",
     # Protocol examples
     "examples/book/election/out/election",
     "examples/book/election/node",

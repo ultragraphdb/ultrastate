@@ -1,0 +1,16 @@
+# Receipt
+
+- Bounds: N = 3, Buggy = FALSE
+
+- Configuration `MCFar.cfg`: `50e10ffa840edca9be7533df8cc49bbc06d82a734ac12b5f3902b89ab49756f5`
+- Module `MCFar.tla`: `84fedfc63371155a196719581cffacd41c4fc4c12c04ceb39bea83f4a6bb3262`
+- Module `Toy.tla`: `bf158daeaefdb88d19663f3ea67349359edd6b990e32ffdb6e29237a9571058a`
+- Module `Lib.tla`: `952b5e5d7379cc5ffe189bc93c87508508cbdd2b04cd2784594d00bdb9be5395`
+- Core `toy_far`: `cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc`
+- Version `tla-rs`: `aaaa`
+- Refused errors `conformance/refused/checks.txt`: `03d26f9f66a5aa2baa60bec3cbeedd34b230ad973592ebbab3ca73d9775e3c5a`
+
+## Run
+
+- Threads: 1
+Content: b914b3639f3b705c8d108d44f0f31e75c1efb1d5538efec1b163745a82e03bbf

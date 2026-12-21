@@ -1,0 +1,31 @@
+stale      examples/toy/out/toy.receipt.md
+           Core `toy` differs: the receipt names 2e8f7975505a, the checkout has 3f76ca5b7726
+           write it again: make receipt-toy
+           not proved: the proof's record is stale
+current    examples/toy/out/toy_other.receipt.md
+           its core is not committed, and not compared
+           not proved: the proof's record is stale
+stale      examples/toy/out/toy_far.exploration.md
+           Configuration `MCFar.cfg` differs: the receipt names 50e10ffa840e, the checkout has 528981ebd90c
+           its core is not committed, and not compared
+           write it again: make check-far
+edited     examples/plain/out/plain.receipt.md
+           it was edited: its text does not have the SHA-256 its last line holds
+           restore it, or write it again: make receipt-plain
+           no proof
+stale      conformance/scheduled.receipt.md
+           MCOther: no entry
+           write it again: make conformance
+
+no proof   examples/plain
+stale      examples/toy/proof/proof.receipt.md
+           Proof `ToyProof.tla` differs: the receipt names 6aa52d008cdb, the checkout has b6ec29b28a3a
+           check the proof again: make check-proofs
+
+1 of 5 receipts are current
+
+check-receipts failed (3):
+  examples/toy/out/toy.receipt.md is stale: make receipt-toy
+  examples/plain/out/plain.receipt.md is edited: make receipt-plain
+  examples/toy/proof/proof.receipt.md is stale: make check-proofs
+exit 1

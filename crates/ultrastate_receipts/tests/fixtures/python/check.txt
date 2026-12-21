@@ -1,0 +1,19 @@
+current    examples/toy/out/toy.receipt.md
+           proved, if the constants meet the assumptions of the proof:
+             constants:   N = 3, Buggy = FALSE
+             assumption:  Toy: Constants == N % 2 = 1
+current    examples/toy/out/toy_other.receipt.md
+           its core is not committed, and not compared
+           proved, if the constants meet the assumptions of the proof:
+             constants:   N = 3, Buggy = FALSE
+             assumption:  Toy: Constants == N % 2 = 1
+current    examples/toy/out/toy_far.exploration.md
+           its core is not committed, and not compared
+current    examples/plain/out/plain.receipt.md
+           no proof
+current    conformance/scheduled.receipt.md
+
+no proof   examples/plain
+current    examples/toy/proof/proof.receipt.md
+
+5 of 5 receipts are current

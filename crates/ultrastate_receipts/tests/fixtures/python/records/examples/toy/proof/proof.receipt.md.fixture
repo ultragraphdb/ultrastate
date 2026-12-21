@@ -1,0 +1,26 @@
+# Proof record of `toy`
+
+Written by `scripts/proof-gate.py` after every proof below passed. `make check-receipts` compares it with the checkout.
+
+## Proved
+
+`tlapm` proved every obligation of each module, from an empty cache. The proofs rest on no assumption.
+
+| Module | Obligations |
+|---|---:|
+| `ToyProof` | 2 |
+| Total | 2 |
+
+## Sources
+
+- Proof `ToyAssumptions.cfg`: `4b4ad6a0b57b9a7a41867b84ccdb8627cdbe5d540911348ac8a66ed4bd3c034a`
+- Proof `ToyProof.tla`: `6aa52d008cdb60b17986737a71cef5caafb9031714e1b91a8c9e85aefdd8a232`
+- Proof `assumptions.txt`: `92a0072a80de1a65f154d4666a7baea2b2a6910885a7de9e2a48ec94883dfa2c`
+- Module `Lib.tla`: `952b5e5d7379cc5ffe189bc93c87508508cbdd2b04cd2784594d00bdb9be5395`
+- Module `Toy.tla`: `bf158daeaefdb88d19663f3ea67349359edd6b990e32ffdb6e29237a9571058a`
+- Version `tlapm`: `bbbb`
+- Version `tla-rs`: `aaaa`
+- Refused errors `conformance/refused/proofs.txt`: `81f34cd2cc41e95516a9f2c17ad1e214612e6a0d36d03b0379c97958734f8901`
+
+The `tla-rs` version is the one the repository pins, not a reading of the binary that ran. The gate refuses a `tlapm` that reports another version than the one above.
+Content: f3519537d0c96420d87fe74246d2cbc998534dfc82679006426c1888dd5aba0e
