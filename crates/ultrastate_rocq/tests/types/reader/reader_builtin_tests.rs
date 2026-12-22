@@ -100,7 +100,7 @@ fn test_equality_of_subset_fields() {
     let added = r"SetEq == nodes[0].seen = nodes[1].seen \cap nodes[2].seen";
     let expected = r"Definition SetEq (st : State) : Prop :=
   (forall y, Server y -> seen (nodes st 0) y = true -> seen (nodes st 1) y = true /\ seen (nodes st 2) y = true) /\
-  (forall y, Server y -> seen (nodes st 1) y = true -> seen (nodes st 2) y = true -> seen (nodes st 0) y = true).";
+  (forall y, Server y -> seen (nodes st 1) y = true /\ seen (nodes st 2) y = true -> seen (nodes st 0) y = true).";
     assert_eq!(
         cell_property("builtin_set_equality", added, "SetEq"),
         expected

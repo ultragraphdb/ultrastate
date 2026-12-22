@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use super::{Piece, Printer, SEQUENCES, applied, level};
+use super::{Piece, Printer, applied, level};
 use crate::types::doc::Doc;
 use crate::types::ir::{Arith, Arm, Term};
 
@@ -297,8 +297,8 @@ impl Printer<'_> {
             ];
             return Piece::new(level::ATOM, row);
         }
-        if let Term::Len(_) = term {
-            return self.refuse(SEQUENCES);
+        if let Term::Len(sequence) = term {
+            return self.length(sequence);
         }
         if let Term::Concat(a, b) = term {
             let operands = (
@@ -307,8 +307,8 @@ impl Printer<'_> {
             );
             return Self::infix(level::APPEND, "++", operands.0, operands.1);
         }
-        if let Term::At(..) = term {
-            return self.refuse(SEQUENCES);
+        if let Term::At(ty, sequence, at) = term {
+            return self.element(ty, sequence, at);
         }
         if let Term::SequenceOf(x, end, body) = term {
             let function = self.program(&Term::Lambda(x.clone(), body.clone()));
