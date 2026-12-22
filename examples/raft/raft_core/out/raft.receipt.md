@@ -17,7 +17,7 @@ Each claim holds within the bounds above.
 - **`LeaderAppendOnly` of the specification.** Every behaviour of the cluster specification satisfies `LeaderAppendOnly`. *Model-checked by `tla-rs`* on the same states: its action `[A]_v` holds of every step.
 - **Initial states.** α maps the generated cluster's initial states onto the specification's: equal as sets under `tla-rs`'s equality. *Checked through the oracle* on 1 initial state.
 - **Successors.** The successors of every reachable state of the generated cluster, through α, equal as a set `tla-rs`'s successors of its α under `Next`, and α's inverse gives the state back from its α. *Compared in `tla-rs`'s own search*, on each state it expands: 3,310,119 successors generated (2,832,444 distinct), 3,828,558 from `tla-rs` (2,832,444 distinct), on all 403,101 states, as many as `ultrastate_sweep` explores of the generated cluster (3,310,119 steps, depth 24). For the successors, `tla-rs` computes `Step` once on each of its 2,826 distinct pairs of node and event.
-- **α one-to-one.** α maps no two values to one, and α of `init_node(p)` is `InitNode(p)`. *Checked over every value* of each type of at most 2^16 values, each given back by α's inverse: `bool` (2), `Int` (5), `Set` (8), `Entry` (2), `EntrySeq2` (7), `Role` (3), `LocalEvent` (3), `EntrySeq1` (3), `Message` (1,224), `Event` (1,227), `TermServerSet` (64), `TermIndexTermValueSet` (4,096), `IndexTermTermValueSet` (4,096), `IndexTermValueSet` (64), `[Int; 3]` (27), `[Int; 3]` (27); and on the 3 nodes. *Checked on the reachable states*: α's inverse gives each of the 403,101 reachable states back from its α (*Successors*), so no two share an α; and by *Initial states* and *Successors* α maps them onto the 403,101 distinct states of `tla-rs`, as many.
+- **α one-to-one.** α maps no two values to one, and α of `init_node(p)` is `InitNode(p)`. *Checked over every value* of each type of at most 2^16 values, each given back by α's inverse: `bool` (2), `Int` (5), `Set` (8), `Entry` (2), `EntrySeq2` (7), `Role` (3), `LocalEvent` (3), `EntrySeq1` (3), `Message` (1,224), `Event` (1,227), `TermServerSet` (64), `TermIndexTermValueSet` (4,096), `IndexTermValueSet` (64), `[Int; 3]` (27), `[Int; 3]` (27); and on the 3 nodes. *Checked on the reachable states*: α's inverse gives each of the 403,101 reachable states back from its α (*Successors*), so no two share an α; and by *Initial states* and *Successors* α maps them onto the 403,101 distinct states of `tla-rs`, as many.
 - **Bisimulation.** α is a one-to-one map of the generated cluster's reachable states onto the specification's that maps the initial states to the initial states and the successors of each state to those of its image: a bisimulation of the two reachable state graphs. *Follows from* *Initial states*, *Successors* and *α one-to-one*.
 - **Claims of the generated cluster.** Through α, `TypeOK`, `ElectionSafety`, `LogMatching`, `LeaderCompleteness`, `AppliedCommitted` and `StateMachineSafety` hold in every reachable state of the generated cluster, and each of its behaviours satisfies `LeaderAppendOnly`. *Follows from* the claims of the specification and *Bisimulation*. The exploration also checks `ElectionSafety`, `LogMatching`, `LeaderCompleteness`, `AppliedCommitted` and `StateMachineSafety` on the generated cluster itself, as the core translates it: none violated.
 - **Step agreement on the reachable pairs.** The generated `step` and `Step` agree, through α on the next state and the outbox, on every distinct pair of node and event the exploration applies. *Explored by `ultrastate_sweep`* and *compared by `tla-rs`*: 2,826 pairs applied, 2,826 checked.
@@ -56,31 +56,31 @@ The claims depend on the specification, the core and the errors the checks refus
 
 - Configuration `MCRaftCluster.cfg`: `cc6f1b3166f913d7692df870123945e5f55535d3c03b220719d1ef4d88920774`
 - Module `MCRaftCluster.tla`: `a33866cdbce6bc27a4d65de2f3f67e252ed6e7ab074eb8081d99e899ec0fa41f`
-- Module `RaftCluster.tla`: `ded8866c1bf07af0f20158b01d8c0e1cdd4d630eee84de6e935f88141881e3a4`
+- Module `RaftCluster.tla`: `98b7ca62885e17f0e42af1374836f43945aca43e522ae6a1f7d145e95df5eec0`
 - Module `RaftServer.tla`: `6982af0d53a4cdedc440cdb464a46664eb018e6ca9d4445eeb19e0bc199cec36`
 - Module `BoundedSeq.tla`: `3147ada1b02c5c034ace11a1317f39d411e446cbe13e7365ad71b60e16ba8f34`
-- Core `raft`: `0dac4886daac55abf14a1f45d85be403906a9be9cf26f4cbac745ef40e2abaae`
+- Core `raft`: `e9de5793d13fe98efbc636edd71b65afd4ecb0a882ba2a00b3d3db80e9640ca2`
 - Version `tla-rs`: `f1f6c668965d044d0e055e080f4ce932b3903b46`
 - Refused errors `conformance/refused/checks.txt`: `fa7d01b6ac4c811ae0aa4244b6eddfa13e4c8ec2407c159d9063af8a44f0b147`
 
-A file of the specification counts whole, comments included. The core counts by the code of its 44 files below their headers: its SHA-256 is that of one line `<sha256>  <path>` for each, in the order of the paths.
+A file of the specification counts whole, comments included. The core counts by the code of its 43 files below their headers: its SHA-256 is that of one line `<sha256>  <path>` for each, in the order of the paths.
 
 ## Run
 
 For information: `--verify` does not compare it.
 
-- Check crate: `raft_check`, 94 files, SHA-256 `c0b0321b46c5d66ce9731f01e271010bc434e081e2eb29a28171e720af87eb1d`
-- Generator: `ultrastate_codegen 0.1.0 (gen)`: 138 files
-- Parser: `tla-rs f1f6c668965d`: 138 files
-- Inputs: `sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10`: 138 files
-- Obligations: `checked, budget 200000000`: 138 files
-- Threads: 16
+- Check crate: `raft_check`, 93 files, SHA-256 `77da915ae5695134c5fb944f107552c1ffeb347c5a7c570161461651b2c1dc86`
+- Generator: `ultrastate_codegen 0.1.0 (gen)`: 136 files
+- Parser: `tla-rs f1f6c668965d`: 136 files
+- Inputs: `sha256 9a59ae3145cdc2397c57c43232048496dd2ab96c377eb0fb7e87d49c442c85e0`: 136 files
+- Obligations: `checked, budget 200000000`: 136 files
+- Threads: 11
 - alpha: 0.0 s
-- obligations: 19.9 s
-- obligation_steps: 29.7 s
-- control: 13.9 s
+- obligations: 20.5 s
+- obligation_steps: 37.8 s
+- control: 10.5 s
 - steps: 0.9 s
-- tla-rs and edges: 28.3 s
-- Total: 92.8 s
+- tla-rs and edges: 26.2 s
+- Total: 95.8 s
 
-Content: 26d3abd66c7ce94328b39658c561f1b20a0ac38206b0a74f0cea36a80e6e9675
+Content: 8469eaee87711d423730492ce43796d6fd7e3f01e0262cf5668855b817e88977
