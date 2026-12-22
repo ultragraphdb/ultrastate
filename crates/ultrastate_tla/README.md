@@ -10,7 +10,8 @@ Reads a TLA+ specification through bbcvc's `tla-rs` and checks that it stays in
 - `TlaModel::load` loads a specification under its `.cfg`, binds the constants
   and builds an evaluator. A process holds one model, because `tla-rs` orders
   strings for the whole process. Loading the held model again, while its files
-  are unchanged, returns a clone of it.
+  are unchanged, returns a clone of it. `TlaModel::load_configurations` loads one
+  module under several configurations whose constants order strings alike.
 - `SubsetCheck::node` and `SubsetCheck::cluster` name each construct outside
   `TLA-core` and where it stands: unbounded domains, recursion, temporal
   operators, `ENABLED`, unbounded quantifiers and `CHOOSE`, primes in a node,

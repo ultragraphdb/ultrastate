@@ -84,14 +84,14 @@ fn test_a_property_that_is_no_truth_value_of_the_state_is_refused() {
         what,
         "the property Constant, which is no truth value of the state"
     );
-    let what = cell_refused(
+    let what_2 = cell_refused(
         "read_integer",
         "Integer == nodes[0].term",
         "Integer",
         "Integer ==",
     );
     assert_eq!(
-        what,
+        what_2,
         "the property Integer, which is no truth value of the state"
     );
 }
@@ -104,22 +104,22 @@ fn test_a_property_that_no_proof_decides_is_refused() {
         what,
         "the property Pings, which holds a quantifier over messages or tuples"
     );
-    let added = "Pings2 == \\E m \\in net : m.to = 0 /\\ nodes[0].term = 0\nUses == Pings2";
-    let what = cell_refused("read_messages_used", added, "Uses", "Uses ==");
+    let added_2 = "Pings2 == \\E m \\in net : m.to = 0 /\\ nodes[0].term = 0\nUses == Pings2";
+    let what_2 = cell_refused("read_messages_used", added_2, "Uses", "Uses ==");
     assert_eq!(
-        what,
+        what_2,
         "the property Uses, which holds a quantifier over messages or tuples"
     );
-    let added = r"Roles == \A r \in Role : nodes[0].role = r";
-    let what = cell_refused("read_strings", added, "Roles", "Roles ==");
+    let added_3 = r"Roles == \A r \in Role : nodes[0].role = r";
+    let what_3 = cell_refused("read_strings", added_3, "Roles", "Roles ==");
     let expected =
         "the property Roles, which holds a quantifier over the strings of a set or over BOOLEAN";
-    assert_eq!(what, expected);
-    let added = r"Flags == \E b \in BOOLEAN : nodes[0].flag = b";
-    let what = cell_refused("read_booleans", added, "Flags", "Flags ==");
-    let expected =
+    assert_eq!(what_3, expected);
+    let added_4 = r"Flags == \E b \in BOOLEAN : nodes[0].flag = b";
+    let what_4 = cell_refused("read_booleans", added_4, "Flags", "Flags ==");
+    let expected_2 =
         "the property Flags, which holds a quantifier over the strings of a set or over BOOLEAN";
-    assert_eq!(what, expected);
+    assert_eq!(what_4, expected_2);
 }
 
 #[test]

@@ -7,6 +7,9 @@ use std::path::Path;
 
 use crate::RocqError;
 
+/// The file that says what a proof is generated from.
+pub(crate) const PROOF_TEXT: &str = "proof.txt";
+
 /// `proof.txt`: what a proof is generated from. A line holds a word and what it names:
 /// `module`, the module of the invariant beside the file; `invariant`, its definition;
 /// `property`, a definition to prove invariant; `configuration`, a file to compare the

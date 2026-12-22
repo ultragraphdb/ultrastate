@@ -148,7 +148,8 @@ what changed. By default a configuration gives at most 40,000 pairs of `Step` an
 chosen states are therefore reachable ones and changed copies of them, one field, message or history entry altered within
 its type. `rocq_gen` refuses to write cases unless
 
-- every arm of `Step` and action of `Next` is taken in one case and not enabled in another;
+- every arm of `Step` is taken in one case and left untaken in another, and every kind of event has one that leads to a
+  successor in a chosen state and one that leads to none; a kind such as Raft's own events is enabled in every state;
 - every property is false in one case and true in another; a conjunct that no case shows false by itself is reported;
 - every constant has at least two values among the configurations: a 3 written for `N` agrees at `N = 3` alone;
 - the assumptions hold at one configuration at least: contradictory ones would prove anything.
@@ -175,12 +176,12 @@ Rocq.
 
 ### D8 The theorem
 
-The gate writes a probe that states
+For each property of `proof.txt` the gate writes a probe that states
 
 ```
-Check (safety : forall <constants>, Assumptions <constants> ->
-         forall st, Reachable <constants> st -> <Property> <constants> st).
-Print Assumptions safety.
+Check (<Property>_safe : forall C : Constants, Assumptions ->
+         forall st, Reachable Init Next st -> <Property> st).
+Print Assumptions <Property>_safe.
 ```
 
 with `Assumptions`, `Init`, `Next` and the properties of the compared `Spec.v`, and the shared library's `Reachable`. A
@@ -266,10 +267,14 @@ The equivalence of that Rust and the Rocq follows the check that exists for TLA+
 small sizes, every arm is compared, planted errors must be caught, and `same-but-constants.py` ties the shipped core to the
 checked one. Rocq itself, computing `Step`, is the oracle then.
 
-A specification written in Rocq has the same shape: `Spec.v` in `rocq/` itself, with `Assumptions`, `Init`, `Next` and the
-properties, and lemmas and a theorem by hand. Its `proof.txt` says `source rocq`. The gate checks the theorem as D8 states
-it and makes no comparison, as there is nothing to compare with; the record says that the specification is the Rocq text.
+A specification written in Rocq has the same shape: `rocq/` itself holds `Spec.v`, with `Assumptions`, `Init`, `Next` and
+the properties, the invariant, and `Safety.v`; `hand/` holds the lemmas, under names of their own. Its `proof.txt` says
+`source rocq` and names the properties; it has no `module` and no `configuration`. The gate checks the theorems as D8 states
+them and makes no comparison, as there is nothing to compare with; the record says that the specification is the Rocq text.
 A folder that holds a TLA+ module cannot say so.
+
+Without a comparison nothing refuses contradictory assumptions or a `Next` that never steps, and both prove anything. So
+`Witness.v` must prove that some constants satisfy the assumptions and that a state other than an initial one is reachable.
 
 ## Risks / Trade-offs
 

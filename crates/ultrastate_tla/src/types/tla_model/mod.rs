@@ -3,6 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+mod tla_model_configurations;
 mod tla_model_eval;
 mod tla_model_sizes;
 
@@ -28,8 +29,8 @@ const CORE: [&str; 9] = [
 ];
 
 /// A specification loaded under a model configuration, with its constants bound and an
-/// evaluator: what typing, the obligations and the oracle read. A process holds one model;
-/// clones share its specification and evaluator.
+/// evaluator: what typing, the obligations and the oracle read. A process holds one model, or the
+/// models of [`TlaModel::load_configurations`]; clones share a model's specification and evaluator.
 #[derive(Clone)]
 pub struct TlaModel {
     module: TlaModule,
@@ -67,8 +68,8 @@ impl TlaModel {
     pub fn load(config: &Path) -> Result<Self, LoadError> {
         let key = std::fs::canonicalize(config).unwrap_or_else(|_| config.to_path_buf());
         let root = config.with_extension("tla");
-        let files = process_guard::files_of(config, &TlaModule::library_of(&root)?);
-        process_guard::load_once(&key.display().to_string(), files, || {
+        let files = process_guard::files_of(&[config], &TlaModule::library_of(&root)?);
+        process_guard::load_one(&key.display().to_string(), files, || {
             let loaded = load::load(&root, config, &Library::new(&TlaModule::library_of(&root)?))
                 .map_err(|error| LoadError::Load(error.message().to_owned()))?;
             let module = TlaModule::from_spec(loaded.spec, &root);
@@ -91,9 +92,9 @@ impl TlaModel {
         let key = std::fs::canonicalize(config).unwrap_or_else(|_| config.to_path_buf());
         let root = config.with_extension("tla");
         let library = TlaModule::library_of(&root)?;
-        let files = process_guard::files_of(config, &library);
+        let files = process_guard::files_of(&[config], &library);
         let key = format!("{} as a machine", key.display());
-        process_guard::load_once(&key, files, || {
+        process_guard::load_one(&key, files, || {
             let (spec, config, variable_order) = machine::load(&root, config, &library)?;
             Self::bound(TlaModule::from_machine(spec, &root), config, variable_order)
         })

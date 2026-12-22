@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #[cfg(test)]
+pub mod tla_model_configurations_tests;
+#[cfg(test)]
 pub mod tla_model_sizes_tests;
 #[cfg(test)]
 pub mod tla_model_tests;

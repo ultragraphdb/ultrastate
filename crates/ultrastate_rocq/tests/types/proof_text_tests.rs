@@ -63,9 +63,9 @@ fn test_read_refuses_two_modules_or_none() {
         refusal("two_modules", text),
         "not exactly one module and one invariant"
     );
-    let text = "module M\nproperty A\nconfiguration C\n";
+    let text_2 = "module M\nproperty A\nconfiguration C\n";
     assert_eq!(
-        refusal("no_invariant", text),
+        refusal("no_invariant", text_2),
         "not exactly one module and one invariant"
     );
 }
@@ -77,9 +77,9 @@ fn test_read_refuses_no_property_or_no_configuration() {
         refusal("no_property", text),
         "no property or no configuration"
     );
-    let text = "module M\ninvariant I\nproperty A\n";
+    let text_2 = "module M\ninvariant I\nproperty A\n";
     assert_eq!(
-        refusal("no_configuration", text),
+        refusal("no_configuration", text_2),
         "no property or no configuration"
     );
 }

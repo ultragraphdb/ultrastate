@@ -84,11 +84,11 @@ fn test_a_union_is_two_quantifiers() {
     let expected = r"Definition Union (st : State) : Prop :=
   (forall x, 0 <= x <= 1 -> term (nodes st x) = 0) /\ (forall x, 3 <= x <= 4 -> term (nodes st x) = 0).";
     assert_eq!(cell_property("quantifier_union", added, "Union"), expected);
-    let added = r"Some == \E x \in nodes[0].seen \cup {0} : x = 0";
-    let expected = r"Definition Some (st : State) : Prop := (exists x, Server x /\ seen (nodes st 0) x = true /\ x = 0) \/ 0 = 0.";
+    let added_2 = r"Some == \E x \in nodes[0].seen \cup {0} : x = 0";
+    let expected_2 = r"Definition Some (st : State) : Prop := (exists x, Server x /\ seen (nodes st 0) x = true /\ x = 0) \/ 0 = 0.";
     assert_eq!(
-        cell_property("quantifier_union_exists", added, "Some"),
-        expected
+        cell_property("quantifier_union_exists", added_2, "Some"),
+        expected_2
     );
 }
 

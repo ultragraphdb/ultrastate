@@ -9,15 +9,19 @@ repository = "https://github.com/ultragraphdb/ultrastate"
 autotests = false
 publish = false
 
-[[test]]
-name = "ultrastate_rocq_tests"
-path = "tests/mod.rs"
-
 [dependencies]
 tla-tools-ast.workspace = true
 tla-tools-parser.workspace = true
 tla-tools-resolve.workspace = true
+tla-tools-value.workspace = true
 ultrastate_tla.workspace = true
+
+[dev-dependencies]
+ultrastate_receipts = { path = "../ultrastate_receipts" }
+
+[[test]]
+name = "ultrastate_rocq_tests"
+path = "tests/mod.rs"
 
 [lints]
 workspace = true
