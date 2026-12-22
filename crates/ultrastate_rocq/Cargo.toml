@@ -15,5 +15,9 @@ tla-tools-parser.workspace = true
 tla-tools-resolve.workspace = true
 ultrastate_tla.workspace = true
 
+[[test]]
+name = "ultrastate_rocq_tests"
+path = "tests/mod.rs"
+
 [lints]
 workspace = true
