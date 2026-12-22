@@ -1,0 +1,42 @@
+crates/ultrastate_rocq/tests/types/spec_file/single_tests.rs
+  s_43e831c6b336f8::t_283058d18c6a4e 1-29
+crates/ultrastate_rocq/tests/types/cases/subject_tests.rs
+  s_43e831c6b336f8::t_8d439c239af373 129,131-135,137-138,153-154,156
+  s_43e831c6b336f8::t_66216b4e47743e 98-100
+  s_43e831c6b336f8::t_283058d18c6a4e 1-97,101-128,130,136,139-152,155,157-175
+crates/ultrastate_rocq/tests/utils_tests/mod.rs
+  s_43e831c6b336f8::t_283058d18c6a4e 62-75,77
+crates/ultrastate_rocq/tests/types/exec_file/single_tests.rs
+  s_43e831c6b336f8::t_283058d18c6a4e 1-21
+crates/ultrastate_rocq/tests/types/translation/translation_machine_tests.rs
+  s_43e831c6b336f8::t_66216b4e47743e 70-80
+  s_43e831c6b336f8::t_283058d18c6a4e 1-69
+crates/ultrastate_rocq/tests/types/proof_files/mod.rs
+  s_43e831c6b336f8::t_283058d18c6a4e 7
+crates/ultrastate_rocq/tests/types/proof_files/kind_tests.rs
+  s_43e831c6b336f8::t_283058d18c6a4e 1-48
+crates/ultrastate_rocq/tests/types/translation/mod.rs
+  s_43e831c6b336f8::t_283058d18c6a4e 9
+crates/ultrastate_rocq/tests/types/cases/mod.rs
+  s_43e831c6b336f8::t_283058d18c6a4e 14
+crates/ultrastate_rocq/tests/types/spec_file/mod.rs
+  s_43e831c6b336f8::t_283058d18c6a4e 7
+crates/ultrastate_rocq/tests/types/exec_file/mod.rs
+  s_43e831c6b336f8::t_283058d18c6a4e 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ea84721aaad3369fee6a301a6c883ed6710dd25d",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
