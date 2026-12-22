@@ -1,0 +1,21 @@
+crates/ultrastate_rocq/src/types/printer/printer_program_set.rs
+  s_43e831c6b336f8::t_87748f2b52e22b 161,163-168
+crates/ultrastate_rocq/tests/types/reader/reader_builtin_tests.rs
+  s_43e831c6b336f8::t_b79e603e954837 103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "732edb527bdb4ef9a142a0e6997407935994c1d9",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
