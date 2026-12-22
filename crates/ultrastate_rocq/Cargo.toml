@@ -9,6 +9,10 @@ repository = "https://github.com/ultragraphdb/ultrastate"
 autotests = false
 publish = false
 
+[[test]]
+name = "ultrastate_rocq_tests"
+path = "tests/mod.rs"
+
 [dependencies]
 tla-tools-ast.workspace = true
 tla-tools-parser.workspace = true
