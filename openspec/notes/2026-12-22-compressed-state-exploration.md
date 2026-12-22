@@ -1,8 +1,10 @@
 # Compressed states: explicit enumeration, Z3, and what fits UltraState
 
 A research note of 2026-12-22. It starts from Barnat and Bauch's [*Control Explicit—Data Symbolic Model
-Checking*](https://arxiv.org/abs/1303.7379) [1] and asks three questions: how explicit enumeration relates to what Z3 solves, what the
-state of the art is, and which compressed state still proves that no sequence of transitions violates our claims.
+Checking*](https://arxiv.org/abs/1303.7379) [1] and from an idea of bhaskark_la in the
+Stateright Discord, a hybrid of Stateright and Z3 [19]. It asks three questions: how explicit enumeration relates to what
+Z3 solves, what the state of the art is, and which compressed state still proves that no sequence of transitions violates
+our claims.
 
 The literature was read as marked under [Sources](#sources). The measurements come from a throwaway program outside the
 repository. Nothing in the repository was changed but this note.
@@ -42,7 +44,7 @@ Two ways to use the formulas differ in what they prove:
 2. **Induction.** Ask whether one step can leave an invariant: `Inv(x) ∧ step(x, x') ∧ ¬Inv(x')`. No solution proves the
    claim for any number of steps, but someone must find `Inv`.
 
-The quoted description, "whether there exists any sequence of vote deliveries that violates our safety property", holds
+The description in [19], "whether there exists any sequence of vote deliveries that violates our safety property", holds
 without a bound only if one of these gaps is closed: a bound on the length, or an induction. A tally has a natural
 bound, since each validator's vote counts once. A whole protocol has none that is so short.
 
@@ -99,10 +101,12 @@ Our models have up to 41 steps of depth (`MCVsrCluster`), well past the range in
 grow, and goes further: it separates the nodes too. It pays with combinations that no run reaches, which it must then
 rule out one by one.
 
-### The quoted hybrid of Stateright and Z3
+### The hybrid of Stateright and Z3
 
-We found no publication, repository or post that describes it, so its claims (extraction from TiKV's Raft and smoltcp,
-about 8×) are unconfirmed here. The idea is sound and has the precedents above. The hard part is the one it names in
+bhaskark_la described it in the Stateright Discord [19]: Stateright explores the control states, Z3 takes the parts heavy
+in data, and the transition relation is extracted from Rust methods. The message reports this for TiKV's Raft and
+smoltcp's TCP Reno, about 8× faster than explicit exploration. We found no publication or repository to check these
+results against, so they stand here as reported. The idea is sound and has the precedents above. The hard part is the one it names in
 passing, "preserving the relationships between them". If the symbolic part forgets how the data relates to the control
 state, it reports violations that no run reaches. The [union experiment](#a-tempting-shortcut-that-fails) below shows
 this on VSR.
@@ -251,7 +255,7 @@ above. It suits questions with a large domain and few steps:
 3. **Data that is large and only compared or counted.** Only if a future specification has such data, such as weights or
    offsets, does a multi-state with a formula earn its cost. By [3], its comparison would then be the bottleneck.
 
-**Counters in place of sets** (the quoted tally, threshold automata) compress further where only the number of votes
+**Counters in place of sets** (the vote tally of [19], threshold automata) compress further where only the number of votes
 matters and the voters are interchangeable. In VSR they are not: the primary follows from the view number. And a counter
 must not count one voter twice, which the set prevents.
 
@@ -328,6 +332,8 @@ Steps 1, 2 and 5 are one change. Step 3 is a decision to take first, because it 
     the network read.
 18. R. Delmas, Z. Hassan and others. *Kani: A Model Checker for Rust.* 2026.
     [arXiv:2607.01504](https://arxiv.org/abs/2607.01504). Abstract.
+19. bhaskark_la. Message on a hybrid of Stateright and Z3, in the Stateright Discord. Main idea attributed to this user;
+    date and link not recorded. An excerpt was read; its results are not independently confirmed.
 
 **Consulted, not relied on:**
 
@@ -343,6 +349,3 @@ Steps 1, 2 and 5 are one change. Step 3 is a decision to take first, because it 
 **In this repository:** [`PROOF_TRANSFER.md`](../../docs/PROOF_TRANSFER.md) (Lemma 2 and the two fillings are a data
 compression of the same family, already in use), [the VSR models](../../examples/vsr/spec/README.md), [the Raft
 models](../../examples/raft/raft_core/spec/README.md), [`ultrastate_sweep`](../../crates/ultrastate_sweep/README.md).
-
-**Unconfirmed:** the description of a hybrid of Stateright and Z3 quoted above, pasted into the request for this note
-without a source.
