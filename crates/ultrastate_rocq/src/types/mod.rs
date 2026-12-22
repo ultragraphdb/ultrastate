@@ -3,6 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+pub(crate) mod cases;
 pub(crate) mod doc;
 pub(crate) mod exec_file;
 pub(crate) mod ir;

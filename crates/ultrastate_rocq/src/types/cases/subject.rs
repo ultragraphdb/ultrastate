@@ -3,7 +3,6 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use tla_tools_resolve::DefId;
@@ -72,7 +71,11 @@ impl<'m> Subject<'m> {
     }
 
     /// The value of the variable at the place `variable` in `state`.
-    pub(super) fn held<'s>(&self, state: &'s State, variable: usize) -> Result<&'s Value, RocqError> {
+    pub(super) fn held<'s>(
+        &self,
+        state: &'s State,
+        variable: usize,
+    ) -> Result<&'s Value, RocqError> {
         let value = state.get(variable);
         value.ok_or_else(|| RocqError::new("a state without one of its variables", None))
     }
@@ -93,7 +96,9 @@ impl<'m> Subject<'m> {
         for property in &self.properties {
             truths.properties.push(property.holds(state)?);
             let parts = property.conjuncts().iter().map(|part| part.holds(state));
-            truths.conjuncts.push(parts.collect::<Result<_, OracleError>>()?);
+            truths
+                .conjuncts
+                .push(parts.collect::<Result<_, OracleError>>()?);
         }
         Ok(truths)
     }
@@ -128,19 +133,8 @@ impl<'m> Subject<'m> {
         }
         Ok(taken)
     }
-
-    /// The places among the events' tags of those that are enabled among `taken`, with the number
-    /// of times each is.
-    pub(super) fn enabled(taken: &[Taken]) -> BTreeMap<usize, usize> {
-        let mut enabled = BTreeMap::new();
-        for event in taken.iter().filter(|event| event.is_enabled) {
-            *enabled.entry(event.tag).or_default() += 1;
-        }
-        enabled
-    }
 }
 
-/// `states`, each once, in the order given.
 fn distinct(states: Vec<State>) -> Result<Vec<State>, RocqError> {
     let mut table = super::table::Table::default();
     let mut once = Vec::new();

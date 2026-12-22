@@ -11,6 +11,7 @@ use ultrastate_tla::{Sampler, TlaType, Value};
 use super::case_error::{CaseError, defined};
 use super::changed::Changer;
 use super::draw;
+use super::shown::Shown;
 use super::steps::Steps;
 use super::subject::{State, Subject, Truths};
 use super::table::Table;
@@ -28,6 +29,8 @@ pub(super) struct Chosen {
     pub(super) successors: Vec<State>,
     /// The tags of the events that lead to a successor.
     pub(super) enabled: BTreeSet<usize>,
+    /// The tags of the events that a node may take and that lead to none.
+    pub(super) disabled: BTreeSet<usize>,
 }
 
 /// The states chosen, and how many changed ones were dropped because `tla-rs` finds no value.
@@ -51,11 +54,13 @@ impl States {
             chosen: Vec::new(),
             undefined: 0,
         };
-        let mut shown = Truths::default();
+        let mut shown = Shown::default();
         for state in &reachable {
             let truths = subject.truths(state)?;
-            shown = shown.with(&truths);
-            states.chosen.push(evaluated(subject, steps, state, truths)?);
+            shown.add(&truths);
+            states
+                .chosen
+                .push(evaluated(subject, steps, state, truths)?);
         }
         let changed = states.drawn(subject, reachable, wanted, &shown, rng)?;
         let changed = draw::spread(changed, |(_, truths)| truths.clone(), wanted, rng);
@@ -74,7 +79,7 @@ impl States {
         subject: &Subject<'_>,
         from: Vec<State>,
         wanted: usize,
-        shown: &Truths,
+        shown: &Shown,
         rng: &mut Sampler,
     ) -> Result<Vec<(State, Truths)>, RocqError> {
         let mut seen = Table::default();
@@ -106,7 +111,7 @@ impl States {
                 self.undefined += 1;
                 continue;
             };
-            shown = shown.with(&truths);
+            shown.add(&truths);
             bases.push(Arc::clone(&state));
             found.push((state, truths));
         }
@@ -143,9 +148,13 @@ fn evaluated(
     truths: Truths,
 ) -> Result<Chosen, CaseError> {
     let taken = subject.events(state, steps)?;
-    let enabled = taken.iter().filter(|event| event.is_enabled);
+    let tags = |is_enabled: bool| {
+        let each = taken.iter().filter(|event| event.is_enabled == is_enabled);
+        each.map(|event| event.tag).collect()
+    };
     Ok(Chosen {
-        enabled: enabled.map(|event| event.tag).collect(),
+        enabled: tags(true),
+        disabled: tags(false),
         successors: subject.successors(state)?,
         state: Arc::clone(state),
         truths,

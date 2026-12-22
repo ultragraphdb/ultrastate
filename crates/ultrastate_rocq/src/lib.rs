@@ -10,5 +10,6 @@ mod errors;
 mod types;
 
 pub use errors::RocqError;
+pub use types::cases::{CaseCounts, CaseLimits, Cases};
 pub use types::proof_text::ProofText;
 pub use types::translation::Translation;

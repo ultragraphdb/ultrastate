@@ -51,7 +51,8 @@ pub use types::{
     ClusterVariable, EnumType, Field, FunctionType, IntDomain, IntSet, Location, ModelCheck,
     ModelConstant, ModelSizes, NodeSteps, NodeTypes, ObligationFailure, ObligationReport,
     ObligationSettings, ObligationSubject, Obligations, OperatorReport, Oracle, PairKind,
-    PairVisit, RecordType, Refusal, Replacement, Sampler, Sentinel, SeqType, SpecPaths, StatePredicate, StateSetComparison,
-    StepArm, SubsetCheck, TlaModel, TlaModule, TlaType, UnionType, ValueDomain, ValueKey, Variant, Violation,
+    PairVisit, RecordType, Refusal, Replacement, Sampler, Sentinel, SeqType, SpecPaths,
+    StatePredicate, StateSetComparison, StepArm, SubsetCheck, TlaModel, TlaModule, TlaType,
+    UnionType, ValueDomain, ValueKey, Variant, Violation,
 };
 pub use utils::tree::children;

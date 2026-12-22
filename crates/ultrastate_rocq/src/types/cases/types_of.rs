@@ -4,7 +4,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use ultrastate_tla::{
-    ClusterTypes, Field, NodeTypes, Sampler, TlaModel, TlaType, UnionType, Value, ValueDomain, Variant,
+    ClusterTypes, Field, NodeTypes, Sampler, TlaModel, TlaType, UnionType, Value, ValueDomain,
+    Variant,
 };
 
 use super::draw;
@@ -107,7 +108,10 @@ pub(super) fn drawn(domain: &ValueDomain, rng: &mut Sampler) -> Option<Value> {
 
 /// The records of the tag of `variant`.
 fn records(model: &TlaModel, variant: &Variant) -> Result<ValueDomain, RocqError> {
-    domain(model, &TlaType::Union(UnionType::new(None, vec![variant.clone()])))
+    domain(
+        model,
+        &TlaType::Union(UnionType::new(None, vec![variant.clone()])),
+    )
 }
 
 fn domain(model: &TlaModel, ty: &TlaType) -> Result<ValueDomain, RocqError> {

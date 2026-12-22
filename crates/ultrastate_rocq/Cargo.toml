@@ -13,6 +13,7 @@ publish = false
 tla-tools-ast.workspace = true
 tla-tools-parser.workspace = true
 tla-tools-resolve.workspace = true
+tla-tools-value.workspace = true
 ultrastate_tla.workspace = true
 
 [lints]

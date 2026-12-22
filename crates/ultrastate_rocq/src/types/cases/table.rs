@@ -34,6 +34,17 @@ impl Table {
         Ok((place, true))
     }
 
+    /// The place of `value`, if it is held.
+    pub(super) fn find(&self, value: &Value) -> Result<Option<usize>, RocqError> {
+        let print = ValueKey::new(value.clone())?.fingerprint();
+        let places = self.places.get(&print).into_iter().flatten();
+        let mut found = places.filter(|place| {
+            let known = self.values.get(**place);
+            known.is_some_and(|known| known.equals(value).unwrap_or(false))
+        });
+        Ok(found.next().copied())
+    }
+
     /// The value at `place`.
     pub(super) fn value(&self, place: usize) -> Result<&Value, RocqError> {
         let value = self.values.get(place);

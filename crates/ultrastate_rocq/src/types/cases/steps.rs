@@ -90,7 +90,10 @@ impl Steps {
         let mut changed = Vec::new();
         for (place, field) in subject.types.fields.iter().enumerate() {
             let key = Value::str(field.name());
-            if !same(&apply_error(node.apply(&key))?, &apply_error(next.apply(&key))?) {
+            if !same(
+                &apply_error(node.apply(&key))?,
+                &apply_error(next.apply(&key))?,
+            ) {
                 changed.push(place);
             }
         }
@@ -108,6 +111,12 @@ impl Steps {
             let tag = self.tags.get(pair.1)?;
             Some((*pair, *tag, self.done.get(pair)?))
         })
+    }
+
+    /// The place among the events' tags of the tag of the event at `event`.
+    pub(super) fn tag(&self, event: usize) -> Result<usize, RocqError> {
+        let found = self.tags.get(event).copied();
+        found.ok_or_else(|| RocqError::new(&format!("no event at {event}"), None))
     }
 
     /// What the pair `pair` of places gave.

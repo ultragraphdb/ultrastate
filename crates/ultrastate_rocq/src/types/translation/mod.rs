@@ -11,6 +11,8 @@ mod translation_files;
 mod translation_read;
 mod translation_variables;
 
+pub(crate) use translation_read::module_paths;
+
 use std::path::Path;
 
 use crate::RocqError;

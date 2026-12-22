@@ -1154,6 +1154,7 @@ dependencies = [
  "tla-tools-ast",
  "tla-tools-parser",
  "tla-tools-resolve",
+ "tla-tools-value",
  "ultrastate_tla",
 ]
 
