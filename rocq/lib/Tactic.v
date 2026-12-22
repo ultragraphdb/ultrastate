@@ -143,6 +143,26 @@ Ltac witness k :=
       repeat match goal with |- exists _, _ => eexists end; by_part H k end
   end.
 
+(* A case for each side of a disjunction, except of a range and a number beside
+   it, which lia reads as it is. *)
+Ltac split_or :=
+  repeat match goal with
+  | H : ?A \/ ?B |- _ =>
+      lazymatch A with _ <= _ <= _ => fail | _ => destruct H end
+  end.
+
+(* Rewrites with an equation of a term and a variable in the other facts and in
+   the goal, such as a node's own identity. subst refuses one whose term holds
+   the variable. *)
+Ltac to_variable :=
+  repeat match goal with
+  | H : ?t = ?x |- _ => is_var x; assert_fails (is_var t);
+      match goal with
+      | |- context [t] => rewrite H
+      | G : context [t] |- _ => assert_fails (constr_eq G H); rewrite H in G
+      end
+  end.
+
 (* A goal whose parts are among the hypotheses, each under its own premises. *)
 Ltac regroup :=
   goal_apart; first [ assumption | match goal with H : _ |- _ => solve [ eapply H; eassumption ] end ].

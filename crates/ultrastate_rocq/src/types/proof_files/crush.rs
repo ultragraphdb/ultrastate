@@ -56,12 +56,16 @@ Ltac discharge :=
       let HA := fresh in assert (HA : A) by (first [ assumption | unfold Member in *; close ]);
       specialize (H HA)
   end.
+(* A premise that holds is dropped before the facts are collected, for the
+   quantifiers behind it, and again after. *)
 Ltac finish :=
   DOMAINS
-  repeat progress (goal_apart; norm_whole; simpl in *; split_ifs);
+  repeat progress (goal_apart; norm_whole; simpl in *; split_ifs; split_or);
   try solve [ assumption | contradiction | congruence | lia ];
+  to_variable; discharge; norm_whole;
   saturate_again; norm_whole; simpl in *; norm_whole; discharge; norm_whole;
   first [ facts_close
+        | witness close
         | witness crush
         | match goal with |- _ \\/ _ => first [ left; solve [ assumption | close ] | right; finish ] end
         | unfold Member in *; simpl in *; close ]

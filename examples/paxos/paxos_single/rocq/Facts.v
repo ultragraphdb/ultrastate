@@ -22,6 +22,18 @@ Proof.
   split; [exact Hd|]. exists b. split; [exact Hb|]. exists Q. auto.
 Qed.
 
+(* A decree that every member of a majority voted for at one ballot is chosen. *)
+Lemma chosen_by : forall s b d f, majb N f = true ->
+  (forall a, Priest a -> f a = true -> votes s a (b, d)) ->
+  0 <= b <= MaxBallot -> 0 <= d <= MaxDecree -> chosen s d.
+Proof.
+  intros s b d f Hm Hv Hb Hd. split; [exact Hd|]. exists b. split; [exact Hb|].
+  destruct (subset_of_all (members N) f) as [Q [HQ E]]. exists Q. split; [exact HQ|]. split.
+  - unfold majb, card in *. rewrite (filter_ext_in Q f (members N)); [exact Hm|].
+    intros a Ha. apply eq_true_iff_eq. rewrite E. tauto.
+  - intros a Ha Hq. apply E in Hq. apply Hv; tauto.
+Qed.
+
 (* A step that lowers no nextBal, and adds no vote below its voter's nextBal,
    leaves a decree safe. *)
 Lemma safe_stays : forall s s' b d, Safe s b d ->
@@ -108,5 +120,7 @@ Ltac facts_known :=
 Ltac facts_close :=
   match goal with
   | H : chosen ?s ?d |- chosen ?s' ?d => apply (chosen_stays s s' d H); assumption
+  | H : majb N ?f = true |- chosen ?s ?d =>
+      eapply (chosen_by s _ d f H); [intros; solve [eauto 6] | lia | lia]
   | H : Safe ?s ?b ?d |- Safe ?s' ?b ?d => apply (safe_stays s s' b d H); assumption
   end.
