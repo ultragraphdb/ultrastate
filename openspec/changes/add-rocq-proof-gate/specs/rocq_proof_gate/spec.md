@@ -20,11 +20,16 @@ reachable from `Init` by `Next` satisfies the listed properties.
 ### Requirement: Specifications written in Rocq
 The gate SHALL prove a specification written in Rocq, without a TLA+ specification, by the same theorem and the same rules
 for lemmas. Its record SHALL say that no TLA+ specification was compared. The gate SHALL refuse a folder that declares this
-and holds a TLA+ module.
+and holds a TLA+ module, and one without a proof that some constants satisfy the assumptions and that a state other than an
+initial one is reachable.
 
 #### Scenario: A component without TLA+
 - **WHEN** a folder declares its specification to be the Rocq text and Rocq accepts its theorem
 - **THEN** the gate exits 0, and the record names no comparison and says why
+
+#### Scenario: Assumptions that contradict each other
+- **WHEN** a specification written in Rocq assumes what no constants satisfy
+- **THEN** its witness cannot be proved, and the gate does not call the specification proved
 
 #### Scenario: A comparison left out
 - **WHEN** a folder with a TLA+ invariant module declares its specification to be the Rocq text
