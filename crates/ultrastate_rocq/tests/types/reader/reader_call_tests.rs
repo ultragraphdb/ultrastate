@@ -54,11 +54,12 @@ fn bounded(name: &str, body: &str) -> Case {
 }
 
 #[test]
-fn test_bounded_sequences_need_the_library_of_sequences() {
-    let error = bounded("call_bseq", r"UNION {[1..k -> S] : k \in 0..n}").refusal();
-    let expected =
-        "Len, an element, or the emptiness of a sequence, which the library has no Sequences.v for";
-    assert_eq!(error.what(), expected);
+fn test_a_bounded_sequence_is_a_list_with_a_domain() {
+    let (spec, exec) = bounded("call_bseq", r"UNION {[1..k -> S] : k \in 0..n}").texts();
+    assert!(spec.contains("log : list Z"), "{spec}");
+    let domain = "(len (log a) <= 2 /\\ (forall x, In x (log a) -> 0 <= x <= Max))";
+    assert!(spec.contains(domain), "{spec}");
+    assert!(exec.contains("list_eqb Z.eqb (log a) (log b)"), "{exec}");
 }
 
 #[test]

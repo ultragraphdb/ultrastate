@@ -90,12 +90,18 @@ impl<'m> Subject<'m> {
         Ok(distinct(self.oracle.successors(state)?)?)
     }
 
-    /// The truth of the properties and of their conjuncts in `state`.
+    /// The truth of the properties and of their conjuncts in `state`. In a false property a
+    /// conjunct may have no value, as `s[n] = x` after `n <= Len(s)`, and counts as false.
     pub(super) fn truths(&self, state: &State) -> Result<Truths, CaseError> {
         let mut truths = Truths::default();
         for property in &self.properties {
-            truths.properties.push(property.holds(state)?);
-            let parts = property.conjuncts().iter().map(|part| part.holds(state));
+            let is_true = property.holds(state)?;
+            truths.properties.push(is_true);
+            let parts = property.conjuncts().iter();
+            let parts = parts.map(|part| match part.holds(state) {
+                Err(_) if !is_true => Ok(false),
+                holds => holds,
+            });
             truths
                 .conjuncts
                 .push(parts.collect::<Result<_, OracleError>>()?);

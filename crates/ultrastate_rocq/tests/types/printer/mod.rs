@@ -7,4 +7,6 @@ mod printer_list_tests;
 #[cfg(test)]
 mod printer_program_tests;
 #[cfg(test)]
+mod printer_sequence_tests;
+#[cfg(test)]
 mod printer_type_tests;

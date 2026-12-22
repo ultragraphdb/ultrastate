@@ -14,6 +14,7 @@ pub(crate) use types_of::fields;
 use crate::RocqError;
 use crate::types::doc::Doc;
 use crate::types::ir::{Arith, Term, Ty};
+use crate::types::library::with_library;
 use crate::types::printer::{Mentions, Piece, Printer, level};
 use crate::types::schema::{Body, Definition};
 use crate::types::translation::Translation;
@@ -62,7 +63,7 @@ pub(crate) fn text(translation: &Translation) -> Result<String, RocqError> {
         out.push(folded);
     }
     printer.finish()?;
-    Ok(out.join("\n"))
+    Ok(with_library(out.join("\n")))
 }
 
 /// `Definition head := body.`

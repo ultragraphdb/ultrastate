@@ -106,6 +106,8 @@ const TAKEN: &[&str] = &[
     "len",
     "nilb",
     "elt",
+    "d_nil",
+    "d_nil_left",
     "Same",
     "C",
     "st",

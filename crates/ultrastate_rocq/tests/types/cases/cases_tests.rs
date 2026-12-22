@@ -3,9 +3,11 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+use std::path::Path;
+
 use ultrastate_rocq::{CaseLimits, Cases, Translation};
 
-use crate::utils_tests::{raft_cases, raft_rocq, scratch, small_limits};
+use crate::utils_tests::{Case, raft_cases, raft_rocq, rocq_gen, scratch, small_limits};
 
 fn file<'c>(cases: &'c Cases, name: &str) -> &'c str {
     let found = cases.files().find(|(known, _)| *known == name);
@@ -112,6 +114,34 @@ fn cases_that_show_nothing_are_refused() {
 #[test]
 fn the_raft_cases_show_each_conjunct_false_by_itself() {
     assert_eq!(raft_cases().notes(), &[] as &[String]);
+}
+
+/// The errors of the cases of a cell with the property `Long`, computed in a process of its own. In a state of term 0 the sequence is
+/// empty, and `Ones[1]` has no value.
+fn cases_of_long(name: &str, long: &str) -> String {
+    let rocq = Case::cell(name)
+        .with("EXTENDS Integers,", "EXTENDS Integers, Sequences,")
+        .adding(&format!(
+            "Event == LocalEvent \\cup Message\nOnes == [i \\in 1..nodes[0].term |-> 1]\nLong == {long}"
+        ))
+        .property("Long")
+        .config("CONSTANTS N = 1 Max = 1 Buggy = FALSE\n")
+        .folder();
+    let output = rocq_gen(&[Path::new("--cases"), &scratch(name), &rocq]);
+    String::from_utf8(output.stderr).unwrap()
+}
+
+#[test]
+fn a_conjunct_without_a_value_in_a_false_property_counts_as_false() {
+    let text = cases_of_long("cases_guarded", r"Len(Ones) >= 1 /\ Ones[1] = 1");
+    assert!(!text.contains("does not evaluate"), "{text}");
+    assert!(text.contains("the constant Max has one value"), "{text}");
+}
+
+#[test]
+fn a_property_without_a_value_is_an_error() {
+    let text = cases_of_long("cases_unguarded", r"Ones[1] = 1 /\ Len(Ones) >= 1");
+    assert!(text.contains("Long does not evaluate"), "{text}");
 }
 
 #[test]

@@ -6,6 +6,7 @@
 //! What a translation declares: enumerations, records, messages, events and definitions.
 
 mod constructor;
+mod default;
 mod definition;
 mod enumeration;
 mod record;

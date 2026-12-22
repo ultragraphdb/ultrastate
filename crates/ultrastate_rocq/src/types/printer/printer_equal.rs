@@ -12,7 +12,8 @@ impl Printer<'_> {
     pub(crate) fn equal(&self, ty: &Ty, a: &Term, b: &Term) -> Piece {
         let nothing = Term::Sequence(Vec::new());
         if matches!(ty, Ty::Seq(_) | Ty::Empty) && (*a == nothing || *b == nothing) {
-            return self.refuse(super::SEQUENCES);
+            let other = if *a == nothing { b } else { a };
+            return self.is_empty_sequence(ty, other);
         }
         if let Ty::Fun(domain, to) = ty {
             let x = unused("x", &[a, b], &[domain]);

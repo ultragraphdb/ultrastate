@@ -10,6 +10,7 @@ beside its `spec/`; `rocq_gen` writes the files below `rocq/out/`.
 | `Update.v` | `[f EXCEPT ![k] = v]` |
 | `Finite.v` | propositions decided by a Boolean function, subsets, unions of comprehensions |
 | `Cluster.v` | reachable states, the successors of a cluster's state, the next state as sets and as lists |
+| `Sequences.v` | `Len`, `s[i]` and `s = <<>>` on lists; a file imports it only where it uses them |
 | `Tactic.v` | the parts of the proof tactic that name nothing of a specification |
 
 ## The rules of translation
@@ -33,7 +34,7 @@ beside its `spec/`; `rocq_gen` writes the files below `rocq/out/`.
 | R13 | `[i \in 1..k \|-> e]` as a sequence | `map` over `zr 1 k` |
 | R14 | `m.f` where `m` has the tag `T` | the argument of the constructor |
 | R15 | `[S -> T]` as a field | as R5, with its sets in `NodeOK` |
-| R16 | a sequence; `Len`, `Append`, `\o`, `s[i]` | a list; `length`, `++`, the element `i - 1` |
+| R16 | a sequence; `Len`, `Append`, `\o`, `s[i]` | a list; `len`, `++`, `elt d s i`, where `d` is a fixed value of the element's type |
 | R17 | a set of strings | an inductive with one constructor for each, and its equality |
 | R18 | `CHOOSE x \in a..b : P(x)` | the first such `x`; right wherever at most one satisfies `P` |
 | R19 | `{NoVote} \cup [...]` | one record, of which `NoVote` is a value |
@@ -47,6 +48,9 @@ with the states of the cluster.
 
 R20 and R21 are what makes the translation computable. A function of a node is defined on all integers in Rocq and on its set
 alone in TLA+, so Rocq's `=` on nodes would tell apart what TLA+ does not.
+
+TLA+ gives `s[i]` no value beyond the ends of `s`; `elt d s i` is `d` there. The comparison counts the states in which TLA+
+gives a property no value.
 
 ## The executable form
 

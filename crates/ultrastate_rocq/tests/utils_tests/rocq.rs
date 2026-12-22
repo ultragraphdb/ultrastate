@@ -13,8 +13,14 @@ use std::time::Duration;
 use ultrastate_receipts::{Caps, Job, Runner};
 
 /// The library in the order its files import each other.
-const LIBRARY: [&str; 6] = [
-    "Ranges", "Majority", "Update", "Tactic", "Finite", "Cluster",
+const LIBRARY: [&str; 7] = [
+    "Ranges",
+    "Majority",
+    "Update",
+    "Tactic",
+    "Finite",
+    "Cluster",
+    "Sequences",
 ];
 
 /// Whether `rocq` runs; prints why a test is skipped where it does not.

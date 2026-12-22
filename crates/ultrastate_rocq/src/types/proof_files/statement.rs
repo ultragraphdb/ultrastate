@@ -5,6 +5,7 @@
 
 use super::{Proof, filled, head};
 use crate::types::invariant::Conjunct;
+use crate::types::library::with_library;
 use crate::types::printer::level;
 use crate::types::schema::Definition;
 use crate::types::spec_file::{defined, kept_folded, listed, machine};
@@ -30,14 +31,14 @@ pub(super) fn terms(proof: &Proof<'_>) -> String {
     }
     out.push_str("End Terms.\n");
     out.push_str(&kept_folded(&own));
-    out
+    with_library(out)
 }
 
 /// The file of one conjunct.
 pub(super) fn conjunct(proof: &Proof<'_>, conjunct: &Conjunct) -> String {
     let head_ = format!("{} {{C : Constants}} (st : State) : Prop", conjunct.name);
     let body = proof.printer.proposition(&conjunct.term).at(level::OPEN);
-    head(&["Spec", "Terms"]) + &defined(&head_, body)
+    with_library(head(&["Spec", "Terms"]) + &defined(&head_, body))
 }
 
 /// `Inv.v`: the conjunction of the conjuncts.

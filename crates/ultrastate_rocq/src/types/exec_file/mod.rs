@@ -12,6 +12,7 @@ mod proofs;
 mod states;
 
 use crate::RocqError;
+use crate::types::library::with_library;
 use crate::types::printer::Printer;
 use crate::types::spec_file::LICENCE;
 use crate::types::translation::Translation;
@@ -39,5 +40,5 @@ pub(crate) fn text(translation: &Translation) -> Result<String, RocqError> {
         "End Exec.\n".to_owned(),
     ];
     printer.finish()?;
-    Ok(out.join("\n"))
+    Ok(with_library(out.join("\n")))
 }

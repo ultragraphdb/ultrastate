@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 
 use crate::types::ir::Term;
 use crate::types::ir::Ty;
+use crate::types::library::uses;
 use crate::types::printer::{Printer, level};
 use crate::types::schema::{Body, Definition};
 use crate::types::spec_file::defined;
@@ -33,7 +34,8 @@ pub(super) fn text(translation: &Translation, printer: &Printer<'_>) -> String {
     {
         let name = &definition.name;
         printer.at(&definition.place);
-        out.push_str(&one(definition, printer));
+        let text = one(definition, printer);
+        out.push_str(&text);
         printer.at_none();
         if !is_decided(definition) {
             continue;
@@ -47,10 +49,13 @@ pub(super) fn text(translation: &Translation, printer: &Printer<'_>) -> String {
             parameters.push(' ');
             parameters.push_str(x);
         }
-        let known: String = lemmas
+        let mut known: String = lemmas
             .iter()
             .map(|lemma| format!("apply {lemma}_ok | "))
             .collect();
+        if uses(&text, "nilb") {
+            known.push_str("apply d_nil | apply d_nil_left | ");
+        }
         out.push_str(&format!(
             "Theorem {name}_ok : forall sx{parameters}, decides ({name} (den sx){parameters}) ({name}X sx{parameters}).\n\
              Proof. intros. unfold {name}, {name}X. cbn [{names}]. decide_by ltac:(first [ {known}equal ]). Qed.\n"

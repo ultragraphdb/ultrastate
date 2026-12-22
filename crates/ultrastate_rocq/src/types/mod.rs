@@ -10,6 +10,7 @@ pub(crate) mod generated_file;
 pub(crate) mod generated_folder;
 pub(crate) mod invariant;
 pub(crate) mod ir;
+pub(crate) mod library;
 pub(crate) mod names;
 pub(crate) mod printer;
 pub(crate) mod proof_files;
