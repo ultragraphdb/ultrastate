@@ -10,24 +10,27 @@
 (* duplication and reordering, and so an RPC's retry. A crash is the       *)
 (* server's Restart.                                                       *)
 (*                                                                         *)
-(* Four history variables hold what Figure 3 speaks of and a server does   *)
+(* Three history variables hold what Figure 3 speaks of and a server does  *)
 (* not keep:                                                               *)
 (* - elected: each <<term, server>> that became leader;                    *)
-(* - inherited: each entry in a leader's log at its election, as           *)
-(*   <<the leader's term, index, the entry's term, its command>>;          *)
-(* - committed: each committed entry, as <<index, the term it was          *)
-(*   committed in, the entry's term, its command>>. An entry is committed  *)
-(*   once the leader of its term has replicated it on a majority, and with *)
-(*   it every entry before it (section 5.3), whether or not that leader    *)
-(*   learns of it;                                                         *)
+(* - leaderLog: each entry that the log of a term's leader held while it   *)
+(*   led, as <<the leader's term, index, the entry's term, its command>>.  *)
+(*   A leader only appends, so these are the entries of one log for each   *)
+(*   term. Those of earlier terms were there at its election;              *)
 (* - applied: each entry a server applied, as <<index, the entry's term,   *)
 (*   its command>>. A server applies an entry when its commitIndex passes  *)
 (*   it.                                                                   *)
+(*                                                                         *)
+(* No history is computed from net. Which entries are committed follows    *)
+(* from leaderLog and the acknowledgements in net: an entry is committed   *)
+(* once the leader of its term has replicated it on a majority, and with   *)
+(* it every entry before it (section 5.3), whether or not that leader      *)
+(* learns of it.                                                           *)
 (***************************************************************************)
 EXTENDS RaftServer
 
-VARIABLES nodes, net, elected, inherited, committed, applied
-vars == <<nodes, net, elected, inherited, committed, applied>>
+VARIABLES nodes, net, elected, leaderLog, applied
+vars == <<nodes, net, elected, leaderLog, applied>>
 
 Range(sq) == {sq[i] : i \in DOMAIN sq}
 
@@ -36,44 +39,37 @@ Ack(l, q, t, k) ==
   [tag |-> "AppendEntriesResponse", to |-> l, from |-> q, term |-> t,
    success |-> TRUE, matchIndex |-> k]
 
-\* The servers that acknowledged an index at or above i to leader l in term t,
-\* in a message of msgs or of the sequence out.
-Acknowledged(msgs, out, l, t, i) ==
-  {q \in Server : \E k \in i..MaxLog :
-     \/ Ack(l, q, t, k) \in msgs
-     \/ \E j \in 1..Len(out) : out[j] = Ack(l, q, t, k)}
+\* The log of the server state s as entries of leaderLog. An operator rather than an expression of
+\* the action, as NewlyApplied is, so that tla-rs keeps the sets' values and not the step that
+\* computed them.
+LogOf(s) == {<<s.currentTerm, i, s.log[i].term, s.log[i].val>> : i \in 1..Len(s.log)}
 
-\* The leader of the server's term created the entry at index i of its log and
-\* replicated it on a majority, itself included.
-Replicated(new, msgs, out, i) ==
-  /\ new.log[i].term = new.currentTerm
-  /\ \E l \in Server : IsMajority({l} \cup Acknowledged(msgs, out, l, new.currentTerm, i))
+\* The leader of term t created the entry at index k of its log and replicated it on a majority,
+\* itself included. logs is leaderLog and msgs the network: the generator translates an operator
+\* that takes them as parameters, not one that reads the variables.
+Replicated(logs, msgs, t, k) ==
+  /\ \E v \in Value : <<t, k, t, v>> \in logs
+  /\ \E l \in Server :
+       IsMajority({l} \cup {q \in Server : \E j \in k..MaxLog : Ack(l, q, t, j) \in msgs})
 
-\* What a step to the state new adds to the histories; msgs is the network
-\* before it and out what it sends. Operators rather than expressions of the action, so that tla-rs
-\* keeps the sets' values and not the step that computed them.
-Inherits(new) ==
-  {<<new.currentTerm, i, new.log[i].term, new.log[i].val>> : i \in 1..Len(new.log)}
+\* The entry at index i of the log of term t's leader is committed in term t, by itself or by one
+\* after it.
+IsCommitted(logs, msgs, t, i) == \E k \in i..MaxLog : Replicated(logs, msgs, t, k)
 
-NewlyCommitted(new, msgs, out) ==
-  {<<i, new.currentTerm, new.log[i].term, new.log[i].val>> :
-     i \in {j \in 1..Len(new.log) : \E k \in j..Len(new.log) : Replicated(new, msgs, out, k)}}
-
+\* The entries a step from the state old to the state new applies.
 NewlyApplied(old, new) ==
   {<<i, new.log[i].term, new.log[i].val>> : i \in (old.commitIndex + 1)..new.commitIndex}
 
 TypeOK == /\ nodes \in [Server -> Node]
           /\ net \subseteq Message
           /\ elected \subseteq Term \X Server
-          /\ inherited \subseteq Term \X Index \X Term \X Value
-          /\ committed \subseteq Index \X Term \X Term \X Value
+          /\ leaderLog \subseteq Term \X Index \X Term \X Value
           /\ applied \subseteq Index \X Term \X Value
 
 Init == /\ nodes = [p \in Server |-> InitNode(p)]
         /\ net = {}
         /\ elected = {}
-        /\ inherited = {}
-        /\ committed = {}
+        /\ leaderLog = {}
         /\ applied = {}
 
 \* Server p takes event e, when that changes its state or sends a message
@@ -87,10 +83,9 @@ Take(p, e) ==
       /\ elected' = IF r.node.state = "Leader" /\ nodes[p].state # "Leader"
                     THEN elected \cup {<<r.node.currentTerm, p>>}
                     ELSE elected
-      /\ inherited' = IF r.node.state = "Leader" /\ nodes[p].state # "Leader"
-                      THEN inherited \cup Inherits(r.node)
-                      ELSE inherited
-      /\ committed' = committed \cup NewlyCommitted(r.node, net, r.out)
+      /\ leaderLog' = IF r.node.state = "Leader"
+                      THEN leaderLog \cup LogOf(r.node)
+                      ELSE leaderLog
       /\ applied' = applied \cup NewlyApplied(nodes[p], r.node)
 
 Next == \E p \in Server :
@@ -132,18 +127,19 @@ LogMatching ==
 \* Leader Append-Only keeps the entry there; the second part reads the logs of
 \* the present leaders.
 LeaderCompleteness ==
-  \A c \in committed :
-    /\ \A x \in elected : x[1] > c[2] => <<x[1], c[1], c[3], c[4]>> \in inherited
+  \A c \in leaderLog : IsCommitted(leaderLog, net, c[1], c[2]) =>
+    /\ \A x \in elected : x[1] > c[1] => <<x[1], c[2], c[3], c[4]>> \in leaderLog
     /\ \A p \in Server :
-         (nodes[p].state = "Leader" /\ nodes[p].currentTerm > c[2])
-           => /\ c[1] <= Len(nodes[p].log)
-              /\ nodes[p].log[c[1]] = [term |-> c[3], val |-> c[4]]
+         (nodes[p].state = "Leader" /\ nodes[p].currentTerm > c[1])
+           => /\ c[2] <= Len(nodes[p].log)
+              /\ nodes[p].log[c[2]] = [term |-> c[3], val |-> c[4]]
 
 \* Not in Figure 3: a server applies only committed entries (section 5.3). It
-\* ties commitIndex to committed, and fails when a leader commits an entry of
+\* ties commitIndex to IsCommitted, and fails when a leader commits an entry of
 \* an earlier term by counting replicas (section 5.4.2).
 AppliedCommitted ==
-  \A a \in applied : \E c \in committed : c[1] = a[1] /\ c[3] = a[2] /\ c[4] = a[3]
+  \A a \in applied : \E c \in leaderLog :
+    c[2] = a[1] /\ c[3] = a[2] /\ c[4] = a[3] /\ IsCommitted(leaderLog, net, c[1], c[2])
 
 \* State Machine Safety: no two servers apply different entries at one index.
 StateMachineSafety ==

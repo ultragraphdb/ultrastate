@@ -5,18 +5,18 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-17 09:43:50 UTC
+// Generated:  2026-12-22 06:38:00 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/raft_core/spec/RaftServer.tla
-// Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     04b8e772c7e5 (for information)
+// Inputs:     sha256 9a59ae3145cdc2397c57c43232048496dd2ab96c377eb0fb7e87d49c442c85e0
+// Commit:     04b8e772c7e5, uncommitted changes (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/raft_core/spec examples/raft/raft_core/spec/config/MCRaftCluster.cfg examples/raft/raft_core/out
-// Content:    sha256 67b1459967c436374df57ed69c9d6aca6d4ef09fe12ed9b1c3fc363c6444fc96
+// Content:    sha256 a6cc71e66a76af9d1e6b1a41e5a08fd890e6c12885d3d204b5ea8123053dd4df
 
-//! Every value of `TermServerSet` (RaftCluster.tla:67), and α checked over them.
+//! Every value of `TermServerSet` (RaftCluster.tla:65), and α checked over them.
 
 use raft::TermServerSet;
 use ultrastate_tla::Oracle;

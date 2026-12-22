@@ -5,23 +5,23 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-17 09:43:50 UTC
+// Generated:  2026-12-22 06:38:00 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/raft_core/spec/RaftServer.tla
-// Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     04b8e772c7e5 (for information)
+// Inputs:     sha256 9a59ae3145cdc2397c57c43232048496dd2ab96c377eb0fb7e87d49c442c85e0
+// Commit:     04b8e772c7e5, uncommitted changes (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/raft_core/spec examples/raft/raft_core/spec/config/MCRaftCluster.cfg examples/raft/raft_core/out
-// Content:    sha256 c4f3d2463d78311e61c312022765992592e0ac9ae8abc2d1b434f3fd4f34004c
+// Content:    sha256 379ec299b9776a5d7db04a878044d0034413f10259c330135584e2fcd2311022
 
 //! The type `MessageSet`.
 
 use crate::Message;
 
 /// The subsets of `Message`, as a bitset: bit `i` holds the element numbered `i`. `TypeOK` types
-/// `net` with them (RaftCluster.tla:66).
+/// `net` with them (RaftCluster.tla:64).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct MessageSet {
     /// The bits, `64` to a word.
