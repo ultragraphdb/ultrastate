@@ -1,0 +1,73 @@
+scripts/examples.sh
+  s_13416461c8cfe3::t_1ac1640ffde816 31-32,36,49-50,85-90,148-149,223-234
+scripts/example_crates.py
+  s_13416461c8cfe3::t_9834867bf39ea9 24-28,73,75-77,85-86
+examples/raft/raft_core/cover/tests/types/mod.rs
+  s_13416461c8cfe3::t_18696d4465d965 1-11
+examples/raft/raft_core/cover/tests/types/comparison_tests.rs
+  s_13416461c8cfe3::t_8caa4a85271a85 75-77,79
+  s_13416461c8cfe3::t_9834867bf39ea9 9,13-14,22,26,30,39,42,46,55,57,65,71
+  s_13416461c8cfe3::t_18696d4465d965 1-8,10-12,15-21,23-25,27-29,31-38,40-41,43-45,47-54,56,58-64,66-70,72-74,78,80
+examples/raft/raft_core/cover/tests/types/raft_covering_tests.rs
+  s_13416461c8cfe3::t_8caa4a85271a85 26,31
+  s_13416461c8cfe3::t_18696d4465d965 1-25,32-35,37-39,41-44
+  s_13416461c8cfe3::t_caaf93ce435c85 27-30,36,40
+scripts/example-cover.py
+  s_13416461c8cfe3::t_caaf93ce435c85 1-93
+examples/raft/raft_core/cover/src/types/raft_covering/mod.rs
+  s_13416461c8cfe3::t_caaf93ce435c85 29-30
+  s_13416461c8cfe3::t_18696d4465d965 1-28,31-88,94-102
+  s_13416461c8cfe3::t_8caa4a85271a85 89-93
+scripts/tests/example_explore_tests.py
+  s_13416461c8cfe3::t_1ac1640ffde816 230-234
+scripts/tests/examples_tests.py
+  s_13416461c8cfe3::t_1ac1640ffde816 25-26,87-99
+  s_13416461c8cfe3::t_7cb533f46178e3 100
+makefile
+  s_13416461c8cfe3::t_1ac1640ffde816 60-62,158-164
+  s_13416461c8cfe3::t_f6f3fdf8876489 165
+openspec/changes/restate-raft-histories/specs/protocol_examples/spec.md
+  s_13416461c8cfe3::t_9834867bf39ea9 43
+openspec/changes/restate-raft-histories/design.md
+  s_13416461c8cfe3::t_8caa4a85271a85 109-112
+scripts/tests/example_cover_tests.py
+  s_13416461c8cfe3::t_1ac1640ffde816 1-121
+examples/raft/raft_core/cover/src/types/comparison/mod.rs
+  s_13416461c8cfe3::t_caaf93ce435c85 43,46
+  s_13416461c8cfe3::t_18696d4465d965 1-42,44-45,47-108
+examples/raft/raft_core/cover/tests/mod.rs
+  s_13416461c8cfe3::t_18696d4465d965 1-9
+examples/raft/raft_core/cover/src/main.rs
+  s_13416461c8cfe3::t_18696d4465d965 1-19,21-28,30-58
+  s_13416461c8cfe3::t_caaf93ce435c85 20,29
+scripts/example-explore.py
+  s_13416461c8cfe3::t_1ac1640ffde816 10,19-21,76-81,88-89,102-103
+Cargo.lock
+  s_13416461c8cfe3::t_614f118134bff7 679-687
+Cargo.toml
+  s_13416461c8cfe3::t_3895500e9c13bb 22
+examples/raft/raft_core/cover/Cargo.toml
+  s_13416461c8cfe3::t_0889ea7e09a1c4 1-23
+examples/raft/raft_core/cover/src/lib.rs
+  s_13416461c8cfe3::t_d208f465525880 1-15
+examples/raft/raft_core/cover/src/types/comparison/comparison_display.rs
+  s_13416461c8cfe3::t_56fb7fd7429c5e 1-21
+examples/raft/raft_core/cover/src/types/mod.rs
+  s_13416461c8cfe3::t_875698184c98bb 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cdcfc964622521f6a5c8e6f5376e8d16b7b5392f",
+  "prompts": {},
+  "sessions": {
+    "s_13416461c8cfe3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "21e4d017-be5e-4229-b8ba-1770623bf7df",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
