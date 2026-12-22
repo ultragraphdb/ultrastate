@@ -1,0 +1,160 @@
+crates/ultrastate_tla/tests/types/tla_model/mod.rs
+  s_43e831c6b336f8::t_160a3e163204a3 7
+  s_43e831c6b336f8::t_6de7964d017133 6
+crates/ultrastate_tla/tests/types/sampler_tests.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-20
+openspec/changes/add-rocq-proof-gate/design.md
+  s_43e831c6b336f8::t_47db50e28139c7 151-152
+crates/ultrastate_rocq/src/types/cases/case_error.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-51
+crates/ultrastate_rocq/src/types/cases/subject.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-147
+crates/ultrastate_rocq/src/types/cases/compared.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-199
+crates/ultrastate_rocq/src/types/cases/text/writer_equal.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-177
+crates/ultrastate_rocq/tests/utils_tests/mod.rs
+  s_43e831c6b336f8::t_160a3e163204a3 7-8,11-103
+crates/ultrastate_tla/src/types/sampler.rs
+  s_43e831c6b336f8::t_160a3e163204a3 8-9,13-14,19
+examples/paxos/paxos_single/rocq/proof.txt
+  s_43e831c6b336f8::t_160a3e163204a3 8
+crates/ultrastate_tla/tests/types/tla_model/tla_model_configurations_tests.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-73
+crates/ultrastate_rocq/src/types/cases/changed.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-130
+crates/ultrastate_rocq/src/types/cases/pairs.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-145
+crates/ultrastate_rocq/tests/types/cases/case_limits_tests.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-19
+crates/ultrastate_rocq/tests/types/cases/mod.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-13
+crates/ultrastate_rocq/src/types/cases/reachable.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-90
+crates/ultrastate_tla/src/types/mod.rs
+  s_43e831c6b336f8::t_160a3e163204a3 36,40,48,99,103,111
+crates/ultrastate_tla/Cargo.toml
+  s_43e831c6b336f8::t_160a3e163204a3 14
+crates/ultrastate_rocq/tests/types/cases/cases_tests.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-144
+crates/ultrastate_tla/src/types/state_predicate/mod.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-104
+crates/ultrastate_tla/src/types/value_domain/mod.rs
+  s_43e831c6b336f8::t_160a3e163204a3 14,24,30-38,185-186
+crates/ultrastate_rocq/Cargo.toml
+  s_43e831c6b336f8::t_160a3e163204a3 16,19-21
+crates/ultrastate_tla/tests/types/mod.rs
+  s_43e831c6b336f8::t_160a3e163204a3 55-56,59-60
+crates/ultrastate_rocq/tests/bin/mod.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-7
+crates/ultrastate_tla/tests/types/state_predicate/mod.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-6
+crates/ultrastate_rocq/src/types/cases/text/mod.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-15
+crates/ultrastate_rocq/src/types/cases/text/case_file.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-127
+crates/ultrastate_rocq/src/types/translation/translation_read.rs
+  s_43e831c6b336f8::t_160a3e163204a3 20-24,29-33
+crates/ultrastate_tla/tests/utils_tests/mod.rs
+  s_43e831c6b336f8::t_160a3e163204a3 72-87
+crates/ultrastate_tla/src/types/state_predicate/state_predicate_parts.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-110
+crates/ultrastate_tla/tests/fixtures/configurations/Number.cfg
+  s_43e831c6b336f8::t_160a3e163204a3 1-3
+crates/ultrastate_tla/src/lib.rs
+  s_43e831c6b336f8::t_160a3e163204a3 35-37,54-56
+examples/paxos/paxos_single/rocq/config/TwoDecrees.cfg
+  s_43e831c6b336f8::t_160a3e163204a3 1-6
+crates/ultrastate_rocq/src/types/cases/text/prelude.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-49
+crates/ultrastate_tla/src/types/tla_model/mod.rs
+  s_43e831c6b336f8::t_160a3e163204a3 6,32-33,71-72,95,97
+crates/ultrastate_rocq/tests/types/cases/planted_tests.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-182
+crates/ultrastate_rocq/src/types/mod.rs
+  s_43e831c6b336f8::t_160a3e163204a3 6
+rocq/README.md
+  s_43e831c6b336f8::t_160a3e163204a3 58-80
+crates/ultrastate_rocq/src/types/cases/draw.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-44
+crates/ultrastate_rocq/src/types/cases/written.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-233
+crates/ultrastate_tla/src/types/tla_model/tla_model_configurations.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-77
+crates/ultrastate_tla/src/utils/process_guard.rs
+  s_43e831c6b336f8::t_160a3e163204a3 14-16,18,21,26-27,46-58,61-62
+crates/ultrastate_tla/tests/types/tla_model/tla_model_tests.rs
+  s_43e831c6b336f8::t_47db50e28139c7 206
+crates/ultrastate_rocq/src/types/cases/mod.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-173
+crates/ultrastate_rocq/src/errors/rocq_error/rocq_error_from.rs
+  s_43e831c6b336f8::t_160a3e163204a3 6,16-17
+  s_43e831c6b336f8::t_d74344e995ff76 18-21
+crates/ultrastate_tla/src/types/value_domain/value_domain_get.rs
+  s_43e831c6b336f8::t_160a3e163204a3 13-14
+crates/ultrastate_tla/tests/fixtures/configurations/Word.cfg
+  s_43e831c6b336f8::t_160a3e163204a3 1-3
+crates/ultrastate_rocq/src/types/cases/case_limits.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-50
+crates/ultrastate_rocq/tests/mod.rs
+  s_43e831c6b336f8::t_160a3e163204a3 6-7,9-10
+crates/ultrastate_rocq/src/types/cases/coverage.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-118
+crates/ultrastate_rocq/tests/bin/rocq_gen_tests.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-94
+crates/ultrastate_tla/tests/types/state_predicate/state_predicate_tests.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-95
+crates/ultrastate_rocq/src/lib.rs
+  s_43e831c6b336f8::t_160a3e163204a3 13
+crates/ultrastate_rocq/src/types/cases/shown.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-44
+crates/ultrastate_rocq/src/types/cases/types_of.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-119
+crates/ultrastate_rocq/tests/types/cases/case_counts_tests.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-60
+crates/ultrastate_rocq/src/types/cases/steps.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-127
+crates/ultrastate_rocq/tests/utils_tests/rocq.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-96
+crates/ultrastate_rocq/src/types/translation/mod.rs
+  s_43e831c6b336f8::t_160a3e163204a3 14-15
+crates/ultrastate_tla/README.md
+  s_43e831c6b336f8::t_160a3e163204a3 13-14
+crates/ultrastate_rocq/tests/types/mod.rs
+  s_43e831c6b336f8::t_47db50e28139c7 8,10
+  s_43e831c6b336f8::t_160a3e163204a3 6-7
+crates/ultrastate_rocq/src/types/cases/table.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-57
+crates/ultrastate_rocq/src/types/cases/chosen.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-162
+crates/ultrastate_rocq/src/types/cases/text/writer.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-202
+crates/ultrastate_tla/tests/types/value_domain/value_domain_tests.rs
+  s_43e831c6b336f8::t_160a3e163204a3 53-67
+crates/ultrastate_rocq/src/types/cases/case_counts.rs
+  s_43e831c6b336f8::t_160a3e163204a3 1-73
+crates/ultrastate_tla/tests/fixtures/configurations/Pick.tla
+  s_43e831c6b336f8::t_160a3e163204a3 1-6
+crates/ultrastate_rocq/src/bin/rocq_gen.rs
+  s_43e831c6b336f8::t_160a3e163204a3 12,25-38,41-49,51
+Cargo.lock
+  s_43e831c6b336f8::t_53adb55df25e42 1157-1158,1187
+openspec/changes/add-rocq-proof-gate/tasks.md
+  s_43e831c6b336f8::t_59ed9bf151a980 21-23,29-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7559d5b2b3bf7ccc97d3cf7b83e99de92cb515e4",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
