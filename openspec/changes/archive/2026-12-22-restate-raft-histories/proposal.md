@@ -8,7 +8,7 @@ reads "there is a table `L` such that …" and every lemma carries `L` along.
 The same omission limits the exploration. The history `committed` is computed from the network, which rules out Raft for a
 search that keeps only the states with the largest network. That search is what makes two terms with logs of two entries
 reachable: about a million states kept, where the full exploration passed 45 GB without ending
-([the note](../../notes/2026-12-22-compressed-state-exploration.md)).
+([the note](../../../notes/2026-12-22-compressed-state-exploration.md)).
 
 Both have one cause and one repair, and it should come before Raft is proved in Rocq, so that the proof is written once.
 

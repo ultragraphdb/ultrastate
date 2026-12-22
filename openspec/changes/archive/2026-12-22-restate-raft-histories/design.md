@@ -7,7 +7,7 @@
 long as it ever was". The invariant is `\E L \in [Term -> Seq(Entry)] : Holds(L, …)`.
 
 The covering search is described and measured in
-[`2026-12-22-compressed-state-exploration.md`](../../notes/2026-12-22-compressed-state-exploration.md). It rests on three
+[`2026-12-22-compressed-state-exploration.md`](../../../notes/2026-12-22-compressed-state-exploration.md). It rests on three
 facts: `net` only grows, a server's step does not see it, and no history is computed from it. Raft breaks the third.
 
 Before this design was written, the specification below was tried on a scratch copy; "Measured" gives the results.
