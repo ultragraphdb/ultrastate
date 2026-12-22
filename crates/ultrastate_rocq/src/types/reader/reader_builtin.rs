@@ -6,6 +6,7 @@
 use tla_tools_resolve::{Builtin, Expr};
 
 use super::{Frame, Read, Reader, Value};
+use crate::RocqError;
 use crate::types::ir::{Set, Term, Ty};
 
 impl Reader<'_> {
@@ -41,18 +42,21 @@ impl Reader<'_> {
             (Builtin::NotIn, [a, set]) => truth(Term::not(self.member(a, set, frame)?)),
             (Builtin::SubsetEq, [a, b]) => {
                 let (a, b) = (self.set(a, frame)?, self.set(b, frame)?);
-                truth(included(a, b))
+                truth(self.subset(a, b, expr, frame)?)
             }
             (Builtin::Cup, [a, b]) => {
                 let (a, b) = (self.operand(a, frame, want)?, self.operand(b, frame, want)?);
+                self.check_same_elements(&a, &b, expr, frame)?;
                 Ok(Value::Set(Set::union(a, b)))
             }
             (Builtin::Cap, [a, b]) => {
                 let (a, b) = (self.set(a, frame)?, self.set(b, frame)?);
+                let b = self.set_of_type(b, &a.element(), expr, frame)?;
                 Ok(Value::Set(Set::Intersection(Box::new(a), Box::new(b))))
             }
             (Builtin::SetMinus, [a, b]) => {
                 let (a, b) = (self.set(a, frame)?, self.set(b, frame)?);
+                let b = self.set_of_type(b, &a.element(), expr, frame)?;
                 Ok(Value::Set(Set::Minus(Box::new(a), Box::new(b))))
             }
             (Builtin::Powerset, [a]) => Ok(Value::Set(Set::Subsets(Box::new(self.set(a, frame)?)))),
@@ -88,32 +92,85 @@ impl Reader<'_> {
             Some(element)
         };
         let (term, ty) = self.term(a, frame, element.as_ref())?;
-        if let (Set::Values(values, Ty::Str), Ty::Enum(name)) = (&set, &ty) {
-            let values: Option<Vec<Term>> = values
-                .iter()
-                .map(|value| self.enumerated_as(value, name))
-                .collect();
-            let values = values
-                .ok_or_else(|| self.refuse(frame, a, &format!("a string that is not in {name}")))?;
-            return Ok(Term::is_in(term, Set::Values(values, ty)));
-        }
         if let Set::Subsets(base) = &set
             && let Ty::Subset(own) = &ty
         {
-            return Ok(included(
-                Set::Data(Box::new(term), own.clone()),
-                (**base).clone(),
-            ));
+            let held = Set::Data(Box::new(term), own.clone());
+            return self.subset(held, (**base).clone(), a, frame);
         }
-        Ok(Term::is_in(term, set))
+        Ok(Term::is_in(term, self.set_of_type(set, &ty, a, frame)?))
     }
 
-    /// The string `value` as an element of the enumeration `name`.
-    fn enumerated_as(&self, value: &Term, name: &str) -> Option<Term> {
-        let Term::Str(text) = value else {
-            return None;
+    /// The elements of `set` that are of the type `ty`, as a set of that type: strings of
+    /// another enumeration are elements of the one that `ty` names.
+    fn set_of_type(&self, set: Set, ty: &Ty, expr: &Expr, frame: &Frame) -> Read<Set> {
+        if set.is_empty() || *ty == Ty::Empty || set.element().fits(ty) {
+            return Ok(set);
+        }
+        let known = if let Ty::Enum(name) = ty {
+            self.schema.enumeration(name)
+        } else {
+            None
         };
-        self.schema.enumeration(name)?.element(text).map(Term::name)
+        if let (Set::Values(values, Ty::Str), Some(known)) = (&set, known) {
+            let mut found = Vec::new();
+            for value in values {
+                let text = if let Term::Str(text) = value {
+                    text
+                } else {
+                    ""
+                };
+                let element = known.element(text).ok_or_else(|| {
+                    let what = format!("a string that is not in {}", known.name);
+                    self.refuse(frame, expr, &what)
+                })?;
+                found.push(Term::name(element));
+            }
+            return Ok(Set::Values(found, ty.clone()));
+        }
+        if let (Set::Enum(other), Some(known)) = (&set, known) {
+            let other = self.schema.enumeration(other);
+            let strings = other.iter().flat_map(|other| &other.elements);
+            let found = strings.filter_map(|(text, _)| known.element(text).map(Term::name));
+            return Ok(Set::Values(found.collect(), ty.clone()));
+        }
+        Err(self.refuse_types(&set.element(), ty, expr, frame))
+    }
+
+    /// The refusal of elements of the types `a` and `b` in one place.
+    fn refuse_types(&self, a: &Ty, b: &Ty, expr: &Expr, frame: &Frame) -> RocqError {
+        let what = format!("sets of elements of two types: {a:?} and {b:?}");
+        self.refuse(frame, expr, &what)
+    }
+
+    /// Refuses the sets `a` and `b` where their elements are of two types.
+    pub(crate) fn check_same_elements(
+        &self,
+        a: &Set,
+        b: &Set,
+        expr: &Expr,
+        frame: &Frame,
+    ) -> Read<()> {
+        let (x, y) = (a.element(), b.element());
+        if a.is_empty() || b.is_empty() || x.same(&y) {
+            Ok(())
+        } else {
+            Err(self.refuse_types(&x, &y, expr, frame))
+        }
+    }
+
+    /// `a \subseteq b`.
+    fn subset(&self, a: Set, b: Set, expr: &Expr, frame: &Frame) -> Read<Term> {
+        if a.is_empty() {
+            return Ok(Term::Bool(true));
+        }
+        let (a, b) = if a.element() == Ty::Str {
+            (self.set_of_type(a, &b.element(), expr, frame)?, b)
+        } else {
+            let ty = a.element();
+            (a, self.set_of_type(b, &ty, expr, frame)?)
+        };
+        Ok(included(a, b))
     }
 
     /// `a = b`, of values or of sets.
@@ -127,7 +184,7 @@ impl Reader<'_> {
         let second = self.value(b, frame, want.as_ref())?;
         match (first, second) {
             (Value::Term(x, ty), Value::Term(y, other)) => {
-                if ty == other || (ty.same(&other) && other != Ty::Str) {
+                if ty.same(&other) {
                     let of = if ty == Ty::Empty { other } else { ty };
                     return Ok(Term::eq(of, x, y));
                 }
@@ -143,6 +200,7 @@ impl Reader<'_> {
             }
             (Value::Set(x), Value::Set(y)) if y.is_empty() => Ok(self.is_empty(x)),
             (Value::Set(x), Value::Set(y)) => {
+                self.check_same_elements(&x, &y, expr, frame)?;
                 let back = included(y.clone(), x.clone());
                 Ok(Term::and(vec![included(x, y), back]))
             }

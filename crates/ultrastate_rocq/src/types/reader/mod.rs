@@ -56,8 +56,12 @@ pub(crate) struct Reader<'m> {
     lets: Lets,
     /// How often the state was read: a definition during which it grew speaks of the state.
     state_reads: usize,
-    /// The definitions being read: one among them again is a recursion.
+    /// The definitions whose bodies are being read: one among them again is a recursion.
     path: Vec<DefId>,
+    /// The set of the local events.
+    pub(crate) events: Option<DefId>,
+    /// Whether the initial values and the action are being read.
+    pub(crate) is_in_action: bool,
 }
 
 impl<'m> Reader<'m> {
@@ -93,6 +97,8 @@ impl<'m> Reader<'m> {
             lets: Lets::default(),
             state_reads: 0,
             path: Vec::new(),
+            events: None,
+            is_in_action: false,
         })
     }
 

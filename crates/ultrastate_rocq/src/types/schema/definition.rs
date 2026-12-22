@@ -3,6 +3,8 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+use ultrastate_tla::Location;
+
 use crate::types::ir::{Set, Term, Ty};
 
 /// What a definition gives: a value, or a set of the cluster as a predicate on its elements.
@@ -17,6 +19,8 @@ pub(crate) enum Body {
 pub(crate) struct Definition {
     pub(crate) name: String,
     pub(crate) module: String,
+    /// Where it stands, for a refusal of its text.
+    pub(crate) place: Location,
     pub(crate) parameters: Vec<(String, Ty)>,
     pub(crate) result: Ty,
     pub(crate) body: Body,

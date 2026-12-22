@@ -8,6 +8,9 @@ use tla_tools_resolve::{Bound, Expr, Pattern};
 use super::{Frame, Read, Reader, Value};
 use crate::types::ir::{Set, Term, Ty};
 
+/// The refusal of a function whose arguments Rocq's `Z` does not hold.
+pub(crate) const NO_INTEGERS: &str = "a function on a set of something else than integers";
+
 impl Reader<'_> {
     /// `[x \in S |-> body]`: a sequence where the place holds one, or where `S` begins at 1, else
     /// a function.
@@ -19,7 +22,12 @@ impl Reader<'_> {
         frame: &Frame,
         want: Option<&Ty>,
     ) -> Read<Value> {
-        let (name, set, inner) = self.bound(bounds, body, expr, frame)?;
+        let what = "a function of more than one argument";
+        let (name, set, inner) = self.bound(bounds, body, (expr, what), frame)?;
+        if set.element() != Ty::Int {
+            return Err(self.refuse(frame, expr, NO_INTEGERS));
+        }
+        let start = self.lets.open();
         let end = if let Set::Range(low, high) = &set
             && **low == Term::Int(1)
         {
@@ -36,6 +44,7 @@ impl Reader<'_> {
                 None
             };
             let (term, ty) = self.term(body, &inner, element.as_ref())?;
+            let term = self.lets.bind(start, &name, term);
             let term = Term::SequenceOf(name, Box::new(end), Box::new(term));
             return Ok(Value::Term(term, Ty::Seq(Box::new(ty))));
         }
@@ -45,16 +54,18 @@ impl Reader<'_> {
             None
         };
         let (term, ty) = self.term(body, &inner, to.as_ref())?;
+        let term = self.lets.bind(start, &name, term);
         let ty = Ty::Fun(Box::new(set), Box::new(ty));
         Ok(Value::Term(Term::Lambda(name, Box::new(term)), ty))
     }
 
-    /// The one variable of `bounds` with its set, and `frame` with it, for `body`.
+    /// The one variable of `bounds` with its set, and `frame` with it, for `body`; the refusal of
+    /// `what` where there are more.
     fn bound(
         &mut self,
         bounds: &[Bound],
         body: &Expr,
-        expr: &Expr,
+        (expr, what): (&Expr, &str),
         frame: &Frame,
     ) -> Read<(String, Set, Frame)> {
         let [
@@ -64,16 +75,17 @@ impl Reader<'_> {
             },
         ] = bounds
         else {
-            return Err(self.refuse(frame, expr, "a function of more than one argument"));
+            return Err(self.refuse(frame, expr, what));
         };
         let [slot] = slots.as_slice() else {
-            return Err(self.refuse(frame, expr, "a function of more than one argument"));
+            return Err(self.refuse(frame, expr, what));
         };
-        let set = self.set(set, frame)?;
+        let read = self.set(set, frame)?;
+        self.check_elements(&read, set, frame)?;
         let written = self.written(*slot, body, frame);
-        let name = self.names.local(&written);
-        let value = Value::of(Term::name(&name), set.element());
-        Ok((name, set, frame.with(*slot, value)))
+        let name = self.names.bound(&written, &read);
+        let value = Value::of(Term::name(&name), read.element());
+        Ok((name, read, frame.with(*slot, value)))
     }
 
     /// `func[arg]`.
@@ -200,8 +212,12 @@ impl Reader<'_> {
         expr: &Expr,
         frame: &Frame,
     ) -> Read<Value> {
-        let (name, set, inner) = self.bound(std::slice::from_ref(bound), body, expr, frame)?;
+        let what = "a set over the parts of a tuple";
+        let bounds = std::slice::from_ref(bound);
+        let (name, set, inner) = self.bound(bounds, body, (expr, what), frame)?;
+        let start = self.lets.open();
         let body = self.boolean(body, &inner)?;
+        let body = self.lets.bind(start, &name, body);
         Ok(Value::Set(Set::Filter(name, Box::new(set), Box::new(body))))
     }
 
@@ -215,19 +231,24 @@ impl Reader<'_> {
     ) -> Read<Value> {
         let mut inner = frame.clone();
         let mut read = Vec::new();
+        let start = self.lets.open();
         for bound in bounds {
             let Pattern::Names(slots) = &bound.pattern else {
                 return Err(self.refuse(frame, expr, "a set over the parts of a tuple"));
             };
             let set = self.set(&bound.set, frame)?;
+            self.check_elements(&set, &bound.set, frame)?;
             for slot in slots {
                 let written = self.written(*slot, body, frame);
-                let name = self.names.local(&written);
+                let name = self.names.bound(&written, &set);
                 inner = inner.with(*slot, Value::of(Term::name(&name), set.element()));
                 read.push((name, set.clone()));
             }
         }
-        let (term, ty) = self.term(body, &inner, None)?;
+        let (mut term, ty) = self.term(body, &inner, None)?;
+        for (name, _) in &read {
+            term = self.lets.bind(start, name, term);
+        }
         Ok(Value::Set(Set::Image(read, Box::new(term), ty)))
     }
 }

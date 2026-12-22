@@ -9,6 +9,8 @@
 #[cfg(test)]
 mod bin;
 #[cfg(test)]
+mod errors;
+#[cfg(test)]
 mod types;
 #[cfg(test)]
 mod utils_tests;

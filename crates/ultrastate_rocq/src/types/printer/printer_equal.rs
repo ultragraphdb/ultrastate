@@ -12,11 +12,10 @@ impl Printer<'_> {
     pub(crate) fn equal(&self, ty: &Ty, a: &Term, b: &Term) -> Piece {
         let nothing = Term::Sequence(Vec::new());
         if matches!(ty, Ty::Seq(_) | Ty::Empty) && (*a == nothing || *b == nothing) {
-            let other = if *a == nothing { b } else { a };
-            return applied(Doc::text("nilb"), vec![self.program(other)]);
+            return self.refuse(super::SEQUENCES);
         }
         if let Ty::Fun(domain, to) = ty {
-            let x = unused("x", &[a, b]);
+            let x = unused("x", &[a, b], &[domain]);
             let at = |function: &Term| Term::index(function.clone(), Term::name(&x));
             let body = Term::eq((**to).clone(), at(a), at(b));
             return self.program(&Term::All(x.clone(), domain.clone(), Box::new(body)));

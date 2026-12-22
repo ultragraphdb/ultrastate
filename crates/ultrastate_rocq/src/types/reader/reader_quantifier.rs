@@ -75,6 +75,7 @@ impl Reader<'_> {
         let Some(((slot, set), rest)) = slots.split_first() else {
             return self.boolean(body, frame);
         };
+        self.check_elements(set, body, frame)?;
         let written = self.written(*slot, body, frame);
         if let Some(constructors) = self.schema.constructors_in(set) {
             let mut items = Vec::new();
@@ -114,9 +115,11 @@ impl Reader<'_> {
                 term,
             ));
         }
-        let name = self.names.local(&written);
+        let name = self.names.bound(&written, set);
+        let start = self.lets.open();
         let value = Value::of(Term::name(&name), set.element());
         let term = self.nested(kind, rest, body, &frame.with(*slot, value))?;
+        let term = self.lets.bind(start, &name, term);
         Ok(over(kind, &name, set.clone(), term))
     }
 
@@ -143,9 +146,11 @@ impl Reader<'_> {
             return Err(self.refuse(frame, expr, "a CHOOSE from another set than a range"));
         };
         let written = self.written(*slot, body, frame);
-        let name = self.names.local(&written);
+        let name = self.names.bound(&written, &set);
+        let start = self.lets.open();
         let inner = frame.with(*slot, Value::Term(Term::name(&name), Ty::Int));
         let body = self.boolean(body, &inner)?;
+        let body = self.lets.bind(start, &name, body);
         Ok(Value::Term(
             Term::Choose(name, Box::new(set), Box::new(body)),
             Ty::Int,
@@ -156,6 +161,7 @@ impl Reader<'_> {
     pub(crate) fn written(&self, slot: usize, body: &Expr, frame: &Frame) -> String {
         let spans = self.module.spec().def(frame.def()).module;
         let found = use_of(slot, 0, body).and_then(|found| self.module.text_of(spans, found));
+        let found = found.filter(|text| is_identifier(text));
         found.unwrap_or("x").to_owned()
     }
 }
@@ -168,6 +174,13 @@ fn use_of(slot: usize, hops: usize, expr: &Expr) -> Option<&Expr> {
     ultrastate_tla::children(expr)
         .into_iter()
         .find_map(|child| use_of(slot, hops, child))
+}
+
+/// Whether `text` is a name. The use of a variable in a definition that an `INSTANCE` changed can
+/// stand in another module than the definition.
+fn is_identifier(text: &str) -> bool {
+    text.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+        && text.contains(|c: char| c.is_ascii_alphabetic())
 }
 
 fn of_constructor(
@@ -192,6 +205,12 @@ fn of_constructor(
 /// `body` for all or for some `x` in `set`, the parts of the set written as conditions.
 fn over(kind: Kind, x: &str, set: Set, body: Term) -> Term {
     let variable = Term::name(x);
+    if let Set::Union(a, b) = set {
+        return kind.join(vec![
+            over(kind, x, *a, body.clone()),
+            over(kind, x, *b, body),
+        ]);
+    }
     if let Set::Filter(y, base, condition) = set {
         return over(
             kind,

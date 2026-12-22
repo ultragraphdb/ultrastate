@@ -18,10 +18,13 @@ mod printer_type;
 pub(crate) use printer_program::Mentions;
 
 use std::cell::RefCell;
+use std::collections::BTreeSet;
+
+use ultrastate_tla::Location;
 
 use crate::RocqError;
 use crate::types::doc::Doc;
-use crate::types::ir::{Term, Ty};
+use crate::types::ir::{Set, Term, Ty, fresh};
 use crate::types::schema::Schema;
 
 /// The levels of Rocq's notations that the printer uses, tightest first.
@@ -103,8 +106,10 @@ pub(crate) struct Printer<'s> {
     state: String,
     /// Whether the state's sets are lists, and its names those of the executable form.
     is_list: bool,
-    /// What has no text, for [`Printer::finish`].
-    refused: RefCell<Vec<String>>,
+    /// What has no text, with the definition it stands in, for [`Printer::finish`].
+    refused: RefCell<Vec<(String, Option<Location>)>>,
+    /// The definition being printed.
+    place: RefCell<Option<Location>>,
 }
 
 impl<'s> Printer<'s> {
@@ -121,6 +126,7 @@ impl<'s> Printer<'s> {
             state: "st".to_owned(),
             is_list: false,
             refused: RefCell::default(),
+            place: RefCell::default(),
         }
     }
 
@@ -135,15 +141,26 @@ impl<'s> Printer<'s> {
 
     /// The error of what could not be printed, if there was any.
     pub(crate) fn finish(self) -> Result<(), RocqError> {
-        match self.refused.into_inner().first() {
-            Some(what) => Err(RocqError::new(what, None)),
+        match self.refused.into_inner().into_iter().next() {
+            Some((what, place)) => Err(RocqError::new(&what, place)),
             None => Ok(()),
         }
     }
 
+    /// Notes that what follows is the text of the definition at `place`.
+    pub(crate) fn at(&self, place: &Location) {
+        *self.place.borrow_mut() = Some(place.clone());
+    }
+
+    /// Notes that what follows is the text of no definition.
+    pub(crate) fn at_none(&self) {
+        *self.place.borrow_mut() = None;
+    }
+
     /// Notes that `what` has no text.
     pub(crate) fn refuse(&self, what: &str) -> Piece {
-        self.refused.borrow_mut().push(what.to_owned());
+        let place = self.place.borrow().clone();
+        self.refused.borrow_mut().push((what.to_owned(), place));
         Piece::atom("REFUSED")
     }
 
@@ -200,10 +217,20 @@ pub(crate) fn holds_set(ty: &Ty) -> bool {
     matches!(ty, Ty::SetOf(_))
 }
 
-/// A variable that no term of `terms` names.
-pub(crate) fn unused(wanted: &str, terms: &[&Term]) -> String {
-    let is_used = |name: &str| terms.iter().any(|term| term.names(name));
-    let numbered = (0..).map(|n: usize| format!("{wanted}{n}"));
-    let mut candidates = std::iter::once(wanted.to_owned()).chain(numbered);
-    candidates.find(|name| !is_used(name)).unwrap_or_default()
+/// The refusal of the length, an element, and the emptiness of a sequence, which the library
+/// defines no function for.
+pub(crate) const SEQUENCES: &str =
+    "Len, an element, or the emptiness of a sequence, which the library has no Sequences.v for";
+
+/// A variable that no term of `terms` and no set of `sets` names, as a free variable or a bound
+/// one, or as what it applies.
+pub(crate) fn unused(wanted: &str, terms: &[&Term], sets: &[&Set]) -> String {
+    let mut known = BTreeSet::new();
+    for term in terms {
+        known.extend(term.names());
+    }
+    for set in sets {
+        known.extend(set.names());
+    }
+    fresh(wanted, &known)
 }

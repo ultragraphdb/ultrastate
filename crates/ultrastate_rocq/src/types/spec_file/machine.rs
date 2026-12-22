@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use super::types_of::fields;
-use super::{conjunction, defined};
+use super::{conjunction, defined, fill};
 use crate::types::doc::Doc;
 use crate::types::ir::{Set, Term, Ty};
 use crate::types::printer::{Piece, Printer, applied, level};
@@ -33,23 +33,25 @@ pub(super) fn text(translation: &Translation, printer: &Printer<'_>) -> String {
         "Take (p : Z) (e : Event) (st st' : State) : Prop",
         step(translation, printer, &[guard]),
     ));
-    let fixed = |text: &str| named(translation, text);
     let is_node = printer
         .member(&Term::name("p"), &translation.node_ids)
         .at(level::AND - 1)
         .render(0, 0);
-    out.push_str(&fixed(&format!(
-        "\nDefinition Next (st st' : State) : Prop :=\n  exists p, {is_node} /\\\n    \
+    out.push_str(&fill(
+        "\nDefinition Next (st st' : State) : Prop :=\n  exists p, IS_NODE /\\\n    \
          ((exists e, LocalEventOK e /\\ Take p e st st') \\/\n     \
-         (exists m, NET st m /\\ to_of m = p /\\ Take p (of_message m) st st')).\n"
-    )));
+         (exists m, NET st m /\\ to_of m = p /\\ Take p (of_message m) st st')).\n",
+        &[("IS_NODE", &is_node), ("NET", &translation.net)],
+    ));
     out
 }
 
 /// `text` with the names of the variables of the nodes and of the network.
 fn named(translation: &Translation, text: &str) -> String {
-    let text = text.replace("NODES", &translation.nodes);
-    text.replace("NET", &translation.net)
+    fill(
+        text,
+        &[("NODES", &translation.nodes), ("NET", &translation.net)],
+    )
 }
 
 /// What a step of the node `p` by the event `e` makes of each variable, after `first`.

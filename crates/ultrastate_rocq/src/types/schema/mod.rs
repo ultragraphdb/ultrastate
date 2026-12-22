@@ -35,6 +35,13 @@ impl Schema {
         self.records.iter().find(|record| record.name == name)
     }
 
+    /// The domain of the field with the projection `projection`.
+    pub(crate) fn domain(&self, projection: &str) -> Option<&Set> {
+        let mut fields = self.records.iter().flat_map(|record| &record.fields);
+        let found = fields.find(|field| field.projection == projection);
+        found.map(|field| &field.set)
+    }
+
     pub(crate) fn enumeration(&self, name: &str) -> Option<&Enumeration> {
         self.enumerations.iter().find(|item| item.name == name)
     }

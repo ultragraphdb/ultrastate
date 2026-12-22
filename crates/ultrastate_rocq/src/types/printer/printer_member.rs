@@ -27,12 +27,12 @@ impl Printer<'_> {
                 applied(Doc::text(&format!("{union:?}OK")), vec![self.program(x)])
             }
             Set::Functions(domain, to) => {
-                let y = unused("x", &[x]);
+                let y = unused("x", &[x], &[set]);
                 let at = Term::is_in(Term::index(x.clone(), Term::name(&y)), (**to).clone());
                 self.for_all(&y, domain, &at)
             }
             Set::Sequences(items, longest) => {
-                let y = unused("x", &[x]);
+                let y = unused("x", &[x], &[set]);
                 let short = Term::Le(Box::new(Term::Len(Box::new(x.clone()))), longest.clone());
                 let all = Set::Elements(Box::new(x.clone()), items.element());
                 let each = Term::All(
@@ -51,7 +51,7 @@ impl Printer<'_> {
                 self.proposition(&Term::and(parts.collect()))
             }
             Set::Subsets(base) => {
-                let y = unused("x", &[x]);
+                let y = unused("x", &[x], &[set]);
                 let own = Set::Data(Box::new(x.clone()), base.clone());
                 let holds = Term::implies(
                     Term::is_in(Term::name(&y), own),

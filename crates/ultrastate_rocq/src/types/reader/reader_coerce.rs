@@ -48,6 +48,31 @@ impl Reader<'_> {
         }
     }
 
+    /// Refuses the set `set`, written at `expr`, where its elements hold sets of something else
+    /// than integers.
+    pub(crate) fn check_elements(&self, set: &Set, expr: &Expr, frame: &Frame) -> Read<()> {
+        if has_other_subset(&set.element()) {
+            let what = "a subset of something else than integers";
+            return Err(self.refuse(frame, expr, what));
+        }
+        Ok(())
+    }
+
+    /// A set of integers that `set` is a subset of, if one is known: a variable is in the set it
+    /// is bound over, a field in its domain.
+    pub(crate) fn base(&self, set: &Set) -> Option<Set> {
+        set.base(&|value, base| {
+            let domain = if let Term::Name(name) = value {
+                self.names.domain(name)
+            } else if let Term::Field(projection, _) = value {
+                self.schema.domain(projection)
+            } else {
+                None
+            };
+            domain.is_some_and(|domain| domain.alike(base))
+        })
+    }
+
     /// The set `set` as a field or an argument holds it: a function to truth values, on the set
     /// that it is a subset of.
     pub(crate) fn held(
@@ -62,7 +87,7 @@ impl Reader<'_> {
         } else {
             None
         };
-        let Some(base) = given.or_else(|| set.base()) else {
+        let Some(base) = given.or_else(|| self.base(&set)) else {
             return Err(self.refuse(
                 frame,
                 expr,
@@ -71,6 +96,24 @@ impl Reader<'_> {
         };
         let ty = Ty::Subset(Box::new(base));
         Ok((characteristic(set), ty))
+    }
+}
+
+/// Whether the type `ty` holds a set of something else than integers, for which there is no
+/// function to truth values.
+fn has_other_subset(ty: &Ty) -> bool {
+    match ty {
+        Ty::Subset(base) => base.element() != Ty::Int,
+        Ty::Fun(_, inner) | Ty::Seq(inner) | Ty::SetOf(inner) => has_other_subset(inner),
+        Ty::Tuple(types) => types.iter().any(has_other_subset),
+        Ty::Int
+        | Ty::Bool
+        | Ty::Str
+        | Ty::Enum(_)
+        | Ty::Record(_)
+        | Ty::Union(_)
+        | Ty::Out
+        | Ty::Empty => false,
     }
 }
 

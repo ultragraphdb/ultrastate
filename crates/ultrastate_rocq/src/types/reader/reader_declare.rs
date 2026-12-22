@@ -61,12 +61,15 @@ impl Reader<'_> {
     fn enumeration(&mut self, def: DefId, texts: &[&str]) -> Set {
         let wanted = self.module.definition_name(def).to_owned();
         let name = self.names.global(&wanted, &format!("{wanted}_strings"));
-        let mut elements = Vec::new();
+        let mut elements: Vec<(String, String)> = Vec::new();
         for text in texts {
+            if elements.iter().any(|(known, _)| known == text) {
+                continue;
+            }
             let constructor = capitalized(text);
-            let constructor = self
-                .names
-                .global(&constructor, &format!("{name}{constructor}"));
+            let other = format!("{name}{constructor}");
+            let is_defined = self.module.definition(&constructor).is_some();
+            let constructor = self.names.constructor(&constructor, &other, is_defined);
             elements.push(((*text).to_owned(), constructor));
         }
         self.schema.enumerations.push(Enumeration {
@@ -87,7 +90,9 @@ impl Reader<'_> {
         let wanted = self.module.definition_name(def).to_owned();
         let mut sets = Vec::new();
         for (name, expr) in fields {
-            sets.push(((*name).to_owned(), self.set(expr, frame)?));
+            let set = self.set(expr, frame)?;
+            self.check_elements(&set, expr, frame)?;
+            sets.push(((*name).to_owned(), set));
         }
         let name = self.names.global(&wanted, &format!("{wanted}_record"));
         let mut read = Vec::new();
@@ -151,11 +156,13 @@ impl Reader<'_> {
         others: &[&Expr],
         frame: &Frame,
     ) -> Read<Set> {
-        let is_message = self.module.definition_name(def) == "Message";
-        let union = if is_message {
+        let union = if self.module.definition_name(def) == "Message" {
             UnionTy::Message
-        } else {
+        } else if self.events == Some(def) {
             UnionTy::Event
+        } else {
+            let what = "a union of records told apart by tag beside Message and the local events";
+            return Err(self.refuse_def(def, what));
         };
         let mut names = Vec::new();
         for record in records {
@@ -168,17 +175,23 @@ impl Reader<'_> {
                 return Err(self.refuse_def(def, "a record set whose tag is not a set of strings"));
             };
             let mut fields = Vec::new();
-            for (name, set) in record.iter().filter(|(name, _)| *name != "tag") {
-                fields.push(((*name).to_owned(), self.set(set, frame)?));
+            for (name, expr) in record.iter().filter(|(name, _)| *name != "tag") {
+                let set = self.set(expr, frame)?;
+                self.check_elements(&set, expr, frame)?;
+                if union == UnionTy::Message && self.schema.has_function(&set.element()) {
+                    let what = "a message with a field that holds a function or a set";
+                    return Err(self.refuse(frame, expr, what));
+                }
+                fields.push(((*name).to_owned(), set));
             }
             for text in texts {
                 if self.schema.of(union).any(|known| known.tag == text) {
                     return Err(self.refuse_def(def, &format!("the tag {text:?} twice")));
                 }
                 let constructor = capitalized(text);
-                let name = self
-                    .names
-                    .global(&constructor, &format!("{constructor}_{union:?}"));
+                let other = format!("{constructor}_{union:?}");
+                let is_defined = self.module.definition(&constructor).is_some();
+                let name = self.names.constructor(&constructor, &other, is_defined);
                 names.push(name.clone());
                 let fields = fields.clone();
                 self.schema.constructors.push(Constructor {

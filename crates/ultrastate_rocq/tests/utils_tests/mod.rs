@@ -3,10 +3,12 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+mod case;
 mod example;
 #[cfg(test)]
 pub mod rocq;
 
+pub use case::{Case, cell_decided, cell_property, cell_refused, definition};
 pub use example::Example;
 
 use std::path::{Path, PathBuf};

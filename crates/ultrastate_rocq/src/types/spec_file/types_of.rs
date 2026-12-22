@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use crate::types::ir::{Term, Ty, UnionTy};
+use crate::types::names::argument;
 use crate::types::printer::{Printer, level};
 use crate::types::schema::{Constructor, Enumeration, Record};
 use crate::types::translation::Translation;
@@ -120,10 +121,19 @@ fn recorded(record: &Record, printer: &Printer<'_>) -> String {
 }
 
 fn constructed(item: &Constructor, printer: &Printer<'_>) -> String {
+    let schema = printer.schema;
+    let records = schema.records.iter().map(|record| record.name.as_str());
+    let enumerations = schema.enumerations.iter().map(|known| known.name.as_str());
+    let types: Vec<&str> = ["Z", "bool", "list", "prod"]
+        .into_iter()
+        .chain(records)
+        .chain(enumerations)
+        .collect();
     let mut line = format!("| {}", item.name);
     for (name, set) in &item.fields {
         line.push_str(&format!(
-            " ({name} : {})",
+            " ({} : {})",
+            argument(name, &types),
             printer.ty(&set.element(), false)
         ));
     }

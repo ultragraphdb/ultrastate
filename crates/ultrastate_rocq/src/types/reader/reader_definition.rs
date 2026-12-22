@@ -27,14 +27,7 @@ impl Reader<'_> {
 
     /// The set that `def` is.
     pub(crate) fn domain(&mut self, def: DefId) -> Read<Set> {
-        let body = self.body(def)?;
-        let frame = Frame::new(
-            def,
-            self.module.spec().def(def).frame_size,
-            Vec::new(),
-            None,
-        );
-        match self.without_parameters(def, body, &frame)? {
+        match self.without_parameters(def)? {
             Value::Set(set) => Ok(set),
             Value::Term(..) => Err(self.refuse_def(def, "a value where a set belongs")),
         }
@@ -67,18 +60,16 @@ impl Reader<'_> {
     }
 
     /// A definition of a module without parameters: a set that is a type or a domain, or a value.
-    pub(crate) fn without_parameters(
-        &mut self,
-        def: DefId,
-        expr: &Expr,
-        frame: &Frame,
-    ) -> Read<Value> {
+    pub(crate) fn without_parameters(&mut self, def: DefId) -> Read<Value> {
         if let Some(set) = self.sets.get(&def) {
             return Ok(Value::Set(set.clone()));
         }
         if !self.read.contains_key(&def) {
             let body = self.body(def)?;
-            if let Some(set) = self.declared(def, body)? {
+            self.path.push(def);
+            let declared = self.declared(def, body);
+            let _done = self.path.pop();
+            if let Some(set) = declared? {
                 let _none = self.sets.insert(def, set.clone());
                 return Ok(Value::Set(set));
             }
@@ -90,8 +81,9 @@ impl Reader<'_> {
         let Value::Set(Set::Members(None, k)) = value else {
             return Ok(value);
         };
-        if k.any(&|term| matches!(term, Term::LetRef(_))) {
-            return Err(self.refuse(frame, expr, "a set of members whose number a LET gives"));
+        let is_constant = |(name, _): &(String, Ty)| *k == Term::name(name);
+        if !self.schema.constants.iter().any(is_constant) {
+            return Ok(Value::Set(Set::Members(None, k)));
         }
         let name = self.module.definition_name(def).to_owned();
         let name = self.names.global(&name, &format!("{name}_set"));
@@ -149,11 +141,12 @@ impl Reader<'_> {
     ) -> Read<Value> {
         let size = self.module.spec().def(def).frame_size;
         let frame = Frame::new(def, size, values, None);
-        self.value(self.body(def)?, &frame, want)
+        self.body_value(def, &frame, want)
     }
 
     /// A use of the translation of `def`, which is read first if it was not, or nothing if it
-    /// gives a set that no function to truth values holds.
+    /// gives a set that no function to truth values holds, or speaks of the state in the action,
+    /// which stands before the definitions over the state.
     fn folded(&mut self, def: DefId, values: Vec<Value>) -> Read<Option<Value>> {
         let mut terms = Vec::new();
         let mut types = Vec::new();
@@ -176,6 +169,9 @@ impl Reader<'_> {
             return Ok(None);
         };
         let (name, ty) = (definition.name.clone(), definition.result.clone());
+        if definition.of_state && self.is_in_action {
+            return Ok(None);
+        }
         if !definition.of_state {
             let use_ = if terms.is_empty() {
                 Term::Name(name)
@@ -208,7 +204,7 @@ impl Reader<'_> {
             .map(|(name, ty)| Value::of(Term::name(name), ty.clone()));
         let body = self.body(def)?;
         let frame = Frame::new(def, spec.def(def).frame_size, values.collect(), None);
-        let value = self.value(body, &frame, None)?;
+        let value = self.body_value(def, &frame, None)?;
         let of_state = self.state_reads > reads;
         let read = match value {
             Value::Term(term, ty) => Some((Body::Term(self.lets.place(term)), ty)),
@@ -217,7 +213,7 @@ impl Reader<'_> {
                 let element = self.names.local("x");
                 Some((Body::Set(element, set), Ty::SetOf(Box::new(Ty::Int))))
             }
-            Value::Set(set) if is_domain(&set) || set.base().is_none() => None,
+            Value::Set(set) if is_domain(&set) || self.base(&set).is_none() => None,
             Value::Set(set) => {
                 let (term, ty) = self.held(set, None, body, &frame)?;
                 Some((Body::Term(self.lets.place(term)), ty))
@@ -233,10 +229,11 @@ impl Reader<'_> {
             .next()
             .unwrap_or_default()
             .to_owned();
-        let module = self.module.definition_location(def).module().to_owned();
+        let place = self.module.definition_location(def);
         Ok(read.map(|(text, result)| Definition {
             name: self.names.global(&wanted, &format!("{wanted}_def")),
-            module,
+            module: place.module().to_owned(),
+            place,
             parameters,
             result,
             body: text,

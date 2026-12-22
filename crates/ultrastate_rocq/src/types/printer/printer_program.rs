@@ -3,9 +3,9 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use super::{Piece, Printer, applied, level};
+use super::{Piece, Printer, SEQUENCES, applied, level};
 use crate::types::doc::Doc;
-use crate::types::ir::{Arith, Arm, Term, Ty};
+use crate::types::ir::{Arith, Arm, Term};
 
 impl Printer<'_> {
     /// `term` as a program: a truth value is a `bool`.
@@ -67,8 +67,8 @@ impl Printer<'_> {
             | Term::AllOf(..)
             | Term::ExistsOf(..)
             | Term::Choose(..)
-            | Term::Card(_)
-            | Term::Majority(_) => self.program_of_set(term),
+            | Term::Card(..)
+            | Term::Majority(..) => self.program_of_set(term),
             Term::Sequence(_)
             | Term::Len(_)
             | Term::Concat(..)
@@ -297,8 +297,8 @@ impl Printer<'_> {
             ];
             return Piece::new(level::ATOM, row);
         }
-        if let Term::Len(sequence) = term {
-            return self.call("len", std::slice::from_ref(sequence));
+        if let Term::Len(_) = term {
+            return self.refuse(SEQUENCES);
         }
         if let Term::Concat(a, b) = term {
             let operands = (
@@ -307,9 +307,8 @@ impl Printer<'_> {
             );
             return Self::infix(level::APPEND, "++", operands.0, operands.1);
         }
-        if let Term::At(ty, sequence, at) = term {
-            let args = vec![self.default(ty), self.program(sequence), self.program(at)];
-            return applied(Doc::text("elt"), args);
+        if let Term::At(..) = term {
+            return self.refuse(SEQUENCES);
         }
         if let Term::SequenceOf(x, end, body) = term {
             let function = self.program(&Term::Lambda(x.clone(), body.clone()));
@@ -327,31 +326,6 @@ impl Printer<'_> {
             piece = applied(Doc::text("snd"), vec![piece]);
         }
         piece
-    }
-
-    /// A value of the type `ty`, for an index outside a sequence.
-    fn default(&self, ty: &Ty) -> Piece {
-        if let Ty::Record(name) = ty
-            && let Some(record) = self.schema.record(name)
-        {
-            let fields = record.fields.iter().map(|field| self.default(&field.ty));
-            return applied(Doc::text(&record.make), fields.collect());
-        }
-        if let Ty::Enum(name) = ty
-            && let Some((_, first)) = self
-                .schema
-                .enumeration(name)
-                .and_then(|item| item.elements.first())
-        {
-            return Piece::atom(first);
-        }
-        if let Ty::Seq(_) = ty {
-            return Piece::atom("[]");
-        }
-        if *ty == Ty::Int || *ty == Ty::Bool {
-            return Piece::atom(if *ty == Ty::Int { "0" } else { "false" });
-        }
-        self.refuse("a sequence whose elements have no default value")
     }
 }
 

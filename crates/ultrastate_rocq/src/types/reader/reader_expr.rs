@@ -5,6 +5,7 @@
 
 use tla_tools_resolve::{Expr, ExprKind, OpRef};
 
+use super::reader_function::NO_INTEGERS;
 use super::{Frame, Read, Reader, Value};
 use crate::types::ir::{Set, Term, Ty};
 
@@ -126,6 +127,9 @@ impl Reader<'_> {
         if let ExprKind::FuncSet { domain, range } = &expr.kind {
             let domain = self.set(domain, frame)?;
             let to = self.set(range, frame)?;
+            if domain.element() != Ty::Int {
+                return Err(self.refuse(frame, expr, NO_INTEGERS));
+            }
             return Ok(Value::Set(Set::Functions(Box::new(domain), Box::new(to))));
         }
         if let ExprKind::Product(items) = &expr.kind {
@@ -164,7 +168,10 @@ impl Reader<'_> {
         frame: &Frame,
     ) -> Read<Value> {
         match (a, b) {
-            (Value::Set(a), Value::Set(b)) => Ok(Value::Set(Set::if_(condition, a, b))),
+            (Value::Set(a), Value::Set(b)) => {
+                self.check_same_elements(&a, &b, expr, frame)?;
+                Ok(Value::Set(Set::if_(condition, a, b)))
+            }
             (Value::Term(a, ty), Value::Term(b, other)) => {
                 let ty = self.common(&ty, &other, expr, frame)?;
                 Ok(Value::Term(Term::if_(condition, a, b), ty))

@@ -55,7 +55,7 @@ impl Set {
             | Self::State(_, ty)
             | Self::Elements(_, ty)
             | Self::Defined(_, ty) => ty.clone(),
-            Self::Union(a, b) if a.is_empty() => b.element(),
+            Self::Union(a, b) | Self::If(_, a, b) if a.is_empty() => b.element(),
             Self::Union(a, _)
             | Self::Intersection(a, _)
             | Self::Minus(a, _)
@@ -68,7 +68,8 @@ impl Set {
             Self::Functions(domain, to) => Ty::Fun(domain.clone(), Box::new(to.element())),
             Self::Sequences(items, _) => Ty::Seq(Box::new(items.element())),
             Self::Match(_, arms, other) => {
-                let first = arms.first().map(|arm| &arm.body).or(other.as_deref());
+                let mut sets = arms.iter().map(|arm| &arm.body).chain(other.as_deref());
+                let first = sets.find(|set| !set.is_empty());
                 first.map_or(Ty::Empty, Self::element)
             }
         }
@@ -79,15 +80,25 @@ impl Set {
         matches!(self, Self::Values(values, _) if values.is_empty())
     }
 
-    /// The set of integers that this one, a field's value or built from fields' values, is a
-    /// subset of, if its form tells.
-    pub(crate) fn base(&self) -> Option<Set> {
+    /// Whether both are written as the same set. The name a definition gives one does not count.
+    pub(crate) fn alike(&self, other: &Self) -> bool {
+        if let (Self::Members(_, a), Self::Members(_, b)) = (self, other) {
+            return a == b;
+        }
+        self == other
+    }
+
+    /// A set of integers that this one is a subset of, if its form tells one. `is_within` tells
+    /// whether a value is an element of a set.
+    pub(crate) fn base(&self, is_within: &impl Fn(&Term, &Set) -> bool) -> Option<Set> {
         match self {
             Self::Members(..) | Self::Range(..) => Some(self.clone()),
             Self::Data(_, base) => Some((**base).clone()),
-            Self::Filter(_, set, _) | Self::Minus(set, _) => set.base(),
-            Self::Union(a, b) | Self::Intersection(a, b) | Self::If(_, a, b) => {
-                a.base().or_else(|| b.base())
+            Self::Filter(_, set, _) | Self::Minus(set, _) => set.base(is_within),
+            Self::Intersection(a, b) => a.base(is_within).or_else(|| b.base(is_within)),
+            Self::Union(a, b) | Self::If(_, a, b) => {
+                let base = a.base(is_within).or_else(|| b.base(is_within));
+                base.filter(|base| a.is_part_of(base, is_within) && b.is_part_of(base, is_within))
             }
             Self::Nat
             | Self::Int
@@ -106,5 +117,16 @@ impl Set {
             | Self::Match(..)
             | Self::Defined(..) => None,
         }
+    }
+
+    /// Whether the form of this set tells that `base` holds its elements.
+    fn is_part_of(&self, base: &Set, is_within: &impl Fn(&Term, &Set) -> bool) -> bool {
+        if let Self::Values(values, _) = self {
+            return values.iter().all(|value| is_within(value, base));
+        }
+        if let Self::Union(a, b) | Self::If(_, a, b) = self {
+            return a.is_part_of(base, is_within) && b.is_part_of(base, is_within);
+        }
+        self.base(is_within).is_some_and(|own| own.alike(base))
     }
 }

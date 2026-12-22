@@ -24,7 +24,9 @@ impl Printer<'_> {
             Ty::SetOf(element) => (format!("{} -> Prop", self.operand(element)), true),
             Ty::Seq(element) => (format!("list {}", self.ty(element, true)), true),
             Ty::Tuple(types) => {
-                let parts: Vec<String> = types.iter().map(|part| self.operand(part)).collect();
+                let first = types.iter().take(1).map(|part| self.operand(part));
+                let rest = types.iter().skip(1).map(|part| self.ty(part, true));
+                let parts: Vec<String> = first.chain(rest).collect();
                 (parts.join(" * "), true)
             }
             Ty::Str | Ty::Empty => {
@@ -41,17 +43,10 @@ impl Printer<'_> {
         }
     }
 
-    /// The type of a component, or of the elements of a set.
+    /// The type of the first component, or of the elements of a set: a product needs no
+    /// parentheses there, since `*` groups to the left and binds closer than `->`.
     fn operand(&self, ty: &Ty) -> String {
-        let is_function = matches!(ty, Ty::Fun(..) | Ty::Subset(_) | Ty::Tuple(_));
         let is_product = matches!(ty, Ty::Tuple(_));
-        let text = self.ty(ty, is_function);
-        if is_product {
-            text.trim_start_matches('(')
-                .trim_end_matches(')')
-                .to_owned()
-        } else {
-            text
-        }
+        self.ty(ty, !is_product && matches!(ty, Ty::Fun(..) | Ty::Subset(_)))
     }
 }

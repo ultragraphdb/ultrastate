@@ -73,8 +73,10 @@ pub(crate) enum Term {
     AllOf(String, Vec<String>, Box<Set>, Box<Term>),
     ExistsOf(String, Vec<String>, Box<Set>, Box<Term>),
     Choose(String, Box<Set>, Box<Term>),
-    Card(Box<Set>),
-    Majority(Box<Set>),
+    /// The number of elements of a subset of `0..(k - 1)`: `k` and the subset.
+    Card(Box<Term>, Box<Set>),
+    /// Whether a subset of `0..(k - 1)` holds more than half of it.
+    Majority(Box<Term>, Box<Set>),
     Sequence(Vec<Term>),
     Len(Box<Term>),
     Concat(Box<Term>, Box<Term>),

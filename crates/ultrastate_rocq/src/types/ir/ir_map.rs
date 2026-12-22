@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use super::{Arm, Set, Term};
+use super::{Arm, Set, Term, Ty};
 
 fn boxed(term: &Term, f: &mut impl FnMut(&Term) -> Term) -> Box<Term> {
     Box::new(f(term))
@@ -67,8 +67,8 @@ impl Term {
             | Self::AllOf(..)
             | Self::ExistsOf(..)
             | Self::Choose(..)
-            | Self::Card(_)
-            | Self::Majority(_) => self.map_sets(f),
+            | Self::Card(..)
+            | Self::Majority(..) => self.map_sets(f),
         }
     }
 
@@ -102,7 +102,7 @@ impl Term {
         } else if let Self::Le(a, b) = self {
             Self::Le(boxed(a, f), boxed(b, f))
         } else if let Self::Eq(ty, a, b) = self {
-            Self::Eq(ty.clone(), boxed(a, f), boxed(b, f))
+            Self::Eq(ty.map(f), boxed(a, f), boxed(b, f))
         } else if let Self::Implies(a, b) = self {
             Self::Implies(boxed(a, f), boxed(b, f))
         } else if let Self::Index(a, b) = self {
@@ -110,7 +110,7 @@ impl Term {
         } else if let Self::Concat(a, b) = self {
             Self::Concat(boxed(a, f), boxed(b, f))
         } else if let Self::At(ty, a, b) = self {
-            Self::At(ty.clone(), boxed(a, f), boxed(b, f))
+            Self::At(ty.map(f), boxed(a, f), boxed(b, f))
         } else if let Self::SequenceOf(x, a, b) = self {
             Self::SequenceOf(x.clone(), boxed(a, f), boxed(b, f))
         } else {
@@ -135,10 +135,10 @@ impl Term {
             Self::ExistsOf(name.clone(), xs.clone(), set(a, f), boxed(body, f))
         } else if let Self::Choose(x, a, body) = self {
             Self::Choose(x.clone(), set(a, f), boxed(body, f))
-        } else if let Self::Card(a) = self {
-            Self::Card(set(a, f))
-        } else if let Self::Majority(a) = self {
-            Self::Majority(set(a, f))
+        } else if let Self::Card(k, a) = self {
+            Self::Card(boxed(k, f), set(a, f))
+        } else if let Self::Majority(k, a) = self {
+            Self::Majority(boxed(k, f), set(a, f))
         } else {
             self.clone()
         }
@@ -162,11 +162,6 @@ impl Term {
         found
     }
 
-    /// Whether `name` is used or bound as a variable in this term.
-    pub(crate) fn names(&self, name: &str) -> bool {
-        self.any(&|inner| inner.binds(name) || matches!(inner, Self::Name(x) if x == name))
-    }
-
     /// Whether this is a use of the definition `name`.
     pub(crate) fn is_use_of(&self, name: &str) -> bool {
         if let Self::Call(used, _) | Self::OfState(used, _) | Self::Name(used) = self {
@@ -175,33 +170,26 @@ impl Term {
             false
         }
     }
+}
 
-    /// Whether this quantifier, function, `match` or `let` binds `name`.
-    fn binds(&self, name: &str) -> bool {
-        if let Self::Lambda(x, _)
-        | Self::Let(x, _, _)
-        | Self::All(x, _, _)
-        | Self::Exists(x, _, _)
-        | Self::Choose(x, _, _)
-        | Self::SequenceOf(x, _, _) = self
-        {
-            return x == name;
+impl Ty {
+    /// This type with `f` applied to each term in its sets.
+    fn map(&self, f: &mut impl FnMut(&Term) -> Term) -> Ty {
+        match self {
+            Self::Fun(domain, to) => Self::Fun(set(domain, f), Box::new(to.map(f))),
+            Self::Subset(base) => Self::Subset(set(base, f)),
+            Self::SetOf(inner) => Self::SetOf(Box::new(inner.map(f))),
+            Self::Seq(inner) => Self::Seq(Box::new(inner.map(f))),
+            Self::Tuple(items) => Self::Tuple(items.iter().map(|item| item.map(&mut *f)).collect()),
+            Self::Int
+            | Self::Bool
+            | Self::Str
+            | Self::Enum(_)
+            | Self::Record(_)
+            | Self::Union(_)
+            | Self::Out
+            | Self::Empty => self.clone(),
         }
-        if let Self::AllOf(_, xs, _, _) | Self::ExistsOf(_, xs, _, _) = self {
-            return xs.iter().any(|x| x == name);
-        }
-        let Self::Match(_, arms, _) = self else {
-            return false;
-        };
-        arms.iter().any(|arm| arm.binders.iter().any(|x| x == name))
-    }
-
-    /// This term with `value` for the variable `name`, which no binder in it binds again.
-    pub(crate) fn replace(&self, name: &str, value: &Term) -> Term {
-        if matches!(self, Self::Name(found) if found == name) {
-            return value.clone();
-        }
-        self.map(&mut |term| term.replace(name, value))
     }
 }
 
@@ -227,7 +215,7 @@ impl Set {
             | Self::Cases(..) => self.clone(),
             Self::Members(name, k) => Self::Members(name.clone(), boxed(k, f)),
             Self::Range(a, b) => Self::Range(boxed(a, f), boxed(b, f)),
-            Self::Values(values, ty) => Self::Values(all(values, f), ty.clone()),
+            Self::Values(values, ty) => Self::Values(all(values, f), ty.map(f)),
             Self::Union(a, b) => Self::Union(set(a, f), set(b, f)),
             Self::Intersection(a, b) => Self::Intersection(set(a, f), set(b, f)),
             Self::Minus(a, b) => Self::Minus(set(a, f), set(b, f)),
@@ -235,14 +223,14 @@ impl Set {
             Self::Filter(x, a, body) => Self::Filter(x.clone(), set(a, f), boxed(body, f)),
             Self::Image(bounds, body, ty) => {
                 let bounds = bounds.iter().map(|(x, a)| (x.clone(), a.map(&mut *f)));
-                Self::Image(bounds.collect(), boxed(body, f), ty.clone())
+                Self::Image(bounds.collect(), boxed(body, f), ty.map(f))
             }
             Self::Data(term, base) => Self::Data(boxed(term, f), set(base, f)),
-            Self::State(term, ty) => Self::State(boxed(term, f), ty.clone()),
+            Self::State(term, ty) => Self::State(boxed(term, f), ty.map(f)),
             Self::Subsets(a) => Self::Subsets(set(a, f)),
             Self::Product(sets) => Self::Product(sets.iter().map(|a| a.map(&mut *f)).collect()),
             Self::Sequences(a, k) => Self::Sequences(set(a, f), boxed(k, f)),
-            Self::Elements(term, ty) => Self::Elements(boxed(term, f), ty.clone()),
+            Self::Elements(term, ty) => Self::Elements(boxed(term, f), ty.map(f)),
             Self::If(c, a, b) => Self::If(boxed(c, f), set(a, f), set(b, f)),
             Self::Match(on, arms, other) => {
                 let on = boxed(on, f);
@@ -257,7 +245,7 @@ impl Set {
                     other.as_ref().map(|other| set(other, f)),
                 )
             }
-            Self::Defined(term, ty) => Self::Defined(boxed(term, f), ty.clone()),
+            Self::Defined(term, ty) => Self::Defined(boxed(term, f), ty.map(f)),
         }
     }
 

@@ -262,7 +262,7 @@ fn searches(definition: &Definition) -> bool {
     definition.any(&|term| {
         matches!(
             term,
-            Term::Exists(..) | Term::ExistsOf(..) | Term::Majority(_) | Term::Card(_)
+            Term::Exists(..) | Term::ExistsOf(..) | Term::Majority(..) | Term::Card(..)
         )
     })
 }

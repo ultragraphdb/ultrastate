@@ -52,9 +52,11 @@ impl Reader<'_> {
                 return self.chained(chain, expr, frame);
             }
         }
-        if let Some(other) = other {
-            chain.push((Term::Bool(true), read(self, other, frame)?));
-        }
+        let Some(other) = other else {
+            let what = "a CASE without OTHER, whose value is unknown where no guard holds";
+            return Err(self.refuse(frame, expr, what));
+        };
+        chain.push((Term::Bool(true), read(self, other, frame)?));
         self.chained(chain, expr, frame)
     }
 
@@ -74,7 +76,8 @@ impl Reader<'_> {
         Ok(value)
     }
 
-    /// The arms of a `match` on the variable `on`, whose value is a term of a union.
+    /// The arms of a `match` on the variable `on`, whose value is a term of a union. The first
+    /// arm of a tag holds.
     fn arms(
         &mut self,
         on: (Local, &Term, UnionTy),
@@ -89,12 +92,15 @@ impl Reader<'_> {
         } else {
             "e".to_owned()
         };
-        let mut read = Vec::new();
+        let mut read: Vec<Arm<Value>> = Vec::new();
         for (tags, body) in bodies {
             for tag in tags {
                 let found = self.schema.of(union).find(|item| item.tag == *tag).cloned();
                 let constructor = found
                     .ok_or_else(|| self.refuse(frame, body, &format!("the unknown tag {tag:?}")))?;
+                if read.iter().any(|arm| arm.constructor == constructor.name) {
+                    continue;
+                }
                 let around = self.names.snapshot();
                 let start = self.lets.open();
                 let (binders, value) = self.taken_apart(&constructor, &owner);
@@ -124,7 +130,7 @@ impl Reader<'_> {
         let names = constructor
             .fields
             .iter()
-            .map(|(name, _)| self.names.local(&format!("{owner}_{name}")));
+            .map(|(name, set)| self.names.bound(&format!("{owner}_{name}"), set));
         let binders: Vec<String> = names.collect();
         let fields = binders.iter().map(|name| Term::name(name)).collect();
         let term = Term::Tagged(constructor.name.clone(), fields);
@@ -215,7 +221,7 @@ fn tested(arms: &[(Expr, Expr)]) -> Option<(Local, Vec<Vec<&str>>)> {
 /// The variable and the tags of `x.tag = "T"` or `x.tag \in {"T", ...}`.
 fn tag_test(guard: &Expr) -> Option<(Local, Vec<&str>)> {
     let ExprKind::Builtin {
-        op: Builtin::Eq | Builtin::In,
+        op: op @ (Builtin::Eq | Builtin::In),
         args,
     } = &guard.kind
     else {
@@ -234,10 +240,12 @@ fn tag_test(guard: &Expr) -> Option<(Local, Vec<&str>)> {
     let ExprKind::Local(local) = &record.kind else {
         return None;
     };
-    let texts = if let ExprKind::SetEnum(items) = &tags.kind {
+    let texts = if *op == Builtin::Eq {
+        vec![tags]
+    } else if let ExprKind::SetEnum(items) = &tags.kind {
         items.iter().collect()
     } else {
-        vec![tags]
+        return None;
     };
     let texts: Option<Vec<&str>> = texts
         .into_iter()
