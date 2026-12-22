@@ -1,0 +1,26 @@
+examples/paxos/paxos_single/rocq/Facts.v
+  s_43e831c6b336f8::t_f0d7e585757a96 25-36,123-124
+rocq/lib/Tactic.v
+  s_43e831c6b336f8::t_c34c5065762944 146-153
+  s_43e831c6b336f8::t_f0d7e585757a96 154-165
+crates/ultrastate_rocq/src/types/proof_files/crush.rs
+  s_43e831c6b336f8::t_c34c5065762944 63
+  s_43e831c6b336f8::t_fd5eedff0d1792 59-60,65
+  s_43e831c6b336f8::t_ef3708661c8d2f 68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cab16409e5e3a00769fe6753634aea56f71f6e7f",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
