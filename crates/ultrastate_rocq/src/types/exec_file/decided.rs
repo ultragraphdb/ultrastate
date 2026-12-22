@@ -32,7 +32,9 @@ pub(super) fn text(translation: &Translation, printer: &Printer<'_>) -> String {
         .filter(|item| used.contains(&item.name))
     {
         let name = &definition.name;
+        printer.at(&definition.place);
         out.push_str(&one(definition, printer));
+        printer.at_none();
         if !is_decided(definition) {
             continue;
         }

@@ -82,11 +82,10 @@ impl Reader<'_> {
         };
         let read = self.set(set, frame)?;
         self.check_elements(&read, set, frame)?;
-        let set = read;
         let written = self.written(*slot, body, frame);
-        let name = self.names.bound(&written, &set);
-        let value = Value::of(Term::name(&name), set.element());
-        Ok((name, set, frame.with(*slot, value)))
+        let name = self.names.bound(&written, &read);
+        let value = Value::of(Term::name(&name), read.element());
+        Ok((name, read, frame.with(*slot, value)))
     }
 
     /// `func[arg]`.

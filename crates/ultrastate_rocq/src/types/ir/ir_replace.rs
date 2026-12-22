@@ -182,10 +182,9 @@ impl Set {
             | Self::Minus(a, b)
             | Self::Functions(a, b)
             | Self::If(_, a, b) => vec![a, b],
-            Self::Filter(_, a, _)
-            | Self::Data(_, a)
-            | Self::Subsets(a)
-            | Self::Sequences(a, _) => vec![a],
+            Self::Filter(_, a, _) | Self::Data(_, a) | Self::Subsets(a) | Self::Sequences(a, _) => {
+                vec![a]
+            }
             Self::Image(bounds, _, _) => bounds.iter_mut().map(|(_, a)| a).collect(),
             Self::Product(sets) => sets.iter_mut().collect(),
             Self::Match(_, arms, other) => {

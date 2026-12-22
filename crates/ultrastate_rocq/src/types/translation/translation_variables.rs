@@ -46,6 +46,10 @@ pub(super) fn read_types(reader: &mut Reader<'_>) -> Result<(), RocqError> {
         } else {
             held_type(&set)
         };
+        if holds_function_set(reader, &ty) {
+            let what = "a state variable that holds a set of functions or of sets";
+            return Err(reader.refuse(&frame, conjunct, what));
+        }
         types[id.index()] = Some(ty);
     }
     let declared = reader.module.spec().variables.iter().zip(types);
@@ -62,6 +66,26 @@ pub(super) fn read_types(reader: &mut Reader<'_>) -> Result<(), RocqError> {
     }
     reader.variables = variables;
     Ok(())
+}
+
+/// Whether a value of the type `ty` holds a set whose elements hold functions, which a predicate
+/// on them would tell apart where TLA+ does not.
+fn holds_function_set(reader: &Reader<'_>, ty: &Ty) -> bool {
+    match ty {
+        Ty::SetOf(element) => reader.schema.has_function(element),
+        Ty::Fun(_, to) => holds_function_set(reader, to),
+        Ty::Int
+        | Ty::Bool
+        | Ty::Str
+        | Ty::Enum(_)
+        | Ty::Record(_)
+        | Ty::Union(_)
+        | Ty::Out
+        | Ty::Subset(_)
+        | Ty::Seq(_)
+        | Ty::Empty
+        | Ty::Tuple(_) => false,
+    }
 }
 
 /// The type of a state variable that holds an element of `set`: a subset in it is a set of the

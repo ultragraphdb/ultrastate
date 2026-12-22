@@ -4,15 +4,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use super::states::guard;
+use crate::types::spec_file::fill;
 use crate::types::translation::Translation;
 
 /// The proofs that the initial state and the successors are those of the specification.
 pub(super) fn text(translation: &Translation) -> String {
     let guard = guard(translation);
-    PROOFS
-        .replace("GUARD", &guard)
-        .replace("NODES", &translation.nodes)
-        .replace("NET", &translation.net)
+    let words = [
+        ("GUARD", guard.as_str()),
+        ("NODES", &translation.nodes),
+        ("NET", &translation.net),
+    ];
+    fill(PROOFS, &words)
 }
 
 const PROOFS: &str = r"(* The two forms agree. *)

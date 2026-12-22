@@ -38,20 +38,17 @@ impl Printer<'_> {
             let function = self.program(&Term::Lambda(x.clone(), Box::new(Term::and(conditions))));
             return applied(Doc::text("choose"), vec![listed.list, function]);
         }
-        let (name, set) = if let Term::Card(set) = term {
-            ("card", set)
-        } else if let Term::Majority(set) = term {
-            ("majb", set)
+        let (name, k, set) = if let Term::Card(k, set) = term {
+            ("card", k, set)
+        } else if let Term::Majority(k, set) = term {
+            ("majb", k, set)
         } else {
             return self.refuse("another term than one of a set");
         };
-        match set.base() {
-            Some(Set::Members(_, k)) => applied(
-                Doc::text(name),
-                vec![self.program(&k), self.characteristic(set)],
-            ),
-            _ => self.refuse("the number of elements of a set that is no subset of 0..(k - 1)"),
-        }
+        applied(
+            Doc::text(name),
+            vec![self.program(k), self.characteristic(set)],
+        )
     }
 
     /// The function that tells the elements of `set`.
@@ -59,15 +56,14 @@ impl Printer<'_> {
         if let Set::Data(function, _) = set {
             return self.program(function);
         }
-        let mut terms = Vec::new();
-        set.each(&mut |term| terms.push(term.clone()));
-        let x = unused("x", &terms.iter().collect::<Vec<_>>());
+        let x = unused("x", &[], &[set]);
         let has = Term::is_in(Term::name(&x), set.clone());
         self.program(&Term::Lambda(x, Box::new(has)))
     }
 
     fn subset(&self, a: &Set, b: &Set) -> Piece {
-        if let (Some(Set::Members(_, k)), Some(Set::Members(_, other))) = (a.base(), b.base())
+        if let (Some(Set::Members(_, k)), Some(Set::Members(_, other))) =
+            (a.base(&no_value), b.base(&no_value))
             && k == other
             && !matches!((a, b), (Set::Members(..), _) | (_, Set::Members(..)))
         {
@@ -140,12 +136,55 @@ impl Printer<'_> {
     }
 }
 
+/// Whether `value` is known to be in `set`: the printer knows no domains of values, so a set
+/// that holds values is the subset of no range by its form.
+fn no_value(_value: &Term, _set: &Set) -> bool {
+    false
+}
+
 /// `a \subseteq b` as a quantifier.
 pub(crate) fn every_element(a: &Set, b: &Set) -> Term {
-    let mut terms = Vec::new();
-    a.each(&mut |term| terms.push(term.clone()));
-    b.each(&mut |term| terms.push(term.clone()));
-    let x = unused("y", &terms.iter().collect::<Vec<_>>());
+    let x = unused("y", &[], &[a, b]);
     let body = Term::is_in(Term::name(&x), b.clone());
-    Term::All(x, Box::new(a.clone()), Box::new(body))
+    for_each(&x, a, body)
+}
+
+/// `body` for each `x` in `set`; a union is two quantifiers, values are conjuncts, and a set
+/// held as a function a quantifier over its base.
+fn for_each(x: &str, set: &Set, body: Term) -> Term {
+    match set {
+        Set::Values(values, _) => {
+            Term::and(values.iter().map(|value| body.replace(x, value)).collect())
+        }
+        Set::Union(a, b) => Term::and(vec![for_each(x, a, body.clone()), for_each(x, b, body)]),
+        Set::Data(function, base) => {
+            let held = Term::index((**function).clone(), Term::name(x));
+            Term::All(
+                x.to_owned(),
+                base.clone(),
+                Box::new(Term::implies(held, body)),
+            )
+        }
+        Set::Members(..)
+        | Set::Range(..)
+        | Set::Nat
+        | Set::Int
+        | Set::Booleans
+        | Set::Enum(_)
+        | Set::Intersection(..)
+        | Set::Minus(..)
+        | Set::Filter(..)
+        | Set::Image(..)
+        | Set::State(..)
+        | Set::Subsets(_)
+        | Set::Product(_)
+        | Set::Record(_)
+        | Set::Cases(..)
+        | Set::Functions(..)
+        | Set::Sequences(..)
+        | Set::Elements(..)
+        | Set::If(..)
+        | Set::Match(..)
+        | Set::Defined(..) => Term::All(x.to_owned(), Box::new(set.clone()), Box::new(body)),
+    }
 }

@@ -113,7 +113,11 @@ impl Reader<'_> {
         if let (Set::Values(values, Ty::Str), Some(known)) = (&set, known) {
             let mut found = Vec::new();
             for value in values {
-                let text = if let Term::Str(text) = value { text } else { "" };
+                let text = if let Term::Str(text) = value {
+                    text
+                } else {
+                    ""
+                };
                 let element = known.element(text).ok_or_else(|| {
                     let what = format!("a string that is not in {}", known.name);
                     self.refuse(frame, expr, &what)

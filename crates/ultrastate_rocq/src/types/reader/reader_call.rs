@@ -55,7 +55,7 @@ impl Reader<'_> {
         if info.depth > 0 || *scope != Scope::Global {
             self.local(def, scope, args, frame, want)
         } else if info.params.is_empty() {
-            self.without_parameters(def, expr, frame)
+            self.without_parameters(def)
         } else {
             self.with_parameters(def, args, frame, want)
         }
@@ -126,7 +126,8 @@ impl Reader<'_> {
             Value::Term(term, ty) if is_short(&term) => return Ok(Value::Term(term, ty)),
             Value::Term(term, ty) => (term, ty),
             Value::Set(set)
-                if self.base(&set).is_none() || matches!(set, Set::Members(..) | Set::Range(..)) =>
+                if self.base(&set).is_none()
+                    || matches!(set, Set::Members(..) | Set::Range(..)) =>
             {
                 return Ok(Value::Set(set));
             }

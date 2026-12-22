@@ -27,14 +27,7 @@ impl Reader<'_> {
 
     /// The set that `def` is.
     pub(crate) fn domain(&mut self, def: DefId) -> Read<Set> {
-        let body = self.body(def)?;
-        let frame = Frame::new(
-            def,
-            self.module.spec().def(def).frame_size,
-            Vec::new(),
-            None,
-        );
-        match self.without_parameters(def, body, &frame)? {
+        match self.without_parameters(def)? {
             Value::Set(set) => Ok(set),
             Value::Term(..) => Err(self.refuse_def(def, "a value where a set belongs")),
         }
@@ -67,18 +60,16 @@ impl Reader<'_> {
     }
 
     /// A definition of a module without parameters: a set that is a type or a domain, or a value.
-    pub(crate) fn without_parameters(
-        &mut self,
-        def: DefId,
-        expr: &Expr,
-        frame: &Frame,
-    ) -> Read<Value> {
+    pub(crate) fn without_parameters(&mut self, def: DefId) -> Read<Value> {
         if let Some(set) = self.sets.get(&def) {
             return Ok(Value::Set(set.clone()));
         }
         if !self.read.contains_key(&def) {
             let body = self.body(def)?;
-            if let Some(set) = self.declared(def, body)? {
+            self.path.push(def);
+            let declared = self.declared(def, body);
+            let _done = self.path.pop();
+            if let Some(set) = declared? {
                 let _none = self.sets.insert(def, set.clone());
                 return Ok(Value::Set(set));
             }
@@ -238,10 +229,11 @@ impl Reader<'_> {
             .next()
             .unwrap_or_default()
             .to_owned();
-        let module = self.module.definition_location(def).module().to_owned();
+        let place = self.module.definition_location(def);
         Ok(read.map(|(text, result)| Definition {
             name: self.names.global(&wanted, &format!("{wanted}_def")),
-            module,
+            module: place.module().to_owned(),
+            place,
             parameters,
             result,
             body: text,

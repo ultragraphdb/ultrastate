@@ -98,9 +98,7 @@ impl Printer<'_> {
 
     /// `set` as a list of its elements alone.
     pub(crate) fn elements(&self, set: &Set) -> Piece {
-        let mut terms = Vec::new();
-        set.each(&mut |term| terms.push(term.clone()));
-        let x = super::unused("y", &terms.iter().collect::<Vec<_>>());
+        let x = super::unused("y", &[], &[set]);
         let listed = self.listed(set, &x);
         if listed.conditions.is_empty() {
             return listed.list;

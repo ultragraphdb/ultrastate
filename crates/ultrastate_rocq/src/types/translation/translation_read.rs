@@ -14,6 +14,7 @@ use crate::RocqError;
 use crate::types::ir::{Set, Term, Ty, UnionTy};
 use crate::types::proof_text::ProofText;
 use crate::types::reader::Reader;
+use crate::types::schema::{Body, Definition, Schema};
 
 /// The module of the invariant in the folder `rocq`, with the modules of the `spec/` beside it.
 fn module(rocq: &Path, proof: &ProofText) -> Result<TlaModule, RocqError> {
@@ -30,6 +31,7 @@ pub(super) fn read(rocq: &Path, proof: ProofText) -> Result<Translation, RocqErr
     let configured = Configured::read(rocq, &proof, &module)?;
     let shape = ClusterShape::read(&module)?;
     let mut reader = Reader::new(&module, &configured.constants, configured.replaced)?;
+    reader.events = Some(shape.local_events());
     let node_ids = reader.domain(shape.node_ids())?;
     let node = reader.domain(reader.named("Node")?)?;
     let message = reader.domain(reader.named("Message")?)?;
@@ -40,18 +42,21 @@ pub(super) fn read(rocq: &Path, proof: ProofText) -> Result<Translation, RocqErr
         let what = "a Node that is no record set, or a Message or LocalEvent that is no union of record sets";
         return Err(reader.refuse_def(shape.next(), what));
     };
+    check_address(&reader, &shape)?;
     reader.add_arrivals()?;
     let step = reader.module.definition("Step");
     let step = step.ok_or_else(|| reader.refuse_def(shape.action(), "a cluster without Step"))?;
-    let _step = reader.require(step, &[node.element(), Ty::Union(UnionTy::Event)])?;
-    read_types(&mut reader)?;
-    let variables = read_variables(&mut reader, &shape)?;
-    let assumptions = assumptions(&mut reader)?;
-    let mut properties = Vec::new();
-    for name in proof.properties() {
-        let def = reader.named(name)?;
-        properties.push(reader.require(def, &[])?);
+    let read = reader.require(step, &[node.element(), Ty::Union(UnionTy::Event)])?;
+    if !read_as(&reader, &read).is_some_and(|known| known.result == Ty::Out) {
+        return Err(reader.refuse_def(step, "a Step that gives no [node |-> ..., out |-> ...]"));
     }
+    read_types(&mut reader)?;
+    check_types(&reader, &shape, &node_ids)?;
+    reader.is_in_action = true;
+    let variables = read_variables(&mut reader, &shape)?;
+    reader.is_in_action = false;
+    let assumptions = assumptions(&mut reader)?;
+    let properties = properties(&mut reader, &proof)?;
     let name_of = |id: usize| {
         reader
             .variables
@@ -70,6 +75,138 @@ pub(super) fn read(rocq: &Path, proof: ProofText) -> Result<Translation, RocqErr
         variables,
         schema: reader.schema,
         proof,
+    })
+}
+
+/// The definition that `name` stands for in Rocq.
+fn read_as<'r>(reader: &'r Reader<'_>, name: &str) -> Option<&'r Definition> {
+    reader
+        .schema
+        .definitions
+        .iter()
+        .find(|known| known.name == name)
+}
+
+/// The Rocq names of the properties of `proof.txt`, each a truth value of the state that the
+/// executable form decides.
+fn properties(reader: &mut Reader<'_>, proof: &ProofText) -> Result<Vec<String>, RocqError> {
+    let mut properties = Vec::new();
+    for name in proof.properties() {
+        let def = reader.named(name)?;
+        let read = reader.require(def, &[])?;
+        if !read_as(reader, &read).is_some_and(|known| known.of_state && known.result == Ty::Bool) {
+            let what = format!("the property {name}, which is no truth value of the state");
+            return Err(reader.refuse_def(def, &what));
+        }
+        if let Some(what) = undecided(&reader.schema, &read) {
+            let what = format!("the property {name}, which holds {what}");
+            return Err(reader.refuse_def(def, &what));
+        }
+        properties.push(read);
+    }
+    Ok(properties)
+}
+
+/// Refuses a message without the field that names its addressee, or with one that holds no
+/// integer.
+fn check_address(reader: &Reader<'_>, shape: &ClusterShape<'_>) -> Result<(), RocqError> {
+    for message in reader.schema.of(UnionTy::Message) {
+        let field = message
+            .fields
+            .iter()
+            .find(|(name, _)| name == shape.address());
+        if !field.is_some_and(|(_, set)| set.element() == Ty::Int) {
+            let what = format!(
+                "the message {}, whose field {} is missing or holds no integer",
+                message.tag,
+                shape.address()
+            );
+            return Err(reader.refuse_def(reader.named("Message")?, &what));
+        }
+    }
+    Ok(())
+}
+
+/// Refuses a variable of the nodes other than a function from their identities to `Node`, and
+/// a network other than a set of messages.
+fn check_types(reader: &Reader<'_>, shape: &ClusterShape<'_>, ids: &Set) -> Result<(), RocqError> {
+    let of = |var: tla_tools_resolve::VarId| reader.variables.get(var.index()).map(|(_, ty)| ty);
+    let is_nodes = matches!(of(shape.nodes()),
+        Some(Ty::Fun(domain, to)) if domain.alike(ids) && **to == Ty::Record("Node".to_owned()));
+    let messages = Ty::SetOf(Box::new(Ty::Union(UnionTy::Message)));
+    if !is_nodes || of(shape.net()) != Some(&messages) {
+        let what =
+            "a TypeOK whose nodes are no [Nodes -> Node] or whose network is no set of Message";
+        return Err(reader.refuse_def(reader.named("TypeOK")?, what));
+    }
+    Ok(())
+}
+
+/// What the definition `name` over the state, or one over the state that it uses, holds that
+/// the executable form computes but no proof shows it to decide.
+fn undecided(schema: &Schema, name: &str) -> Option<&'static str> {
+    let definition = schema.definitions.iter().find(|known| known.name == name)?;
+    let mut found = None;
+    let mut look = |term: &Term| found = found.or_else(|| undecided_term(schema, term));
+    match &definition.body {
+        Body::Term(term) => look(term),
+        Body::Set(_, set) => set.each(&mut look),
+    }
+    found
+}
+
+fn undecided_term(schema: &Schema, term: &Term) -> Option<&'static str> {
+    let mut found = None;
+    term.each(&mut |inner| found = found.or_else(|| undecided_term(schema, inner)));
+    found.or(match term {
+        Term::AllOf(..) | Term::ExistsOf(..) => Some("a quantifier over messages or tuples"),
+        Term::All(_, set, _) | Term::Exists(_, set, _)
+            if matches!(**set, Set::Enum(_) | Set::Booleans) =>
+        {
+            Some("a quantifier over the strings of a set or over BOOLEAN")
+        }
+        Term::OfState(called, _) => undecided(schema, called),
+        Term::All(..)
+        | Term::Exists(..)
+        | Term::Int(_)
+        | Term::Bool(_)
+        | Term::Str(_)
+        | Term::LetRef(_)
+        | Term::Let(..)
+        | Term::Call(..)
+        | Term::Var(_)
+        | Term::Arith(..)
+        | Term::Neg(_)
+        | Term::Lt(..)
+        | Term::Le(..)
+        | Term::Eq(..)
+        | Term::Not(_)
+        | Term::And(_)
+        | Term::Or(_)
+        | Term::Implies(..)
+        | Term::If(..)
+        | Term::Match(..)
+        | Term::Field(..)
+        | Term::Name(_)
+        | Term::Make(..)
+        | Term::Tagged(..)
+        | Term::OfMessage(_)
+        | Term::Index(..)
+        | Term::Lambda(..)
+        | Term::Update(..)
+        | Term::Characteristic(_)
+        | Term::In(..)
+        | Term::Subset(..)
+        | Term::Choose(..)
+        | Term::Card(..)
+        | Term::Majority(..)
+        | Term::Sequence(_)
+        | Term::Len(_)
+        | Term::Concat(..)
+        | Term::At(..)
+        | Term::SequenceOf(..)
+        | Term::Tuple(_)
+        | Term::Component(..) => None,
     })
 }
 

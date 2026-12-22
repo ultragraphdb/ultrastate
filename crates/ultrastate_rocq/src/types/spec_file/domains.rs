@@ -7,7 +7,7 @@ use super::{conjunction, defined, used};
 use crate::types::doc::Doc;
 use crate::types::ir::{Arm, Set, Term, Ty, UnionTy};
 use crate::types::printer::{Piece, Printer, level};
-use crate::types::schema::{Constructor, Record};
+use crate::types::schema::{Body, Constructor, Record};
 use crate::types::translation::Translation;
 
 /// The domains of records, messages and local events as propositions, and the equality of nodes.
@@ -89,11 +89,11 @@ fn of_record(record: &Record, printer: &Printer<'_>) -> Doc {
     };
     let ty = Ty::Record(record.name.clone());
     let equal = Term::eq(ty, Term::name("a"), other.clone());
-    let told = record
-        .fields
-        .iter()
-        .find(|field| field.set == Set::Values(vec![Term::Bool(true)], Ty::Bool));
-    let Some(told) = told else {
+    let told = record.fields.iter().enumerate().find(|(at, field)| {
+        field.set == Set::Values(vec![Term::Bool(true)], Ty::Bool)
+            && made(printer, other).and_then(|values| values.get(*at)) == Some(&Term::Bool(false))
+    });
+    let Some((_, told)) = told else {
         return printer
             .proposition(&Term::or(vec![equal, Term::and(sets)]))
             .at(level::OPEN);
@@ -108,6 +108,67 @@ fn of_record(record: &Record, printer: &Printer<'_>) -> Doc {
         Term::implies(Term::not(flag), equal),
     ];
     conjunction(parts.iter().map(|part| printer.proposition(part)).collect())
+}
+
+/// The values of the fields of `term`, a record written as one or a definition without
+/// parameters that is one.
+fn made<'t>(printer: &'t Printer<'_>, term: &'t Term) -> Option<&'t Vec<Term>> {
+    match term {
+        Term::Make(_, values) => Some(values),
+        Term::Name(name) => {
+            let found = printer
+                .schema
+                .definitions
+                .iter()
+                .find(|known| known.name == *name);
+            match &found?.body {
+                Body::Term(body) => made(printer, body),
+                Body::Set(..) => None,
+            }
+        }
+        Term::Int(_)
+        | Term::Bool(_)
+        | Term::Str(_)
+        | Term::LetRef(_)
+        | Term::Let(..)
+        | Term::Call(..)
+        | Term::OfState(..)
+        | Term::Var(_)
+        | Term::Arith(..)
+        | Term::Neg(_)
+        | Term::Lt(..)
+        | Term::Le(..)
+        | Term::Eq(..)
+        | Term::Not(_)
+        | Term::And(_)
+        | Term::Or(_)
+        | Term::Implies(..)
+        | Term::If(..)
+        | Term::Match(..)
+        | Term::Field(..)
+        | Term::Tagged(..)
+        | Term::OfMessage(_)
+        | Term::Index(..)
+        | Term::Lambda(..)
+        | Term::Update(..)
+        | Term::Characteristic(_)
+        | Term::In(..)
+        | Term::Subset(..)
+        | Term::All(..)
+        | Term::Exists(..)
+        | Term::AllOf(..)
+        | Term::ExistsOf(..)
+        | Term::Choose(..)
+        | Term::Card(..)
+        | Term::Majority(..)
+        | Term::Sequence(_)
+        | Term::Len(_)
+        | Term::Concat(..)
+        | Term::At(..)
+        | Term::SequenceOf(..)
+        | Term::Tuple(_)
+        | Term::Component(..) => None,
+    }
 }
 
 /// The domains of the fields of each of `items`, and `other` for the other constructors.

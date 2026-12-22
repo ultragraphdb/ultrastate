@@ -205,6 +205,12 @@ fn of_constructor(
 /// `body` for all or for some `x` in `set`, the parts of the set written as conditions.
 fn over(kind: Kind, x: &str, set: Set, body: Term) -> Term {
     let variable = Term::name(x);
+    if let Set::Union(a, b) = set {
+        return kind.join(vec![
+            over(kind, x, *a, body.clone()),
+            over(kind, x, *b, body),
+        ]);
+    }
     if let Set::Filter(y, base, condition) = set {
         return over(
             kind,

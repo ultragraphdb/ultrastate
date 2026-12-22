@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use super::types_of::fields;
-use super::{conjunction, defined};
+use super::{conjunction, defined, fill};
 use crate::types::doc::Doc;
 use crate::types::ir::{Set, Term, Ty};
 use crate::types::printer::{Piece, Printer, applied, level};
@@ -35,7 +35,7 @@ pub(super) fn text(translation: &Translation, printer: &Printer<'_>) -> String {
         "(forall q, NODES st' q = upd (NODES st) p (node r) q) /\\",
         "(forall m, NET st' m <-> NET st m \\/ In m (out r))",
     ];
-    let fixed = |text: &str| text.replace("NODES", nodes).replace("NET", net);
+    let fixed = |text: &str| fill(text, &[("NODES", nodes), ("NET", net)]);
     let mut rows = vec![Doc::text(&fixed(step)), Doc::Line];
     for (at, part) in parts.iter().enumerate() {
         rows.push(Doc::text(&fixed(part)));
@@ -56,11 +56,12 @@ pub(super) fn text(translation: &Translation, printer: &Printer<'_>) -> String {
         .member(&Term::name("p"), &translation.node_ids)
         .at(level::AND - 1)
         .render(0, 0);
-    out.push_str(&fixed(&format!(
-        "\nDefinition Next (st st' : State) : Prop :=\n  exists p, {is_node} /\\\n    \
+    out.push_str(&fill(
+        "\nDefinition Next (st st' : State) : Prop :=\n  exists p, IS_NODE /\\\n    \
          ((exists e, LocalEventOK e /\\ Take p e st st') \\/\n     \
-         (exists m, NET st m /\\ to_of m = p /\\ Take p (of_message m) st st')).\n"
-    )));
+         (exists m, NET st m /\\ to_of m = p /\\ Take p (of_message m) st st')).\n",
+        &[("IS_NODE", &is_node), ("NET", net)],
+    ));
     out
 }
 

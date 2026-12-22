@@ -60,7 +60,7 @@ impl Printer<'_> {
             | Term::Component(..)
             | Term::Characteristic(_)
             | Term::At(..)
-            | Term::Majority(_)
+            | Term::Majority(..)
             | Term::Int(_)
             | Term::Arith(..)
             | Term::Neg(_)
@@ -70,7 +70,7 @@ impl Printer<'_> {
             | Term::Lambda(..)
             | Term::Update(..)
             | Term::Choose(..)
-            | Term::Card(_)
+            | Term::Card(..)
             | Term::Sequence(_)
             | Term::Len(_)
             | Term::Concat(..)
@@ -129,7 +129,7 @@ impl Printer<'_> {
             return Piece::new(level::IFF, vec![a, Doc::text(" <->"), Doc::Break, b]);
         }
         if let Ty::Fun(domain, to) = ty {
-            let x = unused("x", &[a, b]);
+            let x = unused("x", &[a, b], &[domain]);
             let at = |function: &Term| Term::index(function.clone(), Term::name(&x));
             let body = Term::eq((**to).clone(), at(a), at(b));
             return self.for_all(&x, domain, &body);
@@ -178,6 +178,6 @@ fn is_plain(term: &Term) -> bool {
             | Term::Index(..)
             | Term::Component(..)
             | Term::At(..)
-            | Term::Majority(_)
+            | Term::Majority(..)
     )
 }

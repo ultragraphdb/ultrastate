@@ -92,9 +92,7 @@ impl Reader<'_> {
     /// `value` if it is of the type `ty`, which TypeOK gives a state variable at its indices.
     fn of_type(&self, value: Value, ty: &Ty, expr: &Expr, frame: &Frame) -> Read<Value> {
         let is_right = match (&value, ty) {
-            (Value::Set(set), Ty::SetOf(element)) => {
-                set.is_empty() || set.element().same(element)
-            }
+            (Value::Set(set), Ty::SetOf(element)) => set.is_empty() || set.element().same(element),
             (Value::Term(_, found), _) => found.same(ty),
             (Value::Set(_), _) => false,
         };

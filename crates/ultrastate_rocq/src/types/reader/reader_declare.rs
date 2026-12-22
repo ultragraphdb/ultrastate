@@ -68,7 +68,8 @@ impl Reader<'_> {
             }
             let constructor = capitalized(text);
             let other = format!("{name}{constructor}");
-            let constructor = self.names.constructor(&constructor, &other);
+            let is_defined = self.module.definition(&constructor).is_some();
+            let constructor = self.names.constructor(&constructor, &other, is_defined);
             elements.push(((*text).to_owned(), constructor));
         }
         self.schema.enumerations.push(Enumeration {
@@ -189,7 +190,8 @@ impl Reader<'_> {
                 }
                 let constructor = capitalized(text);
                 let other = format!("{constructor}_{union:?}");
-                let name = self.names.constructor(&constructor, &other);
+                let is_defined = self.module.definition(&constructor).is_some();
+                let name = self.names.constructor(&constructor, &other, is_defined);
                 names.push(name.clone());
                 let fields = fields.clone();
                 self.schema.constructors.push(Constructor {

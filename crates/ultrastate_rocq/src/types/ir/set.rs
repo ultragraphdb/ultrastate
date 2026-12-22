@@ -98,9 +98,7 @@ impl Set {
             Self::Intersection(a, b) => a.base(is_within).or_else(|| b.base(is_within)),
             Self::Union(a, b) | Self::If(_, a, b) => {
                 let base = a.base(is_within).or_else(|| b.base(is_within));
-                base.filter(|base| {
-                    a.is_part_of(base, is_within) && b.is_part_of(base, is_within)
-                })
+                base.filter(|base| a.is_part_of(base, is_within) && b.is_part_of(base, is_within))
             }
             Self::Nat
             | Self::Int
