@@ -9,6 +9,7 @@ beside its `spec/`; `rocq_gen` writes the files below `rocq/out/`.
 | `Majority.v` | the members `0..N-1`, sets of them, majorities, and that two majorities meet |
 | `Update.v` | `[f EXCEPT ![k] = v]` |
 | `Finite.v` | propositions decided by a Boolean function, subsets, unions of comprehensions |
+| `Sequences.v` | `Len`, `s[i]` and what Exec.v needs of them: sequences as lists |
 | `Cluster.v` | reachable states, the successors of a cluster's state, the next state as sets and as lists |
 | `Tactic.v` | the parts of the proof tactic that name nothing of a specification |
 
@@ -33,7 +34,7 @@ beside its `spec/`; `rocq_gen` writes the files below `rocq/out/`.
 | R13 | `[i \in 1..k \|-> e]` as a sequence | `map` over `zr 1 k` |
 | R14 | `m.f` where `m` has the tag `T` | the argument of the constructor |
 | R15 | `[S -> T]` as a field | as R5, with its sets in `NodeOK` |
-| R16 | a sequence; `Len`, `Append`, `\o`, `s[i]` | a list; `length`, `++`, the element `i - 1` |
+| R16 | a sequence; `Len`, `Append`, `\o`, `s[i]`; `BSeq(S, n)` | a list; `len`, `++`, `elt d s i`, which is `d` outside the sequence; `len s <= n` and each element in `S` |
 | R17 | a set of strings | an inductive with one constructor for each, and its equality |
 | R18 | `CHOOSE x \in a..b : P(x)` | the first such `x`; right wherever at most one satisfies `P` |
 | R19 | `{NoVote} \cup [...]` | one record, of which `NoVote` is a value |

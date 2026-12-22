@@ -35,6 +35,9 @@ Import ListNotations.
 Open Scope Z_scope.
 ";
 
+/// What the text imports where it uses sequences; `Exec.v` and the proofs import it with `Spec`.
+const SEQUENCES: &str = "From UltraState Require Export Sequences.\n";
+
 /// The text of `Spec.v` for `translation`.
 pub(crate) fn text(translation: &Translation) -> Result<String, RocqError> {
     let printer = Printer::new(&translation.schema, &translation.types());
@@ -60,6 +63,9 @@ pub(crate) fn text(translation: &Translation) -> Result<String, RocqError> {
     let folded = kept_folded(&plain);
     if !folded.is_empty() {
         out.push(folded);
+    }
+    if printer.uses_sequences() {
+        out[0].push_str(SEQUENCES);
     }
     printer.finish()?;
     Ok(out.join("\n"))

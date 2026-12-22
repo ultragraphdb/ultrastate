@@ -13,11 +13,12 @@ mod printer_program;
 mod printer_program_set;
 mod printer_proposition;
 mod printer_quantifier;
+mod printer_sequence;
 mod printer_type;
 
 pub(crate) use printer_program::Mentions;
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::BTreeSet;
 
 use ultrastate_tla::Location;
@@ -110,6 +111,8 @@ pub(crate) struct Printer<'s> {
     refused: RefCell<Vec<(String, Option<Location>)>>,
     /// The definition being printed.
     place: RefCell<Option<Location>>,
+    /// Whether the text uses the library's `Sequences.v`.
+    sequences: Cell<bool>,
 }
 
 impl<'s> Printer<'s> {
@@ -127,6 +130,7 @@ impl<'s> Printer<'s> {
             is_list: false,
             refused: RefCell::default(),
             place: RefCell::default(),
+            sequences: Cell::default(),
         }
     }
 
@@ -216,11 +220,6 @@ pub(crate) fn holds_set(ty: &Ty) -> bool {
     }
     matches!(ty, Ty::SetOf(_))
 }
-
-/// The refusal of the length, an element, and the emptiness of a sequence, which the library
-/// defines no function for.
-pub(crate) const SEQUENCES: &str =
-    "Len, an element, or the emptiness of a sequence, which the library has no Sequences.v for";
 
 /// A variable that no term of `terms` and no set of `sets` names, as a free variable or a bound
 /// one, or as what it applies.
