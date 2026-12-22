@@ -5,23 +5,23 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-17 09:43:50 UTC
+// Generated:  2026-12-22 06:38:00 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/raft_core/spec/RaftServer.tla
-// Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     04b8e772c7e5 (for information)
+// Inputs:     sha256 9a59ae3145cdc2397c57c43232048496dd2ab96c377eb0fb7e87d49c442c85e0
+// Commit:     04b8e772c7e5, uncommitted changes (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/raft_core/spec examples/raft/raft_core/spec/config/MCRaftCluster.cfg examples/raft/raft_core/out
-// Content:    sha256 16fd9f6227a8bf2c9fe39dc21a3c5fa29915af373f90e4c58ace31a2a64b697c
+// Content:    sha256 286ad602b4fb0ee81fd9c2bd367b1b0c24794960f2326ac9496a88473219fd4c
 
 //! The actions of `RaftCluster`.
 
 use crate::{Action, Event, Message, MessageCase, RaftCluster, LOCAL_EVENT, SERVER};
 
 impl RaftCluster {
-    /// The actions of `Next` (RaftCluster.tla:96) in this state, in order: each node of `Server`
+    /// The actions of `Next` (RaftCluster.tla:91) in this state, in order: each node of `Server`
     /// with each event of `LocalEvent`, then each message of `net` delivered to its addressee,
     /// `to`.
     pub fn actions(&self) -> impl Iterator<Item = Action> + use<> {

@@ -13,9 +13,8 @@ The model checker explores a few servers and small bounds. These TLAPS proofs co
 They are about the specification. [`PROOF_TRANSFER.md`](../../../../docs/PROOF_TRANSFER.md#beside-rafts-core) says
 when they hold for a generated crate too.
 
-**Not proved:** that `Promised` in [`../spec/RaftReadsFresh.tla`](../spec/RaftReadsFresh.tla) and `Kept` in
-[`RaftPromises`](../../raft_core/proof/RaftPromises.tla), which the core is proved to keep, say the same. Their texts
-are written to match, line by line, and no machine compares them.
+**Not proved:** that the core keeps `Promised` of [`../spec/RaftReadsFresh.tla`](../spec/RaftReadsFresh.tla). The
+[core](../../raft_core) has no proof at present.
 
 ## How it goes
 
@@ -34,5 +33,5 @@ anything, and the leader's own `commitIndex` covers the rest.
 | `RaftReadsFreshProof` | That each event keeps it, and the theorem | 424 |
 
 The proofs rest on the assumption in [`assumptions.txt`](assumptions.txt), which `RaftReadsAssumptions` lets `tla-rs`
-evaluate, and on TLAPS. [The core's proofs](../../raft_core/proof/README.md#checking-them) are checked in the same way
-and describe it.
+evaluate, and on TLAPS. [The proof of single-decree
+Paxos](../../../paxos/paxos_single/proof/README.md#checking-them) is checked in the same way and describes it.

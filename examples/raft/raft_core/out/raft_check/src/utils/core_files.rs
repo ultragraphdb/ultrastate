@@ -5,21 +5,21 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-17 09:43:50 UTC
+// Generated:  2026-12-22 06:38:00 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/raft_core/spec/RaftServer.tla
-// Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     04b8e772c7e5 (for information)
+// Inputs:     sha256 9a59ae3145cdc2397c57c43232048496dd2ab96c377eb0fb7e87d49c442c85e0
+// Commit:     04b8e772c7e5, uncommitted changes (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/raft_core/spec examples/raft/raft_core/spec/config/MCRaftCluster.cfg examples/raft/raft_core/out
-// Content:    sha256 69d5071a2afdda50bf24a9be45395126ef2d6033422467182e1709533558ba8b
+// Content:    sha256 964d4833a3d47921b6b024280842590d19baa7c0cefa280c54197b19594637b8
 
 //! The source of `raft`, as Cargo compiles it.
 
 /// Each source file of `raft`: its path and its text.
-pub(crate) const CORE_FILES: [(&str, &str); 43] = [
+pub(crate) const CORE_FILES: [(&str, &str); 42] = [
     ("src/lib.rs", include_str!("../../../raft/src/lib.rs")),
     (
         "src/constants.rs",
@@ -161,10 +161,6 @@ pub(crate) const CORE_FILES: [(&str, &str); 43] = [
     (
         "src/cluster/term_index_term_value_set.rs",
         include_str!("../../../raft/src/cluster/term_index_term_value_set.rs"),
-    ),
-    (
-        "src/cluster/index_term_term_value_set.rs",
-        include_str!("../../../raft/src/cluster/index_term_term_value_set.rs"),
     ),
     (
         "src/cluster/index_term_value_set.rs",

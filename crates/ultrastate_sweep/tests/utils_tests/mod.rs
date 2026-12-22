@@ -32,7 +32,11 @@ pub mod ladder;
 #[cfg(test)]
 pub mod ledger_world;
 #[cfg(test)]
+pub mod line;
+#[cfg(test)]
 pub mod livelock;
+#[cfg(test)]
+pub mod post;
 #[cfg(test)]
 pub mod program_world;
 #[cfg(test)]

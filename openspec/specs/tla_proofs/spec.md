@@ -104,14 +104,6 @@ TLAPS proofs SHALL establish, for every `N` of at least 1 and all natural bounds
 - **WHEN** the proof gate runs on the three examples
 - **THEN** TLAPS proves every obligation with all constants symbolic
 
-### Requirement: Raft keeps the promises its reads rely on
-A TLAPS proof SHALL establish that what a server of `RaftCluster` reports after each step keeps the promises that
-`RaftReadsFresh` states in `Promised`.
-
-#### Scenario: The promises are checked
-- **WHEN** the proof gate runs on `RaftPromises`
-- **THEN** TLAPS proves `RaftKeepsPromises` with all constants symbolic
-
 ### Requirement: A record for every checked proof
 A proof gate that passes for an example SHALL write `proof/proof.receipt.md`, which SHALL name:
 - the SHA-256 of each `.tla` and `.cfg` file in `proof/` and of `assumptions.txt`;
@@ -190,16 +182,6 @@ A TLAPS proof SHALL establish, for every `N` of at least 1 and all natural `MaxB
 
 #### Scenario: The proof is checked
 - **WHEN** the proof gate runs on `ParliamentProof`
-- **THEN** TLAPS proves every obligation with all four constants symbolic
-
-### Requirement: Raft proved safe for every size
-A TLAPS proof SHALL establish, for every `N` of at least 1 and all natural `MaxTerm`, `MaxLog` and
-`MaxValue`, with `Buggy = FALSE`, that each behaviour of `RaftCluster` satisfies `ElectionSafety`,
-`LogMatching`, `LeaderCompleteness`, `AppliedCommitted` and `StateMachineSafety` in every state, and
-`LeaderAppendOnly`.
-
-#### Scenario: The proof is checked
-- **WHEN** the proof gate runs on `RaftProof`
 - **THEN** TLAPS proves every obligation with all four constants symbolic
 
 ### Requirement: Viewstamped Replication proved safe for every size

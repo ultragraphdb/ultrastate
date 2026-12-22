@@ -22,7 +22,8 @@ if [ "$(basename "$0")" = check-generated.py ]; then
 fi
 echo "test result: ok. ${PASSED:-3} passed"
 """
-PROGRAMS = ("watchdog.py", "check-generated.py", "example-explore.py", "example-receipt.py")
+PROGRAMS = ("watchdog.py", "check-generated.py", "example-cover.py", "example-explore.py",
+            "example-receipt.py")
 
 
 class Examples(unittest.TestCase):
@@ -82,6 +83,20 @@ class Examples(unittest.TestCase):
                 _, calls = self.run_script("check", name)
                 self.assertTrue(calls[-1].startswith("example-explore.py "), calls)
                 self.assertEqual(" --record" in calls[-1], name != "election-bug")
+
+    def test_the_explorations_of_raft_name_the_claims_they_must_evaluate(self):
+        for name in ("raft-values", "raft-terms"):
+            with self.subTest(name):
+                _, calls = self.run_script("check", name)
+                self.assertIn(" --claims=ElectionSafety,LogMatching,LeaderCompleteness,"
+                              "AppliedCommitted,StateMachineSafety", calls[-1])
+
+    def test_each_push_runs_the_covering_search_of_raft_and_its_bug(self):
+        _, calls = self.run_script("ci", "raft")
+        searches = [call for call in calls if call.startswith("example-cover.py")]
+        self.assertEqual(["--violates=LeaderCompleteness" in call for call in searches],
+                         [False, True])
+        self.assertFalse(any("--compare" in call for call in searches))
 
     def test_every_example_is_compared_with_a_fresh_generation(self):
         for name in ("election", "synod", "multi-paxos", "vsr", "raft"):

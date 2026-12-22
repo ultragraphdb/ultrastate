@@ -4,8 +4,9 @@
   and an event to its next state and the messages it sends, at most one to each other server (`NodeOut`).
   `InitNode(p)` is server `p` at first boot.
 - `RaftCluster.tla`: `N` servers and the network between them, which loses, duplicates and reorders messages; a crash
-  is the server's `Restart`. Four history variables, `elected`, `inherited`, `committed` and `applied`, record what
-  Figure 3's properties speak of. The five properties and `AppliedCommitted` are defined here.
+  is the server's `Restart`. Three history variables, `elected`, `leaderLog` and `applied`, record what Figure 3's
+  properties speak of. Which entries are committed is not stored: `IsCommitted` derives it from `leaderLog` and the
+  acknowledgements in the network. The five properties and `AppliedCommitted` are defined here.
 - [`config`](config): the models, each a module and its configuration, all with 3 servers.
 - [`lib`](lib): `BoundedSeq`, copied unchanged from `crates/ultrastate_tla/tla/`.
 
@@ -18,8 +19,8 @@
 | Election Safety      | `ElectionSafety`: no two `<<term, server>>` in `elected` share a term                                     |
 | Leader Append-Only   | `LeaderAppendOnly`: `[][LeaderAppendOnlyStep]_vars`, a step that keeps a server leader extends its log   |
 | Log Matching         | `LogMatching`: two logs whose entries at index `i` share a term agree on every entry up to `i`           |
-| Leader Completeness  | `LeaderCompleteness`: each entry in `committed` is in the log of every leader of a higher term, at its election (`inherited`) and while it leads |
-| None (§5.3, §5.4.2)  | `AppliedCommitted`: each entry in `applied` is in `committed`                                             |
+| Leader Completeness  | `LeaderCompleteness`: each committed entry is in the log of every leader of a higher term: in `leaderLog` for each leader elected, and in the server's log while it leads |
+| None (§5.3, §5.4.2)  | `AppliedCommitted`: each entry in `applied` is committed                                                  |
 | State Machine Safety | `StateMachineSafety`: no two entries in `applied` share an index and differ                              |
 
 `tla-rs` checks all six, and `TypeOK`: the invariants in each state, `LeaderAppendOnly` on each step. It reports a
@@ -32,7 +33,7 @@ violation of `LeaderAppendOnly` during the search: a copy in which a leader's lo
 | `MCRaftCluster`      |     1 |   2 |        1 | The committed crates and every check of them                                          |
 | `MCRaftClusterValues`|     1 |   2 |        2 | Entries of one term that differ, so that Log Matching and State Machine Safety can fail |
 | `MCRaftClusterTerms1`|     2 |   1 |        1 | A second leader, so that Leader Completeness can fail                                 |
-| `MCRaftClusterTerms` |     2 |   2 |        1 | Two terms and an entry after the first; too large to explore                                                            |
+| `MCRaftClusterTerms` |     2 |   2 |        1 | Two terms and an entry after the first; explored by the covering search below |
 | `MCRaftClusterBuggy` |     2 |   2 |        1 | `Buggy = TRUE`: a server votes for a candidate whose log is less up-to-date than its own (§5.4.1) |
 | `MCRaftClusterBuggy1`|     1 |   2 |        1 | The same bug in the bounds of `MCRaftCluster`, for the bug control of its check crate |
 
@@ -49,6 +50,43 @@ The generated cluster, explored in full by the check crate's mode `plain` on 16 
 
 `MCRaftClusterValues` sees what `MCRaftCluster` cannot: a copy in which a leader overwrites its last entry violates
 `LogMatching` and `StateMachineSafety` with two commands, and nothing with one.
+
+## The covering search
+
+`net` only grows, and more messages never take a step away. So of two states that differ only in `net`, the one with
+more messages can do all that the other can, and [`../cover`](../cover) keeps only the states with the largest `net`. The
+search is [`ultrastate_sweep`'s](../../../../crates/ultrastate_sweep/README.md#a-covering-search), 2026-12-22, on one thread:
+
+| Model                 | Result                          | States kept | States expanded | Time |
+|-----------------------|---------------------------------|------------:|----------------:|-----:|
+| `MCRaftClusterTerms1` | no error                        |      68,654 |         157,317 | <1 s |
+| `MCRaftClusterTerms`  | no error                        |     897,050 |       1,655,830 |  8 s |
+| `MCRaftClusterBuggy`  | `LeaderCompleteness` violated   |   1,455,956 |       3,119,090 | 15 s |
+
+It covers `ElectionSafety`, `LogMatching`, `LeaderCompleteness` and `StateMachineSafety`. It does not cover
+`AppliedCommitted`, which more messages can make true: a state left out could violate it while the state kept does not.
+Only the full explorations above decide that claim. The search does not compare the crate with the specification either.
+
+`make check-raft-cover` runs the last two models. `make check-raft-cover-compare` holds the search to a full exploration of
+`MCRaftClusterTerms1`: a state kept covers each of the 48,278,483 reachable states, and each state kept is reachable. The tests of
+`../cover` do the same for `MCRaftCluster`.
+
+## The histories, old against new
+
+An earlier `RaftCluster` stored the committed entries in a history `committed`, and each leader's log at its election in
+`inherited`. Both were kept beside `leaderLog` in one specification, and two invariants compared them in each state:
+that `IsCommitted` holds for exactly the entries in `committed`, and that `inherited` holds exactly the entries of
+`leaderLog` whose term is older than the leader's.
+
+| Model                 | States compared                       | Result        |
+|-----------------------|---------------------------------------|---------------|
+| `MCRaftCluster`       | all 403,101                           | no difference |
+| `MCRaftClusterValues` | all 1,601,781                         | no difference |
+| `MCRaftClusterTerms1` | all 48,278,483                        | no difference |
+| `MCRaftClusterTerms`  | the first 100,000,000, up to depth 18 | no difference |
+
+The comparison finds each of three planted errors: a majority one server short, an entry that does not commit itself,
+and a `leaderLog` recorded only at the election.
 
 ## Running
 
@@ -75,13 +113,14 @@ and server 1 becomes leader of term 2 without the committed entry.
 
 `MCRaftCluster` has one term, so `LeaderCompleteness` holds there vacuously: no leader has a higher term than a commit.
 `MCRaftClusterTerms1` gives it two. That model lies past what `tla-rs` can check, and the generated cluster explores it
-in seconds. With two terms and logs of two entries, the exploration reaches 45 GB before it ends. The network keeps
-every message sent, so a state also records which requests have been delivered and answered.
+in seconds. With two terms and logs of two entries, the full exploration reaches 45 GB before it ends: the network keeps
+every message sent, so a state also records which requests have been delivered and answered. The covering search
+explores that model in 8 s.
 
-No model that is explored in full covers an entry of an earlier term committed through a later one (§5.4.2), or the
-repair of a log that differs before its last entry (§5.3): both need two terms and logs of two entries.
+An entry of an earlier term committed through a later one (§5.4.2), and the repair of a log that differs before its
+last entry (§5.3), need two terms and logs of two entries. Only the covering search reaches them, without `AppliedCommitted`.
 [`../paper/TRACEABILITY.md`](../paper/TRACEABILITY.md#findings) lists every such gap.
 
-The history operators `Inherits`, `NewlyCommitted` and `NewlyApplied` keep `tla-rs`'s memory in proportion to its
+The history operators `LogOf` and `NewlyApplied` keep `tla-rs`'s memory in proportion to its
 states. Written as expressions of the action, the same set took 28 KB a state (7.2 GB for 259,223 states) instead of
 1.6 KB.

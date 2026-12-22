@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-17 09:43:50 UTC
+// Generated:  2026-12-22 06:38:00 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/raft_core/spec/RaftServer.tla
-// Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     04b8e772c7e5 (for information)
+// Inputs:     sha256 9a59ae3145cdc2397c57c43232048496dd2ab96c377eb0fb7e87d49c442c85e0
+// Commit:     04b8e772c7e5, uncommitted changes (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/raft_core/spec examples/raft/raft_core/spec/config/MCRaftCluster.cfg examples/raft/raft_core/out
-// Content:    sha256 f21cee452ffb3c1a43c93b96dfc3927ece0208488ea756985aaee7cff5992090
+// Content:    sha256 ad32ec625ec47baf80d8ef24ecf320fac2e409325ed7b7fff5949cd95e8d92c9
 
 //! The type `RaftClusterModel`.
 
@@ -33,14 +33,7 @@ impl RaftClusterModel {
     pub const CONFIG: &'static str = "MCRaftCluster.cfg";
 
     /// The variables of `RaftCluster.tla`, in the order it declares them.
-    pub const VARIABLES: [&'static str; 6] = [
-        "nodes",
-        "net",
-        "elected",
-        "inherited",
-        "committed",
-        "applied",
-    ];
+    pub const VARIABLES: [&'static str; 5] = ["nodes", "net", "elected", "leaderLog", "applied"];
 }
 
 impl Model for RaftClusterModel {

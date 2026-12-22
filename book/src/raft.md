@@ -219,12 +219,13 @@ only adds to its list. Two lists that share a line are the same up to that line.
 line. And no two servers carry out different requests on the same line.
 
 Some of this no single server can know, for example whether a line is decided. So the cluster keeps records for the
-claims alone, which no server can read: who was elected and with which list, what was decided, and what the servers
-have carried out.
+claims alone, which no server can read: who was elected, what stood in each leader's list while it led, and what the
+servers have carried out. Whether a line is decided follows from the leaders' lists and from the answers that the network
+carries, so nobody has to write it down.
 
 Now apply the habit from the last chapter, and ask for each rule whether the model contains a situation in which it
 makes a difference. For *Count only your own*, the answer is sobering. Ann loses her seat in round 4, and four rounds
-lie past what we can explore: already a model with two rounds and two lines reached 45 GB of memory before it was done.
+lie past what we can explore: already a model with two rounds and two lines reached 45 GB of memory before it was done, when we visited every state.
 If someone deleted that third condition, all five claims would still hold in every model we can explore to the end.
 
 What can you do when you cannot make the model any larger? Look at the story again. The *damage* is done in round 4,
@@ -234,11 +235,13 @@ carries out only what is really decided.
 
 ```tla
 AppliedCommitted ==
-  \A a \in applied : \E c \in committed : c[1] = a[1] /\ c[3] = a[2] /\ c[4] = a[3]
+  \A a \in applied : \E c \in leaderLog :
+    c[2] = a[1] /\ c[3] = a[2] /\ c[4] = a[3] /\ IsCommitted(leaderLog, net, c[1], c[2])
 ```
 
-An element of `applied` holds a line's number, its round and its request. An element of `committed` also holds, in
-second place, the round in which the line was decided, so the claim compares the other three.
+An element of `applied` holds a line's number, its round and its request. An element of `leaderLog` holds the same three,
+and before them the round of the leader whose list contained the line. `IsCommitted` asks whether that leader's round
+decided it. So the claim says: some leader held exactly this line, and a majority confirmed it to that leader.
 
 This claim is not among the paper's five. Without the third condition, it fails in a model with just two rounds and a
 single line, because one returning leader with one old line is all it takes. None of the five claims from Figure 3
@@ -374,7 +377,7 @@ This does not show that a handover ever succeeds. If server 1 crashes in the mid
 after a while and tell server 0 to carry on. But no note outlives its round any more.
 
 Notice also what we did *not* have to do. The handover never touches the list, so it got a small specification
-of its own, beside the one you know. Nothing in the core changed, and neither did its proof.
+of its own, beside the one you know. Nothing in the core changed.
 
 ## Two more gaps
 
@@ -408,7 +411,7 @@ list is decided. You know why: *Count only your own*.
 Both are written down in the same way as the handover. The folder
 [`examples/raft`](https://github.com/ultragraphdb/ultrastate/tree/main/examples/raft) now holds four specifications: the
 core, and `raft_transfer`, `raft_sessions` and `raft_reads` beside it. Each of them has its own claims, its own
-deliberate bug, its own proof for any number of servers, and its own crate. After each step, your program tells them
+deliberate bug and its own crate. The three small ones are proved for any number of servers; the core is not, at present. After each step, your program tells them
 what has happened in the core. The README in each folder says exactly what to pass on, and when.
 
 ## What a production implementation still needs
@@ -454,9 +457,14 @@ it arrives late, and the models let it arrive at any time.
 
 - Nothing here says that a leader is ever elected. In the specification, a server may stand at any time. The random
   waiting time belongs to your program.
-- No model that we explored to the end has two rounds *and* two lines. So none contains an old line that is decided
-  through a younger one, and none contains the long old list of server 0, which needs a third round as well. The proof
-  covers both. It holds for every number of servers, rounds and lines.
+- Two rounds *and* two lines are too much for a search that visits every state. `make check-raft-cover` explores them in
+  seconds, because it leaves out each state for which another, equal but for a fuller network, can do all that it can do.
+  So it does see an old line that is decided through a younger one. But `AppliedCommitted` cannot be checked in this
+  way, since a fuller network can hide its violation. And the long old list of server 0 needs a third round as well, which
+  no model here has.
+- The core has no proof at present. What you have seen holds for three servers and the models explored, and says nothing
+  of larger ones. The authors of the paper give an argument for every size, in Section 5.4.3, but no machine has checked
+  that this specification follows it.
 - Nothing here shortens a list or replaces a server. The paper discusses both, in Sections 7 and 6, and a production
   implementation needs both.
 - The proof of each small specification holds for itself. That your program passes on what happens in the core, after

@@ -40,9 +40,9 @@ SynodClusterBuggy	examples/paxos/paxos_single	MCSynodClusterBuggy.tla	MCSynodClu
 SynodClusterB3	examples/paxos/paxos_single	MCSynodClusterB3.tla	MCSynodClusterB3.cfg	-	invariant	B3AsStated	39	39	39	39	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-18
 ParliamentCluster	examples/paxos/paxos_multi	MCParliamentCluster.tla	MCParliamentCluster.cfg	-	pass	-	3058495	21995972	36	-	scheduled	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
 ParliamentClusterBuggy	examples/paxos/paxos_multi	MCParliamentClusterBuggy.tla	MCParliamentClusterBuggy.cfg	-	invariant	Ordering	46106	274506	17	17	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
-RaftCluster	examples/raft/raft_core	MCRaftCluster.tla	MCRaftCluster.cfg	-	pass	-	403101	3828559	25	-	scheduled	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
-RaftClusterValues	examples/raft/raft_core	MCRaftClusterValues.tla	MCRaftClusterValues.cfg	-	pass	-	1601781	15254419	25	-	scheduled	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
-RaftClusterBuggy	examples/raft/raft_core	MCRaftClusterBuggy.tla	MCRaftClusterBuggy.cfg	-	invariant	LeaderCompleteness	16318	59535	9	9	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-16
+RaftCluster	examples/raft/raft_core	MCRaftCluster.tla	MCRaftCluster.cfg	-	pass	-	403101	3828559	25	-	scheduled	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-22
+RaftClusterValues	examples/raft/raft_core	MCRaftClusterValues.tla	MCRaftClusterValues.cfg	-	pass	-	1601781	15254419	25	-	scheduled	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-22
+RaftClusterBuggy	examples/raft/raft_core	MCRaftClusterBuggy.tla	MCRaftClusterBuggy.cfg	-	invariant	LeaderCompleteness	16318	59535	9	9	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-22
 RaftSessionsCluster	examples/raft/raft_sessions	MCRaftSessionsCluster.tla	MCRaftSessionsCluster.cfg	-	pass	-	1105900	8322217	24	-	scheduled	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-17
 RaftSessionsClusterBuggy	examples/raft/raft_sessions	MCRaftSessionsClusterBuggy.tla	MCRaftSessionsClusterBuggy.cfg	-	invariant	RunsOnce	477	829	5	5	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-17
 RaftReadsCluster	examples/raft/raft_reads	MCRaftReadsCluster.tla	MCRaftReadsCluster.cfg	-	pass	-	79507	1115464	25	-	ci	this repository	TLC 2026.12.16 (7c00e6c), 2026-12-17

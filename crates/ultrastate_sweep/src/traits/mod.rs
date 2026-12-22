@@ -6,6 +6,7 @@
 //! The traits of the crate.
 
 mod consistency_tester;
+mod covering;
 mod expansion_observer;
 mod keeper;
 #[expect(unsafe_code, reason = "the promise a world kept in the arena makes")]
@@ -16,6 +17,7 @@ mod scenario;
 mod sequential_spec;
 
 pub use consistency_tester::ConsistencyTester;
+pub use covering::Covering;
 pub use expansion_observer::ExpansionObserver;
 pub(crate) use keeper::Keeper;
 pub use kept_in_arena::KeptInArena;

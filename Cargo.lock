@@ -677,6 +677,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "raft_cover"
+version = "0.1.0"
+dependencies = [
+ "raft",
+ "raft_check",
+ "ultrastate_sweep",
+]
+
+[[package]]
 name = "raft_reads"
 version = "0.1.0"
 

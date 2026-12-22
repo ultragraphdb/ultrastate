@@ -94,16 +94,17 @@ In each of these states the generated code has exactly the specification's next 
 safety claims checked hold. Each example also has models with other bounds, such as Raft over two
 terms, with 48 million states; not every check runs on those.
 
-The specification of each protocol also has a machine-checked proof that it is safe for any number of nodes,
-with no bound on ballots, terms, views or log lengths:
+Three of these specifications also have a machine-checked proof that they are safe for any number of nodes,
+with no bound on ballots, views or log lengths:
 
 - [Single-decree Paxos](examples/paxos/paxos_single/proof) never decides two different values.
 - [Multi-Paxos](examples/paxos/paxos_multi/proof) never decides two different values under one number.
-- [Raft](examples/raft/raft_core/proof) has the five safety properties of its paper.
 - [Viewstamped Replication](examples/vsr/proof) never loses or changes a committed operation, for any odd
   number of nodes, once recovery is repaired as described below.
 
-Because `step` agrees with the specification on every node and event, each proof holds for the generated
+Raft has no such proof at present, and one in Rocq is planned. Its safety is shown for the models explored only.
+
+Because `step` agrees with the specification on every node and event, each of these proofs holds for the generated
 Rust too, at each size whose check passes, even one too large to explore.
 [Why the proof carries over](docs/PROOF_TRANSFER.md) gives the argument and what it rests on.
 
@@ -126,7 +127,7 @@ The exploration finds it, and the example's specification repairs it.
 - **The specification.** The checks show that the code does what the specification says, not that the
   specification says what you want.
 - **The bounds.** Nothing is shown about a crate beyond its own number of nodes, terms, log entries and
-  crashes. The specifications are proved safe for every size, but a crate of another size needs its own
+  crashes. The specifications, but for Raft's, are proved safe for every size, but a crate of another size needs its own
   check. That a protocol ever makes progress is not proved.
 - **The proofs.** They rely on TLAPS, the TLA+ proof system, and its provers.
 - **The tools.** `tla-rs` reads the specification and serves as the reference in the comparison, so an
