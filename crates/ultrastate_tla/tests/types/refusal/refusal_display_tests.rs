@@ -70,10 +70,6 @@ fn each_refusal_names_the_construct() {
             Refusal::ClusterShape(text("a history update that primes a variable")),
             "not a TLA-core cluster: a history update that primes a variable",
         ),
-        (
-            Refusal::MachineShape(text("another number of variables than one")),
-            "not a single machine: another number of variables than one",
-        ),
     ];
     for (refusal, expected) in cases {
         assert_eq!(refusal.to_string(), expected);
@@ -85,5 +81,13 @@ fn the_refusal_of_a_replaced_bseq_gives_the_line_of_the_configuration() {
     assert_eq!(
         Refusal::ReplacedBSeq("BSeq <- MCBSeq".to_owned()).to_string(),
         "BSeq, which the configuration replaces: BSeq <- MCBSeq; TLA-core reads BoundedSeq's only"
+    );
+}
+
+#[test]
+fn a_refusal_of_a_machine_names_what_differs() {
+    assert_eq!(
+        Refusal::MachineShape("another number of variables than one".to_owned()).to_string(),
+        "not a single machine: another number of variables than one"
     );
 }

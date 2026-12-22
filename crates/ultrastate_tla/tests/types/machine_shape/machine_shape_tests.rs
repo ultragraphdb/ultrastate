@@ -55,10 +55,10 @@ fn reads_a_machine_that_states_its_behaviour() {
 
 #[test]
 fn a_cluster_is_no_machine() {
-    let module = TlaModule::read(&fixture("cluster_shape/ShapeCluster.tla")).unwrap();
-    assert!(!MachineShape::is_in(&module));
-    let module = TlaModule::read(&fixture("Counter.tla")).unwrap();
-    assert!(!MachineShape::is_in(&module), "no InitNode");
+    let cluster = TlaModule::read(&fixture("cluster_shape/ShapeCluster.tla")).unwrap();
+    assert!(!MachineShape::is_in(&cluster));
+    let counter = TlaModule::read(&fixture("Counter.tla")).unwrap();
+    assert!(!MachineShape::is_in(&counter), "no InitNode");
 }
 
 /// What `BEHAVIOUR` with `from` replaced by `to` is refused for, and the line it names.
@@ -115,8 +115,8 @@ fn refuses_a_second_variable_and_a_missing_definition() {
     let (refusal, _) = refused("variables", "VARIABLE held", "VARIABLES held, more");
     let what = "another number of variables than one".to_owned();
     assert_eq!(refusal, Refusal::MachineShape(what));
-    let (refusal, line) = refused("no_next", "Next ==", "Other ==");
-    assert_eq!(refusal, Refusal::MissingDefinition("Next".to_owned()));
+    let (missing, line) = refused("no_next", "Next ==", "Other ==");
+    assert_eq!(missing, Refusal::MissingDefinition("Next".to_owned()));
     assert_eq!(line, None);
 }
 
