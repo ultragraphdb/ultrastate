@@ -17,11 +17,20 @@ use crate::types::proof_text::ProofText;
 use crate::types::reader::Reader;
 
 /// The module of the invariant in the folder `rocq`, with the modules of the `spec/` beside it.
-fn module(rocq: &Path, proof: &ProofText) -> Result<TlaModule, RocqError> {
+/// The root module that `proof` names in the folder `rocq`, and the folders of its library.
+pub(crate) fn module_paths(
+    rocq: &Path,
+    proof: &ProofText,
+) -> Result<(PathBuf, Vec<PathBuf>), RocqError> {
     let root = rocq.join(format!("{}.tla", proof.module()));
     let mut library = TlaModule::library_of(&root)?;
     let spec: PathBuf = rocq.parent().unwrap_or(Path::new("")).join("spec");
     library.extend([spec.join("lib"), spec]);
+    Ok((root, library))
+}
+
+fn module(rocq: &Path, proof: &ProofText) -> Result<TlaModule, RocqError> {
+    let (root, library) = module_paths(rocq, proof)?;
     Ok(TlaModule::read_with(&root, &library)?)
 }
 

@@ -5,16 +5,18 @@
 
 /// A seeded pseudo-random sequence: a 64-bit linear congruential generator, enough to pick
 /// sample states reproducibly.
-pub(crate) struct Sampler(u64);
+#[derive(Clone, Debug)]
+pub struct Sampler(u64);
 
 impl Sampler {
     /// The sequence for `seed` and `stream`, distinct streams starting apart.
-    pub(crate) fn new(seed: u64, stream: u64) -> Self {
+    #[must_use]
+    pub fn new(seed: u64, stream: u64) -> Self {
         Self(seed ^ stream.wrapping_mul(0x9E37_79B9_7F4A_7C15))
     }
 
     /// A number below `bound`, which is not 0.
-    pub(crate) fn below(&mut self, bound: u128) -> u128 {
+    pub fn below(&mut self, bound: u128) -> u128 {
         self.0 = self
             .0
             .wrapping_mul(6_364_136_223_846_793_005)

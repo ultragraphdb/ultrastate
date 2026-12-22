@@ -1154,6 +1154,8 @@ dependencies = [
  "tla-tools-ast",
  "tla-tools-parser",
  "tla-tools-resolve",
+ "tla-tools-value",
+ "ultrastate_receipts",
  "ultrastate_tla",
 ]
 
@@ -1182,6 +1184,7 @@ dependencies = [
 name = "ultrastate_tla"
 version = "0.1.0"
 dependencies = [
+ "tla-tools-ast",
  "tla-tools-checker",
  "tla-tools-eval",
  "tla-tools-parser",

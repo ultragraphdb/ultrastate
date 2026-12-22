@@ -55,3 +55,26 @@ alone in TLA+, so Rocq's `=` on nodes would tell apart what TLA+ does not.
 - `init_ok`: the initial state is the specification's, and its only one;
 - `next_sound` and `next_complete`: the listed successors of a state are its successors under `Next`, and all of them;
 - `<Property>_ok`: the Boolean function decides the property.
+
+## The comparison
+
+`rocq_gen --cases <dir> <rocq folder>` writes cases into `<dir>`: Rocq files that state that `Exec.v` computes what `tla-rs`
+computes from the TLA+ at each configuration of `proof.txt`. As `Exec.v` is proved to compute what `Spec.v` states, the cases
+tie `Spec.v` to the TLA+. Each file defines its helpers, whose names end in `'`, imports `Spec` and `Exec`, gives the constants
+of one configuration as an instance of `Constants`, and proves `all_cases = true` by `vm_compute`. Where a case disagrees, the
+proof fails with the place of each such case: its list and its number in the list.
+
+| File | Cases |
+|---|---|
+| `<Config>_start.v` | `InitNode` of each node; `Node_eqb` of nodes and of copies with one field changed; `initX`; `AssumptionsX` |
+| `<Config>_steps_<n>.v` | `Step` on a node and an event: the next node and the messages sent |
+| `<Config>_states_<n>.v` | `nextX` of a state: the same set of successors, each written as what changed; each property |
+
+A file holds at most 5,000 cases, in lists of 100, and names each node once. `Step` is compared on every pair of a node and
+an event up to 40,000 pairs, and on a seeded sample of them beyond. The states are 2,000 at most: reachable ones, and copies
+with one field, message or history entry changed within its type, which show properties false. `cases.txt` names the files
+written, which the next run removes. The command prints the number of cases of each kind for each configuration.
+
+It refuses to write cases that tell too little: an arm of `Step` or an action of `Next` never taken or never left untaken, a
+property never true or never false, a constant that has one value at all configurations, assumptions that hold at none. It
+names each conjunct of a property that no case shows false by itself, without refusing.

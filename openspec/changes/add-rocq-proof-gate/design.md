@@ -148,7 +148,8 @@ what changed. By default a configuration gives at most 40,000 pairs of `Step` an
 chosen states are therefore reachable ones and changed copies of them, one field, message or history entry altered within
 its type. `rocq_gen` refuses to write cases unless
 
-- every arm of `Step` and action of `Next` is taken in one case and not enabled in another;
+- every arm of `Step` is taken in one case and left untaken in another, and every kind of event has one that leads to a
+  successor in a chosen state and one that leads to none; a kind such as Raft's own events is enabled in every state;
 - every property is false in one case and true in another; a conjunct that no case shows false by itself is reported;
 - every constant has at least two values among the configurations: a 3 written for `N` agrees at `N = 3` alone;
 - the assumptions hold at one configuration at least: contradictory ones would prove anything.

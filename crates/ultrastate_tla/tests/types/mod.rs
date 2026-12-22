@@ -52,7 +52,11 @@ mod refusal;
 #[cfg(test)]
 mod replacement_tests;
 #[cfg(test)]
+mod sampler_tests;
+#[cfg(test)]
 mod spec_paths;
+#[cfg(test)]
+mod state_predicate;
 #[cfg(test)]
 mod step_arm;
 #[cfg(test)]
