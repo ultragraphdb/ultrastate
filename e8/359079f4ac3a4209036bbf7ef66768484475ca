@@ -1,0 +1,21 @@
+openspec/changes/add-rocq-proof-gate/tasks.md
+  s_43e831c6b336f8::t_6f341f35f420bb 16,56
+rocq/README.md
+  s_43e831c6b336f8::t_6f341f35f420bb 51-75,101-102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e8359079f4ac3a4209036bbf7ef66768484475ca",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
