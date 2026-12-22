@@ -158,12 +158,14 @@ fn for_each(x: &str, set: &Set, body: Term) -> Term {
         }
         Set::Union(a, b) => Term::and(vec![for_each(x, a, body.clone()), for_each(x, b, body)]),
         Set::Data(function, base) => {
+            // One premise for the conditions, as the executable form tests them together.
             let held = Term::index((**function).clone(), Term::name(x));
-            Term::All(
-                x.to_owned(),
-                base.clone(),
-                Box::new(Term::implies(held, body)),
-            )
+            let body = if let Term::Implies(condition, rest) = body {
+                Term::implies(Term::and(vec![held, *condition]), *rest)
+            } else {
+                Term::implies(held, body)
+            };
+            Term::All(x.to_owned(), base.clone(), Box::new(body))
         }
         Set::Intersection(a, b) => {
             let held = Term::is_in(Term::name(x), (**b).clone());
