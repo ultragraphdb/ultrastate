@@ -12,7 +12,8 @@ use super::command_names::names_of_model;
 use super::command_write::{pins, seal, write_named, write_proof};
 use crate::utils::paths::join;
 use crate::{
-    Checkout, Command, CrateReceipt, ProofRecord, ReceiptError, RocqProof, ScheduledReceipt,
+    Checkout, Command, CrateReceipt, NamedLine, ProofRecord, ReceiptError, RocqProof,
+    ScheduledReceipt,
 };
 
 impl Command {
@@ -70,6 +71,9 @@ impl Command {
             Self::NamesScheduled { root } => {
                 text = ScheduledReceipt::new(canonical(root)?).names()?
             }
+            Self::NamesRocq { .. } | Self::Gate { .. } | Self::GateSelfTest { .. } => {
+                return self.run_rocq(out, errors)
+            }
             Self::Pins { root, tools } => text = pins(&canonical(root)?, tools)?,
             Self::WriteProof {
                 root,
@@ -92,6 +96,26 @@ impl Command {
         emit(out, &text)?;
         Ok(0)
     }
+
+    /// Runs one of the commands on Rocq proofs, as [`Self::run`] does.
+    fn run_rocq(&self, out: &mut impl Write, errors: &mut impl Write) -> Result<u8, ReceiptError> {
+        if let Self::NamesRocq {
+            root,
+            example,
+            library,
+        } = self
+        {
+            let proof = RocqProof::new(canonical(example)?, &canonical(root)?, library.as_deref());
+            emit(out, &lines(&proof.compared_sources()?))?;
+        }
+        if let Self::Gate { gate, folders } = self {
+            return could_run(gate.run(folders, out), errors);
+        }
+        if let Self::GateSelfTest { gate } = self {
+            return could_run(gate.self_test(out), errors);
+        }
+        Ok(0)
+    }
 }
 
 /// Prints the report of `checkout` and its failures; 1 when there are any.
@@ -107,6 +131,19 @@ fn check(checkout: &Checkout, out: &mut impl Write) -> Result<u8, ReceiptError> 
     }
     emit(out, &text)?;
     Ok(u8::from(!failures.is_empty()))
+}
+
+/// The exit status of a gate: 2, and its error on `errors`, where it could not run.
+fn could_run(ended: Result<u8, ReceiptError>, errors: &mut impl Write) -> Result<u8, ReceiptError> {
+    ended.or_else(|error| {
+        emit(errors, &format!("rocq gate: {error}\n"))?;
+        Ok(2)
+    })
+}
+
+/// Each of `named` on a line.
+fn lines(named: &[NamedLine]) -> String {
+    named.iter().map(|line| format!("{line}\n")).collect()
 }
 
 /// The status of the receipt or record `file` and one line for each problem, that of a Rocq proof

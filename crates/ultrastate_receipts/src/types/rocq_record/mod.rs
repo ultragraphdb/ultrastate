@@ -116,6 +116,17 @@ impl RocqRecord {
         self.text.summary(self.source())
     }
 
+    /// An error unless the library's file `name` had the SHA-256 `value` when the record was
+    /// opened.
+    pub(crate) fn check_library(&self, name: &str, value: &str) -> Result<(), ReceiptError> {
+        let known = self.values.shared().get(&(Kind::Library, name.to_owned()));
+        if known.is_some_and(|known| known == value) {
+            Ok(())
+        } else {
+            Err(changed(Kind::Library, name))
+        }
+    }
+
     /// Writes the known claims alone where the file holds anything else, and whether it wrote.
     /// Never creates the file.
     pub fn drop_stale(&mut self) -> Result<bool, ReceiptError> {

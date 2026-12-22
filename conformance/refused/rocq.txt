@@ -1,0 +1,33 @@
+# The errors that the Rocq gate must refuse (`ultrastate_receipts gate --self-test`).
+#
+# Tab-separated; blank lines and lines that start with `#` are skipped.
+#
+# case     the folder in conformance/fixtures/rocq whose files, laid over a proof without an error, plant it
+# outcome  the claim that fails and how: `refused`, `open`, `memory cap`, `time cap`, `not tried`, or
+#          `cannot run` where the gate ends before it runs Rocq
+# error    the error
+#
+# The self-test fails unless this list, the folders and the gate's own cases agree and each case ends as
+# the list says. A gate that is corrected to refuse what it accepted before gains a line here, and every
+# claim of every Rocq record is then stale.
+added-assumption	comparison refused	an assumption that the specification does not make
+additional-hypothesis	theorem refused	a theorem with a hypothesis beyond the assumptions
+additional-initial-state	comparison refused	an initial state that the specification does not have
+admitted-lemma	L_Invariant open	a lemma without a proof
+another-property	theorem refused	a theorem that states another property under the property's name
+comparison-left-out	theorem cannot run	a TLA+ module beside `source rocq`, which leaves the comparison out
+contradictory-assumptions	theorem refused	assumptions that no constants satisfy
+exec-differs	comparison refused	cases computed by definitions that are not those of Spec.v
+false-lemma	L_Invariant refused	a lemma that is false
+history-not-updated	comparison refused	a history variable that no step updates
+memory-cap	L_Invariant memory cap	a proof that takes more memory than the cap
+missing-action	comparison refused	an event of the specification left out of the next-state relation
+no-step	theorem refused	a specification that takes no step
+no-witness	theorem not tried	a specification in Rocq without a witness
+number-for-constant	comparison refused	a number where the specification has a constant
+older-cases	comparison not tried	cases computed from an older TLA+ specification
+property-as-true	comparison refused	a property translated as True
+reversed-guard	comparison refused	a guard of the program reversed in the translation
+time-cap	L_Invariant time cap	a proof that takes more time than the cap
+two-files-of-one-name	theorem cannot run	two files of a proof with one name
+unlisted-axiom	L_Invariant open	a lemma by an axiom that rocq-axioms.txt does not list

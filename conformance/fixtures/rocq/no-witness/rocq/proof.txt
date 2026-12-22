@@ -1,0 +1,6 @@
+# No Witness.v shows that the assumptions can hold.
+# The specification is Spec.v itself: there is no TLA+ specification to compare it with.
+source rocq
+invariant Invariant
+property OneHolder
+property TypeOK

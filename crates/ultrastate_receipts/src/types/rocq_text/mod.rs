@@ -13,11 +13,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::types::crate_receipt::Key;
 use crate::types::record::differs;
 use crate::types::rocq_values::RocqValues;
-use crate::{Kind, ReceiptError, Record, RocqClaim, RocqSource, RocqSubject};
+use crate::{Kind, ReceiptError, Record, RocqClaim, RocqProof, RocqSource, RocqSubject};
 
 /// Why a claim of a comparison is not known in a proof without a TLA+ specification.
 const NOTHING_TO_COMPARE: &str =
     "it holds a comparison, but the specification is the Rocq text: there is no TLA+ to compare";
+/// Why a theorem about a specification written in Rocq is not known without that file.
+const NO_WITNESS: &str =
+    "its theorem rests on no `Witness.v`, which shows that the assumptions can hold and a step is taken";
 
 /// The claims of a record in their order, and the value it names for each thing.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -128,15 +131,20 @@ impl RocqText {
         if compared && source == RocqSource::Rocq {
             found.push(NOTHING_TO_COMPARE.to_owned());
         }
+        if source == RocqSource::Rocq && lacks_witness(claim) {
+            found.push(NO_WITNESS.to_owned());
+        }
         found
     }
 
     /// Why the record cannot be current in a proof about `source`, whatever it names: it lacks
-    /// the comparison with the TLA+ specification, or holds one where there is none.
+    /// the comparison with the TLA+ specification, or holds one where there is none, or its theorem
+    /// about a specification written in Rocq rests on no witness.
     pub(crate) fn source_problem(&self, source: RocqSource) -> Option<&'static str> {
         match (source, self.comparison().is_some()) {
             (RocqSource::Tla, false) => Some("it holds no comparison with the TLA+ specification"),
             (RocqSource::Rocq, true) => Some(NOTHING_TO_COMPARE),
+            (RocqSource::Rocq, false) if self.claims.iter().any(lacks_witness) => Some(NO_WITNESS),
             (RocqSource::Tla, true) | (RocqSource::Rocq, false) => None,
         }
     }
@@ -162,4 +170,11 @@ impl RocqText {
     pub(crate) fn proved(&self, source: RocqSource) -> bool {
         self.theorem().is_some() && self.source_problem(source).is_none()
     }
+}
+
+/// Whether `claim` is a theorem that does not rest on the file that shows its specification not to
+/// be empty.
+fn lacks_witness(claim: &RocqClaim) -> bool {
+    let witness = (Kind::Proof, RocqProof::WITNESS.to_owned());
+    matches!(claim.subject(), RocqSubject::Theorem { .. }) && !claim.rests_on().contains(&witness)
 }

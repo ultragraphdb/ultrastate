@@ -1,0 +1,7 @@
+# A small cluster, proved and compared: the proof the translation errors of the self-test are planted in.
+module CounterInvariant
+invariant Inv
+property HeardOfFull
+property FullIsFull
+configuration config/One.cfg
+configuration config/Two.cfg

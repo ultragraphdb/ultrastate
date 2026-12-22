@@ -13,8 +13,13 @@
 //! ultrastate_receipts status FILE [--root DIR] [--library DIR]
 //! ultrastate_receipts write proof EXAMPLE [--module NAME]... [--print] [--root DIR]
 //! ultrastate_receipts write named FILE SOURCE... [--root DIR]
+//! ultrastate_receipts names rocq EXAMPLE [--root DIR] [--library DIR]
+//! ultrastate_receipts gate [FOLDER]... [--only NAME...] [--root DIR] [--library DIR]
+//! ultrastate_receipts gate --self-test [--root DIR] [--library DIR]
 //! ```
 //!
+//! `gate` exits 0 when every specification is proved, 1 when one is not and 2 when it could not
+//! run.
 //! `check` exits 1 when the comparison fails; every other command exits 0 when it did its work.
 //! An error exits 1 and a command line it does not take exits 2.
 

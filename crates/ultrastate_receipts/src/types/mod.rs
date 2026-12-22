@@ -15,6 +15,7 @@ pub mod proof_record;
 pub mod receipt_list;
 pub mod record;
 pub mod rocq_claim;
+pub mod rocq_gate;
 pub mod rocq_pending;
 pub mod rocq_proof;
 pub mod rocq_record;

@@ -1,0 +1,6 @@
+- Module `Counter.tla`: `1b2420ff88c355dfb231b020d135cbac2ecb2362aa8280683d6fff6a075264cf`
+- Module `CounterCluster.tla`: `3d854de15a4f0054c25122ebc53fc7a931d2ac9bd42296aeceee046d585e2fb5`
+- Module `CounterInvariant.tla`: `e7df589abc17571800ccf62f92881dd3ccdba37197ee28cd2d1c437739d2b323`
+- Proof `config/One.cfg`: `1b7c86bb2437d890c7a278fe45f6a16c9013d349282dd3ebca54ed13640000a5`
+- Proof `config/Two.cfg`: `305bd9f72596bd0f2e4a1de6642622bfdaeed9fc4873cf79ae4f7a7d3c5f2702`
+- Proof `proof.txt`: `38a5377c139ec6f60916626ee5b8253e81f431483ed610b91a342167406c12d7`

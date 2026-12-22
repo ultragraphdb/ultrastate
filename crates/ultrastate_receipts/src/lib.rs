@@ -34,6 +34,7 @@ pub use types::proof_record::{ProofRecord, PROOFS};
 pub use types::receipt_list::ReceiptList;
 pub use types::record::Record;
 pub use types::rocq_claim::RocqClaim;
+pub use types::rocq_gate::{Case, ClaimName, Outcome, ProofList, Proved, RocqGate, CASES};
 pub use types::rocq_pending::RocqPending;
 pub use types::rocq_proof::{RocqProof, ROCQ};
 pub use types::rocq_record::RocqRecord;

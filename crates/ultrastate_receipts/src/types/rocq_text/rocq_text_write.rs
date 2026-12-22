@@ -16,7 +16,10 @@ const OF_TLA: &str = "The specification is written in TLA+, and the Rocq text is
 that the two agree on the cases it counts, at the constants of the configurations it names, and \
 claims nothing for other cases.";
 /// What the record of a specification written in Rocq says of its claims.
-const OF_ROCQ: &str = "The specification is the Rocq text. No TLA+ specification was compared.";
+const OF_ROCQ: &str =
+    "The specification is the Rocq text. No TLA+ specification was compared. The theorem \
+rests on `Witness.v` too, which shows that some constants satisfy the assumptions and that a state \
+other than an initial one is reachable.";
 
 impl RocqText {
     /// What the claims prove about `source`, as one sentence.

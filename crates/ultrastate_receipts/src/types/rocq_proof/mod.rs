@@ -11,6 +11,7 @@
 //! comparison with the TLA+ specification, unless the specification is the Rocq text.
 
 mod rocq_proof_compare;
+mod rocq_proof_compared;
 mod rocq_proof_files;
 
 use std::path::{Path, PathBuf};
@@ -37,6 +38,9 @@ impl RocqProof {
     /// The file of the proof's folder that names the invariant, the properties, the
     /// configurations to compare at and the source.
     pub const LIST: &'static str = "proof.txt";
+    /// The file of the proof's folder that shows, where the specification is written in Rocq, that
+    /// its assumptions can hold and that it takes a step.
+    pub const WITNESS: &'static str = "Witness.v";
     /// The folder of the shared library, from the root, where none is given.
     pub const LIBRARY: &'static str = "rocq/lib";
     /// The list of the axioms a proof may rest on, from the root.

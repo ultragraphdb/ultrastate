@@ -5,6 +5,7 @@
 
 //! The commands of the binary `ultrastate_receipts`, parsed from its arguments.
 
+mod command_gate;
 mod command_names;
 mod command_run;
 mod command_write;
@@ -12,7 +13,7 @@ mod command_write;
 use std::path::{Path, PathBuf};
 
 use crate::utils::paths::join;
-use crate::{Kind, Targets, UsageError};
+use crate::{Kind, RocqGate, Targets, UsageError};
 
 /// How the binary is called.
 pub const USAGE: &str = "\
@@ -32,8 +33,17 @@ usage: ultrastate_receipts <command> [--root DIR] ...
   names model EXAMPLE CONFIG [--core NAME=PATH]
                               the named lines of a receipt of the model CONFIG of EXAMPLE
   names scheduled             the named lines of the receipt of the scheduled models, by row
+  names rocq EXAMPLE          the named lines of what the cases of EXAMPLE's Rocq translation are
+                              computed from: the file sources.txt of their folder
+  gate [FOLDER]... [--only NAME...] [--build DIR] [--cases DIR] [--rocq PROGRAM]
+       [--jobs N] [--memory-mb N] [--seconds N]
+                              prove the Rocq lemmas of each FOLDER that holds a rocq/, or of every
+                              one below the root, and record them; NAME is a lemma, theorem or
+                              comparison; exit 0 proved, 1 not proved, 2 could not run
+  gate --self-test            run the gate on conformance/fixtures/rocq; exit 1 unless it refuses
+                              each error of conformance/refused/rocq.txt
   pins [NAME]...              the commits the root pins, of tla-rs and tlapm unless named
-check, stale and status take --library DIR, the folder of the shared Rocq library, instead of the
+check, stale, status and gate take --library DIR, the folder of the shared Rocq library, instead of the
 root's rocq/lib";
 
 /// The value of one named line of a record that `write named` writes.
@@ -125,6 +135,27 @@ pub enum Command {
         /// The checkout's root.
         root: PathBuf,
     },
+    /// Print the named lines of what the cases of a Rocq translation are computed from.
+    NamesRocq {
+        /// The checkout's root.
+        root: PathBuf,
+        /// The folder that holds the proof's `rocq/`.
+        example: PathBuf,
+        /// The folder of the shared Rocq library, where it is not the root's own.
+        library: Option<PathBuf>,
+    },
+    /// Prove Rocq lemmas and record them.
+    Gate {
+        /// The gate on the checkout.
+        gate: RocqGate,
+        /// The folders that hold a `rocq/`; every one of the checkout when empty.
+        folders: Vec<PathBuf>,
+    },
+    /// Run the Rocq gate on its fixtures.
+    GateSelfTest {
+        /// The gate on the checkout.
+        gate: RocqGate,
+    },
     /// Print the commits the root pins.
     Pins {
         /// The checkout's root.
@@ -163,6 +194,12 @@ impl Command {
                 file: (*file != "-").then(|| path(file)),
             },
             ["names", "scheduled"] => Self::NamesScheduled { root },
+            ["names", "rocq", example] => Self::NamesRocq {
+                root,
+                example: path(example),
+                library,
+            },
+            ["gate", rest @ ..] => command_gate::parse(&root, library, rest, cwd)?,
             ["pins", tools @ ..] => Self::Pins {
                 root,
                 tools: tools.iter().map(|&tool| tool.to_owned()).collect(),
@@ -189,21 +226,7 @@ impl Command {
                 file: path(file),
                 library,
             },
-            ["write", "proof", example, rest @ ..] => {
-                let mut rest = rest.to_vec();
-                let print = take_flag(&mut rest, "--print");
-                let mut modules = Vec::new();
-                while let Some(module) = take_option(&mut rest, "--module")? {
-                    modules.push(module.to_owned());
-                }
-                no_more(&rest)?;
-                Self::WriteProof {
-                    root,
-                    example: path(example),
-                    modules,
-                    print,
-                }
-            }
+            ["write", "proof", example, rest @ ..] => write_proof(root, path(example), rest)?,
             ["write", "named", file, rest @ ..] => {
                 let file = (*file != "-").then(|| path(file));
                 let sources = sources(rest, cwd)?;
@@ -217,6 +240,23 @@ impl Command {
         };
         Ok(command)
     }
+}
+
+/// The command `write proof` of `example`, with the options `rest`.
+fn write_proof(root: PathBuf, example: PathBuf, rest: &[&str]) -> Result<Command, UsageError> {
+    let mut rest = rest.to_vec();
+    let print = take_flag(&mut rest, "--print");
+    let mut modules = Vec::new();
+    while let Some(module) = take_option(&mut rest, "--module")? {
+        modules.push(module.to_owned());
+    }
+    no_more(&rest)?;
+    Ok(Command::WriteProof {
+        root,
+        example,
+        modules,
+        print,
+    })
 }
 
 /// The command `names model` of `example` and `configuration`, with the options `rest`.
@@ -272,10 +312,11 @@ fn take_option<'a>(args: &mut Vec<&'a str>, name: &str) -> Result<Option<&'a str
 /// command reads no Rocq record.
 fn take_library<'a>(args: &mut Vec<&'a str>) -> Result<Option<&'a str>, UsageError> {
     let library = take_option(args, "--library")?;
-    let compares = matches!(args.first(), Some(&("check" | "stale" | "status")))
-        && args[..] != ["stale", "--rows"];
+    let compares = matches!(args.first(), Some(&("check" | "stale" | "status" | "gate")))
+        && args[..] != ["stale", "--rows"]
+        || args.starts_with(&["names", "rocq"]);
     if library.is_some() && !compares {
-        let why = "--library goes with check, stale and status";
+        let why = "--library goes with check, stale, status, gate and names rocq";
         return Err(UsageError::new(why));
     }
     Ok(library)

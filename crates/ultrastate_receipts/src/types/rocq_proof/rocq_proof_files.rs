@@ -48,7 +48,7 @@ impl RocqProof {
         let mut lemmas: BTreeMap<String, String> = BTreeMap::new();
         for path in self.proof_files()? {
             let name = file_name(&path).to_owned();
-            let other = if of_lemma(&path) {
+            let other = if Self::attempt(&path).is_some() {
                 let other = known.get(&name).cloned();
                 let _former = lemmas.insert(name, path.clone());
                 other
@@ -63,6 +63,19 @@ impl RocqProof {
             }
         }
         Ok(())
+    }
+
+    /// The number of the attempt at a lemma that the file at `path` in `rocq/` is: `<n>` directly
+    /// in a folder `out/attempt<n>/`, 0 directly in `hand/`; `None` for a file that proves no
+    /// lemma.
+    pub(crate) fn attempt(path: &str) -> Option<u64> {
+        let (folder, _) = path.rsplit_once('/')?;
+        if folder == "hand" {
+            return Some(0);
+        }
+        let number = folder.strip_prefix("out/attempt")?;
+        let is_number = number.chars().all(|c| c.is_ascii_digit());
+        number.parse().ok().filter(|_| is_number)
     }
 
     /// The source `proof.txt` declares, a TLA+ specification without that file. An error where it
@@ -110,14 +123,4 @@ fn files_with(
 /// The last part of a path.
 fn file_name(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
-}
-
-/// Whether the file at `path` in `rocq/` is one that may prove a lemma: directly in `hand/` or in
-/// a folder `out/attempt<n>/`.
-fn of_lemma(path: &str) -> bool {
-    let Some((folder, _)) = path.rsplit_once('/') else {
-        return false;
-    };
-    let number = folder.strip_prefix("out/attempt").unwrap_or_default();
-    folder == "hand" || (!number.is_empty() && number.chars().all(|c| c.is_ascii_digit()))
 }
