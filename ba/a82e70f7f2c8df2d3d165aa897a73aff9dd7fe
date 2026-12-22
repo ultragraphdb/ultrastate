@@ -1,0 +1,106 @@
+crates/ultrastate_rocq/src/types/invariant/mod.rs
+  s_43e831c6b336f8::t_c4384cd30a7e0a 1-6,8-11,13-42,46-51,53-77
+  s_43e831c6b336f8::t_41d1a42131a5e2 7,12,43-45,52
+crates/ultrastate_rocq/src/types/translation/translation_read.rs
+  s_43e831c6b336f8::t_d169a95443b2f5 63,67-68
+  s_43e831c6b336f8::t_8d258e6fa20901 14,64-65,75-76
+  s_43e831c6b336f8::t_1f4107ebf279cf 77-78,83-103
+  s_43e831c6b336f8::t_fd59843031238a 104-105
+crates/ultrastate_rocq/src/types/proof_files/safety.rs
+  s_43e831c6b336f8::t_6b637037abd3b2 37-38
+  s_43e831c6b336f8::t_49b323ba437420 1-36,39-72,74-81
+  s_43e831c6b336f8::t_1f4107ebf279cf 73
+crates/ultrastate_rocq/src/types/invariant/split.rs
+  s_43e831c6b336f8::t_c4384cd30a7e0a 1-148
+crates/ultrastate_rocq/src/types/printer/mod.rs
+  s_43e831c6b336f8::t_8d258e6fa20901 205
+crates/ultrastate_rocq/src/types/reader/reader_expr.rs
+  s_43e831c6b336f8::t_41d1a42131a5e2 26,30,190-206
+crates/ultrastate_rocq/src/types/proof_files/statement.rs
+  s_43e831c6b336f8::t_49b323ba437420 1-60
+crates/ultrastate_rocq/src/types/ir/ir_map.rs
+  s_43e831c6b336f8::t_8d258e6fa20901 165-198
+crates/ultrastate_rocq/src/types/translation/translation_files.rs
+  s_43e831c6b336f8::t_1f4107ebf279cf 8-9,12-25
+crates/ultrastate_rocq/src/types/schema/definition.rs
+  s_43e831c6b336f8::t_8d258e6fa20901 26-29,35,38-40
+  s_43e831c6b336f8::t_1f4107ebf279cf 30-34,36-37
+rocq/lib/Tactic.v
+  s_43e831c6b336f8::t_c74d1ea13729ac 15-19,36-37,142
+  s_43e831c6b336f8::t_07f4f4157a1b48 21-22,48-49
+  s_43e831c6b336f8::t_50b8c1008ab31f 134-139,143
+  s_43e831c6b336f8::t_1f4107ebf279cf 145-148
+  s_43e831c6b336f8::t_09f012de07cc11 50,67-74
+examples/paxos/paxos_single/rocq/Facts.v
+  s_43e831c6b336f8::t_f4d4b381674e5f 76-80
+  s_43e831c6b336f8::t_6b637037abd3b2 1-75,81-112
+crates/ultrastate_rocq/src/types/generated_file.rs
+  s_43e831c6b336f8::t_49b323ba437420 1-34
+crates/ultrastate_rocq/src/types/mod.rs
+  s_43e831c6b336f8::t_1f4107ebf279cf 8,13
+  s_43e831c6b336f8::t_8d258e6fa20901 9
+crates/ultrastate_rocq/src/types/schema/mod.rs
+  s_43e831c6b336f8::t_8d258e6fa20901 21
+crates/ultrastate_rocq/src/types/spec_file/machine.rs
+  s_43e831c6b336f8::t_d169a95443b2f5 31,34,36,49-79
+  s_43e831c6b336f8::t_149cf77ddc2e04 80
+examples/paxos/paxos_single/rocq/hand/L_SlipInv_5_StartPolling.v
+  s_43e831c6b336f8::t_e1b13e8fa40e0f 10
+  s_43e831c6b336f8::t_08c7f607ebd05b 1-9,11-153
+crates/ultrastate_rocq/src/types/reader/reader_builtin.rs
+  s_43e831c6b336f8::t_41d1a42131a5e2 27-28
+crates/ultrastate_rocq/src/types/proof_files/kind.rs
+  s_43e831c6b336f8::t_49b323ba437420 1-90
+examples/paxos/paxos_single/rocq/hand/P_Consistent.v
+  s_43e831c6b336f8::t_11593556991392 1-80
+crates/ultrastate_rocq/src/bin/rocq_gen.rs
+  s_43e831c6b336f8::t_1f4107ebf279cf 15-22
+crates/ultrastate_rocq/src/types/proof_files/mod.rs
+  s_43e831c6b336f8::t_49b323ba437420 1-120
+crates/ultrastate_rocq/src/types/translation/mod.rs
+  s_43e831c6b336f8::t_1f4107ebf279cf 59-62,82-90
+  s_43e831c6b336f8::t_8d258e6fa20901 17,58
+  s_43e831c6b336f8::t_d1153286b7e08b 91
+crates/ultrastate_rocq/src/types/invariant/typed.rs
+  s_43e831c6b336f8::t_41d1a42131a5e2 1-68
+crates/ultrastate_rocq/src/types/proof_files/lemma.rs
+  s_43e831c6b336f8::t_bd9ba78027e649 108
+  s_43e831c6b336f8::t_1f4107ebf279cf 101-105
+  s_43e831c6b336f8::t_6b637037abd3b2 10-11,20-21,35-39,41,71-86
+  s_43e831c6b336f8::t_49b323ba437420 1-9,12-19,22-34,40,42-70,87-100,106-107,109-120
+crates/ultrastate_rocq/src/lib.rs
+  s_43e831c6b336f8::t_1f4107ebf279cf 13
+crates/ultrastate_rocq/src/types/spec_file/mod.rs
+  s_43e831c6b336f8::t_d169a95443b2f5 8-9,60-62,79,118-124,126
+crates/ultrastate_rocq/src/types/proof_files/crush.rs
+  s_43e831c6b336f8::t_a90f7942fc7709 37,60-62
+  s_43e831c6b336f8::t_07f4f4157a1b48 146-151,270,276-279
+  s_43e831c6b336f8::t_bd9ba78027e649 83,86,287-290,292
+  s_43e831c6b336f8::t_9b66796d7eed5c 237-238,240,255-256
+  s_43e831c6b336f8::t_50b8c1008ab31f 63,275
+  s_43e831c6b336f8::t_1f4107ebf279cf 1-36,38-59,64-82,84-85,87-145,152-168,170-173,175-178,184-236,239,241-254,257-269,271-274,280-286,291,293-300
+  s_43e831c6b336f8::t_15700af15c8f1e 169,174,179-183
+rocq/lib/Finite.v
+  s_43e831c6b336f8::t_1f4107ebf279cf 242-249
+  s_43e831c6b336f8::t_dc6e9611dce4f0 10
+openspec/changes/add-rocq-proof-gate/design.md
+  s_43e831c6b336f8::t_356bb5d97cd69c 53,89,100,103-105
+openspec/changes/add-rocq-proof-gate/specs/rocq_generation/spec.md
+  s_43e831c6b336f8::t_7913046e39bbca 51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "baa82e70f7f2c8df2d3d165aa897a73aff9dd7fe",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
