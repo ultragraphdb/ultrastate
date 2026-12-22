@@ -7,7 +7,7 @@
 
     ULTRASTATE_GENERATOR=target/release/gen scripts/example-explore.py \\
         examples/vsr vsr_views MCVsrClusterViews.cfg [--violates=<claim>] [--record] \\
-        [--seconds=N] [--threads=N] [--cap-mb=N]
+        [--claims=<claim>,...] [--seconds=N] [--threads=N] [--cap-mb=N]
 
 This serves a model too large for tla-rs. The generator checks the obligations; the check binary
 then compares `step` with `Step` on every pair the obligations admit and on those of the first
@@ -15,6 +15,9 @@ then compares `step` with `Step` on every pair the obligations admit and on thos
 
 With `--violates` the model is one that must fail: the script skips the obligations and the
 comparisons, and fails unless the exploration is complete and reports the claim violated.
+
+With `--claims` the exploration must evaluate each claim named. The generator leaves a claim that it
+cannot translate out of the crate and does not fail, and the exploration would pass without it.
 
 With `--record` a run that passes writes `out/<name>.exploration.md`, whose text
 scripts/exploration_record.py gives. It writes nothing and fails when a file it would name changed
@@ -70,12 +73,20 @@ def explore(args, run):
     return reports
 
 
+def lacking(claims, check_crate):
+    """Those of `claims` that the generated check crate does not evaluate."""
+    evaluated = record.claims_of(check_crate)
+    return [claim for claim in claims if claim not in evaluated]
+
+
 def main():
     parser = argparse.ArgumentParser(description="Every state of a further model of an example.")
     parser.add_argument("example", help="the example's folder, from the repository's root")
     parser.add_argument("name", help="the name of the crate to generate")
     parser.add_argument("config", help="its configuration, by file name")
     parser.add_argument("--violates", help="a claim the exploration must find violated")
+    parser.add_argument("--claims", type=lambda names: names.split(","), default=[],
+                        help="claims the exploration must evaluate")
     parser.add_argument("--record", action="store_true", help="write out/<name>.exploration.md")
     parser.add_argument("--seconds", type=int, default=1800)
     parser.add_argument("--threads", type=int)
@@ -88,6 +99,8 @@ def main():
     release = build(generator, args.example, [(args.name, args.config, flags)])
     core = ROOT / args.example / ".receipt" / args.name
     check_crate = core.with_name(f"{args.name}_check")
+    if missing := lacking(args.claims, check_crate):
+        sys.exit(f"the generated crate does not evaluate {', '.join(missing)}")
     if args.record:
         named = depends(args, core)
         if (record.ERRORS, record.CHECKS, record.refused_of(check_crate)) not in named:

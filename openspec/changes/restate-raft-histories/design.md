@@ -106,7 +106,10 @@ covers, and drops kept states that a new one covers, expanded or not. It ends wh
   need not be a shortest path.
 - **`eventually` and `sometimes` properties, fairness and symmetry are refused.** Dropping states loses cycles and examples.
 - **Bounds** on states and time end a run as they end the checker's, and the outcome fails.
-- One thread. The largest run measured took 11 s.
+- **The model may rank its states**, and the search expands the largest rank first. The rank decides only the speed. With
+  two terms and logs of two entries, the number of messages as the rank makes the difference between 519 s, breadth first,
+  and a few seconds: without it most states are expanded before a later one covers them.
+- One thread.
 
 ### D6 Why it is sound for Raft
 

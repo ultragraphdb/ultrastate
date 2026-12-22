@@ -21,10 +21,11 @@ import spec_paths
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
-def manifest(root, names):
-    """The repository's manifest `root` with the crates `names` and their check crates as the
-    members, and each dependency given by a path found from any folder."""
-    members = ", ".join(f'"{name}", "{name}_check"' for name in names)
+def manifest(root, names, others=()):
+    """The repository's manifest `root` with the crates `names`, their check crates and the crates
+    `others` as the members, and each dependency given by a path found from any folder."""
+    members = ", ".join([f'"{name}", "{name}_check"' for name in names]
+                        + [f'"{other}"' for other in others])
     text, replaced = re.subn(r"members = \[.*?\]", f"members = [{members}]", root, count=1,
                              flags=re.DOTALL)
     if replaced != 1:
@@ -69,9 +70,11 @@ def target_folder():
     return pathlib.Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
 
 
-def build(generator, example, crates):
+def build(generator, example, crates, beside=None):
     """Generates and builds `crates`, each a name, a configuration and the generator's flags, in
-    the place of the former content of `.receipt/`; returns the folder of their check binaries."""
+    the place of the former content of `.receipt/`; returns the folder of their check binaries.
+    `beside`, if given, adds further crates to the folder it is called with, and returns their
+    names."""
     folder = ROOT / example / ".receipt"
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir()
@@ -79,7 +82,8 @@ def build(generator, example, crates):
         step(generation(generator, example, name, config, flags), cwd=ROOT)
     root = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
     names = [name for name, _, _ in crates]
-    (folder / "Cargo.toml").write_text(manifest(root, names), encoding="utf-8")
+    others = beside(folder) if beside else ()
+    (folder / "Cargo.toml").write_text(manifest(root, names, others), encoding="utf-8")
     shutil.copy(ROOT / "Cargo.lock", folder)
     scratch = target_folder() / "receipt"
     step(["cargo", "build", "--release", "--workspace"], cwd=folder,

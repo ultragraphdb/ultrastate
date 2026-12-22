@@ -40,5 +40,5 @@ the result is neither a full exploration nor a proof. The search SHALL be compar
 - **THEN** it reports `LeaderCompleteness` violated, with a path
 
 #### Scenario: A declaration that is wrong
-- **WHEN** the control leaves out `leaderLog`
+- **WHEN** the control leaves out the history `applied`
 - **THEN** the comparison with the full exploration fails

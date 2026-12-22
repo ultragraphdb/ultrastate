@@ -28,10 +28,12 @@
 #       vsr-views    two view changes after a recovery
 #       raft-values  two commands, so that entries of one term differ
 #       raft-terms   two terms, with logs of one entry
+#       raft-cover   two terms, with logs of two entries, by a covering search, and its bug
+#       raft-cover-compare     the covering search held to a full exploration of raft-terms' model
 #       raft-sessions-log      one client's two commands, with logs of three entries
 #       raft-reads-terms       two servers, over two terms and two reads
 #       raft-transfer-servers  three servers, over one term
-#       The eight from multi-paxos-ballots on write out/<name>.exploration.md if they pass.
+#       The eight from multi-paxos-ballots on, but for the covering searches, write out/<name>.exploration.md if they pass.
 #
 # THREADS=<n> in the environment sets the threads; every core without it.
 
@@ -44,6 +46,8 @@ SYNOD=examples/paxos/paxos_single
 MULTI_PAXOS=examples/paxos/paxos_multi
 VSR=examples/vsr
 RAFT=examples/raft/raft_core
+# The claims about states that every exploration of Raft evaluates.
+RAFT_CLAIMS=ElectionSafety,LogMatching,LeaderCompleteness,AppliedCommitted,StateMachineSafety
 RAFT_SESSIONS=examples/raft/raft_sessions
 RAFT_READS=examples/raft/raft_reads
 RAFT_TRANSFER=examples/raft/raft_transfer
@@ -76,6 +80,12 @@ modes() {
 explore() {
     generator
     scripts/example-explore.py "$@" ${THREADS_FLAG}
+}
+
+# cover FOLDER NAME CONFIG [FLAG...]: the covering search of a further model of an example.
+cover() {
+    generator
+    scripts/example-cover.py "$@" ${THREADS_FLAG}
 }
 
 # receipt_of VERIFY FOLDER NAME [FLAG...]: the receipt of an example with its bug control.
@@ -135,6 +145,8 @@ ci() {
             generator
             scripts/check-generated.py "${RAFT}"
             modes raft 4000 300 alpha "steps ${first}" "edges ${first}"
+            cargo test --release -p raft_cover
+            check raft-cover
             ;;
         raft-extensions)
             generator
@@ -208,8 +220,18 @@ check() {
                 --record
             ;;
         vsr-views) explore "${VSR}" vsr_views MCVsrClusterViews.cfg --record ;;
-        raft-values) explore "${RAFT}" raft_values MCRaftClusterValues.cfg --record ;;
-        raft-terms) explore "${RAFT}" raft_terms MCRaftClusterTerms1.cfg --record ;;
+        raft-values) explore "${RAFT}" raft_values MCRaftClusterValues.cfg --record \
+            "--claims=${RAFT_CLAIMS}" ;;
+        raft-terms) explore "${RAFT}" raft_terms MCRaftClusterTerms1.cfg --record \
+            "--claims=${RAFT_CLAIMS}" ;;
+        raft-cover)
+            cover "${RAFT}" raft_two_entries MCRaftClusterTerms.cfg
+            cover "${RAFT}" raft_two_entries_bug MCRaftClusterBuggy.cfg \
+                --violates=LeaderCompleteness
+            ;;
+        raft-cover-compare)
+            cover "${RAFT}" raft_terms MCRaftClusterTerms1.cfg --compare --cap-mb=14000
+            ;;
         raft-sessions-log)
             explore "${RAFT_SESSIONS}" raft_sessions_log MCRaftSessionsClusterLog.cfg --record
             ;;
