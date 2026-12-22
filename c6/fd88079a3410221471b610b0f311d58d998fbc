@@ -1,0 +1,31 @@
+openspec/changes/restate-raft-histories/.openspec.yaml
+  s_13416461c8cfe3::t_a223759b0382dc 1-2
+openspec/changes/restate-raft-histories/specs/tla_proofs/spec.md
+  s_13416461c8cfe3::t_3e1a20eb18e140 1-11
+openspec/changes/restate-raft-histories/design.md
+  s_13416461c8cfe3::t_3e1a20eb18e140 1-225
+openspec/changes/restate-raft-histories/specs/protocol_examples/spec.md
+  s_13416461c8cfe3::t_3e1a20eb18e140 1-44
+openspec/changes/restate-raft-histories/proposal.md
+  s_13416461c8cfe3::t_3e1a20eb18e140 1-58
+openspec/changes/restate-raft-histories/specs/ultrastate_sweep/spec.md
+  s_13416461c8cfe3::t_3e1a20eb18e140 1-37
+openspec/changes/restate-raft-histories/tasks.md
+  s_13416461c8cfe3::t_3e1a20eb18e140 1-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c6fd88079a3410221471b610b0f311d58d998fbc",
+  "prompts": {},
+  "sessions": {
+    "s_13416461c8cfe3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "21e4d017-be5e-4229-b8ba-1770623bf7df",
+        "model": "unknown"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
