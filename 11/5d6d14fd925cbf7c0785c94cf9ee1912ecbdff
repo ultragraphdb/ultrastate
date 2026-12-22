@@ -1,0 +1,31 @@
+crates/ultrastate_rocq/Cargo.toml
+  s_43e831c6b336f8::t_663f2a245ab631 19-25
+crates/ultrastate_rocq/tests/bin/mod.rs
+  s_43e831c6b336f8::t_663f2a245ab631 1-6
+crates/ultrastate_rocq/tests/mod.rs
+  s_43e831c6b336f8::t_663f2a245ab631 1-11
+crates/ultrastate_rocq/tests/types/cases/mod.rs
+  s_43e831c6b336f8::t_663f2a245ab631 1-9
+crates/ultrastate_rocq/tests/types/mod.rs
+  s_43e831c6b336f8::t_663f2a245ab631 1-6
+crates/ultrastate_rocq/tests/utils_tests/mod.rs
+  s_43e831c6b336f8::t_663f2a245ab631 1-93
+crates/ultrastate_rocq/tests/utils_tests/rocq.rs
+  s_43e831c6b336f8::t_57531eaea436cd 1-94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "115d6d14fd925cbf7c0785c94cf9ee1912ecbdff",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
