@@ -13,9 +13,11 @@ use crate::utils_tests::Scratch;
 
 const ROOMY: Caps = Caps::new(1024, Duration::from_secs(20));
 
-/// A command that holds 16 MiB or more in one process and then sleeps.
-const HOLD: &str =
-    r#"awk 'BEGIN { s = "a"; while (length(s) < 16777216) s = s s; system("sleep 60") }'"#;
+/// A command in which one process holds 16 MiB, and little more, for `seconds`: `dd` reads one block
+/// of that size, and waits to write it to a pipe that nobody reads.
+fn hold(seconds: u32) -> String {
+    format!("dd if=/dev/zero bs=16777216 count=1 2>/dev/null | sleep {seconds}")
+}
 
 /// The report of `script` alone under `caps`, after which none of its processes is left.
 fn run(folder: &Path, script: &str, caps: Caps) -> JobReport {
@@ -57,7 +59,8 @@ fn a_job_that_ignores_sigterm() {
 #[test]
 fn a_job_above_the_memory_cap() {
     let scratch = Scratch::new();
-    let report = run(scratch.root(), HOLD, Caps::new(12, Duration::from_secs(20)));
+    let caps = Caps::new(12, Duration::from_secs(20));
+    let report = run(scratch.root(), &hold(60), caps);
     assert_eq!(report.end(), JobEnd::MemoryCap);
     assert!(report.peak_mb() >= 12, "{}", report.peak_mb());
 }
@@ -65,15 +68,13 @@ fn a_job_above_the_memory_cap() {
 #[test]
 fn the_memory_of_all_processes_of_a_job_counts_together() {
     let scratch = Scratch::new();
-    let one = run(
-        scratch.root(),
-        "awk 'BEGIN { s = \"a\"; while (length(s) < 16777216) s = s s; system(\"sleep 1\") }'",
-        Caps::new(90, Duration::from_secs(20)),
-    );
+    let caps = Caps::new(60, Duration::from_secs(20));
+    let one = run(scratch.root(), &hold(1), caps);
     assert_eq!(one.end(), JobEnd::Finished(Some(0)), "{} MB", one.peak_mb());
+    assert!(one.peak_mb() >= 16, "{} MB", one.peak_mb());
     // The shell that starts them ends, and they hold the memory in the background.
-    let six = format!("{HOLD} & {HOLD} & {HOLD} & {HOLD} & {HOLD} & {HOLD} & wait");
-    let report = run(scratch.root(), &six, Caps::new(90, Duration::from_secs(20)));
+    let six = format!("{} & ", hold(60)).repeat(6) + "wait";
+    let report = run(scratch.root(), &six, caps);
     assert_eq!(report.end(), JobEnd::MemoryCap, "{} MB", report.peak_mb());
 }
 
