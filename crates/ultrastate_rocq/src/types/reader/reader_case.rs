@@ -52,9 +52,11 @@ impl Reader<'_> {
                 return self.chained(chain, expr, frame);
             }
         }
-        if let Some(other) = other {
-            chain.push((Term::Bool(true), read(self, other, frame)?));
-        }
+        let Some(other) = other else {
+            let what = "a CASE without OTHER, whose value is unknown where no guard holds";
+            return Err(self.refuse(frame, expr, what));
+        };
+        chain.push((Term::Bool(true), read(self, other, frame)?));
         self.chained(chain, expr, frame)
     }
 

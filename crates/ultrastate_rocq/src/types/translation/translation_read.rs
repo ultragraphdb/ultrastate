@@ -43,6 +43,10 @@ pub(super) fn read(rocq: &Path, proof: ProofText) -> Result<Translation, RocqErr
         let what = "a Node that is no record set, or a Message or LocalEvent that is no union of record sets";
         return Err(reader.refuse_def(shape.next(), what));
     };
+    if !matches!(node_ids, Set::Members(..)) {
+        let what = "nodes whose identities are no 0..(k - 1)";
+        return Err(reader.refuse_def(shape.node_ids(), what));
+    }
     check_address(&reader, &shape)?;
     reader.add_arrivals()?;
     let step = reader.module.definition("Step");

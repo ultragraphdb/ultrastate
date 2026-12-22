@@ -149,8 +149,8 @@ pub(crate) fn every_element(a: &Set, b: &Set) -> Term {
     for_each(&x, a, body)
 }
 
-/// `body` for each `x` in `set`; a union is two quantifiers, values are conjuncts, and a set
-/// held as a function a quantifier over its base.
+/// `body` for each `x` in `set`; a union is two quantifiers, values are conjuncts, a part
+/// taken from a set a condition, and a set held as a function a quantifier over its base.
 fn for_each(x: &str, set: &Set, body: Term) -> Term {
     match set {
         Set::Values(values, _) => {
@@ -165,15 +165,24 @@ fn for_each(x: &str, set: &Set, body: Term) -> Term {
                 Box::new(Term::implies(held, body)),
             )
         }
+        Set::Intersection(a, b) => {
+            let held = Term::is_in(Term::name(x), (**b).clone());
+            for_each(x, a, Term::implies(held, body))
+        }
+        Set::Minus(a, b) => {
+            let held = Term::not(Term::is_in(Term::name(x), (**b).clone()));
+            for_each(x, a, Term::implies(held, body))
+        }
+        Set::Filter(y, base, condition) => {
+            let held = condition.replace(y, &Term::name(x));
+            for_each(x, base, Term::implies(held, body))
+        }
         Set::Members(..)
         | Set::Range(..)
         | Set::Nat
         | Set::Int
         | Set::Booleans
         | Set::Enum(_)
-        | Set::Intersection(..)
-        | Set::Minus(..)
-        | Set::Filter(..)
         | Set::Image(..)
         | Set::State(..)
         | Set::Subsets(_)
