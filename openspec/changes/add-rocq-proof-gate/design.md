@@ -176,12 +176,12 @@ Rocq.
 
 ### D8 The theorem
 
-The gate writes a probe that states
+For each property of `proof.txt` the gate writes a probe that states
 
 ```
-Check (safety : forall <constants>, Assumptions <constants> ->
-         forall st, Reachable <constants> st -> <Property> <constants> st).
-Print Assumptions safety.
+Check (<Property>_safe : forall C : Constants, Assumptions ->
+         forall st, Reachable Init Next st -> <Property> st).
+Print Assumptions <Property>_safe.
 ```
 
 with `Assumptions`, `Init`, `Next` and the properties of the compared `Spec.v`, and the shared library's `Reachable`. A
@@ -267,10 +267,14 @@ The equivalence of that Rust and the Rocq follows the check that exists for TLA+
 small sizes, every arm is compared, planted errors must be caught, and `same-but-constants.py` ties the shipped core to the
 checked one. Rocq itself, computing `Step`, is the oracle then.
 
-A specification written in Rocq has the same shape: `Spec.v` in `rocq/` itself, with `Assumptions`, `Init`, `Next` and the
-properties, and lemmas and a theorem by hand. Its `proof.txt` says `source rocq`. The gate checks the theorem as D8 states
-it and makes no comparison, as there is nothing to compare with; the record says that the specification is the Rocq text.
+A specification written in Rocq has the same shape: `rocq/` itself holds `Spec.v`, with `Assumptions`, `Init`, `Next` and
+the properties, the invariant, and `Safety.v`; `hand/` holds the lemmas, under names of their own. Its `proof.txt` says
+`source rocq` and names the properties; it has no `module` and no `configuration`. The gate checks the theorems as D8 states
+them and makes no comparison, as there is nothing to compare with; the record says that the specification is the Rocq text.
 A folder that holds a TLA+ module cannot say so.
+
+Without a comparison nothing refuses contradictory assumptions or a `Next` that never steps, and both prove anything. So
+`Witness.v` must prove that some constants satisfy the assumptions and that a state other than an initial one is reachable.
 
 ## Risks / Trade-offs
 

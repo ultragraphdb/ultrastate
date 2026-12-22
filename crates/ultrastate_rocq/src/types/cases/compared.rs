@@ -161,7 +161,7 @@ fn equal_nodes(
 
 /// The value of each constant at the configuration of `model`, as Rocq writes it, with its
 /// name, in the order of the fields of `Constants`; and whether the assumptions hold.
-fn constants(
+pub(super) fn constants(
     translation: &Translation,
     model: &TlaModel,
 ) -> Result<(Vec<(String, String)>, bool), RocqError> {

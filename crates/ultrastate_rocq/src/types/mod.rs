@@ -7,6 +7,7 @@ pub(crate) mod cases;
 pub(crate) mod doc;
 pub(crate) mod exec_file;
 pub(crate) mod generated_file;
+pub(crate) mod generated_folder;
 pub(crate) mod invariant;
 pub(crate) mod ir;
 pub(crate) mod names;

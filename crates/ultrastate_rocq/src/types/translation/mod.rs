@@ -18,7 +18,7 @@ use std::path::Path;
 use crate::RocqError;
 use crate::types::invariant::Invariant;
 use crate::types::ir::{Set, Term, Ty};
-use crate::types::proof_text::ProofText;
+use crate::types::proof_text::{PROOF_TEXT, ProofText};
 use crate::types::reader::Value;
 use crate::types::schema::Schema;
 
@@ -72,7 +72,7 @@ impl Translation {
     /// A [`RocqError`] for a file that cannot be read, and for a construct without a rule of
     /// translation, with the place where it stands.
     pub fn read(rocq: &Path) -> Result<Self, RocqError> {
-        translation_read::read(rocq, ProofText::read(&rocq.join("proof.txt"))?)
+        translation_read::read(rocq, ProofText::read(&rocq.join(PROOF_TEXT))?)
     }
 
     /// What `proof.txt` says.

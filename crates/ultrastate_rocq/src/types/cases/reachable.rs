@@ -59,7 +59,7 @@ pub(super) fn reachable(
 }
 
 /// The tag of an event that leads from `state` to each next pair of nodes and network.
-fn causes(
+pub(super) fn causes(
     subject: &Subject<'_>,
     state: &State,
     steps: &Steps,
@@ -83,7 +83,7 @@ fn causes(
 }
 
 /// The fingerprint of the nodes and the network of `state`.
-fn print(subject: &Subject<'_>, state: &State) -> Result<u64, RocqError> {
+pub(super) fn print(subject: &Subject<'_>, state: &State) -> Result<u64, RocqError> {
     let pair = [subject.nodes, subject.net].map(|variable| subject.held(state, variable).cloned());
     let [nodes, net] = pair;
     Ok(ValueKey::new(Value::tuple(vec![nodes?, net?]))?.fingerprint())

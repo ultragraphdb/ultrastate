@@ -22,6 +22,7 @@ mod steps;
 mod subject;
 mod table;
 mod text;
+mod trial;
 mod types_of;
 mod written;
 

@@ -12,5 +12,6 @@ mod types;
 pub use errors::RocqError;
 pub use types::cases::{CaseCounts, CaseLimits, Cases};
 pub use types::generated_file::GeneratedFile;
+pub use types::generated_folder::GeneratedFolder;
 pub use types::proof_text::ProofText;
 pub use types::translation::Translation;

@@ -21,7 +21,7 @@
 - [x] 3.1 The invariant split into conjuncts, reshaped as D4 says
 - [x] 3.2 The tactic with the specification's names; the kinds of events; the two attempts; `Safety.v`
 - [x] 3.3 `Facts.v` and `hand/`, and the refusal of a file there that names no lemma
-- [ ] 3.4 The invariant checked on the small models before anything is written
+- [x] 3.4 The invariant checked on the small models before anything is written
 - [ ] 3.5 `rocq_gen` and `rocq_gen --check`; the output for `raft_transfer` proves what the target proves
 
 ## 4. The comparison
