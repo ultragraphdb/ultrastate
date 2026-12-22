@@ -5,6 +5,7 @@
 
 use tla_tools_resolve::{Expr, ExprKind, OpRef};
 
+use super::reader_function::NO_INTEGERS;
 use super::{Frame, Read, Reader, Value};
 use crate::types::ir::{Set, Term, Ty};
 
@@ -23,11 +24,11 @@ impl Reader<'_> {
             ExprKind::Call { def, scope, args } => self.call(*def, scope, args, expr, frame, want),
             ExprKind::Builtin { op, args } => self.builtin(*op, args, expr, frame, want),
             ExprKind::And(items) => {
-                let items = self.booleans(items, frame)?;
+                let items = self.booleans(items, false, frame)?;
                 Ok(Value::Term(Term::and(items), Ty::Bool))
             }
             ExprKind::Or(items) => {
-                let items = self.booleans(items, frame)?;
+                let items = self.booleans(items, true, frame)?;
                 Ok(Value::Term(Term::or(items), Ty::Bool))
             }
             ExprKind::If {
@@ -126,6 +127,9 @@ impl Reader<'_> {
         if let ExprKind::FuncSet { domain, range } = &expr.kind {
             let domain = self.set(domain, frame)?;
             let to = self.set(range, frame)?;
+            if domain.element() != Ty::Int {
+                return Err(self.refuse(frame, expr, NO_INTEGERS));
+            }
             return Ok(Value::Set(Set::Functions(Box::new(domain), Box::new(to))));
         }
         if let ExprKind::Product(items) = &expr.kind {
@@ -164,7 +168,10 @@ impl Reader<'_> {
         frame: &Frame,
     ) -> Read<Value> {
         match (a, b) {
-            (Value::Set(a), Value::Set(b)) => Ok(Value::Set(Set::if_(condition, a, b))),
+            (Value::Set(a), Value::Set(b)) => {
+                self.check_same_elements(&a, &b, expr, frame)?;
+                Ok(Value::Set(Set::if_(condition, a, b)))
+            }
             (Value::Term(a, ty), Value::Term(b, other)) => {
                 let ty = self.common(&ty, &other, expr, frame)?;
                 Ok(Value::Term(Term::if_(condition, a, b), ty))
@@ -187,9 +194,19 @@ impl Reader<'_> {
         })
     }
 
-    /// Each of `items` as a truth value; those after a `FALSE` or a `TRUE` that decides the
-    /// connective are read too.
-    fn booleans(&mut self, items: &[Expr], frame: &Frame) -> Read<Vec<Term>> {
-        items.iter().map(|item| self.boolean(item, frame)).collect()
+    /// Each of `items` as a truth value, up to the first that is known to be `last`, which
+    /// decides the connective: those after it may speak of fields that a message of this tag
+    /// lacks.
+    fn booleans(&mut self, items: &[Expr], last: bool, frame: &Frame) -> Read<Vec<Term>> {
+        let mut read = Vec::new();
+        for item in items {
+            let term = self.boolean(item, frame)?;
+            let is_last = term == Term::Bool(last);
+            read.push(term);
+            if is_last {
+                break;
+            }
+        }
+        Ok(read)
     }
 }

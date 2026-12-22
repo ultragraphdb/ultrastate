@@ -67,8 +67,8 @@ impl Term {
             | Self::AllOf(..)
             | Self::ExistsOf(..)
             | Self::Choose(..)
-            | Self::Card(_)
-            | Self::Majority(_) => self.map_sets(f),
+            | Self::Card(..)
+            | Self::Majority(..) => self.map_sets(f),
         }
     }
 
@@ -135,10 +135,10 @@ impl Term {
             Self::ExistsOf(name.clone(), xs.clone(), set(a, f), boxed(body, f))
         } else if let Self::Choose(x, a, body) = self {
             Self::Choose(x.clone(), set(a, f), boxed(body, f))
-        } else if let Self::Card(a) = self {
-            Self::Card(set(a, f))
-        } else if let Self::Majority(a) = self {
-            Self::Majority(set(a, f))
+        } else if let Self::Card(k, a) = self {
+            Self::Card(boxed(k, f), set(a, f))
+        } else if let Self::Majority(k, a) = self {
+            Self::Majority(boxed(k, f), set(a, f))
         } else {
             self.clone()
         }
@@ -162,13 +162,6 @@ impl Term {
         found
     }
 
-    /// This term with `value` for the variable `name`, which no binder in it binds again.
-    pub(crate) fn replace(&self, name: &str, value: &Term) -> Term {
-        if matches!(self, Self::Name(found) if found == name) {
-            return value.clone();
-        }
-        self.map(&mut |term| term.replace(name, value))
-    }
 }
 
 impl Arm<Term> {

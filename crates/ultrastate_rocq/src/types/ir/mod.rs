@@ -7,10 +7,12 @@
 
 mod ir_build;
 mod ir_map;
+mod ir_replace;
 mod set;
 mod term;
 mod ty;
 
+pub(crate) use ir_replace::fresh;
 pub(crate) use set::Set;
 pub(crate) use term::{Arith, Arm, Term};
 pub(crate) use ty::{Ty, UnionTy};

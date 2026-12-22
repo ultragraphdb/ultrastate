@@ -29,6 +29,9 @@ impl Reader<'_> {
         if let [items, longest] = args
             && self.module.definition_name(def) == "BSeq"
         {
+            if !self.is_bounded_sequences(def) {
+                return Err(self.refuse(frame, expr, "a BSeq other than BoundedSeq's"));
+            }
             let items = self.set(items, frame)?;
             let longest = self.integer(longest, frame)?;
             return Ok(Value::Set(Set::Sequences(
@@ -49,14 +52,25 @@ impl Reader<'_> {
         if self.path.contains(&def) {
             return Err(self.refuse(frame, expr, "a recursive definition"));
         }
-        self.path.push(def);
-        let value = if info.depth > 0 || *scope != Scope::Global {
+        if info.depth > 0 || *scope != Scope::Global {
             self.local(def, scope, args, frame, want)
         } else if info.params.is_empty() {
             self.without_parameters(def, expr, frame)
         } else {
             self.with_parameters(def, args, frame, want)
-        };
+        }
+    }
+
+    /// What the body of `def`, a definition of a module or a `LET`, denotes in its own `frame`.
+    pub(crate) fn body_value(
+        &mut self,
+        def: DefId,
+        frame: &Frame,
+        want: Option<&Ty>,
+    ) -> Read<Value> {
+        let body = self.body(def)?;
+        self.path.push(def);
+        let value = self.value(body, frame, want);
         let _done = self.path.pop();
         value
     }
@@ -78,7 +92,7 @@ impl Reader<'_> {
         let size = self.module.spec().def(def).frame_size;
         let inner = Frame::new(def, size, values?, parent);
         let body = self.body(def)?;
-        let value = self.value(body, &inner, want)?;
+        let value = self.body_value(def, &inner, want)?;
         if args.is_empty() {
             self.shared(def, value, body, &inner)
         } else {
@@ -112,7 +126,7 @@ impl Reader<'_> {
             Value::Term(term, ty) if is_short(&term) => return Ok(Value::Term(term, ty)),
             Value::Term(term, ty) => (term, ty),
             Value::Set(set)
-                if set.base().is_none() || matches!(set, Set::Members(..) | Set::Range(..)) =>
+                if self.base(&set).is_none() || matches!(set, Set::Members(..) | Set::Range(..)) =>
             {
                 return Ok(Value::Set(set));
             }
@@ -131,6 +145,15 @@ impl Reader<'_> {
             return found.is_some_and(|(_, ty)| holds_set(ty));
         }
         matches!(term, Term::OfState(..))
+    }
+
+    /// Whether `def` is `BSeq(S, n) == UNION {[1..k -> S] : k \in 0..n}`, but for its spaces.
+    fn is_bounded_sequences(&self, def: DefId) -> bool {
+        let module = self.module.spec().def(def).module;
+        let body = self.body(def).ok();
+        let text = body.and_then(|body| self.module.text_of(module, body));
+        let signs = text.unwrap_or_default().split_whitespace();
+        signs.collect::<String>() == "UNION{[1..k->S]:k\\in0..n}"
     }
 
     /// Whether `def` is `Range(sq) == {sq[i] : i \in DOMAIN sq}`.

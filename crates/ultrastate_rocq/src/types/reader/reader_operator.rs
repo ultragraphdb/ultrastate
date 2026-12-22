@@ -48,8 +48,12 @@ impl Reader<'_> {
                 truth(Term::Le(Box::new(a), Box::new(b)))
             }
             ("Cardinality", [set]) => {
-                let set = self.set(set, frame)?;
-                integer(Term::Card(Box::new(set)))
+                let read = self.set(set, frame)?;
+                let Some(Set::Members(_, k)) = self.base(&read) else {
+                    let what = "the number of elements of a set that is no subset of 0..(k - 1)";
+                    return Err(self.refuse(frame, set, what));
+                };
+                integer(Term::Card(k, Box::new(read)))
             }
             ("Len", [sequence]) => {
                 let (term, _) = self.sequence(sequence, frame)?;
@@ -95,12 +99,8 @@ fn majority(a: &Term, b: &Term) -> Option<Term> {
     let Term::Arith(Arith::Mul, two, card) = b else {
         return None;
     };
-    let Term::Card(set) = &**card else {
+    let Term::Card(n, set) = &**card else {
         return None;
     };
-    let base = set.base();
-    let Some(Set::Members(_, n)) = &base else {
-        return None;
-    };
-    (**two == Term::Int(2) && **n == *a).then(|| Term::Majority(set.clone()))
+    (**two == Term::Int(2) && **n == *a).then(|| Term::Majority(n.clone(), set.clone()))
 }

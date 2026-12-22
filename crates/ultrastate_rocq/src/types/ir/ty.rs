@@ -39,12 +39,14 @@ pub(crate) enum Ty {
 }
 
 impl Ty {
-    /// Whether both have the same type in Rocq, which knows no domains.
+    /// Whether both are one type. Functions on two sets are of two types, though Rocq, which
+    /// knows no domains, has one for them.
     pub(crate) fn same(&self, other: &Self) -> bool {
         match (self, other) {
-            (Self::Fun(_, a), Self::Fun(_, b)) | (Self::SetOf(a), Self::SetOf(b)) => a.same(b),
-            (Self::Subset(_), Self::Subset(_)) | (Self::Empty, Self::Seq(_) | Self::Empty) => true,
-            (Self::Seq(_), Self::Empty) => true,
+            (Self::Fun(s, a), Self::Fun(t, b)) => s.alike(t) && a.same(b),
+            (Self::SetOf(a), Self::SetOf(b)) => a.same(b),
+            (Self::Subset(a), Self::Subset(b)) => a.alike(b),
+            (Self::Empty, Self::Seq(_) | Self::Empty) | (Self::Seq(_), Self::Empty) => true,
             (Self::Seq(a), Self::Seq(b)) => a.same(b),
             (Self::Tuple(a), Self::Tuple(b)) => {
                 a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.same(y))

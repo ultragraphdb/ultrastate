@@ -46,6 +46,19 @@ impl Lets {
         self.closed.push(start..self.all.len());
     }
 
+    /// `body`, in which the variable `x` is bound, with the definitions that use `x` bound in it:
+    /// those read since `start`.
+    pub(crate) fn bind(&self, start: usize, x: &str, body: Term) -> Term {
+        let is_x = |term: &Term| matches!(term, Term::Name(name) if name == x);
+        let mut bound = body;
+        for (at, (name, term)) in self.all.iter().enumerate().skip(start).rev() {
+            if self.inline(term).any(&is_x) {
+                bound = place_one(&bound, at, name, term);
+            }
+        }
+        bound
+    }
+
     /// The term that a use stands for.
     pub(crate) fn term(&self, place: usize) -> Option<&Term> {
         self.all.get(place).map(|(_, term)| term)
