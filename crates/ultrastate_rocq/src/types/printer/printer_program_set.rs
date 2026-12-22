@@ -191,6 +191,7 @@ fn for_each(x: &str, set: &Set, body: Term) -> Term {
         | Set::Cases(..)
         | Set::Functions(..)
         | Set::Sequences(..)
+        | Set::Tables(_)
         | Set::Elements(..)
         | Set::If(..)
         | Set::Match(..)

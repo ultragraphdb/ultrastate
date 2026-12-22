@@ -5,7 +5,10 @@
 
 /// The modules of the library that a file imports only where it uses them, each with its names.
 /// No name of a specification is one of these.
-const ON_USE: &[(&str, &[&str])] = &[("Sequences", &["len", "elt", "nilb", "d_nil", "d_nil_left"])];
+const ON_USE: &[(&str, &[&str])] = &[
+    ("Sequences", &["len", "elt", "nilb", "d_nil", "d_nil_left"]),
+    ("Tables", &["tabulate", "look", "is_table"]),
+];
 
 /// The beginning of the line that imports the library.
 const IMPORT: &str = "From UltraState Require Import ";

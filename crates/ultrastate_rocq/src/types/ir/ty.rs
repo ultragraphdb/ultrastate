@@ -33,6 +33,8 @@ pub(crate) enum Ty {
     /// A set that a state variable holds.
     SetOf(Box<Ty>),
     Seq(Box<Ty>),
+    /// A function or a subset, of the type given, as a message holds it: the list of its values.
+    Table(Box<Ty>),
     /// `<<>>`, a sequence of any type.
     Empty,
     Tuple(Vec<Ty>),
@@ -47,7 +49,7 @@ impl Ty {
             (Self::SetOf(a), Self::SetOf(b)) => a.same(b),
             (Self::Subset(a), Self::Subset(b)) => a.alike(b),
             (Self::Empty, Self::Seq(_) | Self::Empty) | (Self::Seq(_), Self::Empty) => true,
-            (Self::Seq(a), Self::Seq(b)) => a.same(b),
+            (Self::Seq(a), Self::Seq(b)) | (Self::Table(a), Self::Table(b)) => a.same(b),
             (Self::Tuple(a), Self::Tuple(b)) => {
                 a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.same(y))
             }
@@ -87,6 +89,7 @@ impl Ty {
             | Self::Enum(_)
             | Self::Union(_)
             | Self::Out
+            | Self::Table(_)
             | Self::Empty => false,
         }
     }

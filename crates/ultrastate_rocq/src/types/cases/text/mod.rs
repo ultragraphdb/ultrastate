@@ -10,6 +10,7 @@ mod case_file;
 mod prelude;
 mod writer;
 mod writer_equal;
+mod writer_table;
 
 pub(super) use case_file::CaseFile;
 pub(super) use writer::Writer;

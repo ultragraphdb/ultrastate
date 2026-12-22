@@ -264,6 +264,7 @@ fn is_domain(set: &Set) -> bool {
         | Set::Cases(..)
         | Set::Functions(..)
         | Set::Sequences(..)
+        | Set::Tables(_)
         | Set::Elements(..)
         | Set::If(..)
         | Set::Match(..)

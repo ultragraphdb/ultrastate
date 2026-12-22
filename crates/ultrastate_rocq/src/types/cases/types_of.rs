@@ -17,6 +17,8 @@ const DRAWS: usize = 8;
 /// The records of one tag.
 pub(super) struct Tagged {
     pub(super) tag: String,
+    /// The fields of the records, `tag` among them or not.
+    fields: Vec<Field>,
     pub(super) domain: ValueDomain,
 }
 
@@ -38,6 +40,7 @@ impl<'m> TypesOf<'m> {
         let events = types.event().variants().iter().map(|variant| {
             Ok(Tagged {
                 tag: variant.tag().to_owned(),
+                fields: variant.fields().to_vec(),
                 domain: records(model, variant)?,
             })
         });
@@ -52,6 +55,15 @@ impl<'m> TypesOf<'m> {
                 .map(|variable| variable.ty().clone())
                 .collect(),
         })
+    }
+
+    /// The type of the field `name` of the events of the tag `tag`.
+    pub(super) fn field(&self, tag: &str, name: &str) -> Result<&TlaType, RocqError> {
+        let of_tag = self.events.iter().filter(|event| event.tag == tag);
+        let mut fields = of_tag.flat_map(|event| &event.fields);
+        let found = fields.find(|field| field.name() == name);
+        let refuse = || RocqError::new(&format!("no field {name} of the tag {tag}"), None);
+        Ok(found.ok_or_else(refuse)?.ty())
     }
 
     /// The values of `ty`.

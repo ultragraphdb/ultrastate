@@ -149,7 +149,7 @@ impl<'a> Writer<'a> {
                     parts.collect::<Result<Vec<_>, _>>()?.join(", ")
                 ))
             }
-            Ty::Str | Ty::Out | Ty::Empty => Err(refuse()),
+            Ty::Str | Ty::Out | Ty::Table(_) | Ty::Empty => Err(refuse()),
         }
     }
 
@@ -170,7 +170,12 @@ impl<'a> Writer<'a> {
         let mut parts = vec![constructor.name.clone()];
         for (name, set) in &constructor.fields {
             let held = apply_error(value.apply(&Value::str(name)))?;
-            parts.push(self.value(&set.element(), &held)?);
+            parts.push(match set.element() {
+                Ty::Table(of) => {
+                    self.table(&of, &held, self.types.field(&constructor.tag, name)?)?
+                }
+                ty => self.value(&ty, &held)?,
+            });
         }
         Ok(format!("({})", parts.join(" ")))
     }

@@ -1,0 +1,9 @@
+# What rocq_gen generates the Rocq proof from, and compares the translation at.
+module ParliamentInvariant
+invariant ParliamentInv
+property Consistent
+property OutcomeChosen
+property Ordering
+configuration config/Two.cfg
+configuration config/ThreeBuggy.cfg
+configuration config/TwoNumbers.cfg

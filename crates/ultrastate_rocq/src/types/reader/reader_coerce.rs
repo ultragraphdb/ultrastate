@@ -104,7 +104,9 @@ impl Reader<'_> {
 fn has_other_subset(ty: &Ty) -> bool {
     match ty {
         Ty::Subset(base) => base.element() != Ty::Int,
-        Ty::Fun(_, inner) | Ty::Seq(inner) | Ty::SetOf(inner) => has_other_subset(inner),
+        Ty::Fun(_, inner) | Ty::Seq(inner) | Ty::Table(inner) | Ty::SetOf(inner) => {
+            has_other_subset(inner)
+        }
         Ty::Tuple(types) => types.iter().any(has_other_subset),
         Ty::Int
         | Ty::Bool

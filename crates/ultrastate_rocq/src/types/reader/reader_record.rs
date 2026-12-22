@@ -95,7 +95,7 @@ impl Reader<'_> {
         for (name, set) in &constructor.fields {
             let value = written(fields, name)
                 .ok_or_else(|| self.refuse(frame, expr, &format!("a message without {name}")))?;
-            terms.push(self.typed(value, frame, &set.element())?);
+            terms.push(self.sent(value, frame, &set.element())?);
         }
         let term = Term::Tagged(constructor.name, terms);
         Ok(Value::Term(term, Ty::Union(union)))
@@ -152,7 +152,8 @@ impl Reader<'_> {
         let found = fields.find(|((known, _), _)| known == field);
         let ((_, set), value) = found
             .ok_or_else(|| self.refuse(frame, expr, &format!("no field {field} in {name}")))?;
-        Ok(Value::of(value.clone(), set.element()))
+        let (value, ty) = (value.clone(), set.element());
+        self.taken_out(value, ty, expr, frame)
     }
 }
 

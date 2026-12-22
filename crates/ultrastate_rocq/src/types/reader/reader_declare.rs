@@ -178,10 +178,11 @@ impl Reader<'_> {
             for (name, expr) in record.iter().filter(|(name, _)| *name != "tag") {
                 let set = self.set(expr, frame)?;
                 self.check_elements(&set, expr, frame)?;
-                if union == UnionTy::Message && self.schema.has_function(&set.element()) {
-                    let what = "a message with a field that holds a function or a set";
-                    return Err(self.refuse(frame, expr, what));
-                }
+                let set = if union == UnionTy::Message {
+                    self.message_set(set, expr, frame)?
+                } else {
+                    set
+                };
                 fields.push(((*name).to_owned(), set));
             }
             for text in texts {

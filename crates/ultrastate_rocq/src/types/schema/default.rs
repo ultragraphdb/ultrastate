@@ -38,7 +38,7 @@ impl Schema {
             }
             Ty::Fun(_, to) => Some(Term::Lambda("x".to_owned(), Box::new(self.default_of(to)?))),
             Ty::Subset(_) => Some(Term::Lambda("x".to_owned(), Box::new(Term::Bool(false)))),
-            Ty::Seq(_) => Some(Term::Sequence(Vec::new())),
+            Ty::Seq(_) | Ty::Table(_) => Some(Term::Sequence(Vec::new())),
             Ty::Tuple(types) => {
                 let parts = types.iter().map(|part| self.default_of(part));
                 Some(Term::Tuple(parts.collect::<Option<_>>()?))

@@ -8,6 +8,7 @@
 mod ir_build;
 mod ir_map;
 mod ir_replace;
+mod ir_table;
 mod set;
 mod term;
 mod ty;

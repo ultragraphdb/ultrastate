@@ -40,6 +40,7 @@ impl Printer<'_> {
             Ty::Enum(name) | Ty::Record(name) => Piece::atom(&format!("{name}_eqb")),
             Ty::Union(UnionTy::Message) => Piece::atom("Message_eqb"),
             Ty::Seq(element) => applied(Doc::text("list_eqb"), vec![self.equality(element)]),
+            Ty::Table(of) => applied(Doc::text("list_eqb"), vec![self.equality(&of.at_key())]),
             Ty::Tuple(types) => {
                 let mut pieces = types.iter().map(|part| self.equality(part));
                 let Some(first) = pieces.next() else {

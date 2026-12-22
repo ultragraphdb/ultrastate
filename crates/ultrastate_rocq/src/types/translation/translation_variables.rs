@@ -83,6 +83,7 @@ fn holds_function_set(reader: &Reader<'_>, ty: &Ty) -> bool {
         | Ty::Out
         | Ty::Subset(_)
         | Ty::Seq(_)
+        | Ty::Table(_)
         | Ty::Empty
         | Ty::Tuple(_) => false,
     }

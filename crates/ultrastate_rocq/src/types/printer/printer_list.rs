@@ -80,6 +80,7 @@ impl Printer<'_> {
             | Set::Cases(..)
             | Set::Functions(..)
             | Set::Sequences(..)
+            | Set::Tables(_)
             | Set::Defined(..) => plain(self.refuse("a set that no list holds")),
         }
     }

@@ -103,7 +103,8 @@ impl Reader<'_> {
         }
     }
 
-    /// `old`, the value at the indices, after the update `![k1][k2]... = value`.
+    /// `old`, the value at the indices, after the update `![k1][k2]... = value`. Where the update
+    /// has fewer keys than there are indices, its value is a function of the indices left.
     fn at_updated(
         &mut self,
         old: Value,
@@ -113,15 +114,12 @@ impl Reader<'_> {
         place: (&[Term], &Ty),
     ) -> Read<Value> {
         let (indices, ty) = place;
-        if update.path.len() != indices.len() {
-            return Err(self.refuse(
-                frame,
-                expr,
-                "an EXCEPT that updates a part of a function's value",
-            ));
-        }
+        let Some((given, left)) = indices.split_at_checked(update.path.len()) else {
+            let what = "an EXCEPT that updates a part of a function's value";
+            return Err(self.refuse(frame, expr, what));
+        };
         let (mut conditions, mut to) = (Vec::new(), ty.clone());
-        for (key, index) in update.path.iter().zip(indices) {
+        for (key, index) in update.path.iter().zip(given) {
             let ExceptKey::Apply(args) = key else {
                 return Err(self.refuse(frame, expr, "a field where an index belongs"));
             };
@@ -131,9 +129,13 @@ impl Reader<'_> {
             conditions.push(Term::eq(Ty::Int, index.clone(), self.integer(arg, frame)?));
             to = *next;
         }
-        let inner = frame.with(update.at, old.clone());
-        let new = self.value(&update.value, &inner, Some(&to))?;
-        let new = self.of_type(new, &to, &update.value, frame)?;
+        let new = if left.is_empty() {
+            let inner = frame.with(update.at, old.clone());
+            let new = self.value(&update.value, &inner, Some(&to))?;
+            self.of_type(new, &to, &update.value, frame)?
+        } else {
+            self.at(&update.value, frame, left, &to)?
+        };
         self.branches(Term::and(conditions), new, old, expr, frame)
     }
 }

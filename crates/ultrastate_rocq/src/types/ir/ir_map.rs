@@ -180,6 +180,7 @@ impl Ty {
             Self::Subset(base) => Self::Subset(set(base, f)),
             Self::SetOf(inner) => Self::SetOf(Box::new(inner.map(f))),
             Self::Seq(inner) => Self::Seq(Box::new(inner.map(f))),
+            Self::Table(inner) => Self::Table(Box::new(inner.map(f))),
             Self::Tuple(items) => Self::Tuple(items.iter().map(|item| item.map(&mut *f)).collect()),
             Self::Int
             | Self::Bool
@@ -228,6 +229,7 @@ impl Set {
             Self::Data(term, base) => Self::Data(boxed(term, f), set(base, f)),
             Self::State(term, ty) => Self::State(boxed(term, f), ty.map(f)),
             Self::Subsets(a) => Self::Subsets(set(a, f)),
+            Self::Tables(a) => Self::Tables(set(a, f)),
             Self::Product(sets) => Self::Product(sets.iter().map(|a| a.map(&mut *f)).collect()),
             Self::Sequences(a, k) => Self::Sequences(set(a, f), boxed(k, f)),
             Self::Elements(term, ty) => Self::Elements(boxed(term, f), ty.map(f)),

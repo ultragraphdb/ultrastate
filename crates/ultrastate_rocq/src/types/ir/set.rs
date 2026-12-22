@@ -35,6 +35,8 @@ pub(crate) enum Set {
     Cases(UnionTy, Vec<String>),
     Functions(Box<Set>, Box<Set>),
     Sequences(Box<Set>, Box<Term>),
+    /// The tables of the functions or the subsets of a set.
+    Tables(Box<Set>),
     /// `Range(sq)`: the elements of a sequence.
     Elements(Box<Term>, Ty),
     If(Box<Term>, Box<Set>, Box<Set>),
@@ -67,6 +69,7 @@ impl Set {
             Self::Cases(union, _) => Ty::Union(*union),
             Self::Functions(domain, to) => Ty::Fun(domain.clone(), Box::new(to.element())),
             Self::Sequences(items, _) => Ty::Seq(Box::new(items.element())),
+            Self::Tables(set) => Ty::Table(Box::new(set.element())),
             Self::Match(_, arms, other) => {
                 let mut sets = arms.iter().map(|arm| &arm.body).chain(other.as_deref());
                 let first = sets.find(|set| !set.is_empty());
@@ -113,6 +116,7 @@ impl Set {
             | Self::Cases(..)
             | Self::Functions(..)
             | Self::Sequences(..)
+            | Self::Tables(_)
             | Self::Elements(..)
             | Self::Match(..)
             | Self::Defined(..) => None,

@@ -42,6 +42,7 @@ impl Printer<'_> {
                 );
                 self.proposition(&Term::and(vec![short, each]))
             }
+            Set::Tables(of) => self.is_table(x, of),
             Set::Product(sets) => {
                 let width = sets.len();
                 let parts = sets.iter().enumerate();
@@ -137,6 +138,7 @@ impl Printer<'_> {
             | Set::Cases(..)
             | Set::Functions(..)
             | Set::Sequences(..)
+            | Set::Tables(_)
             | Set::Subsets(_) => self.refuse("a test of a value's type"),
         }
     }

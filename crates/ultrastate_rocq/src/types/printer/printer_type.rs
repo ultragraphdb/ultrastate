@@ -23,6 +23,7 @@ impl Printer<'_> {
             }
             Ty::SetOf(element) => (format!("{} -> Prop", self.operand(element)), true),
             Ty::Seq(element) => (format!("list {}", self.ty(element, true)), true),
+            Ty::Table(of) => (format!("list {}", self.ty(&of.at_key(), true)), true),
             Ty::Tuple(types) => {
                 let first = types.iter().take(1).map(|part| self.operand(part));
                 let rest = types.iter().skip(1).map(|part| self.ty(part, true));

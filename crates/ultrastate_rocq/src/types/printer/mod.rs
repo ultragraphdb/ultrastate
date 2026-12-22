@@ -14,6 +14,7 @@ mod printer_program_set;
 mod printer_proposition;
 mod printer_quantifier;
 mod printer_sequence;
+mod printer_table;
 mod printer_type;
 
 pub(crate) use printer_program::Mentions;

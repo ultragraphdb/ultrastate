@@ -20,6 +20,7 @@ mod reader_function;
 mod reader_operator;
 mod reader_quantifier;
 mod reader_record;
+mod reader_table;
 mod value;
 
 use std::collections::{BTreeSet, HashMap};
