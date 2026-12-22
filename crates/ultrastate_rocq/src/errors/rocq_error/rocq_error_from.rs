@@ -3,12 +3,18 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use ultrastate_tla::{LoadError, SubsetError};
+use ultrastate_tla::{LoadError, OracleError, SubsetError};
 
 use super::RocqError;
 
 impl From<LoadError> for RocqError {
     fn from(error: LoadError) -> Self {
+        Self::new(&error.to_string(), None)
+    }
+}
+
+impl From<OracleError> for RocqError {
+    fn from(error: OracleError) -> Self {
         Self::new(&error.to_string(), None)
     }
 }

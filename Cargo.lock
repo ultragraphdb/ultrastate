@@ -1182,6 +1182,7 @@ dependencies = [
 name = "ultrastate_tla"
 version = "0.1.0"
 dependencies = [
+ "tla-tools-ast",
  "tla-tools-checker",
  "tla-tools-eval",
  "tla-tools-parser",

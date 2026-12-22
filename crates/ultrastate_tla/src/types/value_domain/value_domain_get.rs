@@ -10,7 +10,8 @@ use super::value_domain_kind::Kind;
 
 impl ValueDomain {
     /// The value at `index`; `None` from [`ValueDomain::size`] on.
-    pub(crate) fn get(&self, index: u128) -> Option<Value> {
+    #[must_use]
+    pub fn get(&self, index: u128) -> Option<Value> {
         if index >= self.size {
             return None;
         }

@@ -11,20 +11,20 @@ use crate::{LoadError, TlaModel};
 /// The files a model reads, each with its content.
 pub(crate) type Files = Vec<(PathBuf, Vec<u8>)>;
 
-/// The model the process holds, by its configuration's path, with the files it read, once one
-/// has loaded.
-static HELD: Mutex<Option<(String, Files, TlaModel)>> = Mutex::new(None);
+/// The models the process holds, by the paths of their configurations, with the files they read,
+/// once a load has succeeded: one, or several that order strings alike.
+static HELD: Mutex<Option<(String, Files, Vec<TlaModel>)>> = Mutex::new(None);
 
-/// The model `model`, whose files read as `files`: a clone of the held model when the process
+/// The models `model`, whose files read as `files`: clones of the held ones when the process
 /// holds `model` with these files, and otherwise what `load` returns, held once it succeeds.
 /// `tla-rs` orders strings for the whole process, and every sorted set depends on that order,
-/// so the process refuses another model, and `model` once its files have changed. Loads run one
+/// so the process refuses other models, and `model` once its files have changed. Loads run one
 /// at a time.
 pub(crate) fn load_once(
     model: &str,
     files: Files,
-    load: impl FnOnce() -> Result<TlaModel, LoadError>,
-) -> Result<TlaModel, LoadError> {
+    load: impl FnOnce() -> Result<Vec<TlaModel>, LoadError>,
+) -> Result<Vec<TlaModel>, LoadError> {
     let mut held = HELD.lock().unwrap_or_else(PoisonError::into_inner);
     if let Some((other, other_files, loaded)) = held.as_ref() {
         if other != model {
@@ -43,11 +43,23 @@ pub(crate) fn load_once(
     Ok(loaded)
 }
 
-/// The configuration `config` and every `.tla` file under the folders `library`, which
+/// [`load_once`] of the one model that `load` returns.
+pub(crate) fn load_one(
+    model: &str,
+    files: Files,
+    load: impl FnOnce() -> Result<TlaModel, LoadError>,
+) -> Result<TlaModel, LoadError> {
+    let held = load_once(model, files, || Ok(vec![load()?]))?;
+    held.into_iter()
+        .next()
+        .ok_or_else(|| LoadError::Load(format!("no model {model}")))
+}
+
+/// The configurations `configs` and every `.tla` file under the folders `library`, which
 /// `tla-rs` resolves modules from, with their content, in path order. A file that cannot be
 /// read counts as empty.
-pub(crate) fn files_of(config: &Path, library: &[PathBuf]) -> Files {
-    let mut paths = vec![config.to_path_buf()];
+pub(crate) fn files_of(configs: &[&Path], library: &[PathBuf]) -> Files {
+    let mut paths: Vec<PathBuf> = configs.iter().map(|config| config.to_path_buf()).collect();
     for folder in library {
         modules_under(folder, &mut paths);
     }
