@@ -35,7 +35,13 @@ pub(super) fn text(proof: &Proof<'_>) -> String {
     let domains = domains(proof);
     let domains: Vec<&str> = domains.iter().map(String::as_str).collect();
     let domains = filled("  unfold", &domains, ",", " in *;");
-    out.push_str(&FINISH.replace("DOMAINS", domains.trim_start()));
+    let step = if proof.translation.cluster.is_some() {
+        "Moves"
+    } else {
+        "Take"
+    };
+    let finish = FINISH.replace("DOMAINS", domains.trim_start());
+    out.push_str(&finish.replace("STEP", step));
     out
 }
 
@@ -70,7 +76,7 @@ with crush :=
   saturate; norm; next_state; saturate; norm;
   try solve [ assumption | contradiction | congruence ]; finish.
 (* What the protocol's facts say of the step, before it is unfolded. *)
-Ltac begin_step := facts_first; unfold Assumptions, Moves in *.
+Ltac begin_step := facts_first; unfold Assumptions, STEP in *.
 ";
 
 /// The lemmas that `=` on enumerations and on records of values decides equality.
@@ -174,8 +180,15 @@ fn saturation(proof: &Proof<'_>) -> String {
         unary.push_str(&format!("{sign} {of_state} => idtac"));
         facts.push_str(&format!("{sign} {of_state} _ => idtac"));
     }
+    if sets(proof).next().is_none() {
+        unary = "Ltac is_set R := fail".to_owned();
+        facts = "Ltac is_fact T := fail".to_owned();
+    } else {
+        unary.push_str(" end");
+        facts.push_str(" end");
+    }
     format!(
-        "{unary} end.\n{facts} end.\n\
+        "{unary}.\n{facts}.\n\
          Ltac is_unary R := first [ is_set R | match R with Member _ => idtac end ].\n\
          Ltac sat_facts := first [ sat_core | sat_subset | facts_known | sat_arity is_fact | sat_mp ].\n\
          Ltac saturate := repeat first [ sat_unary is_unary | sat_facts ].\n\
@@ -253,7 +266,10 @@ fn programs(proof: &Proof<'_>) -> Vec<String> {
         }
     }
     names.reverse();
-    names.extend(["upd", "of_message", "to_of"].map(str::to_owned));
+    names.push("upd".to_owned());
+    if proof.translation.cluster.is_some() {
+        names.extend(["of_message", "to_of"].map(str::to_owned));
+    }
     names
 }
 

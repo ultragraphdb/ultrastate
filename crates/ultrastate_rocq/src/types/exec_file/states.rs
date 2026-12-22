@@ -3,14 +3,15 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+use super::single;
 use crate::types::doc::Doc;
 use crate::types::ir::{Set, Term, Ty, UnionTy};
 use crate::types::printer::{Piece, Printer, applied, level};
 use crate::types::reader::Value;
 use crate::types::spec_file::{defined, fields};
-use crate::types::translation::{Translation, Variable};
+use crate::types::translation::{Cluster, Translation, Variable};
 
-/// The states over lists, the initial one, and the successors of one.
+/// The states over lists, the events, the initial state, and the successors of one.
 pub(super) fn text(translation: &Translation, printer: &Printer<'_>) -> String {
     let variables = &translation.variables;
     let items = variables.iter().map(|variable| {
@@ -49,7 +50,10 @@ pub(super) fn text(translation: &Translation, printer: &Printer<'_>) -> String {
         "initX : StateX",
         applied(Doc::text("mkStateX"), initial).doc,
     ));
-    out.push_str(&successors(translation, printer));
+    out.push_str(&match &translation.cluster {
+        Some(cluster) => successors(translation, cluster, printer),
+        None => single::successors(translation),
+    });
     out
 }
 
@@ -89,7 +93,7 @@ fn same(variable: &Variable, printer: &Printer<'_>) -> String {
     format!("({text})")
 }
 
-/// The local events as a list.
+/// The local events of a cluster, or the events of a single machine, as a list.
 fn events(translation: &Translation, printer: &Printer<'_>) -> String {
     let schema = &translation.schema;
     let mut parts = Vec::new();
@@ -122,8 +126,13 @@ fn events(translation: &Translation, printer: &Printer<'_>) -> String {
         }
         parts.push(text);
     }
+    let name = if translation.cluster.is_some() {
+        "local_events"
+    } else {
+        "EventX"
+    };
     format!(
-        "Definition local_events : list Event :=\n  {}.\n\n",
+        "Definition {name} : list Event :=\n  {}.\n\n",
         parts.join(" ++\n  ")
     )
 }
@@ -144,8 +153,8 @@ fn at_indices(variable: &Variable, value: &Value, printer: &Printer<'_>) -> Piec
     )
 }
 
-fn successors(translation: &Translation, printer: &Printer<'_>) -> String {
-    let (nodes, net) = (&translation.nodes, &translation.net);
+fn successors(translation: &Translation, cluster: &Cluster, printer: &Printer<'_>) -> String {
+    let (nodes, net) = (&translation.nodes, &cluster.net);
     let mut next = Vec::new();
     for variable in &translation.variables {
         next.push(if variable.name == *nodes {
@@ -168,7 +177,7 @@ fn successors(translation: &Translation, printer: &Printer<'_>) -> String {
     let rows = vec![
         Doc::text(&format!("let r := Step ({nodes}X sx p) e in")),
         Doc::Line,
-        Doc::text(&format!("if {}", guard(translation))),
+        Doc::text(&format!("if {}", guard(translation, cluster))),
         Doc::Line,
         Doc::text("then ["),
         Doc::indent(vec![Doc::indent(vec![Doc::indent(vec![state])])]),
@@ -180,7 +189,7 @@ fn successors(translation: &Translation, printer: &Printer<'_>) -> String {
         "takeX (p : Z) (e : Event) (sx : StateX) : list StateX",
         Doc::Row(rows),
     );
-    let count = if let Set::Members(_, k) = &translation.node_ids {
+    let count = if let Set::Members(_, k) = &cluster.node_ids {
         printer.program(k)
     } else {
         printer.refuse("nodes whose identities are no 0..(k - 1)")
@@ -193,10 +202,10 @@ fn successors(translation: &Translation, printer: &Printer<'_>) -> String {
 }
 
 /// Whether the step `r` changes the node or sends a message that the network lacks.
-pub(super) fn guard(translation: &Translation) -> String {
+pub(super) fn guard(translation: &Translation, cluster: &Cluster) -> String {
     format!(
         "negb (Node_eqb (node r) ({}X sx p)) ||\n     \
          negb (forallb (fun m => existsb (Message_eqb m) ({}X sx)) (out r))",
-        translation.nodes, translation.net
+        translation.nodes, cluster.net
     )
 }

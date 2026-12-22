@@ -61,11 +61,11 @@ pub(super) fn attempts(proof: &Proof<'_>) -> Vec<GeneratedFile> {
         let assumed: Vec<String> = own.iter().map(|name| format!("{name} st")).collect();
         for kind in &proof.kinds {
             let name = kept(conjunct, kind);
-            let first = step(proof, conjunct, kind, &own, &assumed.join(" -> "));
+            let first = step(conjunct, kind, &own, &assumed.join(" -> "));
             files.push(GeneratedFile::new(&format!("attempt1/{name}.v"), first));
             let mut whole = vec!["Invariant"];
             whole.extend(&all);
-            let second = step(proof, conjunct, kind, &whole, "Invariant st");
+            let second = step(conjunct, kind, &whole, "Invariant st");
             files.push(GeneratedFile::new(&format!("attempt2/{name}.v"), second));
         }
     }
@@ -90,13 +90,7 @@ pub(super) fn attempts(proof: &Proof<'_>) -> Vec<GeneratedFile> {
 
 /// The text of the lemma that a step of the kind `kind` keeps `conjunct`, where the definitions
 /// `known` state what is `assumed`.
-fn step(
-    proof: &Proof<'_>,
-    conjunct: &Conjunct,
-    kind: &Kind,
-    known: &[&str],
-    assumed: &str,
-) -> String {
+fn step(conjunct: &Conjunct, kind: &Kind, known: &[&str], assumed: &str) -> String {
     let mut imports = vec!["Spec", "Terms", "Crush"];
     imports.extend(
         known
@@ -104,17 +98,15 @@ fn step(
             .map(|name| if *name == "Invariant" { "Inv" } else { name }),
     );
     let unfolded = filled("  unfold", known, ",", " in *.");
-    let mut args: String = kind.args.iter().map(|arg| format!(" {arg}")).collect();
-    args.insert(0, 'p');
     format!(
-        "{}Lemma {} : forall C : Constants, Assumptions -> forall st st' {args},\n  \
-         {assumed} ->\n  {} -> {} -> Moves p ({}) st st' -> {} st'.\n\
+        "{}Lemma {} : forall C : Constants, Assumptions -> forall st st'{},\n  \
+         {assumed} ->\n  {} -> {} st st' -> {} st'.\n\
          Proof.\n  intros. begin_step.\n{unfolded}\n  crush.\nQed.\n",
         head(&imports),
         kept(conjunct, kind),
-        proof.is_node,
-        kind.premise,
-        kind.event,
+        kind.args,
+        kind.premises.join(" -> "),
+        kind.step,
         conjunct.name,
     )
 }

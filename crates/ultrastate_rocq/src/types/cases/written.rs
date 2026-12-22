@@ -57,9 +57,14 @@ impl Written<'_> {
     ) -> Result<(), RocqError> {
         let mut file = self.file("start", None);
         let node = self.writer.node().to_owned();
+        let init_node = if self.writer.translation.cluster.is_some() {
+            "InitNode (fst c)"
+        } else {
+            "InitNode"
+        };
         file.define(&self.writer.same_state()?);
         file.define(&format!(
-            "Definition init_node_ok' (c : Z * {node}) : bool := Node_eqb (InitNode (fst c)) (snd c).\n\
+            "Definition init_node_ok' (c : Z * {node}) : bool := Node_eqb ({init_node}) (snd c).\n\
              Definition equal_ok' (c : {node} * {node} * bool) : bool :=\n  \
              let '(a, b, e) := c in if Bool.eqb (Node_eqb a b) e then Bool.eqb (Node_eqb b a) e else false.\n\
              Definition init_ok' (c : list StateX) : bool := same_set' same_state' [initX] c.\n\

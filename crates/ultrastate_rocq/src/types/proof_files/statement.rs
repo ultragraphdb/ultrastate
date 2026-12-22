@@ -9,21 +9,24 @@ use crate::types::printer::level;
 use crate::types::schema::Definition;
 use crate::types::spec_file::{defined, kept_folded, listed, machine};
 
-/// `Terms.v`: a step without its guard, and the definitions that only the invariant uses.
+/// `Terms.v`: a step of a cluster without its guard, and the definitions that only the invariant
+/// uses. A step of a single machine has no guard.
 pub(super) fn terms(proof: &Proof<'_>) -> String {
     let translation = proof.translation;
     let own: Vec<&Definition> = translation.invariant.definitions.iter().collect();
     let mut out = head(&["Spec"]);
     out.push_str("Section Terms.\nContext {C : Constants}.\n");
-    out.push_str("(* A step without its guard, which no lemma needs. *)\n");
-    out.push_str(&defined(
-        "Moves (p : Z) (e : Event) (st st' : State) : Prop",
-        machine::step(translation, proof.printer, &[]),
-    ));
-    out.push_str(
-        "Lemma take_moves : forall p e st st', Take p e st st' -> Moves p e st st'.\n\
-         Proof. intros p e st st' [_ H]. exact H. Qed.\n",
-    );
+    if let Some(cluster) = &translation.cluster {
+        out.push_str("(* A step without its guard, which no lemma needs. *)\n");
+        out.push_str(&defined(
+            "Moves (p : Z) (e : Event) (st st' : State) : Prop",
+            machine::step(translation, cluster, proof.printer, &[]),
+        ));
+        out.push_str(
+            "Lemma take_moves : forall p e st st', Take p e st st' -> Moves p e st st'.\n\
+             Proof. intros p e st st' [_ H]. exact H. Qed.\n",
+        );
+    }
     if !own.is_empty() {
         out.push('\n');
         out.push_str(&listed(proof.printer, &own));

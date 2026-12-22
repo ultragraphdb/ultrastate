@@ -5,11 +5,13 @@
 
 use std::path::{Path, PathBuf};
 
-use ultrastate_tla::{ClusterShape, TlaModule};
+use tla_tools_resolve::{DefId, VarId};
+use ultrastate_tla::{ClusterShape, MachineShape, TlaModule};
 
-use super::Translation;
 use super::configured::Configured;
+use super::translation_machine::machine;
 use super::translation_variables::{read_types, read_variables};
+use super::{Cluster, Translation, Variable};
 use crate::RocqError;
 use crate::types::invariant::Invariant;
 use crate::types::ir::{Set, Term, Ty, UnionTy};
@@ -35,12 +37,53 @@ fn module(rocq: &Path, proof: &ProofText) -> Result<TlaModule, RocqError> {
     Ok(TlaModule::read_with(&root, &library)?)
 }
 
+/// What a specification says of its behaviour: that of a cluster, or that of a single machine.
+pub(super) struct Behaviour {
+    pub(super) cluster: Option<Cluster>,
+    /// The state variable of the nodes, or of the state of a machine.
+    pub(super) nodes: String,
+    /// The constructors of the events that `Next` takes one of beside the messages.
+    pub(super) events: Vec<String>,
+    pub(super) variables: Vec<Variable>,
+}
+
 /// The translation of the specification that `proof` names, in the folder `rocq`.
 pub(super) fn read(rocq: &Path, proof: ProofText) -> Result<Translation, RocqError> {
     let module = module(rocq, &proof)?;
     let configured = Configured::read(rocq, &proof, &module)?;
-    let shape = ClusterShape::read(&module)?;
-    let mut reader = Reader::new(&module, &configured.constants, configured.replaced)?;
+    let (constants, replaced) = (configured.constants, configured.replaced);
+    let (mut reader, behaviour) = if MachineShape::is_in(&module) {
+        let shape = MachineShape::read(&module)?;
+        let mut reader = Reader::new(&module, &constants, replaced)?;
+        let machine = machine(&mut reader, &shape)?;
+        (reader, machine)
+    } else {
+        let shape = ClusterShape::read(&module)?;
+        let mut reader = Reader::new(&module, &constants, replaced)?;
+        let cluster = cluster(&mut reader, &shape)?;
+        (reader, cluster)
+    };
+    let assumptions = assumptions(&mut reader)?;
+    let properties = properties(&mut reader, &proof)?;
+    let schema = reader.schema.clone();
+    let invariant = Invariant::read(&mut reader, proof.invariant())?;
+    Ok(Translation {
+        nodes: behaviour.nodes,
+        cluster: behaviour.cluster,
+        local_events: behaviour.events,
+        assumptions,
+        properties,
+        variables: behaviour.variables,
+        schema,
+        invariant,
+        has_facts: rocq.join("Facts.v").is_file(),
+        by_hand: by_hand(rocq)?,
+        proof,
+    })
+}
+
+/// Reads the cluster of the shape `shape`.
+fn cluster(reader: &mut Reader<'_>, shape: &ClusterShape<'_>) -> Result<Behaviour, RocqError> {
     reader.events = Some(shape.local_events());
     let node_ids = reader.domain(shape.node_ids())?;
     let node = reader.domain(reader.named("Node")?)?;
@@ -56,46 +99,46 @@ pub(super) fn read(rocq: &Path, proof: ProofText) -> Result<Translation, RocqErr
         let what = "nodes whose identities are no 0..(k - 1)";
         return Err(reader.refuse_def(shape.node_ids(), what));
     }
-    check_address(&reader, &shape)?;
+    check_address(reader, shape)?;
     reader.add_arrivals()?;
     let step = reader.module.definition("Step");
     let step = step.ok_or_else(|| reader.refuse_def(shape.action(), "a cluster without Step"))?;
-    let read = reader.require(step, &[node.element(), Ty::Union(UnionTy::Event)])?;
-    if !read_as(&reader, &read).is_some_and(|known| known.result == Ty::Out) {
-        return Err(reader.refuse_def(step, "a Step that gives no [node |-> ..., out |-> ...]"));
-    }
-    read_types(&mut reader)?;
-    check_types(&reader, &shape, &node_ids)?;
+    check_step(reader, step, &node)?;
+    read_types(reader)?;
+    check_types(reader, shape, &node_ids)?;
     reader.is_in_action = true;
-    let variables = read_variables(&mut reader, &shape)?;
+    let variables = read_variables(reader, shape)?;
     reader.is_in_action = false;
-    let assumptions = assumptions(&mut reader)?;
-    let properties = properties(&mut reader, &proof)?;
-    let name_of = |id: usize| {
-        reader
-            .variables
-            .get(id)
-            .map(|(name, _)| name.clone())
-            .unwrap_or_default()
-    };
-    let (nodes, net) = (name_of(shape.nodes().index()), name_of(shape.net().index()));
-    let schema = reader.schema.clone();
-    let invariant = Invariant::read(&mut reader, proof.invariant())?;
-    Ok(Translation {
-        nodes,
-        net,
-        address: shape.address().to_owned(),
-        node_ids,
-        local_events: local_events.clone(),
-        assumptions,
-        properties,
+    Ok(Behaviour {
+        nodes: variable_name(reader, shape.nodes()),
+        cluster: Some(Cluster {
+            net: variable_name(reader, shape.net()),
+            address: shape.address().to_owned(),
+            node_ids,
+        }),
+        events: local_events.clone(),
         variables,
-        schema,
-        invariant,
-        has_facts: rocq.join("Facts.v").is_file(),
-        by_hand: by_hand(rocq)?,
-        proof,
     })
+}
+
+/// The Rocq name of the state variable `id`.
+pub(super) fn variable_name(reader: &Reader<'_>, id: VarId) -> String {
+    let variable = reader.variables.get(id.index());
+    variable.map(|(name, _)| name.clone()).unwrap_or_default()
+}
+
+/// Reads `Step`, the definition `step`, on an element of `node` and an event, and refuses one
+/// that gives another value than the next node with the messages sent.
+pub(super) fn check_step(
+    reader: &mut Reader<'_>,
+    step: DefId,
+    node: &Set,
+) -> Result<(), RocqError> {
+    let read = reader.require(step, &[node.element(), Ty::Union(UnionTy::Event)])?;
+    if read_as(reader, &read).is_some_and(|known| known.result == Ty::Out) {
+        return Ok(());
+    }
+    Err(reader.refuse_def(step, "a Step that gives no [node |-> ..., out |-> ...]"))
 }
 
 /// The definition that `name` stands for in Rocq.
@@ -150,7 +193,7 @@ fn check_address(reader: &Reader<'_>, shape: &ClusterShape<'_>) -> Result<(), Ro
 /// Refuses a variable of the nodes other than a function from their identities to `Node`, and
 /// a network other than a set of messages.
 fn check_types(reader: &Reader<'_>, shape: &ClusterShape<'_>, ids: &Set) -> Result<(), RocqError> {
-    let of = |var: tla_tools_resolve::VarId| reader.variables.get(var.index()).map(|(_, ty)| ty);
+    let of = |var: VarId| reader.variables.get(var.index()).map(|(_, ty)| ty);
     let is_nodes = matches!(of(shape.nodes()),
         Some(Ty::Fun(domain, to)) if domain.alike(ids) && **to == Ty::Record("Node".to_owned()));
     let messages = Ty::SetOf(Box::new(Ty::Union(UnionTy::Message)));

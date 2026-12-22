@@ -6,11 +6,14 @@
 //! A cluster specification with its invariant, read into terms: what every generated file is
 //! printed from.
 
+mod cluster;
 mod configured;
 mod translation_files;
+mod translation_machine;
 mod translation_read;
 mod translation_variables;
 
+pub(crate) use cluster::Cluster;
 pub(crate) use translation_read::module_paths;
 
 use std::path::Path;
@@ -22,7 +25,7 @@ use crate::types::proof_text::{PROOF_TEXT, ProofText};
 use crate::types::reader::Value;
 use crate::types::schema::Schema;
 
-/// A state variable of the cluster.
+/// A state variable.
 #[derive(Clone, Debug)]
 pub(crate) struct Variable {
     pub(crate) name: String,
@@ -35,7 +38,8 @@ pub(crate) struct Variable {
     pub(crate) held: Ty,
     /// The value `Init` gives it at the indices.
     pub(crate) initial: Value,
-    /// The value the action gives it at the indices; none for the nodes and the network.
+    /// The value the action gives it at the indices; none for the nodes, the network
+    /// and the state of a machine.
     pub(crate) update: Option<Value>,
 }
 
@@ -45,13 +49,11 @@ pub struct Translation {
     proof: ProofText,
     pub(crate) schema: Schema,
     pub(crate) variables: Vec<Variable>,
+    /// The state variable of the nodes, or of the state of a single machine.
     pub(crate) nodes: String,
-    pub(crate) net: String,
-    /// The field of a message that names its addressee.
-    pub(crate) address: String,
-    /// The set of the nodes' identities.
-    pub(crate) node_ids: Set,
-    /// The constructors of the local events.
+    /// The network and the nodes' identities; none for a single machine.
+    pub(crate) cluster: Option<Cluster>,
+    /// The constructors of the local events; those of all events of a single machine.
     pub(crate) local_events: Vec<String>,
     /// What the specification assumes of its constants.
     pub(crate) assumptions: Vec<Term>,

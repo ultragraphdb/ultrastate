@@ -10,7 +10,8 @@ use crate::types::printer::{Piece, Printer, level};
 use crate::types::schema::{Body, Constructor, Record};
 use crate::types::translation::Translation;
 
-/// The domains of records, messages and local events as propositions, and the equality of nodes.
+/// The domains of records, messages and events, the local ones of a cluster, as propositions, and
+/// the equality of nodes.
 pub(super) fn text(translation: &Translation, printer: &Printer<'_>) -> String {
     let schema = &translation.schema;
     let mut out = "(* The domains of the fields. *)\n".to_owned();
@@ -34,8 +35,13 @@ pub(super) fn text(translation: &Translation, printer: &Printer<'_>) -> String {
     } else {
         None
     };
+    let name = if translation.cluster.is_some() {
+        "LocalEventOK"
+    } else {
+        "EventOK"
+    };
     out.push_str(&defined(
-        "LocalEventOK (e : Event) : Prop",
+        &format!("{name} (e : Event) : Prop"),
         of_union("e", &events, other, printer),
     ));
     if let Some(node) = schema.record("Node") {
