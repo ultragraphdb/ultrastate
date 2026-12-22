@@ -154,9 +154,17 @@ impl Case {
         (spec, exec)
     }
 
-    /// The text of `Spec.v`.
+    /// The text of `Spec.v`, whether or not `Exec.v` has one.
     pub fn spec(&self) -> String {
-        self.texts().0
+        let translation = self
+            .read()
+            .unwrap_or_else(|error| panic!("{}: {error}", self.name));
+        if translation.exec().is_ok() {
+            return self.texts().0;
+        }
+        translation
+            .spec()
+            .unwrap_or_else(|error| panic!("{}: {error}", self.name))
     }
 
     /// The text of `Exec.v`.
