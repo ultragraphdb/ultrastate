@@ -25,8 +25,9 @@ specification's on every node and event. So the proof holds for the Rust too, pr
 rules below. [`PROOF_TRANSFER.md`](../../../docs/PROOF_TRANSFER.md#beside-rafts-core) gives the argument.
 
 Safe means that no command takes effect twice, that an entry takes effect on every server or on none, and that only an
-old command is ever skipped. All three hold as long as the core gives every server the same entries, which is
-[proved](../raft_core/proof).
+old command is ever skipped. All three hold as long as the core gives every server the same entries. That is the
+core's claim `StateMachineSafety`, which holds in [the models explored](../raft_core/spec/README.md#the-models) and has no
+proof at present.
 
 ## What the calling program must do
 

@@ -13,8 +13,8 @@ The model checker explores a few servers and small bounds. These TLAPS proofs co
 They are about the specification. [`PROOF_TRANSFER.md`](../../../../docs/PROOF_TRANSFER.md#beside-rafts-core) says
 when they hold for a generated crate too.
 
-**Not proved:** that the core keeps the premise. That is `StateMachineSafety`, proved in
-[`../../raft_core/proof`](../../raft_core/proof).
+**Not proved:** that the core keeps the premise. That is `StateMachineSafety` of the [core](../../raft_core), which
+has no proof at present.
 
 ## How it goes
 
@@ -30,5 +30,5 @@ server that applies it. All three claims follow.
 | `RaftSessionsProof` | The invariant, that each event keeps it, and the theorems | 463 |
 
 The proofs rest on the assumption in [`assumptions.txt`](assumptions.txt), which `RaftSessionsAssumptions` lets
-`tla-rs` evaluate, and on TLAPS. [The core's proofs](../../raft_core/proof/README.md#checking-them) are checked in the
-same way and describe it.
+`tla-rs` evaluate, and on TLAPS. [The proof of single-decree
+Paxos](../../../paxos/paxos_single/proof/README.md#checking-them) is checked in the same way and describes it.

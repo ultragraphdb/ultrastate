@@ -30,14 +30,15 @@ Figure 3's five properties and one that ties a server's `commitIndex` to them, e
 | Figure 3, §5.2   | Election Safety: at most one leader is elected in a given term                                   | `ElectionSafety`     | invariant over the history `elected`   |
 | Figure 3, §5.3   | Leader Append-Only: a leader never overwrites or deletes entries in its log                      | `LeaderAppendOnly`   | action property `[][...]_vars`         |
 | Figure 3, §5.3   | Log Matching: two logs with an entry of the same index and term are identical up to that index   | `LogMatching`        | invariant over the servers' logs       |
-| Figure 3, §5.4   | Leader Completeness: an entry committed in a term is in the log of every leader of a higher term | `LeaderCompleteness` | invariant over the histories `committed`, `elected` and `inherited` |
-| §5.3, §5.4.2     | A server applies only committed entries                                                          | `AppliedCommitted`   | invariant over the histories `applied` and `committed` |
+| Figure 3, §5.4   | Leader Completeness: an entry committed in a term is in the log of every leader of a higher term | `LeaderCompleteness` | invariant over `leaderLog`, `elected`, the network and the present leaders' logs |
+| §5.3, §5.4.2     | A server applies only committed entries                                                          | `AppliedCommitted`   | invariant over `applied`, `leaderLog` and the network |
 | Figure 3, §5.4.3 | State Machine Safety: no two servers apply different entries at the same index                  | `StateMachineSafety` | invariant over the history `applied`   |
 
 An entry is committed once the leader of its term has replicated it on a majority, and every entry before it with it
-(§5.3). `committed` records it in that step, the one in which the last server of the majority acknowledges it, whether
-or not the leader ever takes the acknowledgement. `inherited` records the log each leader has at its election, so
-`LeaderCompleteness` also covers a leader that has stepped down or crashed since. `applied` records the entries every
+(§5.3). `IsCommitted` holds from the step in which the last server of the majority acknowledges it, whether or not the
+leader ever takes the acknowledgement. It is derived from the acknowledgements in the network and from `leaderLog`, which
+records every entry that a term's leader held while it led. So `LeaderCompleteness` also covers a leader that has
+stepped down or crashed since. `applied` records the entries every
 server's `commitIndex` passes.
 
 ## State kept across a crash
@@ -100,4 +101,4 @@ with its reason. A departure not listed here is a defect of the model.
 | Leaders respond to the client after the entry is applied | No reply. A client's command is the local event `ClientRequest` | Client interaction (§8) is out of scope |
 | Persistent state is updated on stable storage before responding | A step's new state and its messages are one atomic step | A crash between them is a crash before the step |
 | A crashed server stops; it restarts later | A crash is the event `Restart`; a server that has crashed and not yet restarted is one that takes no event | The cluster may withhold events from a server for any time |
-| Figure 3's histories: "elected", "committed in a given term", "applied" | Four history variables of the cluster: `elected`, each `<<term, server>>` that became leader; `inherited`, each `<<leader's term, index, entry's term, command>>` in a leader's log at its election; `committed`, each `<<index, term, entry's term, command>>` committed in that term; `applied`, each `<<index, entry's term, command>>` a server applied | A server keeps none of them; the properties speak of them |
+| Figure 3's histories: "elected", "committed in a given term", "applied" | Three history variables of the cluster: `elected`, each `<<term, server>>` that became leader; `leaderLog`, each `<<leader's term, index, entry's term, command>>` in a leader's log while it led; `applied`, each `<<index, entry's term, command>>` a server applied. "Committed in a given term" is the operator `IsCommitted` over `leaderLog` and the network | A server keeps none of them; the properties speak of them |

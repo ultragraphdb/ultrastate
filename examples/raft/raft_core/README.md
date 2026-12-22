@@ -9,25 +9,25 @@ From the publication to generated Rust:
    and every departure from the paper.
 2. [`spec/`](spec): the server and cluster specifications in TLA-core, the
    models `tla-rs` checks, and their results.
-3. [`proof`](proof): the TLAPS proofs that the specification is safe for
-   every number of servers, terms and log entries.
-4. [`out`](out): the generated crates, [`raft`](out/raft), the server and its
+3. [`out`](out): the generated crates, [`raft`](out/raft), the server and its
    cluster, and [`raft_check`](out/raft_check), their checks against the
    specification, which write their receipt,
    [`raft.receipt.md`](out/raft.receipt.md).
+4. [`cover`](cover): the search that explores two terms with logs of two entries.
 
-## What is proved of the Rust
+## What is shown
 
-The protocol is proved safe in TLA+ for any size. For each generated crate, we
-check that its step function equals the specification's on every node and event.
-The safety proof therefore holds for the Rust, with no second proof, provided
-the calling program keeps [the stated rules](../../../docs/PROOF_TRANSFER.md#the-other-examples).
+**This specification has no proof at present.** One in Rocq is planned. Until then, its claims are shown for the
+[models explored](spec/README.md#the-models) only, all with three servers, and for no other size.
 
-Safe means the five properties of the paper's Figure 3: for one, no two servers
-ever apply different entries at one index. That a leader is elected or an entry
-committed is not proved. The check covers each crate at the size it was generated for.
-[`PROOF_TRANSFER.md`](../../../docs/PROOF_TRANSFER.md) gives the argument and lists
-what it trusts.
+The claims are the five properties of the paper's Figure 3, for one that no two servers
+ever apply different entries at one index, and that a server applies only committed
+entries. That a leader is elected or an entry committed is not shown.
+
+For the committed crate, we check that its step function equals the specification's on every
+node and event. A proof of the specification will therefore hold for the Rust too, as
+[`PROOF_TRANSFER.md`](../../../docs/PROOF_TRANSFER.md) argues, provided the calling program
+keeps [the stated rules](../../../docs/PROOF_TRANSFER.md#the-other-examples).
 
 ## When a file changes
 

@@ -28,5 +28,5 @@ held the log of that term's leader.
 | `RaftTransferProof` | The invariant, that each event keeps it, and the theorems | 176 |
 
 The proofs rest on the assumption in [`assumptions.txt`](assumptions.txt), which `RaftTransferAssumptions` lets
-`tla-rs` evaluate, and on TLAPS. [The core's proofs](../../raft_core/proof/README.md#checking-them) are checked in the
-same way and describe it.
+`tla-rs` evaluate, and on TLAPS. [The proof of single-decree
+Paxos](../../../paxos/paxos_single/proof/README.md#checking-them) is checked in the same way and describes it.

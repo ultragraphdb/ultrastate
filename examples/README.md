@@ -51,4 +51,4 @@ the receipts and the commands.
 
 Single-decree Paxos comes first, because its Synod protocol is the smallest.
 Multi-Paxos, Viewstamped Replication and Raft follow, on the same network and
-cluster. [Three small specifications](raft) stand beside Raft's core, each with its own proof and crate.
+cluster. [Three small specifications](raft) stand beside Raft's core, each with its own proof and crate. The core itself has no proof at present.
