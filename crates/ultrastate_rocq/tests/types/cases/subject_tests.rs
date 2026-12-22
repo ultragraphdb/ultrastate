@@ -81,31 +81,27 @@ fn test_the_trial_names_the_event_that_breaks_a_conjunct() {
     assert!(refusal.contains("table.first > 0"), "{refusal}");
 }
 
-#[test]
-fn rocq_accepts_a_machine_and_refuses_its_planted_errors() {
-    if !has_rocq("rocq_accepts_a_machine_and_refuses_its_planted_errors") {
-        return;
-    }
-    let scratch = scratch("machine_planted");
-    let lib = compiled_library(&scratch);
-    let rocq = copied_timers(&scratch.join("plain"));
-    let plain = texts(&rocq);
-    let (of_plain, _) = cases(&scratch.join("plain"), &rocq);
-    // An event without fields, and one of the tag of a message.
-    let wider = copied_timers(&scratch.join("wider"));
+/// The table of timers with two more events, one without fields and one of the tag of a message,
+/// in the folder `scratch`; returns its `rocq` folder.
+fn with_more_events(scratch: &Path) -> PathBuf {
+    let wider = copied_timers(scratch);
     let spec = wider.join("../spec/Timers.tla");
     let expire = "    \\cup [tag : {\"Expire\"}, now : Time]\n";
-    let more = format!(
+    let events = format!(
         "{expire}    \\cup [tag : {{\"Reset\"}}]\n    \\cup [tag : {{\"Expired\"}}, slot : Slot]\n"
     );
-    replace_in(&spec, expire, &more);
+    replace_in(&spec, expire, &events);
     let arm = "    [] e.tag = \"Expire\" -> AtTime(s, e.now)\n";
-    let more = format!(
+    let arms = format!(
         "{arm}    [] e.tag = \"Reset\" -> Quiet(InitNode)\n    [] e.tag = \"Expired\" -> Disarmed(s, e.slot)\n"
     );
-    replace_in(&spec, arm, &more);
-    let (of_wider, _) = cases(&scratch.join("wider"), &wider);
+    replace_in(&spec, arm, &arms);
+    wider
+}
 
+/// `plain` with an error planted: a reversed test in `Step`, another `InitNode`, an event missing
+/// from `Spec.v`, and a number in place of a constant.
+fn planted_errors(plain: &(String, String)) -> [(String, String); 4] {
     let step = (
         replaced(&plain.0, "if t <? first s then t", "if first s <? t then t"),
         plain.1.clone(),
@@ -138,6 +134,23 @@ fn rocq_accepts_a_machine_and_refuses_its_planted_errors() {
             "[Expire a1]) (zr 0 1)",
         ),
     );
+    [step, initial, event, bound]
+}
+
+#[test]
+fn rocq_accepts_a_machine_and_refuses_its_planted_errors() {
+    if !has_rocq("rocq_accepts_a_machine_and_refuses_its_planted_errors") {
+        return;
+    }
+    let scratch = scratch("machine_planted");
+    let lib = compiled_library(&scratch);
+    let rocq = copied_timers(&scratch.join("plain"));
+    let plain = texts(&rocq);
+    let (of_plain, _) = cases(&scratch.join("plain"), &rocq);
+    let wider = with_more_events(&scratch.join("wider"));
+    let (of_wider, _) = cases(&scratch.join("wider"), &wider);
+
+    let [step, initial, event, bound] = planted_errors(&plain);
     let planted = [
         ("none", &plain, &of_plain, None),
         ("wider", &texts(&wider), &of_wider, None),
