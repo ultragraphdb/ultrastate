@@ -25,6 +25,8 @@ impl Reader<'_> {
             (Builtin::Eq, [a, b]) => truth(self.equal(a, b, expr, frame)?),
             (Builtin::Neq, [a, b]) => truth(Term::not(self.equal(a, b, expr, frame)?)),
             (Builtin::Not, [a]) => truth(Term::not(self.boolean(a, frame)?)),
+            (Builtin::And, _) => truth(Term::and(self.booleans(args, false, frame)?)),
+            (Builtin::Or, _) => truth(Term::or(self.booleans(args, true, frame)?)),
             (Builtin::Implies, [a, b]) => {
                 let premise = self.boolean(a, frame)?;
                 if premise == Term::Bool(false) {
@@ -102,7 +104,7 @@ impl Reader<'_> {
     /// The elements of `set` that are of the type `ty`, as a set of that type: strings of
     /// another enumeration are elements of the one that `ty` names.
     fn set_of_type(&self, set: Set, ty: &Ty, expr: &Expr, frame: &Frame) -> Read<Set> {
-        if set.is_empty() || *ty == Ty::Empty || set.element().same(ty) {
+        if set.is_empty() || *ty == Ty::Empty || set.element().fits(ty) {
             return Ok(set);
         }
         let known = if let Ty::Enum(name) = ty {

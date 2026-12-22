@@ -72,5 +72,5 @@ Next == \E p \in Server :
           \/ \E e \in LocalEvent : Take(p, e)
           \/ \E m \in net : m.to = p /\ Take(p, m)
 
-Holds == \A p \in Server : nodes[p].term = last[p]
+Holds == TypeOK /\ \A p \in Server : nodes[p].term = last[p]
 =============================================================================

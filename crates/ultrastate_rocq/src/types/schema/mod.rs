@@ -18,7 +18,7 @@ pub(crate) use record::{Field, Record};
 use crate::types::ir::{Set, Term, Ty, UnionTy};
 
 /// The declarations read so far, each after those it uses.
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub(crate) struct Schema {
     /// Each constant with its type.
     pub(crate) constants: Vec<(String, Ty)>,

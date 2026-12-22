@@ -27,3 +27,18 @@ pub(crate) struct Definition {
     /// Whether it speaks of the cluster's state.
     pub(crate) of_state: bool,
 }
+
+impl Definition {
+    /// Whether the body uses the definition `name`.
+    pub(crate) fn mentions(&self, name: &str) -> bool {
+        self.any(&|term| term.is_use_of(name))
+    }
+
+    /// Whether `test` holds of a term in the body.
+    pub(crate) fn any(&self, test: &impl Fn(&Term) -> bool) -> bool {
+        match &self.body {
+            Body::Term(term) => term.any(test),
+            Body::Set(_, set) => set.any(test),
+        }
+    }
+}

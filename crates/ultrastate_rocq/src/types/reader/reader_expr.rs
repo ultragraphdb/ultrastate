@@ -194,18 +194,21 @@ impl Reader<'_> {
         })
     }
 
-    /// Each of `items` as a truth value, up to the first that is known to be `last`, which
-    /// decides the connective: those after it may speak of fields that a message of this tag
-    /// lacks.
-    fn booleans(&mut self, items: &[Expr], last: bool, frame: &Frame) -> Read<Vec<Term>> {
+    /// Each of `items` as a truth value, up to the first that is `decisive` and so decides the
+    /// connective: after `m.tag = "a"`, false for another message, stands a field it lacks.
+    pub(crate) fn booleans(
+        &mut self,
+        items: &[Expr],
+        decisive: bool,
+        frame: &Frame,
+    ) -> Read<Vec<Term>> {
         let mut read = Vec::new();
         for item in items {
             let term = self.boolean(item, frame)?;
-            let is_last = term == Term::Bool(last);
-            read.push(term);
-            if is_last {
-                break;
+            if term == Term::Bool(decisive) {
+                return Ok(vec![term]);
             }
+            read.push(term);
         }
         Ok(read)
     }

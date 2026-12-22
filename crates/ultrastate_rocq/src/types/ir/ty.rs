@@ -55,6 +55,24 @@ impl Ty {
         }
     }
 
+    /// Whether a value of one may be an element of a set of the other: their domains aside,
+    /// and a subset of integers or of tuples aside a set of them.
+    pub(crate) fn fits(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Fun(_, a), Self::Fun(_, b))
+            | (Self::SetOf(a), Self::SetOf(b))
+            | (Self::Seq(a), Self::Seq(b)) => a.fits(b),
+            (Self::Subset(_), Self::Subset(_) | Self::SetOf(_))
+            | (Self::SetOf(_), Self::Subset(_))
+            | (Self::Empty, Self::Seq(_) | Self::Empty)
+            | (Self::Seq(_), Self::Empty) => true,
+            (Self::Tuple(a), Self::Tuple(b)) => {
+                a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.fits(y))
+            }
+            (a, b) => a == b,
+        }
+    }
+
     /// Whether a value holds a function, so that Rocq's `=` tells apart what TLA+ does not.
     /// `of` gives the types of a record's fields.
     pub(crate) fn has_function(&self, of: &impl Fn(&str) -> Vec<Ty>) -> bool {

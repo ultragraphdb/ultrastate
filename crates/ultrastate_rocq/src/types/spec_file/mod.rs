@@ -5,8 +5,8 @@
 
 //! `Spec.v`: the specification in Rocq.
 
-mod domains;
-mod machine;
+pub(crate) mod domains;
+pub(crate) mod machine;
 mod types_of;
 
 pub(crate) use types_of::fields;
@@ -57,13 +57,9 @@ pub(crate) fn text(translation: &Translation) -> Result<String, RocqError> {
     let assumed = printer.proposition(&Term::and(translation.assumptions.clone()));
     out.push(defined("Assumptions : Prop", assumed.at(level::OPEN)));
     out.push("End Machine.\n".to_owned());
-    let opaque: String = plain
-        .iter()
-        .filter(|definition| is_opaque(definition))
-        .map(|definition| format!("Arguments {} : simpl never.\n", definition.name))
-        .collect();
-    if !opaque.is_empty() {
-        out.push(opaque);
+    let folded = kept_folded(&plain);
+    if !folded.is_empty() {
+        out.push(folded);
     }
     printer.finish()?;
     Ok(out.join("\n"))
@@ -99,7 +95,7 @@ pub(crate) fn fill(template: &str, words: &[(&str, &str)]) -> String {
 }
 
 /// Each of `definitions`, with a comment where a module begins.
-fn listed(printer: &Printer<'_>, definitions: &[&Definition]) -> String {
+pub(crate) fn listed(printer: &Printer<'_>, definitions: &[&Definition]) -> String {
     let mut out = String::new();
     let mut module = "";
     for definition in definitions {
@@ -140,8 +136,15 @@ pub(crate) fn definition_text(printer: &Printer<'_>, definition: &Definition) ->
     defined(&head, body.at(level::OPEN))
 }
 
+/// The commands that keep those of `definitions` folded that search a range or divide.
+pub(crate) fn kept_folded(definitions: &[&Definition]) -> String {
+    let opaque = definitions.iter().filter(|item| is_opaque(item));
+    let lines = opaque.map(|item| format!("Arguments {} : simpl never.\n", item.name));
+    lines.collect()
+}
+
 /// Whether the proofs keep `definition` folded: it searches a range or divides.
-fn is_opaque(definition: &Definition) -> bool {
+pub(crate) fn is_opaque(definition: &Definition) -> bool {
     let Body::Term(term) = &definition.body else {
         return false;
     };

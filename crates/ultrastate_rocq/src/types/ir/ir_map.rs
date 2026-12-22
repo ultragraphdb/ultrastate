@@ -161,6 +161,15 @@ impl Term {
         self.each(&mut |term| found = found || term.any(test));
         found
     }
+
+    /// Whether this is a use of the definition `name`.
+    pub(crate) fn is_use_of(&self, name: &str) -> bool {
+        if let Self::Call(used, _) | Self::OfState(used, _) | Self::Name(used) = self {
+            used == name
+        } else {
+            false
+        }
+    }
 }
 
 impl Ty {
