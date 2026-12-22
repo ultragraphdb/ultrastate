@@ -5,16 +5,16 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-17 09:43:50 UTC
+// Generated:  2026-12-22 06:38:00 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/raft_core/spec/RaftServer.tla
-// Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     04b8e772c7e5 (for information)
+// Inputs:     sha256 9a59ae3145cdc2397c57c43232048496dd2ab96c377eb0fb7e87d49c442c85e0
+// Commit:     04b8e772c7e5, uncommitted changes (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/raft_core/spec examples/raft/raft_core/spec/config/MCRaftCluster.cfg examples/raft/raft_core/out
-// Content:    sha256 bfd38015e1dc95a021b23c8b9b68a3acf187299d3c3af615d5bd2449cf416c2f
+// Content:    sha256 1e12aa19f2ffcc1434b8f75706ce889c8abc7c6098c6bff1d571715d035380f8
 
 //! Every value of each type of `raft` with at most 2^16 values that this crate can build, and α
 //! checked over them and against `InitNode`.
@@ -24,7 +24,6 @@ mod entry;
 mod entry_seq1;
 mod entry_seq2;
 mod event;
-mod index_term_term_value_set;
 mod index_term_value_set;
 mod local_event;
 mod message;
@@ -55,7 +54,6 @@ pub(crate) fn alpha_check(oracle: &Oracle) -> AlphaCheck {
     event::check(&mut alpha, oracle);
     term_server_set::check(&mut alpha, oracle);
     term_index_term_value_set::check(&mut alpha, oracle);
-    index_term_term_value_set::check(&mut alpha, oracle);
     index_term_value_set::check(&mut alpha, oracle);
     alpha.values(oracle, ("[Int; 3]", None), 27, &arrays::<_, 3>(1..=3));
     alpha.values(oracle, ("[Int; 3]", None), 27, &arrays::<_, 3>(0..=2));

@@ -19,6 +19,7 @@ members = [
     "examples/paxos/paxos_single/out/paxos_single",
     "examples/paxos/paxos_single/out/paxos_single_check",
     "examples/paxos/paxos_single/scripted",
+    "examples/raft/raft_core/cover",
     "examples/raft/raft_core/out/raft",
     "examples/raft/raft_core/out/raft_check",
     "examples/raft/raft_reads/out/raft_reads",

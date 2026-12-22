@@ -1,9 +1,10 @@
 # Why a Proof Carries Over to the Rust
 
 A model check covers the states of one model, and the comparison of the [last chapter](how-the-comparison-works.md)
-covers one crate. A proof covers more. The repository's TLAPS proofs show that the specifications of all four
-protocols in this book are safe at every size their assumptions allow, which means any number of rounds and log
-entries, and any number of nodes, or any odd number for Viewstamped Replication. This chapter explains why such a
+covers one crate. A proof covers more. The repository's TLAPS proofs show that the specifications of
+single-decree Paxos, Multi-Paxos and Viewstamped Replication are safe at every size their assumptions allow, which means
+any number of rounds and log entries, and any number of nodes, or any odd number for Viewstamped Replication. The
+specification of Raft's core has no such proof at present. This chapter explains why such a
 proof, which speaks only about a TLA+ specification, also holds for a running program built on the generated crate,
 and under which conditions.
 

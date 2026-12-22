@@ -16,6 +16,10 @@ pub mod checker;
 #[cfg(test)]
 mod chooser;
 #[cfg(test)]
+mod covering_report;
+#[cfg(test)]
+mod covering_search;
+#[cfg(test)]
 mod digester;
 #[cfg(test)]
 mod fairness;

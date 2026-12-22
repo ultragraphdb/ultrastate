@@ -28,7 +28,7 @@ rules below. [`PROOF_TRANSFER.md`](../../../docs/PROOF_TRANSFER.md#beside-rafts-
 Safe means that a confirmed read covers every entry that any leader had committed when the read began. This rests on
 four promises of the core: a server's term never falls; a majority has reached the term of a leader; a term has one
 leader, which leads it without a break; and a leader commits at or above all that earlier leaders ever commit.
-[`RaftPromises`](../raft_core/proof/RaftPromises.tla) proves that the core keeps them.
+No proof shows at present that the core keeps them: they are assumptions.
 
 ## What the calling program must do
 

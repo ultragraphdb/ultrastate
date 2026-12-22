@@ -227,6 +227,11 @@ class Explore(Checkout):
         calls = self.writes_nothing("the generator was built with another conformance/refused")
         self.assertEqual(len(calls), 1)
 
+    def test_a_claim_the_crate_does_not_evaluate_is_refused_before_the_run(self):
+        calls = self.writes_nothing("does not evaluate Kept, Lost", "--claims=Safe,Kept,Lost")
+        self.assertEqual(len(calls), 1)
+        self.assertIn("`Safe` and `Agreed` hold", self.recorded("--claims=Safe,Agreed"))
+
     def test_a_missing_module_is_refused_before_the_generation(self):
         (self.root / "e/spec/Node.tla").unlink()
         self.assertEqual(self.writes_nothing("no module Node"), [])

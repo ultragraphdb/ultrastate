@@ -31,6 +31,14 @@ fn each_error_says_what_failed() {
             "the model declares fairness, which a run with symmetry does not check: \
              run it without symmetry",
         ),
+        (
+            SweepError::NotCoverable { property: "p" },
+            "a covering search checks only `always` properties, and \"p\" is none",
+        ),
+        (
+            SweepError::FairnessUnderCovering,
+            "the model declares fairness, which a covering search does not check",
+        ),
         (SweepError::Running, "the run has not been joined"),
         (
             SweepError::Panicked {

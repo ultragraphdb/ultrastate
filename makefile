@@ -57,6 +57,9 @@ help:
 	@echo '                     	if it passes.'
 	@echo '    make check-raft-terms	Explores Raft over two terms, with logs of one entry; writes'
 	@echo '                     	out/raft_terms.exploration.md if it passes.'
+	@echo '    make check-raft-cover	Searches Raft over two terms, with logs of two entries, leaving out'
+	@echo '                     	each state that one with more messages covers.'
+	@echo '    make check-raft-cover-compare	Holds that search to a full exploration of two terms.'
 	@echo '    make receipt-raft-sessions	The same checks on the crates that run a command once; writes'
 	@echo '                     	out/raft_sessions.receipt.md. Likewise receipt-raft-reads (reads without'
 	@echo '                     	a log entry) and receipt-raft-transfer (the handover of leadership).'
@@ -151,6 +154,14 @@ check-raft-values:
 .PHONY: check-raft-terms
 check-raft-terms:
 	@scripts/examples.sh check raft-terms
+
+.PHONY: check-raft-cover
+check-raft-cover:
+	@scripts/examples.sh check raft-cover
+
+.PHONY: check-raft-cover-compare
+check-raft-cover-compare:
+	@scripts/examples.sh check raft-cover-compare
 
 .PHONY: check-raft-sessions-log
 check-raft-sessions-log:

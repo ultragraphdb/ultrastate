@@ -5,23 +5,23 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-17 09:43:50 UTC
+// Generated:  2026-12-22 06:38:00 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/raft_core/spec/RaftServer.tla
-// Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     04b8e772c7e5 (for information)
+// Inputs:     sha256 9a59ae3145cdc2397c57c43232048496dd2ab96c377eb0fb7e87d49c442c85e0
+// Commit:     04b8e772c7e5, uncommitted changes (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/raft_core/spec examples/raft/raft_core/spec/config/MCRaftCluster.cfg examples/raft/raft_core/out
-// Content:    sha256 f51eeef8962835ebdd0d5500c150889584a8f12a17059b36d6e0a0782e1d4a99
+// Content:    sha256 e891ee3def9bf4a715aa18537f6bb43b2f031e8c9d09d72b254990c6f2d9e2ca
 
 //! The operators of RaftServer.tla that `step` and `init_node` call.
 
 use crate::{
-    at, bit, bits, card, narrow, witness, EntrySeq1, EntrySeq2, IndexTermTermValueSet,
-    IndexTermValueSet, Message, MessageCase, MessageSeq2, MessageSet, Node, NodeOut, Role, Set,
-    TermIndexTermValueSet, INDEX, MAX_LOG, N, NIL, SERVER,
+    at, bit, card, narrow, witness, EntrySeq1, EntrySeq2, IndexTermValueSet, Message, MessageCase,
+    MessageSeq2, MessageSet, Node, NodeOut, Role, Set, TermIndexTermValueSet, INDEX, MAX_LOG, N,
+    NIL, SERVER, VALUE,
 };
 
 /// From `IsMajority` (RaftServer.tla:71).
@@ -237,73 +237,19 @@ pub fn init_node(p: i32) -> Node {
     }
 }
 
-/// From `Inherits` (RaftCluster.tla:55), as `TermIndexTermValueSet`.
-pub(crate) fn inherits_term_index_term_value_set(new: Node) -> TermIndexTermValueSet {
-    (1..=new.log.len()).fold(TermIndexTermValueSet::EMPTY, |acc, i| {
+/// From `LogOf` (RaftCluster.tla:45), as `TermIndexTermValueSet`.
+pub(crate) fn log_of_term_index_term_value_set(s: Node) -> TermIndexTermValueSet {
+    (1..=s.log.len()).fold(TermIndexTermValueSet::EMPTY, |acc, i| {
         acc.with((
-            i32::from(new.current_term),
+            i32::from(s.current_term),
             i,
-            i32::from(new.log.item(i).term),
-            i32::from(new.log.item(i).val),
+            i32::from(s.log.item(i).term),
+            i32::from(s.log.item(i).val),
         ))
     })
 }
 
-/// From `Ack` (RaftCluster.tla:35).
-pub(crate) fn ack(l: i32, q: i32, t: i32, k: i32) -> Message {
-    Message(MessageCase::AppendEntriesResponse {
-        to: narrow(l),
-        from: narrow(q),
-        term: narrow(t),
-        success: true,
-        match_index: narrow(k),
-    })
-}
-
-/// From `Acknowledged` (RaftCluster.tla:41).
-pub(crate) fn acknowledged(msgs: MessageSet, out: MessageSeq2, l: i32, t: i32, i: i32) -> Set {
-    SERVER
-        .iter()
-        .copied()
-        .filter(|&q| {
-            (i..=MAX_LOG).any(|k| {
-                msgs.contains(ack(l, q, t, k))
-                    || (1..=out.len()).any(|j| out.item(j) == ack(l, q, t, k))
-            })
-        })
-        .fold(0, |acc, x| acc | bit(x))
-}
-
-/// From `Replicated` (RaftCluster.tla:48).
-pub(crate) fn replicated(new: Node, msgs: MessageSet, out: MessageSeq2, i: i32) -> bool {
-    (i32::from(new.log.item(i).term) == i32::from(new.current_term))
-        && SERVER.iter().copied().any(|l| {
-            is_majority(bit(l) | acknowledged(msgs, out, l, i32::from(new.current_term), i))
-        })
-}
-
-/// From `NewlyCommitted` (RaftCluster.tla:58), as `IndexTermTermValueSet`.
-pub(crate) fn newly_committed_index_term_term_value_set(
-    new: Node,
-    msgs: MessageSet,
-    out: MessageSeq2,
-) -> IndexTermTermValueSet {
-    bits(
-        (1..=new.log.len())
-            .filter(|&j| (j..=new.log.len()).any(|k| replicated(new, msgs, out, k)))
-            .fold(0, |acc, x| acc | bit(x)),
-    )
-    .fold(IndexTermTermValueSet::EMPTY, |acc, i| {
-        acc.with((
-            i,
-            i32::from(new.current_term),
-            i32::from(new.log.item(i).term),
-            i32::from(new.log.item(i).val),
-        ))
-    })
-}
-
-/// From `NewlyApplied` (RaftCluster.tla:62), as `IndexTermValueSet`.
+/// From `NewlyApplied` (RaftCluster.tla:60), as `IndexTermValueSet`.
 pub(crate) fn newly_applied_index_term_value_set(old: Node, new: Node) -> IndexTermValueSet {
     ((i32::from(old.commit_index) + 1)..=i32::from(new.commit_index)).fold(
         IndexTermValueSet::EMPTY,
@@ -315,4 +261,35 @@ pub(crate) fn newly_applied_index_term_value_set(old: Node, new: Node) -> IndexT
             ))
         },
     )
+}
+
+/// From `Ack` (RaftCluster.tla:38).
+pub(crate) fn ack(l: i32, q: i32, t: i32, k: i32) -> Message {
+    Message(MessageCase::AppendEntriesResponse {
+        to: narrow(l),
+        from: narrow(q),
+        term: narrow(t),
+        success: true,
+        match_index: narrow(k),
+    })
+}
+
+/// From `Replicated` (RaftCluster.tla:50).
+pub(crate) fn replicated(logs: TermIndexTermValueSet, msgs: MessageSet, t: i32, k: i32) -> bool {
+    VALUE.iter().copied().any(|v| logs.contains((t, k, t, v)))
+        && SERVER.iter().copied().any(|l| {
+            is_majority(
+                bit(l)
+                    | SERVER
+                        .iter()
+                        .copied()
+                        .filter(|&q| (k..=MAX_LOG).any(|j| msgs.contains(ack(l, q, t, j))))
+                        .fold(0, |acc, x| acc | bit(x)),
+            )
+        })
+}
+
+/// From `IsCommitted` (RaftCluster.tla:57).
+pub(crate) fn is_committed(logs: TermIndexTermValueSet, msgs: MessageSet, t: i32, i: i32) -> bool {
+    (i..=MAX_LOG).any(|k| replicated(logs, msgs, t, k))
 }

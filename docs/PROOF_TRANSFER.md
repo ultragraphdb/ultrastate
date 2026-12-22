@@ -6,7 +6,8 @@ fact, and what remains trusted. It is written to be attacked. Each step names th
 look at.
 
 The argument is written out for single-decree Paxos. [The other examples](#the-other-examples) says what
-changes for Multi-Paxos, Raft and Viewstamped Replication, whose specifications are proved safe too.
+changes for Multi-Paxos and Viewstamped Replication, whose specifications are proved safe too, and for Raft, whose
+specification has no proof at present.
 
 ## The claim
 
@@ -327,12 +328,13 @@ a second one. Delete such a pod only once its machine is known to be off.
 
 ## The other examples
 
-The same theorem holds for a crate of each other example, with its own claims in place of `Consistent` and
-`OutcomeChosen`:
+The same theorem holds for a crate of Multi-Paxos and of Viewstamped Replication, with its own claims in place of
+`Consistent` and `OutcomeChosen`. **For Raft, A is missing**: its specification has no proof at present, so nothing
+follows yet for its crate beyond the models explored. The rest of its column is what the theorem will need:
 
 | | Multi-Paxos | Raft | Viewstamped Replication |
 |---|---|---|---|
-| **A**, the specification is safe | [proof](../examples/paxos/paxos_multi/proof) | [proof](../examples/raft/raft_core/proof) | [proof](../examples/vsr/proof) |
+| **A**, the specification is safe | [proof](../examples/paxos/paxos_multi/proof) | none at present | [proof](../examples/vsr/proof) |
 | The crate's constants must satisfy | `N ≥ 1`, naturals, `Buggy = FALSE` | `N ≥ 1`, naturals, `Buggy = FALSE` | `N` odd, naturals, `DiskView = TRUE`, `Buggy = FALSE` |
 | A restart is the event | `Event::forget()` | `Event::restart()` | `Event::crash()` |
 | Stored fields (rule 4) | `outcome`, `last_tried`, `next_bal`, `prev_bal`, `prev_dec` | `current_term`, `voted_for`, `log` | `view`, `nonce` |
@@ -340,7 +342,7 @@ The same theorem holds for a crate of each other example, with its own claims in
 
 **Lemmas 1 to 3 need no change.** Lemmas 1 and 2 speak of any specification that `gen` accepts, and each
 example's check crate runs the same two checks, `alpha` and `obligation_steps`. Lemma 3 is the theorem
-`TypesHold` of each proof.
+`TypesHold` of each proof; for Raft it is open.
 
 **Lemma 4 needs one fact about the restart event:** the node it gives, and the messages it sends, depend only
 on the node's number and its stored fields. The specifications show it. `Forget` and `Restart` keep the
@@ -380,10 +382,9 @@ theorem holds for each, with its own claims:
 
 **Lemma 4** holds: `Restart` gives `InitNode(p)`, which depends on the node's number only, and sends nothing.
 
-**Where two proofs meet.** The core is proved to keep what the other two rely on: `StateMachineSafety` for `raft_sessions`,
-and `RaftKeepsPromises` for `raft_reads`. No machine checks that the two sides say the same. `agreed` in
-`RaftSessionsCluster` and `StateMachineSafety`, and `Promised` in `RaftReadsFresh` and `Kept` in `RaftPromises`, are to be
-compared by eye. They are a few lines each. And the program has to carry each report from one crate to the other, as
+**What the core must keep.** `raft_sessions` relies on the core's `StateMachineSafety`, which `agreed` in
+`RaftSessionsCluster` states, and `ReadsAreFresh` of `raft_reads` on the four promises that `Promised` in `RaftReadsFresh`
+states. Neither is proved of the core at present: for the program as a whole they are assumptions. And the program has to carry each report from one crate to the other, as
 the further rules say.
 
 ## What is trusted

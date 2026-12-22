@@ -15,6 +15,10 @@
 //! taken, or [`SweepError::Bounded`] naming the bound. No run ends because
 //! each property has a discovery.
 //!
+//! A model too large for a full run, some of whose states stand for others, is a [`Covering`]
+//! model: a [`CoveringSearch`] leaves the covered states out and names the properties that its
+//! result covers.
+//!
 //! A concurrent history is checked against a [`SequentialSpec`] by a
 //! [`LinearizabilityTester`].
 //!
@@ -44,16 +48,16 @@ mod utils;
 
 pub use errors::{ExploreError, SweepError};
 pub use traits::{
-    ConsistencyTester, Digest, ExpansionObserver, KeptInArena, Model, Representative, Scenario,
-    SequentialSpec,
+    ConsistencyTester, Covering, Digest, ExpansionObserver, KeptInArena, Model, Representative,
+    Scenario, SequentialSpec,
 };
 #[cfg(all(unix, target_pointer_width = "64"))]
 pub use types::Arena;
 pub use types::{
-    ActionClass, Asked, Bound, Bounds, Checker, CheckerBuilder, Chooser, Condition, Decision,
-    Digester, DiscoveryClassification, Expectation, ExploreReport, Fairness, Fault, Kept, Kind,
-    LinearizabilityTester, NoObserver, Path, Prng, Property, Receipt, Replayed, Script, Seen,
-    Stepped, Strength, SEEN_MOST,
+    ActionClass, Asked, Bound, Bounds, Checker, CheckerBuilder, Chooser, Condition, CoveringReport,
+    CoveringSearch, Decision, Digester, DiscoveryClassification, Expectation, ExploreReport,
+    Fairness, Fault, Kept, Kind, LinearizabilityTester, NoObserver, Path, Prng, Property, Receipt,
+    Replayed, Script, Seen, Stepped, Strength, SEEN_MOST,
 };
 pub use utils::explore::{explore, explore_cloned, explore_replayed};
 pub use utils::replay::replay;

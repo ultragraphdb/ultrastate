@@ -5,21 +5,21 @@
 //
 // GENERATED CODE. DO NOT EDIT: changes are lost when the file is generated again.
 //
-// Generated:  2026-12-17 09:43:50 UTC
+// Generated:  2026-12-22 06:38:00 UTC
 // Generator:  ultrastate_codegen 0.1.0 (gen)
 // Parser:     tla-rs f1f6c668965d
 // Source:     examples/raft/raft_core/spec/RaftServer.tla
-// Inputs:     sha256 f0fb82a68d2ee5c7946a15b5b8c87497a6c7cd092f443f5d2d380f1fc6a03b10
-// Commit:     04b8e772c7e5 (for information)
+// Inputs:     sha256 9a59ae3145cdc2397c57c43232048496dd2ab96c377eb0fb7e87d49c442c85e0
+// Commit:     04b8e772c7e5, uncommitted changes (for information)
 // Model:      N = 3, MaxTerm = 1, MaxLog = 2, MaxValue = 0, Buggy = FALSE
 // Obligations: checked, budget 200000000
 // Command:    gen --multiple_out_files --check_crate --folder_out_name=raft examples/raft/raft_core/spec examples/raft/raft_core/spec/config/MCRaftCluster.cfg examples/raft/raft_core/out
-// Content:    sha256 5b5349a7c25e1cb0d082375b444db179e3a962cc609c527882201b63dd96c4f1
+// Content:    sha256 d79cf76150643ac84baf104a9b9baea42015a49edf9272b8ada3c827048ebcc4
 
 //! The type `TermIndexTermValueSet`.
 
 /// The subsets of `0..1 \X 0..2 \X 0..1 \X 0..0`, as a bitset: bit `i` holds the element numbered
-/// `i`. `TypeOK` types `inherited` with them (RaftCluster.tla:68).
+/// `i`. `TypeOK` types `leaderLog` with them (RaftCluster.tla:66).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct TermIndexTermValueSet {
     /// The bits, `16` to a word.

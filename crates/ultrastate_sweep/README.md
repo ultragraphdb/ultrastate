@@ -37,6 +37,34 @@ println!("{receipt}"); // states=…, events=…, steps=…, depth=…, sec=…
 - `assert_properties`, `assert_any_discovery`, `assert_no_discovery` and
   `assert_discovery` return `Result`s instead of panicking.
 
+## A covering search
+
+Where more of something never takes a step away, such as messages in a network that keeps them all, a state with more
+of it can do all that a state with less can. `CoveringSearch` keeps only the states that no other state covers, and
+expands no other.
+
+```rust,ignore
+let report = CoveringSearch::new(model).max_states(n).timeout(limit).run()?;
+println!("{report}"); // kept=…, visited=…, …; the properties covered, not covered and violated
+```
+
+The model says what covers what, by the trait `Covering`: `control`, the part of a state that must be equal; `covers`, the
+order on the rest; and `preserved`, the names of the `always` properties for which the search is enough. It may give a
+`rank`: the search expands the largest rank first, which changes its speed and not its result. The search is sound
+under three conditions, which it does not check:
+
+- **Order.** `covers` is reflexive and transitive.
+- **Step.** If one state covers another, each step of the other has a step of the first that leads to a covering state.
+- **Preserved.** If a state violates a property that `preserved` names, so does each state that covers it.
+
+To test them, explore a model small enough in full, and compare: each reachable state must be covered by a kept one, and
+each kept one reachable. [Raft's comparison](../../examples/raft/raft_core/cover) does so.
+
+What it does not show: the report names each `always` property that `preserved` leaves out as not covered, and a run without
+a violation says nothing of it. The search refuses a model with a `sometimes` or an `eventually` property
+(`SweepError::NotCoverable`) or with fairness (`SweepError::FairnessUnderCovering`), since a state left out may hold the
+only example or close the only loop. A bound ends the run as `SweepError::Bounded`.
+
 ## Exploring a world
 
 Beside the `Model` engine, which holds each state as a value, the crate

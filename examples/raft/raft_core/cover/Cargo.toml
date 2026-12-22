@@ -1,0 +1,23 @@
+[package]
+name = "raft_cover"
+description = "Raft's generated cluster explored by a covering search, which leaves out each state that another with more messages covers"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license = "Apache-2.0"
+publish = false
+autotests = false
+
+[[test]]
+name = "raft_cover_tests"
+path = "tests/mod.rs"
+
+# scripts/example-cover.py builds this crate against the crates of a further model: it gives the
+# next two lines the path and the package of those crates.
+[dependencies]
+raft = { path = "../out/raft" }
+raft_check = { path = "../out/raft_check" }
+ultrastate_sweep.workspace = true
+
+[lints]
+workspace = true

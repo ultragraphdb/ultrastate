@@ -22,8 +22,8 @@
 # yields a plausible receipt rather than a crash. Of the model checker, the
 # frontier (the threads' loop and the pool that shares work), the
 # fingerprints and the set of states generated, the bounds, the counts of
-# the receipt, paths and discoveries, the checks after the search, and the
-# linearizability tester. Of the exploration of a world, the walk, its copies and
+# the receipt, paths and discoveries, the checks after the search, the
+# covering search and its report, and the linearizability tester. Of the exploration of a world, the walk, its copies and
 # the arena they live in, the merge by digest and its audit, the bounds and
 # budgets, the replays and the shortest list.
 #
@@ -63,6 +63,8 @@ examine_globs = [
     "crates/ultrastate_sweep/src/types/bounds/mod.rs",
     "crates/ultrastate_sweep/src/types/checker/*.rs",
     "crates/ultrastate_sweep/src/types/checker_builder/*.rs",
+    "crates/ultrastate_sweep/src/types/covering_report/*.rs",
+    "crates/ultrastate_sweep/src/types/covering_search/*.rs",
     "crates/ultrastate_sweep/src/types/discovery_classification.rs",
     "crates/ultrastate_sweep/src/types/expectation.rs",
     "crates/ultrastate_sweep/src/types/explore_report/mod.rs",
@@ -74,6 +76,7 @@ examine_globs = [
     "crates/ultrastate_sweep/src/utils/arena_keeper.rs",
     "crates/ultrastate_sweep/src/utils/broke.rs",
     "crates/ultrastate_sweep/src/utils/clone_keeper.rs",
+    "crates/ultrastate_sweep/src/utils/cover.rs",
     "crates/ultrastate_sweep/src/utils/end.rs",
     "crates/ultrastate_sweep/src/utils/explore.rs",
     "crates/ultrastate_sweep/src/utils/fair/mod.rs",
