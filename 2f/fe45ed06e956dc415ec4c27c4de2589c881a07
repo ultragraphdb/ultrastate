@@ -1,0 +1,47 @@
+crates/ultrastate_rocq/src/bin/rocq_gen.rs
+  s_43e831c6b336f8::t_5be27e533b3f4e 13,15-33,35-36,53-57,62-66
+  s_43e831c6b336f8::t_9ad3649d7093dc 6-8
+crates/ultrastate_rocq/src/types/proof_text.rs
+  s_43e831c6b336f8::t_5be27e533b3f4e 10-12
+crates/ultrastate_rocq/src/types/cases/mod.rs
+  s_43e831c6b336f8::t_b044acc91a0092 25
+crates/ultrastate_rocq/src/types/translation/mod.rs
+  s_43e831c6b336f8::t_5be27e533b3f4e 21,75
+crates/ultrastate_rocq/src/types/generated_folder.rs
+  s_43e831c6b336f8::t_b044acc91a0092 1-8,10-78,83-90,94-107
+  s_43e831c6b336f8::t_5be27e533b3f4e 9,79-82,91-93
+crates/ultrastate_rocq/src/types/cases/reachable.rs
+  s_43e831c6b336f8::t_b044acc91a0092 62,86
+crates/ultrastate_rocq/src/lib.rs
+  s_43e831c6b336f8::t_5be27e533b3f4e 15
+crates/ultrastate_rocq/src/types/mod.rs
+  s_43e831c6b336f8::t_5be27e533b3f4e 10
+crates/ultrastate_rocq/tests/bin/rocq_gen_tests.rs
+  s_43e831c6b336f8::t_9ad3649d7093dc 115
+  s_43e831c6b336f8::t_5be27e533b3f4e 95-114,116-186
+crates/ultrastate_rocq/src/types/cases/compared.rs
+  s_43e831c6b336f8::t_b044acc91a0092 164
+crates/ultrastate_rocq/src/types/cases/trial.rs
+  s_43e831c6b336f8::t_5be27e533b3f4e 114-118,121-123
+  s_43e831c6b336f8::t_b044acc91a0092 1-113,119-120,124-139
+openspec/changes/add-rocq-proof-gate/design.md
+  s_43e831c6b336f8::t_304330a157c651 179,182-184,270-273,276-278
+openspec/changes/add-rocq-proof-gate/tasks.md
+  s_43e831c6b336f8::t_f8d8902b19d7ec 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2ffe45ed06e956dc415ec4c27c4de2589c881a07",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
