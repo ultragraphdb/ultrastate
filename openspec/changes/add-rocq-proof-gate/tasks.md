@@ -13,7 +13,7 @@
 - [ ] 2.1 The crate `ultrastate_rocq`: reading the specification, the invariant and `proof.txt`; the refusal of a construct
   without a rule, with its place
 - [ ] 2.2 Types, `InitNode` and `Step` by the rules `raft_transfer` needs, with symbolic constants
-- [ ] 2.3 `Init`, `Next` with the history variables, the assumptions and the properties; the single machine
+- [x] 2.3 `Init`, `Next` with the history variables, the assumptions and the properties; the single machine
 - [ ] 2.4 `Exec.v`
 
 ## 3. The generator: the proof
@@ -53,7 +53,7 @@
 - [ ] 7.2 The rules for sets, majorities, sequences, functions, strings, `CHOOSE`: `raft_reads`, `raft_sessions`,
   `paxos_single`, `paxos_multi` and `vsr` generated and compared; what has no rule is listed in `rocq/README.md`
 - [ ] 7.3 Eight lemmas of single-decree Paxos, one for each kind of conjunct, prove from the generated text
-- [ ] 7.4 A single machine in the shape of Longshore's deadline table, as a fixture, proved
+- [x] 7.4 A single machine in the shape of Longshore's deadline table, as a fixture, proved
 - [ ] 7.5 A small component specified and proved in Rocq by hand, without TLA+, as a fixture (D14)
 - [ ] 7.6 `--root` and `--library`, with a test on a scratch repository; `scripts/other_root.py` knows the new list
 - [ ] 7.7 `scripts/rocq-gate.sh`, a make target, and a CI workflow for records that are not current
