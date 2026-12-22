@@ -1,0 +1,25 @@
+examples/vsr/rocq/VsrInvariant.tla
+  s_43e831c6b336f8::t_f416faf93b4e19 1-200
+examples/vsr/rocq/config/Three.cfg
+  s_43e831c6b336f8::t_6a56b3f13ac797 1-10
+examples/vsr/rocq/config/TwoBuggy.cfg
+  s_43e831c6b336f8::t_30aadb2ff18ac1 1-10
+examples/vsr/rocq/proof.txt
+  s_43e831c6b336f8::t_e40e67af29a238 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7f5a8aa73057f6528d0b202d5b952dbb46ab856d",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
