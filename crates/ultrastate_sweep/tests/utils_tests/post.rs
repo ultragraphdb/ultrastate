@@ -40,6 +40,8 @@ type Rule = (u8, Option<u8>);
 
 pub struct Post {
     pub flaw: Flaw,
+    /// Whether a state's rank is the number of its messages.
+    pub ranked: bool,
     /// What the process does by itself at each level.
     pub alone: Vec<Rule>,
     /// What it does at each level with each message.
@@ -61,6 +63,7 @@ impl Post {
         };
         Self {
             flaw,
+            ranked: true,
             alone: rules(LEVELS),
             with: rules(LEVELS * MESSAGES),
         }
@@ -129,6 +132,14 @@ impl Covering for Post {
 
     fn covers(&self, covering: &Sent, covered: &Sent) -> bool {
         self.flaw == Flaw::OrderIgnoresTheMessages || covered.messages & !covering.messages == 0
+    }
+
+    fn rank(&self, state: &Sent) -> usize {
+        if self.ranked {
+            state.messages.count_ones() as usize
+        } else {
+            0
+        }
     }
 
     fn preserved(&self) -> Vec<&'static str> {

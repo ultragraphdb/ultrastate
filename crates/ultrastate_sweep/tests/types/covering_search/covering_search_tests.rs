@@ -95,6 +95,29 @@ fn kept_states_do_not_cover_each_other_and_covered_ones_are_left_out() {
 }
 
 #[test]
+fn a_rank_saves_work_and_changes_no_state_kept() {
+    let (mut with, mut without) = (0, 0);
+    for seed in SEEDS {
+        let ranked = CoveringSearch::new(Post::new(seed, Flaw::None))
+            .run()
+            .unwrap();
+        let model = Post {
+            ranked: false,
+            ..Post::new(seed, Flaw::None)
+        };
+        let unranked = CoveringSearch::new(model).run().unwrap();
+        let kept = |states: &[Sent]| states.iter().copied().collect::<HashSet<_>>();
+        assert_eq!(kept(ranked.kept()), kept(unranked.kept()), "seed {seed}");
+        with += ranked.expanded();
+        without += unranked.expanded();
+    }
+    assert!(
+        with < without,
+        "{with} states expanded with a rank, {without} without"
+    );
+}
+
+#[test]
 fn each_broken_condition_is_seen_by_the_comparison() {
     let seen = |flaw, text: &str| over_all_seeds(flaw).iter().any(|d| d.contains(text));
     assert!(seen(Flaw::StepReadsTheMessages, "not covered"));

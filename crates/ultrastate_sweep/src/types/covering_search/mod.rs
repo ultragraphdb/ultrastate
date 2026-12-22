@@ -18,7 +18,7 @@ use std::time::Duration;
 /// states holds in all. Every kept state is reachable, so a violation found is one of the model,
 /// whatever the property.
 ///
-/// The search is breadth first, on the calling thread. It compares controls whole, never by a
+/// The search expands a state of the largest [`Covering::rank`] first, on the calling thread. It compares controls whole, never by a
 /// fingerprint, so no collision drops a state. A panic in the model unwinds to the caller.
 #[must_use = "a search starts with run()"]
 pub struct CoveringSearch<M: Covering> {

@@ -37,6 +37,16 @@ pub trait Covering: Model {
     /// control.
     fn covers(&self, covering: &Self::State, covered: &Self::State) -> bool;
 
+    /// The rank of `state`: the search expands a state of the largest rank first. By default every
+    /// state has the same.
+    ///
+    /// It decides how fast the search is, not what it finds. A state covered before its turn is
+    /// never expanded, so a state should have a larger rank than those it covers, as the number of
+    /// messages in the network gives.
+    fn rank(&self, _state: &Self::State) -> usize {
+        0
+    }
+
     /// The names of the `always` properties that hold in a state whenever they hold in one that
     /// covers it. The report names every other property as not covered.
     fn preserved(&self) -> Vec<&'static str>;

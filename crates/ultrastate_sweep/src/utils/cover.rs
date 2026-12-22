@@ -8,7 +8,7 @@
 use crate::utils::trail::Trail;
 use crate::{Bound, Covering, CoveringReport, Path, Property, Receipt, SweepError};
 use ahash::RandomState;
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 /// A state kept, with the number of its visit, which tells it from a later state in its place.
@@ -36,7 +36,8 @@ pub(crate) struct Cover<'m, M: Covering> {
     free: Vec<usize>,
     /// The places of the states kept, by control.
     controls: HashMap<M::Control, Vec<usize>, RandomState>,
-    frontier: VecDeque<Next>,
+    /// The states to expand, by rank.
+    frontier: Vec<Vec<Next>>,
     /// The properties no state visited violates.
     open: Vec<Property<M>>,
     violated: Vec<(&'static str, Trail)>,
@@ -67,7 +68,7 @@ where
             places: Vec::new(),
             free: Vec::new(),
             controls: HashMap::with_hasher(RandomState::with_seeds(1, 2, 3, 4)),
-            frontier: VecDeque::new(),
+            frontier: Vec::new(),
             open: properties,
             violated: Vec::new(),
             visited: 0,
@@ -89,7 +90,7 @@ where
             }
         }
         let mut actions = Vec::new();
-        while let Some(next) = self.frontier.pop_front() {
+        while let Some(next) = self.next() {
             // A state covered since it was visited left its place, perhaps to another.
             let Some(state) = self.kept_since(&next) else {
                 continue;
@@ -102,6 +103,17 @@ where
             self.expand(&next, &state, &mut actions)?;
         }
         self.report(preserved)
+    }
+
+    /// The state to expand next: of those of the largest rank, the one visited last.
+    fn next(&mut self) -> Option<Next> {
+        while let Some(largest) = self.frontier.last_mut() {
+            if let Some(next) = largest.pop() {
+                return Some(next);
+            }
+            drop(self.frontier.pop());
+        }
+        None
     }
 
     /// The state of `next`, if it is still kept.
@@ -165,6 +177,7 @@ where
             }
             holds
         });
+        let rank = model.rank(&state);
         let visit = self.visited;
         self.visited += 1;
         self.depth = self.depth.max(depth);
@@ -175,12 +188,17 @@ where
             None => places.push(kept),
         }
         same.push(place);
-        self.frontier.push_back(Next {
-            place,
-            visit,
-            trail,
-            depth,
-        });
+        if self.frontier.len() <= rank {
+            self.frontier.resize_with(rank + 1, Vec::new);
+        }
+        if let Some(equal) = self.frontier.get_mut(rank) {
+            equal.push(Next {
+                place,
+                visit,
+                trail,
+                depth,
+            });
+        }
         Ok(())
     }
 

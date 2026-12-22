@@ -63,7 +63,7 @@ impl<State, Action> CoveringReport<State, Action> {
 
     /// The counts of the search: its states are those visited, its events the actions the
     /// expanded states offered, its steps those that led to a state within the boundary, covered
-    /// or not.
+    /// or not, and its depth the length of the longest path it followed.
     #[must_use]
     pub const fn receipt(&self) -> Receipt {
         self.receipt
