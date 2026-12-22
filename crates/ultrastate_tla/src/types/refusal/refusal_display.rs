@@ -57,6 +57,7 @@ impl fmt::Display for Refusal {
                 "the capacity {capacity} of BSeq, which is not a constant non-negative integer"
             ),
             Self::ClusterShape(what) => write!(f, "not a TLA-core cluster: {what}"),
+            Self::MachineShape(what) => write!(f, "not a single machine: {what}"),
         }
     }
 }

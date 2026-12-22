@@ -40,6 +40,8 @@ pub struct Oracle {
     pub(crate) node: Value,
     pub(crate) event: Value,
     variables: Vec<String>,
+    /// Whether `InitNode` takes no parameter.
+    is_machine: bool,
 }
 
 impl Oracle {
@@ -54,9 +56,22 @@ impl Oracle {
     ///   ([`TlaModel::load_machine`]) takes none;
     /// - [`OracleError::Evaluation`] when `Node` or `Event` does not evaluate.
     pub fn new(model: &TlaModel) -> Result<Self, OracleError> {
+        Self::with_nodes(model, model.module().is_machine())
+    }
+
+    /// The oracle of `model`, a single machine whose root module states its behaviour as
+    /// [`crate::MachineShape`] reads it: `InitNode` takes no parameter.
+    ///
+    /// # Errors
+    /// The errors of [`Oracle::new`].
+    pub fn of_machine(model: &TlaModel) -> Result<Self, OracleError> {
+        Self::with_nodes(model, true)
+    }
+
+    fn with_nodes(model: &TlaModel, is_machine: bool) -> Result<Self, OracleError> {
         let step = AppliedOperator::new(model, "Step")?.with_arity(2)?;
-        let init_node = AppliedOperator::new(model, "InitNode")?
-            .with_arity(usize::from(!model.module().is_machine()))?;
+        let init_node =
+            AppliedOperator::new(model, "InitNode")?.with_arity(usize::from(!is_machine))?;
         let variables = model
             .module()
             .spec()
@@ -72,6 +87,7 @@ impl Oracle {
             node: constant_set(model, "Node")?,
             event: constant_set(model, "Event")?,
             variables,
+            is_machine,
             model: model.clone(),
         })
     }
