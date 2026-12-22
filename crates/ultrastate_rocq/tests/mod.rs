@@ -5,6 +5,8 @@
 //! The tests of `ultrastate_rocq`, mirroring `src/`.
 
 #[cfg(test)]
+mod errors;
+#[cfg(test)]
 mod types;
 #[cfg(test)]
 mod utils_tests;

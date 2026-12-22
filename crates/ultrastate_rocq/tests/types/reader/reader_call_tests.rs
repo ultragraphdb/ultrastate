@@ -32,3 +32,47 @@ fn test_a_let_with_parameters_is_unfolded() {
         expected
     );
 }
+
+/// `Cell.tla` with a node field of the bounded sequences that `body` defines.
+fn bounded(name: &str, body: &str) -> Case {
+    Case::cell(name)
+        .with(
+            "EXTENDS Integers, FiniteSets",
+            "EXTENDS Integers, FiniteSets, Sequences",
+        )
+        .with("Nil == -1", &format!("Nil == -1\nBSeq(S, n) == {body}"))
+        .with(
+            "slots : [Server -> Slot]]",
+            "slots : [Server -> Slot], log : BSeq(Term, 2)]",
+        )
+        .with(
+            r"slots |-> [x \in Server |-> None]]",
+            r"slots |-> [x \in Server |-> None], log |-> <<>>]",
+        )
+        .adding("Zero == nodes[0].term = 0")
+        .property("Zero")
+}
+
+#[test]
+fn test_bounded_sequences_need_the_library_of_sequences() {
+    let error = bounded("call_bseq", r"UNION {[1..k -> S] : k \in 0..n}").refusal();
+    let expected =
+        "Len, an element, or the emptiness of a sequence, which the library has no Sequences.v for";
+    assert_eq!(error.what(), expected);
+}
+
+#[test]
+fn test_another_bseq_is_refused() {
+    let case = bounded("call_bseq_other", r"UNION {[1..k -> S] : k \in 1..n}");
+    assert_eq!(
+        case.refused_at("log : BSeq"),
+        "a BSeq other than BoundedSeq's"
+    );
+}
+
+#[test]
+fn test_an_operator_that_takes_an_operator_is_refused() {
+    let added = "Apply(F(_), x) == F(x)\nInc(x) == x + 1\nApplied == Apply(Inc, nodes[0].term) = 1";
+    let what = cell_refused("call_operator_argument", added, "Applied", "Applied ==");
+    assert_eq!(what, "an operator that takes an operator");
+}
