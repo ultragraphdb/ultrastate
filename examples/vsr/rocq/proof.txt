@@ -1,0 +1,9 @@
+# What rocq_gen generates the Rocq proof from, and compares the translation at.
+module VsrInvariant
+invariant VsrInv
+property CommitInLog
+property CommittedAgree
+property CommittedKept
+property CommittedSurvives
+configuration config/Three.cfg
+configuration config/TwoBuggy.cfg
