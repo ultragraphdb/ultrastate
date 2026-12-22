@@ -33,7 +33,7 @@ impl Writer<'_> {
                 let mut parts = types
                     .iter()
                     .zip(tlas)
-                    .map(|(ty, tla)| self.equality(ty, tla));
+                    .map(|(part, of)| self.equality(part, of));
                 let first = parts.next().ok_or_else(refuse)??;
                 parts.try_fold(first, |all, part| {
                     Ok::<_, RocqError>(format!("(pair' {all} {})", part?))
@@ -140,13 +140,10 @@ impl Writer<'_> {
         if same(old, new) {
             return Ok(base);
         }
-        let (old_keys, new_keys) = match ty {
-            Ty::Fun(..) => (apply_error(old.domain())?, apply_error(new.domain())?),
-            _ => (Value::empty_set(), Value::empty_set()),
-        };
         if let Ty::Fun(_, to) = ty
-            && same(&old_keys, &new_keys)
+            && same(&apply_error(old.domain())?, &apply_error(new.domain())?)
         {
+            let new_keys = apply_error(new.domain())?;
             let mut text = base.clone();
             for key in elements(&new_keys)? {
                 let (was, is) = (apply_error(old.apply(&key))?, apply_error(new.apply(&key))?);

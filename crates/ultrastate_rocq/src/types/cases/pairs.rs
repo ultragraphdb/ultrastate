@@ -12,6 +12,9 @@ use super::subject::Subject;
 use super::types_of::drawn;
 use crate::{CaseLimits, RocqError};
 
+/// A pair met before, with its event's tag, whether the step is taken and what it changes.
+type Met = ((usize, usize), usize, (bool, (Vec<usize>, usize)));
+
 /// The draws of a random pair for each one wanted.
 const DRAWS: usize = 4;
 
@@ -85,7 +88,7 @@ impl Pairs {
     ) -> Result<(), RocqError> {
         let tags = &subject.types.events;
         let each = wanted / tags.len().max(1);
-        let met: Vec<((usize, usize), usize, (bool, (Vec<usize>, usize)))> = steps
+        let met: Vec<Met> = steps
             .pairs()
             .map(|(pair, tag, outcome)| (pair, tag, (outcome.is_taken(), outcome.effect.clone())))
             .collect();

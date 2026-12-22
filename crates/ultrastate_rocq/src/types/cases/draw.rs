@@ -34,10 +34,10 @@ pub(super) fn spread<T, K: Ord>(
     }
     let mut taken = Vec::new();
     while taken.len() < wanted && !kinds.is_empty() {
-        for items in kinds.values_mut() {
-            taken.extend(items.pop());
+        for of_kind in kinds.values_mut() {
+            taken.extend(of_kind.pop());
         }
-        kinds.retain(|_, items| !items.is_empty());
+        kinds.retain(|_, of_kind| !of_kind.is_empty());
     }
     taken.truncate(wanted);
     taken

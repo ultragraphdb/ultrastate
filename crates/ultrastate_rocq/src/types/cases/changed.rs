@@ -42,8 +42,8 @@ impl Changer<'_, '_> {
             TlaType::Tuple(types) => {
                 let place = draw::place(self.rng, types.len());
                 let key = Value::Int(i32::try_from(place + 1).unwrap_or(i32::MAX));
-                let ty = types.get(place);
-                ty.map_or(Ok(None), |ty| self.changed_at(value, &key, ty))
+                let item = types.get(place);
+                item.map_or(Ok(None), |item| self.changed_at(value, &key, item))
             }
             TlaType::Seq(seq) => self.changed_items(seq.element(), seq.capacity(), value),
             TlaType::Bool(_)

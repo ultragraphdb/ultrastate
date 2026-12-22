@@ -65,46 +65,47 @@ impl Written<'_> {
              Definition init_ok' (c : list StateX) : bool := same_set' same_state' [initX] c.\n\
              Definition assumed_ok' (c : bool) : bool := Bool.eqb AssumptionsX c.\n"
         ));
-        let mut items = Vec::new();
+        let mut ids = Vec::new();
         for (id, value) in init_nodes {
             let id = self.writer.value(&Ty::Int, id)?;
-            items.push(format!("({id}, {})", self.writer.node_name(value)?));
+            ids.push(format!("({id}, {})", self.writer.node_name(value)?));
         }
         let node_ty = Ty::Record(node.clone());
+        let at = format!("Z * {node}");
         file.add(
             ("InitNode of each node", "init_nodes"),
-            ("init_node_ok'", &format!("Z * {node}")),
-            items,
+            ("init_node_ok'", &at),
+            ids,
         );
-        let mut items = Vec::new();
+        let mut pairs = Vec::new();
         for (a, b, is_equal) in equal {
             let (a, b) = (
                 self.writer.value(&node_ty, a)?,
                 self.writer.value(&node_ty, b)?,
             );
-            items.push(format!("({a}, {b}, {is_equal})"));
+            pairs.push(format!("({a}, {b}, {is_equal})"));
         }
         let pair = format!("{node} * {node} * bool");
         file.add(
             ("the equality of nodes", "equal_nodes"),
             ("equal_ok'", &pair),
-            items,
+            pairs,
         );
         let states: Result<Vec<String>, RocqError> = initial
             .iter()
             .map(|state| self.writer.state(state))
             .collect();
-        let items = vec![format!("[{}]", states?.join(";\n    "))];
+        let init = vec![format!("[{}]", states?.join(";\n    "))];
         file.add(
             ("the initial states", "initial"),
             ("init_ok'", "list StateX"),
-            items,
+            init,
         );
-        let items = vec![is_assumed.to_string()];
+        let assumed = vec![is_assumed.to_string()];
         file.add(
             ("the truth of the assumptions", "assumed"),
             ("assumed_ok'", "bool"),
-            items,
+            assumed,
         );
         self.done(&file)
     }
@@ -200,7 +201,7 @@ impl Written<'_> {
                 self.writer.state(&one.state)?
             ));
             let successors: Result<Vec<String>, RocqError> = (one.successors.iter())
-                .map(|next| self.writer.successor(&one.state, next))
+                .map(|successor| self.writer.successor(&one.state, successor))
                 .collect();
             next.push(format!(
                 "({name}, fun s' : StateX => [\n    {}])",

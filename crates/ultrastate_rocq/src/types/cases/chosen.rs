@@ -125,9 +125,9 @@ fn changed(
     state: &State,
     rng: &mut Sampler,
 ) -> Result<Option<State>, RocqError> {
-    let types: &[TlaType] = &subject.types.variables;
-    let place = draw::place(rng, types.len());
-    let (Some(ty), Some(value)) = (types.get(place), state.get(place)) else {
+    let variables: &[TlaType] = &subject.types.variables;
+    let place = draw::place(rng, variables.len());
+    let (Some(ty), Some(value)) = (variables.get(place), state.get(place)) else {
         return Ok(None);
     };
     let types = &subject.types;

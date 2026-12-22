@@ -68,8 +68,9 @@ impl Coverage {
                 }
             }
         }
-        let truths = self.properties.iter().zip(&self.shown.properties);
-        for ((name, _), (is_true, is_false)) in truths {
+        for (place, (name, _)) in self.properties.iter().enumerate() {
+            let shown = self.shown.properties.get(place).copied();
+            let (is_true, is_false) = shown.unwrap_or_default();
             if !is_true {
                 missing.push(format!("the property {name} is never true"));
             }
@@ -93,9 +94,13 @@ impl Coverage {
     /// The conjuncts of the properties that no case shows false while the others hold.
     pub(super) fn notes(&self) -> Vec<String> {
         let mut notes = Vec::new();
-        for ((name, conjuncts), alone) in self.properties.iter().zip(&self.shown.alone) {
-            for (text, shown) in conjuncts.iter().zip(alone) {
-                if !shown {
+        for (place, (name, conjuncts)) in self.properties.iter().enumerate() {
+            let alone = self.shown.alone.get(place);
+            for (at, text) in conjuncts.iter().enumerate() {
+                if !alone
+                    .and_then(|alone| alone.get(at))
+                    .is_some_and(|shown| *shown)
+                {
                     notes.push(format!(
                         "no case shows the conjunct `{text}` of {name} false by itself"
                     ));

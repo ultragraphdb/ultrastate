@@ -6,6 +6,9 @@
 //! The tests of ultrastate_rocq. The process holds the models of one example: the tests that
 //! compute cases in it use the raft example, and run `rocq_gen` for any other.
 
+#[cfg(test)]
 mod bin;
+#[cfg(test)]
 mod types;
+#[cfg(test)]
 mod utils_tests;

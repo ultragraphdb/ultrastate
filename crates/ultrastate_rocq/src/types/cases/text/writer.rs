@@ -34,9 +34,11 @@ impl<'a> Writer<'a> {
         let variable = translation.variables.iter();
         let node = variable
             .filter(|variable| variable.name == translation.nodes)
-            .find_map(|variable| match &variable.held {
-                Ty::Record(name) => Some(name.clone()),
-                _ => None,
+            .find_map(|variable| {
+                let Ty::Record(name) = &variable.held else {
+                    return None;
+                };
+                Some(name.clone())
             });
         let node = node.ok_or_else(|| RocqError::new("nodes that hold no record", None))?;
         Ok(Self {
@@ -141,7 +143,7 @@ impl<'a> Writer<'a> {
                     return Err(refuse());
                 };
                 let parts = types.iter().zip(items.iter());
-                let parts = parts.map(|(ty, item)| self.value(ty, item));
+                let parts = parts.map(|(part, item)| self.value(part, item));
                 Ok(format!(
                     "({})",
                     parts.collect::<Result<Vec<_>, _>>()?.join(", ")

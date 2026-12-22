@@ -3,6 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+#[cfg(test)]
 pub mod rocq;
 
 use std::path::{Path, PathBuf};
@@ -13,7 +14,9 @@ use ultrastate_rocq::{CaseLimits, Cases, Translation};
 
 /// The folder of an example, such as `raft/raft_transfer`.
 pub fn example(name: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples").join(name)
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../examples")
+        .join(name)
 }
 
 /// The `rocq` folder of the raft example.
@@ -74,7 +77,11 @@ fn copy_folder(from: &Path, to: &Path) {
 
 /// `text` with `old`, which it holds once, replaced by `new`.
 pub fn replaced(text: &str, old: &str, new: &str) -> String {
-    assert_eq!(text.matches(old).count(), 1, "{old:?} is not in the text once");
+    assert_eq!(
+        text.matches(old).count(),
+        1,
+        "{old:?} is not in the text once"
+    );
     text.replacen(old, new, 1)
 }
 
