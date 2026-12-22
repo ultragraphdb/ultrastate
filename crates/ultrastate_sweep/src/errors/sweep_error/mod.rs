@@ -33,6 +33,16 @@ pub enum SweepError {
     /// one of its states, so it could miss a fair counterexample; the
     /// fairness check does not run.
     FairnessUnderSymmetry,
+    /// The model of a [`CoveringSearch`](crate::CoveringSearch) has a `sometimes` or an
+    /// `eventually` property. The search leaves states out, among them perhaps the only example,
+    /// or one that closes the only loop.
+    NotCoverable {
+        /// The property's name.
+        property: &'static str,
+    },
+    /// The model of a [`CoveringSearch`](crate::CoveringSearch) declares fairness, which speaks of
+    /// loops the search does not keep.
+    FairnessUnderCovering,
     /// The outcome was asked of a run not joined yet.
     Running,
     /// A thread of the run panicked, most likely in the model's code. Only

@@ -11,6 +11,7 @@
 pub(crate) mod arena_keeper;
 pub(crate) mod broke;
 pub(crate) mod clone_keeper;
+pub(crate) mod cover;
 pub(crate) mod end;
 pub(crate) mod entry;
 pub(crate) mod explore;
