@@ -12,13 +12,14 @@ use std::process::ExitCode;
 use ultrastate_rocq::{CaseLimits, Cases, RocqError, Translation};
 
 fn run(rocq: &Path, out: &Path) -> Result<(), RocqError> {
-    let translation = Translation::read(rocq)?;
-    let write = |name: &str, text: String| {
-        std::fs::write(out.join(name), text)
-            .map_err(|error| RocqError::new(&error.to_string(), None))
-    };
-    write("Spec.v", translation.spec()?)?;
-    write("Exec.v", translation.exec()?)
+    for file in Translation::read(rocq)?.files()? {
+        let path = out.join(file.path());
+        let folder = path.parent().unwrap_or(out);
+        std::fs::create_dir_all(folder)
+            .and_then(|()| std::fs::write(&path, file.text()))
+            .map_err(|error| RocqError::new(&format!("{}: {error}", path.display()), None))?;
+    }
+    Ok(())
 }
 
 /// Writes the cases of the translation of `rocq` into `dir`, and prints their numbers.

@@ -24,14 +24,8 @@ impl Reader<'_> {
             (Builtin::Eq, [a, b]) => truth(self.equal(a, b, expr, frame)?),
             (Builtin::Neq, [a, b]) => truth(Term::not(self.equal(a, b, expr, frame)?)),
             (Builtin::Not, [a]) => truth(Term::not(self.boolean(a, frame)?)),
-            (Builtin::And, [a, b]) => truth(Term::and(vec![
-                self.boolean(a, frame)?,
-                self.boolean(b, frame)?,
-            ])),
-            (Builtin::Or, [a, b]) => truth(Term::or(vec![
-                self.boolean(a, frame)?,
-                self.boolean(b, frame)?,
-            ])),
+            (Builtin::And, _) => truth(Term::and(self.booleans(args, false, frame)?)),
+            (Builtin::Or, _) => truth(Term::or(self.booleans(args, true, frame)?)),
             (Builtin::Implies, [a, b]) => {
                 let premise = self.boolean(a, frame)?;
                 if premise == Term::Bool(false) {

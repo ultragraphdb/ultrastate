@@ -16,6 +16,7 @@ pub(crate) use translation_read::module_paths;
 use std::path::Path;
 
 use crate::RocqError;
+use crate::types::invariant::Invariant;
 use crate::types::ir::{Set, Term, Ty};
 use crate::types::proof_text::ProofText;
 use crate::types::reader::Value;
@@ -56,6 +57,11 @@ pub struct Translation {
     pub(crate) assumptions: Vec<Term>,
     /// The Rocq names of the properties, in the order of `proof.txt`.
     pub(crate) properties: Vec<String>,
+    pub(crate) invariant: Invariant,
+    /// Whether `Facts.v` stands beside `proof.txt`.
+    has_facts: bool,
+    /// The names of the lemmas that files of `hand/` prove.
+    by_hand: Vec<String>,
 }
 
 impl Translation {
@@ -73,6 +79,16 @@ impl Translation {
     #[must_use]
     pub fn proof(&self) -> &ProofText {
         &self.proof
+    }
+
+    /// Whether `Facts.v` states facts of the protocol for the tactic.
+    pub(crate) fn has_facts(&self) -> bool {
+        self.has_facts
+    }
+
+    /// The names of the lemmas that files of `hand/` prove.
+    pub(crate) fn by_hand(&self) -> &[String] {
+        &self.by_hand
     }
 
     /// The names and the types of the state variables.

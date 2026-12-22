@@ -202,35 +202,8 @@ pub(crate) fn holds_set(ty: &Ty) -> bool {
 
 /// A variable that no term of `terms` names.
 pub(crate) fn unused(wanted: &str, terms: &[&Term]) -> String {
-    let is_used = |name: &str| {
-        let test = |term: &Term| matches!(term, Term::Name(found) if found == name);
-        terms
-            .iter()
-            .any(|term| term.any(&test) || binds(term, name))
-    };
+    let is_used = |name: &str| terms.iter().any(|term| term.names(name));
     let numbered = (0..).map(|n: usize| format!("{wanted}{n}"));
     let mut candidates = std::iter::once(wanted.to_owned()).chain(numbered);
     candidates.find(|name| !is_used(name)).unwrap_or_default()
-}
-
-/// Whether a quantifier or a function in `term` binds `name`.
-fn binds(term: &Term, name: &str) -> bool {
-    term.any(&|inner| {
-        if let Term::Lambda(x, _)
-        | Term::Let(x, _, _)
-        | Term::All(x, _, _)
-        | Term::Exists(x, _, _)
-        | Term::Choose(x, _, _)
-        | Term::SequenceOf(x, _, _) = inner
-        {
-            return x == name;
-        }
-        if let Term::AllOf(_, xs, _, _) | Term::ExistsOf(_, xs, _, _) = inner {
-            return xs.iter().any(|x| x == name);
-        }
-        let Term::Match(_, arms, _) = inner else {
-            return false;
-        };
-        arms.iter().any(|arm| arm.binders.iter().any(|x| x == name))
-    })
 }

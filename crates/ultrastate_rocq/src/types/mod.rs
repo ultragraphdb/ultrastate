@@ -6,9 +6,12 @@
 pub(crate) mod cases;
 pub(crate) mod doc;
 pub(crate) mod exec_file;
+pub(crate) mod generated_file;
+pub(crate) mod invariant;
 pub(crate) mod ir;
 pub(crate) mod names;
 pub(crate) mod printer;
+pub(crate) mod proof_files;
 pub(crate) mod proof_text;
 pub(crate) mod reader;
 pub(crate) mod schema;

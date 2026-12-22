@@ -28,30 +28,12 @@ pub(super) fn text(translation: &Translation, printer: &Printer<'_>) -> String {
         .collect();
     out.push_str(&defined("Init (st : State) : Prop", conjunction(initial)));
     out.push('\n');
-    let (nodes, net) = (&translation.nodes, &translation.net);
-    let step = "let r := Step (NODES st p) e in";
-    let parts = [
-        "(~ NodeEq (node r) (NODES st p) \\/ ~ (forall m, In m (out r) -> NET st m)) /\\",
-        "(forall q, NODES st' q = upd (NODES st) p (node r) q) /\\",
-        "(forall m, NET st' m <-> NET st m \\/ In m (out r))",
-    ];
-    let fixed = |text: &str| text.replace("NODES", nodes).replace("NET", net);
-    let mut rows = vec![Doc::text(&fixed(step)), Doc::Line];
-    for (at, part) in parts.iter().enumerate() {
-        rows.push(Doc::text(&fixed(part)));
-        if at + 1 < parts.len() {
-            rows.push(Doc::Line);
-        }
-    }
-    for variable in translation.history() {
-        rows.push(Doc::text(" /\\"));
-        rows.push(Doc::Line);
-        rows.push(updated(variable, printer).at(level::AND - 1));
-    }
+    let guard = "(~ NodeEq (node r) (NODES st p) \\/ ~ (forall m, In m (out r) -> NET st m))";
     out.push_str(&defined(
         "Take (p : Z) (e : Event) (st st' : State) : Prop",
-        Doc::Row(rows),
+        step(translation, printer, &[guard]),
     ));
+    let fixed = |text: &str| named(translation, text);
     let is_node = printer
         .member(&Term::name("p"), &translation.node_ids)
         .at(level::AND - 1)
@@ -62,6 +44,38 @@ pub(super) fn text(translation: &Translation, printer: &Printer<'_>) -> String {
          (exists m, NET st m /\\ to_of m = p /\\ Take p (of_message m) st st')).\n"
     )));
     out
+}
+
+/// `text` with the names of the variables of the nodes and of the network.
+fn named(translation: &Translation, text: &str) -> String {
+    let text = text.replace("NODES", &translation.nodes);
+    text.replace("NET", &translation.net)
+}
+
+/// What a step of the node `p` by the event `e` makes of each variable, after `first`.
+pub(crate) fn step(translation: &Translation, printer: &Printer<'_>, first: &[&str]) -> Doc {
+    let changed = [
+        "(forall q, NODES st' q = upd (NODES st) p (node r) q)",
+        "(forall m, NET st' m <-> NET st m \\/ In m (out r))",
+    ];
+    let parts = first.iter().chain(&changed);
+    let mut parts: Vec<Doc> = parts
+        .map(|part| Doc::text(&named(translation, part)))
+        .collect();
+    let history = translation.history();
+    parts.extend(history.map(|variable| updated(variable, printer).at(level::AND - 1)));
+    let mut rows = vec![Doc::text(&named(
+        translation,
+        "let r := Step (NODES st p) e in",
+    ))];
+    let last = parts.len() - 1;
+    for (at, part) in parts.into_iter().enumerate() {
+        rows.extend([Doc::Line, part]);
+        if at < last {
+            rows.push(Doc::text(" /\\"));
+        }
+    }
+    Doc::Row(rows)
 }
 
 /// The variable of the state `state` at its indices.

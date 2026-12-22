@@ -12,9 +12,14 @@ From UltraState Require Import Majority.
 Import ListNotations.
 Open Scope Z_scope.
 
+(* A range with the number before it: one range, where a disjunction would make
+   two cases of every fact. *)
+Lemma with_sentinel : forall a b x c, c = a - 1 -> a <= b -> a <= x <= b \/ x = c -> c <= x <= b.
+Proof. intros. lia. Qed.
+
 (* One normalization step on booleans, comparisons and the logic of the
-   context; fails when none applies. *)
-Ltac norm_core :=
+   context that leaves one goal; fails when none applies. *)
+Ltac norm_flat :=
   match goal with
   | H : (_ =? _) = true |- _ => apply Z.eqb_eq in H
   | H : (_ =? _) = false |- _ => apply Z.eqb_neq in H
@@ -28,16 +33,20 @@ Ltac norm_core :=
   | H : (_ || _)%bool = false |- _ => apply orb_false_iff in H
   | H : negb _ = true |- _ => apply negb_true_iff in H
   | H : negb _ = false |- _ => apply negb_false_iff in H
+  | H : ?a <= ?x <= ?b \/ ?x = ?c, K : ?a <= ?b |- _ =>
+      apply (with_sentinel a b x c eq_refl K) in H
   | H : _ /\ _ |- _ => destruct H
   | H : _ <-> _ |- _ => destruct H
   | H : exists _, _ |- _ => destruct H
-  | H : _ \/ _ |- _ => destruct H
   | H : True |- _ => clear H
   | H : False |- _ => contradiction
   | H : In _ [] |- _ => destruct H
   | H : In _ (_ :: _) |- _ => simpl in H
   | H : (_, _) = (_, _) |- _ => injection H as
   end.
+
+(* The same, and a case for each side of a disjunction. *)
+Ltac norm_core := first [ norm_flat | match goal with H : _ \/ _ |- _ => destruct H end ].
 
 (* Adds a fact unless an equal one is in the context; instantiation consumes
    nothing, so a fact is never added twice. *)
@@ -53,6 +62,14 @@ Ltac add_once P :=
 Ltac sat_unary is_unary :=
   match goal with
   | H : forall x, ?R x -> _, Hx : ?R ?y |- _ => is_unary R; add_once (H y Hx)
+  end.
+
+(* The same over the members, for a member that is a variable. Where the facts
+   say that a field names a member, instantiation at any member never ends:
+   the field of that member names another. *)
+Ltac sat_member :=
+  match goal with
+  | H : forall x, Member ?n x -> _, Hx : Member ?n ?y |- _ => is_var y; add_once (H y Hx)
   end.
 
 (* Instantiation of universals over boolean sets, and the majority facts. *)
@@ -114,11 +131,18 @@ Ltac close :=
   solve [ assumption | reflexivity | discriminate | contradiction | lia | congruence
         | (split; close) | (left; close) | (right; close) | (eexists; close) ].
 
-(* The witness rule: the goal's first conjunct fixes the witness by
-   unification against a hypothesis; k proves what remains. *)
+(* Proves the part of the goal that H is, whose unification fixes the
+   witnesses, and what remains by k. *)
+Ltac by_part H k :=
+  first [ exact H | left; by_part H k | right; by_part H k
+        | split; [ by_part H k | k ] | split; [ | by_part H k ]; k ].
+(* The witness rule: some hypothesis is a part of the goal. *)
 Ltac witness k :=
   match goal with
-  | |- exists _, _ /\ _ => match goal with H : _ |- _ => eexists; split; [exact H | k] end
-  | |- exists _, (_ \/ _) => match goal with H : _ |- _ => eexists; left; exact H end
-  | |- exists _, _ => match goal with H : _ |- _ => eexists; exact H end
+  | |- exists _, _ => match goal with H : _ |- _ =>
+      repeat match goal with |- exists _, _ => eexists end; by_part H k end
   end.
+
+(* A goal whose parts are among the hypotheses, each under its own premises. *)
+Ltac regroup :=
+  goal_apart; first [ assumption | match goal with H : _ |- _ => solve [ eapply H; eassumption ] end ].
