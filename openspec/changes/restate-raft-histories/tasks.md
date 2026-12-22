@@ -34,7 +34,7 @@
 
 - [x] 5.1 Remove `examples/raft/raft_core/proof` (D8); `make check-receipts` reports no proof for it and passes
 - [x] 5.2 Generate the committed crates again; the files of `step` change in their headers only
-- [ ] 5.3 TLC on `MCRaftCluster`, `MCRaftClusterValues` and `MCRaftClusterBuggy`; the rows of `conformance/expected.tsv`
+- [x] 5.3 TLC on `MCRaftCluster`, `MCRaftClusterValues` and `MCRaftClusterBuggy`; the rows of `conformance/expected.tsv`
 - [x] 5.4 `make receipt-raft`, `make check-raft-values`, `make check-raft-terms`, once each, after everything above is final
 
 ## 6. Documentation
@@ -49,5 +49,5 @@
 
 ## 7. Finish
 
-- [ ] 7.1 `make format && make fix && make build`, the tests of the crates touched, `make check-receipts`; `make test` left
+- [x] 7.1 `make format && make fix && make build`, the tests of the crates touched, `make check-receipts`; `make test` left
   to CI

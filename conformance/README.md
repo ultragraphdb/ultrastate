@@ -43,7 +43,8 @@ TLC's, as TLC prints them:
 | The 15 evaluated models | TLC 2.19 (`tla2tools.jar` v1.7.4, rev `5a47802`) on Temurin 21, at one worker, 2026-12-11; from `../openspec/notes/archive/2026-12-11-checker-evaluation-data.md` |
 | `TCommitDeadlock` | TLC 2.19 on OpenJDK 27.0.1.1, at one worker, 2026-12-13 |
 | `SynodCluster` | TLC 2.19 on OpenJDK 27.0.1.1, at 8 workers, 2026-12-13: 122 s, peak 5,722 MB |
-| `SynodClusterBuggy`, `ParliamentCluster`, `ParliamentClusterBuggy`, `RaftCluster`, `RaftClusterBuggy` | TLC 2026.12.16 (rev `7c00e6c`) on OpenJDK 27.0.1.1, 2026-12-16: `ParliamentCluster` at 6 workers (201 s), the others at one (`RaftCluster` 194 s) |
+| `SynodClusterBuggy`, `ParliamentCluster`, `ParliamentClusterBuggy` | TLC 2026.12.16 (rev `7c00e6c`) on OpenJDK 27.0.1.1, 2026-12-16: `ParliamentCluster` at 6 workers (201 s), the others at one |
+| `RaftCluster`, `RaftClusterValues`, `RaftClusterBuggy` | TLC 2026.12.16 (rev `7c00e6c`), 2026-12-22, at one worker: `RaftCluster` 254 s |
 | The eight of `raft_sessions`, `raft_reads` and `raft_transfer` | TLC 2026.12.16 (rev `7c00e6c`), 2026-12-17 |
 | `SynodClusterB3` | TLC 2026.12.16 (rev `7c00e6c`) on OpenJDK 27.0.1.1, at one worker, 2026-12-18 |
 
