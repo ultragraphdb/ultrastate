@@ -11,6 +11,7 @@ use super::Translation;
 use super::configured::Configured;
 use super::translation_variables::{read_types, read_variables};
 use crate::RocqError;
+use crate::types::invariant::Invariant;
 use crate::types::ir::{Set, Term, Ty, UnionTy};
 use crate::types::proof_text::ProofText;
 use crate::types::reader::Reader;
@@ -59,18 +60,47 @@ pub(super) fn read(rocq: &Path, proof: ProofText) -> Result<Translation, RocqErr
             .map(|(name, _)| name.clone())
             .unwrap_or_default()
     };
+    let (nodes, net) = (name_of(shape.nodes().index()), name_of(shape.net().index()));
+    let schema = reader.schema.clone();
+    let invariant = Invariant::read(&mut reader, proof.invariant())?;
     Ok(Translation {
-        nodes: name_of(shape.nodes().index()),
-        net: name_of(shape.net().index()),
+        nodes,
+        net,
         address: shape.address().to_owned(),
         node_ids,
         local_events: local_events.clone(),
         assumptions,
         properties,
         variables,
-        schema: reader.schema,
+        schema,
+        invariant,
+        has_facts: rocq.join("Facts.v").is_file(),
+        by_hand: by_hand(rocq)?,
         proof,
     })
+}
+
+/// The stems of the files in the folder `hand/` of `rocq`, in order; none without the folder.
+fn by_hand(rocq: &Path) -> Result<Vec<String>, RocqError> {
+    let folder = rocq.join("hand");
+    if !folder.is_dir() {
+        return Ok(Vec::new());
+    }
+    let refuse =
+        |error: std::io::Error| RocqError::new(&format!("{}: {error}", folder.display()), None);
+    let mut names = Vec::new();
+    for entry in std::fs::read_dir(&folder).map_err(refuse)? {
+        let path = entry.map_err(refuse)?.path();
+        let stem = path.file_stem().and_then(|stem| stem.to_str());
+        if let (Some(stem), Some("v")) = (stem, path.extension().and_then(|end| end.to_str())) {
+            names.push(stem.to_owned());
+        } else {
+            let what = format!("{}, which is no file of a lemma", path.display());
+            return Err(RocqError::new(&what, None));
+        }
+    }
+    names.sort();
+    Ok(names)
 }
 
 /// The conjuncts of the `ASSUME`s of the modules.

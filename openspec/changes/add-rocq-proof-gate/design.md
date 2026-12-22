@@ -50,6 +50,7 @@ rocq/hand/<Lemma>.v           by hand, optional: proves a lemma in the place of 
 rocq/out/Spec.v               the translation: constants, types, Step, Init, Next, assumptions, properties
 rocq/out/Exec.v               the executable form, with its proofs of equivalence
 rocq/out/inv/<Conjunct>.v     one conjunct of the invariant
+rocq/out/Terms.v              the definitions only the invariant uses, and a step without its guard
 rocq/out/Crush.v              the shared tactic with this specification's names
 rocq/out/Inv.v                the whole invariant
 rocq/out/attempt<n>/<Lemma>.v the attempts at one lemma
@@ -85,7 +86,7 @@ What decided in the experiment whether a lemma proved in a second or hit the cap
 writes it in the shape that worked:
 
 - one lemma per conjunct and kind of event, with a kind for each type of message rather than one for delivery (L2, I 4.14);
-- the invariant split at `/\` through definitions and `\A`, `TypeOK` by variable (I 4.24);
+- the invariant split at `/\` through definitions, `\A` and the right of `=>`, `TypeOK` by variable (I 4.24);
 - a guard on a message's tag as a quantifier over that constructor (C5), and quantifiers nested as in TLA+ (I 4.15);
 - typing facts as implications (I 4.16), one next-state equation per variable (I 4.3), a step without its guard against
   stuttering (I 4.13), library definitions folded;
@@ -96,9 +97,12 @@ Rocq proves each reshaped form from `Spec.v`, or the theorem would not follow.
 **Attempts.** The first assumes `TypeOK` and the conjunct itself, the second the whole invariant (I 4.12). The middle stage
 of the experiment proved none of six (I 4.25) and is left out. Both conclude the same, and assume
 nothing of the state but conjuncts of the invariant, so `Safety.v` uses a lemma without knowing which attempt proved it.
+That the invariant implies a property is a lemma as well, `P_<Property>`, with one attempt from the whole invariant.
 
 **By hand.** `hand/<Lemma>.v` replaces the attempts of that lemma and must conclude the same. `Facts.v` holds what
-belongs to the protocol, such as `chosen_mono` for Paxos (I 4.22, 4.26). A file in `hand/` that names no generated lemma is
+belongs to the protocol, such as `chosen_mono` for Paxos (I 4.22, 4.26). It imports `Spec` and `Terms`, and defines the three
+hooks that `Crush.v` calls: `facts_first` before a step is unfolded, `facts_known` while facts are collected, and
+`facts_close` on a goal. Without `Facts.v` the hooks do nothing. A file in `hand/` that names no generated lemma is
 refused, so that a renamed conjunct cannot leave one behind unnoticed.
 
 **The invariant first on small models.** Before anything is written, `tla-rs` checks at the configurations of `proof.txt`

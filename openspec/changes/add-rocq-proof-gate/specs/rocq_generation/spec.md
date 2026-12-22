@@ -48,6 +48,7 @@ write nothing.
 The generator SHALL split the invariant into conjuncts and write one lemma for each conjunct at the initial state and at
 each kind of event, a kind for each type of message. Each lemma SHALL have a first attempt from the typing facts and its own
 conjunct and a second from the whole invariant, both with the same conclusion.
+That the invariant implies a property SHALL be a lemma too, attempted once from the whole invariant.
 
 #### Scenario: A failure names its cause
 - **WHEN** a conjunct is not preserved by one type of message

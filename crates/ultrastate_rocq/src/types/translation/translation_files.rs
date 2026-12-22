@@ -5,9 +5,24 @@
 
 use super::Translation;
 use crate::RocqError;
-use crate::types::{exec_file, spec_file};
+use crate::types::generated_file::GeneratedFile;
+use crate::types::{exec_file, proof_files, spec_file};
 
 impl Translation {
+    /// The files of the folder `out/`, in the order in which Rocq compiles them.
+    ///
+    /// # Errors
+    /// A [`RocqError`] for a value without a Rocq text, and for a file in `hand/` that names no
+    /// lemma.
+    pub fn files(&self) -> Result<Vec<GeneratedFile>, RocqError> {
+        let mut files = vec![
+            GeneratedFile::new("Spec.v", self.spec()?),
+            GeneratedFile::new("Exec.v", self.exec()?),
+        ];
+        files.extend(proof_files::files(self)?);
+        Ok(files)
+    }
+
     /// The text of `Spec.v`: the specification.
     ///
     /// # Errors

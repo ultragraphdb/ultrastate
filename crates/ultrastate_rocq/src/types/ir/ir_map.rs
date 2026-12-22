@@ -162,6 +162,40 @@ impl Term {
         found
     }
 
+    /// Whether `name` is used or bound as a variable in this term.
+    pub(crate) fn names(&self, name: &str) -> bool {
+        self.any(&|inner| inner.binds(name) || matches!(inner, Self::Name(x) if x == name))
+    }
+
+    /// Whether this is a use of the definition `name`.
+    pub(crate) fn is_use_of(&self, name: &str) -> bool {
+        if let Self::Call(used, _) | Self::OfState(used, _) | Self::Name(used) = self {
+            used == name
+        } else {
+            false
+        }
+    }
+
+    /// Whether this quantifier, function, `match` or `let` binds `name`.
+    fn binds(&self, name: &str) -> bool {
+        if let Self::Lambda(x, _)
+        | Self::Let(x, _, _)
+        | Self::All(x, _, _)
+        | Self::Exists(x, _, _)
+        | Self::Choose(x, _, _)
+        | Self::SequenceOf(x, _, _) = self
+        {
+            return x == name;
+        }
+        if let Self::AllOf(_, xs, _, _) | Self::ExistsOf(_, xs, _, _) = self {
+            return xs.iter().any(|x| x == name);
+        }
+        let Self::Match(_, arms, _) = self else {
+            return false;
+        };
+        arms.iter().any(|arm| arm.binders.iter().any(|x| x == name))
+    }
+
     /// This term with `value` for the variable `name`, which no binder in it binds again.
     pub(crate) fn replace(&self, name: &str, value: &Term) -> Term {
         if matches!(self, Self::Name(found) if found == name) {

@@ -7,7 +7,7 @@
    translation's executable form is built from. A set of the specification is
    a predicate in the translation and a list here. *)
 From Stdlib Require Import ZArith Lia List Bool.
-From UltraState Require Import Ranges Majority.
+From UltraState Require Import Ranges Majority Tactic.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -239,3 +239,11 @@ Ltac decide_fields eq :=
   (eapply d_same; [ repeat first [ progress intros | apply d_and | eq | apply d_eq | apply d_eq_bool ]
                   | split; [ let H := fresh "H" in intro H; injection H; intros; subst; repeat split
                            | intros; repeat match goal with H : _ /\ _ |- _ => destruct H end; subst; reflexivity ] ]).
+
+(* Adds that an element of a listed subset is in the list. *)
+Ltac sat_subset :=
+  match goal with
+  | H : SubsetOf ?l ?q, Hx : ?q ?x = true |- _ => add_once (subset_of_in l q H x Hx)
+  | H : In _ (members _) |- _ => rewrite members_in in H
+  | H : In _ (zr _ _) |- _ => rewrite zr_in in H
+  end.

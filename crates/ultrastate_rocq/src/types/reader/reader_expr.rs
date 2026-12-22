@@ -23,11 +23,11 @@ impl Reader<'_> {
             ExprKind::Call { def, scope, args } => self.call(*def, scope, args, expr, frame, want),
             ExprKind::Builtin { op, args } => self.builtin(*op, args, expr, frame, want),
             ExprKind::And(items) => {
-                let items = self.booleans(items, frame)?;
+                let items = self.booleans(items, false, frame)?;
                 Ok(Value::Term(Term::and(items), Ty::Bool))
             }
             ExprKind::Or(items) => {
-                let items = self.booleans(items, frame)?;
+                let items = self.booleans(items, true, frame)?;
                 Ok(Value::Term(Term::or(items), Ty::Bool))
             }
             ExprKind::If {
@@ -187,9 +187,22 @@ impl Reader<'_> {
         })
     }
 
-    /// Each of `items` as a truth value; those after a `FALSE` or a `TRUE` that decides the
-    /// connective are read too.
-    fn booleans(&mut self, items: &[Expr], frame: &Frame) -> Read<Vec<Term>> {
-        items.iter().map(|item| self.boolean(item, frame)).collect()
+    /// Each of `items` as a truth value, up to the first that is `decisive` and so decides the
+    /// connective: after `m.tag = "a"`, false for another message, stands a field it lacks.
+    pub(crate) fn booleans(
+        &mut self,
+        items: &[Expr],
+        decisive: bool,
+        frame: &Frame,
+    ) -> Read<Vec<Term>> {
+        let mut read = Vec::new();
+        for item in items {
+            let term = self.boolean(item, frame)?;
+            if term == Term::Bool(decisive) {
+                return Ok(vec![term]);
+            }
+            read.push(term);
+        }
+        Ok(read)
     }
 }
