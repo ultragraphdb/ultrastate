@@ -1,0 +1,31 @@
+conformance/fixtures/rocq/lease/rocq/hand/P_OneHolder.v
+  s_43e831c6b336f8::t_87cdecd51e1919 1-15
+conformance/fixtures/rocq/lease/rocq/Spec.v
+  s_43e831c6b336f8::t_87cdecd51e1919 1-102
+conformance/fixtures/rocq/lease/rocq/hand/L_Invariant.v
+  s_43e831c6b336f8::t_87cdecd51e1919 1-29
+conformance/fixtures/rocq/lease/rocq/proof.txt
+  s_43e831c6b336f8::t_87cdecd51e1919 1-5
+conformance/fixtures/rocq/lease/rocq/Safety.v
+  s_43e831c6b336f8::t_87cdecd51e1919 1-22
+conformance/fixtures/rocq/lease/rocq/Inv.v
+  s_43e831c6b336f8::t_87cdecd51e1919 1-28
+conformance/fixtures/rocq/lease/rocq/hand/I_Invariant.v
+  s_43e831c6b336f8::t_87cdecd51e1919 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e284c84152df1b589d9733c9d3fdc96baf2a9e8e",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
