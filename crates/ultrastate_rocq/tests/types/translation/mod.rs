@@ -6,5 +6,6 @@
 mod configured_tests;
 #[cfg(test)]
 mod translation_files_tests;
+mod translation_machine_tests;
 #[cfg(test)]
 mod translation_read_tests;

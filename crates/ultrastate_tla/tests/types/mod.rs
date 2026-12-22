@@ -20,6 +20,8 @@ mod int_domain_tests;
 #[cfg(test)]
 mod int_set;
 #[cfg(test)]
+mod machine_shape;
+#[cfg(test)]
 pub mod model_check;
 #[cfg(test)]
 pub mod model_sizes;

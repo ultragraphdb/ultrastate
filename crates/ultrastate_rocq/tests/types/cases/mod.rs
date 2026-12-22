@@ -11,3 +11,4 @@ mod case_limits_tests;
 mod cases_tests;
 #[cfg(test)]
 mod planted_tests;
+mod subject_tests;

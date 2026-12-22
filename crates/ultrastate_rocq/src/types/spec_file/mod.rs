@@ -7,6 +7,7 @@
 
 pub(crate) mod domains;
 pub(crate) mod machine;
+mod single;
 mod types_of;
 
 pub(crate) use types_of::fields;
@@ -51,7 +52,10 @@ pub(crate) fn text(translation: &Translation) -> Result<String, RocqError> {
         .collect();
     out.push(listed(&printer, &plain));
     out.push(domains::text(translation, &printer));
-    out.push(machine::text(translation, &printer));
+    out.push(match &translation.cluster {
+        Some(cluster) => machine::text(translation, cluster, &printer),
+        None => single::text(translation, &printer),
+    });
     let of_state: Vec<&Definition> = definitions
         .iter()
         .filter(|definition| definition.of_state)

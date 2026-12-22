@@ -59,8 +59,22 @@ pub fn scratch(name: &str) -> PathBuf {
 /// A copy of the example `name`'s `rocq` and `spec` folders in the scratch folder `scratch`;
 /// returns the copied `rocq` folder.
 pub fn copied_example(name: &str, scratch: &Path) -> PathBuf {
+    copied(&example(name), scratch)
+}
+
+/// The `rocq` folder of the fixture of a single machine, a table of timers.
+pub fn timers_rocq() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/fixtures/rocq/timers/rocq")
+}
+
+/// As [`copied_example`], of the fixture of [`timers_rocq`].
+pub fn copied_timers(scratch: &Path) -> PathBuf {
+    copied(&timers_rocq().join(".."), scratch)
+}
+
+fn copied(source: &Path, scratch: &Path) -> PathBuf {
     for part in ["rocq", "spec"] {
-        copy_folder(&example(name).join(part), &scratch.join(part));
+        copy_folder(&source.join(part), &scratch.join(part));
     }
     scratch.join("rocq")
 }

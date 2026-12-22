@@ -8,7 +8,6 @@ use std::sync::Arc;
 
 use ultrastate_tla::{Sampler, Value, ValueKey};
 
-use super::changed::{apply_error, with};
 use super::draw;
 use super::steps::Steps;
 use super::subject::{State, Subject, Taken};
@@ -58,33 +57,23 @@ pub(super) fn reachable(
     Ok(found)
 }
 
-/// The tag of an event that leads from `state` to each next pair of nodes and network.
+/// The tag of an event that leads from `state` to each next pair of nodes and network, or to each
+/// next state of a single machine.
 pub(super) fn causes(
     subject: &Subject<'_>,
     state: &State,
     steps: &Steps,
     taken: &[Taken],
 ) -> Result<HashMap<u64, usize>, RocqError> {
-    let (nodes, net) = (
-        subject.held(state, subject.nodes)?,
-        subject.held(state, subject.net)?,
-    );
     let mut causes = HashMap::new();
     for event in taken.iter().filter(|event| event.is_enabled) {
-        let node = steps.nodes.value(event.outcome.node)?;
-        let sent = apply_error(Value::set(event.outcome.sent.clone()))?;
-        let next = Value::tuple(vec![
-            with(nodes, &event.id, node)?,
-            apply_error(net.cup(&sent))?,
-        ]);
+        let next = subject.moved_by(state, event, steps)?;
         let _former = causes.insert(ValueKey::new(next)?.fingerprint(), event.tag);
     }
     Ok(causes)
 }
 
-/// The fingerprint of the nodes and the network of `state`.
+/// The fingerprint of the nodes and the network of `state`, or of the state of a single machine.
 pub(super) fn print(subject: &Subject<'_>, state: &State) -> Result<u64, RocqError> {
-    let pair = [subject.nodes, subject.net].map(|variable| subject.held(state, variable).cloned());
-    let [nodes, net] = pair;
-    Ok(ValueKey::new(Value::tuple(vec![nodes?, net?]))?.fingerprint())
+    Ok(ValueKey::new(subject.moved(state)?)?.fingerprint())
 }

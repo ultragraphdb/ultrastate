@@ -83,3 +83,11 @@ fn the_refusal_of_a_replaced_bseq_gives_the_line_of_the_configuration() {
         "BSeq, which the configuration replaces: BSeq <- MCBSeq; TLA-core reads BoundedSeq's only"
     );
 }
+
+#[test]
+fn a_refusal_of_a_machine_names_what_differs() {
+    assert_eq!(
+        Refusal::MachineShape("another number of variables than one".to_owned()).to_string(),
+        "not a single machine: another number of variables than one"
+    );
+}

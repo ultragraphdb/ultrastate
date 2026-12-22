@@ -5,3 +5,4 @@
 
 #[cfg(test)]
 mod decided_tests;
+mod single_tests;

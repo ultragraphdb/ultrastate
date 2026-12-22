@@ -4,3 +4,4 @@
 // SPDX-License-Identifier: Apache-2.0
 #[cfg(test)]
 mod domains_tests;
+mod single_tests;

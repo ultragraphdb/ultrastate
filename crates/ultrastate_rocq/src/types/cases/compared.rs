@@ -39,11 +39,9 @@ pub(super) fn compared(
     let subject = Subject::read(model, translation.proof().properties())?;
     let mut rng = Sampler::new(limits.seed(), 0);
     let mut steps = Steps::default();
-    let mut init_nodes = Vec::new();
-    for id in &subject.node_ids {
-        let node = subject.oracle.init_node(id)?;
-        let _place = steps.nodes.place(&node)?;
-        init_nodes.push((id.clone(), node));
+    let init_nodes = subject.init_nodes()?;
+    for (_, node) in &init_nodes {
+        let _place = steps.nodes.place(node)?;
     }
     let initial = subject.initial()?;
     let found = reachable(&subject, &mut steps, limits.states().div_ceil(2), &mut rng)?;

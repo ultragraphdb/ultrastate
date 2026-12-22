@@ -9,10 +9,10 @@ use crate::types::doc::Doc;
 use crate::types::ir::{Set, Term, Ty};
 use crate::types::printer::{Piece, Printer, applied, level};
 use crate::types::reader::Value;
-use crate::types::translation::{Translation, Variable};
+use crate::types::translation::{Cluster, Translation, Variable};
 
-/// The states, `Init`, the action and `Next`.
-pub(super) fn text(translation: &Translation, printer: &Printer<'_>) -> String {
+/// The states, `Init`, the action and `Next` of the cluster `cluster`.
+pub(super) fn text(translation: &Translation, cluster: &Cluster, printer: &Printer<'_>) -> String {
     let items = translation
         .variables
         .iter()
@@ -31,43 +31,49 @@ pub(super) fn text(translation: &Translation, printer: &Printer<'_>) -> String {
     let guard = "(~ NodeEq (node r) (NODES st p) \\/ ~ (forall m, In m (out r) -> NET st m))";
     out.push_str(&defined(
         "Take (p : Z) (e : Event) (st st' : State) : Prop",
-        step(translation, printer, &[guard]),
+        step(translation, cluster, printer, &[guard]),
     ));
     let is_node = printer
-        .member(&Term::name("p"), &translation.node_ids)
+        .member(&Term::name("p"), &cluster.node_ids)
         .at(level::AND - 1)
         .render(0, 0);
     out.push_str(&fill(
         "\nDefinition Next (st st' : State) : Prop :=\n  exists p, IS_NODE /\\\n    \
          ((exists e, LocalEventOK e /\\ Take p e st st') \\/\n     \
          (exists m, NET st m /\\ to_of m = p /\\ Take p (of_message m) st st')).\n",
-        &[("IS_NODE", &is_node), ("NET", &translation.net)],
+        &[("IS_NODE", &is_node), ("NET", &cluster.net)],
     ));
     out
 }
 
 /// `text` with the names of the variables of the nodes and of the network.
-fn named(translation: &Translation, text: &str) -> String {
+fn named(translation: &Translation, cluster: &Cluster, text: &str) -> String {
     fill(
         text,
-        &[("NODES", &translation.nodes), ("NET", &translation.net)],
+        &[("NODES", &translation.nodes), ("NET", &cluster.net)],
     )
 }
 
 /// What a step of the node `p` by the event `e` makes of each variable, after `first`.
-pub(crate) fn step(translation: &Translation, printer: &Printer<'_>, first: &[&str]) -> Doc {
+pub(crate) fn step(
+    translation: &Translation,
+    cluster: &Cluster,
+    printer: &Printer<'_>,
+    first: &[&str],
+) -> Doc {
     let changed = [
         "(forall q, NODES st' q = upd (NODES st) p (node r) q)",
         "(forall m, NET st' m <-> NET st m \\/ In m (out r))",
     ];
     let parts = first.iter().chain(&changed);
     let mut parts: Vec<Doc> = parts
-        .map(|part| Doc::text(&named(translation, part)))
+        .map(|part| Doc::text(&named(translation, cluster, part)))
         .collect();
     let history = translation.history();
     parts.extend(history.map(|variable| updated(variable, printer).at(level::AND - 1)));
     let mut rows = vec![Doc::text(&named(
         translation,
+        cluster,
         "let r := Step (NODES st p) e in",
     ))];
     let last = parts.len() - 1;
@@ -122,7 +128,7 @@ fn over_indices(
 }
 
 /// What `Init` says of `variable`.
-fn initial(variable: &Variable, printer: &Printer<'_>) -> Piece {
+pub(super) fn initial(variable: &Variable, printer: &Printer<'_>) -> Piece {
     let held = at_indices(variable, "st");
     match &variable.initial {
         Value::Term(term, _) => {

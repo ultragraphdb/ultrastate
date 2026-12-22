@@ -9,6 +9,7 @@
 mod decided;
 mod equality;
 mod proofs;
+mod single;
 mod states;
 
 use crate::RocqError;
@@ -34,7 +35,10 @@ pub(crate) fn text(translation: &Translation) -> Result<String, RocqError> {
         LICENCE.to_owned() + IMPORTS,
         equality::text(translation, &printer),
         states::text(translation, &printer),
-        proofs::text(translation),
+        match &translation.cluster {
+            Some(cluster) => proofs::text(translation, cluster),
+            None => single::PROOFS.to_owned(),
+        },
         decided::text(translation, &printer),
         "End Exec.\n".to_owned(),
     ];

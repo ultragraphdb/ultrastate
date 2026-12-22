@@ -43,33 +43,54 @@ pub(super) fn text(proof: &Proof<'_>, lemmas: &[String]) -> String {
 
 /// Steps of the kind `kind` keep the invariant.
 fn step(proof: &Proof<'_>, kind: &Kind) -> String {
-    let args: String = kind.args.iter().map(|arg| format!(" {arg}")).collect();
+    let args = &kind.args;
+    let known = if kind.premises.len() > 1 {
+        "Hp He"
+    } else {
+        "He"
+    };
     let mut out = format!(
-        "Lemma step_{} : forall st st' p{args},\n  \
-         Invariant st -> {} -> {} -> Moves p ({}) st st' -> Invariant st'.\n\
-         Proof.\n  intros st st' p{args} H Hp He HM. pose proof H as HI. unfold Invariant in H.\n  \
+        "Lemma step_{} : forall st st'{args},\n  \
+         Invariant st -> {} -> {} st st' -> Invariant st'.\n\
+         Proof.\n  intros st st'{args} H {known} HM. pose proof H as HI. unfold Invariant in H.\n  \
          apart H. unfold Invariant. conjuncts.\n",
-        kind.name, proof.is_node, kind.premise, kind.event
+        kind.name,
+        kind.premises.join(" -> "),
+        kind.step
     );
     for conjunct in proof.conjuncts() {
         let name = lemma::kept(conjunct, kind);
         out.push_str(&format!(
-            "  - eapply ({name} C HA st st' p{args}); eassumption.\n"
+            "  - eapply ({name} C HA st st'{args}); eassumption.\n"
         ));
     }
     out.push_str("Qed.\n");
     out
 }
 
-/// Every step keeps the invariant.
-fn next(proof: &Proof<'_>) -> String {
-    let mut out = "\
+const NEXT: &str = "\
 Lemma next_inv : forall st st', Invariant st -> Next st st' -> Invariant st'.
 Proof.
-  intros st st' HI [p [Hp [[e [He HT]] | [m [Hm [Ht HT]]]]]]; apply take_moves in HT.
-  - destruct e; simpl in He; try contradiction.
-"
-    .to_owned();
+";
+
+/// Every step keeps the invariant.
+fn next(proof: &Proof<'_>) -> String {
+    let mut out = NEXT.to_owned();
+    if proof.translation.cluster.is_none() {
+        out.push_str("  intros st st' HI [e [He HT]]. destruct e; simpl in He.\n");
+        for kind in &proof.kinds {
+            out.push_str(&format!(
+                "  - eapply (step_{} st st'); eassumption.\n",
+                kind.name
+            ));
+        }
+        out.push_str("Qed.\n");
+        return out;
+    }
+    out.push_str(
+        "  intros st st' HI [p [Hp [[e [He HT]] | [m [Hm [Ht HT]]]]]]; apply take_moves in HT.\n  \
+         - destruct e; simpl in He; try contradiction.\n",
+    );
     let used = |kind: &Kind| format!("    + eapply (step_{} st st' p); eassumption.\n", kind.name);
     let (arrivals, local): (Vec<&Kind>, Vec<&Kind>) =
         proof.kinds.iter().partition(|kind| kind.is_arrival);

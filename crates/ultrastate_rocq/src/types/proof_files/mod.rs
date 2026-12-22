@@ -24,8 +24,6 @@ struct Proof<'t> {
     translation: &'t Translation,
     printer: &'t Printer<'t>,
     kinds: Vec<Kind>,
-    /// `Priest p`, that `p` is a node.
-    is_node: String,
 }
 
 impl Proof<'_> {
@@ -44,15 +42,10 @@ impl Proof<'_> {
 /// that `hand/` proves.
 pub(crate) fn files(translation: &Translation) -> Result<Vec<GeneratedFile>, RocqError> {
     let printer = Printer::new(&translation.invariant.schema, &translation.types());
-    let node = crate::types::ir::Term::name("p");
     let proof = Proof {
         translation,
         printer: &printer,
         kinds: kind::all(translation, &printer),
-        is_node: printer
-            .member(&node, &translation.node_ids)
-            .doc
-            .render(0, 0),
     };
     let mut files = vec![GeneratedFile::new("Terms.v", statement::terms(&proof))];
     for conjunct in proof.conjuncts() {

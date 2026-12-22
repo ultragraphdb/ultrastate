@@ -6,8 +6,8 @@
 use crate::types::ir::{Term, Ty, UnionTy};
 use crate::types::names::argument;
 use crate::types::printer::{Printer, level};
-use crate::types::schema::{Constructor, Enumeration, Record};
-use crate::types::translation::Translation;
+use crate::types::schema::{Constructor, Enumeration, Record, Schema};
+use crate::types::translation::{Cluster, Translation};
 
 /// The constants, the enumerations, the records, the messages and the events.
 pub(super) fn text(translation: &Translation, printer: &Printer<'_>) -> String {
@@ -42,8 +42,11 @@ pub(super) fn text(translation: &Translation, printer: &Printer<'_>) -> String {
         out.push_str(&lines.join("\n"));
         out.push_str(".\n\n");
     }
-    out.push_str(&arrivals(translation));
-    out.push_str("\nRecord NodeOut := mkOut { node : Node; out : list Message }.\n");
+    if let Some(cluster) = &translation.cluster {
+        out.push_str(&arrivals(schema, cluster));
+        out.push('\n');
+    }
+    out.push_str("Record NodeOut := mkOut { node : Node; out : list Message }.\n");
     out
 }
 
@@ -141,8 +144,7 @@ fn constructed(item: &Constructor, printer: &Printer<'_>) -> String {
 }
 
 /// The event that a message arrives as, and the node a message is addressed to.
-fn arrivals(translation: &Translation) -> String {
-    let schema = &translation.schema;
+fn arrivals(schema: &Schema, cluster: &Cluster) -> String {
     let (mut events, mut addresses) = (Vec::new(), Vec::new());
     for message in schema.of(UnionTy::Message) {
         let names: Vec<String> = (1..=message.fields.len())
@@ -161,7 +163,7 @@ fn arrivals(translation: &Translation) -> String {
         let to = message
             .fields
             .iter()
-            .position(|(name, _)| *name == translation.address);
+            .position(|(name, _)| *name == cluster.address);
         let of = |at: usize| if Some(at) == to { " a" } else { " _" };
         let parts: String = (0..message.fields.len()).map(of).collect();
         addresses.push(format!("  | {}{parts} => a\n", message.name));

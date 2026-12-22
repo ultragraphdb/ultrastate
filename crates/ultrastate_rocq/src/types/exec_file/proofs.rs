@@ -5,15 +5,16 @@
 
 use super::states::guard;
 use crate::types::spec_file::fill;
-use crate::types::translation::Translation;
+use crate::types::translation::{Cluster, Translation};
 
-/// The proofs that the initial state and the successors are those of the specification.
-pub(super) fn text(translation: &Translation) -> String {
-    let guard = guard(translation);
+/// The proofs that the initial state and the successors of the cluster `cluster` are those of the
+/// specification.
+pub(super) fn text(translation: &Translation, cluster: &Cluster) -> String {
+    let guard = guard(translation, cluster);
     let words = [
         ("GUARD", guard.as_str()),
         ("NODES", &translation.nodes),
-        ("NET", &translation.net),
+        ("NET", &cluster.net),
     ];
     fill(PROOFS, &words)
 }
