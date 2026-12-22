@@ -1,0 +1,95 @@
+conformance/fixtures/rocq/timers/rocq/proof.txt
+  s_43e831c6b336f8::t_c1b497a5a84cd3 1-7
+conformance/fixtures/rocq/timers/rocq/out/attempt1/L_Inv_3_Expire.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/rocq/out/attempt2/L_Inv_3_Expire.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/rocq/out/inv/NoneEarlier_all.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-13
+conformance/fixtures/rocq/timers/rocq/out/attempt2/L_NoneEarlier_all_Disarm.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/rocq/out/attempt1/L_NoneEarlier_all_Expire.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/rocq/out/attempt1/L_Inv_3_Disarm.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/rocq/out/attempt1/P_FirstIsEarliest.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-18
+conformance/fixtures/rocq/timers/rocq/out/attempt2/L_NoneEarlier_all_Expire.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/rocq/out/Exec.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-81
+conformance/fixtures/rocq/timers/rocq/config/Three.cfg
+  s_43e831c6b336f8::t_c1b497a5a84cd3 1-3
+conformance/fixtures/rocq/timers/rocq/config/Two.cfg
+  s_43e831c6b336f8::t_c1b497a5a84cd3 1-3
+conformance/fixtures/rocq/timers/rocq/out/attempt1/P_NoneEarlier.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-18
+conformance/fixtures/rocq/timers/rocq/out/attempt2/L_NoneEarlier_all_Arm.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/rocq/out/Spec.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-96
+conformance/fixtures/rocq/timers/rocq/out/Terms.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-14
+conformance/fixtures/rocq/timers/rocq/Facts.v
+  s_43e831c6b336f8::t_e62f3bf41da0fb 1-44
+conformance/fixtures/rocq/timers/rocq/out/attempt1/I_Inv_3.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-13
+conformance/fixtures/rocq/timers/rocq/out/inv/Inv_3.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-13
+conformance/fixtures/rocq/timers/rocq/out/attempt1/L_TypeOK_table_Disarm.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/spec/Timers.tla
+  s_43e831c6b336f8::t_a8ec27caa1ef68 48,53,60,69-71
+  s_43e831c6b336f8::t_c1b497a5a84cd3 1-38,42-47,49-52,54-56,61-62,64-68,72
+  s_43e831c6b336f8::t_88353ad847245d 39-41,57-59,63
+conformance/fixtures/rocq/timers/rocq/out/attempt1/L_TypeOK_table_Expire.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/rocq/out/attempt1/L_NoneEarlier_all_Arm.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/rocq/out/attempt2/L_TypeOK_table_Expire.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/rocq/out/attempt1/I_TypeOK_table.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-13
+conformance/fixtures/rocq/timers/rocq/out/Safety.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-75
+conformance/fixtures/rocq/timers/rocq/out/Inv.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-14
+conformance/fixtures/rocq/timers/rocq/out/attempt2/L_Inv_3_Arm.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/rocq/out/attempt1/I_NoneEarlier_all.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-13
+conformance/fixtures/rocq/timers/rocq/out/attempt1/L_NoneEarlier_all_Disarm.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/rocq/out/attempt2/L_TypeOK_table_Disarm.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/rocq/out/attempt1/L_Inv_3_Arm.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/rocq/out/Crush.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-60
+conformance/fixtures/rocq/timers/rocq/out/attempt2/L_TypeOK_table_Arm.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/rocq/out/attempt2/L_Inv_3_Disarm.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/rocq/out/attempt1/L_TypeOK_table_Arm.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-19
+conformance/fixtures/rocq/timers/rocq/TimersInvariant.tla
+  s_43e831c6b336f8::t_c1b497a5a84cd3 1-32
+conformance/fixtures/rocq/timers/rocq/out/inv/TypeOK_table.v
+  s_43e831c6b336f8::t_28fa0f37ae4c9f 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "96fca5a4af24e0f723c1388a0b2b3a464e87c2cb",
+  "prompts": {},
+  "sessions": {
+    "s_43e831c6b336f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8013834b-8955-41cb-b379-64daa39c99af",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Marvin Hansen <marvin.hansen@gmail.com>"
+    }
+  }
+}
