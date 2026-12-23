@@ -57,4 +57,7 @@ pub enum Refusal {
     /// A cluster specification whose `Init`, `Next` or action differs from the shape `TLA-core`
     /// requires: the construct that differs.
     ClusterShape(String),
+    /// A specification of a single machine whose `Init`, `Next` or variables differ from the shape
+    /// [`crate::MachineShape`] reads: what differs.
+    MachineShape(String),
 }

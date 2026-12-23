@@ -187,6 +187,12 @@ impl TlaModule {
         Some(self.location(*instancing, offset))
     }
 
+    /// The text of `expr`, which the module `module` writes.
+    #[must_use]
+    pub fn text_of(&self, module: ModuleId, expr: &Expr) -> Option<&str> {
+        self.text(module, expr.span.start, expr.span.end)
+    }
+
     /// The text of module `module` from byte `start` to byte `end`.
     fn text(&self, module: ModuleId, start: u32, end: u32) -> Option<&str> {
         let source = &self.module_info(module)?.source;

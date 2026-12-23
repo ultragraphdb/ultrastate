@@ -1,0 +1,7 @@
+# A single machine: Init and Next speak of Step and InitNode alone.
+module TimersInvariant
+invariant Inv
+property FirstIsEarliest
+property NoneEarlier
+configuration config/Two.cfg
+configuration config/Three.cfg

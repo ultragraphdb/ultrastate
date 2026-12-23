@@ -1,47 +1,71 @@
 ## Why
 
-Every proof UltraState runs — of its own examples, and of Longshore's and UltraGraphDB's crates — will be a Rocq proof.
-Rocq is compute bound: one lemma takes from under a second to the five-minute cap, and a specification has hundreds. Today
-the work around a Rocq run exists only in the experiment (`experiments/rocq/` on `explore-rocq-from-tla`): a Python
-driver plans and runs the lemmas, and `capped.sh` caps each run's memory and time. Neither exists in an external
-repository, and neither skips a lemma that was already proved.
+Every proof UltraState runs, of its own examples and of Longshore's and UltraGraphDB's crates, will be a Rocq proof. The
+experiment (`experiments/rocq/` on `explore-rocq-from-tla`) showed that such a proof can be derived from a TLA+
+specification and its inductive invariant. Three things are missing to use that.
 
-`add-receipt-binary` gives the record format and its comparison. This change adds the Rocq record (`rocq-known`,
-`rocq-record`) and the gate that uses it: it plans the jobs, skips what the record holds, runs the rest under caps, and records what Rocq accepts. It is
-the Rocq counterpart of `scripts/proof-gate.py`, written in Rust so an external repository can pin and install it.
+**Nothing generates the Rocq text.** Six translations were written by hand, by twenty rules. The tactic, the lemma
+statements and the final theorem were adapted by hand for each, and each adaptation cost a failure. A gate without a
+generator would have nothing to run but hand-written text, and another repository would have no way to start.
+
+**Nothing shows that the Rocq text is the specification.** A proof about a wrong translation says nothing about the
+protocol. The experiment compared only `Step`, never `Init`, `Next`, the history variables or the properties, so a
+property translated as `True` would have been proved and believed.
+
+**Nothing runs the proofs outside the experiment.** One lemma takes from under a second to the five-minute cap, and a
+specification has hundreds. A Python driver runs them and skips none that was proved before.
+
+**Where this leads.** Rocq becomes the centre of UltraState. A complex protocol is written in TLA+, or its existing TLA+ is
+kept, an invariant is added, and the Rocq text is generated and proved, without TLAPS. A simpler component is written in
+Rocq by hand or by an agent and proved. In both cases the Rust is then generated from the proved Rocq, and shown to be
+equivalent to it. This change builds the way into proved Rocq; the way from Rocq to Rust is the next change.
 
 ## What Changes
 
-- A command `gate` of the binary `ultrastate_receipts` (design decides between a command and a sibling crate) that:
-  - plans one job per lemma file in a proof folder;
-  - skips each lemma the Rocq record holds as proved, keyed by the lemma's SHA-256, every shared library file's SHA-256
-    and the Rocq version;
-  - runs `rocq compile` on the rest in parallel, each under a memory cap and a wall-clock cap that covers the whole process
-    tree;
-  - checks the installed Rocq version against the version the repository pins;
-  - records a lemma only when Rocq accepted it; a refusal and a cap are reported, never recorded;
-  - matches the refusals of planted proofs against `conformance/refused/proofs.txt`;
-  - reports per lemma: proved, recorded, refused, capped (memory or time), and the exit status sums them up.
-- `--root DIR` runs the gate on another repository's proof folders, with its own record, library and refused list.
-- `capped.sh` is replaced by the gate's own caps.
-- Not changed: generating the lemma files stays with the generator (today the experiment's `hybrid.py`); `proof-gate.py`
-  keeps the TLAPS proofs in Python until they are retired.
+- **A generator, `rocq_gen`**, in a crate of its own, `ultrastate_rocq`. From a TLA+ specification and its inductive
+  invariant it writes the translation, its executable form, the tactic for this specification, one lemma per conjunct and
+  kind of event, and the theorem. Constants stay symbolic, so the proof holds for every size.
+- **The translation is checked against the specification.** `tla-rs` evaluates the specification on small models; Rocq must
+  compute the same from the translation: `Step`, the initial states, all successors of whole cluster states, the assumptions
+  and each property, also on states that violate it.
+- **A gate**, a command of the binary `ultrastate_receipts`: it skips what the record holds as proved, runs the rest in
+  parallel under memory and time caps, and records only what Rocq accepted without an unlisted axiom. A specification counts
+  as proved by its theorem, which the gate states itself.
+- **A specification written in Rocq**, without TLA+, is proved by the same gate and gets the same record, which says so.
+- **What a person writes** for a TLA+ specification is the inductive invariant in TLA+ and, where the tactic does not suffice, single lemmas in Rocq
+  that take the place of generated ones.
+- **Planted errors**, in translations and in proofs, that must be refused, listed in `conformance/refused/rocq.txt`.
+- **The shared Rocq library** gets its place in the repository, `rocq/lib/`.
+- `--root DIR` runs all of it on another repository.
+
+`raft_transfer` is proved this way from end to end. The other five specifications of the experiment are generated and
+compared, not proved.
+
+Not in this change:
+
+- generating Rust from Rocq, and the equivalence of the two; until then the Rust is generated from the TLA+ as today;
+- finding the inductive invariant: from the third specification on, the experiment's search found nothing useful;
+- proving Paxos, Multi-Paxos and VSR, and the lemmas of the experiment that are still open;
+- retiring the TLAPS proofs, which `scripts/proof-gate.py` keeps until then.
 
 ## Capabilities
 
 ### New Capabilities
-- `rocq_proof_gate`: planning, skipping, capped parallel runs, version check and recording of Rocq proofs, in this
-  repository and in external ones.
+
+- `rocq_generation`: Rocq text from a TLA+ specification and its inductive invariant.
+- `rocq_translation`: the comparison of the translation with the specification.
+- `rocq_proof_gate`: planning, skipping, capped parallel runs, the theorem and the recording of Rocq proofs, in this
+  repository and in others.
 
 ### Modified Capabilities
-- `ultrastate_receipts`: adds the Rocq proof record and the commands `rocq-known` and `rocq-record`.
+
+- `ultrastate_receipts`: adds the Rocq proof record.
 
 ## Impact
 
-- **Prerequisites:** `add-receipt-binary` archived, and the shared Rocq library placed in the repository.
-- **Code:** `crates/ultrastate_receipts` gains the gate, or a new crate depends on it; a make target and a CI workflow run
-  the gate on changed proof folders.
-- **Dependencies:** none beyond the standard library and `sha2`; process groups and resource sampling through `libc` on
-  macOS and Linux if the standard library does not suffice (decided in design).
-- **External repositories:** Longshore's TCP deadlines check is the first user; it installs the binary from a pinned
-  commit, as with the receipts.
+- `crates/ultrastate_rocq`: new, with the binary `rocq_gen`; it reads TLA+ through `ultrastate_tla`.
+- `crates/ultrastate_receipts`: the record and the gate. No new dependency.
+- `rocq/`, `rocq-version`, `rocq-axioms.txt`, `conformance/refused/rocq.txt`, `conformance/fixtures/rocq/`.
+- `scripts/rocq-gate.sh`, a make target and a CI workflow.
+- `rocq/` beside the specifications of the examples.
+- `ultrastate_codegen`, the generated Rust, every receipt and every TLAPS record stay as they are.

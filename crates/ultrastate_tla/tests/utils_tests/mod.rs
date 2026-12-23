@@ -69,3 +69,19 @@ pub fn reads<'o>(obligations: &'o Obligations<'_>, tag: &str) -> Vec<&'o str> {
     let arm = obligations.arms().iter().find(|arm| arm.tag() == tag);
     arm.unwrap().reads().iter().map(String::as_str).collect()
 }
+
+/// The models of the raft example at its configurations `Two.cfg` and `ThreeBuggy.cfg`, loaded
+/// together.
+pub fn raft_models() -> Vec<TlaModel> {
+    let example =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/raft/raft_transfer");
+    let rocq = example.join("rocq");
+    let spec = example.join("spec");
+    let configs = ["Two", "ThreeBuggy"].map(|name| rocq.join(format!("config/{name}.cfg")));
+    TlaModel::load_configurations(
+        &rocq.join("RaftTransferInvariant.tla"),
+        &[spec.join("lib"), spec],
+        &configs,
+    )
+    .unwrap()
+}

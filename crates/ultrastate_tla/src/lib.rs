@@ -18,7 +18,8 @@
 //! messages, the cluster's variables, each domain with its bounds and its sentinel. They refuse
 //! what they cannot type, but not every construct the subset check refuses. [`ClusterShape`]
 //! reads a cluster specification's `Init`, `Next` and action in the shape `TLA-core` requires,
-//! and refuses any other.
+//! and refuses any other; [`MachineShape`] does the same for a single machine that states its
+//! behaviour.
 //!
 //! [`Obligations`] checks, before generation, that every arm of a node's `Step` evaluates,
 //! keeps the node in `Node` and sends at most the outbox's capacity of messages in `Message`,
@@ -31,6 +32,9 @@
 //! generated core to it: `Step` and `InitNode` applied to values, the initial states and the
 //! successors of a state under `Next`, and a [`StateSetComparison`] of a generated cluster's
 //! states with those. [`ValueKey`] makes a value a hash key under `tla-rs`'s equality.
+//!
+//! [`StatePredicate`] is the truth of a definition, and of each conjunct of it alone, in a
+//! state. [`ValueDomain`] numbers the values of a type.
 //!
 //! [`ModelCheck`] is `tla-rs`'s model check of a model, as TLC checks it: the invariants on
 //! every reachable state and the properties the configuration names. It can show each state it
@@ -45,9 +49,11 @@ pub use errors::{LoadError, ObligationError, OracleError, SubsetError};
 pub use tla_tools_value::Value;
 pub use types::{
     AdmittedPair, ArmClasses, ArmPairs, ArmReport, ClassOutcome, ClusterShape, ClusterTypes,
-    ClusterVariable, EnumType, Field, FunctionType, IntDomain, IntSet, Location, ModelCheck,
-    ModelConstant, ModelSizes, NodeSteps, NodeTypes, ObligationFailure, ObligationReport,
-    ObligationSettings, ObligationSubject, Obligations, OperatorReport, Oracle, PairKind,
-    PairVisit, RecordType, Refusal, Replacement, Sentinel, SeqType, SpecPaths, StateSetComparison,
-    StepArm, SubsetCheck, TlaModel, TlaModule, TlaType, UnionType, ValueKey, Variant, Violation,
+    ClusterVariable, EnumType, Field, FunctionType, IntDomain, IntSet, Location, MachineShape,
+    ModelCheck, ModelConstant, ModelSizes, NodeSteps, NodeTypes, ObligationFailure,
+    ObligationReport, ObligationSettings, ObligationSubject, Obligations, OperatorReport, Oracle,
+    PairKind, PairVisit, RecordType, Refusal, Replacement, Sampler, Sentinel, SeqType, SpecPaths,
+    StatePredicate, StateSetComparison, StepArm, SubsetCheck, TlaModel, TlaModule, TlaType,
+    UnionType, ValueDomain, ValueKey, Variant, Violation,
 };
+pub use utils::tree::children;

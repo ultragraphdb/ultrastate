@@ -1,34 +1,23 @@
 ## ADDED Requirements
 
 ### Requirement: Rocq proof records
-A Rocq proof record SHALL hold one line per proved lemma, naming the lemma's file and the SHA-256 of its text, the
-version of Rocq that proved it, the SHA-256 of every file of the shared Rocq library, and the SHA-256 of
-`conformance/refused/proofs.txt`, sealed like every record. `rocq-known FILE --library DIR` SHALL exit 0 when the
-file's SHA-256, the SHA-256 of every `.v` file below `DIR`, and the installed Rocq version are those the record holds,
-and 1 otherwise. `rocq-record FILE` SHALL add or replace the file's line, drop the lines of lemma files that no
-longer exist, and seal the record again. Only a lemma that Rocq accepted SHALL be recorded: no command records a failure
-or a run stopped by a resource cap.
+A Rocq proof record SHALL name, for the comparison, each proved lemma and the theorem, every file it rests on by SHA-256,
+and SHALL name every file of the shared library by SHA-256, the versions of Rocq and `tla-rs`, the listed axioms and
+`conformance/refused/rocq.txt`. It SHALL be sealed like every record. `check` and `stale` SHALL compare it with the checkout
+without running Rocq or `tla-rs`. No line SHALL record a failure or a run stopped by a cap.
 
-#### Scenario: An unchanged lemma
-- **WHEN** a lemma file is unchanged since `rocq-record` recorded it, and Rocq's version is the same
-- **THEN** `rocq-known` exits 0 and the gate does not compile it
-
-#### Scenario: One tactic rule changed
-- **WHEN** a rule of the tactic changes, and the tactic's text is part of every lemma file
-- **THEN** `rocq-known` exits 1 for every lemma file, and each is proved again
+#### Scenario: A current record
+- **WHEN** nothing the record names changed
+- **THEN** `check` reports it current
 
 #### Scenario: The shared library changed
-- **WHEN** any file of the shared Rocq library changes, is added or is removed, and no lemma file changed
-- **THEN** `rocq-known` exits 1 for every lemma file, and each is proved again
+- **WHEN** a file of the shared library changes, is added or is removed
+- **THEN** `check` reports the record stale and names the file
 
-#### Scenario: A capped proof
-- **WHEN** a lemma's compilation is stopped by the memory or time cap
-- **THEN** its line is not added, and the next run tries it again
+#### Scenario: No library to compare with
+- **WHEN** `check --root` runs on another repository without `--library`
+- **THEN** it reports the Rocq record stale and gives this reason
 
-#### Scenario: Another Rocq version
-- **WHEN** the installed Rocq version differs from the one the record names
-- **THEN** `rocq-known` exits 1 for every lemma
-
-#### Scenario: The proof list is stricter
-- **WHEN** `conformance/refused/proofs.txt` gains a line
-- **THEN** every Rocq proof record is stale
+#### Scenario: The list of refused errors is stricter
+- **WHEN** `conformance/refused/rocq.txt` gains a line
+- **THEN** every Rocq record is stale, and no TLAPS record is

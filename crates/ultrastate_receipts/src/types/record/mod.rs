@@ -93,16 +93,21 @@ impl Record {
             let (kind, name, value) = (line.kind(), line.name(), line.value());
             match current(kind, name) {
                 None => found.push(format!("{kind} `{name}` is not in the checkout")),
-                Some(now) if now != value => found.push(format!(
-                    "{kind} `{name}` differs: the receipt names {}, the checkout has {}",
-                    first_twelve(value),
-                    first_twelve(&now)
-                )),
+                Some(now) if now != value => found.push(differs(kind, name, value, &now)),
                 Some(_) => {}
             }
         }
         found
     }
+}
+
+/// The sentence for a thing whose value in the checkout, `now`, is not the `value` a record names.
+pub(crate) fn differs(kind: Kind, name: &str, value: &str, now: &str) -> String {
+    format!(
+        "{kind} `{name}` differs: the receipt names {}, the checkout has {}",
+        first_twelve(value),
+        first_twelve(now)
+    )
 }
 
 /// The first twelve characters of `value`.

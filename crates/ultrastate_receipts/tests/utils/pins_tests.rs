@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use ultrastate_receipts::{refused, tla_rs_pin, tlapm_pin};
+use ultrastate_receipts::{refused, rocq_pin, tla_rs_pin, tlapm_pin, ROCQ_VERSION};
 
 use crate::utils_tests::Scratch;
 
@@ -126,4 +126,19 @@ fn a_list_gives_the_fields_of_each_error() {
         [vec!["c", "k", "an error"], vec!["c", "k", "another"]]
     );
     assert!(refused(&scratch.root().join("none")).is_err());
+}
+
+#[test]
+fn the_version_of_rocq_is_the_one_line_of_its_file() {
+    let scratch = Scratch::new();
+    assert!(rocq_pin(scratch.root()).is_err());
+    let _file = scratch.put(ROCQ_VERSION, "9.3.1\n");
+    assert_eq!(rocq_pin(scratch.root()).unwrap(), "9.3.1");
+    for text in ["", "\n", "9.3.1\n9.3.2\n", "rocq 9.3.1\n", "`9`"] {
+        let _changed = scratch.put(ROCQ_VERSION, text);
+        assert_eq!(
+            rocq_pin(scratch.root()).unwrap_err().to_string(),
+            "rocq-version holds no version of Rocq on one line"
+        );
+    }
 }

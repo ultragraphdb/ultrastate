@@ -3,7 +3,8 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-//! What the root pins and lists: the commits of tla-rs and tlapm, and the lists of refused errors.
+//! What the root pins and lists: the commits of tla-rs and tlapm, the version of Rocq, and the
+//! lists of refused errors.
 
 use std::path::Path;
 
@@ -12,6 +13,9 @@ use crate::ReceiptError;
 
 /// The file in which a root states its pins, one line `<tool> = <commit>` each.
 const PINS: &str = "conformance/pins";
+
+/// The file at the root that holds the version of Rocq, on one line.
+pub const ROCQ_VERSION: &str = "rocq-version";
 
 /// The tools a root pins.
 pub const TOOLS: [&str; 2] = ["tla-rs", "tlapm"];
@@ -123,6 +127,19 @@ pub fn tlapm_pin(root: &Path) -> Result<String, ReceiptError> {
             is_commit(hex).then(|| hex.to_owned())
         })
         .ok_or_else(|| ReceiptError::invalid("scripts/proof-gate.py pins no tlapm"))
+}
+
+/// The version of Rocq that the root pins, the one line of its `rocq-version`.
+pub fn rocq_pin(root: &Path) -> Result<String, ReceiptError> {
+    let text = read_text(&root.join(ROCQ_VERSION))?;
+    let version = text.trim();
+    let written = |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '+' | '-');
+    if version.is_empty() || !version.chars().all(written) {
+        return Err(ReceiptError::invalid(format!(
+            "{ROCQ_VERSION} holds no version of Rocq on one line"
+        )));
+    }
+    Ok(version.to_owned())
 }
 
 /// The lines of a list of refused errors, each as its tab-separated fields; blank lines and

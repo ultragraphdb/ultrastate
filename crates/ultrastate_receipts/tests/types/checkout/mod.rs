@@ -10,6 +10,8 @@ mod checkout_list_tests;
 #[cfg(test)]
 mod checkout_report_tests;
 #[cfg(test)]
+mod checkout_rocq_tests;
+#[cfg(test)]
 mod checkout_stale_tests;
 #[cfg(test)]
 mod checkout_targets_tests;

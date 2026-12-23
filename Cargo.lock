@@ -1157,6 +1157,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ultrastate_rocq"
+version = "0.1.0"
+dependencies = [
+ "tla-tools-ast",
+ "tla-tools-parser",
+ "tla-tools-resolve",
+ "tla-tools-value",
+ "ultrastate_receipts",
+ "ultrastate_tla",
+]
+
+[[package]]
 name = "ultrastate_sim"
 version = "0.1.0"
 
@@ -1181,6 +1193,7 @@ dependencies = [
 name = "ultrastate_tla"
 version = "0.1.0"
 dependencies = [
+ "tla-tools-ast",
  "tla-tools-checker",
  "tla-tools-eval",
  "tla-tools-parser",

@@ -6,8 +6,8 @@
 use std::fmt::{self, Display, Formatter};
 
 /// What a record names in one of its lines: a file of the specification, the core of a crate, a
-/// file of a proof, a row of `conformance/expected.tsv`, the version of a tool, or a list of
-/// refused errors.
+/// file of a proof or of the library it shares with others, a row of `conformance/expected.tsv`,
+/// the version of a tool, a list of axioms, or a list of refused errors.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Kind {
     /// A model's configuration.
@@ -18,23 +18,29 @@ pub enum Kind {
     Core,
     /// A file of a proof's folder.
     Proof,
+    /// A file of the shared Rocq library.
+    Library,
     /// A row of the conformance gate's table.
     Row,
     /// The version of a tool.
     Version,
+    /// The list of the axioms a Rocq proof may rest on.
+    Axioms,
     /// A list of the errors a check refuses.
     RefusedErrors,
 }
 
 impl Kind {
     /// Every kind, in the order the records' format lists them.
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 9] = [
         Self::Configuration,
         Self::Module,
         Self::Core,
         Self::Proof,
+        Self::Library,
         Self::Row,
         Self::Version,
+        Self::Axioms,
         Self::RefusedErrors,
     ];
 
@@ -46,8 +52,10 @@ impl Kind {
             Self::Module => "Module",
             Self::Core => "Core",
             Self::Proof => "Proof",
+            Self::Library => "Library",
             Self::Row => "Row",
             Self::Version => "Version",
+            Self::Axioms => "Axioms",
             Self::RefusedErrors => "Refused errors",
         }
     }

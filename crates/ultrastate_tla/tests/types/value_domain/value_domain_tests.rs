@@ -50,3 +50,18 @@ fn the_values_of_an_interval_are_not_listed() {
     );
     assert!(peak_mb < 100, "{peak_mb} MB");
 }
+
+#[test]
+fn a_domain_of_a_type_numbers_its_values() {
+    let name = "a_domain_of_a_type_numbers_its_values";
+    let _mb = in_own_process(module_path!(), name, || {
+        let models = crate::utils_tests::raft_models();
+        let node = models[0].type_of("Node").unwrap();
+        let domain = ultrastate_tla::ValueDomain::new(&models[0], &node).unwrap();
+        // 2 ids, 2 terms, 2 truth values of leads, 3 targets and 2 of stand.
+        assert_eq!(domain.size(), 48);
+        let first = domain.get(0).unwrap();
+        assert!(first.apply(&ultrastate_tla::Value::str("me")).is_ok());
+        assert!(domain.get(47).is_some() && domain.get(48).is_none());
+    });
+}

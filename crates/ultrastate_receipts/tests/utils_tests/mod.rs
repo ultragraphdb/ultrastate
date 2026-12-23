@@ -5,12 +5,15 @@
 
 //! What the tests share: a scratch folder, and a small checkout with a record of each kind.
 
+pub mod processes;
 pub mod toy_checkout;
+pub mod toy_rocq;
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 pub use toy_checkout::ToyCheckout;
+pub use toy_rocq::ToyRocq;
 
 /// An empty folder of its own below the system's temporary folder, removed when dropped.
 pub struct Scratch {

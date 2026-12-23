@@ -203,7 +203,7 @@ fn the_tla_rs_commit_is_the_workspace_pin() {
         .filter_map(|line| line.split("rev = \"").nth(1))
         .map(|rest| rest.trim_end_matches("\" }"))
         .collect();
-    assert_eq!(pins.len(), 5, "{pins:?}");
+    assert_eq!(pins.len(), 6, "{pins:?}");
     assert!(
         pins.iter().all(|pin| *pin == TlaModel::TLA_RS_REV),
         "{pins:?}"

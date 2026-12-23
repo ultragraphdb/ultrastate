@@ -10,6 +10,7 @@ members = [
     "crates/ultrastate_reads",
     "crates/ultrastate_codegen",
     "crates/ultrastate_receipts",
+    "crates/ultrastate_rocq",
     # Protocol examples
     "examples/book/election/out/election",
     "examples/book/election/node",
@@ -47,8 +48,9 @@ ultrastate_tla = { path = "crates/ultrastate_tla" }
 ultrastate_reads = { path = "crates/ultrastate_reads" }
 
 # bbcvc's tla-rs, pinned by commit: the TLA+ checker, front end and oracle (add-tla-generation,
-# D4 and D5). Only ultrastate_tla depends on it, and ultrastate_codegen on its resolved tree and
-# values; the commit changes only through the conformance gate.
+# D4 and D5). Only ultrastate_tla depends on it, and ultrastate_codegen and ultrastate_rocq on its resolved
+# tree and values; the commit changes only through the conformance gate.
+tla-tools-ast = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
 tla-tools-checker = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
 tla-tools-eval = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }
 tla-tools-parser = { git = "https://github.com/bbcvc/tla-rs", rev = "f1f6c668965d044d0e055e080f4ce932b3903b46" }

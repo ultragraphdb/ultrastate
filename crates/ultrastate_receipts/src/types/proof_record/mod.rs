@@ -129,8 +129,10 @@ impl ProofRecord {
                 Kind::RefusedErrors if name == PROOFS => Some(root.join(name)),
                 Kind::Configuration
                 | Kind::Core
+                | Kind::Library
                 | Kind::Row
                 | Kind::Version
+                | Kind::Axioms
                 | Kind::RefusedErrors => None,
             };
             file.map_or(Ok(None), |file| sha256_of(&file))

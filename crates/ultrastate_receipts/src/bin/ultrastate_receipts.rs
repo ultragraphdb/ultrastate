@@ -7,10 +7,10 @@
 //! writes records.
 //!
 //! ```text
-//! ultrastate_receipts check [--root DIR]
-//! ultrastate_receipts stale [--root DIR] [--targets stale|all|proofs]
+//! ultrastate_receipts check [--root DIR] [--library DIR]
+//! ultrastate_receipts stale [--root DIR] [--library DIR] [--targets stale|all|proofs|rocq]
 //! ultrastate_receipts adopt FOLDER [--root DIR]
-//! ultrastate_receipts status FILE [--root DIR]
+//! ultrastate_receipts status FILE [--root DIR] [--library DIR]
 //! ultrastate_receipts write proof EXAMPLE [--module NAME]... [--print] [--root DIR]
 //! ultrastate_receipts write named FILE SOURCE... [--root DIR]
 //! ```

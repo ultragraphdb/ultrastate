@@ -20,6 +20,8 @@ mod int_domain_tests;
 #[cfg(test)]
 mod int_set;
 #[cfg(test)]
+mod machine_shape;
+#[cfg(test)]
 pub mod model_check;
 #[cfg(test)]
 pub mod model_sizes;
@@ -52,7 +54,11 @@ mod refusal;
 #[cfg(test)]
 mod replacement_tests;
 #[cfg(test)]
+mod sampler_tests;
+#[cfg(test)]
 mod spec_paths;
+#[cfg(test)]
+mod state_predicate;
 #[cfg(test)]
 mod step_arm;
 #[cfg(test)]

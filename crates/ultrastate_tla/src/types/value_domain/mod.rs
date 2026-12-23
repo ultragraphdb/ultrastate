@@ -11,7 +11,7 @@ use tla_tools_eval::Value;
 use tla_tools_value::Symbol;
 
 use crate::types::admission::Admission;
-use crate::{Field, FunctionType, SeqType, TlaType};
+use crate::{Field, FunctionType, SeqType, TlaModel, TlaType};
 use value_domain_kind::Kind;
 
 /// The most keys a function type, or elements a subset type, may list: the keys and elements
@@ -21,12 +21,21 @@ const MAX_LISTED: u128 = 1 << 16;
 /// The values of a `TLA-core` type, numbered from 0 and built on demand: index `i` is the
 /// `i`-th value in a fixed mixed-radix order, so a type of millions of values takes no more
 /// memory than its parts.
-pub(crate) struct ValueDomain {
+pub struct ValueDomain {
     size: u128,
     kind: Kind,
 }
 
 impl ValueDomain {
+    /// The values of `ty`, a type of `model`.
+    ///
+    /// # Errors
+    /// What is wrong when a type has more than `u128::MAX` values, a function type more than
+    /// 65,536 keys, an integer leaves `i32`, or a sentinel record does not evaluate.
+    pub fn new(model: &TlaModel, ty: &TlaType) -> Result<Self, String> {
+        Self::of(ty, &Admission::new(model, &[ty])?)
+    }
+
     /// The values of `ty`, with the sentinel records `admission` holds. Sizes are checked
     /// before any keys or elements are listed.
     ///
@@ -173,7 +182,8 @@ impl ValueDomain {
     }
 
     /// The number of values.
-    pub(crate) fn size(&self) -> u128 {
+    #[must_use]
+    pub fn size(&self) -> u128 {
         self.size
     }
 

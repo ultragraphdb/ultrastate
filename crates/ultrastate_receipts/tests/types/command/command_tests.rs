@@ -33,18 +33,23 @@ fn the_root_is_given_anywhere_or_found_above() {
     let below = root.join("examples/toy");
     assert_eq!(
         parse("check", &below),
-        Command::Check { root: root.clone() }
+        Command::Check {
+            root: root.clone(),
+            library: None
+        }
     );
     assert_eq!(
         parse("--root ../.. check", &below),
         Command::Check {
-            root: below.join("../..")
+            root: below.join("../.."),
+            library: None
         }
     );
     assert_eq!(
         parse("check --root /r", &below),
         Command::Check {
-            root: PathBuf::from("/r")
+            root: PathBuf::from("/r"),
+            library: None
         }
     );
     let error = Command::parse(&args("check"), Path::new("/"))
@@ -63,14 +68,16 @@ fn each_command_with_its_paths_taken_from_the_folder_it_runs_in() {
         parse("--root r stale", cwd),
         Command::Stale {
             root: cwd.join("r"),
-            targets: Targets::Stale
+            targets: Targets::Stale,
+            library: None
         }
     );
     assert_eq!(
         parse("--root r stale --targets proofs", cwd),
         Command::Stale {
             root: cwd.join("r"),
-            targets: Targets::Proofs
+            targets: Targets::Proofs,
+            library: None
         }
     );
     assert_eq!(
@@ -84,7 +91,8 @@ fn each_command_with_its_paths_taken_from_the_folder_it_runs_in() {
         parse("--root /r status /a/b.md", cwd),
         Command::Status {
             root: PathBuf::from("/r"),
-            file: PathBuf::from("/a/b.md")
+            file: PathBuf::from("/a/b.md"),
+            library: None
         }
     );
     let proof = Command::WriteProof {
@@ -178,7 +186,7 @@ fn a_command_line_it_does_not_take() {
     );
     assert_eq!(
         refused("--root /r stale --targets some"),
-        "--targets takes stale, all or proofs, not `some`"
+        "--targets takes stale, all, proofs or rocq, not `some`"
     );
     assert_eq!(
         refused("--root /r stale more"),
@@ -231,6 +239,46 @@ fn the_command_that_prints_the_pins() {
             root,
             tools: vec!["tlapm".to_owned()]
         }
+    );
+}
+
+#[test]
+fn the_shared_library_of_the_commands_that_compare() {
+    let (cwd, root) = (Path::new("/c"), PathBuf::from("/r"));
+    let library = Some(cwd.join("lib"));
+    assert_eq!(
+        parse("--root /r check --library lib", cwd),
+        Command::Check {
+            root: root.clone(),
+            library: library.clone()
+        }
+    );
+    assert_eq!(
+        parse("--root /r --library lib stale --targets rocq", cwd),
+        Command::Stale {
+            root: root.clone(),
+            targets: Targets::Rocq,
+            library: library.clone()
+        }
+    );
+    assert_eq!(
+        parse("--root /r status --library lib a.md", cwd),
+        Command::Status {
+            root,
+            file: cwd.join("a.md"),
+            library
+        }
+    );
+    for text in ["adopt kept", "stale --rows", "pins", ""] {
+        assert_eq!(
+            refused(&format!("--root /r --library lib {text}")),
+            "--library goes with check, stale and status",
+            "{text}"
+        );
+    }
+    assert_eq!(
+        refused("--root /r check --library"),
+        "--library needs a value"
     );
 }
 
