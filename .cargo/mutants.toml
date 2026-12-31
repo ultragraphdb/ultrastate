@@ -44,6 +44,11 @@
 # In ultrastate_rocq: the translation rules, the invariant splitter, the
 # case selection and coverage checks, and the case writer, where a wrong
 # condition or dropped check yields a bad translation or weak comparison.
+#
+# In ultrastate_rust: `core.txt` parsing, shape validation, domain width/name/
+# out-len/eval inference, read-set checking, case-plan selection, and absent
+# sentinel handling, where a wrong bound or dropped check yields an unsound
+# core or weak check plan.
 examine_globs = [
     "crates/ultrastate_statechart/src/types/graph/graph_check.rs",
     "crates/ultrastate_statechart/src/types/graph/graph_rules.rs",
@@ -84,6 +89,15 @@ examine_globs = [
     "crates/ultrastate_rocq/src/types/schema/*.rs",
     "crates/ultrastate_rocq/src/types/spec_file/*.rs",
     "crates/ultrastate_rocq/src/types/translation/*.rs",
+    "crates/ultrastate_rust/src/types/core_list/mod.rs",
+    "crates/ultrastate_rust/src/types/shape/*.rs",
+    "crates/ultrastate_rust/src/types/domains/widths.rs",
+    "crates/ultrastate_rust/src/types/domains/names.rs",
+    "crates/ultrastate_rust/src/types/domains/out_len.rs",
+    "crates/ultrastate_rust/src/types/domains/eval.rs",
+    "crates/ultrastate_rust/src/types/reads_check.rs",
+    "crates/ultrastate_rust/src/types/check_emit/mod.rs",
+    "crates/ultrastate_rust/src/types/rust_emit/absent.rs",
     "crates/ultrastate_sweep/src/traits/consistency_tester.rs",
     "crates/ultrastate_sweep/src/traits/model.rs",
     "crates/ultrastate_sweep/src/traits/sequential_spec.rs",
@@ -201,6 +215,14 @@ build_timeout_multiplier = 50.0
 #   cargo mutants --list -p ultrastate_rocq | sort > kept.txt
 #   cargo mutants --list -p ultrastate_rocq --no-config $(sed -n \
 #       's|^ *"\(crates/ultrastate_rocq/[^"]*\)",$|--file=\1|p' \
+#       .cargo/mutants.toml) | sort > all.txt
+#   comm -13 kept.txt all.txt
+#
+# and for ultrastate_rust, its globs above:
+#
+#   cargo mutants --list -p ultrastate_rust | sort > kept.txt
+#   cargo mutants --list -p ultrastate_rust --no-config $(sed -n \
+#       's|^ *"\(crates/ultrastate_rust/[^"]*\)",$|--file=\1|p' \
 #       .cargo/mutants.toml) | sort > all.txt
 #   comm -13 kept.txt all.txt
 exclude_re = [

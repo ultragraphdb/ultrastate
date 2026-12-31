@@ -51,7 +51,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 # The crates whose mutants are run, each against its own tests.
-CRATES="ultrastate_statechart ultrastate_sim ultrastate_sweep ultrastate_receipts ultrastate_rocq"
+CRATES="ultrastate_statechart ultrastate_sim ultrastate_sweep ultrastate_receipts ultrastate_rocq ultrastate_rust"
 # The oldest cargo-mutants that reads this script's options.
 NEEDS_MAJOR=27
 
@@ -150,6 +150,7 @@ tests() {
         ultrastate_sweep) echo "--cargo-arg=--test --cargo-arg=ultrastate_sweep_tests --cargo-arg=--test --cargo-arg=ultrastate_sweep_no_arena_tests" ;;
         ultrastate_receipts) echo "--cargo-arg=--test --cargo-arg=ultrastate_receipts_tests" ;;
         ultrastate_rocq) echo "--cargo-arg=--test --cargo-arg=ultrastate_rocq_tests" ;;
+        ultrastate_rust) echo "--cargo-arg=--test --cargo-arg=ultrastate_rust_tests" ;;
         *) ;;
     esac
 }

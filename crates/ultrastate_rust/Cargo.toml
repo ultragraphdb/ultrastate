@@ -1,0 +1,24 @@
+[package]
+name = "ultrastate_rust"
+description = "Generates no_std, zero-allocation Rust cores, case emitters, and UltraStep lemmas from Rocq-printed Spec.v files"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+repository = "https://github.com/ultragraphdb/ultrastate"
+autotests = false
+publish = false
+
+[dependencies]
+ultrastate_reads.workspace = true
+
+[[bin]]
+name = "rust_gen"
+path = "src/bin/rust_gen.rs"
+
+[[test]]
+name = "ultrastate_rust_tests"
+path = "tests/mod.rs"
+
+[lints]
+workspace = true

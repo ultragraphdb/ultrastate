@@ -1096,6 +1096,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ultrastate_rust"
+version = "0.1.0"
+dependencies = [
+ "ultrastate_reads",
+]
+
+[[package]]
 name = "ultrastate_sim"
 version = "0.1.0"
 
