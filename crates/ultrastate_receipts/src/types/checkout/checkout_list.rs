@@ -23,6 +23,9 @@ impl Checkout {
         let mut known = listed.clone();
         known.extend(self.proof_records().iter().map(|record| record.file()));
         known.extend(self.rocq_proofs().iter().map(|proof| proof.file()));
+        let cores = self.core_receipts();
+        known.extend(cores.iter().map(|receipt| receipt.file()));
+        let core_crates = core_crate_folders(&cores);
         let mut out = Vec::new();
         for kind in CrateReceipt::KINDS {
             for file in self
@@ -55,7 +58,10 @@ impl Checkout {
                     .to_string_lossy();
                 let receipt =
                     crate_folder.with_file_name(format!("{name}{}", CrateReceipt::KINDS[0]));
-                if !name.ends_with("_check") && !listed.contains(&receipt) {
+                if !name.ends_with("_check")
+                    && !listed.contains(&receipt)
+                    && !core_crates.contains(&crate_folder)
+                {
                     let shown = shown(&crate_folder, &self.root);
                     out.push(format!("the crate {shown} has no receipt in {list}"));
                 }
@@ -74,4 +80,16 @@ impl Checkout {
         }
         Ok(out)
     }
+}
+
+/// Resolved crate folders covered by existing `rocq/core.receipt.md` files (including stale ones,
+/// which `report_cores` reports instead of `conformance/receipts.tsv`).
+fn core_crate_folders(cores: &[crate::CoreReceipt]) -> Vec<PathBuf> {
+    cores
+        .iter()
+        .filter_map(|receipt| {
+            let config = receipt.read_config().ok()?;
+            receipt.crate_folder(config.crate_name()).ok()
+        })
+        .collect()
 }

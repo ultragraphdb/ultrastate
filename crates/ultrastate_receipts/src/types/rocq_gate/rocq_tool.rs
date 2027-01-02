@@ -12,7 +12,7 @@ use crate::{Job, ReceiptError};
 
 /// The program `rocq` and what it prints as its version.
 #[derive(Clone, Debug)]
-pub(super) struct RocqTool {
+pub(crate) struct RocqTool {
     program: OsString,
     version: String,
 }
@@ -20,7 +20,7 @@ pub(super) struct RocqTool {
 impl RocqTool {
     /// The tool that `program` is; an error where it does not run or its version is not
     /// `pinned`, which names both.
-    pub(super) fn find(program: &OsString, pinned: &str) -> Result<Self, ReceiptError> {
+    pub(crate) fn find(program: &OsString, pinned: &str) -> Result<Self, ReceiptError> {
         let asked = Command::new(program)
             .arg("--version")
             .stdin(Stdio::null())
@@ -42,28 +42,43 @@ impl RocqTool {
     }
 
     /// What `rocq --version` prints.
-    pub(super) fn version(&self) -> &str {
+    pub(crate) fn version(&self) -> &str {
         &self.version
     }
 
     /// The job that compiles `file` in `folder`.
     pub(super) fn compile(&self, folder: &BuildFolder, file: &str) -> Job {
-        self.job(folder, &["compile", "-q", "-w", "-all"])
-            .args(folder.options())
+        self.compile_with(folder.root(), &folder.options(), file)
+    }
+
+    /// The job that compiles `file` in `root` with logical path options `options`.
+    pub(crate) fn compile_with(&self, root: &Path, options: &[String], file: &str) -> Job {
+        self.job_with(root, &["compile", "-q", "-w", "-all"])
+            .args(options.iter().cloned())
             .arg(file)
     }
 
     /// The job that lists what each of `files` in `folder` requires.
     pub(super) fn requirements(&self, folder: &BuildFolder, files: &[String]) -> Job {
-        self.job(folder, &["dep"])
-            .args(folder.options())
-            .args(files)
+        self.requirements_with(folder.root(), &folder.options(), files)
+    }
+
+    /// The job that lists what each of `files` in `root` requires with `options`.
+    pub(crate) fn requirements_with(
+        &self,
+        root: &Path,
+        options: &[String],
+        files: &[String],
+    ) -> Job {
+        self.job_with(root, &["dep"])
+            .args(options.iter().cloned())
+            .args(files.iter().cloned())
     }
 
     /// The job with the arguments `args`, without the folders that the user's environment adds to
     /// those in which Rocq looks.
-    fn job(&self, folder: &BuildFolder, args: &[&str]) -> Job {
-        Job::new("env", folder.root())
+    fn job_with(&self, root: &Path, args: &[&str]) -> Job {
+        Job::new("env", root)
             .args(["-u", "ROCQPATH", "-u", "COQPATH"])
             .arg(self.program.clone())
             .args(args.iter().copied())

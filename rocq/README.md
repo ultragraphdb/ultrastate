@@ -784,7 +784,7 @@ conjunct of another form as ``the conjunct `...` has no rule``: the generator ca
 The functions with a counterpart are `andb`, `orb`, `negb`, `Bool.eqb`; `Z.add`, `Z.sub`, `Z.div`, `Z.modulo`,
 `Z.eqb`, `Z.leb`, `Z.ltb`; `nil`, `cons`, `app`, `map`, `filter`, `forallb`, `existsb`, `flat_map`; and of `lib/`:
 `upd`, `zr`, `choose`, `members`, `card`, `majb`, `subsetb`, `len`, `elt`, `nilb`, `tabulate`, `look`. None is read
-from its definition. The Rust of each is compared with the Rocq function on 1,177 cases beside every core.
+from its definition. The Rust of each is compared with the Rocq function on 909 cases beside every core (916 when a core uses `Set` helpers).
 
 The Rust returns Rocq's value where a specification never goes: `a / 0 = 0` and `a mod 0 = a`, `choose` without a
 match is 0, and `elt` and `look` outside their range give their default. The outputs of an arm are written as `[]`,
@@ -846,5 +846,5 @@ in `rocq/core/hand/<File>.v`; the statement stays the generated one.
 
 The core of `lease` is committed: [`core.txt`](../conformance/fixtures/rocq/lease/rocq/core.txt) names the crate
 [`lease_core`](../conformance/fixtures/rocq/lease/out/lease_core) and the sizes above, and its
-[receipt](../conformance/fixtures/rocq/lease/rocq/core.receipt.md) counts 88,858 cases and 18 lemmas. Its `Int` is
+[receipt](../conformance/fixtures/rocq/lease/rocq/core.receipt.md) counts 88,590 cases and 18 lemmas. Its `Int` is
 `i8`, and its `out` is an `Option<Grant>`.

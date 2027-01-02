@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 ///
 /// A line is `<file>.vo <file>.glob …: <file>.v <needed>.vo …`; a space in a path has a backslash
 /// before it. The warnings between the lines hold no such target.
-pub(super) fn read(output: &str) -> BTreeMap<String, BTreeSet<String>> {
+pub(crate) fn read(output: &str) -> BTreeMap<String, BTreeSet<String>> {
     let mut found = BTreeMap::new();
     for line in output.lines() {
         let words = words(line);

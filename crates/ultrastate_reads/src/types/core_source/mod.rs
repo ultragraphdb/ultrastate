@@ -28,6 +28,8 @@ pub struct CoreSource {
     /// Whether every function `widen` is the generator's, which gives the integer it takes; `None`
     /// without one.
     widens: Option<bool>,
+    /// Whether `src/lib.rs` carries crate-level `#![forbid(unsafe_code)]`.
+    forbids_unsafe: bool,
 }
 
 impl CoreSource {
@@ -48,6 +50,7 @@ impl CoreSource {
             getters: HashMap::new(),
             shapes: Shapes::new(),
             widens: None,
+            forbids_unsafe: false,
         };
         let names: Vec<&str> = files.iter().map(|(name, _)| *name).collect();
         let mut parsed = Vec::with_capacity(files.len());
@@ -59,6 +62,9 @@ impl CoreSource {
             parsed.push((*name, file));
         }
         for (name, file) in &parsed {
+            if *name == "src/lib.rs" {
+                source.forbids_unsafe = has_forbid_unsafe(&file.attrs);
+            }
             if let Some(what) = Guard::refused((*name, file), &names) {
                 return Err(SourceError::Forbidden {
                     file: (*name).to_owned(),
@@ -89,6 +95,12 @@ impl CoreSource {
     #[must_use]
     pub fn fields(&self) -> &[String] {
         &self.fields
+    }
+
+    /// Whether `src/lib.rs` carries crate-level `#![forbid(unsafe_code)]`.
+    #[must_use]
+    pub const fn forbids_unsafe(&self) -> bool {
+        self.forbids_unsafe
     }
 
     /// The reads of each arm of `step`, in order.
@@ -216,6 +228,23 @@ impl CoreSource {
             }
         }
     }
+}
+
+/// Whether `attrs` contains a crate-level `#![forbid(... unsafe_code ...)]` inner attribute.
+fn has_forbid_unsafe(attrs: &[syn::Attribute]) -> bool {
+    attrs.iter().any(|attr| {
+        if !matches!(attr.style, syn::AttrStyle::Inner(_)) || !attr.path().is_ident("forbid") {
+            return false;
+        }
+        let Ok(nested) = attr.parse_args_with(
+            syn::punctuated::Punctuated::<syn::Meta, syn::Token![,]>::parse_terminated,
+        ) else {
+            return false;
+        };
+        nested
+            .iter()
+            .any(|meta| matches!(meta, syn::Meta::Path(path) if path.is_ident("unsafe_code")))
+    })
 }
 
 /// Whether `methods` are those of `Node` itself, not of a trait.

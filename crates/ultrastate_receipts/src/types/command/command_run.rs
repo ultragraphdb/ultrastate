@@ -12,7 +12,7 @@ use super::command_names::names_of_model;
 use super::command_write::{pins, seal, write_named, write_proof};
 use crate::utils::paths::join;
 use crate::{
-    Checkout, Command, CrateReceipt, NamedLine, ProofRecord, ReceiptError, RocqProof,
+    Checkout, Command, CoreReceipt, CrateReceipt, NamedLine, ProofRecord, ReceiptError, RocqProof,
     ScheduledReceipt,
 };
 
@@ -69,9 +69,11 @@ impl Command {
             Self::NamesScheduled { root } => {
                 text = ScheduledReceipt::new(canonical(root)?).names()?
             }
-            Self::NamesRocq { .. } | Self::Gate { .. } | Self::GateSelfTest { .. } => {
-                return self.run_rocq(out, errors)
-            }
+            Self::NamesRocq { .. }
+            | Self::Gate { .. }
+            | Self::GateSelfTest { .. }
+            | Self::GateCore { .. }
+            | Self::GateCoreSelfTest { .. } => return self.run_rocq(out, errors),
             Self::Pins { root, tools } => text = pins(&canonical(root)?, tools)?,
             Self::WriteProof {
                 root,
@@ -110,6 +112,12 @@ impl Command {
             return could_run(gate.run(folders, out), errors);
         }
         if let Self::GateSelfTest { gate } = self {
+            return could_run(gate.self_test(out), errors);
+        }
+        if let Self::GateCore { gate, folder } = self {
+            return could_run(gate.run(folder, out), errors);
+        }
+        if let Self::GateCoreSelfTest { gate } = self {
             return could_run(gate.self_test(out), errors);
         }
         Ok(0)
@@ -175,6 +183,8 @@ fn status(root: &Path, file: &Path, library: Option<&Path>) -> Result<String, Re
         ProofRecord::new(example).compare(root)?
     } else if let Some(proof) = RocqProof::of_record(&file, root, library) {
         proof.compare()?
+    } else if let Some(core) = CoreReceipt::of_record(&file, root, library) {
+        core.compare()?
     } else {
         CrateReceipt::new(&file).compare(root)?
     };

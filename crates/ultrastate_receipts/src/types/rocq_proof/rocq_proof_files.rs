@@ -30,10 +30,14 @@ impl RocqProof {
         files_with(&library, ".v", None)
     }
 
-    /// The path in `rocq/` of each `.v` file below it, in order, those of the shared library
-    /// left out where it lies there.
+    /// The path in `rocq/` of each `.v` file below it, in order, excluding `core/` (core hand
+    /// proofs verified by `CoreGate`), the shared library where it lies there, and the root's
+    /// `rocq/step/` (`UltraStep`) when the proof lies at the repository root.
     pub fn proof_files(&self) -> Result<Vec<String>, ReceiptError> {
-        files_with(&self.folder(), ".v", Some(&self.library()))
+        let is_root = self.folder() == join(&self.root, Self::FOLDER);
+        let mut found = files_with(&self.folder(), ".v", Some(&self.library()))?;
+        found.retain(|path| !path.starts_with("core/") && !(is_root && path.starts_with("step/")));
+        Ok(found)
     }
 
     /// An error where `rocq dep` could find another file under a name than the one a record

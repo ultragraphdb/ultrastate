@@ -23,18 +23,21 @@ pub enum Targets {
     Proofs,
     /// Each Rocq proof record that is edited or stale.
     Rocq,
+    /// Each Rocq core receipt that is not current.
+    Cores,
 }
 
 impl Targets {
-    /// The choice named `name`: `stale`, `all`, `proofs` or `rocq`.
+    /// The choice named `name`: `stale`, `all`, `proofs`, `rocq` or `cores`.
     pub fn parse(name: &str) -> Result<Self, UsageError> {
         match name {
             "stale" => Ok(Self::Stale),
             "all" => Ok(Self::All),
             "proofs" => Ok(Self::Proofs),
             "rocq" => Ok(Self::Rocq),
+            "cores" => Ok(Self::Cores),
             _ => Err(UsageError::new(format!(
-                "--targets takes stale, all, proofs or rocq, not `{name}`"
+                "--targets takes stale, all, proofs, rocq or cores, not `{name}`"
             ))),
         }
     }
@@ -67,6 +70,13 @@ impl Checkout {
             for proof in self.rocq_proofs() {
                 if proof.compare()?.status() != Status::Current {
                     let file = shown(&proof.file(), &self.root);
+                    out.push(entry(&name_of_proof(&file), PROVE_ROCQ, &file));
+                }
+            }
+        } else if which == Targets::Cores {
+            for core in self.core_receipts() {
+                if core.compare()?.status() != Status::Current {
+                    let file = shown(&core.file(), &self.root);
                     out.push(entry(&name_of_proof(&file), PROVE_ROCQ, &file));
                 }
             }

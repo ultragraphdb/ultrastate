@@ -21,7 +21,7 @@ pub(super) use equivalences::equivalences;
 pub(super) use executable::executable;
 pub(super) use lemma::{lemma, own_lemma};
 pub(super) use printed_state::{parse as parse_printed_state, probe_text as printed_state_probe};
-pub(super) use verdict::{listed, Verdict};
+pub(crate) use verdict::{listed, Verdict};
 
 /// What prints the axioms of `term`: every name in full, each type on one line.
 fn printed(term: &str) -> String {

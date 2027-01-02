@@ -8,6 +8,10 @@ mod checkout;
 #[cfg(test)]
 mod command;
 #[cfg(test)]
+mod core_gate;
+#[cfg(test)]
+mod core_receipt;
+#[cfg(test)]
 mod crate_receipt;
 #[cfg(test)]
 mod gate;

@@ -89,6 +89,7 @@ pub(super) fn emit_step_reads_v(
            {}.\n\
          Proof.\n\
            intros. unfold_spec. unfold_domains. cbn in *. repeat norm_flat.\n\
+           repeat match goal with H : ?f s = ?f t |- _ => rewrite H end.\n\
            reads_script s t dom_tac.\n\
          Qed.\n",
         concls.join(" /\\\n  ")

@@ -3,13 +3,14 @@
 # Licensed under the Apache License, Version 2.0 (the "License").
 # SPDX-License-Identifier: Apache-2.0
 
-# The Rocq gate (scripts/rocq-gate.sh): the proofs in Rocq, each with a record of the files it was
-# checked with.
+# The Rocq gate (scripts/rocq-gate.sh): the proofs in Rocq and their generated Rust cores, each with
+# a record of the files it was checked with.
 #
-# A push or pull request that changes the gate, a proof or what these rest on runs the gate's
-# self-test, the planted errors of conformance/fixtures/rocq that it must refuse, and proves what a
-# record that is not current does not know. A proof without a record is left out. A manual run with
-# `everything` forgets the records first and proves each of these specifications from the start.
+# A push or pull request that changes the gate, a proof, a core, or what these rest on runs the
+# gate's self-tests (the planted errors of conformance/fixtures/rocq and conformance/fixtures/core
+# that it must refuse), and checks what a record that is not current does not know. A proof or core
+# without a record is left out. A manual run with `everything` forgets the records first and checks
+# each of these specifications from the start.
 #
 # The run commits nothing. It offers the new records as an artifact, at their paths in the
 # repository, and names them in the summary.
@@ -22,11 +23,16 @@ on:
   push:
     branches: [main]
     paths: &paths
+      - "conformance/fixtures/core/**"
       - "conformance/fixtures/rocq/**"
       - "conformance/refused/rocq.txt"
+      - "conformance/refused/rust.txt"
+      - "crates/ultrastate_reads/**"
       - "crates/ultrastate_receipts/**"
       - "crates/ultrastate_rocq/**"
+      - "crates/ultrastate_rust/**"
       - "crates/ultrastate_tla/**"
+      - "examples/**/out/**"
       - "examples/**/rocq/**"
       - "examples/**/spec/**"
       - "rocq/**"
@@ -92,8 +98,11 @@ jobs:
       - name: Forget the records
         if: inputs.everything
         run: |
-          git ls-files '*/rocq/rocq.receipt.md' | sed 's|/rocq/rocq\.receipt\.md$||' > recorded.txt
-          git ls-files -z '*/rocq/rocq.receipt.md' | xargs -0 rm -f
+          {
+            git ls-files '*/rocq/rocq.receipt.md' | sed 's|/rocq/rocq\.receipt\.md$||'
+            git ls-files '*/rocq/core.receipt.md' | sed 's|/rocq/core\.receipt\.md$||'
+          } | sort -u > recorded.txt
+          git ls-files -z '*/rocq/rocq.receipt.md' '*/rocq/core.receipt.md' | xargs -0 rm -f
       - name: Rocq gate
         run: |
           export PATH="${PWD}/_opam/bin:${PATH}"
@@ -107,7 +116,7 @@ jobs:
         id: new
         if: always()
         run: |
-          git ls-files --modified --others --exclude-standard -- '*/rocq/rocq.receipt.md' |
+          git ls-files --modified --others --exclude-standard -- '*/rocq/rocq.receipt.md' '*/rocq/core.receipt.md' |
             while read -r file; do
               [[ -f ${file} ]] || continue
               mkdir -p "${NEW}/$(dirname "${file}")"

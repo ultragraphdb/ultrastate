@@ -53,4 +53,4 @@ fields, static dispatch, mirrored `tests/` and `tests/sealed/`). Longshore's
   `cargo tree -p ultrastate_sim -e normal`, and Rust `1.89` build compatibility.
 - [x] 4.3 Run `scripts/mutants.sh --crate ultrastate_sim`; kill every surviving mutant with a test
   or record verified equivalent mutants in `.cargo/mutants.toml` (confirmed with `comm`).
-- [x] 4.4 Record final LOC counts and update `openspec/notes/transition_rocq.md` Phase 4 status.
+- [x] 4.4 Record final LOC counts and update `ARCHITECTURE_TRANSITION_ROCQ.md` Phase 4 status.

@@ -124,7 +124,7 @@ differing file without modifying files) and `--manifest=standalone` (explicit `e
 `std`, zero external `[dependencies]`, no separate `<crate>_check` crate). Because Rust cannot evaluate Rocq,
 `src/bin/check.rs` SHALL evaluate the Rust helpers (all 31 functions across regular and edge cases including all four
 floored-division sign quadrants, zero divisors, `i64` edges, empty/full/majority `Set`, and out-of-range
-`choose`/`elt`/`look`; `1,177` reference count), `init_node`, and `step` (1 case per key via `cover1` when no unread
+`choose`/`elt`/`look`; **909** `Lib.v` checks for `lease`, `916` including `Set` helpers), `init_node`, and `step` (1 case per key via `cover1` when no unread
 part has cardinality >= 2, and 2 differing fillings per key via `cover2` when at least one unread part has >= 2 values)
 and write chunked Rocq `.v` case files (`Lib.v`, `Init.v`, and per-arm `Cases_<Arm>.v`, distinct from
 `lemmas/Cover_<Arm>.v`, with <= `4,096`-case chunks, concatenated `cases_<Arm>`, and per-chunk `vm_compute` check

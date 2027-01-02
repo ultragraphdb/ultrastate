@@ -12,8 +12,9 @@
 //! [`Command`] is the binary `ultrastate_receipts`. None of its commands runs a check, builds or
 //! reads git history: they read files, hash them and compare text.
 //!
-//! [`RocqRecord`] is the record of a Rocq proof, which a gate writes claim by claim, and
-//! [`Runner`] runs a gate's commands in parallel under a cap of memory and of time.
+//! [`RocqRecord`] is the record of a Rocq proof, which a gate writes claim by claim;
+//! [`CoreReceipt`] seals a generated Rust core against `Spec.v`; and [`Runner`] runs a gate's
+//! commands in parallel under a cap of memory and of time.
 
 #![forbid(unsafe_code)]
 
@@ -25,6 +26,8 @@ pub use errors::{ReceiptError, UsageError};
 pub use types::checkout::{Checkout, Report, Targets, PROVE, PROVE_ROCQ};
 pub use types::command::{Command, Source, USAGE};
 pub use types::comparison::Comparison;
+pub use types::core_gate::{CoreCase, CoreGate, CoreProved, CORE_CASES};
+pub use types::core_receipt::{CoreConfig, CoreReceipt, CoreSnapshot, RUST};
 pub use types::crate_receipt::{CrateReceipt, Key, CHECKS, COVERING};
 pub use types::gate::{Caps, Job, JobEnd, JobReport, Runner};
 pub use types::kind::Kind;

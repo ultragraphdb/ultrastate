@@ -1,0 +1,3 @@
+crate lease_core
+instance mkConstants 2 10 3 100
+instance mkConstants 3 10 3 100

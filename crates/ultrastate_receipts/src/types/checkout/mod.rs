@@ -8,8 +8,10 @@
 //! The receipt list, `conformance/receipts.tsv`, names the receipts of the generated crates, the
 //! files of the further models explored and the receipt of the conformance gate's scheduled
 //! models. The records of the TLAPS proofs, `proof/proof.receipt.md`, are found beside each
-//! specification's `config.path`, and those of the Rocq proofs, `rocq/rocq.receipt.md`, anywhere
-//! in the checkout. Nothing here runs a check, builds or reads git.
+//! The records of the TLAPS proofs, `proof/proof.receipt.md`, are found beside each
+//! specification's `config.path`, and those of the Rocq proofs, `rocq/rocq.receipt.md`, and core
+//! receipts, `rocq/core.receipt.md`, anywhere in the checkout. Nothing here runs a check, builds
+//! or reads git.
 
 mod checkout_adopt;
 mod checkout_list;
@@ -19,7 +21,7 @@ mod checkout_targets;
 use std::path::{Path, PathBuf};
 
 use crate::utils::paths::repository_files;
-use crate::{ListRow, ProofRecord, ReceiptError, ReceiptList, RocqProof, SpecPaths};
+use crate::{CoreReceipt, ListRow, ProofRecord, ReceiptError, ReceiptList, RocqProof, SpecPaths};
 
 pub use checkout_report::Report;
 pub use checkout_targets::Targets;
@@ -103,6 +105,16 @@ impl Checkout {
         self.files
             .iter()
             .filter_map(|file| RocqProof::of_record(file, &self.root, self.library.as_deref()))
+            .collect()
+    }
+
+    /// Each Rocq core receipt file present in the checkout, in the order of paths. Folders that
+    /// hold `core.txt` without `core.receipt.md` are skipped.
+    #[must_use]
+    pub fn core_receipts(&self) -> Vec<CoreReceipt> {
+        self.files
+            .iter()
+            .filter_map(|file| CoreReceipt::of_record(file, &self.root, self.library.as_deref()))
             .collect()
     }
 }

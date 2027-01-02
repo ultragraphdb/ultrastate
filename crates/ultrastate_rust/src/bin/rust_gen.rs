@@ -8,14 +8,16 @@
 use std::path::{Path, PathBuf};
 
 use ultrastate_rust::{
-    check_lemmas_on_disk, emit_check_rs, emit_lemmas, emit_rust_crate, rocq_arm_reads,
-    verify_reads, write_lemmas_to_dir, CoreDomains, CoreList, CoreShape, ManifestMode, RocqReader,
-    RocqTool, RustGenError, DEFAULT_ARM_BUDGET,
+    check_lemmas_on_disk, emit_check_rs, emit_lemmas, emit_rust_crate, plan_arm_cases,
+    rocq_arm_reads, verify_reads, write_lemmas_to_dir, CoreDomains, CoreList, CoreShape,
+    ManifestMode, RocqReader, RocqTool, RustGenError, DEFAULT_ARM_BUDGET,
 };
 
+#[derive(Debug)]
 struct CliArgs {
     rocq_folder: PathBuf,
     check_only: bool,
+    lemmas_only: bool,
     files_dir: Option<PathBuf>,
     manifest_mode: ManifestMode,
     root: Option<PathBuf>,
@@ -25,6 +27,7 @@ struct CliArgs {
 fn parse_args(raw: &[String]) -> Result<CliArgs, RustGenError> {
     let mut rocq_folder: Option<PathBuf> = None;
     let mut check_only = false;
+    let mut lemmas_only = false;
     let mut files_dir: Option<PathBuf> = None;
     let mut manifest_mode = ManifestMode::Workspace;
     let mut root: Option<PathBuf> = None;
@@ -34,6 +37,8 @@ fn parse_args(raw: &[String]) -> Result<CliArgs, RustGenError> {
         let arg = &raw[idx];
         if arg == "--check" {
             check_only = true;
+        } else if arg == "--lemmas-only" {
+            lemmas_only = true;
         } else if let Some(dir) = arg.strip_prefix("--files=") {
             if dir.is_empty() {
                 return Err(RustGenError::new("missing value for --files="));
@@ -62,14 +67,23 @@ fn parse_args(raw: &[String]) -> Result<CliArgs, RustGenError> {
         }
         idx += 1;
     }
+    if lemmas_only && files_dir.is_none() {
+        return Err(RustGenError::new("--lemmas-only requires --files=DIR"));
+    }
+    if lemmas_only && check_only {
+        return Err(RustGenError::new(
+            "--lemmas-only cannot be combined with --check",
+        ));
+    }
     let rocq_folder = rocq_folder.ok_or_else(|| {
         RustGenError::new(
-            "usage: rust_gen [--check] [--files=DIR] [--manifest=standalone] [--root DIR] [--library DIR] <folder>/rocq",
+            "usage: rust_gen [--check] [--lemmas-only] [--files=DIR] [--manifest=standalone] [--root DIR] [--library DIR] <folder>/rocq",
         )
     })?;
     Ok(CliArgs {
         rocq_folder,
         check_only,
+        lemmas_only,
         files_dir,
         manifest_mode,
         root,
@@ -91,6 +105,15 @@ fn run(args: &CliArgs) -> Result<(), RustGenError> {
     let shape = CoreShape::validate(&spec)?;
     let domains = CoreDomains::analyze(&spec, &shape, &core_list)?;
     let expected_reads = rocq_arm_reads(&spec, &shape)?;
+    if args.lemmas_only {
+        let dir = args
+            .files_dir
+            .as_deref()
+            .ok_or_else(|| RustGenError::new("--lemmas-only requires --files=DIR"))?;
+        let plans = plan_arm_cases(&shape, &domains, &expected_reads, DEFAULT_ARM_BUDGET)?;
+        let lemmas = emit_lemmas(&spec, &shape, &domains, &expected_reads, &plans)?;
+        return write_lemmas_to_dir(dir, &lemmas);
+    }
     let mut emitted = emit_rust_crate(&spec, &shape, &domains, &core_list, args.manifest_mode)?;
     verify_reads(&emitted, &domains, &expected_reads)?;
     let (check_rs, plans) = emit_check_rs(
@@ -186,8 +209,33 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::resolve_out_dir;
+    use super::{parse_args, resolve_out_dir};
     use std::path::{Path, PathBuf};
+
+    #[test]
+    fn test_parse_lemmas_only() {
+        let raw: Vec<String> = ["--lemmas-only", "--files=/tmp/out", "a/rocq"]
+            .map(str::to_owned)
+            .to_vec();
+        let parsed = parse_args(&raw).unwrap();
+        assert!(parsed.lemmas_only);
+        assert_eq!(parsed.files_dir, Some(PathBuf::from("/tmp/out")));
+        assert_eq!(parsed.rocq_folder, PathBuf::from("a/rocq"));
+
+        let missing_files: Vec<String> = ["--lemmas-only", "a/rocq"].map(str::to_owned).to_vec();
+        assert!(parse_args(&missing_files)
+            .unwrap_err()
+            .to_string()
+            .contains("--lemmas-only requires --files=DIR"));
+
+        let with_check: Vec<String> = ["--lemmas-only", "--check", "--files=/tmp/out", "a/rocq"]
+            .map(str::to_owned)
+            .to_vec();
+        assert!(parse_args(&with_check)
+            .unwrap_err()
+            .to_string()
+            .contains("--lemmas-only cannot be combined with --check"));
+    }
 
     #[test]
     fn test_resolve_out_dir_forms() {

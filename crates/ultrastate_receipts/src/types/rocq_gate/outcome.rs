@@ -29,7 +29,7 @@ pub enum Outcome {
 impl Outcome {
     /// The outcome of a run that ended by `end` and printed `output`; `None` for one that ended
     /// with the status 0.
-    pub(super) fn of_failure(end: JobEnd, output: &str) -> Option<Self> {
+    pub(crate) fn of_failure(end: JobEnd, output: &str) -> Option<Self> {
         match end {
             JobEnd::Finished(Some(0)) => None,
             JobEnd::Finished(status) => Some(Self::Refused(reason(status, output))),

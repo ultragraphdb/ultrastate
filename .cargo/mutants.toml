@@ -36,10 +36,11 @@
 # byte or a flipped condition yields a record that looks current rather
 # than an error: the hashes, the record's format, the modules a model
 # reaches, the pins, and each kind of record's comparison and the report.
-# Also the gate caps, Rocq record skipping, and the Rocq gate, where one
-# yields a claim that nothing proved. `gate/group.rs` is omitted because
-# mutating `Group::id` to `1` executes `kill -s KILL -- -1`, sending
-# `SIGKILL` to all processes owned by the user.
+# Also the gate caps, Rocq record skipping, the Rocq gate, core receipt
+# checks, and the core gate manifest/plan/reads/self-test modules, where a
+# wrong decision yields a claim that nothing proved or accepts a tampered core.
+# `gate/group.rs` is omitted because mutating `Group::id` to `1` executes
+# `kill -s KILL -- -1`, sending `SIGKILL` to all processes owned by the user.
 #
 # In ultrastate_rocq: the translation rules, the invariant splitter, the
 # case selection and coverage checks, and the case writer, where a wrong
@@ -55,6 +56,19 @@ examine_globs = [
     "crates/ultrastate_statechart/src/utils/check.rs",
     "crates/ultrastate_sim/src/**/*.rs",
     "crates/ultrastate_receipts/src/types/checkout/*.rs",
+    "crates/ultrastate_receipts/src/types/core_gate/mod.rs",
+    "crates/ultrastate_receipts/src/types/core_gate/manifest/mod.rs",
+    "crates/ultrastate_receipts/src/types/core_gate/manifest/toml_scan.rs",
+    "crates/ultrastate_receipts/src/types/core_gate/plan/contract.rs",
+    "crates/ultrastate_receipts/src/types/core_gate/plan/mod.rs",
+    "crates/ultrastate_receipts/src/types/core_gate/plan/parse_v.rs",
+    "crates/ultrastate_receipts/src/types/core_gate/reads/mod.rs",
+    "crates/ultrastate_receipts/src/types/core_gate/reads/scan_mod.rs",
+    "crates/ultrastate_receipts/src/types/core_gate/self_test/mod.rs",
+    "crates/ultrastate_receipts/src/types/core_receipt/compare.rs",
+    "crates/ultrastate_receipts/src/types/core_receipt/core_config.rs",
+    "crates/ultrastate_receipts/src/types/core_receipt/mod.rs",
+    "crates/ultrastate_receipts/src/types/core_receipt/toml_build.rs",
     "crates/ultrastate_receipts/src/types/crate_receipt/*.rs",
     "crates/ultrastate_receipts/src/types/gate/caps.rs",
     "crates/ultrastate_receipts/src/types/gate/job.rs",

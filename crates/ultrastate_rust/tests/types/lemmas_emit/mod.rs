@@ -4,4 +4,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #[cfg(test)]
+mod domain_read_tests;
+#[cfg(test)]
 mod lemmas_emit_tests;

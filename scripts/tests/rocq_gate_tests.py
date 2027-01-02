@@ -3,7 +3,7 @@
 # Licensed under the Apache License, Version 2.0 (the "License").
 # SPDX-License-Identifier: Apache-2.0
 """Tests of scripts/rocq-gate.sh: which programs it calls, with stand-ins for the binaries
-`ultrastate_receipts` and `rocq_gen`, whose own tests are those of their crates.
+`ultrastate_receipts`, `rocq_gen`, and `rust_gen`, whose own tests are those of their crates.
 
     python3 -m unittest discover -s scripts/tests -p '*_tests.py'
 """
@@ -16,12 +16,28 @@ import unittest
 SCRIPTS = pathlib.Path(__file__).resolve().parent.parent
 LIBRARY = SCRIPTS.parent / "rocq/lib"
 
-# Logs its arguments after its name, prints the file `<name>.<first argument>` and exits with the
-# status in `<name>.<first argument>.code`.
+# Logs its arguments after its name, prints a stub file for the command (preferring specific
+# subcommand variants for `stale --targets <kind>`, `status <path>`, and `gate --core`) and exits
+# with the matching `.code` file or 0.
 FAKE = """#!/bin/sh
 echo "{name} $*" >> "{folder}/calls"
-cat "{folder}/{name}.$1" 2>/dev/null
-exit "$(cat "{folder}/{name}.$1.code" 2>/dev/null || echo 0)"
+key="$1"
+if [ "$1" = "stale" ] && [ "$2" = "--targets" ] && [ -n "$3" ]; then
+    if [ -f "{folder}/{name}.stale.$3" ] || [ -f "{folder}/{name}.stale.$3.code" ]; then
+        key="stale.$3"
+    fi
+elif [ "$1" = "status" ] && [ -n "$2" ]; then
+    base=$(basename "$2")
+    if [ -f "{folder}/{name}.status.$base" ] || [ -f "{folder}/{name}.status.$base.code" ]; then
+        key="status.$base"
+    fi
+elif [ "$1" = "gate" ] && [ "$2" = "--core" ]; then
+    if [ -f "{folder}/{name}.gate.core" ] || [ -f "{folder}/{name}.gate.core.code" ]; then
+        key="gate.core"
+    fi
+fi
+cat "{folder}/{name}.$key" 2>/dev/null
+exit "$(cat "{folder}/{name}.$key.code" 2>/dev/null || echo 0)"
 """
 
 
@@ -31,7 +47,11 @@ class RocqGateTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.folder = pathlib.Path(folder.name).resolve()
         self.environment = dict(os.environ)
-        for name, variable in (("receipts", "ULTRASTATE_RECEIPTS"), ("gen", "ULTRASTATE_ROCQ_GEN")):
+        for name, variable in (
+            ("receipts", "ULTRASTATE_RECEIPTS"),
+            ("gen", "ULTRASTATE_ROCQ_GEN"),
+            ("rust_gen", "ULTRASTATE_RUST_GEN"),
+        ):
             fake = self.folder / name
             fake.write_text(FAKE.format(name=name, folder=self.folder), encoding="utf-8")
             fake.chmod(0o755)
@@ -42,7 +62,12 @@ class RocqGateTests(unittest.TestCase):
 
     def proof(self, name, text):
         file = self.root / name / "rocq/proof.txt"
-        file.parent.mkdir(parents=True)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text, encoding="utf-8")
+
+    def core(self, name, text="crate demo_core\ninstance mkConstants 1\n"):
+        file = self.root / name / "rocq/core.txt"
+        file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(text, encoding="utf-8")
 
     def write(self, name, text):
@@ -77,22 +102,113 @@ class RocqGateTests(unittest.TestCase):
         self.assertEqual((code, calls), (0, ["receipts gate AT ROOT/own --only L theorem"]))
 
     def test_without_a_folder_it_takes_what_is_not_current(self):
-        stale = "receipts stale --targets rocq AT"
+        stale_rocq = "receipts stale --targets rocq AT"
+        stale_cores = "receipts stale --targets cores AT"
         self.write("receipts.stale", "[]\n")
         code, calls, done = self.main()
-        self.assertEqual((code, calls, done.stdout), (0, [stale], "rocq-gate: every record is current\n"))
+        self.assertEqual(
+            (code, calls, done.stdout),
+            (0, [stale_rocq, stale_cores], "rocq-gate: every record is current\n"),
+        )
         entry = '{{"name": "x", "target": "check-rocq-proofs", "file": "{}/rocq/rocq.receipt.md"}}'
-        self.write("receipts.stale", f'[{entry.format("own")}, {entry.format("a/translated")}]\n')
+        self.write("receipts.stale.rocq", f'[{entry.format("own")}, {entry.format("a/translated")}]\n')
+        self.write("receipts.stale.cores", "[]\n")
         code, calls, _ = self.main()
-        self.assertEqual((code, calls), (0, [stale, "receipts gate AT ROOT/own", *self.TRANSLATED]))
+        self.assertEqual(
+            (code, calls),
+            (0, [stale_rocq, stale_cores, "receipts gate AT ROOT/own", *self.TRANSLATED]),
+        )
 
     def test_the_self_test_comes_first_and_ends_the_run(self):
-        test = f"receipts gate --self-test --root {SCRIPTS.parent}"
+        test_rocq = f"receipts gate --self-test --root {SCRIPTS.parent}"
+        test_core = f"receipts gate --core --self-test --root {SCRIPTS.parent}"
         code, calls, _ = self.main("--self-test", "root/own")
-        self.assertEqual((code, calls), (0, [test, "receipts gate AT ROOT/own"]))
+        self.assertEqual((code, calls), (0, [test_rocq, test_core, "receipts gate AT ROOT/own"]))
         self.write("receipts.gate.code", "1")
         code, calls, _ = self.main("--self-test", "root/own")
-        self.assertEqual((code, calls), (1, [test]))
+        self.assertEqual((code, calls), (1, [test_rocq]))
+        self.write("receipts.gate.code", "0")
+        self.write("receipts.gate.core.code", "1")
+        code, calls, _ = self.main("--self-test", "root/own")
+        self.assertEqual((code, calls), (1, [test_rocq, test_core]))
+
+    def test_core_mode_generates_lemmas_when_stale_and_skips_when_current(self):
+        self.core("own")
+        self.write("receipts.status.core.receipt.md", "stale\n")
+        self.write("receipts.status.rocq.receipt.md", "current\n")
+        code, calls, _ = self.main("--core", "root/own")
+        self.assertEqual(
+            (code, calls),
+            (
+                0,
+                [
+                    "receipts status ROOT/own/rocq/core.receipt.md AT",
+                    "receipts status ROOT/own/rocq/rocq.receipt.md AT",
+                    "rust_gen --lemmas-only --files=ROOT/target/rocq/own/core AT ROOT/own/rocq",
+                    "receipts gate --core AT ROOT/own --files ROOT/target/rocq/own/core",
+                ],
+            ),
+        )
+        self.write("receipts.status.core.receipt.md", "current\n")
+        code, calls, _ = self.main("--core", "root/own")
+        self.assertEqual(
+            (code, calls),
+            (
+                0,
+                [
+                    "receipts status ROOT/own/rocq/core.receipt.md AT",
+                    "receipts status ROOT/own/rocq/rocq.receipt.md AT",
+                    "receipts gate --core AT ROOT/own --files ROOT/target/rocq/own/core",
+                ],
+            ),
+        )
+        test_core = f"receipts gate --core --self-test --root {SCRIPTS.parent}"
+        self.write("receipts.stale.cores", "[]\n")
+        code, calls, done = self.main("--core", "--self-test")
+        self.assertEqual(
+            (code, calls, done.stdout),
+            (
+                0,
+                [test_core, "receipts stale --targets cores AT"],
+                "rocq-gate: every core record is current\n",
+            ),
+        )
+
+    def test_spec_with_core_runs_core_once_and_deduplicates_stale_cores(self):
+        self.core("own")
+        self.proof("other", "source rocq\nproperty P\n")
+        self.core("other")
+        self.write("receipts.status.core.receipt.md", "stale\n")
+        self.write("receipts.status.rocq.receipt.md", "current\n")
+        rocq_entry = '{{"name": "x", "target": "check-rocq-proofs", "file": "{}/rocq/rocq.receipt.md"}}'
+        core_entry = '{{"name": "x", "target": "check-rocq-proofs", "file": "{}/rocq/core.receipt.md"}}'
+        self.write("receipts.stale.rocq", f'[{rocq_entry.format("own")}]\n')
+        self.write(
+            "receipts.stale.cores",
+            f'[{core_entry.format("own")}, {core_entry.format("other")}]\n',
+        )
+        code, calls, _ = self.main()
+        self.assertEqual(
+            (code, calls),
+            (
+                0,
+                [
+                    "receipts stale --targets rocq AT",
+                    "receipts stale --targets cores AT",
+                    "receipts gate AT ROOT/own",
+                    "receipts status ROOT/own/rocq/core.receipt.md AT",
+                    "receipts status ROOT/own/rocq/rocq.receipt.md AT",
+                    "rust_gen --lemmas-only --files=ROOT/target/rocq/own/core AT ROOT/own/rocq",
+                    "receipts gate --core AT ROOT/own --files ROOT/target/rocq/own/core",
+                    "receipts status ROOT/other/rocq/core.receipt.md AT",
+                    "receipts status ROOT/other/rocq/rocq.receipt.md AT",
+                    "rust_gen --lemmas-only --files=ROOT/target/rocq/other/core AT ROOT/other/rocq",
+                    "receipts gate --core AT ROOT/other --files ROOT/target/rocq/other/core",
+                ],
+            ),
+        )
+        code, calls, _ = self.main("root/own", "--only", "theorem")
+        self.assertEqual((code, calls), (0, ["receipts gate AT ROOT/own --only theorem"]))
 
     def test_one_that_is_not_proved_does_not_stop_the_next(self):
         self.write("receipts.gate.code", "1")
@@ -119,7 +235,8 @@ class RocqGateTests(unittest.TestCase):
 
     def test_a_command_line_it_does_not_take(self):
         for arguments in (["--other"], ["--only", "L"], ["root/own", "--only"], ["--root"],
-                          ["--root", "none"], ["root/none"]):
+                          ["--root", "none"], ["root/none"], ["--core", "root/own", "--only", "L"],
+                          ["--core", "root/own"]):
             with self.subTest(arguments):
                 self.assertEqual(self.main(*arguments)[:2], (2, []))
 

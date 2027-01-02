@@ -143,30 +143,9 @@ impl Checkout {
             entry(&mut text, status.as_str(), row.file(), &lines);
         }
         text.push('\n');
-        for (record, comparison) in records.iter().zip(&statuses) {
-            let name = shown(&record.file(), &self.root);
-            let status = comparison.status();
-            match status {
-                Status::NoProof => entry(
-                    &mut text,
-                    "no proof",
-                    &shown(record.example(), &self.root),
-                    &[],
-                ),
-                Status::Unchecked => {
-                    let line = format!("proof not checked; write its first record: make {PROVE}");
-                    entry(&mut text, status.as_str(), &name, &[line]);
-                }
-                Status::Current => entry(&mut text, status.as_str(), &name, &[]),
-                Status::Edited | Status::Stale | Status::Missing => {
-                    let mut lines = comparison.problems().to_vec();
-                    lines.push(format!("check the proof again: make {PROVE}"));
-                    entry(&mut text, status.as_str(), &name, &lines);
-                    failures.push(format!("{name} is {status}: make {PROVE}"));
-                }
-            }
-        }
+        report_proofs(&records, &statuses, &self.root, &mut text, &mut failures);
         self.report_rocq(&mut text, &mut failures)?;
+        self.report_cores(&mut text, &mut failures)?;
         text.push_str(&format!(
             "\n{count} of {} receipts are current\n",
             self.rows.len()
@@ -195,5 +174,57 @@ impl Checkout {
             entry(text, status.as_str(), &name, &lines);
         }
         Ok(())
+    }
+
+    /// Appends the state of every Rocq core receipt to `text`: below a current one its summary,
+    /// below another what differs. One that is not current goes to `failures`.
+    fn report_cores(
+        &self,
+        text: &mut String,
+        failures: &mut Vec<String>,
+    ) -> Result<(), ReceiptError> {
+        for core in self.core_receipts() {
+            let name = shown(&core.file(), &self.root);
+            let comparison = core.compare()?;
+            let status = comparison.status();
+            let mut lines = comparison.problems().to_vec();
+            if status == Status::Current {
+                lines.push(core.summary()?);
+            } else {
+                lines.push(format!("check the core again: make {PROVE_ROCQ}"));
+                failures.push(format!("{name} is {status}: make {PROVE_ROCQ}"));
+            }
+            entry(text, status.as_str(), &name, &lines);
+        }
+        Ok(())
+    }
+}
+
+/// Appends the state of every TLAPS proof record to `text` and pushes non-current ones to
+/// `failures`.
+fn report_proofs(
+    records: &[ProofRecord],
+    statuses: &[crate::Comparison],
+    root: &Path,
+    text: &mut String,
+    failures: &mut Vec<String>,
+) {
+    for (record, comparison) in records.iter().zip(statuses) {
+        let name = shown(&record.file(), root);
+        let status = comparison.status();
+        match status {
+            Status::NoProof => entry(text, "no proof", &shown(record.example(), root), &[]),
+            Status::Unchecked => {
+                let line = format!("proof not checked; write its first record: make {PROVE}");
+                entry(text, status.as_str(), &name, &[line]);
+            }
+            Status::Current => entry(text, status.as_str(), &name, &[]),
+            Status::Edited | Status::Stale | Status::Missing => {
+                let mut lines = comparison.problems().to_vec();
+                lines.push(format!("check the proof again: make {PROVE}"));
+                entry(text, status.as_str(), &name, &lines);
+                failures.push(format!("{name} is {status}: make {PROVE}"));
+            }
+        }
     }
 }

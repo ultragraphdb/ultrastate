@@ -27,7 +27,7 @@ use crate::ReceiptError;
 /// the compiled forms of what it requires, and the hash of the compiled file. While both hold,
 /// the file is not compiled again.
 #[derive(Clone, Debug)]
-pub(super) struct BuildFolder {
+pub(crate) struct BuildFolder {
     root: PathBuf,
     proof: String,
 }
@@ -95,7 +95,7 @@ impl BuildFolder {
 
     /// Locks the folder for this gate until the returned file is dropped or the gate ends; an
     /// error while another gate holds it.
-    pub(super) fn lock(root: &Path) -> Result<File, ReceiptError> {
+    pub(crate) fn lock(root: &Path) -> Result<File, ReceiptError> {
         create(root)?;
         let path = root.join("lock");
         let file = File::create(&path).map_err(|error| ReceiptError::io(&path, &error))?;

@@ -186,7 +186,7 @@ fn a_command_line_it_does_not_take() {
     );
     assert_eq!(
         refused("--root /r stale --targets some"),
-        "--targets takes stale, all, proofs or rocq, not `some`"
+        "--targets takes stale, all, proofs, rocq or cores, not `some`"
     );
     assert_eq!(
         refused("--root /r stale more"),
@@ -367,4 +367,55 @@ fn names_model_with_covering_flag() {
             covering: true,
         }
     );
+}
+
+#[test]
+fn gate_core_cli_grammar_and_refusals() {
+    let cwd = Path::new("/c");
+    let self_test = parse("--root /r gate --core --self-test", cwd);
+    assert!(matches!(self_test, Command::GateCoreSelfTest { .. }));
+
+    let valid = parse(
+        "--root /r gate --core lease --files fdir --rustc /bin/rustc --build bdir --rocq rocq --jobs 2 --memory-mb 512 --seconds 30",
+        cwd,
+    );
+    assert!(matches!(
+        valid,
+        Command::GateCore { ref folder, .. } if folder == &cwd.join("lease")
+    ));
+
+    let refused_cases = [
+        (
+            "--root /r gate --core lease",
+            "gate --core requires --files DIR",
+        ),
+        (
+            "--root /r gate --core a b --files fdir",
+            "gate --core takes one folder",
+        ),
+        (
+            "--root /r gate --core --self-test lease",
+            "gate --core --self-test takes no folder and no --files",
+        ),
+        (
+            "--root /r gate --core --self-test --files fdir",
+            "gate --core --self-test takes no folder and no --files",
+        ),
+        (
+            "--root /r gate --core lease --files fdir --only L",
+            "gate --core does not take --only",
+        ),
+        (
+            "--root /r gate --core lease --files fdir --cases cdir",
+            "gate --core does not take --cases",
+        ),
+        (
+            "--root /r gate lease --files fdir",
+            "--files goes with --core",
+        ),
+        ("--root /r gate lease --rustc r", "--rustc goes with --core"),
+    ];
+    for (cmd, expected) in refused_cases {
+        assert_eq!(refused(cmd), expected, "{cmd}");
+    }
 }

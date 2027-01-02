@@ -66,6 +66,6 @@ depends only on this change landing on UltraState `main`.
   trace hashes and outcomes.
 - [x] 3.4 Record final LOC counts (3,170 lines across new `src/` files; 9,663 lines total in
   `crates/ultrastate_sim/src/`, max file `disk_ops.rs` = 384 lines; `stream.rs` = 317,
-  `stream_io.rs` = 261) and update `openspec/notes/transition_rocq.md` Phase 4 status. Pending merge
+  `stream_io.rs` = 261) and update `ARCHITECTURE_TRANSITION_ROCQ.md` Phase 4 status. Pending merge
   of branch `relocate-network-simulator` to `main` to unblock Longshore's
   `move-network-simulator-to-ultrastate`.

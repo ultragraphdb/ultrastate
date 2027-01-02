@@ -25,10 +25,14 @@ mod rocq_tool;
 mod schedule;
 mod self_test;
 
+pub(crate) use build_folder::BuildFolder;
 pub use claim::ClaimName;
+pub(crate) use dependencies::read as read_deps;
 pub use outcome::Outcome;
+pub(crate) use probe::{listed as listed_axioms, Verdict};
 pub use proof_list::ProofList;
 pub use proved::Proved;
+pub(crate) use rocq_tool::RocqTool;
 pub use self_test::{Case, CASES};
 
 use std::ffi::OsString;

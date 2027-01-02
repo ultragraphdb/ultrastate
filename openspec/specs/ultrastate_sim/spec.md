@@ -1,9 +1,9 @@
 # ultrastate_sim Specification
 
 ## Purpose
-`ultrastate_sim` simulates a disk for tests: files and directories, what is written and what is durable, power loss
-and faults, each decision drawn from a chooser that an exploration can enumerate. Longshore's simulator uses it, and
-`ultrastate_sweep` takes its chooser from it.
+`ultrastate_sim` provides zero-allocation deterministic simulation for tests: `Disk`, `PacketLink`, plain-call
+`Sockets` and datagrams, `Clock`, `Machine`, `Cluster`, `ScriptedPeer`, and opt-in split-completion `IoQueue`, all
+driven by one `Chooser` shared with `ultrastate_sweep` and used by Longshore's simulator.
 ## Requirements
 ### Requirement: A crate for tests alone
 The crate `ultrastate_sim` SHALL have no dependencies and SHALL name no I/O interface. It SHALL

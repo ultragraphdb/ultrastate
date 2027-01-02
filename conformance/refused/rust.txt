@@ -1,0 +1,23 @@
+# The errors that the Rocq core gate must refuse (`ultrastate_receipts gate --core --self-test`).
+#
+# Tab-separated; blank lines and lines that start with `#` are skipped.
+#
+# case     the folder in conformance/fixtures/core whose files, laid over lease, plant it
+# outcome  the claim that fails and how: `refused`, `open`, `memory cap`, `time cap`, `not tried`, or
+#          `cannot run` where the gate ends before checking the core
+# error    the error
+#
+# The self-test fails unless this list, the folders (excluding `lease`) and the gate's own cases agree
+# and each case ends as the list says. A gate that is corrected to refuse what it accepted before gains
+# a line here, and every Rocq core receipt is then stale.
+admitted-lemma	Step_closed open	a hand-written core lemma without a proof
+extra-field-read	reads refused	a Rust step arm reading a field omitted by Step_reads_<Arm>
+library-edge-mismatch	Lib refused	a library helper disagreeing with Rocq on a zero-divisor or negative edge, rejected by Rocq
+missing-cover-case	Cover_Release refused	a missing key in Cases_<Arm>.v, rejected by Rocq Cover
+omitted-second-filling	Cover_Release refused	a Cases_<Arm>.v on a non-empty-U arm omitting the second filling, rejected by Rocq cover2
+second-instance	core cannot run	a second instance line in core.txt
+tampered-manifest	manifest refused	a forbidden dependency or manifest tampering in Cargo.toml
+tampered-rust-arm	Cases_Release refused	a Rust step arm returning a wrong value, rejected by Rocq
+unlisted-axiom	Step_index open	a hand-written core lemma resting on an axiom not in rocq-axioms.txt
+violated-assumptions	Assumptions refused	a core.txt instance violating Spec.Assumptions, rejected by Rocq
+weaker-hand-lemma	Step_reads_Release refused	a hand-written core lemma proving a weaker statement than the gate requires

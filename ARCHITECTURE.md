@@ -5,10 +5,10 @@ front ends—**TLA+** and **native Rocq**—converge on **Rocq as a common forma
 representation and proof gate**. One Rust backend (`rust_gen`) generates safe, `no_std`,
 zero-allocation cores and node shells from proved `Spec.v` files. Kernel-checked Rocq gates,
 exhaustive and covering state exploration, deterministic simulation, and SHA-256-sealed receipts
-validate every layer without trusting the generator.
+validate every layer without trusting generated core logic or proof scripts.
 
 For migration status, active legacy components, and gap tracking against this reference, see
-[`openspec/notes/transition_rocq.md`](openspec/notes/transition_rocq.md).
+[`ARCHITECTURE_TRANSITION_ROCQ.md`](ARCHITECTURE_TRANSITION_ROCQ.md).
 
 ## Reference Architecture Diagram
 
@@ -32,7 +32,7 @@ flowchart TB
   end
 
   subgraph Validation["4. Kernel-Checked Code, Cluster & Program Validation"]
-    CoreGate["Core Gate (UltraStep)\nStep_reads, Step_closed, Cover & exhaustive cases\nSame-but-constants across shipped sizes"]
+    CoreGate["Core Gate (UltraStep + ultrastate_reads)\nStep_reads, Step_closed, Step_bounds, Cover & exhaustive cases\nStructural same-but-constants across shipped sizes"]
     ClusterGate["Cluster & Covering Gate (UltraCluster + ultrastate_sweep)\nNext_covers, Still, P_covered\nFull BFS / covering search + Rocq state verification"]
     ProgramGate["Program & Simulation Gate (ultrastate_sim)\nRestart_stored, Number_kept, Restart_agrees\nExhaustive single-node crashes + seeded cluster faults"]
   end
@@ -49,12 +49,18 @@ flowchart TB
   SpecIR <-->|"lemmas, theorems & cases"| ProofGate
   ProofGate -->|"rocq.receipt.md"| Receipts
   SpecIR -->|"printed Spec.v + core.txt"| RustGen
+  SpecIR -->|"gate-owned probes"| CoreGate
+  SpecIR -->|"Spec.v + Exec.v"| ClusterGate
+  SpecIR -->|"Spec.v"| ProgramGate
   RustGen --> CoreCrate
   RustGen --> NodeCrate
-  RustGen -->|"core, covering & restart lemmas"| CoreGate
+  RustGen -->|"core lemmas"| CoreGate
+  RustGen -->|"covering lemmas & Text.v"| ClusterGate
+  RustGen -->|"restart lemmas"| ProgramGate
   CoreCrate -->|"check program cases"| CoreGate
   CoreCrate -->|"explore feature"| ClusterGate
   NodeCrate -->|"restored & RESTARTS + sim"| ProgramGate
+  NodeCrate -->|"production I/O"| External
   CoreGate -->|"core.receipt.md"| Receipts
   ClusterGate -->|"cluster.receipt.md"| Receipts
   ProgramGate -->|"program.receipt.md"| Receipts
@@ -72,9 +78,11 @@ Each front end handles the specifications it expresses best:
   relational `Next`, refinement mappings (`INSTANCE ... WITH`), liveness, fairness, and short
   counterexamples.
 - **Native Rocq (`source rocq`):** sequential algorithms, algebraic types, bounded tables, state
-  machines, and pure decision functions. `Witness.v` proves non-emptiness: some constants satisfy
-  `Assumptions` and at least one non-initial state is reachable. Native folders may also supply a
-  hand-written `Exec.v` checked against gate-authored statements.
+  machines, and pure decision functions. For cluster and single-machine specifications,
+  `Witness.v` proves non-emptiness: some constants satisfy `Assumptions` and at least one
+  non-initial state is reachable. For pure decision functions, `Witness.v` proves `Assumptions`
+  and non-emptiness of the input domain without fabricating states or reachability. Native
+  folders may also supply a hand-written `Exec.v` checked against gate-authored statements.
 
 The architecture supports three specification shapes across both front ends: **cluster**
 (communicating nodes with monotonic `net` and optional history variables), **single machine**
@@ -85,19 +93,24 @@ theorems without fabricating a state machine).
 
 Both front ends land in one Rocq universe checked by one kernel:
 
-- **`Spec.v`** keeps `Constants` symbolic, separates computable programs (`InitNode`, `Step`, and
-  their helpers) from state propositions (`Init`, `Next`, properties), and declares explicit domain
-  predicates (`NodeOK`, `MessageOK`, and `EventOK` or `LocalEventOK`).
+- **`Spec.v`** keeps `Constants` symbolic and declares explicit domain predicates. For cluster and
+  single-machine specifications, it separates computable programs (`InitNode`, `Step`, and their
+  helpers) from state propositions (`Init`, `Next`, properties) and declares `NodeOK`,
+  `MessageOK`, and `EventOK` or `LocalEventOK`. For pure decision functions, it declares symbolic
+  `Constants`, `Assumptions`, input/output domain predicates, and the pure function `f` with
+  direct functional theorems and no fabricated `Init`, `Next`, or `Exec.v`.
 - **`Exec.v`** provides a computable form over lists and proves equivalence to `Spec.v` for every
   size: `init_ok`, `next_sound`, `next_complete`, `<Property>_ok`, `Next_same`,
   `<Property>_same`, `<Property>_explored`, `StateXOK` (tied by `reflexivity` to `TypeOK`
   conjuncts), and `stillX` / `stillX_ok` when a covering search declares `still computed`.
 - **Shared libraries:** `UltraState` ([`rocq/lib/`](rocq/lib/)), `UltraStep`
   ([`rocq/step/`](rocq/step/)), and `UltraCluster` ([`rocq/cluster/`](rocq/cluster/)).
-- **Translation validation (`rocq_gen --cases`):** compares `Exec.v` against `tla-rs` on
-  `InitNode`, node equality, `Init`, `Assumptions`, `Step`, full `Next` successor sets (including
-  histories), and properties on both reachable and mutated violating states. A `proof.txt` without
-  an `invariant` line requests translation and comparison alone (`compared, nothing is proved`).
+- **Translation validation (`rocq_gen --cases`):** for TLA+-authored specifications, compares
+  `Exec.v` against `tla-rs` on bounded small configurations—`InitNode`, node equality, `Init`,
+  `Assumptions`, `Step`, full `Next` successor sets (including histories), and properties on both
+  reachable and mutated violating states—while unbounded Rocq theorems hold of authoritative
+  `Spec.v`. A `proof.txt` without an `invariant` line requests translation and comparison alone
+  (`compared, nothing is proved`).
 - **Proof gate (`ultrastate_receipts`):** compiles units in parallel under RSS and wall-time
   process-group caps, skips unchanged claims by SHA-256, checks `Print Assumptions` to refuse
   `Admitted` proofs and unlisted axioms, writes every claim statement itself, supports external
@@ -107,8 +120,10 @@ Both front ends land in one Rocq universe checked by one kernel:
 ### 3. Unified Rust Code Generation (`rust_gen`)
 
 `rust_gen` reads Rocq-printed `Spec.v` (so notations, coercions, and implicit arguments resolve in
-Rocq before code generation) together with `rocq/core.txt` (`crate`, `instance`, `cluster`,
-`set`, `search`, `covered`, `still`, `restart`). It emits:
+Rocq before code generation) together with `rocq/core.txt` (`crate`, the single exhaustively
+checked `instance`, `cluster`, `set`, `search`, `covered`, `still`, `restart`). Shipped crates at
+larger constants use separate instance configurations verified structurally against that checked
+core rather than placing a second `instance` line in `core.txt`. It emits:
 
 - **Core crate (`<name>_core`):** `no_std`, zero-allocation, `#![forbid(unsafe_code)]`, pure
   `step(Node, Event) -> NodeOut` (or pure decision function), supporting signed and unsigned
@@ -128,15 +143,23 @@ wrapper), **Oracle** (run the core beside hand-written code in tests and explora
 
 Every generated artifact passes a kernel-checked gate before its receipt records acceptance:
 
-- **Core gate (`--core`, `UltraStep`):** proves `Step_reads_<Arm>`, `Step_closed`, `Domain_read`,
-  `Step_index`, and `Cover` over exhaustive two-filling cases, compares library-function
-  counterparts against Rocq, and checks `same-but-constants` across shipped sizes.
+- **Core gate (`--core`, `UltraStep` + `ultrastate_reads`):** for state-machine cores, proves
+  `Assumptions`, `Step_reads_<Arm>`, `Step_closed`, `Domain_read`, `Step_index`, `Step_bounds`
+  (symbolic no-overflow at shipped widths), and `Cover` over exhaustive two-filling cases
+  (compiled with `-C overflow-checks=on`); for pure decision functions, checks domain closure,
+  `Step_bounds`/no-overflow, `ultrastate_reads` purity/read-set isolation, and exhaustive or
+  two-filling cases on `f`'s inputs. In both shapes it verifies `#![no_std]` and
+  `#![forbid(unsafe_code)]` via `ultrastate_reads`, audits `src/bin/check.rs` via `syn`, compares
+  library-function counterparts against Rocq, and checks structural AST `same-but-constants` plus
+  boundary spot checks across shipped sizes.
 - **Cluster & covering gate (`--covering`, `--states`, `--cluster`, `UltraCluster` +
   `ultrastate_sweep`):** proves `Covers_refl`, `Covers_trans`, `Step_NodeEq`, `Next_covers`,
   `Still` (`still proved` or `still computed` via `stillX`), and `<Property>_covered`.
   `ultrastate_sweep` runs full BFS or rank-ordered antichain covering search with symmetry and an
-  independent certificate checker. Rocq verifies kept states (`Text.v`, `Start.v`, `States_<k>.v`)
-  against `inside'` and `compare'`, and the check program reads files back to prove completeness.
+  independent certificate checker; `ultrastate_statechart` records compile-time hierarchical
+  state-machine transition coverage across explored states during `ultrastate_sweep` runs. Rocq
+  verifies kept states (`Text.v`, `Start.v`, `States_<k>.v`) against `inside'` and `compare'`, and
+  the check program reads files back to prove completeness.
 - **Program & simulation gate (`--program` + `ultrastate_sim`):** proves `Restart_stored`,
   `Number_kept`, `Number_set`, and `Restart_agrees` against `<name>_node`'s `restored` code and
   `RESTARTS` table. Multi-machine `ultrastate_sim`—combining the chooser, simulated disk (short,
@@ -151,10 +174,10 @@ Every generated artifact passes a kernel-checked gate before its receipt records
 Four SHA-256-sealed receipt families bind every claim to source files, shared libraries, pinned
 tool versions, and refused-error lists:
 
-- `rocq.receipt.md` — translation comparison, lemmas, theorems, and optional hand-written `Exec.v`
-- `core.receipt.md` — generated `<name>_core`, library-function checks, and `UltraStep` lemmas
-- `cluster.receipt.md` — exploration/covering run, `UltraCluster` lemmas, and verified kept states
-- `program.receipt.md` — `<name>_node` restart lemmas and durable-storage check results
+- `rocq.receipt.md` ([`conformance/refused/rocq.txt`](conformance/refused/rocq.txt)) — translation comparison, lemmas, theorems, and optional hand-written `Exec.v`
+- `core.receipt.md` (`conformance/refused/rust.txt`) — generated `<name>_core`, library-function checks, and `UltraStep` lemmas
+- `cluster.receipt.md` (`conformance/refused/cluster.txt`) — exploration/covering run, `UltraCluster` lemmas, and verified kept states
+- `program.receipt.md` (`conformance/refused/program.txt`) — `<name>_node` restart lemmas and durable-storage check results
 
 `make check-receipts` validates the full chain offline. Adding an entry to any list under
 [`conformance/refused/`](conformance/refused/) changes its SHA-256 and marks prior receipts stale.
@@ -169,9 +192,18 @@ tool versions, and refused-error lists:
 | Outer I/O shell, disk crashes, network faults | `ultrastate_sim` |
 | Multi-threaded shared memory and atomics | `loom` |
 
-**Target trusted computing base:** the Rocq kernel, `tla-rs` (conformance-checked against TLC),
-`rustc`, filesystem/hardware durability for confirmed syncs, and external OS/caller boundaries
-outside generated cores.
+**Scope and non-guarantees:** covering search verifies safety (not liveness, fairness, or shortest
+counterexamples); multi-machine cluster fault testing in `ultrastate_sim` is seeded rather than
+exhaustive; and for TLA+-authored specifications, unbounded Rocq theorems prove properties of
+`Spec.v`, linked to TLA+ by bounded `--cases` checks against `tla-rs`.
+
+**Target trusted computing base:** the Rocq kernel, `tla-rs` (conformance-checked against TLC)
+and the bounded `TLA+ ↔ Spec.v` `--cases` seam for TLA+-authored specifications, `rustc`,
+`ultrastate_reads` (small `syn`-based Rust read-set and purity analyzer), the audited and
+SHA-256-sealed check/read-back and restart-test harnesses (`src/bin/check.rs`, `Text.v` reader,
+`restarts.rs` / `RESTARTS`), `ultrastate_sim` (for dynamic crash and fault coverage),
+filesystem/hardware durability for confirmed syncs, and external OS/caller boundaries. Generated
+core logic (`lib.rs`, `types.rs`, `ops.rs`, `step.rs`) and proof scripts stay outside the TCB.
 
 ## Reference Measurement Criteria
 
@@ -182,13 +214,13 @@ outside generated cores.
 | C3 | `Exec.v` proves `init_ok`, `next_sound`, `next_complete`, `<Property>_ok`, `Next_same`, `<Property>_same`, `<Property>_explored`, `StateXOK`, and optional `stillX_ok` |
 | C4 | `rocq_gen` translates TLA-core with symbolic constants and compares `Exec.v` against `tla-rs` via `--cases` (with optional translation-only `proof.txt`) |
 | C5 | Rocq proof gate runs capped parallel jobs, enforces `Print Assumptions`, writes its own statements, supports `--root`/`--library`, and passes planted-error self-tests |
-| C6 | One backend (`rust_gen`) reads Rocq-printed `Spec.v` and supports 64-bit/unsigned sizing, sets >64 members, bounded sequences/tables, in-place steps, `Option`/pairs, and standalone crates |
-| C7 | Core gate proves `Step_reads`, `Step_closed`, `Domain_read`, `Step_index`, `Cover`, library-function agreement, and `same-but-constants` across shipped sizes |
+| C6 | One backend (`rust_gen`) reads Rocq-printed `Spec.v` and generates both cores (64-bit/unsigned sizing, sets >64 members, bounded sequences/tables, in-place steps, `Option`/pairs, standalone crates) and `<name>_node` shells (checked codecs, durable store, restart loop) |
+| C7 | Core gate proves `Assumptions`, `Step_reads`, `Step_closed`, `Domain_read`, `Step_index`, `Step_bounds`, `Cover`, and library-function agreement (plus domain closure, bounds, and input cases for pure decision functions); checks Rust read-set isolation (`ultrastate_reads`), `#![forbid(unsafe_code)]`, audited `src/bin/check.rs`, and structural `same-but-constants` across shipped sizes |
 | C8 | Cluster/covering gate proves `Next_covers`, `Still`, `<Property>_covered`, runs `ultrastate_sweep` (full BFS or covering + symmetry), and checks kept states in Rocq with program read-back |
 | C9 | Program gate proves `Restart_stored`, `Number_kept`, `Number_set`, and `Restart_agrees` tied directly to `<name>_node`'s `restored` and `RESTARTS` definitions |
-| C10 | Multi-machine `ultrastate_sim` (disk, sockets, datagrams, `PacketLink`, drifting clocks, silent partitions) checks single-node crashes exhaustively and clusters from seeds |
+| C10 | Multi-machine `ultrastate_sim` (disk, sockets, datagrams, `PacketLink`, drifting clocks, silent partitions, `ScriptedPeer`, and split-completion `IoQueue` for Rule 4 checking) checks single-node crashes exhaustively and clusters from seeds |
 | C11 | Single-machine caller contracts and side-by-side core/caller exploration validate non-cluster wrappers |
-| C12 | Complete four-receipt chain (`rocq`, `core`, `cluster`, `program`) sealed with SHA-256 and refused-error lists; no duplicate Rust generator or trusted read/eligibility analyzer |
+| C12 | Complete four-receipt chain (`rocq`, `core`, `cluster`, `program`) sealed with SHA-256 and refused-error lists; single Rust backend (`rust_gen`) with kernel-checked spec-side read, covering, and restart proofs |
 
 ## Supporting References
 

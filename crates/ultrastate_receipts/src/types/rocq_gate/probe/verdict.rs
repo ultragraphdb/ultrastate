@@ -12,7 +12,7 @@ const AXIOMS: &str = "Axioms:";
 
 /// What a probe printed of what it states.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(in crate::types::rocq_gate) enum Verdict {
+pub(crate) enum Verdict {
     /// It rests on no axiom or on listed ones alone. The number is the one the probe counted.
     Closed(Option<u64>),
     /// It rests on these, which are not listed: axioms, unfinished proofs, and definitions whose
@@ -26,7 +26,7 @@ impl Verdict {
     /// The verdict in the `output` of a probe, where proofs may rest on the axioms `listed`, by
     /// their full names. The output is that of one `Print Assumptions` and, after it, of one
     /// `Eval` where the probe counts.
-    pub(in crate::types::rocq_gate) fn read(output: &str, listed: &BTreeSet<String>) -> Self {
+    pub(crate) fn read(output: &str, listed: &BTreeSet<String>) -> Self {
         let (text, count) = match output.split_once("\n     = ") {
             Some((text, value)) => {
                 let digits = value.split_whitespace().next().unwrap_or_default();
@@ -72,7 +72,7 @@ fn named(line: &str) -> String {
 }
 
 /// The names that the text of `rocq-axioms.txt` lists, one a line; a `#` begins a comment.
-pub(in crate::types::rocq_gate) fn listed(text: &str) -> BTreeSet<String> {
+pub(crate) fn listed(text: &str) -> BTreeSet<String> {
     text.lines()
         .filter_map(|line| line.split('#').next())
         .map(|line| line.trim().to_owned())

@@ -56,7 +56,7 @@ pub fn emit_lemmas(
     );
     let _dr = files.insert(
         "Domain_read.v".to_owned(),
-        domain_read::emit_domain_read_v(shape, domains)?,
+        domain_read::emit_domain_read_v(spec, shape, domains)?,
     );
     let _si = files.insert(
         "Step_index.v".to_owned(),

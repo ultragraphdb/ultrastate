@@ -16,7 +16,7 @@ use std::path::Path;
 use super::{emit, ClaimName, RocqGate};
 use crate::utils::hash::{files_below, posix_relative};
 use crate::utils::pins::{refused, tla_rs_pin, ROCQ_VERSION};
-use crate::{ReceiptError, RocqProof, SpecPaths, ROCQ};
+use crate::{CoreReceipt, ReceiptError, RocqProof, SpecPaths, ROCQ};
 use case::{BASES, LEASE};
 
 /// The folder of the fixtures, from the root.
@@ -109,6 +109,8 @@ impl RocqGate {
         let proof = root.join("proof");
         let fixtures = self.root.join(FIXTURES);
         copy(&fixtures.join(base), &proof)?;
+        strip_if_present(&proof.join(RocqProof::FOLDER).join(RocqProof::RECORD))?;
+        strip_if_present(&proof.join(CoreReceipt::FOLDER).join(CoreReceipt::RECORD))?;
         if let Some(case) = case {
             copy(&fixtures.join(case.name()), &proof)?;
             if let Some(removed) = case.removed() {
@@ -199,6 +201,13 @@ fn folders(folder: &Path) -> Result<Vec<String>, ReceiptError> {
 fn copy(from: &Path, to: &Path) -> Result<(), ReceiptError> {
     for file in files_below(from)? {
         copy_file(&file, &to.join(posix_relative(&file, from)))?;
+    }
+    Ok(())
+}
+
+fn strip_if_present(file: &Path) -> Result<(), ReceiptError> {
+    if file.is_file() {
+        std::fs::remove_file(file).map_err(|error| ReceiptError::io(file, &error))?;
     }
     Ok(())
 }

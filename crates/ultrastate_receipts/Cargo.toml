@@ -15,6 +15,7 @@ path = "src/bin/ultrastate_receipts.rs"
 
 [dependencies]
 sha2.workspace = true
+ultrastate_reads.workspace = true
 
 [[test]]
 name = "ultrastate_receipts_tests"

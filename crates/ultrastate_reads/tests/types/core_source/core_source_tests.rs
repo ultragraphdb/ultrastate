@@ -132,3 +132,27 @@ pub fn a_getter_is_a_method_of_node_with_one_expression() {
         assert_eq!(reads(other), None, "{other}");
     }
 }
+
+#[test]
+pub fn forbids_unsafe_requires_crate_level_inner_attribute() {
+    let body = "pub struct Node { pub(crate) a: u8 }";
+    let yes_single = format!("#![no_std]\n#![forbid(unsafe_code)]\n{body}");
+    assert!(CoreSource::parse(&[("src/lib.rs", &yes_single)])
+        .unwrap()
+        .forbids_unsafe());
+
+    let yes_multi = format!("#![no_std]\n#![forbid(missing_docs, unsafe_code)]\n{body}");
+    assert!(CoreSource::parse(&[("src/lib.rs", &yes_multi)])
+        .unwrap()
+        .forbids_unsafe());
+
+    let omitted = format!("#![no_std]\n{body}");
+    assert!(!CoreSource::parse(&[("src/lib.rs", &omitted)])
+        .unwrap()
+        .forbids_unsafe());
+
+    let outer_only = format!("#![no_std]\n#[forbid(unsafe_code)]\n{body}");
+    assert!(!CoreSource::parse(&[("src/lib.rs", &outer_only)])
+        .unwrap()
+        .forbids_unsafe());
+}

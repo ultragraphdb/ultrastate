@@ -19,8 +19,8 @@ cargo install --locked --git https://github.com/ultragraphdb/ultrastate \
 ```
 
 Pin the commit as you pin tla-rs: a newer binary may read a record differently, so the
-repositories that share records should run the same one. The crate depends on `sha2` alone and
-builds in seconds.
+repositories that share records should run the same one. The crate depends on `sha2` and the
+internal pure-Rust AST checker `ultrastate_reads` (zero `tla-tools-*`), and builds in seconds.
 
 ## What the root holds
 
@@ -36,14 +36,16 @@ folder.
 | `conformance/refused/checks.txt`  | the errors the checks refuse; a crate's receipt names its SHA-256                                                       |
 | `conformance/refused/proofs.txt`  | the errors the proof gate refuses; a proof record names its SHA-256                                                     |
 | `conformance/refused/rocq.txt`    | the errors the Rocq gate refuses; a Rocq proof record names its SHA-256                                                |
+| `conformance/refused/rust.txt`    | the errors the Rocq core gate refuses; a Rocq core receipt names its SHA-256                                           |
 | `rocq-version`                    | the version of Rocq, on one line                                                                                       |
-| `rocq-axioms.txt`                 | the axioms a Rocq proof may rest on; a Rocq proof record names its SHA-256                                             |
-| `rocq/lib/`                       | the shared Rocq library, unless `--library` names another folder                                                       |
+| `rocq-axioms.txt`                 | the axioms a Rocq proof or core may rest on; a Rocq proof record and core receipt name its SHA-256                     |
+| `rocq/lib/`                       | the shared `UltraState` Rocq library, unless `--library` names another folder                                          |
+| `rocq/step/`                      | the shared `UltraStep` Rocq library for core receipts (or sibling `step/` beside `--library`)                          |
 | `conformance/pins`                | the commits of the tools, one line `tla-rs = <commit>` and one `tlapm = <commit>`                                       |
 | `Cargo.toml`                      | without `conformance/pins`, the tla-rs commit, from its lines `tla-tools-<name> = { ..., rev = "<commit>" }`, which must name one commit |
 | `scripts/proof-gate.py`           | without `conformance/pins`, the tlapm commit, from its line `TLAPM_REV = "<commit>"`                                    |
 
-The four entries for Rocq are read only for a Rocq proof with a record. The tlapm commit is read only for a specification with a folder `proof/`. UltraState has no
+The Rocq entries are read only for a Rocq proof record (and `rust.txt` and `rocq/step/` only for a Rocq core receipt). The tlapm commit is read only for a specification with a folder `proof/`. UltraState has no
 `conformance/pins`; another repository writes its own from the UltraState checkout it uses, with
 `ultrastate_receipts pins --root <ultrastate> > conformance/pins`, and copies the two lists of
 refused errors from there.
@@ -60,7 +62,7 @@ A receipt the root lacks a pin for is reported stale with the reason; the compar
 | Command                                    | Does                                                                                         |
 |--------------------------------------------|----------------------------------------------------------------------------------------------|
 | `check`                                    | prints the status of every receipt and proof record and what differs; exits 1 on a failure   |
-| `stale [--targets stale\|all\|proofs\|rocq]` | prints one line of JSON, `[{"name", "target", "file"}, ...]`, for a workflow's matrix        |
+| `stale [--targets stale\|all\|proofs\|rocq\|cores]` | prints one line of JSON, `[{"name", "target", "file"}, ...]`, for a workflow's matrix        |
 | `stale --rows`                             | prints each scheduled row without a current entry in the receipt of the scheduled models     |
 | `adopt FOLDER`                             | takes over each receipt or record kept in FOLDER that is current where the checkout's is not, and a receipt of the scheduled models with fewer stale rows |
 | `status FILE`                              | prints the status of one receipt or record, then one line for each problem                   |
@@ -72,6 +74,8 @@ A receipt the root lacks a pin for is reported stale with the reason; the compar
 | `names rocq FOLDER`                        | prints the named lines of what the comparison of the translation in FOLDER is computed from  |
 | `gate [FOLDER]... [--only NAME...]`        | proves in Rocq what the record of each FOLDER, or of every Rocq proof, does not know, and records it; see [The Rocq gate](#the-rocq-gate) |
 | `gate --self-test`                         | shows that the gate refuses the errors listed in `conformance/refused/rocq.txt`              |
+| `gate --core FOLDER --files DIR [--rustc PROG]` | verifies the generated Rust core of FOLDER against `Spec.v` and writes `rocq/core.receipt.md` |
+| `gate --core --self-test`                  | shows that the core gate refuses the errors listed in `conformance/refused/rust.txt`         |
 | `pins [NAME]...`                           | prints the commits the root pins, as `conformance/pins` holds them; those of NAME alone when given |
 
 `check`, `stale`, `status`, `names rocq` and `gate` take `--library DIR`, the folder of the shared
@@ -85,9 +89,9 @@ A status is `current`, `edited` (the last line does not hold the SHA-256 of the 
 `check` exits 1 when a receipt or record was edited, a receipt marked `fails` is stale or missing,
 a proof record of either kind is stale, or the list leaves out a receipt or a committed crate or marks one
 wrongly. `stale --targets stale` names the writing target of each receipt that is not current,
-`--targets all` every receipt, by its verifying target where it is current, and
-`--targets proofs` each TLAPS proof record that is edited or stale, and `--targets rocq` each Rocq
-proof record. Every command exits 1 on an error
+`--targets all` every receipt, by its verifying target where it is current,
+`--targets proofs` each TLAPS proof record that is edited or stale, `--targets rocq` each Rocq
+proof record, and `--targets cores` each Rocq core receipt (with target `check-rocq-proofs`). Every command exits 1 on an error
 it cannot report, such as an unreadable list, and 2 on a command line it does not take. `gate`
 exits 0 when all is proved, 1 when something is not, and 2 when it could not run.
 
@@ -205,6 +209,50 @@ must be the one with which the gate was built. Else it exits 2 before it compile
 The gate does not run `rocq_gen`. The folder of the cases must hold those that `rocq_gen --cases`
 writes and, in `sources.txt`, what `names rocq` printed before. `scripts/rocq-gate.sh` runs these
 steps in order.
+
+## The receipt and gate of a Rust core
+
+A generated Rust core paired with a Rocq specification carries `rocq/core.txt` (`crate <name>` and
+one `instance <expr>` line) and is sealed by `rocq/core.receipt.md`. The receipt records `Crate`,
+`Instance`, `Cases` (the sum of Rocq-evaluated `Lib.lib_case_count`, `length Init.init_cases`, and
+each `Cases_<Arm>.cases_<Arm>_count`), `Lemmas` (the count of verified lemma statements across gate
+probes, counting each lemma in `Domain_read.v` and `Step_index.v` individually), and the
+SHA-256 of the core crate (`core_sha256`), `rocq-version`, `rocq/core.txt`, `Spec.v` (or
+`out/Spec.v`), `rocq-axioms.txt`, `conformance/refused/rust.txt`, every `.v` file under
+`rocq/core/hand/`, and every `.v` file under `rocq/lib/` and `rocq/step/`. `check` reports a core
+receipt stale if any sealed input changes, if `<crate>/build.rs` or `build = ...` in `Cargo.toml`
+appears after sealing, or while its sibling `rocq/rocq.receipt.md` is not current. `check`
+discovers existing `rocq/core.receipt.md` files only and never requires them in
+`conformance/receipts.tsv`.
+
+`gate --core FOLDER --files DIR [--rustc PROG]` skips all work when `rocq/core.receipt.md` is
+current, refuses to run while `rocq/rocq.receipt.md` is not current, refuses a second `instance`
+line in `rocq/core.txt`, and refuses `--only` and `--cases`. It reads pre-generated lemma files
+from `DIR/lemmas/` (never invoking `rust_gen` or `rust_gen --check`) and applies overrides from
+`rocq/core/hand/` while enforcing the generated lemma statements as contracts. Before running
+`rustc`, it audits `Cargo.toml` and the crate root: non-optional, dev, build, `[target.*]`,
+`[patch.*]`, and `[replace]` dependencies, `build.rs` / `build = ...`, `proc-macro = true`, and
+non-standard `[lib]`/`[[bin]]` paths are forbidden; at most optional `ultrastate_sweep` gated
+strictly behind `[features] explore` is allowed (never enabled during the core check).
+
+The gate then compiles `src/lib.rs` and `src/bin/check.rs` into `--build` in two `rustc` steps
+with `-O -C overflow-checks=on`, runs `ultrastate_reads::CoreSource::parse` strictly on `src/lib.rs`
+and reachable library modules (requiring `#![forbid(unsafe_code)]`, bijective
+`snake_case`/`PascalCase` to `camelCase` mapping, and `rust_reads(Arm) ⊆ Step_reads_<Arm>`), runs
+the compiled `check` binary under `Caps` to emit `Lib.v`, `Init.v`, and `Cases_<Arm>.v`, prints
+`Spec.v` declarations via pinned `rocq`, and compiles gate-owned probes at `core.txt`'s exact
+`instance` proving `@Proof.Spec.Assumptions`, `Names` soundness, `Step_closed`, `Domain_read`,
+`Step_index`, `Step_reads_<Arm>`, `Lib`, `Init`, `Cases_<Arm>`, and `Cover_<Arm>` (`cover1` or
+`cover2`), checking `Print Assumptions` against `rocq-axioms.txt`.
+
+`gate --core --self-test` verifies that `conformance/fixtures/rocq/lease` passes (using pre-generated
+`conformance/fixtures/core/lease/lemmas/`) and that all 11 planted-error fixtures under
+`conformance/fixtures/core/` fail with the exact claim and outcome listed in
+`conformance/refused/rust.txt` (and the diagnostic substring in `CORE_CASES`). `scripts/rocq-gate.sh` builds `ultrastate_rust` (honoring
+`ULTRASTATE_RUST_GEN`), runs both self-tests under `--self-test`, generates lemmas with
+`rust_gen --lemmas-only --files=target/rocq/<folder>/core`, and runs `gate --core --files`;
+without folders it queries `stale --targets rocq` first and then `stale --targets cores`,
+deduplicating folders already handled with their specification.
 
 ## In UltraState
 

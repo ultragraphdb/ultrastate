@@ -86,9 +86,28 @@ fn the_attempts_at_a_lemma_share_its_name() {
 fn a_library_below_the_proof_is_no_part_of_it() {
     let toy = ToyRocq::inputs();
     let root = toy.checkout.root();
+    let _step = toy.checkout.put("rocq/step/Step.v", "(* step *)\n");
     let proof = RocqProof::new(root, root, None);
     assert_eq!(proof.proof_files().unwrap(), Vec::<String>::new());
     assert!(proof.check_names().is_ok());
+}
+
+#[test]
+fn core_hand_files_are_excluded_from_rocq_proof_files() {
+    let toy = ToyRocq::new();
+    let _spec = toy
+        .checkout
+        .put("examples/counter/rocq/core/hand/Spec.v", "(* hand *)\n");
+    let _closed = toy.checkout.put(
+        "examples/counter/rocq/core/hand/Step_closed.v",
+        "(* hand *)\n",
+    );
+    let counter = toy.counter();
+    assert_eq!(
+        counter.proof_files().unwrap(),
+        ["Safety.v", "Spec.v", "Witness.v", "hand/Step_ok.v"]
+    );
+    assert!(counter.check_names().is_ok());
 }
 
 #[test]

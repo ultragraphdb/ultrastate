@@ -264,6 +264,19 @@ fn test_counter_lemmas_and_cases_compile_in_rocq() {
 }
 
 #[test]
+fn test_paxos_single_lemmas_compile_in_rocq() {
+    if !crate::utils_tests::has_rocq("test_paxos_single_lemmas_compile_in_rocq") {
+        return;
+    }
+    let _p = build_and_compile_fixture(
+        "paxos_single",
+        "examples/paxos/paxos_single/rocq/out/Spec.v",
+        "crate paxos_single_core\ninstance mkConstants 3 1 1 false\n",
+        false,
+    );
+}
+
+#[test]
 fn test_check_lemmas_on_disk_detects_missing_modified_and_stale() {
     let base = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("ultrastate_rust_check_lemmas");
     let _gone = std::fs::remove_dir_all(&base);

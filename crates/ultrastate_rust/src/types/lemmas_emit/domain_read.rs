@@ -5,10 +5,13 @@
 
 //! Emits `Domain_read.v` using `UltraStep.Step.domain_script`.
 
-use super::helpers::{domain_prop_for, format_instance_expr, HEADER};
-use crate::{CoreDomains, CoreShape, FieldDomain, RustGenError};
+use std::collections::{BTreeMap, BTreeSet};
+
+use super::helpers::{domain_prop_for, format_instance_expr, format_z, HEADER};
+use crate::{AstTerm, CoreDomains, CoreShape, FieldDomain, PrintedDef, PrintedSpec, RustGenError};
 
 pub(super) fn emit_domain_read_v(
+    spec: &PrintedSpec,
     shape: &CoreShape,
     domains: &CoreDomains,
 ) -> Result<String, RustGenError> {
@@ -25,7 +28,8 @@ pub(super) fn emit_domain_read_v(
          Open Scope Z_scope.\n\n\
          Local Instance _inst : Constants := {instance}.\n\n"
     ));
-    let node_conj = conj_of_fields(node_fields, "s");
+    let node_subset = record_subset_fields(spec, "NodeOK");
+    let node_conj = conj_of_fields(node_fields, "s", &node_subset);
     out.push_str(&format!(
         "Lemma Domain_read_Node : forall (s : Node),\n\
            NodeOK s <-> ({node_conj}).\n\
@@ -33,29 +37,36 @@ pub(super) fn emit_domain_read_v(
     ));
     let out_elem = shape.out_elem_type();
     if out_elem != "Node" && !(shape.is_cluster() && out_elem == "Message") {
+        let out_pred = format!("{out_elem}OK");
         if let Some(fields) = domains.record_fields(out_elem) {
-            let conj = conj_of_fields(fields, "rec_val");
+            let out_subset = record_subset_fields(spec, &out_pred);
+            let conj = conj_of_fields(fields, "rec_val", &out_subset);
             out.push_str(&format!(
                 "Lemma Domain_read_{out_elem} : forall (rec_val : {out_elem}),\n\
-                   {out_elem}OK rec_val <-> ({conj}).\n\
+                   {out_pred} rec_val <-> ({conj}).\n\
                  Proof.\n  intros rec_val. unfold_domains. cbn. domain_script.\nQed.\n\n"
             ));
         } else if let Some(variants) = domains.all_inductives().get(out_elem) {
-            emit_inductive_domain_read(&mut out, out_elem, variants, &format!("{out_elem}OK"));
+            emit_inductive_domain_read(&mut out, spec, out_elem, variants, &out_pred);
         }
     }
     if shape.is_cluster() {
-        emit_cluster_event_reads(&mut out, shape, domains);
+        emit_cluster_event_reads(&mut out, spec, shape, domains);
     } else {
         let ev_vars = collect_event_vars(shape, domains, false);
-        emit_event_domain_read(&mut out, shape, &ev_vars, "EventOK");
+        emit_event_domain_read(&mut out, spec, shape, &ev_vars, "EventOK");
     }
     Ok(out)
 }
 
-fn emit_cluster_event_reads(out: &mut String, shape: &CoreShape, domains: &CoreDomains) {
+fn emit_cluster_event_reads(
+    out: &mut String,
+    spec: &PrintedSpec,
+    shape: &CoreShape,
+    domains: &CoreDomains,
+) {
     let ev_vars = collect_event_vars(shape, domains, true);
-    emit_event_domain_read(out, shape, &ev_vars, "LocalEventOK");
+    emit_event_domain_read(out, spec, shape, &ev_vars, "LocalEventOK");
     if let Some(msg) = shape.message() {
         let msg_vars: Vec<(String, Vec<(String, FieldDomain)>)> = msg
             .variants()
@@ -66,7 +77,7 @@ fn emit_cluster_event_reads(out: &mut String, shape: &CoreShape, domains: &CoreD
                 Some((v.name().to_owned(), args))
             })
             .collect();
-        emit_inductive_domain_read(out, "Message", &msg_vars, "MessageOK");
+        emit_inductive_domain_read(out, spec, "Message", &msg_vars, "MessageOK");
     }
 }
 
@@ -90,10 +101,25 @@ fn collect_event_vars(
         .collect()
 }
 
-fn conj_of_fields(fields: &[(String, FieldDomain)], var: &str) -> String {
+fn conj_of_fields(
+    fields: &[(String, FieldDomain)],
+    var: &str,
+    subset_fields: &BTreeSet<String>,
+) -> String {
     let parts: Vec<String> = fields
         .iter()
-        .map(|(f, d)| domain_prop_for(&format!("{f} {var}"), d))
+        .map(|(f, d)| {
+            if subset_fields.contains(f) {
+                if let FieldDomain::Set { lo, hi } = d {
+                    return format!(
+                        "SubsetOf (zr {} {}) ({f} {var})",
+                        format_z(*lo),
+                        format_z(*hi)
+                    );
+                }
+            }
+            domain_prop_for(&format!("{f} {var}"), d)
+        })
         .collect();
     if parts.is_empty() {
         "True".to_owned()
@@ -102,8 +128,157 @@ fn conj_of_fields(fields: &[(String, FieldDomain)], var: &str) -> String {
     }
 }
 
+fn short_ident(name: &str) -> &str {
+    name.rsplit('.').next().unwrap_or(name)
+}
+
+fn term_target_name(term: &AstTerm, env: &BTreeMap<String, String>) -> Option<String> {
+    match term {
+        AstTerm::Ident(name) => {
+            let s = short_ident(name);
+            Some(env.get(s).cloned().unwrap_or_else(|| s.to_owned()))
+        }
+        AstTerm::App { head, args, .. } => {
+            if args.len() == 1 {
+                if let AstTerm::Ident(field) = head.as_ref() {
+                    return Some(short_ident(field).to_owned());
+                }
+            }
+            None
+        }
+        AstTerm::Int(_)
+        | AstTerm::BigInt(_)
+        | AstTerm::Bool(_)
+        | AstTerm::Fun { .. }
+        | AstTerm::Forall { .. }
+        | AstTerm::Let { .. }
+        | AstTerm::Match { .. }
+        | AstTerm::Fix { .. }
+        | AstTerm::Sort(_) => None,
+    }
+}
+
+fn collect_subset_targets(
+    term: &AstTerm,
+    spec: &PrintedSpec,
+    visited: &mut BTreeSet<String>,
+    env: &BTreeMap<String, String>,
+    out: &mut BTreeSet<String>,
+) {
+    match term {
+        AstTerm::App { head, args, .. } => {
+            if let AstTerm::Ident(name) = head.as_ref() {
+                let s = short_ident(name);
+                if s == "SubsetOf" && args.len() >= 2 {
+                    if let Some(last) = args.last() {
+                        if let Some(target) = term_target_name(last.term(), env) {
+                            let _ins = out.insert(target);
+                        }
+                    }
+                } else if visited.insert(s.to_owned()) {
+                    if let Some(PrintedDef::Definition { body, .. }) = spec.get(s) {
+                        let (params, inner) = strip_fun_binders(body);
+                        let mut sub_env = BTreeMap::new();
+                        for (param, arg) in params.iter().zip(args.iter()) {
+                            if let Some(target) = term_target_name(arg.term(), env) {
+                                let _prev = sub_env.insert(param.clone(), target);
+                            }
+                        }
+                        collect_subset_targets(inner, spec, visited, &sub_env, out);
+                    }
+                    let _rm = visited.remove(s);
+                }
+            }
+            collect_subset_targets(head, spec, visited, env, out);
+            for arg in args {
+                collect_subset_targets(arg.term(), spec, visited, env, out);
+            }
+        }
+        AstTerm::Fun { body, .. } | AstTerm::Forall { body, .. } => {
+            collect_subset_targets(body, spec, visited, env, out);
+        }
+        AstTerm::Let { value, body, .. } => {
+            collect_subset_targets(value, spec, visited, env, out);
+            collect_subset_targets(body, spec, visited, env, out);
+        }
+        AstTerm::Match {
+            scrutinee,
+            branches,
+            ..
+        } => {
+            collect_subset_targets(scrutinee, spec, visited, env, out);
+            for branch in branches {
+                collect_subset_targets(branch.body(), spec, visited, env, out);
+            }
+        }
+        AstTerm::Ident(_)
+        | AstTerm::Int(_)
+        | AstTerm::BigInt(_)
+        | AstTerm::Bool(_)
+        | AstTerm::Fix { .. }
+        | AstTerm::Sort(_) => {}
+    }
+}
+
+fn strip_fun_binders(mut term: &AstTerm) -> (Vec<String>, &AstTerm) {
+    let mut params = Vec::new();
+    while let AstTerm::Fun { binders, body } = term {
+        for b in binders {
+            params.push(b.name().to_owned());
+        }
+        term = body.as_ref();
+    }
+    (params, term)
+}
+
+fn record_subset_fields(spec: &PrintedSpec, pred: &str) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    let Some(PrintedDef::Definition { body, .. }) = spec.get(pred) else {
+        return out;
+    };
+    let (_, inner) = strip_fun_binders(body);
+    let mut visited = BTreeSet::new();
+    let _ins = visited.insert(pred.to_owned());
+    collect_subset_targets(inner, spec, &mut visited, &BTreeMap::new(), &mut out);
+    out
+}
+
+fn variant_subset_indices(spec: &PrintedSpec, pred: &str, vname: &str) -> BTreeSet<usize> {
+    let mut indices = BTreeSet::new();
+    let Some(PrintedDef::Definition { body, .. }) = spec.get(pred) else {
+        return indices;
+    };
+    let (_, inner) = strip_fun_binders(body);
+    let AstTerm::Match { branches, .. } = inner else {
+        return indices;
+    };
+    let Some(branch) = branches
+        .iter()
+        .find(|b| short_ident(b.constructor()) == vname)
+    else {
+        return indices;
+    };
+    let mut targets = BTreeSet::new();
+    let mut visited = BTreeSet::new();
+    let _ins = visited.insert(pred.to_owned());
+    collect_subset_targets(
+        branch.body(),
+        spec,
+        &mut visited,
+        &BTreeMap::new(),
+        &mut targets,
+    );
+    for (idx, binder) in branch.binders().iter().enumerate() {
+        if targets.contains(binder) {
+            let _idx = indices.insert(idx);
+        }
+    }
+    indices
+}
+
 fn emit_event_domain_read(
     out: &mut String,
+    spec: &PrintedSpec,
     shape: &CoreShape,
     local_vars: &[(String, Vec<(String, FieldDomain)>)],
     pred: &str,
@@ -111,7 +286,8 @@ fn emit_event_domain_read(
     let mut arms = Vec::with_capacity(shape.event().variants().len());
     for v in shape.event().variants() {
         if let Some((_, args)) = local_vars.iter().find(|(n, _)| n == v.name()) {
-            arms.push(match_arm_prop(v.name(), args));
+            let subset_indices = variant_subset_indices(spec, pred, v.name());
+            arms.push(match_arm_prop(v.name(), args, &subset_indices));
         } else {
             let wilds = vec!["_"; v.params().len()].join(" ");
             let pat = if wilds.is_empty() {
@@ -132,13 +308,17 @@ fn emit_event_domain_read(
 
 fn emit_inductive_domain_read(
     out: &mut String,
+    spec: &PrintedSpec,
     ty_name: &str,
     variants: &[(String, Vec<(String, FieldDomain)>)],
     pred: &str,
 ) {
     let arms: Vec<String> = variants
         .iter()
-        .map(|(vname, args)| match_arm_prop(vname, args))
+        .map(|(vname, args)| {
+            let subset_indices = variant_subset_indices(spec, pred, vname);
+            match_arm_prop(vname, args, &subset_indices)
+        })
         .collect();
     out.push_str(&format!(
         "Lemma Domain_read_{pred} : forall (m : {ty_name}),\n\
@@ -148,11 +328,23 @@ fn emit_inductive_domain_read(
     ));
 }
 
-fn match_arm_prop(vname: &str, args: &[(String, FieldDomain)]) -> String {
+fn match_arm_prop(
+    vname: &str,
+    args: &[(String, FieldDomain)],
+    subset_indices: &BTreeSet<usize>,
+) -> String {
     let names: Vec<String> = args.iter().map(|(a, _)| format!("a_{a}")).collect();
     let props: Vec<String> = args
         .iter()
-        .map(|(a, d)| domain_prop_for(&format!("a_{a}"), d))
+        .enumerate()
+        .map(|(idx, (a, d))| {
+            if subset_indices.contains(&idx) {
+                if let FieldDomain::Set { lo, hi } = d {
+                    return format!("SubsetOf (zr {} {}) a_{a}", format_z(*lo), format_z(*hi));
+                }
+            }
+            domain_prop_for(&format!("a_{a}"), d)
+        })
         .collect();
     let rhs = if props.is_empty() {
         "True".to_owned()

@@ -6,6 +6,8 @@
 pub mod checkout;
 pub mod command;
 pub mod comparison;
+pub mod core_gate;
+pub mod core_receipt;
 pub mod crate_receipt;
 pub mod gate;
 pub mod kind;

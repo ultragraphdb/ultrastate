@@ -13,14 +13,14 @@ mod command_write;
 use std::path::{Path, PathBuf};
 
 use crate::utils::paths::join;
-use crate::{Kind, RocqGate, Targets, UsageError};
+use crate::{CoreGate, Kind, RocqGate, Targets, UsageError};
 
 /// How the binary is called.
 pub const USAGE: &str = "\
 usage: ultrastate_receipts <command> [--root DIR] ...
   check                       compare every receipt and proof record; exit 1 on a failure
   stale [--targets WHICH]     the make targets to run, as one line of JSON (stale, all, proofs,
-                              rocq)
+                              rocq, cores)
   stale --rows                the scheduled rows without a current entry, one a line
   adopt FOLDER                take over the better receipts and records kept in FOLDER
   status FILE                 the status of one receipt or record, and its problems
@@ -43,6 +43,12 @@ usage: ultrastate_receipts <command> [--root DIR] ...
                               executable or comparison; exit 0 proved, 1 not proved, 2 could not run
   gate --self-test            run the gate on conformance/fixtures/rocq; exit 1 unless it refuses
                               each error of conformance/refused/rocq.txt
+  gate --core FOLDER --files DIR [--build DIR] [--rocq PROGRAM] [--rustc PROGRAM]
+       [--jobs N] [--memory-mb N] [--seconds N]
+                              verify the generated Rust core of FOLDER against Spec.v using lemma
+                              files from DIR and seal rocq/core.receipt.md
+  gate --core --self-test     run the core gate on conformance/fixtures/core; exit 1 unless it
+                              refuses each error of conformance/refused/rust.txt
   pins [NAME]...              the commits the root pins, of tla-rs and tlapm unless named
 check, stale, status and gate take --library DIR, the folder of the shared Rocq library, instead of the
 root's rocq/lib";
@@ -158,6 +164,18 @@ pub enum Command {
     GateSelfTest {
         /// The gate on the checkout.
         gate: RocqGate,
+    },
+    /// Verify one generated Rust core and seal `rocq/core.receipt.md`.
+    GateCore {
+        /// The core gate on the checkout.
+        gate: CoreGate,
+        /// The specification folder holding `rocq/core.txt`.
+        folder: PathBuf,
+    },
+    /// Run the core gate on its fixtures.
+    GateCoreSelfTest {
+        /// The core gate on the checkout.
+        gate: CoreGate,
     },
     /// Print the commits the root pins.
     Pins {

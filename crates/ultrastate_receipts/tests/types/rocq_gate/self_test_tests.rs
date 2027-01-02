@@ -112,6 +112,61 @@ fn the_list_the_fixtures_and_the_gate_hold_the_same_cases() {
     );
 }
 
+#[test]
+fn rocq_self_test_strips_preexisting_receipts_in_fixture_base() {
+    let scratch = Scratch::new();
+    let root = repository();
+    for file in ["rocq-version", "Cargo.toml", "conformance/refused/rocq.txt"] {
+        let _file = scratch.put(file, &std::fs::read_to_string(root.join(file)).unwrap());
+    }
+    let _library = scratch.put("rocq/lib/Cluster.v", "\n");
+    for base in ["lease", "counter", "timers"] {
+        copy(
+            &root.join("conformance/fixtures/rocq").join(base),
+            &scratch,
+            &format!("conformance/fixtures/rocq/{base}"),
+        );
+    }
+    let _old_rocq = scratch.put(
+        "conformance/fixtures/rocq/lease/rocq/rocq.receipt.md",
+        "stale rocq receipt\n",
+    );
+    let _old_core = scratch.put(
+        "conformance/fixtures/rocq/lease/rocq/core.receipt.md",
+        "stale core receipt\n",
+    );
+    let (_status, report) = self_test(scratch.root(), &scratch);
+    assert!(
+        report.contains("self-test: proved: lease\n"),
+        "expected preexisting receipts to be stripped:\n{report}"
+    );
+    assert!(
+        !scratch
+            .root()
+            .join("build/self-test/root/lease/proof/rocq/core.receipt.md")
+            .exists(),
+        "expected staged core.receipt.md to be stripped"
+    );
+    assert_eq!(
+        std::fs::read_to_string(
+            scratch
+                .root()
+                .join("conformance/fixtures/rocq/lease/rocq/rocq.receipt.md")
+        )
+        .unwrap(),
+        "stale rocq receipt\n"
+    );
+    assert_eq!(
+        std::fs::read_to_string(
+            scratch
+                .root()
+                .join("conformance/fixtures/rocq/lease/rocq/core.receipt.md")
+        )
+        .unwrap(),
+        "stale core receipt\n"
+    );
+}
+
 fn copy(from: &Path, scratch: &Scratch, to: &str) {
     for entry in std::fs::read_dir(from).unwrap() {
         let path = entry.unwrap().path();
