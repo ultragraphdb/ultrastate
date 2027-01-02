@@ -110,7 +110,7 @@ fn the_folders_of_every_example_exist() {
         .canonicalize()
         .unwrap();
     let checkout = ultrastate_receipts::Checkout::open(&root).unwrap();
-    assert_eq!(checkout.examples().len(), 4);
+    assert_eq!(checkout.examples().len(), 5);
     for example in checkout.examples() {
         let paths = SpecPaths::read(example).unwrap();
         for folder in [

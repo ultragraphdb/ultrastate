@@ -25,10 +25,12 @@ pub enum Targets {
     Rocq,
     /// Each Rocq core receipt that is not current.
     Cores,
+    /// Each Rocq cluster receipt that is not current.
+    Clusters,
 }
 
 impl Targets {
-    /// The choice named `name`: `stale`, `all`, `proofs`, `rocq` or `cores`.
+    /// The choice named `name`: `stale`, `all`, `proofs`, `rocq`, `cores` or `clusters`.
     pub fn parse(name: &str) -> Result<Self, UsageError> {
         match name {
             "stale" => Ok(Self::Stale),
@@ -36,8 +38,9 @@ impl Targets {
             "proofs" => Ok(Self::Proofs),
             "rocq" => Ok(Self::Rocq),
             "cores" => Ok(Self::Cores),
+            "clusters" => Ok(Self::Clusters),
             _ => Err(UsageError::new(format!(
-                "--targets takes stale, all, proofs, rocq or cores, not `{name}`"
+                "--targets takes stale, all, proofs, rocq, cores or clusters, not `{name}`"
             ))),
         }
     }
@@ -77,6 +80,13 @@ impl Checkout {
             for core in self.core_receipts() {
                 if core.compare()?.status() != Status::Current {
                     let file = shown(&core.file(), &self.root);
+                    out.push(entry(&name_of_proof(&file), PROVE_ROCQ, &file));
+                }
+            }
+        } else if which == Targets::Clusters {
+            for cluster in self.cluster_receipts() {
+                if cluster.compare()?.status() != Status::Current {
+                    let file = shown(&cluster.file(), &self.root);
                     out.push(entry(&name_of_proof(&file), PROVE_ROCQ, &file));
                 }
             }

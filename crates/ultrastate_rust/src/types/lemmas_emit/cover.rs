@@ -7,9 +7,10 @@
 
 use std::collections::BTreeSet;
 
+use super::cover_keys::{key_expr_from_arg, key_expr_from_node, key_part_prop};
 use super::helpers::{
-    arrival_message_for, domain_prop_for, format_instance_expr, format_z, key_part_rocq_type,
-    rocq_raw_type, tuple_expr, HEADER,
+    arrival_message_for, format_instance_expr, format_z, key_part_rocq_type, rocq_raw_type,
+    tuple_expr, HEADER,
 };
 use crate::{ArmCasePlan, CoreDomains, CoreShape, FieldDomain, PrintedSpec, RustGenError};
 
@@ -165,25 +166,90 @@ fn ev_hyp_for(shape: &CoreShape, arm: &str, ev_names: &[String]) -> String {
     }
 }
 
-fn cover_clauses(
+fn cover_set_tactic(
     arm: &str,
     is_cover2: bool,
     cases_list: &str,
     node_k_tuple: &str,
-    match_eqs: &[String],
-    diff_neqs: &[String],
-) -> (String, String, String) {
-    let m_c = match_eqs.join(" /\\ ");
+    ev_args: &[(String, FieldDomain)],
+    multi_variant: bool,
+) -> String {
+    let wildcard = if multi_variant { " | _ => False" } else { "" };
+    let mut mvars = Vec::with_capacity(ev_args.len());
+    let mut sprops = Vec::new();
+    for (i, (_, dom)) in ev_args.iter().enumerate() {
+        if let FieldDomain::Set { lo, hi } = dom {
+            let mv = format!("__ev_{i}");
+            let los = format_z(*lo);
+            let his = format_z(*hi);
+            sprops.push(format!("SubsetOf (zr {los} {his}) {mv}"));
+            mvars.push(mv);
+        } else {
+            mvars.push("_".to_owned());
+        }
+    }
+    let pat = format!("{arm} {}", mvars.join(" "));
+    let prop = sprops.join(" /\\ ");
+    let ext = "match goal with | H1 : SubsetOf (zr ?lo ?hi) ?f, H2 : SubsetOf (zr ?lo ?hi) ?g |- ?f = ?g => apply (subset_of_ext (zr lo hi) f g (zr_nodup lo hi) H1 H2); let __x := fresh in let __Hx := fresh in intros __x __Hx; cover_at __x __Hx; cover_leaf end";
+    let extract_c = format!(
+        "assert (Hce : match snd c with {pat} => {prop}{wildcard} end) by (apply in_map_iff in Hc; destruct Hc as [__e [<- __He]]; exact (proj1 (Forall_forall _ _) Cases_{arm}.events_ok_{arm} __e __He))."
+    );
     if is_cover2 {
-        let m_c2 = match_eqs
+        let extract_c2 = format!(
+            "assert (Hce' : match snd c' with {pat} => {prop}{wildcard} end) by (apply in_map_iff in Hc'; destruct Hc' as [__e' [<- __He']]; exact (proj1 (Forall_forall _ _) Cases_{arm}.events_ok_{arm} __e' __He'))."
+        );
+        format!(
+            "pose proof (cover2_in _ _ matches_{arm} differ_{arm} keys_{arm} {cases_list} cover_ok_{arm} {node_k_tuple} Hk) as Hfound.\n  \
+             destruct Hfound as [c [c' [Hc [Hc' [M [M' D]]]]]]; exists c, c'; unfold matches_{arm} in M, M'; unfold differ_{arm} in D;\n  \
+             {extract_c} {extract_c2}\n  \
+             cover_event c M; cover_event c' M'; simpl in Hce, Hce';\n  \
+             repeat match goal with H : _ /\\ _ |- _ => destruct H end;\n  \
+             cover_facts; repeat match goal with |- _ /\\ _ => split end; first [ exact Hc | exact Hc' | reflexivity | assumption | f_equal; first [ reflexivity | assumption | {ext} ] | cover_leaf ]."
+        )
+    } else {
+        format!(
+            "pose proof (cover1_in _ _ matches_{arm} keys_{arm} {cases_list} cover_ok_{arm} {node_k_tuple} Hk) as Hfound.\n  \
+             destruct Hfound as [c [Hc M]]; exists c; unfold matches_{arm} in M;\n  \
+             {extract_c}\n  \
+             cover_event c M; simpl in Hce;\n  \
+             repeat match goal with H : _ /\\ _ |- _ => destruct H end;\n  \
+             cover_facts; repeat match goal with |- _ /\\ _ => split end; first [ exact Hc | reflexivity | assumption | f_equal; first [ reflexivity | assumption | {ext} ] | cover_leaf ]."
+        )
+    }
+}
+
+fn cover_clauses(
+    plan: &ArmCasePlan,
+    inp: &CoverInputs,
+    cases_list: &str,
+    node_k_tuple: &str,
+    ev_args: &[(String, FieldDomain)],
+    multi_variant: bool,
+) -> (String, String, String) {
+    let arm = plan.arm();
+    let has_sets = ev_args
+        .iter()
+        .any(|(_, d)| matches!(d, FieldDomain::Set { .. }));
+    let m_c = inp.match_eqs.join(" /\\ ");
+    if plan.is_cover2() {
+        let m_c2 = inp
+            .match_eqs
             .iter()
             .map(|e| e.replace("(fst c)", "(fst c')").replace("snd c", "snd c'"))
             .collect::<Vec<_>>()
             .join(" /\\ ");
-        let diff_part = if diff_neqs.is_empty() {
+        let diff_part = if inp.diff_neqs.is_empty() {
             "True".to_owned()
         } else {
-            diff_neqs.join(" /\\ ")
+            inp.diff_neqs.join(" /\\ ")
+        };
+        let tactic = if has_sets {
+            cover_set_tactic(arm, true, cases_list, node_k_tuple, ev_args, multi_variant)
+        } else {
+            format!(
+                "pose proof (cover2_in _ _ matches_{arm} differ_{arm} keys_{arm} {cases_list} cover_ok_{arm} {node_k_tuple} Hk) as Hfound.\n  \
+                 cover2_script Hfound matches_{arm} differ_{arm}."
+            )
         };
         (
             format!("cover2 _ _ matches_{arm} differ_{arm} keys_{arm} {cases_list}"),
@@ -191,19 +257,21 @@ fn cover_clauses(
                 "exists c c', In c {cases_list} /\\ In c' {cases_list} /\\\n    \
                  {m_c} /\\ {m_c2} /\\\n    {diff_part}"
             ),
-            format!(
-                "pose proof (cover2_in _ _ matches_{arm} differ_{arm} keys_{arm} {cases_list} cover_ok_{arm} {node_k_tuple} Hk) as Hfound.\n  \
-                 cover2_script Hfound matches_{arm} differ_{arm}."
-            ),
+            tactic,
         )
     } else {
-        (
-            format!("cover1 _ _ matches_{arm} keys_{arm} {cases_list}"),
-            format!("exists c, In c {cases_list} /\\ {m_c}"),
+        let tactic = if has_sets {
+            cover_set_tactic(arm, false, cases_list, node_k_tuple, ev_args, multi_variant)
+        } else {
             format!(
                 "pose proof (cover1_in _ _ matches_{arm} keys_{arm} {cases_list} cover_ok_{arm} {node_k_tuple} Hk) as Hfound.\n  \
                  cover1_script Hfound matches_{arm}."
-            ),
+            )
+        };
+        (
+            format!("cover1 _ _ matches_{arm} keys_{arm} {cases_list}"),
+            format!("exists c, In c {cases_list} /\\ {m_c}"),
+            tactic,
         )
     }
 }
@@ -223,6 +291,26 @@ pub(super) fn emit_cover_v(
     let ev_args = domains.event_args(arm).unwrap_or(&[]);
     let inp = collect_cover_inputs(arm, domains, node_fields, ev_args, reads);
     let ev_hyp = ev_hyp_for(shape, arm, &inp.ev_names);
+    let multi_variant = shape.event().variants().len() > 1;
+    Ok(render_cover_v(
+        plan,
+        &instance,
+        &inp,
+        &ev_hyp,
+        ev_args,
+        multi_variant,
+    ))
+}
+
+fn render_cover_v(
+    plan: &ArmCasePlan,
+    instance: &str,
+    inp: &CoverInputs,
+    ev_hyp: &str,
+    ev_args: &[(String, FieldDomain)],
+    multi_variant: bool,
+) -> String {
+    let arm = plan.arm();
     let k_in_bind = if inp.key_binders.is_empty() {
         String::new()
     } else {
@@ -237,12 +325,12 @@ pub(super) fn emit_cover_v(
     let node_k_tuple = tuple_expr(&inp.node_key_props);
     let cases_list = format!("(map fst Cases_{arm}.cases_{arm})");
     let (cover_fn, cover_goal, cover_tactic) = cover_clauses(
-        arm,
-        plan.is_cover2(),
+        plan,
+        inp,
         &cases_list,
         &node_k_tuple,
-        &inp.match_eqs,
-        &inp.diff_neqs,
+        ev_args,
+        multi_variant,
     );
     let cov_binders = if inp.ev_binders.is_empty() {
         "(s : Node)".to_owned()
@@ -253,6 +341,14 @@ pub(super) fn emit_cover_v(
         format!("key_in_{arm}")
     } else {
         format!("(key_in_{arm} {})", inp.node_key_props.join(" "))
+    };
+    let has_sets = ev_args
+        .iter()
+        .any(|(_, d)| matches!(d, FieldDomain::Set { .. }));
+    let norm_members = if has_sets {
+        "  unfold members in *;\n  repeat match goal with H : context [zr ?a (?b - 1)] |- _ => let v := eval compute in (b - 1) in change (b - 1) with v in H end;\n"
+    } else {
+        ""
     };
     let mut out = String::from(HEADER);
     out.push_str(&format!(
@@ -272,105 +368,12 @@ pub(super) fn emit_cover_v(
            {cover_goal}.\n\
          Proof.\n\
            intros. unfold_domains. unfold Member in *. repeat match goal with H : _ |- _ => progress cbn in H end. repeat norm_flat.\n\
+         {norm_members}\
            assert (Hk : In {node_k_tuple} keys_{arm}) by (apply {key_in_app}; repeat split; rewrite ?length_map; try match goal with | _Hx : In _ (map _ (zr _ _)) |- _ => let _y := fresh \"_y\" in let _Hy := fresh \"_Hy\" in apply in_map_iff in _Hx; destruct _Hx as [_y [<- _Hy]]; apply zr_in in _Hy; repeat match goal with H : forall _z, _ |- _ => first [ add_once (H _y ltac:(lia)) | add_once (H _y ltac:(assumption)) ] end end; first [ reflexivity | dom_tac | intuition lia ]).\n\
            {cover_tactic}\n\
          Qed.\n\n\
          Lemma cases_check_{arm} : forallb check_{arm} Cases_{arm}.cases_{arm} = true.\n\
          Proof. exact Cases_{arm}.check_{arm}_all. Qed.\n"
     ));
-    Ok(out)
-}
-
-fn key_part_prop(var: &str, dom: &FieldDomain) -> String {
-    match dom {
-        FieldDomain::Fun { lo, hi, value } => format!(
-            "(length {var} = length (zr {} {}) /\\ forall x, In x {var} -> {})",
-            format_z(*lo),
-            format_z(*hi),
-            domain_prop_for("x", value)
-        ),
-        FieldDomain::Set { lo, hi } => format!(
-            "(length {var} = length (zr {} {}))",
-            format_z(*lo),
-            format_z(*hi)
-        ),
-        FieldDomain::Set2D {
-            outer_lo,
-            outer_hi,
-            inner_lo,
-            inner_hi,
-        } => format!(
-            "(length {var} = length (zr {} {}) /\\ forall r, In r {var} -> length r = length (zr {} {}))",
-            format_z(*outer_lo),
-            format_z(*outer_hi),
-            format_z(*inner_lo),
-            format_z(*inner_hi)
-        ),
-        FieldDomain::IntRange { .. }
-        | FieldDomain::Bool
-        | FieldDomain::Enum(_)
-        | FieldDomain::Record(_)
-        | FieldDomain::OptRecord { .. }
-        | FieldDomain::Inductive(_)
-        | FieldDomain::Seq { .. }
-        | FieldDomain::Table { .. } => domain_prop_for(var, dom),
-    }
-}
-
-fn key_expr_from_node(fname: &str, dom: &FieldDomain, node: &str) -> String {
-    match dom {
-        FieldDomain::Fun { lo, hi, .. } | FieldDomain::Set { lo, hi } => format!(
-            "(map (fun x => {fname} {node} x) (zr {} {}))",
-            format_z(*lo),
-            format_z(*hi)
-        ),
-        FieldDomain::Set2D {
-            outer_lo,
-            outer_hi,
-            inner_lo,
-            inner_hi,
-        } => format!(
-            "(map (fun x => map (fun y => {fname} {node} x y) (zr {} {})) (zr {} {}))",
-            format_z(*inner_lo),
-            format_z(*inner_hi),
-            format_z(*outer_lo),
-            format_z(*outer_hi)
-        ),
-        FieldDomain::IntRange { .. }
-        | FieldDomain::Bool
-        | FieldDomain::Enum(_)
-        | FieldDomain::Record(_)
-        | FieldDomain::OptRecord { .. }
-        | FieldDomain::Inductive(_)
-        | FieldDomain::Seq { .. }
-        | FieldDomain::Table { .. } => format!("({fname} {node})"),
-    }
-}
-
-fn key_expr_from_arg(var: &str, dom: &FieldDomain) -> String {
-    match dom {
-        FieldDomain::Fun { lo, hi, .. } | FieldDomain::Set { lo, hi } => {
-            format!("(map {var} (zr {} {}))", format_z(*lo), format_z(*hi))
-        }
-        FieldDomain::Set2D {
-            outer_lo,
-            outer_hi,
-            inner_lo,
-            inner_hi,
-        } => format!(
-            "(map (fun x => map ({var} x) (zr {} {})) (zr {} {}))",
-            format_z(*inner_lo),
-            format_z(*inner_hi),
-            format_z(*outer_lo),
-            format_z(*outer_hi)
-        ),
-        FieldDomain::IntRange { .. }
-        | FieldDomain::Bool
-        | FieldDomain::Enum(_)
-        | FieldDomain::Record(_)
-        | FieldDomain::OptRecord { .. }
-        | FieldDomain::Inductive(_)
-        | FieldDomain::Seq { .. }
-        | FieldDomain::Table { .. } => var.to_owned(),
-    }
+    out
 }

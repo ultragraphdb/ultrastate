@@ -1,0 +1,8 @@
+# Translation comparison only (no invariant).
+module ParliamentSpec
+property Consistent
+property OutcomeChosen
+property Ordering
+configuration config/Two.cfg
+configuration config/TwoBallots.cfg
+configuration config/ThreeBuggy.cfg

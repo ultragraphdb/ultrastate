@@ -20,7 +20,7 @@ beside its `spec/`; `rocq_gen` writes the files below `rocq/out/`.
 | File in `step/` | What it holds |
 |---|---|
 | `Step.v` | `kept_or_same`; that `find`, `choose`, `existsb`, `forallb`, `card`, `majb`, `subsetb`, `tabulate` and `flat_map` give the same on functions that agree on their list; the proof scripts of `Step_reads`, `Step_closed`, `Domain_read` and `Step_index` |
-| `Cover.v` | `cover1` and `cover2`, which decide that a list of cases covers a list of keys, their lemmas, and the proof scripts of `key_in` and `Cover` |
+| `Cover.v` | `cover1` and `cover2`, which decide that a list of cases covers a list of keys, `subset_of_ext` (zero-axiom intensional equality for `SubsetOf` functions), their lemmas, and the proof scripts of `key_in` and `Cover` |
 
 `cluster/` is a library of its own, under the logical name `UltraCluster`: what the lemmas of a covering search
 are proved with, and what [the states of an exploration](#the-states-of-an-exploration) are compared with. A state
@@ -31,6 +31,7 @@ history holds the same. No proof record names it.
 |---|---|
 | `Equal.v` | that a decided proposition holds or does not, of one element of a list and of all; the proof scripts of `NodeEq_refl`, `NodeEq_sym`, `NodeEq_trans` and `Step_NodeEq_<Arm>` |
 | `Covering.v` | the proof scripts of `Covers_refl`, `Covers_trans`, `Take_covers`, `Next_covers`, `Still_all` and `<Property>_covered` |
+| `Written.v` | `Bits`, `holds`, `bits_within`, `d_bits`, and `written_by` for compact finite-domain bitmask text encoding |
 | `Compare.v` | `alike`, which compares two lists place by place and then as sets; `compare`, the verdict on the states of a file, and `compare_agree`, what a verdict of agreement says; the tactic `computed_once` |
 
 The lemmas of one specification are stated over its `Spec.v` and `Exec.v`, a file for each:
@@ -42,7 +43,7 @@ The lemmas of one specification are stated over its `Spec.v` and `Exec.v`, a fil
 | `Order.v` | `NodeEq` is reflexive, symmetric, transitive and decided; `Covers` is reflexive and transitive |
 | `NodeEq_<Arm>.v`, `NodeEq.v` | `Step_NodeEq`: `Step` on equal nodes gives equal nodes and the same messages |
 | `Take.v`, `Next.v` | `Take_covers` and `Next_covers`: where `st2` covers `st`, decides its network, and is `StateOK` and `Still`, a step of `st` is a step of `st2` to a state that covers the next, or `st2` covers the next |
-| `Still.v` | `Still_all`: every `StateOK` state is `Still`, for `still proved`; or `Still_computed`: a state on which `stillX` of `Exec.v` computes `true` is, for `still computed`. The fixtures `still-from-invariant` and `search-without-line-still` hold `Still_invariant`, which `rust_gen` does not write and the gate refuses |
+| `Still.v` | `Still_all`: every `StateOK` state is `Still`, for `still proved`; or `Still_computed`: a state on which `stillX` of `Exec.v` computes `true` is, for `still computed`. The gate refuses `still invariant` (fixture `still-from-invariant`) and missing `still` (fixture `missing-still-line`) |
 | `Covered_<Property>.v` | `<Property>_covered`: the property of a state holds in each state that it covers |
 
 `rust_gen --files=<folder> <rocq folder>` writes these files into `<folder>/covering/`, with a `files.txt` that
@@ -56,16 +57,13 @@ in `rocq/cluster/hand/Covered_<Property>.v`, under the generated statement. `Cov
 `ultrastate_sweep::Covering` for a model of the generated cluster, whose `rests_on` names `Next_covers` and each
 `<Property>_covered`.
 
-`scripts/rocq-cluster.sh` compiles these files for each specification of `conformance/fixtures/cluster`, a proof
-in `hand/` under the generated statement, and fails unless Rocq accepts each file and refuses the planted ones:
-a history that reads the network, a property that asks for a message, and `Next_covers` without `Still`. Beside
-each planted lemma, `Refuted.v` proves it false.
+`ultrastate_receipts gate --covering --self-test` compiles the clean covering bases (`paxos_single`, `paxos_multi`, and `still-computed`) and refuses every planted covering error in `conformance/refused/cluster.txt` (including `history-reads-network`, `property-asks-message`, `next-covers-without-still`, `covers-without-history`, `still-says-less`, `still-from-invariant`, `missing-still-line`, `admitted-covering-lemma`, and `unlisted-covering-axiom`).
 
 ### The gate on a covering search
 
 `scripts/rocq-gate.sh --covering FOLDER` tries these lemmas for a folder that holds a specification's `rocq/`.
 `rocq/core.txt` declares `search covering`, `covered <Property>` for each property the search keeps, and how
-`Still` is established. The script has `rust_gen --files` write the lemma files into the build folder,
+`Still` is established. The script has `rust_gen --lemmas-only --files` write the lemma files into the build folder,
 `target/rocq/<folder>/core/covering/`, and the gate, `ultrastate_receipts gate --covering FOLDER --files DIR`, reads:
 
 | File | Holds |
@@ -87,7 +85,8 @@ A folder with a `fixture.txt` is laid out as those of `conformance/fixtures/clus
 declares of the search.
 
 The gate compiles each lemma file under the caps, in the order `rocq dep` gives, and a proof by hand before the
-lemma file whose statements it proves. It writes no receipt, and tries the lemmas again at each run.
+lemma file whose statements it proves. It writes no receipt, and tries the lemmas again at each run. (Full
+verification through `gate --cluster` seals `rocq/cluster.receipt.md`.)
 
 The gate trusts no definition of the lemma files. It has Rocq print the record `State` and `Init`, and writes
 `Covers` and `StateOK` itself: `NodeEq` of the nodes at each member, every message of the covered state, the same
@@ -120,17 +119,7 @@ two parts of `StateXOK`, and the network of `den sx2` is decided, by `Message_eq
 `Still` is refused, the gate tries every other claim and does not compile `Still.v`.
 
 The search is proved where Rocq accepts every lemma file and every claim, each on no axiom or on those of
-`rocq-axioms.txt` alone: the claim `Still` and the lemma of each declared property among them. The self-test of
-the gate proves the fixtures `paxos_single`, `paxos_multi` and `still-computed`, and refuses, each for the reason
-of its line in `conformance/refused/cluster.txt`: the planted fixtures above; `covers-without-history`, whose
-`Covers.v` leaves a history out; `still-says-less`, whose `Still_computed` does not conclude `Still`;
-`still-from-invariant`, Viewstamped Replication with `still invariant VsrInv`. The lemma files of the last one are proved.
-
-`scripts/rocq-gate.sh --self-test` then proves the search of each specification of `conformance/fixtures/covering`
-on the lemma files that `rust_gen` writes at that run: `paxos_single` and `paxos_multi`, which declare `still
-proved`, and `vsr`, which declares `still computed`. Each holds a `rocq/` as an example does:
-`core.txt`, `proof.txt` and `out/Spec.v` of the example of its name, and the `out/Exec.v` that `rocq_gen` writes
-under that `core.txt`, with `stillX` where it declares `still computed`.
+`rocq-axioms.txt` alone: the claim `Still` and the lemma of each declared property among them. The self-test `ultrastate_receipts gate --covering --self-test` proves the clean bases `paxos_single`, `paxos_multi`, and `still-computed`, and refuses every covering error listed in `conformance/refused/cluster.txt` (including `covers-without-history`, `still-says-less`, `still-from-invariant`, `missing-still-line`, `history-reads-network`, `property-asks-message`, `next-covers-without-still`, `admitted-covering-lemma`, and `unlisted-covering-axiom`).
 
 ### The gate on the restart of a node
 
@@ -252,9 +241,9 @@ values the same. Three kinds of file, in the folder `states` of the files of the
 | `States_<k>.v` | the check program | 5,000 kept states in the order of the exploration, the last file the rest: the place `p` of the file `k` is the kept state `5000 * (k - 1) + p`, both from 0 and `k` from 1 |
 | `states.txt` | the check program | the search, `full` or `covering`, the counts of the states, the files, the states a file and the steps; for a covering search a line `conditions Next_covers` and a line `covered <Property> <Property>_covered` for each property that it preserves; and a line `violated <Property>` for each property that a state violates |
 
-The check program is the binary of the generated crate, built with the feature `explore`, which adds the one
-dependency `ultrastate_sweep`. The dependency is optional: a workspace gives it, and a crate written with
-`--manifest=standalone` takes it from the repository of UltraState, at the branch `main`. `<crate> <folder> states
+The check program is the binary of the generated crate (`src/bin/check/main.rs` for clusters, `src/bin/check.rs` for single-machine crates), built with the feature `explore`, which adds the one
+dependency `ultrastate_sweep`. The dependency is optional: a workspace gives it (`workspace = true`), and a crate written with
+`--manifest=standalone` uses `--sweep-path <dir>` (when local) or `git = "https://github.com/ultragraphdb/ultrastate.git"` with a 40-hex `rev` (`--sweep-rev <sha>`, or `HEAD` when `--library` lies in a checkout whose `origin` remote contains `ultragraphdb/ultrastate`). `<crate> <folder> states
 [<n>]` explores the cluster, in full or with the covering search that `rocq/core.txt` declares, writes the kept
 states `n` to a file, 5,000 without `n`, in the place of the files of states that the folder holds, and reads them
 back; `<crate> <folder> read [<n>]` explores and reads the files back without writing them. Both print the report of
@@ -367,21 +356,16 @@ reads each file back from its text, each value built by the checked constructor 
   `covers` of that search decide it on the successor that `next` gave;
 - the lemma of each file and `states.txt` state the counts.
 
-`scripts/rocq-cluster.sh` compiles the fixtures `states-paxos_single` and `states-still-computed` of
-`conformance/fixtures/cluster` with the lemmas of the covering search. The first holds the first 300 of the 68,500
-states that the covering search of single-decree Paxos keeps, as `rust_gen` and the check program wrote them,
-twelve files `Planted_*.v` that Rocq must refuse, each with the verdict that `fixture.txt` names, among them a
-state written outside a domain, and three files `Unseen_*.v` with a state that is none of the kept ones, which
-Rocq accepts and the reader of the check program refuses. `scripts/plant-states.py` writes these fifteen files from
-the files that the check program writes twelve states a file. The second holds the cluster of `counter` with a
-`stillX` written by hand, and a state that is not `Still`; its `Text.v` is written by hand and decides no domain.
+`ultrastate_receipts gate --states --self-test` verifies `conformance/fixtures/cluster/states-paxos_single` and refuses all 14 state-comparison overlay errors listed in `conformance/refused/cluster.txt`. `ultrastate_receipts gate --cluster --self-test` additionally verifies `counter`, `stale-core-receipt`, `unproved-covered-claim`, and `unseen-state-read-back` (confirming Rocq accepts the tampered `States_1.v` while `conformance/fixtures/rocq/counter/out/counter_core`'s `read` subcommand refuses it).
 
 ### The gate on the states of an exploration
 
-`ultrastate_receipts gate --states <folder>` compares the states that an exploration kept, and
+`ultrastate_receipts gate --states <folder> --files <dir>` compares the states that an exploration kept, and
 `scripts/rocq-gate.sh --states <folder>` writes `Text.v` first. The gate runs the check program as a job under its
-caps: `--explorer <program>`, or else `cargo run --release --features explore -p <crate>` in the workspace of the
-checkout, with the folder of the core's files and `states`. Before Rocq compiles a file it holds that
+caps: `--explorer <program>` (allowed on `--states` only, never on `--cluster`), or else builds a staged copy of
+`out/<crate>/` under `<build>/explorer_src/` with `--cargo <program>` (`cargo` by default) and `run --release
+--features explore --target-dir <build>/cargo-target`, copying `Text.v` into `<build>/states/<label>/states_work/Text.v` so
+`out/<crate>/` and `--files` stay read-only. Before Rocq compiles a file it holds that
 
 - the folder holds `Text.v`, `Start.v` and each `States_<k>.v` that `states.txt` counts, and no other Rocq file;
 - the counts that the lemmas of the files state sum to the states and the successors of `states.txt`;
@@ -418,18 +402,12 @@ stands for are those of `Text.v`, which `rust_gen` wrote, and what Rocq cannot r
 as above. A property that a kept state violates ends the run: `core.txt` has no line that declares one as to be
 found violated.
 
-`conformance/fixtures/states` holds the first 300 states of single-decree Paxos as the fixture `paxos_single`,
-and eleven fixtures with one error each, which `gate --self-test` requires the gate to refuse: a file of states
-left out or added, counts of `states.txt` or of the sweep that are not the sum of the lemmas, a violated property,
-a lemma that states another count than Rocq computes, a lemma that is admitted or rests on an axiom, a lemma that
-compares no state, and a `Text.v` that computes no property. A `fixture.txt` names the folder of `Spec.v` and
-`Exec.v` with `spec`, a fixture below its own files with `base`, and a file of states elsewhere with `file`; the
-folder `states` holds the files, `states.txt` and, as `sweep.txt`, the report of the sweep.
+`conformance/fixtures/cluster/states-paxos_single` is the clean state-comparison base, and the overlay folders under `conformance/fixtures/cluster/` plant each error listed in `conformance/refused/cluster.txt` (`extra-states-file`, `missing-states-file`, `states-txt-count-mismatch`, `sweep-count-mismatch`, `violated-property`, `state-outside-domain`, `state-not-still`, `wrong-property-truth`, `extra-successor`, `missing-successor`, `wrong-lemma-count`, `admitted-states-lemma`, `unlisted-states-axiom`, `text-missing-property`, and `unseen-state-read-back`). A `fixture.txt` names the folder of `Spec.v` and `Exec.v` with `spec`, a base fixture with `base`, and an extra state file with `file`.
 
 ### The receipt of a cluster
 
-`ultrastate_receipts gate --cluster <folder>` compares the cluster of a specification whose `rocq/core.txt` names
-one, and `scripts/rocq-gate.sh` calls it once the core is accepted. The gate
+`ultrastate_receipts gate --cluster <folder> --files <dir> [--cargo PROG]` compares the cluster of a specification whose `rocq/core.txt` names
+one (forbidding `--explorer`), and `scripts/rocq-gate.sh` calls it once the core is accepted. The gate
 
 1. does nothing where `rocq/cluster.receipt.md` is current: no exploration and no Rocq starts;
 2. tries nothing while `rocq/core.receipt.md` is not current: the core is compared first;
@@ -446,7 +424,7 @@ and it names the version of Rocq. Its other lines give the search, the sizes, th
 the successors compared, the report of the sweep without its time, the lemma of the conditions, and for each
 property of `proof.txt` whether it was explored, covered by which lemma, or not covered; a property that
 `Exec.v` does not decide is not explored. `ultrastate_receipts check` compares the receipt with the checkout as
-it does that of a core, and `stale --targets cores` lists it: a changed crate makes both receipts stale, a changed
+it does that of a core, and `stale --targets clusters` lists it: a changed crate makes both receipts stale, a changed
 file of `rocq/cluster` or of `rocq/cluster/hand/` that of the cluster alone.
 
 ### The receipt of the program part

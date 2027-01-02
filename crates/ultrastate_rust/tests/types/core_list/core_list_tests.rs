@@ -3,10 +3,12 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
-use ultrastate_rust::{CoreList, InstanceArg};
+use std::collections::BTreeSet;
+
+use ultrastate_rust::{CoreList, InstanceArg, SearchMode, StillMode};
 
 #[test]
-fn test_parse_core_list_skips_comments_and_cluster_directives() {
+fn test_parse_core_list_parses_cluster_directives_and_skips_restart() {
     let text = "\
 # lease core config
 crate lease_core
@@ -35,6 +37,120 @@ restart Reset
         parsed.instance_gallina(),
         "Proof.Spec.mkConstants 2 10 3 100"
     );
+    let cl = parsed.cluster();
+    assert_eq!(cl.cluster_name(), Some("LeaseCluster"));
+    assert_eq!(cl.set_vars(), &["grants".to_owned()]);
+    assert_eq!(cl.search_mode(), Some(SearchMode::Covering));
+    assert_eq!(cl.covered(), &["OneHolder".to_owned()]);
+    assert_eq!(cl.still_mode(), Some(&StillMode::Computed));
+    let mut explored = BTreeSet::new();
+    let _ins = explored.insert("OneHolder".to_owned());
+    cl.validate_for_covering(true, true, &explored).unwrap();
+    assert!(cl
+        .validate_for_covering(false, true, &explored)
+        .unwrap_err()
+        .to_string()
+        .contains("cluster specification"));
+    assert!(cl
+        .validate_for_covering(true, false, &explored)
+        .unwrap_err()
+        .to_string()
+        .contains("history variable"));
+    assert!(cl
+        .validate_for_covering(true, true, &BTreeSet::new())
+        .unwrap_err()
+        .to_string()
+        .contains("OneHolder_explored"));
+}
+
+#[test]
+fn test_parse_core_list_cluster_refusals() {
+    let cases = [
+        (
+            "crate c\ninstance mkC 1\ncluster A\ncluster B\n",
+            "duplicate `cluster`",
+        ),
+        ("crate c\ninstance mkC 1\nset a\nset a\n", "duplicate `set`"),
+        (
+            "crate c\ninstance mkC 1\nsearch maybe\n",
+            "`full` or `covering`",
+        ),
+        (
+            "crate c\ninstance mkC 1\ncovered P\n",
+            "`covered` requires `search covering`",
+        ),
+        (
+            "crate c\ninstance mkC 1\nsearch covering\nstill bad\n",
+            "`still` expects",
+        ),
+        (
+            "crate c\ninstance mkC 1\nsearch covering\nstill proved extra\n",
+            "`still` expects",
+        ),
+        (
+            "crate c\ninstance mkC 1\nsearch full\nsearch covering\n",
+            "duplicate `search`",
+        ),
+        (
+            "crate c\ninstance mkC 1\nsearch covering\ncovered P\ncovered P\n",
+            "duplicate `covered`",
+        ),
+        (
+            "crate c\ninstance mkC 1\nsearch covering\nstill computed\nstill computed\n",
+            "duplicate `still`",
+        ),
+        (
+            "crate c\ninstance mkC 1\ncluster 1bad\n",
+            "invalid cluster name",
+        ),
+        (
+            "crate c\ninstance mkC 1\ncluster a-b\n",
+            "invalid cluster name",
+        ),
+        (
+            "crate c\ninstance mkC 1\nsearch covering\nstill invariant 1bad\n",
+            "`still` expects",
+        ),
+        (
+            "crate c\ninstance mkC 1\nsearch full extra\n",
+            "`full` or `covering`",
+        ),
+    ];
+    for (text, needle) in cases {
+        let err = CoreList::parse(text).unwrap_err().to_string();
+        assert!(err.contains(needle), "{needle} not in {err}");
+    }
+}
+
+#[test]
+fn test_parse_core_list_still_and_cluster_idents() {
+    for good in ["_c", "a_b", "a'b"] {
+        let parsed =
+            CoreList::parse(&format!("crate c\ninstance mkC 1\ncluster {good}\n")).unwrap();
+        assert_eq!(parsed.cluster().cluster_name(), Some(good));
+    }
+    let proved =
+        CoreList::parse("crate c\ninstance mkC 1\nsearch covering\nstill proved\n").unwrap();
+    assert_eq!(proved.cluster().still_mode(), Some(&StillMode::Proved));
+    let inv =
+        CoreList::parse("crate c\ninstance mkC 1\nsearch covering\nstill invariant Inv\n").unwrap();
+    assert_eq!(
+        inv.cluster().still_mode(),
+        Some(&StillMode::Invariant("Inv".to_owned()))
+    );
+    assert!(inv
+        .cluster()
+        .validate_for_covering(true, true, &BTreeSet::new())
+        .unwrap_err()
+        .to_string()
+        .contains("still invariant Inv"));
+    let no_still = CoreList::parse("crate c\ninstance mkC 1\nsearch covering\n").unwrap();
+    assert!(no_still
+        .cluster()
+        .validate_for_covering(true, true, &BTreeSet::new())
+        .unwrap_err()
+        .to_string()
+        .contains("requires a `still proved` or `still computed` line"));
 }
 
 #[test]

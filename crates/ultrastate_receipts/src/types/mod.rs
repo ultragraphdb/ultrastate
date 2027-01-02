@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 pub mod checkout;
+pub mod cluster_gate;
+pub mod cluster_receipt;
 pub mod command;
 pub mod comparison;
 pub mod core_gate;

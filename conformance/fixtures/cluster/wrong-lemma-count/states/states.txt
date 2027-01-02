@@ -1,0 +1,7 @@
+search covering
+states 4
+files 1
+per_file 3
+steps 12
+conditions Next_covers
+covered Consistent Consistent_covered

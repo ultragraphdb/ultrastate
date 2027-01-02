@@ -8,7 +8,11 @@ mod check_emit;
 #[cfg(test)]
 mod core_list;
 #[cfg(test)]
+mod covering_emit;
+#[cfg(test)]
 mod domains;
+#[cfg(test)]
+mod explore_emit;
 #[cfg(test)]
 mod lemmas_emit;
 #[cfg(test)]
@@ -19,3 +23,5 @@ mod rocq_reader;
 mod rust_emit;
 #[cfg(test)]
 mod shape;
+#[cfg(test)]
+mod text_emit;

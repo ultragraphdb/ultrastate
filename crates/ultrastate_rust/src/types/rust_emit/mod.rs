@@ -29,6 +29,22 @@ pub enum ManifestMode {
     Standalone,
 }
 
+/// Optional `ultrastate_sweep` dependency configuration behind `[features] explore`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SweepDep {
+    /// No `explore` feature or `ultrastate_sweep` dependency (single-machine cores).
+    None,
+    /// Workspace dependency (`{ workspace = true, optional = true }`).
+    Workspace,
+    /// Local path dependency (`{ path = "...", optional = true }`).
+    Path(String),
+    /// Pinned UltraState git revision (`rev` is 40 lowercase hex chars).
+    Git {
+        /// Exact 40-character lowercase hex commit SHA.
+        rev: String,
+    },
+}
+
 /// Generated core crate files keyed by path relative to the crate root (e.g. `"src/lib.rs"`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EmittedCrate {
@@ -76,6 +92,9 @@ impl EmittedCrate {
 
 /// Emits a deterministic `no_std`, `#![forbid(unsafe_code)]`, zero-dependency Rust core crate.
 ///
+/// Cluster crates in `Workspace` mode automatically receive optional `ultrastate_sweep` behind
+/// `[features] explore`; single-machine crates receive none.
+///
 /// # Errors
 /// Returns [`RustGenError`] if any expression or type in the validated core cannot be lowered.
 pub fn emit_rust_crate(
@@ -85,16 +104,40 @@ pub fn emit_rust_crate(
     core_list: &CoreList,
     manifest_mode: ManifestMode,
 ) -> Result<EmittedCrate, RustGenError> {
+    let sweep_dep = if core_list.cluster().cluster_name().is_some()
+        && manifest_mode == ManifestMode::Workspace
+    {
+        SweepDep::Workspace
+    } else {
+        SweepDep::None
+    };
+    emit_rust_crate_with_sweep(spec, shape, domains, core_list, manifest_mode, &sweep_dep)
+}
+
+/// Emits a deterministic `no_std`, `#![forbid(unsafe_code)]`, zero-dependency Rust core crate with
+/// an explicit [`SweepDep`] configuration for `[features] explore`.
+///
+/// # Errors
+/// Returns [`RustGenError`] if any expression or type in the validated core cannot be lowered.
+pub fn emit_rust_crate_with_sweep(
+    spec: &PrintedSpec,
+    shape: &CoreShape,
+    domains: &CoreDomains,
+    core_list: &CoreList,
+    manifest_mode: ManifestMode,
+    sweep_dep: &SweepDep,
+) -> Result<EmittedCrate, RustGenError> {
     let crate_name = core_list.crate_name().to_owned();
+    let derive_ord = core_list.cluster().cluster_name().is_some();
     let mut files = BTreeMap::new();
     let _m = files.insert(
         "Cargo.toml".to_owned(),
-        manifest::emit_manifest(&crate_name, manifest_mode),
+        manifest::emit_manifest(&crate_name, manifest_mode, sweep_dep),
     );
     let _l = files.insert("src/lib.rs".to_owned(), emit_lib_rs(shape, domains));
     let _t = files.insert(
         "src/types.rs".to_owned(),
-        types::emit_types(spec, shape, domains)?,
+        types::emit_types(spec, shape, domains, derive_ord)?,
     );
     let _o = files.insert("src/ops.rs".to_owned(), ops::emit_ops(domains));
     let _s = files.insert(

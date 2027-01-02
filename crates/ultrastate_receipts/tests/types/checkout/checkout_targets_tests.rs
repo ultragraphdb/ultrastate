@@ -131,9 +131,10 @@ fn a_choice_by_its_name() {
     assert_eq!(Targets::parse("proofs").unwrap(), Targets::Proofs);
     assert_eq!(Targets::parse("rocq").unwrap(), Targets::Rocq);
     assert_eq!(Targets::parse("cores").unwrap(), Targets::Cores);
+    assert_eq!(Targets::parse("clusters").unwrap(), Targets::Clusters);
     let error = Targets::parse("some").unwrap_err().to_string();
     assert_eq!(
         error,
-        "--targets takes stale, all, proofs, rocq or cores, not `some`"
+        "--targets takes stale, all, proofs, rocq, cores or clusters, not `some`"
     );
 }

@@ -37,8 +37,10 @@
 # than an error: the hashes, the record's format, the modules a model
 # reaches, the pins, and each kind of record's comparison and the report.
 # Also the gate caps, Rocq record skipping, the Rocq gate, core receipt
-# checks, and the core gate manifest/plan/reads/self-test modules, where a
-# wrong decision yields a claim that nothing proved or accepts a tampered core.
+# checks, the core gate manifest/plan/reads/self-test modules, cluster receipt
+# checks, and the cluster gate parsing/hygiene/overlay/self-test modules,
+# where a wrong decision yields a claim that nothing proved or accepts a
+# tampered core or cluster.
 # `gate/group.rs` is omitted because mutating `Group::id` to `1` executes
 # `kill -s KILL -- -1`, sending `SIGKILL` to all processes owned by the user.
 #
@@ -46,16 +48,24 @@
 # case selection and coverage checks, and the case writer, where a wrong
 # condition or dropped check yields a bad translation or weak comparison.
 #
-# In ultrastate_rust: `core.txt` parsing, shape validation, domain width/name/
-# out-len/eval inference, read-set checking, case-plan selection, and absent
-# sentinel handling, where a wrong bound or dropped check yields an unsound
-# core or weak check plan.
+# In ultrastate_rust: `core.txt` parsing (including cluster directives), shape
+# validation, domain width/name/out-len/eval inference, read-set checking,
+# case-plan selection, shard planning, cluster schema extraction, covering and
+# `Text.v` emission entry points, state read-back parsing, and absent sentinel
+# handling, where a wrong bound or dropped check yields an unsound core,
+# covering lemma, text schema, or check plan.
 examine_globs = [
     "crates/ultrastate_statechart/src/types/graph/graph_check.rs",
     "crates/ultrastate_statechart/src/types/graph/graph_rules.rs",
     "crates/ultrastate_statechart/src/utils/check.rs",
     "crates/ultrastate_sim/src/**/*.rs",
     "crates/ultrastate_receipts/src/types/checkout/*.rs",
+    "crates/ultrastate_receipts/src/types/cluster_gate/agree_parse.rs",
+    "crates/ultrastate_receipts/src/types/cluster_gate/fixture/overlay.rs",
+    "crates/ultrastate_receipts/src/types/cluster_gate/printed_cluster/parse.rs",
+    "crates/ultrastate_receipts/src/types/cluster_gate/self_test/mod.rs",
+    "crates/ultrastate_receipts/src/types/cluster_gate/states_meta.rs",
+    "crates/ultrastate_receipts/src/types/cluster_receipt/*.rs",
     "crates/ultrastate_receipts/src/types/core_gate/mod.rs",
     "crates/ultrastate_receipts/src/types/core_gate/manifest/mod.rs",
     "crates/ultrastate_receipts/src/types/core_gate/manifest/toml_scan.rs",
@@ -103,7 +113,11 @@ examine_globs = [
     "crates/ultrastate_rocq/src/types/schema/*.rs",
     "crates/ultrastate_rocq/src/types/spec_file/*.rs",
     "crates/ultrastate_rocq/src/types/translation/*.rs",
+    "crates/ultrastate_rust/src/types/core_list/cluster.rs",
     "crates/ultrastate_rust/src/types/core_list/mod.rs",
+    "crates/ultrastate_rust/src/types/cluster_schema/*.rs",
+    "crates/ultrastate_rust/src/types/covering_emit/mod.rs",
+    "crates/ultrastate_rust/src/types/explore_emit/states_read_parse.rs",
     "crates/ultrastate_rust/src/types/shape/*.rs",
     "crates/ultrastate_rust/src/types/domains/widths.rs",
     "crates/ultrastate_rust/src/types/domains/names.rs",
@@ -111,7 +125,9 @@ examine_globs = [
     "crates/ultrastate_rust/src/types/domains/eval.rs",
     "crates/ultrastate_rust/src/types/reads_check.rs",
     "crates/ultrastate_rust/src/types/check_emit/mod.rs",
+    "crates/ultrastate_rust/src/types/check_emit/shards.rs",
     "crates/ultrastate_rust/src/types/rust_emit/absent.rs",
+    "crates/ultrastate_rust/src/types/text_emit/mod.rs",
     "crates/ultrastate_sweep/src/traits/consistency_tester.rs",
     "crates/ultrastate_sweep/src/traits/model.rs",
     "crates/ultrastate_sweep/src/traits/sequential_spec.rs",

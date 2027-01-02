@@ -7,6 +7,7 @@
 
 pub mod processes;
 pub mod toy_checkout;
+pub mod toy_cluster_gate;
 pub mod toy_core_gate;
 pub mod toy_gate;
 pub mod toy_rocq;

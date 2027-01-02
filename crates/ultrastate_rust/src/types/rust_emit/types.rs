@@ -124,22 +124,31 @@ impl Set {
 
 ";
 
+pub(super) fn derive_attr(derive_ord: bool) -> &'static str {
+    if derive_ord {
+        "#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]"
+    } else {
+        "#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]"
+    }
+}
+
 pub(super) fn emit_types(
     spec: &PrintedSpec,
     shape: &CoreShape,
     domains: &CoreDomains,
+    derive_ord: bool,
 ) -> Result<String, RustGenError> {
     let mut out = String::from(HEADER);
-    emit_int_and_set(&mut out, domains);
-    emit_seq_types(&mut out, domains);
-    emit_enums(&mut out, domains);
-    emit_records(&mut out, spec, domains)?;
-    emit_inductives(&mut out, shape, domains)?;
-    emit_node_out(&mut out, shape, domains);
+    emit_int_and_set(&mut out, domains, derive_ord);
+    emit_seq_types(&mut out, domains, derive_ord);
+    emit_enums(&mut out, domains, derive_ord);
+    emit_records(&mut out, spec, domains, derive_ord)?;
+    emit_inductives(&mut out, shape, domains, derive_ord)?;
+    emit_node_out(&mut out, shape, domains, derive_ord);
     Ok(out)
 }
 
-fn emit_int_and_set(out: &mut String, domains: &CoreDomains) {
+fn emit_int_and_set(out: &mut String, domains: &CoreDomains, derive_ord: bool) {
     let int_ty = domains.int_width().as_rust();
     out.push_str(&format!(
         "/// Narrowest signed integer covering all domain values.\n\
@@ -153,13 +162,17 @@ fn emit_int_and_set(out: &mut String, domains: &CoreDomains) {
          }}\n\n"
     ));
     if let Some(sw) = domains.set_width() {
-        out.push_str(&SET_IMPL_TMPL.replace("{BITS}", sw.as_rust()));
+        let tmpl = SET_IMPL_TMPL.replace("{BITS}", sw.as_rust()).replace(
+            "#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]",
+            derive_attr(derive_ord),
+        );
+        out.push_str(&tmpl);
     }
 }
 
-fn emit_seq_types(out: &mut String, domains: &CoreDomains) {
+fn emit_seq_types(out: &mut String, domains: &CoreDomains, derive_ord: bool) {
     for (name, max_len, (elem_ty, fill)) in super::collect_seq_structs(domains) {
-        emit_seq_struct(out, &name, &elem_ty, max_len, &fill);
+        emit_seq_struct(out, &name, &elem_ty, max_len, &fill, derive_ord);
     }
 }
 
@@ -169,10 +182,12 @@ pub(super) fn emit_seq_struct(
     elem_ty: &str,
     max_len: usize,
     fill: &str,
+    derive_ord: bool,
 ) {
+    let derive = derive_attr(derive_ord);
     out.push_str(&format!(
         "/// Bounded sequence storing canonical filler slots beyond `len`.\n\
-         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n\
+         {derive}\n\
          pub struct {name} {{\n\
              pub(crate) items: [{elem_ty}; {max_len}],\n\
              pub(crate) len: usize,\n\
@@ -231,11 +246,12 @@ pub(super) fn emit_seq_struct(
     ));
 }
 
-fn emit_enums(out: &mut String, domains: &CoreDomains) {
+fn emit_enums(out: &mut String, domains: &CoreDomains, derive_ord: bool) {
+    let derive = derive_attr(derive_ord);
     for (name, variants) in domains.all_enums() {
         out.push_str(&format!(
             "/// Fieldless enum `{name}`.\n\
-             #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n\
+             {derive}\n\
              pub enum {name} {{\n"
         ));
         for v in variants {
@@ -256,12 +272,14 @@ fn emit_records(
     out: &mut String,
     spec: &PrintedSpec,
     domains: &CoreDomains,
+    derive_ord: bool,
 ) -> Result<(), RustGenError> {
+    let derive = derive_attr(derive_ord);
     for (name, fields) in domains.all_records() {
         let opt_info = opt_record_info(spec, domains, name)?;
         out.push_str(&format!(
             "/// Record `{name}`.\n\
-             #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n\
+             {derive}\n\
              pub struct {name} {{\n"
         ));
         for (fname, dom) in fields {

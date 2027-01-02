@@ -5,15 +5,17 @@
 
 //! Full `Cargo.toml` and crate-root audit for generated Rust cores.
 
+mod sweep_dep;
 mod toml_scan;
 
 use std::collections::BTreeSet;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::types::core_receipt::{
     crate_build_problems, parse_table_header, split_key_path, split_toml_kv,
 };
 use crate::utils::text_files::read_text;
+use sweep_dep::SweepDepAttrs;
 use toml_scan::{
     inline_has_workspace_true, is_forbidden_dep_table, logical_toml_lines, parse_inline_table,
     parse_string_array, resolve_edition, unquote_string,
@@ -23,11 +25,36 @@ use toml_scan::{
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct AuditedManifest {
     edition: String,
+    check_entry: PathBuf,
+    edition_workspace: bool,
+    has_explore_feature: bool,
+    sweep_workspace: bool,
+    sweep_path: Option<String>,
 }
 
 impl AuditedManifest {
     pub(crate) fn edition(&self) -> &str {
         &self.edition
+    }
+
+    pub(crate) fn check_entry(&self) -> &Path {
+        &self.check_entry
+    }
+
+    pub(crate) const fn edition_workspace(&self) -> bool {
+        self.edition_workspace
+    }
+
+    pub(crate) const fn has_explore_feature(&self) -> bool {
+        self.has_explore_feature
+    }
+
+    pub(crate) const fn sweep_workspace(&self) -> bool {
+        self.sweep_workspace
+    }
+
+    pub(crate) fn sweep_path(&self) -> Option<&str> {
+        self.sweep_path.as_deref()
     }
 }
 
@@ -40,9 +67,9 @@ struct ScanState {
     has_bin_check: bool,
     in_bin_block: bool,
     bin_block_has_name: bool,
-    saw_sweep_dep: bool,
-    has_optional_sweep: bool,
+    sweep: SweepDepAttrs,
     explore_enables_sweep: bool,
+    expected_bin_path: &'static str,
     seen_tables: BTreeSet<String>,
     problems: Vec<String>,
 }
@@ -63,19 +90,37 @@ pub(crate) fn audit_manifest(
     crate_folder: &Path,
     crate_name: &str,
     root: &Path,
+    library: &Path,
 ) -> Result<AuditedManifest, Vec<String>> {
     let mut state = ScanState::default();
     match crate_build_problems(crate_folder, crate_name) {
         Ok(found) => state.problems.extend(found),
         Err(error) => state.problems.push(error.to_string()),
     }
-    for rel in ["src/lib.rs", "src/bin/check.rs"] {
-        if !crate_folder.join(rel).is_file() {
-            state
-                .problems
-                .push(format!("Core `{crate_name}` is missing `{rel}`"));
-        }
+    if !crate_folder.join("src/lib.rs").is_file() {
+        state
+            .problems
+            .push(format!("Core `{crate_name}` is missing `src/lib.rs`"));
     }
+    let has_check_rs = crate_folder.join("src/bin/check.rs").is_file();
+    let has_check_main = crate_folder.join("src/bin/check/main.rs").is_file();
+    let check_entry = match (has_check_rs, has_check_main) {
+        (true, false) => "src/bin/check.rs",
+        (false, true) => "src/bin/check/main.rs",
+        (true, true) => {
+            state.problems.push(format!(
+                "Core `{crate_name}` must contain exactly one of `src/bin/check.rs` or `src/bin/check/main.rs`, not both"
+            ));
+            "src/bin/check.rs"
+        }
+        (false, false) => {
+            state.problems.push(format!(
+                "Core `{crate_name}` is missing `src/bin/check.rs` or `src/bin/check/main.rs`"
+            ));
+            "src/bin/check.rs"
+        }
+    };
+    state.expected_bin_path = check_entry;
     let text = match read_text(&crate_folder.join("Cargo.toml")) {
         Ok(text) => text,
         Err(error) => {
@@ -84,7 +129,7 @@ pub(crate) fn audit_manifest(
         }
     };
     scan_manifest(&text, crate_name, &mut state);
-    finalize_checks(crate_name, &mut state);
+    finalize_checks(crate_folder, library, crate_name, &mut state);
     let edition = resolve_edition(
         state.edition.as_deref(),
         state.edition_workspace,
@@ -93,13 +138,20 @@ pub(crate) fn audit_manifest(
         &mut state.problems,
     );
     if state.problems.is_empty() {
-        Ok(AuditedManifest { edition })
+        Ok(AuditedManifest {
+            edition,
+            check_entry: PathBuf::from(check_entry),
+            edition_workspace: state.edition_workspace,
+            has_explore_feature: state.sweep.seen && state.explore_enables_sweep,
+            sweep_workspace: state.sweep.workspace_true,
+            sweep_path: state.sweep.path,
+        })
     } else {
         Err(state.problems)
     }
 }
 
-fn finalize_checks(crate_name: &str, state: &mut ScanState) {
+fn finalize_checks(crate_folder: &Path, library: &Path, crate_name: &str, state: &mut ScanState) {
     if state.package_name.as_deref() != Some(crate_name) {
         state.problems.push(format!(
             "Core `{crate_name}` Cargo.toml `[package].name` does not match `{crate_name}`"
@@ -110,16 +162,13 @@ fn finalize_checks(crate_name: &str, state: &mut ScanState) {
             "Core `{crate_name}` sets `autobins = false` without `[[bin]] name = \"check\"`"
         ));
     }
-    if state.saw_sweep_dep && !state.has_optional_sweep {
-        state
-            .problems
-            .push("dependency `ultrastate_sweep` must be `optional = true`".to_owned());
-    }
-    if state.has_optional_sweep && !state.explore_enables_sweep {
-        state.problems.push(format!(
-            "Core `{crate_name}` declares optional `ultrastate_sweep` without `[features] explore`"
-        ));
-    }
+    state.sweep.finalize(
+        crate_folder,
+        library,
+        crate_name,
+        state.explore_enables_sweep,
+        &mut state.problems,
+    );
 }
 
 fn scan_manifest(text: &str, crate_name: &str, state: &mut ScanState) {
@@ -174,7 +223,7 @@ fn check_table_header(section: &str, state: &mut ScanState) {
                 .problems
                 .push(format!("forbidden nested dependency table `[{base}]`"));
         } else {
-            state.saw_sweep_dep = true;
+            state.sweep.seen = true;
         }
     }
 }
@@ -190,7 +239,7 @@ fn handle_entry(section: &str, key: &[String], val: &str, crate_name: &str, stat
         other => {
             if let Some(dep) = other.strip_prefix("dependencies.") {
                 if dep == "ultrastate_sweep" {
-                    handle_sweep_attr(key, val, state);
+                    state.sweep.handle_attr(key, val, &mut state.problems);
                 }
             }
         }
@@ -274,29 +323,15 @@ fn handle_dep_entry(key: &[String], val: &str, state: &mut ScanState) {
         state.problems.push(format!("forbidden dependency `{dep}`"));
         return;
     }
-    state.saw_sweep_dep = true;
+    state.sweep.seen = true;
     if key.len() == 1 {
         for (k, v) in parse_inline_table(val) {
-            handle_sweep_attr(&split_key_path(&k), &v, state);
+            state
+                .sweep
+                .handle_attr(&split_key_path(&k), &v, &mut state.problems);
         }
     } else {
-        handle_sweep_attr(&key[1..], val, state);
-    }
-}
-
-fn handle_sweep_attr(key: &[String], val: &str, state: &mut ScanState) {
-    match key
-        .iter()
-        .map(String::as_str)
-        .collect::<Vec<_>>()
-        .as_slice()
-    {
-        ["optional"] if val.trim() == "true" => state.has_optional_sweep = true,
-        ["package" | "git" | "registry"] => state.problems.push(format!(
-            "forbidden attribute `{}` on `ultrastate_sweep`",
-            key[0]
-        )),
-        _ => {}
+        state.sweep.handle_attr(&key[1..], val, &mut state.problems);
     }
 }
 
@@ -382,7 +417,7 @@ fn handle_bin_entry(key: &[String], val: &str, state: &mut ScanState) {
                     .push(format!("unexpected `[[bin]].name`: `{val}`"));
             }
         }
-        ["path"] if unquote_string(val).as_deref() != Some("src/bin/check.rs") => state
+        ["path"] if unquote_string(val).as_deref() != Some(state.expected_bin_path) => state
             .problems
             .push(format!("non-standard `[[bin]].path`: `{val}`")),
         _ => {}

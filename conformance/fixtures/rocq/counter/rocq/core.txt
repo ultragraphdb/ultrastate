@@ -1,0 +1,7 @@
+crate counter_core
+cluster CounterCluster
+set full
+search covering
+covered FullIsFull
+still computed
+instance mkConstants 2 2

@@ -7,8 +7,9 @@
 //! `Domain_read.v`, `Step_index.v`, and `Cover_<Arm>.v`) into `<files_dir>/lemmas/`.
 
 mod cover;
+mod cover_keys;
 mod domain_read;
-mod helpers;
+pub(crate) mod helpers;
 mod names;
 mod names_arms;
 mod step_closed;
@@ -19,6 +20,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use crate::{ArmCasePlan, CoreDomains, CoreShape, PrintedSpec, RustGenError};
+
+pub(crate) use domain_read::validate_event_set_subset_of;
 
 /// Generates all `UltraStep` lemma `.v` files keyed by filename (e.g. `"Names.v"`).
 ///
@@ -31,6 +34,7 @@ pub fn emit_lemmas(
     expected_reads: &BTreeMap<String, BTreeSet<String>>,
     plans: &[ArmCasePlan],
 ) -> Result<BTreeMap<String, String>, RustGenError> {
+    validate_event_set_subset_of(spec, shape, domains)?;
     let mut files = BTreeMap::new();
     let _n = files.insert(
         "Names.v".to_owned(),

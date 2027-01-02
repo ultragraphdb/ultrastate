@@ -102,6 +102,10 @@ fn core_hand_files_are_excluded_from_rocq_proof_files() {
         "examples/counter/rocq/core/hand/Step_closed.v",
         "(* hand *)\n",
     );
+    let _cluster_hand = toy.checkout.put(
+        "examples/counter/rocq/cluster/hand/Covered_P.v",
+        "(* hand *)\n",
+    );
     let counter = toy.counter();
     assert_eq!(
         counter.proof_files().unwrap(),

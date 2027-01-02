@@ -21,7 +21,10 @@ mod checkout_targets;
 use std::path::{Path, PathBuf};
 
 use crate::utils::paths::repository_files;
-use crate::{CoreReceipt, ListRow, ProofRecord, ReceiptError, ReceiptList, RocqProof, SpecPaths};
+use crate::{
+    ClusterReceipt, CoreReceipt, ListRow, ProofRecord, ReceiptError, ReceiptList, RocqProof,
+    SpecPaths,
+};
 
 pub use checkout_report::Report;
 pub use checkout_targets::Targets;
@@ -115,6 +118,16 @@ impl Checkout {
         self.files
             .iter()
             .filter_map(|file| CoreReceipt::of_record(file, &self.root, self.library.as_deref()))
+            .collect()
+    }
+
+    /// Each Rocq cluster receipt file present in the checkout, in the order of paths. Folders that
+    /// hold `core.txt` without `cluster.receipt.md` are skipped.
+    #[must_use]
+    pub fn cluster_receipts(&self) -> Vec<ClusterReceipt> {
+        self.files
+            .iter()
+            .filter_map(|file| ClusterReceipt::of_record(file, &self.root, self.library.as_deref()))
             .collect()
     }
 }

@@ -1,0 +1,7 @@
+search covering
+states 1
+files 1
+per_file 5000
+steps 0
+conditions Next_covers
+covered FullIsFull FullIsFull_covered

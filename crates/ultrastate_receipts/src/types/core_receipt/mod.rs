@@ -11,6 +11,7 @@
 //! `<crate>/build.rs` or `build = ...` key exists, and its sibling `rocq/rocq.receipt.md` is
 //! current.
 
+mod cluster_directives;
 mod compare;
 mod core_config;
 mod toml_build;
@@ -25,6 +26,7 @@ use crate::utils::pins::rocq_pin;
 use crate::utils::text_files::{read_text, write_whole};
 use crate::{Kind, NamedLine, ReceiptError, Record, RocqProof, RocqSource, SpecPaths};
 
+pub use cluster_directives::{SearchMode, StillMode};
 pub(crate) use compare::crate_build_problems;
 pub use core_config::CoreConfig;
 pub(crate) use toml_build::{parse_table_header, split_key_path, split_toml_kv, strip_toml_line};
@@ -298,7 +300,7 @@ impl CoreReceipt {
 }
 
 /// Inserts the SHA-256 of `file` under `(kind, name)`, or errors if `file` is missing.
-fn insert_file_hash(
+pub(crate) fn insert_file_hash(
     sources: &mut BTreeMap<Key, String>,
     kind: Kind,
     name: &str,
@@ -314,7 +316,7 @@ fn insert_file_hash(
 }
 
 /// Inserts SHA-256 hashes for every `.v` file under `dir` prefixed with `<prefix>/`.
-fn insert_library_hashes(
+pub(crate) fn insert_library_hashes(
     sources: &mut BTreeMap<Key, String>,
     prefix: &str,
     dir: &Path,
@@ -339,7 +341,7 @@ fn insert_library_hashes(
 }
 
 /// Sorted relative paths of every `.v` file below `folder` (empty if `folder` does not exist).
-fn rocq_files_in(folder: &Path) -> Result<Vec<String>, ReceiptError> {
+pub(crate) fn rocq_files_in(folder: &Path) -> Result<Vec<String>, ReceiptError> {
     let mut found: Vec<String> = files_below(folder)?
         .iter()
         .map(|file| posix_relative(file, folder))

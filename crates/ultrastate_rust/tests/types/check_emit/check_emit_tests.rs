@@ -104,9 +104,14 @@ fn test_lease_check_binary_emits_chunked_v_files() {
         String::from_utf8_lossy(&out.stderr)
     );
     let tick_v = std::fs::read_to_string(cases_dir.join("Cases_Tick.v")).unwrap();
-    assert!(tick_v.contains("Definition cases_Tick_0"));
-    assert!(tick_v.contains("Definition cases_Tick_4"));
-    assert!(tick_v.contains("cases_Tick_0 ++"));
+    assert!(tick_v.contains("From Proof Require Import Cases_Tick_1"));
+    assert!(tick_v.contains("Cases_Tick_1.cases_Tick_1 ++"));
+    assert!(std::fs::read_to_string(cases_dir.join("Cases_Tick_1.v"))
+        .unwrap()
+        .contains("Definition cases_Tick_1"));
+    assert!(std::fs::read_to_string(cases_dir.join("Cases_Tick_5.v"))
+        .unwrap()
+        .contains("Definition cases_Tick_5"));
     assert!(std::fs::read_to_string(cases_dir.join("Lib.v"))
         .unwrap()
         .contains("Z.modulo"));

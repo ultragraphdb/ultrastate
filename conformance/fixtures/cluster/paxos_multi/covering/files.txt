@@ -1,0 +1,16 @@
+Names.v
+Covers.v
+Order.v
+NodeEq_TryNewBallot.v
+NodeEq_Propose.v
+NodeEq_Forget.v
+NodeEq_EvNextBallot.v
+NodeEq_EvLastVote.v
+NodeEq_EvBeginBallot.v
+NodeEq_EvVoted.v
+NodeEq_EvSuccess.v
+NodeEq.v
+Take.v
+Next.v
+Still.v
+Covered_Consistent.v

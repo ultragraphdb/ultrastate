@@ -4,4 +4,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #[cfg(test)]
+mod cluster_reader_tests;
+#[cfg(test)]
 mod rocq_reader_tests;

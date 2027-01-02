@@ -243,7 +243,11 @@ fn record_subset_fields(spec: &PrintedSpec, pred: &str) -> BTreeSet<String> {
     out
 }
 
-fn variant_subset_indices(spec: &PrintedSpec, pred: &str, vname: &str) -> BTreeSet<usize> {
+pub(crate) fn variant_subset_indices(
+    spec: &PrintedSpec,
+    pred: &str,
+    vname: &str,
+) -> BTreeSet<usize> {
     let mut indices = BTreeSet::new();
     let Some(PrintedDef::Definition { body, .. }) = spec.get(pred) else {
         return indices;
@@ -356,4 +360,36 @@ fn match_arm_prop(
     } else {
         format!("| {vname} {} => {rhs}", names.join(" "))
     }
+}
+
+/// Ensures every `Set`-typed (`Z -> bool`) event argument is constrained by `SubsetOf` in
+/// `EventOK`/`LocalEventOK`/`MessageOK` so intensional `mem [...]` proofs need no axioms.
+pub(crate) fn validate_event_set_subset_of(
+    spec: &PrintedSpec,
+    shape: &CoreShape,
+    domains: &CoreDomains,
+) -> Result<(), RustGenError> {
+    for variant in shape.event().variants() {
+        let arm = variant.name();
+        let Some(args) = domains.event_args(arm) else {
+            continue;
+        };
+        let (pred, ctor) = match super::helpers::arrival_message_for(shape, arm) {
+            Some(msg_ctor) => ("MessageOK", msg_ctor),
+            None if shape.is_cluster() => ("LocalEventOK", arm),
+            None => ("EventOK", arm),
+        };
+        let subset_indices = variant_subset_indices(spec, pred, ctor);
+        for (idx, (aname, adom)) in args.iter().enumerate() {
+            if matches!(adom, FieldDomain::Set { .. }) && !subset_indices.contains(&idx) {
+                return Err(RustGenError::at(
+                    arm,
+                    format!(
+                        "Set-typed event argument `{aname}` must be constrained by `SubsetOf` in `{pred}`"
+                    ),
+                ));
+            }
+        }
+    }
+    Ok(())
 }

@@ -5,7 +5,9 @@
 
 use std::path::Path;
 
-use ultrastate_receipts::{CoreConfig, CoreReceipt, Status, Targets, PROVE_ROCQ, RUST};
+use ultrastate_receipts::{
+    CoreConfig, CoreReceipt, SearchMode, Status, StillMode, Targets, PROVE_ROCQ, RUST,
+};
 
 use crate::utils_tests::toy_checkout::{RECORD, TOY};
 use crate::utils_tests::toy_rocq::COUNTER_RECORD;
@@ -56,6 +58,29 @@ fn core_config_parses_valid_and_rejects_invalid_inputs() {
     .unwrap();
     assert_eq!(parsed.crate_name(), "lease_core");
     assert_eq!(parsed.instance(), "mkConstants 2 10 3 100");
+    assert_eq!(parsed.cluster_name(), Some("true"));
+    assert_eq!(parsed.set_vars(), &["S".to_owned()]);
+    assert_eq!(parsed.search_mode(), Some(SearchMode::Covering));
+    assert_eq!(parsed.covered(), &["Safe".to_owned()]);
+    assert_eq!(parsed.still_mode(), Some(&StillMode::Proved));
+    let inv = CoreConfig::parse(
+        "crate c\ninstance mkC 1\ncluster C\nsearch covering\nstill invariant Inv\n",
+    )
+    .unwrap();
+    assert_eq!(
+        inv.still_mode(),
+        Some(&StillMode::Invariant("Inv".to_owned()))
+    );
+    let full_default = CoreConfig::parse("crate c\ninstance mkC 1\ncluster C\n").unwrap();
+    assert_eq!(full_default.search_mode(), Some(SearchMode::Full));
+    assert!(CoreConfig::parse("crate c\ninstance mkC 1\ncovered P\n")
+        .unwrap_err()
+        .to_string()
+        .contains("requires `search covering`"));
+    assert!(CoreConfig::parse("crate c\ninstance mkC 1\nsearch bad\n")
+        .unwrap_err()
+        .to_string()
+        .contains("`full` or `covering`"));
     let cases = [
         ("instance mkConstants 1\n", "missing a `crate` line"),
         ("crate ok_core\n", "missing an `instance` line"),
@@ -76,6 +101,44 @@ fn core_config_parses_valid_and_rejects_invalid_inputs() {
             "integer or boolean literals",
         ),
         ("crate a\ninstance mk 1\nbogus x\n", "unknown directive"),
+    ];
+    for (text, wanted) in cases {
+        let error = CoreConfig::parse(text).unwrap_err().to_string();
+        assert!(error.contains(wanted), "for `{text}` got `{error}`");
+    }
+}
+
+#[test]
+fn core_config_rejects_invalid_cluster_directives() {
+    let cases = [
+        (
+            "crate a\ninstance mk 1\ncluster A\ncluster B\n",
+            "second `cluster` line",
+        ),
+        (
+            "crate a\ninstance mk 1\nset s\nset s\n",
+            "duplicate `set` entry",
+        ),
+        (
+            "crate a\ninstance mk 1\nsearch full\nsearch full\n",
+            "second `search` line",
+        ),
+        (
+            "crate a\ninstance mk 1\nsearch covering\nstill proved\nstill proved\n",
+            "second `still` line",
+        ),
+        (
+            "crate a\ninstance mk 1\ncluster 1bad\n",
+            "invalid cluster name",
+        ),
+        (
+            "crate a\ninstance mk 1\nsearch covering\nstill computed extra\n",
+            "`still` expects",
+        ),
+        (
+            "crate a\ninstance mk 1\nsearch full extra\n",
+            "`full` or `covering`",
+        ),
     ];
     for (text, wanted) in cases {
         let error = CoreConfig::parse(text).unwrap_err().to_string();

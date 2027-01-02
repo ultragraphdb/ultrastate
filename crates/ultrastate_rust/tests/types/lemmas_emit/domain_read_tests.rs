@@ -9,8 +9,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use ultrastate_rust::{
-    emit_lemmas, plan_arm_cases, Arg, AstTerm, Binder, CoreDomains, CoreList, CoreShape,
-    MatchBranch, PrintedDef, PrintedField, PrintedInductive, PrintedRecord, PrintedSpec,
+    emit_check_rs, emit_lemmas, plan_arm_cases, Arg, AstTerm, Binder, CoreDomains, CoreList,
+    CoreShape, MatchBranch, PrintedDef, PrintedField, PrintedInductive, PrintedRecord, PrintedSpec,
     PrintedVariant, DEFAULT_ARM_BUDGET,
 };
 
@@ -255,8 +255,44 @@ fn insert_mixed_prog(defs: &mut BTreeMap<String, PrintedDef>) {
     );
 }
 
+fn replace_event_ok_with_sub_helper(spec: &PrintedSpec) -> PrintedSpec {
+    let mut defs: BTreeMap<String, PrintedDef> = spec
+        .iter()
+        .map(|(k, v)| (k.to_owned(), v.clone()))
+        .collect();
+    let _eok = defs.insert(
+        "EventOK".to_owned(),
+        PrintedDef::Definition {
+            name: format!("{PFX}EventOK"),
+            body: fun(
+                "e",
+                pid("Event"),
+                AstTerm::Match {
+                    scrutinee: Box::new(id("e")),
+                    has_as: false,
+                    ret: None,
+                    branches: vec![
+                        MatchBranch::new(
+                            format!("{PFX}UseSub"),
+                            vec!["q".to_owned()],
+                            app(pid("SubHelper"), vec![id("q")]),
+                        ),
+                        MatchBranch::new(
+                            format!("{PFX}UseAll"),
+                            vec!["q".to_owned()],
+                            app(pid("SubHelper"), vec![id("q")]),
+                        ),
+                    ],
+                },
+            ),
+            ty: AstTerm::Sort("Prop".to_owned()),
+        },
+    );
+    PrintedSpec::new(defs)
+}
+
 #[test]
-fn test_domain_read_subset_of_is_per_field_and_per_variant_and_step_reads_rewrites() {
+fn test_domain_read_refuses_unconstrained_set_event_arg() {
     let spec = mixed_subset_spec();
     let list = CoreList::parse("crate mixed_core\ninstance mkConstants 1\n").unwrap();
     let shape = CoreShape::validate(&spec).unwrap();
@@ -265,8 +301,40 @@ fn test_domain_read_subset_of_is_per_field_and_per_variant_and_step_reads_rewrit
     let _s = expected_reads.insert("UseSub".to_owned(), BTreeSet::new());
     let _a = expected_reads.insert("UseAll".to_owned(), BTreeSet::new());
     let plans = plan_arm_cases(&shape, &domains, &expected_reads, DEFAULT_ARM_BUDGET).unwrap();
-    let lemmas = emit_lemmas(&spec, &shape, &domains, &expected_reads, &plans).unwrap();
+    let err_lem = emit_lemmas(&spec, &shape, &domains, &expected_reads, &plans)
+        .unwrap_err()
+        .to_string();
+    assert!(
+        err_lem.contains("UseAll") && err_lem.contains("SubsetOf"),
+        "{err_lem}"
+    );
+    let err_chk = emit_check_rs(
+        "mixed_core",
+        &spec,
+        &shape,
+        &domains,
+        &expected_reads,
+        DEFAULT_ARM_BUDGET,
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        err_chk.contains("UseAll") && err_chk.contains("SubsetOf"),
+        "{err_chk}"
+    );
+}
 
+#[test]
+fn test_domain_read_subset_of_is_per_field_and_per_variant_and_step_reads_rewrites() {
+    let ok_spec = replace_event_ok_with_sub_helper(&mixed_subset_spec());
+    let list = CoreList::parse("crate mixed_core\ninstance mkConstants 1\n").unwrap();
+    let shape = CoreShape::validate(&ok_spec).unwrap();
+    let domains = CoreDomains::analyze(&ok_spec, &shape, &list).unwrap();
+    let mut expected_reads = BTreeMap::new();
+    let _s = expected_reads.insert("UseSub".to_owned(), BTreeSet::new());
+    let _a = expected_reads.insert("UseAll".to_owned(), BTreeSet::new());
+    let plans = plan_arm_cases(&shape, &domains, &expected_reads, DEFAULT_ARM_BUDGET).unwrap();
+    let lemmas = emit_lemmas(&ok_spec, &shape, &domains, &expected_reads, &plans).unwrap();
     let domain_read = lemmas.get("Domain_read.v").unwrap();
     assert!(
         domain_read.contains("SubsetOf (zr 0 1) (sub_f s)"),
@@ -284,10 +352,29 @@ fn test_domain_read_subset_of_is_per_field_and_per_variant_and_step_reads_rewrit
         domain_read.contains("| UseSub a_a1 => SubsetOf (zr 0 1) a_a1"),
         "{domain_read}"
     );
+    let cover_sub = lemmas.get("Cover_UseSub.v").unwrap();
+    assert!(cover_sub.contains("subset_of_ext"), "{cover_sub}");
+    assert!(cover_sub.contains("events_ok_UseSub"), "{cover_sub}");
+
+    let (check_rs, _) = emit_check_rs(
+        "mixed_core",
+        &ok_spec,
+        &shape,
+        &domains,
+        &expected_reads,
+        DEFAULT_ARM_BUDGET,
+    )
+    .unwrap();
+    assert!(check_rs.contains("raw_cases_UseSub"), "{check_rs}");
+    assert!(check_rs.contains("(mem ra_0)"), "{check_rs}");
+    assert!(check_rs.contains("Cases_UseSub_{k}"), "{check_rs}");
+    assert!(check_rs.contains("intern_plain_rows"), "{check_rs}");
     assert!(
-        domain_read.contains("| UseAll a_a1 => (forall dx_0, a_a1 dx_0 = true -> 0 <= dx_0 <= 1)"),
-        "{domain_read}"
+        !check_rs.contains("fn write_plain_cases_arm("),
+        "{check_rs}"
     );
+    assert!(!check_rs.contains("fn fmt_event("), "{check_rs}");
+    assert!(!check_rs.contains("(e_a1).bits()"), "{check_rs}");
 
     let rewrite_line = "repeat match goal with H : ?f s = ?f t |- _ => rewrite H end.";
     for arm in ["UseSub", "UseAll"] {

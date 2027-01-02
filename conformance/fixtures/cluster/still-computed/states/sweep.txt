@@ -1,0 +1,4 @@
+kept=42, visited=65, expanded=50, controls=42, events=400, steps=115, depth=10
+covered: FullIsFull
+not covered: HeardOfFull
+violated: none

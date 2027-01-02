@@ -7,7 +7,7 @@
 
 use std::collections::BTreeMap;
 
-use super::types::emit_seq_struct;
+use super::types::{derive_attr, emit_seq_struct};
 use super::{fill_expr_for, rust_type_for};
 use crate::{CoreDomains, CoreShape, FieldDomain, PrintedInductive, RustGenError};
 
@@ -15,9 +15,10 @@ pub(super) fn emit_inductives(
     out: &mut String,
     shape: &CoreShape,
     domains: &CoreDomains,
+    derive_ord: bool,
 ) -> Result<(), RustGenError> {
     for (name, variants) in domains.all_inductives() {
-        emit_payload_inductive(out, name, variants, domains, None);
+        emit_payload_inductive(out, name, variants, domains, None, derive_ord);
     }
     if shape
         .event()
@@ -41,6 +42,7 @@ pub(super) fn emit_inductives(
             &ev_vars,
             domains,
             shape.message().map(|m| (m, shape.event_map())),
+            derive_ord,
         );
     }
     Ok(())
@@ -52,10 +54,12 @@ fn emit_payload_inductive(
     variants: &[(String, Vec<(String, FieldDomain)>)],
     domains: &CoreDomains,
     of_msg: Option<(&PrintedInductive, &BTreeMap<String, String>)>,
+    derive_ord: bool,
 ) {
+    let derive = derive_attr(derive_ord);
     out.push_str(&format!(
         "/// Variant enum backing [`{name}`].\n\
-         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n\
+         {derive}\n\
          pub enum {name}Case {{\n"
     ));
     for (vname, args) in variants {
@@ -82,7 +86,7 @@ fn emit_payload_inductive(
     out.push_str(&format!(
         "}}\n\n\
          /// Payload inductive `{name}`.\n\
-         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n\
+         {derive}\n\
          pub struct {name}(pub(crate) {name}Case);\n\n\
          impl {name} {{\n\
              /// Returns the inner variant.\n\
@@ -208,10 +212,12 @@ fn emit_of_message_impl(
                 .into_iter()
                 .flat_map(|(_, eargs)| eargs.iter().zip(binds.iter()))
                 .map(|((ea, _), src)| {
-                    format!(
-                        "{}: {src}",
-                        domains.names().rust_variant_arg("Event", ev_name, ea)
-                    )
+                    let ea_rf = domains.names().rust_variant_arg("Event", ev_name, ea);
+                    if ea_rf == *src {
+                        src.clone()
+                    } else {
+                        format!("{ea_rf}: {src}")
+                    }
                 })
                 .collect();
             out.push_str(&format!(
@@ -224,12 +230,18 @@ fn emit_of_message_impl(
     out.push_str("        }\n    }\n\n");
 }
 
-pub(super) fn emit_node_out(out: &mut String, shape: &CoreShape, domains: &CoreDomains) {
+pub(super) fn emit_node_out(
+    out: &mut String,
+    shape: &CoreShape,
+    domains: &CoreDomains,
+    derive_ord: bool,
+) {
+    let derive = derive_attr(derive_ord);
     let elem_ty = shape.out_elem_type();
     if domains.max_out_len() <= 1 {
         out.push_str(&format!(
             "/// Output of one step.\n\
-             #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n\
+             {derive}\n\
              pub struct NodeOut {{\n\
                  pub(crate) node: Node,\n\
                  pub(crate) out: Option<{elem_ty}>,\n\
@@ -246,23 +258,23 @@ pub(super) fn emit_node_out(out: &mut String, shape: &CoreShape, domains: &CoreD
     } else {
         let cap = domains.max_out_len();
         let fill = format!("{elem_ty}::FILL");
-        emit_seq_struct(out, "OutSeq", elem_ty, cap, &fill);
-        out.push_str(
+        emit_seq_struct(out, "OutSeq", elem_ty, cap, &fill, derive_ord);
+        out.push_str(&format!(
             "/// Output of one step.\n\
-             #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n\
-             pub struct NodeOut {\n\
+             {derive}\n\
+             pub struct NodeOut {{\n\
                  pub(crate) node: Node,\n\
                  pub(crate) out: OutSeq,\n\
-             }\n\n\
-             impl NodeOut {\n\
+             }}\n\n\
+             impl NodeOut {{\n\
                  /// Next node state.\n\
                  #[must_use]\n\
-                 pub const fn node(&self) -> Node { self.node }\n\n\
+                 pub const fn node(&self) -> Node {{ self.node }}\n\n\
                  /// Emitted outputs.\n\
                  #[must_use]\n\
-                 pub const fn out(&self) -> OutSeq { self.out }\n\
-             }\n",
-        );
+                 pub const fn out(&self) -> OutSeq {{ self.out }}\n\
+             }}\n"
+        ));
     }
 }
 

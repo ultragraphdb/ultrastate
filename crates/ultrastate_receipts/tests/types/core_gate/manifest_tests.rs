@@ -8,7 +8,7 @@
 use crate::utils_tests::toy_core_gate::ToyCoreGate;
 
 #[test]
-fn accepts_clean_standalone_workspace_and_optional_sweep() {
+fn accepts_clean_standalone_workspace_and_check_main() {
     {
         let toy = ToyCoreGate::new();
         let (proved, log) = toy.verify();
@@ -26,25 +26,151 @@ fn accepts_clean_standalone_workspace_and_optional_sweep() {
     }
     {
         let toy = ToyCoreGate::new();
+        std::fs::remove_file(
+            toy.root()
+                .join("examples/demo/out/lease_core/src/bin/check.rs"),
+        )
+        .unwrap();
         toy.put(
-            "examples/demo/out/lease_core/Cargo.toml",
-            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n\n\
-             [features]\nexplore = [\"dep:ultrastate_sweep\"]\n\n\
-             [dependencies]\nultrastate_sweep = { path = \"../sweep\", optional = true }\n",
+            "examples/demo/out/lease_core/src/bin/check/main.rs",
+            "fn main() {}\n",
         );
         let (proved, log) = toy.verify();
         assert!(proved.is_proved(), "{log}");
     }
+}
+
+#[test]
+fn accepts_optional_sweep_path_git_and_workspace() {
+    for (with_local, manifest) in [
+        (
+            true,
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n\n\
+             [features]\nexplore = [\"dep:ultrastate_sweep\"]\n\n\
+             [dependencies]\nultrastate_sweep = { path = \"../../../../crates/ultrastate_sweep\", optional = true }\n",
+        ),
+        (
+            true,
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n\n\
+             [features]\nexplore = [\"ultrastate_sweep\"]\n\n\
+             [dependencies.ultrastate_sweep]\npath = \"../../../../crates/ultrastate_sweep\"\noptional = true\n",
+        ),
+        (
+            false,
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n\n\
+             [features]\nexplore = [\"dep:ultrastate_sweep\"]\n\n\
+             [dependencies]\nultrastate_sweep = { git = \"https://github.com/ultragraphdb/ultrastate.git\", rev = \"0123456789abcdef0123456789abcdef01234567\", optional = true }\n",
+        ),
+        (
+            false,
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n\n\
+             [features]\nexplore = [\"dep:ultrastate_sweep\"]\n\n\
+             [dependencies]\nultrastate_sweep = { workspace = true, optional = true }\n",
+        ),
+    ] {
+        let toy = ToyCoreGate::new();
+        if with_local {
+            toy.put(
+                "crates/ultrastate_sweep/Cargo.toml",
+                "[package]\nname = \"ultrastate_sweep\"\n",
+            );
+        }
+        toy.put("examples/demo/out/lease_core/Cargo.toml", manifest);
+        let (proved, log) = toy.verify();
+        assert!(proved.is_proved(), "{log}");
+    }
+}
+
+#[test]
+fn refuses_ambiguous_or_missing_check_entry() {
     {
         let toy = ToyCoreGate::new();
         toy.put(
-            "examples/demo/out/lease_core/Cargo.toml",
-            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n\n\
-             [features]\nexplore = [\"ultrastate_sweep\"]\n\n\
-             [dependencies.ultrastate_sweep]\npath = \"../sweep\"\noptional = true\n",
+            "examples/demo/out/lease_core/src/bin/check/main.rs",
+            "fn main() {}\n",
         );
         let (proved, log) = toy.verify();
-        assert!(proved.is_proved(), "{log}");
+        assert!(!proved.is_proved());
+        assert!(log.contains("not both"), "{log}");
+    }
+    {
+        let toy = ToyCoreGate::new();
+        std::fs::remove_file(
+            toy.root()
+                .join("examples/demo/out/lease_core/src/bin/check.rs"),
+        )
+        .unwrap();
+        let (proved, log) = toy.verify();
+        assert!(!proved.is_proved());
+        assert!(
+            log.contains("missing `src/bin/check.rs` or `src/bin/check/main.rs`"),
+            "{log}"
+        );
+    }
+}
+
+#[test]
+fn refuses_bad_sweep_sources() {
+    let cases = [
+        (
+            "arbitrary path outside ultrastate",
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n[features]\nexplore = [\"dep:ultrastate_sweep\"]\n[dependencies]\nultrastate_sweep = { path = \"../sweep\", optional = true }\n",
+            "forbidden `ultrastate_sweep` `path`",
+            true,
+        ),
+        (
+            "third-party git url",
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n[features]\nexplore = [\"dep:ultrastate_sweep\"]\n[dependencies]\nultrastate_sweep = { git = \"https://github.com/evil/repo.git\", rev = \"0123456789abcdef0123456789abcdef01234567\", optional = true }\n",
+            "forbidden `git` URL",
+            false,
+        ),
+        (
+            "git without rev",
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n[features]\nexplore = [\"dep:ultrastate_sweep\"]\n[dependencies]\nultrastate_sweep = { git = \"https://github.com/ultragraphdb/ultrastate.git\", optional = true }\n",
+            "requires a 40-character lowercase hex `rev`",
+            false,
+        ),
+        (
+            "git short rev",
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n[features]\nexplore = [\"dep:ultrastate_sweep\"]\n[dependencies]\nultrastate_sweep = { git = \"https://github.com/ultragraphdb/ultrastate.git\", rev = \"012345\", optional = true }\n",
+            "40-character lowercase hex commit SHA",
+            false,
+        ),
+        (
+            "git uppercase rev",
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n[features]\nexplore = [\"dep:ultrastate_sweep\"]\n[dependencies]\nultrastate_sweep = { git = \"https://github.com/ultragraphdb/ultrastate.git\", rev = \"0123456789ABCDEF0123456789abcdef01234567\", optional = true }\n",
+            "40-character lowercase hex commit SHA",
+            false,
+        ),
+        (
+            "git branch forbidden",
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n[features]\nexplore = [\"dep:ultrastate_sweep\"]\n[dependencies]\nultrastate_sweep = { git = \"https://github.com/ultragraphdb/ultrastate.git\", branch = \"main\", rev = \"0123456789abcdef0123456789abcdef01234567\", optional = true }\n",
+            "forbidden attribute `branch`",
+            false,
+        ),
+        (
+            "git tag forbidden",
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n[features]\nexplore = [\"dep:ultrastate_sweep\"]\n[dependencies]\nultrastate_sweep = { git = \"https://github.com/ultragraphdb/ultrastate.git\", tag = \"v1\", rev = \"0123456789abcdef0123456789abcdef01234567\", optional = true }\n",
+            "forbidden attribute `tag`",
+            false,
+        ),
+    ];
+    for (label, manifest, needle, seed_evil) in cases {
+        let toy = ToyCoreGate::new();
+        toy.put(
+            "crates/ultrastate_sweep/Cargo.toml",
+            "[package]\nname = \"ultrastate_sweep\"\n",
+        );
+        if seed_evil {
+            toy.put(
+                "examples/demo/out/sweep/Cargo.toml",
+                "[package]\nname = \"evil\"\n",
+            );
+        }
+        toy.put("examples/demo/out/lease_core/Cargo.toml", manifest);
+        let (proved, log) = toy.verify();
+        assert!(!proved.is_proved(), "{label}: expected failure");
+        assert!(log.contains(needle), "{label}: `{needle}` not in `{log}`");
     }
 }
 
@@ -222,4 +348,73 @@ fn refuses_build_scripts_proc_macro_and_nonstandard_targets() {
         assert!(!proved.is_proved(), "{label}: expected failure");
         assert!(log.contains(needle), "{label}: `{needle}` not in `{log}`");
     }
+}
+
+#[test]
+fn refuses_extra_sweep_selectors_attributes_and_check_main_bin_path() {
+    let cases = [
+        (
+            "registry attr",
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n[features]\nexplore = [\"dep:ultrastate_sweep\"]\n[dependencies]\nultrastate_sweep = { workspace = true, optional = true, registry = \"evil\" }\n",
+            "forbidden attribute `registry`",
+        ),
+        (
+            "unknown attr features",
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n[features]\nexplore = [\"dep:ultrastate_sweep\"]\n[dependencies]\nultrastate_sweep = { workspace = true, optional = true, features = [\"x\"] }\n",
+            "forbidden attribute `features`",
+        ),
+        (
+            "multiple selectors",
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n[features]\nexplore = [\"dep:ultrastate_sweep\"]\n[dependencies]\nultrastate_sweep = { workspace = true, path = \"../../../../crates/ultrastate_sweep\", optional = true }\n",
+            "only one of `workspace`, `path`, or `git`",
+        ),
+        (
+            "rev without git",
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n[features]\nexplore = [\"dep:ultrastate_sweep\"]\n[dependencies]\nultrastate_sweep = { workspace = true, rev = \"0123456789abcdef0123456789abcdef01234567\", optional = true }\n",
+            "sets `rev` without `git`",
+        ),
+        (
+            "workspace false",
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n[features]\nexplore = [\"dep:ultrastate_sweep\"]\n[dependencies]\nultrastate_sweep = { workspace = false, optional = true }\n",
+            "invalid `workspace` attribute",
+        ),
+        (
+            "nested dep table",
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n[features]\nexplore = [\"dep:ultrastate_sweep\"]\n[dependencies.ultrastate_sweep.sub]\nx = 1\n",
+            "forbidden nested dependency table",
+        ),
+        (
+            "missing local path",
+            "[package]\nname = \"lease_core\"\nedition = \"2021\"\n[features]\nexplore = [\"dep:ultrastate_sweep\"]\n[dependencies]\nultrastate_sweep = { path = \"../../../../crates/no_such_dir\", optional = true }\n",
+            "does not exist",
+        ),
+    ];
+    for (label, manifest, needle) in cases {
+        let toy = ToyCoreGate::new();
+        toy.put(
+            "crates/ultrastate_sweep/Cargo.toml",
+            "[package]\nname = \"ultrastate_sweep\"\n",
+        );
+        toy.put("examples/demo/out/lease_core/Cargo.toml", manifest);
+        let (proved, log) = toy.verify();
+        assert!(!proved.is_proved(), "{label}: expected failure");
+        assert!(log.contains(needle), "{label}: `{needle}` not in `{log}`");
+    }
+    let toy = ToyCoreGate::new();
+    std::fs::remove_file(
+        toy.root()
+            .join("examples/demo/out/lease_core/src/bin/check.rs"),
+    )
+    .unwrap();
+    toy.put(
+        "examples/demo/out/lease_core/src/bin/check/main.rs",
+        "fn main() {}\n",
+    );
+    toy.put(
+        "examples/demo/out/lease_core/Cargo.toml",
+        "[package]\nname = \"lease_core\"\nedition = \"2021\"\n[[bin]]\nname = \"check\"\npath = \"src/bin/check.rs\"\n",
+    );
+    let (proved, log) = toy.verify();
+    assert!(!proved.is_proved());
+    assert!(log.contains("non-standard `[[bin]].path`"), "{log}");
 }

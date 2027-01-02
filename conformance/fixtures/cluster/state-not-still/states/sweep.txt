@@ -1,0 +1,4 @@
+kept=1, visited=1, expanded=1, controls=1, events=0, steps=0, depth=0
+covered: FullIsFull
+not covered: HeardOfFull
+violated: none

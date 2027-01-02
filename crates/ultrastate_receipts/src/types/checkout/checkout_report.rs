@@ -146,6 +146,7 @@ impl Checkout {
         report_proofs(&records, &statuses, &self.root, &mut text, &mut failures);
         self.report_rocq(&mut text, &mut failures)?;
         self.report_cores(&mut text, &mut failures)?;
+        self.report_clusters(&mut text, &mut failures)?;
         text.push_str(&format!(
             "\n{count} of {} receipts are current\n",
             self.rows.len()
@@ -192,6 +193,29 @@ impl Checkout {
                 lines.push(core.summary()?);
             } else {
                 lines.push(format!("check the core again: make {PROVE_ROCQ}"));
+                failures.push(format!("{name} is {status}: make {PROVE_ROCQ}"));
+            }
+            entry(text, status.as_str(), &name, &lines);
+        }
+        Ok(())
+    }
+
+    /// Appends the state of every Rocq cluster receipt to `text`: below a current one its summary,
+    /// below another what differs. One that is not current goes to `failures`.
+    fn report_clusters(
+        &self,
+        text: &mut String,
+        failures: &mut Vec<String>,
+    ) -> Result<(), ReceiptError> {
+        for cluster in self.cluster_receipts() {
+            let name = shown(&cluster.file(), &self.root);
+            let comparison = cluster.compare()?;
+            let status = comparison.status();
+            let mut lines = comparison.problems().to_vec();
+            if status == Status::Current {
+                lines.push(cluster.summary()?);
+            } else {
+                lines.push(format!("check the cluster again: make {PROVE_ROCQ}"));
                 failures.push(format!("{name} is {status}: make {PROVE_ROCQ}"));
             }
             entry(text, status.as_str(), &name, &lines);

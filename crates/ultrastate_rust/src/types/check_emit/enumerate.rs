@@ -234,6 +234,34 @@ fn enum_inductive_expr(
     Ok(body)
 }
 
+pub(super) fn fmt_set_list_expr(expr: &str, lo: i64, hi: i64) -> String {
+    let w = u64::try_from((hi - lo + 1).max(0)).unwrap_or(0);
+    format!(
+        "{{ let bits = {expr}.bits(); let items: Vec<String> = (0_u64..{w}).filter(|i| (u64::from(bits) & (1_u64 << i)) != 0).map(|i| gz({lo} + i64::try_from(i).unwrap_or(0))).collect(); format!(\"[{{}}]\", items.join(\"; \")) }}"
+    )
+}
+
+pub(super) fn fmt_event_arg_expr(expr: &str, dom: &FieldDomain) -> String {
+    match dom {
+        FieldDomain::Set { lo, hi } => {
+            format!(
+                "format!(\"(mem {{}})\", {})",
+                fmt_set_list_expr(expr, *lo, *hi)
+            )
+        }
+        FieldDomain::IntRange { .. }
+        | FieldDomain::Bool
+        | FieldDomain::Enum(_)
+        | FieldDomain::Record(_)
+        | FieldDomain::OptRecord { .. }
+        | FieldDomain::Inductive(_)
+        | FieldDomain::Fun { .. }
+        | FieldDomain::Set2D { .. }
+        | FieldDomain::Seq { .. }
+        | FieldDomain::Table { .. } => fmt_value_expr(expr, dom),
+    }
+}
+
 pub(super) fn fmt_value_expr(expr: &str, dom: &FieldDomain) -> String {
     match dom {
         FieldDomain::IntRange { .. } => format!("gz(i64::from({expr}))"),

@@ -193,26 +193,26 @@ fn core_self_test_strips_preexisting_receipts_and_detects_list_drift() {
         "conformance/fixtures/rocq/lease/rocq/core.receipt.md",
         "stale core receipt\n",
     );
+    let _old_cluster = scratch.put(
+        "conformance/fixtures/rocq/lease/rocq/cluster.receipt.md",
+        "stale cluster receipt\n",
+    );
     let _planted = scratch.put(
         "conformance/fixtures/core/second-instance/rocq/core.txt",
         "crate lease_core\ninstance mkConstants 2 10 3 100\ninstance mkConstants 3 10 3 100\n",
     );
     let (status, report) = run_self_test(scratch.root(), &scratch, Some(&drifted));
     assert_eq!(status, 1, "{report}");
-    assert!(
-        report.contains("self-test: proved: lease\n"),
-        "expected preexisting receipts to be stripped:\n{report}"
-    );
-    assert!(
-        !scratch
-            .root()
-            .join("build/core-self-test/root/second-instance/proof/rocq/core.receipt.md")
-            .exists(),
-        "expected staged case core.receipt.md to be stripped"
-    );
-    let staged_core = scratch
-        .root()
-        .join("build/core-self-test/root/lease/proof/rocq/core.receipt.md");
+    assert!(report.contains("self-test: proved: lease\n"), "{report}");
+    let root_dir = scratch.root().join("build/core-self-test/root");
+    for missing in [
+        "lease/proof/rocq/cluster.receipt.md",
+        "second-instance/proof/rocq/core.receipt.md",
+        "second-instance/proof/rocq/cluster.receipt.md",
+    ] {
+        assert!(!root_dir.join(missing).exists(), "{missing} not stripped");
+    }
+    let staged_core = root_dir.join("lease/proof/rocq/core.receipt.md");
     assert!(
         std::fs::read_to_string(staged_core)
             .unwrap()

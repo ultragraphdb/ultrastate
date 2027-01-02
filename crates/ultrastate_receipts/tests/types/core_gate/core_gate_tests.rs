@@ -220,6 +220,120 @@ fn core_gate_run_returns_exit_status_and_emits_outcomes() {
     );
 }
 
+#[test]
+fn case_shard_allowlist_accepts_positive_digits_and_refuses_extras() {
+    use std::os::unix::fs::PermissionsExt;
+    for (extra_file, expect_ok) in [
+        ("Cases_Tick_1.v", true),
+        ("Cases_Tick_12.v", true),
+        ("Cases_Tick_0.v", false),
+        ("Cases_Tick_01.v", false),
+        ("Cases_Unknown_1.v", false),
+        ("Cases_Tick.vo", false),
+        ("Extra.v", false),
+    ] {
+        let toy = ToyCoreGate::new();
+        let fake_rustc = toy.root().join("fake/rustc_shard.sh");
+        let arms_file = toy.root().join("fake/arms.txt");
+        let script = format!(
+            "#!/bin/sh\n\
+             out=''\nctype=''\nprev=''\n\
+             for a in \"$@\"; do\n\
+               if [ \"$prev\" = \"-o\" ]; then out=\"$a\"; fi\n\
+               if [ \"$prev\" = \"--crate-type\" ]; then ctype=\"$a\"; fi\n\
+               prev=\"$a\"\n\
+             done\n\
+             mkdir -p \"$(dirname \"$out\")\"\n\
+             if [ \"$ctype\" = \"lib\" ]; then echo 'fake-rlib' > \"$out\"; exit 0; fi\n\
+             cat <<'INNER' > \"$out\"\n\
+             #!/bin/sh\n\
+             mkdir -p \"$1\"\n\
+             echo '(* Lib *)' > \"$1/Lib.v\"\n\
+             echo '(* Init *)' > \"$1/Init.v\"\n\
+             while IFS= read -r arm; do [ -n \"$arm\" ] && echo \"(* Cases_$arm *)\" > \"$1/Cases_$arm.v\"; done < '{arms}'\n\
+             echo '(* extra *)' > \"$1/{extra}\"\n\
+             INNER\n\
+             chmod +x \"$out\"\n",
+            arms = arms_file.display(),
+            extra = extra_file
+        );
+        fs::write(&fake_rustc, script).unwrap();
+        let mut perms = fs::metadata(&fake_rustc).unwrap().permissions();
+        perms.set_mode(0o755);
+        fs::set_permissions(&fake_rustc, perms).unwrap();
+        let mut out = Vec::new();
+        let proved = toy
+            .gate()
+            .with_rustc(&fake_rustc)
+            .verify(toy.example(), &mut out)
+            .unwrap();
+        let log = String::from_utf8_lossy(&out);
+        assert_eq!(proved.is_proved(), expect_ok, "{extra_file}: {log}");
+        if !expect_ok {
+            assert!(
+                log.contains(&format!("unexpected file `{extra_file}`")),
+                "{extra_file}: {log}"
+            );
+        }
+    }
+}
+
+#[test]
+fn check_out_rejects_subdir_symlink_and_missing_required() {
+    use std::os::unix::fs::PermissionsExt;
+    for (label, extra_cmd, needle) in [
+        ("subdir", "mkdir -p \"$1/sub\"", "unexpected file `sub`"),
+        (
+            "symlink",
+            "ln -s \"$1/Lib.v\" \"$1/Cases_Tick_1.v\"",
+            "unexpected file `Cases_Tick_1.v`",
+        ),
+        (
+            "missing required",
+            "rm -f \"$1/Init.v\"",
+            "did not emit `Init.v`",
+        ),
+    ] {
+        let toy = ToyCoreGate::new();
+        let fake_rustc = toy.root().join("fake/rustc_checkout.sh");
+        let arms_file = toy.root().join("fake/arms.txt");
+        let script = format!(
+            "#!/bin/sh\n\
+             out=''\nctype=''\nprev=''\n\
+             for a in \"$@\"; do\n\
+               if [ \"$prev\" = \"-o\" ]; then out=\"$a\"; fi\n\
+               if [ \"$prev\" = \"--crate-type\" ]; then ctype=\"$a\"; fi\n\
+               prev=\"$a\"\n\
+             done\n\
+             mkdir -p \"$(dirname \"$out\")\"\n\
+             if [ \"$ctype\" = \"lib\" ]; then echo 'fake-rlib' > \"$out\"; exit 0; fi\n\
+             cat <<'INNER' > \"$out\"\n\
+             #!/bin/sh\n\
+             mkdir -p \"$1\"\n\
+             echo '(* Lib *)' > \"$1/Lib.v\"\n\
+             echo '(* Init *)' > \"$1/Init.v\"\n\
+             while IFS= read -r arm; do [ -n \"$arm\" ] && echo \"(* Cases_$arm *)\" > \"$1/Cases_$arm.v\"; done < '{arms}'\n\
+             {extra_cmd}\n\
+             INNER\n\
+             chmod +x \"$out\"\n",
+            arms = arms_file.display()
+        );
+        fs::write(&fake_rustc, script).unwrap();
+        let mut perms = fs::metadata(&fake_rustc).unwrap().permissions();
+        perms.set_mode(0o755);
+        fs::set_permissions(&fake_rustc, perms).unwrap();
+        let mut out = Vec::new();
+        let proved = toy
+            .gate()
+            .with_rustc(&fake_rustc)
+            .verify(toy.example(), &mut out)
+            .unwrap();
+        let log = String::from_utf8_lossy(&out);
+        assert!(!proved.is_proved(), "{label}: {log}");
+        assert!(log.contains(needle), "{label}: `{needle}` not in `{log}`");
+    }
+}
+
 fn has_pinned_rocq(repo: &Path) -> bool {
     let Ok(pinned) = rocq_pin(repo) else {
         return false;

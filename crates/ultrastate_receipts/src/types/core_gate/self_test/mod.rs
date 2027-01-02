@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 use super::{emit, CoreGate};
 use crate::utils::hash::{files_below, posix_relative};
 use crate::utils::pins::{refused, ROCQ_VERSION};
-use crate::{CoreReceipt, ReceiptError, RocqGate, RocqProof, ROCQ, RUST};
+use crate::{ClusterReceipt, CoreReceipt, ReceiptError, RocqGate, RocqProof, ROCQ, RUST};
 
 const ROCQ_FIXTURES: &str = "conformance/fixtures/rocq";
 const CORE_FIXTURES: &str = "conformance/fixtures/core";
@@ -81,6 +81,11 @@ impl CoreGate {
         copy_dir(&self.root.join(ROCQ_FIXTURES).join(LEASE), &proof)?;
         strip_if_present(&proof.join(RocqProof::FOLDER).join(RocqProof::RECORD))?;
         strip_if_present(&proof.join(CoreReceipt::FOLDER).join(CoreReceipt::RECORD))?;
+        strip_if_present(
+            &proof
+                .join(ClusterReceipt::FOLDER)
+                .join(ClusterReceipt::RECORD),
+        )?;
 
         let holder = CoreReceipt::new(&self.root, &self.root, self.library.as_deref());
         let library = holder.library();
@@ -156,6 +161,11 @@ impl CoreGate {
         copy_dir(&self.root.join(ROCQ_FIXTURES).join(LEASE), &proof)?;
         strip_if_present(&proof.join(RocqProof::FOLDER).join(RocqProof::RECORD))?;
         strip_if_present(&proof.join(CoreReceipt::FOLDER).join(CoreReceipt::RECORD))?;
+        strip_if_present(
+            &proof
+                .join(ClusterReceipt::FOLDER)
+                .join(ClusterReceipt::RECORD),
+        )?;
         write_file(
             &proof.join(RocqProof::FOLDER).join(RocqProof::RECORD),
             &base.rocq_receipt,

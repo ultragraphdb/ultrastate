@@ -14,7 +14,6 @@ use super::parser::parse_print_block;
 use super::tool::{RocqTool, LIB_ORDER};
 use crate::RustGenError;
 
-const PROOF_PREFIX: &str = "Proof.Spec.";
 const ROOT_CANDIDATES: [&str; 12] = [
     "Constants",
     "Node",
@@ -88,6 +87,19 @@ impl WorkDir {
         )?;
         Ok(())
     }
+
+    pub(super) fn compile_exec(
+        &self,
+        tool: &RocqTool,
+        exec_path: &Path,
+    ) -> Result<(), RustGenError> {
+        let exec_dst = self.proof_dir.join("Exec.v");
+        let _bytes = std::fs::copy(exec_path, &exec_dst).map_err(|error| {
+            RustGenError::at(exec_path.display().to_string(), error.to_string())
+        })?;
+        let _out = tool.compile(&self.lib_dir, &self.proof_dir, &exec_dst)?;
+        Ok(())
+    }
 }
 
 impl Drop for WorkDir {
@@ -112,11 +124,20 @@ pub(super) fn locate_spec(rocq_folder: &Path) -> Result<PathBuf, RustGenError> {
     ))
 }
 
-/// Loads all `Proof.Spec.*` definitions transitively reachable from the core root set,
-/// plus `<T>OK` predicates for any discovered record or inductive type `T`.
-pub(super) fn load_reachable(work: &WorkDir, tool: &RocqTool) -> Result<PrintedSpec, RustGenError> {
-    let roots = locate_names(work, tool, &ROOT_CANDIDATES)?;
-    let mut visited = BTreeSet::new();
+/// Loads all definitions transitively reachable from `candidates` in `module` (e.g.
+/// `"Proof.Spec"` or `"Proof.Exec"`), optionally adding `<T>OK` predicates for discovered records
+/// and inductives, and skipping names in `skip`.
+pub(super) fn load_module_reachable(
+    work: &WorkDir,
+    tool: &RocqTool,
+    module: &str,
+    candidates: &[&str],
+    include_ok: bool,
+    skip: &BTreeSet<String>,
+) -> Result<PrintedSpec, RustGenError> {
+    let prefix = format!("{module}.");
+    let roots = locate_names_in(work, tool, module, candidates)?;
+    let mut visited: BTreeSet<String> = skip.clone();
     let mut queue = VecDeque::new();
     for root in roots {
         if visited.insert(root.clone()) {
@@ -126,33 +147,14 @@ pub(super) fn load_reachable(work: &WorkDir, tool: &RocqTool) -> Result<PrintedS
     let mut defs = BTreeMap::new();
     while !queue.is_empty() {
         let wave: Vec<String> = queue.drain(..).collect();
-        let fetched = fetch_wave(work, tool, &wave)?;
+        let fetched = fetch_wave_in(work, tool, module, &wave)?;
         let mut ok_candidates = Vec::new();
         for (short, def) in fetched {
-            let key = match &def {
-                PrintedDef::Record(record) => {
-                    let ok = format!("{}OK", record.name());
-                    if !visited.contains(&ok)
-                        && record.name() != "Constants"
-                        && record.name() != "NodeOut"
-                    {
-                        ok_candidates.push(ok);
-                    }
-                    record.name().to_owned()
-                }
-                PrintedDef::Inductive(ind) => {
-                    let ok = format!("{}OK", ind.name());
-                    if !visited.contains(&ok) && ind.name() != "Event" && ind.name() != "Message" {
-                        ok_candidates.push(ok);
-                    }
-                    ind.name().to_owned()
-                }
-                PrintedDef::Definition { .. } => short,
-            };
+            let key = record_key_and_ok(&def, include_ok, &visited, &mut ok_candidates, short);
             let mut idents = Vec::new();
             def.collect_idents(&mut idents);
             for ident in idents {
-                if let Some(target) = ident.strip_prefix(PROOF_PREFIX) {
+                if let Some(target) = ident.strip_prefix(&prefix) {
                     if !target.is_empty() && visited.insert(target.to_owned()) {
                         queue.push_back(target.to_owned());
                     }
@@ -162,7 +164,7 @@ pub(super) fn load_reachable(work: &WorkDir, tool: &RocqTool) -> Result<PrintedS
         }
         if !ok_candidates.is_empty() {
             let refs: Vec<&str> = ok_candidates.iter().map(String::as_str).collect();
-            for found_ok in locate_names(work, tool, &refs)? {
+            for found_ok in locate_names_in(work, tool, module, &refs)? {
                 if visited.insert(found_ok.clone()) {
                     queue.push_back(found_ok);
                 }
@@ -172,15 +174,66 @@ pub(super) fn load_reachable(work: &WorkDir, tool: &RocqTool) -> Result<PrintedS
     Ok(PrintedSpec::new(defs))
 }
 
-fn locate_names(
+fn record_key_and_ok(
+    def: &PrintedDef,
+    include_ok: bool,
+    visited: &BTreeSet<String>,
+    ok_candidates: &mut Vec<String>,
+    short: String,
+) -> String {
+    match def {
+        PrintedDef::Record(record) => {
+            if include_ok {
+                let ok = format!("{}OK", record.name());
+                if !visited.contains(&ok)
+                    && record.name() != "Constants"
+                    && record.name() != "NodeOut"
+                {
+                    ok_candidates.push(ok);
+                }
+            }
+            record.name().to_owned()
+        }
+        PrintedDef::Inductive(ind) => {
+            if include_ok {
+                let ok = format!("{}OK", ind.name());
+                if !visited.contains(&ok) && ind.name() != "Event" && ind.name() != "Message" {
+                    ok_candidates.push(ok);
+                }
+            }
+            ind.name().to_owned()
+        }
+        PrintedDef::Definition { .. } => short,
+    }
+}
+
+/// Loads all `Proof.Spec.*` definitions transitively reachable from the core root set,
+/// plus `<T>OK` predicates for any discovered record or inductive type `T`.
+pub(super) fn load_reachable(work: &WorkDir, tool: &RocqTool) -> Result<PrintedSpec, RustGenError> {
+    load_module_reachable(
+        work,
+        tool,
+        "Proof.Spec",
+        &ROOT_CANDIDATES,
+        true,
+        &BTreeSet::new(),
+    )
+}
+
+pub(super) fn locate_names_in(
     work: &WorkDir,
     tool: &RocqTool,
+    module: &str,
     candidates: &[&str],
 ) -> Result<Vec<String>, RustGenError> {
-    let mut script = String::from("Require Proof.Spec.\n");
+    if candidates.is_empty() {
+        return Ok(Vec::new());
+    }
+    let prefix = format!("{module}.");
+    let mut script = format!("Require {module}.\n");
     for name in candidates {
         script.push_str(&format!(
-            "Goal True. idtac \"===LOC {name}===\". Abort.\nLocate Proof.Spec.{name}.\n"
+            "Goal True. idtac \"===LOC {name}===\". Abort.\nLocate {prefix}{name}.\n"
         ));
     }
     script.push_str("Goal True. idtac \"===LOC_END===\". Abort.\n");
@@ -200,7 +253,7 @@ fn locate_names(
         } else if trimmed == "===LOC_END===" {
             current = None;
         } else if let Some(name) = current {
-            let qualified = format!("{PROOF_PREFIX}{name}");
+            let qualified = format!("{prefix}{name}");
             let is_match = [
                 "Constant ",
                 "Inductive ",
@@ -222,20 +275,22 @@ fn locate_names(
     Ok(found)
 }
 
-fn fetch_wave(
+fn fetch_wave_in(
     work: &WorkDir,
     tool: &RocqTool,
+    module: &str,
     wave: &[String],
 ) -> Result<Vec<(String, PrintedDef)>, RustGenError> {
-    let mut script = String::from(
-        "Require Proof.Spec.\n\
+    let prefix = format!("{module}.");
+    let mut script = format!(
+        "Require {module}.\n\
          Set Printing All.\n\
          Set Printing Fully Qualified.\n\
          Set Printing Depth 100000.\n\
-         Set Printing Width 10000.\n",
+         Set Printing Width 10000.\n"
     );
     for name in wave {
-        let qname = format!("{PROOF_PREFIX}{name}");
+        let qname = format!("{prefix}{name}");
         script.push_str(&format!(
             "Goal True. idtac \"===ABOUT {name}===\". Abort.\nAbout {qname}.\n\
              Goal True. idtac \"===PRINT {name}===\". Abort.\nPrint {qname}.\n\
@@ -258,13 +313,13 @@ fn fetch_wave(
             &format!("===PRINT {name}==="),
             &format!("===END {name}==="),
         )?;
-        if is_opaque(name, about) {
+        if is_opaque(&prefix, name, about) {
             return Err(RustGenError::at(
                 name.clone(),
                 "an opaque definition has no Rust counterpart",
             ));
         }
-        let qname = format!("{PROOF_PREFIX}{name}");
+        let qname = format!("{prefix}{name}");
         let def = parse_print_block(&qname, print)?;
         results.push((name.clone(), def));
     }
@@ -283,8 +338,8 @@ fn extract_section<'a>(stdout: &'a str, start: &str, end: &str) -> Result<&'a st
     Ok(tail[..to].trim())
 }
 
-fn is_opaque(short: &str, about: &str) -> bool {
-    let qualified = format!("{PROOF_PREFIX}{short} is opaque");
+fn is_opaque(prefix: &str, short: &str, about: &str) -> bool {
+    let qualified = format!("{prefix}{short} is opaque");
     let unqualified = format!("{short} is opaque");
     about.lines().any(|line| {
         let trimmed = line.trim();

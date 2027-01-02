@@ -135,8 +135,11 @@ Ltac key_value :=
   first [ apply bools_in
         | apply zr_in; lia
         | simpl; rewrite zr_in; lia
+        | cbn [In]; rewrite ?zr_in; lia
         | apply tables_in; let x := fresh "x" in let Hx := fresh in intros x Hx; apply zr_in in Hx; key_at x; key_value
         | apply table_in; [ assumption | let x := fresh "x" in let Hx := fresh in intros x Hx; key_at x; key_value ]
+        | match goal with H : length ?v = length (zr _ _) |- In ?v (tables (length (zr _ _)) _) =>
+            rewrite <- H; apply tables_all; let x := fresh "x" in let Hx := fresh in intros x Hx; key_at x; key_value end
         | apply seqs_in; [ first [ assumption | lia ]
                          | let x := fresh "x" in let Hx := fresh in intros x Hx; key_at x; key_value ]
         | solve [ match goal with |- In ?v _ => destruct v; simpl; tauto end ]
@@ -195,3 +198,72 @@ Ltac same_script :=
   first [ reflexivity | discriminate H | cover_facts; subst; reflexivity
         | injection H as; subst;
           repeat match goal with |- context [?f ?x ?x] => rewrite (same_refl f x) end; reflexivity ].
+
+(* Intensional equality for subsets generated from a duplicate-free list via `UltraState.Finite.mem`:
+   avoids functional extensionality when closing `Cover_<Arm>` on `Set`-typed event arguments. *)
+Fixpoint subseq_of (k l : list Z) : bool :=
+  match l with
+  | [] => match k with [] => true | _ => false end
+  | a :: l' =>
+      match k with
+      | b :: k' => if Z.eqb a b then subseq_of k' l' else subseq_of k l'
+      | [] => true
+      end
+  end.
+
+Lemma subseq_of_nil : forall l, subseq_of [] l = true.
+Proof. intros []; reflexivity. Qed.
+
+Lemma subseq_of_subsets : forall l k, subseq_of k l = true -> In k (subsets l).
+Proof.
+  induction l as [|a l IH]; intros k H; simpl in *.
+  - destruct k; [left; reflexivity | discriminate].
+  - apply in_app_iff. destruct k as [|b k'].
+    + left. apply IH, subseq_of_nil.
+    + destruct (Z.eqb a b) eqn:E.
+      * apply Z.eqb_eq in E; subst. right. apply in_map, IH, H.
+      * left. apply IH, H.
+Qed.
+
+Lemma subset_of_subseq : forall l k, subseq_of k l = true -> SubsetOf l (mem k).
+Proof. intros l k H. exists k. split; [apply subseq_of_subsets, H | reflexivity]. Qed.
+
+Lemma mem_false_not_in : forall l k a, ~ In a l -> In k (subsets l) -> mem k a = false.
+Proof.
+  intros l k a Hna Hk. destruct (mem k a) eqn:E; [|reflexivity].
+  apply existsb_exists in E. destruct E as [y [Hy Ey]].
+  apply Z.eqb_eq in Ey; subst. exfalso; apply Hna.
+  exact (subsets_incl l k Hk _ Hy).
+Qed.
+
+Lemma subsets_mem_ext : forall l k1 k2, NoDup l -> In k1 (subsets l) -> In k2 (subsets l) ->
+  (forall x, In x l -> mem k1 x = mem k2 x) -> k1 = k2.
+Proof.
+  induction l as [|a l IH]; intros k1 k2 Hnd H1 H2 Heq.
+  - destruct H1 as [<-|[]]. destruct H2 as [<-|[]]. reflexivity.
+  - inversion Hnd as [|? ? Hna Hnd']; subst.
+    simpl in H1, H2. apply in_app_iff in H1; apply in_app_iff in H2.
+    assert (Ha : mem k1 a = mem k2 a) by (apply Heq; left; reflexivity).
+    destruct H1 as [H1|H1]; destruct H2 as [H2|H2].
+    + apply IH; [exact Hnd' | exact H1 | exact H2 | intros x Hx; apply Heq; right; exact Hx].
+    + apply in_map_iff in H2. destruct H2 as [j2 [<- Hj2]].
+      rewrite (mem_false_not_in l k1 a Hna H1) in Ha.
+      unfold mem in Ha. simpl in Ha. rewrite Z.eqb_refl in Ha. simpl in Ha. discriminate.
+    + apply in_map_iff in H1. destruct H1 as [j1 [<- Hj1]].
+      rewrite (mem_false_not_in l k2 a Hna H2) in Ha.
+      unfold mem in Ha. simpl in Ha. rewrite Z.eqb_refl in Ha. simpl in Ha. discriminate.
+    + apply in_map_iff in H1. apply in_map_iff in H2.
+      destruct H1 as [j1 [<- Hj1]]. destruct H2 as [j2 [<- Hj2]].
+      f_equal. apply IH; [exact Hnd' | exact Hj1 | exact Hj2|].
+      intros x Hx. specialize (Heq x (or_intror Hx)).
+      unfold mem in Heq. simpl in Heq.
+      assert (Hne : (x =? a) = false) by (apply Z.eqb_neq; intro E; subst; exact (Hna Hx)).
+      rewrite Hne in Heq. simpl in Heq. exact Heq.
+Qed.
+
+Lemma subset_of_ext : forall l f g, NoDup l -> SubsetOf l f -> SubsetOf l g ->
+  (forall x, In x l -> f x = g x) -> f = g.
+Proof.
+  intros l f g Hnd [k1 [Hk1 ->]] [k2 [Hk2 ->]] Heq.
+  f_equal. apply (subsets_mem_ext l k1 k2 Hnd Hk1 Hk2 Heq).
+Qed.

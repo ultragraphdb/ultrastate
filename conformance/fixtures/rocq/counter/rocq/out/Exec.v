@@ -247,4 +247,102 @@ Proof.
   apply FullIsFull_ok. apply Hall. exact HX.
 Qed.
 
+(* Decides whether every offered event that leaves the node and network unchanged keeps every history. *)
+Definition still_at (p : Z) (e : Event) (sx : StateX) : bool :=
+  let r := Step (nodesX sx p) e in
+  negb (Node_eqb (node r) (nodesX sx p) &&
+        forallb (fun m => existsb (Message_eqb m) (netX sx)) (out r)) ||
+  ((let new_ := match e with
+| Tell _ => if count (nodesX sx p) =? Max then fullX sx ++ [p] else fullX sx
+| _ => fullX sx
+end in forallb (fun y => existsb (Z.eqb y) (fullX sx)) new_ && forallb (fun y => existsb (Z.eqb y) new_) (fullX sx))).
+
+Definition stillX (sx : StateX) : bool :=
+  forallb (fun p =>
+    forallb (fun e => still_at p e sx) local_events &&
+    forallb (fun m => if to_of m =? p then still_at p (of_message m) sx else true) (netX sx))
+    (members N).
+
+Theorem stillX_ok : forall sx, stillX sx = true ->
+  forall p e, Member N p ->
+    (LocalEventOK e \/ exists m, In m (netX sx) /\ to_of m = p /\ e = of_message m) ->
+    let r := Step (nodesX sx p) e in
+    NodeEq (node r) (nodesX sx p) ->
+    (forall m, In m (out r) -> In m (netX sx)) ->
+    forall x, full (den sx) x <-> (match e with
+| Tell _ => if count (nodes (den sx) p) =? Max then full (den sx) x \/ x = p else full (den sx) x
+| _ => full (den sx) x
+end).
+Proof.
+  intros sx Hstill p e Hp He r Hnode Hnet.
+  unfold stillX in Hstill. rewrite forallb_forall in Hstill.
+  specialize (Hstill p (proj2 (members_in N p) Hp)).
+  apply andb_true_iff in Hstill. destruct Hstill as [Hloc Hmsg].
+  assert (Hat : still_at p e sx = true).
+  { destruct He as [He|[m [Hm [Hto ->]]]].
+    - rewrite forallb_forall in Hloc. apply Hloc. apply local_events_ok, He.
+    - rewrite forallb_forall in Hmsg. specialize (Hmsg m Hm).
+      rewrite (proj2 (Z.eqb_eq _ _) Hto) in Hmsg. exact Hmsg. }
+  unfold still_at in Hat. fold r in Hat.
+  assert (Hquiet : Node_eqb (node r) (nodesX sx p) &&
+                   forallb (fun m => existsb (Message_eqb m) (netX sx)) (out r) = true).
+  { apply andb_true_iff. split.
+    - apply NodeEq_ok. exact Hnode.
+    - rewrite forallb_forall. intros m Hm. apply existsb_exists.
+      exists m. split; [apply Hnet, Hm | apply Message_eqb_ok; reflexivity]. }
+  rewrite Hquiet in Hat. simpl in Hat.
+  repeat match goal with H : _ && _ = true |- _ => apply andb_true_iff in H; destruct H end.
+  conjuncts; intros;
+    repeat match goal with
+    | H : forallb _ _ = true |- _ => rewrite forallb_forall in H
+    end;
+    repeat match goal with
+    | H : forall _, In _ _ -> _ |- _ =>
+        specialize (H _ ltac:(first [ apply members_in; assumption | apply zr_in; lia ]))
+    end;
+    first
+      [ reflexivity
+      | match goal with
+        | H : ?f ?a ?b = true |- ?a' = ?b' =>
+            first
+              [ apply Z.eqb_eq in H; exact H
+              | apply Bool.eqb_prop in H; exact H
+              | let D := fresh in
+                assert (D : decides (a = b) (f a b)) by
+                  (repeat first [ equal | exact (iff_sym (Z.eqb_eq _ _)) | apply d_list | apply d_pair ]);
+                apply D in H; exact H ]
+        end
+      | match goal with
+        | HL : forall _, In _ ?new_ -> existsb _ ?old_ = true,
+          HR : forall _, In _ ?old_ -> existsb _ ?new_ = true |- _ =>
+            assert (Hsame : forall y, In y new_ <-> In y old_);
+            [ intro y; split; intro Hy;
+              [ specialize (HL y Hy); apply existsb_exists in HL;
+                destruct HL as [? [? Heq]];
+                first
+                  [ apply Z.eqb_eq in Heq; subst
+                  | apply Bool.eqb_prop in Heq; subst
+                  | match type of Heq with ?f ?a ?b = true =>
+                      let D := fresh in
+                      assert (D : decides (a = b) (f a b)) by
+                        (repeat first [ equal | exact (iff_sym (Z.eqb_eq _ _)) | apply d_list | apply d_pair ]);
+                      apply D in Heq; subst
+                    end ]; assumption
+              | specialize (HR y Hy); apply existsb_exists in HR;
+                destruct HR as [? [? Heq]];
+                first
+                  [ apply Z.eqb_eq in Heq; subst
+                  | apply Bool.eqb_prop in Heq; subst
+                  | match type of Heq with ?f ?a ?b = true =>
+                      let D := fresh in
+                      assert (D : decides (a = b) (f a b)) by
+                        (repeat first [ equal | exact (iff_sym (Z.eqb_eq _ _)) | apply d_list | apply d_pair ]);
+                      apply D in Heq; subst
+                    end ]; assumption ]
+            | specialize (Hsame x); destruct e; simpl in *; split_cases;
+              repeat rewrite in_app_iff in Hsame; simpl in Hsame;
+              (split; intro Hx; [ apply Hsame in Hx; intuition congruence | apply Hsame; intuition congruence ]) ]
+        end ].
+Qed.
+
 End Exec.

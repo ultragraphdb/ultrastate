@@ -21,9 +21,9 @@ std::process::exit(1);
 }
 write_file(&dir.join("Lib.v"), &emit_lib_v());
 write_file(&dir.join("Init.v"), &emit_init_v());
-    write_file(&dir.join("Cases_Tick.v"), &emit_cases_tick());
-    write_file(&dir.join("Cases_Acquire.v"), &emit_cases_acquire());
-    write_file(&dir.join("Cases_Release.v"), &emit_cases_release());
+    emit_cases_tick(dir);
+    emit_cases_acquire(dir);
+    emit_cases_release(dir);
 }
 
 fn write_file(path: &Path, text: &str) {
@@ -128,6 +128,94 @@ fn append_list_and_table_checks(checks: &mut Vec<String>) {
     checks.push(format!("list_eqb Z.eqb (map (upd (fun x => x + 10) 2 99) (zr 1 3)) {}", glist_z(&upd_tab)));
 }
 
+type InternedPlainRows = (Vec<(String, String)>, Vec<(String, String)>, Vec<String>);
+
+fn intern_term(table: &mut std::collections::HashMap<String, usize>, defs: &mut Vec<(String, String)>, prefix: &str, ty: &str, expr: String) -> String {
+if let Some(id) = table.get(&expr) {
+return format!("{prefix}{id}");
+}
+let id = defs.len();
+let name = format!("{prefix}{id}");
+defs.push((format!("{name} : {ty}"), expr.clone()));
+let _prev = table.insert(expr, id);
+name
+}
+
+fn intern_plain_rows(cases: &[(String, String, String)]) -> InternedPlainRows {
+let mut ntab = std::collections::HashMap::new();
+let mut otab = std::collections::HashMap::new();
+let mut ndefs = Vec::new();
+let mut odefs = Vec::new();
+let mut rows = Vec::with_capacity(cases.len());
+for (ns, es, os) in cases {
+let nr = intern_term(&mut ntab, &mut ndefs, "n", "Node", ns.clone());
+let or = intern_term(&mut otab, &mut odefs, "o", "NodeOut", os.clone());
+rows.push(format!("(({nr}, {es}), {or})"));
+}
+(ndefs, odefs, rows)
+}
+
+fn write_plain_cases_arm(out_dir: &std::path::Path, arm: &str, cases: &[(String, String, String)]) {
+if cases.len() <= CHUNK_SIZE {
+let (ndefs, odefs, rows) = intern_plain_rows(cases);
+let mut v = format!(
+"From Stdlib Require Import ZArith List Bool.\n\
+From Proof Require Import Spec Names.\n\
+Import ListNotations.\n\
+Open Scope Z_scope.\n\
+Local Instance _inst : Constants := {SPEC_INSTANCE}.\n\n"
+);
+for (sig, expr) in ndefs.into_iter().chain(odefs) {
+v.push_str(&format!("Local Definition {sig} := {expr}.\n"));
+}
+v.push_str(&format!("Definition cases_{arm} : list ((Node * Event) * NodeOut) := [\n  {}\n].\n\n", rows.join(";\n  ")));
+v.push_str(&format!("Definition cases_{arm}_count : nat := length cases_{arm}.\n"));
+v.push_str(&format!("Lemma check_{arm}_all : forallb check_{arm} cases_{arm} = true.\nProof. vm_compute. reflexivity. Qed.\n"));
+write_file(&out_dir.join(format!("Cases_{arm}.v")), &v);
+return;
+}
+let mut imports = Vec::new();
+let mut shard_lists = Vec::new();
+let mut shard_checks = Vec::new();
+for (idx, chunk) in cases.chunks(CHUNK_SIZE).enumerate() {
+let k = idx + 1;
+let mod_name = format!("Cases_{arm}_{k}");
+let (ndefs, odefs, rows) = intern_plain_rows(chunk);
+let mut sv = format!(
+"From Stdlib Require Import ZArith List Bool.\n\
+From Proof Require Import Spec Names.\n\
+Import ListNotations.\n\
+Open Scope Z_scope.\n\
+Local Instance _inst : Constants := {SPEC_INSTANCE}.\n\n"
+);
+for (sig, expr) in ndefs.into_iter().chain(odefs) {
+sv.push_str(&format!("Local Definition {sig} := {expr}.\n"));
+}
+sv.push_str(&format!("Definition cases_{arm}_{k} : list ((Node * Event) * NodeOut) := [\n  {}\n].\n\n", rows.join(";\n  ")));
+sv.push_str(&format!("Lemma check_{arm}_{k} : forallb check_{arm} cases_{arm}_{k} = true.\nProof. vm_compute. reflexivity. Qed.\n"));
+write_file(&out_dir.join(format!("{mod_name}.v")), &sv);
+imports.push(mod_name.clone());
+shard_lists.push(format!("{mod_name}.cases_{arm}_{k}"));
+shard_checks.push(format!("{mod_name}.check_{arm}_{k}"));
+}
+let v = format!(
+"From Stdlib Require Import ZArith List Bool.\n\
+From Proof Require Import Spec Names.\n\
+From Proof Require Import {}.\n\
+Import ListNotations.\n\
+Open Scope Z_scope.\n\
+Local Instance _inst : Constants := {SPEC_INSTANCE}.\n\n\
+Definition cases_{arm} : list ((Node * Event) * NodeOut) :=\n  {}.\n\
+Definition cases_{arm}_count : nat := length cases_{arm}.\n\
+Lemma check_{arm}_all : forallb check_{arm} cases_{arm} = true.\n\
+Proof. unfold cases_{arm}. repeat rewrite forallb_app. rewrite {}. reflexivity. Qed.\n",
+imports.join(" "),
+shard_lists.join(" ++ "),
+shard_checks.join(", ")
+);
+write_file(&out_dir.join(format!("Cases_{arm}.v")), &v);
+}
+
 const SPEC_INSTANCE: &str = "mkConstants 2 10 3 100";
 
 fn fmt_grant(v: lease_core::Grant) -> String {
@@ -167,8 +255,8 @@ entries.join(";\n  ")
 )
 }
 
-fn emit_cases_tick() -> String {
-let mut cases: Vec<String> = Vec::new();
+fn emit_cases_tick(out_dir: &std::path::Path) {
+let mut cases: Vec<(String, String, String)> = Vec::new();
     for n_now in [0_i8, 1_i8, 2_i8, 3_i8, 4_i8, 5_i8, 6_i8, 7_i8, 8_i8, 9_i8, 10_i8, 11_i8, 12_i8, 13_i8, 14_i8, 15_i8, 16_i8, 17_i8, 18_i8, 19_i8, 20_i8, 21_i8, 22_i8, 23_i8, 24_i8, 25_i8, 26_i8, 27_i8, 28_i8, 29_i8, 30_i8, 31_i8, 32_i8, 33_i8, 34_i8, 35_i8, 36_i8, 37_i8, 38_i8, 39_i8, 40_i8, 41_i8, 42_i8, 43_i8, 44_i8, 45_i8, 46_i8, 47_i8, 48_i8, 49_i8, 50_i8, 51_i8, 52_i8, 53_i8, 54_i8, 55_i8, 56_i8, 57_i8, 58_i8, 59_i8, 60_i8, 61_i8, 62_i8, 63_i8, 64_i8, 65_i8, 66_i8, 67_i8, 68_i8, 69_i8, 70_i8, 71_i8, 72_i8, 73_i8, 74_i8, 75_i8, 76_i8, 77_i8, 78_i8, 79_i8, 80_i8, 81_i8, 82_i8, 83_i8, 84_i8, 85_i8, 86_i8, 87_i8, 88_i8, 89_i8, 90_i8, 91_i8, 92_i8, 93_i8, 94_i8, 95_i8, 96_i8, 97_i8, 98_i8, 99_i8, 100_i8] {
         for e_time in [0_i8, 1_i8, 2_i8, 3_i8, 4_i8, 5_i8, 6_i8, 7_i8, 8_i8, 9_i8, 10_i8, 11_i8, 12_i8, 13_i8, 14_i8, 15_i8, 16_i8, 17_i8, 18_i8, 19_i8, 20_i8, 21_i8, 22_i8, 23_i8, 24_i8, 25_i8, 26_i8, 27_i8, 28_i8, 29_i8, 30_i8, 31_i8, 32_i8, 33_i8, 34_i8, 35_i8, 36_i8, 37_i8, 38_i8, 39_i8, 40_i8, 41_i8, 42_i8, 43_i8, 44_i8, 45_i8, 46_i8, 47_i8, 48_i8, 49_i8, 50_i8, 51_i8, 52_i8, 53_i8, 54_i8, 55_i8, 56_i8, 57_i8, 58_i8, 59_i8, 60_i8, 61_i8, 62_i8, 63_i8, 64_i8, 65_i8, 66_i8, 67_i8, 68_i8, 69_i8, 70_i8, 71_i8, 72_i8, 73_i8, 74_i8, 75_i8, 76_i8, 77_i8, 78_i8, 79_i8, 80_i8, 81_i8, 82_i8, 83_i8, 84_i8, 85_i8, 86_i8, 87_i8, 88_i8, 89_i8, 90_i8, 91_i8, 92_i8, 93_i8, 94_i8, 95_i8, 96_i8, 97_i8, 98_i8, 99_i8, 100_i8] {
             for fill_idx in 0usize..2 {
@@ -177,40 +265,15 @@ let mut cases: Vec<String> = Vec::new();
                 let Some(node) = lease_core::Node::try_new(n_now, n_holder, n_deadline) else { continue; };
                 let Some(ev) = lease_core::Event::tick(e_time) else { continue; };
                 let res = lease_core::step(node, ev);
-                cases.push(format!("(({}, {}), {})", fmt_node(node), fmt_event(ev), fmt_node_out(res)));
+                cases.push((fmt_node(node), fmt_event(ev), fmt_node_out(res)));
             }
         }
     }
-    let mut v = format!(
-"From Stdlib Require Import ZArith List Bool.\n\
-From Proof Require Import Spec Names.\n\
-Import ListNotations.\n\
-Open Scope Z_scope.\n\
-Local Instance _inst : Constants := {SPEC_INSTANCE}.\n\n"
-);
-let mut chunk_names: Vec<String> = Vec::new();
-let mut lemma_names: Vec<String> = Vec::new();
-for (idx, chunk) in cases.chunks(CHUNK_SIZE).enumerate() {
-let name = format!("cases_Tick_{idx}");
-let lemma = format!("check_Tick_{idx}");
-v.push_str(&format!("Definition {name} : list ((Node * Event) * NodeOut) := [\n  {}\n].\n\n", chunk.join(";\n  ")));
-v.push_str(&format!("Lemma {lemma} : forallb check_Tick {name} = true.\nProof. vm_compute. reflexivity. Qed.\n\n"));
-chunk_names.push(name);
-lemma_names.push(lemma);
-}
-v.push_str(&format!("Definition cases_Tick : list ((Node * Event) * NodeOut) := {}.\n", if chunk_names.is_empty() { "[]".to_owned() } else { chunk_names.join(" ++ ") }));
-v.push_str("Definition cases_Tick_count : nat := length cases_Tick.\n");
-if lemma_names.is_empty() {
-v.push_str("Lemma check_Tick_all : forallb check_Tick cases_Tick = true.\nProof. reflexivity. Qed.\n");
-} else {
-let rw = lemma_names.join(", ");
-v.push_str(&format!("Lemma check_Tick_all : forallb check_Tick cases_Tick = true.\nProof. unfold cases_Tick. repeat rewrite forallb_app. rewrite {rw}. reflexivity. Qed.\n"));
-}
-v
+    write_plain_cases_arm(out_dir, "Tick", &cases);
 }
 
-fn emit_cases_acquire() -> String {
-let mut cases: Vec<String> = Vec::new();
+fn emit_cases_acquire(out_dir: &std::path::Path) {
+let mut cases: Vec<(String, String, String)> = Vec::new();
     for n_now in [0_i8, 1_i8, 2_i8, 3_i8, 4_i8, 5_i8, 6_i8, 7_i8, 8_i8, 9_i8, 10_i8, 11_i8, 12_i8, 13_i8, 14_i8, 15_i8, 16_i8, 17_i8, 18_i8, 19_i8, 20_i8, 21_i8, 22_i8, 23_i8, 24_i8, 25_i8, 26_i8, 27_i8, 28_i8, 29_i8, 30_i8, 31_i8, 32_i8, 33_i8, 34_i8, 35_i8, 36_i8, 37_i8, 38_i8, 39_i8, 40_i8, 41_i8, 42_i8, 43_i8, 44_i8, 45_i8, 46_i8, 47_i8, 48_i8, 49_i8, 50_i8, 51_i8, 52_i8, 53_i8, 54_i8, 55_i8, 56_i8, 57_i8, 58_i8, 59_i8, 60_i8, 61_i8, 62_i8, 63_i8, 64_i8, 65_i8, 66_i8, 67_i8, 68_i8, 69_i8, 70_i8, 71_i8, 72_i8, 73_i8, 74_i8, 75_i8, 76_i8, 77_i8, 78_i8, 79_i8, 80_i8, 81_i8, 82_i8, 83_i8, 84_i8, 85_i8, 86_i8, 87_i8, 88_i8, 89_i8, 90_i8, 91_i8, 92_i8, 93_i8, 94_i8, 95_i8, 96_i8, 97_i8, 98_i8, 99_i8, 100_i8] {
         for n_holder in [-1_i8, 0_i8, 1_i8] {
             for n_deadline in [0_i8, 1_i8, 2_i8, 3_i8, 4_i8, 5_i8, 6_i8, 7_i8, 8_i8, 9_i8, 10_i8, 11_i8, 12_i8, 13_i8, 14_i8, 15_i8, 16_i8, 17_i8, 18_i8, 19_i8, 20_i8, 21_i8, 22_i8, 23_i8, 24_i8, 25_i8, 26_i8, 27_i8, 28_i8, 29_i8, 30_i8, 31_i8, 32_i8, 33_i8, 34_i8, 35_i8, 36_i8, 37_i8, 38_i8, 39_i8, 40_i8, 41_i8, 42_i8, 43_i8, 44_i8, 45_i8, 46_i8, 47_i8, 48_i8, 49_i8, 50_i8, 51_i8, 52_i8, 53_i8, 54_i8, 55_i8, 56_i8, 57_i8, 58_i8, 59_i8, 60_i8, 61_i8, 62_i8, 63_i8, 64_i8, 65_i8, 66_i8, 67_i8, 68_i8, 69_i8, 70_i8, 71_i8, 72_i8, 73_i8, 74_i8, 75_i8, 76_i8, 77_i8, 78_i8, 79_i8, 80_i8, 81_i8, 82_i8, 83_i8, 84_i8, 85_i8, 86_i8, 87_i8, 88_i8, 89_i8, 90_i8, 91_i8, 92_i8, 93_i8, 94_i8, 95_i8, 96_i8, 97_i8, 98_i8, 99_i8, 100_i8, 101_i8, 102_i8, 103_i8, 104_i8, 105_i8, 106_i8, 107_i8, 108_i8, 109_i8, 110_i8] {
@@ -219,42 +282,17 @@ let mut cases: Vec<String> = Vec::new();
                         let Some(node) = lease_core::Node::try_new(n_now, n_holder, n_deadline) else { continue; };
                         let Some(ev) = lease_core::Event::acquire(e_client) else { continue; };
                         let res = lease_core::step(node, ev);
-                        cases.push(format!("(({}, {}), {})", fmt_node(node), fmt_event(ev), fmt_node_out(res)));
+                        cases.push((fmt_node(node), fmt_event(ev), fmt_node_out(res)));
                     }
                 }
             }
         }
     }
-    let mut v = format!(
-"From Stdlib Require Import ZArith List Bool.\n\
-From Proof Require Import Spec Names.\n\
-Import ListNotations.\n\
-Open Scope Z_scope.\n\
-Local Instance _inst : Constants := {SPEC_INSTANCE}.\n\n"
-);
-let mut chunk_names: Vec<String> = Vec::new();
-let mut lemma_names: Vec<String> = Vec::new();
-for (idx, chunk) in cases.chunks(CHUNK_SIZE).enumerate() {
-let name = format!("cases_Acquire_{idx}");
-let lemma = format!("check_Acquire_{idx}");
-v.push_str(&format!("Definition {name} : list ((Node * Event) * NodeOut) := [\n  {}\n].\n\n", chunk.join(";\n  ")));
-v.push_str(&format!("Lemma {lemma} : forallb check_Acquire {name} = true.\nProof. vm_compute. reflexivity. Qed.\n\n"));
-chunk_names.push(name);
-lemma_names.push(lemma);
-}
-v.push_str(&format!("Definition cases_Acquire : list ((Node * Event) * NodeOut) := {}.\n", if chunk_names.is_empty() { "[]".to_owned() } else { chunk_names.join(" ++ ") }));
-v.push_str("Definition cases_Acquire_count : nat := length cases_Acquire.\n");
-if lemma_names.is_empty() {
-v.push_str("Lemma check_Acquire_all : forallb check_Acquire cases_Acquire = true.\nProof. reflexivity. Qed.\n");
-} else {
-let rw = lemma_names.join(", ");
-v.push_str(&format!("Lemma check_Acquire_all : forallb check_Acquire cases_Acquire = true.\nProof. unfold cases_Acquire. repeat rewrite forallb_app. rewrite {rw}. reflexivity. Qed.\n"));
-}
-v
+    write_plain_cases_arm(out_dir, "Acquire", &cases);
 }
 
-fn emit_cases_release() -> String {
-let mut cases: Vec<String> = Vec::new();
+fn emit_cases_release(out_dir: &std::path::Path) {
+let mut cases: Vec<(String, String, String)> = Vec::new();
     for n_holder in [-1_i8, 0_i8, 1_i8] {
         for e_client in [0_i8, 1_i8] {
             for fill_idx in 0usize..1 {
@@ -263,35 +301,10 @@ let mut cases: Vec<String> = Vec::new();
                 let Some(node) = lease_core::Node::try_new(n_now, n_holder, n_deadline) else { continue; };
                 let Some(ev) = lease_core::Event::release(e_client) else { continue; };
                 let res = lease_core::step(node, ev);
-                cases.push(format!("(({}, {}), {})", fmt_node(node), fmt_event(ev), fmt_node_out(res)));
+                cases.push((fmt_node(node), fmt_event(ev), fmt_node_out(res)));
             }
         }
     }
-    let mut v = format!(
-"From Stdlib Require Import ZArith List Bool.\n\
-From Proof Require Import Spec Names.\n\
-Import ListNotations.\n\
-Open Scope Z_scope.\n\
-Local Instance _inst : Constants := {SPEC_INSTANCE}.\n\n"
-);
-let mut chunk_names: Vec<String> = Vec::new();
-let mut lemma_names: Vec<String> = Vec::new();
-for (idx, chunk) in cases.chunks(CHUNK_SIZE).enumerate() {
-let name = format!("cases_Release_{idx}");
-let lemma = format!("check_Release_{idx}");
-v.push_str(&format!("Definition {name} : list ((Node * Event) * NodeOut) := [\n  {}\n].\n\n", chunk.join(";\n  ")));
-v.push_str(&format!("Lemma {lemma} : forallb check_Release {name} = true.\nProof. vm_compute. reflexivity. Qed.\n\n"));
-chunk_names.push(name);
-lemma_names.push(lemma);
-}
-v.push_str(&format!("Definition cases_Release : list ((Node * Event) * NodeOut) := {}.\n", if chunk_names.is_empty() { "[]".to_owned() } else { chunk_names.join(" ++ ") }));
-v.push_str("Definition cases_Release_count : nat := length cases_Release.\n");
-if lemma_names.is_empty() {
-v.push_str("Lemma check_Release_all : forallb check_Release cases_Release = true.\nProof. reflexivity. Qed.\n");
-} else {
-let rw = lemma_names.join(", ");
-v.push_str(&format!("Lemma check_Release_all : forallb check_Release cases_Release = true.\nProof. unfold cases_Release. repeat rewrite forallb_app. rewrite {rw}. reflexivity. Qed.\n"));
-}
-v
+    write_plain_cases_arm(out_dir, "Release", &cases);
 }
 

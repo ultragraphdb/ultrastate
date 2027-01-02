@@ -186,7 +186,7 @@ fn a_command_line_it_does_not_take() {
     );
     assert_eq!(
         refused("--root /r stale --targets some"),
-        "--targets takes stale, all, proofs, rocq or cores, not `some`"
+        "--targets takes stale, all, proofs, rocq, cores or clusters, not `some`"
     );
     assert_eq!(
         refused("--root /r stale more"),
@@ -411,7 +411,7 @@ fn gate_core_cli_grammar_and_refusals() {
         ),
         (
             "--root /r gate lease --files fdir",
-            "--files goes with --core",
+            "--files goes with --core, --covering, --states, or --cluster",
         ),
         ("--root /r gate lease --rustc r", "--rustc goes with --core"),
     ];

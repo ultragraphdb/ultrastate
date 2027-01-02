@@ -135,36 +135,33 @@ fn rocq_self_test_strips_preexisting_receipts_in_fixture_base() {
         "conformance/fixtures/rocq/lease/rocq/core.receipt.md",
         "stale core receipt\n",
     );
+    let _old_cluster = scratch.put(
+        "conformance/fixtures/rocq/lease/rocq/cluster.receipt.md",
+        "stale cluster receipt\n",
+    );
     let (_status, report) = self_test(scratch.root(), &scratch);
     assert!(
         report.contains("self-test: proved: lease\n"),
         "expected preexisting receipts to be stripped:\n{report}"
     );
-    assert!(
-        !scratch
+    for name in ["core.receipt.md", "cluster.receipt.md"] {
+        let staged = scratch
             .root()
-            .join("build/self-test/root/lease/proof/rocq/core.receipt.md")
-            .exists(),
-        "expected staged core.receipt.md to be stripped"
-    );
-    assert_eq!(
-        std::fs::read_to_string(
-            scratch
-                .root()
-                .join("conformance/fixtures/rocq/lease/rocq/rocq.receipt.md")
-        )
-        .unwrap(),
-        "stale rocq receipt\n"
-    );
-    assert_eq!(
-        std::fs::read_to_string(
-            scratch
-                .root()
-                .join("conformance/fixtures/rocq/lease/rocq/core.receipt.md")
-        )
-        .unwrap(),
-        "stale core receipt\n"
-    );
+            .join("build/self-test/root/lease/proof/rocq")
+            .join(name);
+        assert!(!staged.exists(), "expected staged {name} to be stripped");
+    }
+    for (name, want) in [
+        ("rocq.receipt.md", "stale rocq receipt\n"),
+        ("core.receipt.md", "stale core receipt\n"),
+        ("cluster.receipt.md", "stale cluster receipt\n"),
+    ] {
+        let orig = scratch
+            .root()
+            .join("conformance/fixtures/rocq/lease/rocq")
+            .join(name);
+        assert_eq!(std::fs::read_to_string(orig).unwrap(), want);
+    }
 }
 
 fn copy(from: &Path, scratch: &Scratch, to: &str) {

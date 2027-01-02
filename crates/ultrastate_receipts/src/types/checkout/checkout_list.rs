@@ -25,6 +25,7 @@ impl Checkout {
         known.extend(self.rocq_proofs().iter().map(|proof| proof.file()));
         let cores = self.core_receipts();
         known.extend(cores.iter().map(|receipt| receipt.file()));
+        known.extend(self.cluster_receipts().iter().map(|receipt| receipt.file()));
         let core_crates = core_crate_folders(&cores);
         let mut out = Vec::new();
         for kind in CrateReceipt::KINDS {

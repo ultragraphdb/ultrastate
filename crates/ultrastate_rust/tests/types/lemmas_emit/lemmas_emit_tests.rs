@@ -206,6 +206,28 @@ fn compile_fixture_rocq(
             &proof_dir.join(format!("Step_reads_{arm}.v")),
         );
         if compile_cases {
+            let prefix = format!("Cases_{arm}_");
+            let mut shards: Vec<String> = std::fs::read_dir(proof_dir)
+                .unwrap()
+                .filter_map(Result::ok)
+                .map(|e| e.file_name().to_string_lossy().into_owned())
+                .filter(|n| n.starts_with(&prefix) && n.ends_with(".v"))
+                .collect();
+            shards.sort_by_key(|n| {
+                n.strip_prefix(&prefix)
+                    .and_then(|s| s.strip_suffix(".v"))
+                    .and_then(|s| s.parse::<usize>().ok())
+                    .unwrap_or(0)
+            });
+            for shard in shards {
+                rocq_compile(
+                    "rocq",
+                    lib_dir,
+                    step_dir,
+                    Some(proof_dir),
+                    &proof_dir.join(shard),
+                );
+            }
             rocq_compile(
                 "rocq",
                 lib_dir,
@@ -272,7 +294,7 @@ fn test_paxos_single_lemmas_compile_in_rocq() {
         "paxos_single",
         "examples/paxos/paxos_single/rocq/out/Spec.v",
         "crate paxos_single_core\ninstance mkConstants 3 1 1 false\n",
-        false,
+        true,
     );
 }
 

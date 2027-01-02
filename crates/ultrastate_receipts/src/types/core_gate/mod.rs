@@ -6,9 +6,9 @@
 //! Gate-owned verification of a generated Rust core against `Spec.v`, sealing
 //! `rocq/core.receipt.md`.
 
-mod manifest;
+pub(crate) mod manifest;
 mod plan;
-mod printed_core;
+pub(crate) mod printed_core;
 mod probe;
 mod reads;
 mod runner;
@@ -217,7 +217,12 @@ impl CoreGate {
         }
         let before = receipt.snapshot()?;
         let crate_name = before.config().crate_name();
-        let manifest = match audit_manifest(before.crate_folder(), crate_name, &self.root) {
+        let manifest = match audit_manifest(
+            before.crate_folder(),
+            crate_name,
+            &self.root,
+            &receipt.library(),
+        ) {
             Ok(audited) => audited,
             Err(problems) => {
                 let outcome = Outcome::Refused(problems.join("; "));
@@ -228,8 +233,14 @@ impl CoreGate {
         if self.only_claim.as_deref() == Some("manifest") {
             return Ok(CoreProved::single("manifest", Outcome::Proved, 0));
         }
-        let proved =
-            self.run_checks_and_probes(&receipt, &before, manifest.edition(), label, out)?;
+        let proved = self.run_checks_and_probes(
+            &receipt,
+            &before,
+            manifest.edition(),
+            manifest.check_entry(),
+            label,
+            out,
+        )?;
         if self.only_claim.is_some() || !proved.is_proved() {
             return Ok(proved);
         }
@@ -264,6 +275,7 @@ impl CoreGate {
         receipt: &CoreReceipt,
         before: &crate::CoreSnapshot,
         edition: &str,
+        check_entry: &Path,
         label: &str,
         out: &mut impl Write,
     ) -> Result<CoreProved, ReceiptError> {
@@ -313,6 +325,7 @@ impl CoreGate {
             &self.rustc,
             edition,
             before.crate_folder(),
+            check_entry,
             crate_name,
             &spec,
             runner,

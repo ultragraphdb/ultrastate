@@ -31,12 +31,17 @@ impl RocqProof {
     }
 
     /// The path in `rocq/` of each `.v` file below it, in order, excluding `core/` (core hand
-    /// proofs verified by `CoreGate`), the shared library where it lies there, and the root's
-    /// `rocq/step/` (`UltraStep`) when the proof lies at the repository root.
+    /// proofs verified by `CoreGate`), `cluster/` (`rocq/cluster/hand/` and the root's
+    /// `rocq/cluster/` verified by `ClusterGate`), the shared library where it lies there, and the
+    /// root's `rocq/step/` (`UltraStep`) when the proof lies at the repository root.
     pub fn proof_files(&self) -> Result<Vec<String>, ReceiptError> {
         let is_root = self.folder() == join(&self.root, Self::FOLDER);
         let mut found = files_with(&self.folder(), ".v", Some(&self.library()))?;
-        found.retain(|path| !path.starts_with("core/") && !(is_root && path.starts_with("step/")));
+        found.retain(|path| {
+            !path.starts_with("core/")
+                && !path.starts_with("cluster/")
+                && !(is_root && path.starts_with("step/"))
+        });
         Ok(found)
     }
 

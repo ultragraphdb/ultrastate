@@ -1,0 +1,7 @@
+crate paxos_single_core
+cluster SynodCluster
+set votes
+search covering
+covered Consistent
+still invariant SynodInv
+instance mkConstants 3 1 1 false

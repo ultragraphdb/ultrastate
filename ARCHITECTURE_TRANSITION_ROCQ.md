@@ -1,12 +1,15 @@
 # Transition to the Rocq-Centered Architecture
 
 This note tracks UltraState's migration to the target reference architecture in
-[`ARCHITECTURE.md`](ARCHITECTURE.md). It records the architectural decision, measures `main`
-at commit `b5141df` (after archiving
+[`ARCHITECTURE.md`](ARCHITECTURE.md). It records the architectural decision, measures the branch
+after archiving
 [`2026-12-31-complete-rocq-exec-and-hand-gate`](openspec/changes/archive/2026-12-31-complete-rocq-exec-and-hand-gate/proposal.md)
-in PR #3 at `230e4fb` and
+(PR #3 at `230e4fb`),
 [`2026-12-31-add-ultrastate-rust-core-gen`](openspec/changes/archive/2026-12-31-add-ultrastate-rust-core-gen/proposal.md)
-at `7850668`, merged upstream in PR #4 at `e028713`)
+(PR #4 at `e028713`),
+[`2027-01-02-add-rocq-core-gate-and-receipt`](openspec/changes/archive/2027-01-02-add-rocq-core-gate-and-receipt/proposal.md)
+(PR #5), and
+[`2027-01-02-add-rocq-cluster-and-covering-gate`](openspec/changes/archive/2027-01-02-add-rocq-cluster-and-covering-gate/proposal.md)
 against criteria `C1`–`C12`, inventories active temporary bridges, and sets out the remaining
 phases and retirement criteria.
 
@@ -61,24 +64,24 @@ proofs in Rocq stalls past Phase 3, in which case `Spec.v` becomes authoritative
 while TLAPS stays scoped to legacy proofs, or (b) production VSR constructs persistently exceed
 R1–R24 and require maintaining a second TLA+-to-Rust backend for shipped crates.
 
-## Current Implementation Measured Against Target (`b5141df` / PR #4 `e028713`)
+## Current Implementation Measured Against Target (`add-rocq-cluster-and-covering-gate`)
 
 ### Compliance Scorecard (`C1`–`C12`)
 
-| ID | Status | Current Implementation / Evidence on `main` | Remaining Gap |
+| ID | Status | Current Implementation / Evidence | Remaining Gap |
 |---|---|---|---|
 | C1 | Done | `ultrastate_rocq` (`rocq_gen`) translates TLA+ to `Spec.v`; `source rocq` + `Witness.v` + hand-written `Exec.v` (`--only executable`, PR #3) proved on fixture `lease` by `ultrastate_receipts` | None |
 | C2 | Partial | Cluster (`paxos_single`, `paxos_multi`, `vsr`, `counter`) and single machine (`timers`, `lease`) supported | Pure decision-function specification shape not yet designed or generated |
 | C3 | Done | `Exec.v` proves `init_ok`, `next_sound`, `next_complete`, `<Property>_ok`, `Assumptions_ok`, `Next_same`, `<Property>_same`, `<Property>_explored`, `StateXOK` (tied by `reflexivity` to `TypeOK` conjuncts when `invariant` is present), and optional `stillX`/`stillX_ok` (PR #3) | None |
 | C4 | Done | Rules R1–R24 (`Tables.v`, `Sequences.v`, partial-path `EXCEPT`); translation-only `proof.txt` (reading `TypeOK` directly without `invariant`); `--cases` verified on [`paxos_single`](examples/paxos/paxos_single/rocq/rocq.receipt.md) (117,046 cases + 8 lemmas), [`paxos_multi`](examples/paxos/paxos_multi/rocq/rocq.receipt.md) (118,288 cases), [`vsr`](examples/vsr/rocq/rocq.receipt.md) (78,783 cases) | Production VSR extensions (epochs, checkpoints, membership changes) will stress rules further |
-| C5 | Done | Capped parallel Rocq gate in `ultrastate_receipts` + `scripts/rocq-gate.sh`, `Print Assumptions`, claim skipping, `--root`/`--library`, `--only executable`, `--core`, self-tests over `lease`/`counter`/`timers` and 25 planted errors in [`conformance/refused/rocq.txt`](conformance/refused/rocq.txt) plus 11 planted core errors in [`conformance/refused/rust.txt`](conformance/refused/rust.txt) | Extend gate modes to `--covering`, `--states`, `--cluster`, and `--program` |
-| C6 | Partial | `crates/ultrastate_rust` (`rust_gen`, PR #4) reads Rocq-printed `Spec.v` + `core.txt` (`--check`, `--files`, `--lemmas-only`, `--manifest=standalone`, `--root`/`--library`) and emits `#![no_std]`, `#![forbid(unsafe_code)]`, zero-dependency Rust cores (`Int <= i32` with `i64` intermediates, `Set <= 64` offset-shifted, `[Set; n]`, bounded `list` with canonical `FILL`, `is_table`/`tabulate`/`look`, all 31 named Rocq functions, single-crate `src/bin/check.rs`); standalone [`lease_core`](conformance/fixtures/rocq/lease/out/lease_core/) committed (`Int = i8`, `Option<Grant>`); validated on `timers`, `counter`, `examples/paxos/paxos_single`, and synthetic feature specs | Unsigned/64-bit sizing, sets >64 members, in-place `&mut` steps, `Option`/pair results, `<name>_node` generation, `StartPolling` follow-ups (extensional `Cover`/`Step_reads` for `Set`-typed event args and compacting/splitting 96k-case `Cases_<Arm>.v` under 4,096 MB RAM), migrating `paxos_single`/`paxos_multi`/`vsr` off `gen`, and finishing deferred `ultrastate_rust` mutation testing (Task 5.4: Batch A `core_list` + `shape` completed; Batches B/C + full run pending) |
-| C7 | Partial | `CoreGate` (`ultrastate_receipts gate --core` + `scripts/rocq-gate.sh --core`) audits `Cargo.toml` and crate root (forbidding non-optional/dev/build/`[target.*]` deps, `build.rs`, `proc-macro`, non-standard paths; allowing only optional `[features] explore` / `ultrastate_sweep`), builds `src/lib.rs` and `src/bin/check.rs` in two `rustc` steps (`-O -C overflow-checks=on`), verifies `ultrastate_reads` strictly on library modules (requiring `#![forbid(unsafe_code)]`), runs `<build>/check` to emit `Lib.v`/`Init.v`/`Cases_<Arm>.v` (`cover1`/`cover2`), compiles gate-owned `UltraStep` probes (enforcing generated statements under `rocq/core/hand/` overrides and checking `Print Assumptions`), seals `core.receipt.md`, and passes `gate --core --self-test` over `lease` and 11 planted errors in [`conformance/refused/rust.txt`](conformance/refused/rust.txt); end-to-end validated on `lease` (`88,590` cases, `18` lemmas — [`core.receipt.md`](conformance/fixtures/rocq/lease/rocq/core.receipt.md) committed), `timers` (`1,342` cases, `21` lemmas), `counter` (`1,044` cases, `18` lemmas), and `examples/paxos/paxos_single` (`mkConstants 3 1 1 false`: `Assumptions`, `Names`, `Step_closed`, `Step_index`, `Domain_read`, `Init`, `Lib`, all 14 `Step_reads_*`, and 13/14 `Cases_*`/`Cover_*` proved; `StartPolling` follow-ups tracked below) | Phase 3 structural `syn` `same-but-constants`, Rocq symbolic `Step_bounds` (`lia` no-overflow), and `src/bin/check.rs` AST audit; `ultrastate_rust` `StartPolling` follow-ups (`Set`-typed event arg extensionality + splitting/compacting large `Cases_<Arm>.v`) |
-| C8 | Partial / Staged | `ultrastate_sweep` implements full BFS, rank-ordered covering search, symmetry, certificates, and `*.covering.md`; [`rocq/cluster`](rocq/cluster) staged | Wire Rocq-proved `Next_covers`/`Still`/`<Property>_covered`, `Text.v`/`Start.v`/`States_<k>.v`, and `--covering`/`--states`/`--cluster` gates |
+| C5 | Done | Capped parallel Rocq gate in `ultrastate_receipts` + `scripts/rocq-gate.sh`, `Print Assumptions`, claim skipping, `--root`/`--library`, `--only executable`, `--core`, `--covering`, `--states`, `--cluster`, self-tests over `rocq.txt` (25 errors), `rust.txt` (11 errors), and `cluster.txt` (26 errors) | Add `--program` gate for `<name>_node` restarts |
+| C6 | Partial | `crates/ultrastate_rust` (`rust_gen`) reads Rocq-printed `Spec.v` (+ `Exec.v` for clusters) and `core.txt`, emits `#![no_std]`, `#![forbid(unsafe_code)]`, zero-dependency Rust cores (`src/bin/check.rs` or multi-file `src/bin/check/` with optional `explore`), intensional `mem [...]` `Set` event args with `Cases_<Arm>_<digits>.v` sharding, `UltraStep` and `UltraCluster` covering lemmas (preserving `hand/` overrides), `Text.v`, and standalone `--sweep-path`/`--sweep-rev` manifests; standalone `lease_core` and `counter_core` committed | Unsigned/64-bit sizing, sets >64 members, in-place `&mut` steps, `Option`/pair results, `<name>_node` generation, migrating `paxos_single`/`paxos_multi`/`vsr` off `gen`, and finishing deferred `ultrastate_rust` mutation testing |
+| C7 | Partial | `CoreGate` (`gate --core`) audits `Cargo.toml` and crate root (accepting `src/bin/check.rs` XOR `src/bin/check/main.rs`, allowing only optional `ultrastate_sweep` behind `[features] explore` via `workspace`, `<library_parent>/crates/ultrastate_sweep`, or pinned UltraState `git`+`rev`), builds in two `rustc` steps (`-O -C overflow-checks=on`), checks `ultrastate_reads` on library modules, verifies sharded `Cases_<Arm>_<digits>.v` and `subset_of_ext` `Cover_<Arm>` probes, seals `core.receipt.md`, and passes `gate --core --self-test` (`rust.txt`, 11 errors); validated on `lease`, `counter`, `timers`, and `paxos_single` (14/14 including `StartPolling`) | Phase 3 structural `syn` `same-but-constants`, Rocq symbolic `Step_bounds` (`lia` no-overflow), and `src/bin/check` AST audit |
+| C8 | Partial | `ultrastate_sweep` implements full BFS and covering search; `rust_gen` emits `UltraCluster` covering lemmas, `Text.v`, and `#[cfg(feature = "explore")]` explorer with 6-invariant read-back; `ClusterGate` implements `--covering`, `--states`, and `--cluster`, seals `cluster.receipt.md` (with 3-receipt chain on `conformance/fixtures/rocq/counter/`), and passes all 26 planted errors in [`conformance/refused/cluster.txt`](conformance/refused/cluster.txt) | Example crates (`paxos_single`, `paxos_multi`, `vsr`) remain on legacy `gen` until Phase 5; `src/bin/check` read-back stays in TCB until Phase 3 AST audit |
 | C9 | Not Started | Restart preservation argued in prose in [`docs/PROOF_TRANSFER.md`](docs/PROOF_TRANSFER.md); contract designed in [`rocq/README.md`](rocq/README.md) | Generate `<name>_node`, emit `Restart_stored`/`Number_kept`/`Number_set`/`Restart_agrees`, and implement `--program` gate |
 | C10 | Partial (Library Done; Node Integration Pending) | `ultrastate_sim` holds seeded chooser, RNG, digest, simulated disk (plus Gap 9 extensions), `PacketLink`, 11 shared `Fault` constants, `Sockets` + `PacketMarks` + 6 two-phase hooks ([`2026-12-30-relocate-network-simulator`](openspec/changes/archive/2026-12-30-relocate-network-simulator/proposal.md), merged in `b01470e`), and `Clock`, `Machine`, `Cluster`, `ScriptedPeer`, and opt-in `IoQueue` ([`2026-12-30-add-cluster-sim-and-io-queue`](openspec/changes/archive/2026-12-30-add-cluster-sim-and-io-queue/proposal.md)) | Bind generated `<name>_node` to `IoQueue` and `Cluster` and seal dynamic bounds in `program.receipt.md` (Phase 2 Step 4 / Phase 4 Step 3) |
 | C11 | Not Started | Fixture `timers` covers a single machine in `Spec.v`, without a caller contract or side-by-side runner | Define single-machine caller contract and side-by-side core/caller exploration harness |
-| C12 | Partial | `rocq.receipt.md` and `core.receipt.md` implemented (`check`, `stale --targets rocq\|cores` with `PROVE_ROCQ`, offline SHA-256 chain, `build.rs` absence check, sibling `rocq.receipt.md` currency, plus optional `executable` claim from PR #3); legacy `*.receipt.md`, `*.covering.md`, `proof.receipt.md` still active | Implement `cluster.receipt.md` and `program.receipt.md`; retire legacy generator (`ultrastate_codegen`), `ultrastate_tla` read/eligibility analyzers, and TLAPS (`ultrastate_reads` stays permanently in `CoreGate`) |
+| C12 | Partial | `rocq.receipt.md`, `core.receipt.md`, and `cluster.receipt.md` implemented (`check`, `stale --targets rocq\|cores\|clusters` with `PROVE_ROCQ`, offline SHA-256 chain, `build.rs` absence check, sibling currency); legacy `*.receipt.md`, `*.covering.md`, `proof.receipt.md` still active | Implement `program.receipt.md`; retire legacy generator (`ultrastate_codegen`), `ultrastate_tla` read/eligibility analyzers, and TLAPS (`ultrastate_reads` stays permanently in `CoreGate`) |
 
 ### Active Temporary Bridges and Workarounds on `main`
 
@@ -149,21 +152,20 @@ libraries [`rocq/step`](rocq/step) and [`rocq/cluster`](rocq/cluster):
    gate-owned `UltraStep` probes, `core.receipt.md` (`check`, `stale --targets cores`), 11 planted
    errors in `conformance/refused/rust.txt`, and `conformance/fixtures/rocq/lease/rocq/core.receipt.md`
    (`88,590` cases, `18` lemmas).
-4. **Step 4 (Next):** add `UltraCluster` lemma generation, `Text.v`/`Start.v`/`States_<k>.v`,
-   `<name>_node` and restart lemmas, `--covering`, `--states`, `--cluster`, and `--program` gates,
-   `cluster.receipt.md`, `program.receipt.md`, `conformance/refused/cluster.txt`, and a dedicated
-   `conformance/refused/program.txt` (keeping `conformance/refused/rust.txt` strictly 1:1 with
-   `conformance/fixtures/core/`).
-5. **Cleanup (Pending before Phase 3 widening / Phase 5 retirement):** complete deferred
-   `ultrastate_rust` mutation testing (Batches B/C and full 582-mutant run via
-   `scripts/mutants.sh --full --crate ultrastate_rust`, Task 5.4), complete the remaining
-   `ultrastate_receipts` mutation sweep over the new `core_receipt`/`core_gate` globs
-   (`scripts/mutants.sh --crate ultrastate_receipts`, Task 4.5 — 3 missed `core_gate/mod.rs`
-   mutants killed; full sweep deferred), and close the two `ultrastate_rust` follow-up gaps
-   surfaced by `examples/paxos/paxos_single`'s `StartPolling` arm (extensional `Cover`/`Step_reads`
-   support for `Set`-typed `Z -> bool` event arguments, and compacting or splitting multi-chunk
-   `Cases_<Arm>.v` files such as `StartPolling`'s 96,000 inline cases / ~50 MB to stay under the
-   default 4,096 MB Rocq memory cap).
+4. **Step 4a (Completed — [`2027-01-02-add-rocq-cluster-and-covering-gate`](openspec/changes/archive/2027-01-02-add-rocq-cluster-and-covering-gate/proposal.md)):**
+   unblocked `paxos_single` `StartPolling` via intensional `UltraState.Finite.mem [...]` +
+   `subset_of_ext` (`rocq/step/Cover.v`) and `Cases_<Arm>_<digits>.v` sharding; added `UltraCluster`
+   covering lemma generation, `Text.v`, multi-file `src/bin/check/` with `#[cfg(feature = "explore")]`
+   state emission and 6-invariant read-back, standalone `--sweep-path`/`--sweep-rev`, `ClusterGate`
+   (`--covering`, `--states`, `--cluster`), `cluster.receipt.md` (`stale --targets clusters`),
+   26 planted errors in `conformance/refused/cluster.txt`, and the reference 3-receipt chain on
+   `conformance/fixtures/rocq/counter/`.
+5. **Step 4b (Next):** add `<name>_node` and restart lemmas, the `--program` gate,
+   `program.receipt.md`, a dedicated `conformance/refused/program.txt` (keeping
+   `conformance/refused/rust.txt` strictly 1:1 with `conformance/fixtures/core/`), and attach
+   Phase 4 Step 3 `ultrastate_sim` node integration.
+6. **Cleanup (Pending before Phase 3 widening / Phase 5 retirement):** complete deferred
+   `ultrastate_rust` and `ultrastate_receipts` full mutation testing sweeps.
 
 ### Phase 3 — Tables, Pure Functions & Single-Machine Contracts
 

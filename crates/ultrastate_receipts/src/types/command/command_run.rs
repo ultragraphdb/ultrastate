@@ -12,8 +12,8 @@ use super::command_names::names_of_model;
 use super::command_write::{pins, seal, write_named, write_proof};
 use crate::utils::paths::join;
 use crate::{
-    Checkout, Command, CoreReceipt, CrateReceipt, NamedLine, ProofRecord, ReceiptError, RocqProof,
-    ScheduledReceipt,
+    Checkout, ClusterReceipt, Command, CoreReceipt, CrateReceipt, NamedLine, ProofRecord,
+    ReceiptError, RocqProof, ScheduledReceipt,
 };
 
 impl Command {
@@ -26,73 +26,61 @@ impl Command {
         out: &mut impl Write,
         errors: &mut impl Write,
     ) -> Result<u8, ReceiptError> {
-        let mut text = String::new();
-        match self {
-            Self::Check { root, library } => {
-                let checkout = Checkout::open(root)?.with_library(library.clone());
-                return check(&checkout, out);
+        let text = match self {
+            Self::Check {
+                root: r,
+                library: l,
+            } => {
+                return check(&Checkout::open(r)?.with_library(l.clone()), out);
             }
             Self::Stale {
-                root,
-                targets,
-                library,
-            } => {
-                let checkout = Checkout::open(root)?.with_library(library.clone());
-                text = format!("{}\n", checkout.targets(*targets)?);
-            }
-            Self::Adopt { root, folder } => {
-                for line in Checkout::open(root)?.adopt(folder)? {
-                    emit(errors, &format!("{line}\n"))?;
-                }
+                root: r,
+                targets: t,
+                library: l,
+            } => format!("{}\n", stale_text(r, *t, l.clone())?),
+            Self::Adopt { root: r, folder: f } => {
+                adopt_to(r, f, errors)?;
+                String::new()
             }
             Self::Status {
-                root,
-                file,
-                library,
-            } => text = status(&canonical(root)?, file, library.as_deref())?,
-            Self::StaleRows { root } => {
-                let compared = ScheduledReceipt::new(canonical(root)?).compare()?;
-                text = compared
-                    .stale_rows()
-                    .iter()
-                    .map(|id| format!("{id}\n"))
-                    .collect();
-            }
-            Self::Seal { file, .. } => text = seal(file.as_deref(), &read_input(input)?)?,
+                root: r,
+                file: f,
+                library: l,
+            } => status(&canonical(r)?, f, l.as_deref())?,
+            Self::StaleRows { root: r } => stale_rows_text(r)?,
+            Self::Seal { file: f, .. } => seal(f.as_deref(), &read_input(input)?)?,
             Self::NamesModel {
-                root,
-                example,
-                configuration,
+                root: r,
+                example: e,
+                configuration: c,
                 core,
-                covering,
-            } => text = run_names_model(root, example, configuration, core.as_ref(), *covering)?,
-            Self::NamesScheduled { root } => {
-                text = ScheduledReceipt::new(canonical(root)?).names()?
-            }
+                covering: v,
+            } => run_names_model(r, e, c, core.as_ref(), *v)?,
+            Self::NamesScheduled { root: r } => ScheduledReceipt::new(canonical(r)?).names()?,
             Self::NamesRocq { .. }
             | Self::Gate { .. }
             | Self::GateSelfTest { .. }
             | Self::GateCore { .. }
-            | Self::GateCoreSelfTest { .. } => return self.run_rocq(out, errors),
-            Self::Pins { root, tools } => text = pins(&canonical(root)?, tools)?,
+            | Self::GateCoreSelfTest { .. }
+            | Self::GateCovering { .. }
+            | Self::GateCoveringSelfTest { .. }
+            | Self::GateStates { .. }
+            | Self::GateStatesSelfTest { .. }
+            | Self::GateCluster { .. }
+            | Self::GateClusterSelfTest { .. } => return self.run_rocq(out, errors),
+            Self::Pins { root: r, tools: t } => pins(&canonical(r)?, t)?,
             Self::WriteProof {
-                root,
-                example,
-                modules,
-                print,
-            } => {
-                let template = read_input(input)?;
-                text = write_proof(&canonical(root)?, example, modules, &template, *print)?;
-            }
+                root: r,
+                example: e,
+                modules: m,
+                print: p,
+            } => write_proof(&canonical(r)?, e, m, &read_input(input)?, *p)?,
             Self::WriteNamed {
-                root,
-                file,
-                sources,
-            } => {
-                let template = read_input(input)?;
-                text = write_named(&canonical(root)?, file.as_deref(), sources, &template)?;
-            }
-        }
+                root: r,
+                file: f,
+                sources: s,
+            } => write_named(&canonical(r)?, f.as_deref(), s, &read_input(input)?)?,
+        };
         emit(out, &text)?;
         Ok(0)
     }
@@ -120,8 +108,51 @@ impl Command {
         if let Self::GateCoreSelfTest { gate } = self {
             return could_run(gate.self_test(out), errors);
         }
+        if let Self::GateCovering { gate, folder } = self {
+            return could_run(gate.run_covering(folder, out), errors);
+        }
+        if let Self::GateCoveringSelfTest { gate } = self {
+            return could_run(gate.self_test_covering(out), errors);
+        }
+        if let Self::GateStates { gate, folder } = self {
+            return could_run(gate.run_states(folder, out), errors);
+        }
+        if let Self::GateStatesSelfTest { gate } = self {
+            return could_run(gate.self_test_states(out), errors);
+        }
+        if let Self::GateCluster { gate, folder } = self {
+            return could_run(gate.run_cluster(folder, out), errors);
+        }
+        if let Self::GateClusterSelfTest { gate } = self {
+            return could_run(gate.self_test_cluster(out), errors);
+        }
         Ok(0)
     }
+}
+
+/// Returns the JSON matrix line for `targets` in `root` using `library` when given.
+fn stale_text(
+    root: &Path,
+    targets: crate::Targets,
+    library: Option<PathBuf>,
+) -> Result<String, ReceiptError> {
+    Checkout::open(root)?.with_library(library).targets(targets)
+}
+
+fn adopt_to(root: &Path, folder: &Path, errors: &mut impl Write) -> Result<(), ReceiptError> {
+    for line in Checkout::open(root)?.adopt(folder)? {
+        emit(errors, &format!("{line}\n"))?;
+    }
+    Ok(())
+}
+
+fn stale_rows_text(root: &Path) -> Result<String, ReceiptError> {
+    Ok(ScheduledReceipt::new(canonical(root)?)
+        .compare()?
+        .stale_rows()
+        .iter()
+        .map(|id| format!("{id}\n"))
+        .collect())
 }
 
 /// Runs `names model` with `root` and `example` canonicalized.
@@ -185,6 +216,8 @@ fn status(root: &Path, file: &Path, library: Option<&Path>) -> Result<String, Re
         proof.compare()?
     } else if let Some(core) = CoreReceipt::of_record(&file, root, library) {
         core.compare()?
+    } else if let Some(cluster) = ClusterReceipt::of_record(&file, root, library) {
+        cluster.compare()?
     } else {
         CrateReceipt::new(&file).compare(root)?
     };

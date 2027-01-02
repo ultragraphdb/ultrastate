@@ -56,6 +56,10 @@ impl CoreWorkspace {
         self.root.join(&self.core_rel).join("files")
     }
 
+    pub(crate) fn check_out_dir(&self) -> PathBuf {
+        self.root.join(&self.core_rel).join("check_out")
+    }
+
     pub(crate) fn bin_dir(&self) -> PathBuf {
         self.root.join(&self.core_rel).join("bin")
     }
@@ -74,7 +78,7 @@ impl CoreWorkspace {
             std::fs::remove_dir_all(&core_dir)
                 .map_err(|error| ReceiptError::io(&core_dir, &error))?;
         }
-        for sub in ["files", "probes", "bin", "outputs"] {
+        for sub in ["files", "probes", "bin", "outputs", "check_out"] {
             create_dir(&core_dir.join(sub))?;
         }
         Ok(())
@@ -92,15 +96,20 @@ impl CoreWorkspace {
 }
 
 /// Compiles `crate_folder` in two `rustc` steps (`-O -C overflow-checks=on`) into `ws.bin_dir()`
-/// and runs `<bin>/check <files_dir>` under `runner`.
+/// and runs `<bin>/check <check_out>` under `runner`, copying verified outputs into `ws.files_dir()`.
 ///
 /// Build/check failures and resource caps return `Ok(Err(outcome))` so the gate reports exit 1
 /// on claim `"check"`; IO/runner errors return `Err(ReceiptError)`.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "two-step rustc invocation needs workspace, toolchain, edition, crate path, entry, spec, and runner"
+)]
 pub(crate) fn build_and_run_check(
     ws: &CoreWorkspace,
     rustc: &OsString,
     edition: &str,
     crate_folder: &Path,
+    check_entry: &Path,
     crate_name: &str,
     spec: &PrintedCoreSpec,
     runner: Runner,
@@ -109,8 +118,9 @@ pub(crate) fn build_and_run_check(
     let rlib = bin_dir.join(format!("lib{crate_name}.rlib"));
     let check_bin = bin_dir.join("check");
     let lib_rs = abs_path(&crate_folder.join("src/lib.rs"));
-    let check_rs = abs_path(&crate_folder.join("src/bin/check.rs"));
+    let check_rs = abs_path(&crate_folder.join(check_entry));
     let files_dir = abs_path(&ws.files_dir());
+    let check_out = abs_path(&ws.check_out_dir());
     let extern_arg = format!("{crate_name}={}", rlib.display());
 
     let lib_job = Job::new(rustc.clone(), ws.root()).args([
@@ -149,23 +159,82 @@ pub(crate) fn build_and_run_check(
         return Ok(Err(outcome));
     }
 
-    let check_job = Job::new(&check_bin, ws.root()).arg(&files_dir);
+    let check_job = Job::new(&check_bin, ws.root()).arg(&check_out);
     if let Some(outcome) = run_one_job(runner, check_job, ws, "check_bin")? {
         return Ok(Err(outcome));
     }
 
-    let mut emitted = vec!["Lib.v".to_owned(), "Init.v".to_owned()];
+    collect_and_copy_emitted(&check_out, &files_dir, spec)
+}
+
+fn collect_and_copy_emitted(
+    check_out: &Path,
+    files_dir: &Path,
+    spec: &PrintedCoreSpec,
+) -> Result<Result<Vec<String>, Outcome>, ReceiptError> {
+    let mut required = vec!["Lib.v".to_owned(), "Init.v".to_owned()];
+    let mut arms = Vec::with_capacity(spec.event_variants().len());
     for variant in spec.event_variants() {
-        emitted.push(format!("Cases_{}.v", variant.name()));
+        required.push(format!("Cases_{}.v", variant.name()));
+        arms.push(variant.name());
     }
-    for name in &emitted {
-        if !ws.files_dir().join(name).is_file() {
+    for name in &required {
+        if !check_out.join(name).is_file() {
             return Ok(Err(Outcome::Refused(format!(
                 "check binary did not emit `{name}`"
             ))));
         }
     }
+    let mut emitted = required.clone();
+    let entries =
+        std::fs::read_dir(check_out).map_err(|error| ReceiptError::io(check_out, &error))?;
+    for entry in entries {
+        let entry = entry.map_err(|error| ReceiptError::io(check_out, &error))?;
+        let fname = entry.file_name().to_string_lossy().into_owned();
+        let file_type = entry
+            .file_type()
+            .map_err(|error| ReceiptError::io(&entry.path(), &error))?;
+        if !file_type.is_file() {
+            return Ok(Err(Outcome::Refused(format!(
+                "check binary emitted unexpected file `{fname}`"
+            ))));
+        }
+        if required.contains(&fname) {
+            continue;
+        }
+        if is_case_shard(&fname, &arms) {
+            emitted.push(fname);
+        } else {
+            return Ok(Err(Outcome::Refused(format!(
+                "check binary emitted unexpected file `{fname}`"
+            ))));
+        }
+    }
+    emitted.sort();
+    for fname in &emitted {
+        let src = check_out.join(fname);
+        let dst = files_dir.join(fname);
+        let _copied = std::fs::copy(&src, &dst).map_err(|error| ReceiptError::io(&dst, &error))?;
+    }
     Ok(Ok(emitted))
+}
+
+/// Accepts only `Cases_<Arm>_<digits>.v` shard filenames with positive integer suffix (no leading `0`).
+pub(crate) fn is_case_shard(name: &str, arms: &[&str]) -> bool {
+    let Some(stem) = name
+        .strip_prefix("Cases_")
+        .and_then(|s| s.strip_suffix(".v"))
+    else {
+        return false;
+    };
+    arms.iter().any(|arm| {
+        stem.strip_prefix(arm)
+            .and_then(|rest| rest.strip_prefix('_'))
+            .is_some_and(|digits| {
+                matches!(digits.bytes().next(), Some(b'1'..=b'9'))
+                    && digits.bytes().all(|b| b.is_ascii_digit())
+            })
+    })
 }
 
 fn run_one_job(

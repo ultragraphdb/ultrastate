@@ -3,12 +3,13 @@
 // Licensed under the Apache License, Version 2.0 (the "License").
 // SPDX-License-Identifier: Apache-2.0
 
+mod cluster;
+
+pub use cluster::{ClusterDirectives, SearchMode, StillMode};
+
 use std::path::Path;
 
 use crate::RustGenError;
-
-/// Directives belonging to later cluster/program stages that `rust_gen` skips.
-const CLUSTER_DIRECTIVES: [&str; 6] = ["cluster", "set", "search", "covered", "still", "restart"];
 
 /// A constant argument supplied on the `instance` line of `rocq/core.txt`.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -32,13 +33,14 @@ impl InstanceArg {
     }
 }
 
-/// Parsed contents of `rocq/core.txt` (`crate` and first `instance` line).
+/// Parsed contents of `rocq/core.txt` (`crate`, first `instance`, and cluster directives).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CoreList {
     crate_name: String,
     constructor: String,
     args: Vec<InstanceArg>,
     extra_instances: usize,
+    cluster: ClusterDirectives,
 }
 
 impl CoreList {
@@ -53,15 +55,17 @@ impl CoreList {
         Self::parse(&text)
     }
 
-    /// Parses the text of `core.txt`, ignoring blanks, `#` comments, and Stage 3/4 cluster lines.
+    /// Parses the text of `core.txt`, validating cluster directives and passing over `restart`.
     ///
     /// # Errors
-    /// Returns [`RustGenError`] for a missing `crate` or `instance` line, duplicate `crate` line,
-    /// unknown directive, or malformed/out-of-`i32` `instance` argument.
+    /// Returns [`RustGenError`] for a missing `crate` or `instance` line, duplicate single-valued
+    /// directive, unknown directive, invalid cluster directive, or malformed/out-of-`i32`
+    /// `instance` argument.
     pub fn parse(text: &str) -> Result<Self, RustGenError> {
         let mut crate_name: Option<String> = None;
         let mut instance: Option<(String, Vec<InstanceArg>)> = None;
         let mut extra_instances = 0usize;
+        let mut cluster = ClusterDirectives::default();
 
         for (index, raw) in text.lines().enumerate() {
             let line_no = index + 1;
@@ -73,7 +77,7 @@ impl CoreList {
             let Some((&head, rest)) = parts.split_first() else {
                 continue;
             };
-            if CLUSTER_DIRECTIVES.contains(&head) {
+            if head == "restart" || cluster.parse_directive(head, rest, line_no)? {
                 continue;
             }
             match head {
@@ -95,6 +99,7 @@ impl CoreList {
             }
         }
 
+        cluster.finalize()?;
         let crate_name = crate_name
             .ok_or_else(|| RustGenError::at("core.txt", "missing required `crate` line"))?;
         let (constructor, args) = instance
@@ -104,7 +109,14 @@ impl CoreList {
             constructor,
             args,
             extra_instances,
+            cluster,
         })
+    }
+
+    /// Validated cluster and covering-search directives.
+    #[must_use]
+    pub const fn cluster(&self) -> &ClusterDirectives {
+        &self.cluster
     }
 
     /// The generated Rust crate name.

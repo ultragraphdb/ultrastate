@@ -1,0 +1,38 @@
+# The errors that the Rocq cluster gate must refuse (`ultrastate_receipts gate --{covering,states,cluster} --self-test`).
+#
+# Tab-separated; blank lines and lines that start with `#` are skipped.
+#
+# case     the folder in conformance/fixtures/cluster whose files, laid over its base, plant it
+# outcome  the claim that fails and how: `refused`, `open`, `memory cap`, `time cap`, `not tried`, or
+#          `cannot run` where the gate ends before checking the cluster
+# error    the error
+#
+# The self-test fails unless this list, the folders (excluding the four clean bases) and the gate's
+# own cases agree and each case ends as the list says. A gate that is corrected to refuse what it
+# accepted before gains a line here, and every Rocq cluster receipt is then stale.
+admitted-covering-lemma	Consistent_covered open	a hand-written covering lemma without a proof
+admitted-states-lemma	States_1 open	a States_1.v lemma without a proof
+covers-without-history	Covers refused	a hand-written Covers definition omitting a history variable
+extra-states-file	states refused	an unexpected extra .v file inside states/
+extra-successor	States_1 refused	a States_1.v case writing an extra successor not computed by nextX
+history-reads-network	Next_covers refused	a history variable reading the network, violating covering preservation
+missing-states-file	states refused	a states.txt naming more States_<k>.v files than states/ holds
+missing-still-line	Still refused	a core.txt omitting the `still` directive for covering search
+missing-successor	States_1 refused	a States_1.v case omitting a successor computed by nextX
+next-covers-without-still	Next_covers refused	a hand-written Covers.Still weakened to True so Next_covers fails
+property-asks-message	HasMessage_covered refused	a property requiring a message in the network, not preserved by Covers
+stale-core-receipt	cluster cannot run	a sibling core.receipt.md invalidated before running gate --cluster
+state-not-still	States_1 refused	a kept state inside domains where stillX returns false
+state-outside-domain	States_1 refused	a kept state outside node or network domains
+states-txt-count-mismatch	states refused	a states.txt step count disagreeing with summed States_*.v counts
+still-from-invariant	Still refused	a core.txt declaring `still invariant` for covering search
+still-says-less	Still refused	a hand-written Still_all proving a weaker statement than the gate requires
+sweep-count-mismatch	states refused	a sweep.txt kept count disagreeing with states.txt
+text-missing-property	Text refused	a Text.v omitting a property decided by Exec.v from truths'
+unlisted-covering-axiom	Consistent_covered open	a hand-written covering lemma resting on an axiom not in rocq-axioms.txt
+unlisted-states-axiom	States_1 open	a States_1.v lemma resting on an axiom not in rocq-axioms.txt
+unproved-covered-claim	crosscheck refused	a states.txt naming a covered property not proved in covering verification
+unseen-state-read-back	read refused	a valid-in-Rocq extra unreachable state rejected by the explorer read-back check
+violated-property	states refused	a states.txt reporting a violated property
+wrong-lemma-count	States_1 refused	a States_1.v states_agree lemma claiming a wrong count
+wrong-property-truth	States_1 refused	a States_1.v case reporting a wrong truth value for a property

@@ -1,0 +1,4 @@
+kept=3, visited=3, expanded=3, controls=3, events=12, steps=12, depth=1
+covered: Consistent
+not covered: OutcomeChosen
+violated: none

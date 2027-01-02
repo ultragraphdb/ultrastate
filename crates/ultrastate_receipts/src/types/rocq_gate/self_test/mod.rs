@@ -16,7 +16,7 @@ use std::path::Path;
 use super::{emit, ClaimName, RocqGate};
 use crate::utils::hash::{files_below, posix_relative};
 use crate::utils::pins::{refused, tla_rs_pin, ROCQ_VERSION};
-use crate::{CoreReceipt, ReceiptError, RocqProof, SpecPaths, ROCQ};
+use crate::{ClusterReceipt, CoreReceipt, ReceiptError, RocqProof, SpecPaths, ROCQ};
 use case::{BASES, LEASE};
 
 /// The folder of the fixtures, from the root.
@@ -111,6 +111,11 @@ impl RocqGate {
         copy(&fixtures.join(base), &proof)?;
         strip_if_present(&proof.join(RocqProof::FOLDER).join(RocqProof::RECORD))?;
         strip_if_present(&proof.join(CoreReceipt::FOLDER).join(CoreReceipt::RECORD))?;
+        strip_if_present(
+            &proof
+                .join(ClusterReceipt::FOLDER)
+                .join(ClusterReceipt::RECORD),
+        )?;
         if let Some(case) = case {
             copy(&fixtures.join(case.name()), &proof)?;
             if let Some(removed) = case.removed() {

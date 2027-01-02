@@ -7,9 +7,11 @@
 //! `src/bin/check.rs`.
 
 use super::enumerate::{
-    enumerate_domain_expr, find_record_ctor, fmt_value_expr, format_instance_expr,
+    enumerate_domain_expr, find_record_ctor, fmt_event_arg_expr, fmt_set_list_expr, fmt_value_expr,
+    format_instance_expr,
 };
 use super::fillings::two_fillings_expr;
+use super::shards::{emit_arm_writer, has_set_event_arg};
 use super::ArmCasePlan;
 use crate::{to_snake_case, CoreDomains, CoreShape, FieldDomain, PrintedSpec, RustGenError};
 
@@ -19,6 +21,7 @@ pub(super) fn append_formatters(
     spec: &PrintedSpec,
     shape: &CoreShape,
     domains: &CoreDomains,
+    has_plain_arm: bool,
 ) -> Result<(), RustGenError> {
     let instance = format_instance_expr(shape, domains);
     out.push_str(&format!("const SPEC_INSTANCE: &str = \"{instance}\";\n\n"));
@@ -52,23 +55,8 @@ pub(super) fn append_formatters(
     for (name, variants) in domains.all_inductives() {
         emit_payload_fmt(out, crate_name, name, variants, domains);
     }
-    if shape
-        .event()
-        .variants()
-        .iter()
-        .any(|v| !v.params().is_empty())
-    {
-        let mut ev_vars = Vec::new();
-        for v in shape.event().variants() {
-            let args = domains
-                .event_args(v.name())
-                .ok_or_else(|| {
-                    RustGenError::at("Event", format!("missing args for `{}`", v.name()))
-                })?
-                .to_vec();
-            ev_vars.push((v.name().to_owned(), args));
-        }
-        emit_payload_fmt(out, crate_name, "Event", &ev_vars, domains);
+    if has_plain_arm {
+        append_event_formatter(out, crate_name, shape, domains)?;
     }
     let out_elem = shape.out_elem_type();
     let out_fmt = format!("fmt_{}", to_snake_case(out_elem));
@@ -89,6 +77,32 @@ pub(super) fn append_formatters(
             shape.node_out_ctor()
         ));
     }
+    Ok(())
+}
+
+fn append_event_formatter(
+    out: &mut String,
+    crate_name: &str,
+    shape: &CoreShape,
+    domains: &CoreDomains,
+) -> Result<(), RustGenError> {
+    if !shape
+        .event()
+        .variants()
+        .iter()
+        .any(|v| !v.params().is_empty())
+    {
+        return Ok(());
+    }
+    let mut ev_vars = Vec::new();
+    for v in shape.event().variants() {
+        let args = domains
+            .event_args(v.name())
+            .ok_or_else(|| RustGenError::at("Event", format!("missing args for `{}`", v.name())))?
+            .to_vec();
+        ev_vars.push((v.name().to_owned(), args));
+    }
+    emit_payload_fmt(out, crate_name, "Event", &ev_vars, domains);
     Ok(())
 }
 
@@ -117,7 +131,13 @@ fn emit_payload_fmt(
             let fmts: Vec<String> = args
                 .iter()
                 .zip(binds.iter())
-                .map(|((_, d), b)| fmt_value_expr(b, d))
+                .map(|((_, d), b)| {
+                    if name == "Event" {
+                        fmt_event_arg_expr(b, d)
+                    } else {
+                        fmt_value_expr(b, d)
+                    }
+                })
                 .collect();
             let ph = vec!["{}"; fmts.len()].join(" ");
             out.push_str(&format!(
@@ -206,8 +226,8 @@ fn append_arm_emitter(
         .any(|v| !v.params().is_empty());
 
     out.push_str(&format!(
-        "fn emit_cases_{snake}() -> String {{\n\
-             let mut cases: Vec<String> = Vec::new();\n"
+        "fn emit_cases_{snake}(out_dir: &std::path::Path) {{\n\
+             let mut cases: Vec<(String, String, String)> = Vec::new();\n"
     ));
     let mut indent = 1usize;
     emit_key_loops(
@@ -248,7 +268,7 @@ fn append_arm_emitter(
         indent -= 1;
         out.push_str(&format!("{}}}\n", "    ".repeat(indent)));
     }
-    emit_chunk_footer(out, arm);
+    emit_arm_writer(out, arm, ev_args, shape.event().variants().len() > 1)?;
     Ok(())
 }
 
@@ -352,41 +372,47 @@ fn emit_arm_body(
     } else {
         out.push_str(&format!("{pad}let ev = {ev_ctor};\n"));
     }
+    let ev_expr = format_event_expr(domains, arm, ev_args, is_payload);
     out.push_str(&format!(
         "{pad}let res = {crate_name}::step(node, ev);\n\
-         {pad}cases.push(format!(\"(({{}}, {{}}), {{}})\", fmt_node(node), fmt_event(ev), fmt_node_out(res)));\n"
+         {pad}cases.push((fmt_node(node), {ev_expr}, fmt_node_out(res)));\n"
     ));
     Ok(())
 }
 
-fn emit_chunk_footer(out: &mut String, arm: &str) {
-    out.push_str(&format!(
-        "    let mut v = format!(\n\
-             \"From Stdlib Require Import ZArith List Bool.\\n\\\n\
-              From Proof Require Import Spec Names.\\n\\\n\
-              Import ListNotations.\\n\\\n\
-              Open Scope Z_scope.\\n\\\n\
-              Local Instance _inst : Constants := {{SPEC_INSTANCE}}.\\n\\n\"\n\
-         );\n\
-         let mut chunk_names: Vec<String> = Vec::new();\n\
-         let mut lemma_names: Vec<String> = Vec::new();\n\
-         for (idx, chunk) in cases.chunks(CHUNK_SIZE).enumerate() {{\n\
-             let name = format!(\"cases_{arm}_{{idx}}\");\n\
-             let lemma = format!(\"check_{arm}_{{idx}}\");\n\
-             v.push_str(&format!(\"Definition {{name}} : list ((Node * Event) * NodeOut) := [\\n  {{}}\\n].\\n\\n\", chunk.join(\";\\n  \")));\n\
-             v.push_str(&format!(\"Lemma {{lemma}} : forallb check_{arm} {{name}} = true.\\nProof. vm_compute. reflexivity. Qed.\\n\\n\"));\n\
-             chunk_names.push(name);\n\
-             lemma_names.push(lemma);\n\
-         }}\n\
-         v.push_str(&format!(\"Definition cases_{arm} : list ((Node * Event) * NodeOut) := {{}}.\\n\", if chunk_names.is_empty() {{ \"[]\".to_owned() }} else {{ chunk_names.join(\" ++ \") }}));\n\
-         v.push_str(\"Definition cases_{arm}_count : nat := length cases_{arm}.\\n\");\n\
-         if lemma_names.is_empty() {{\n\
-             v.push_str(\"Lemma check_{arm}_all : forallb check_{arm} cases_{arm} = true.\\nProof. reflexivity. Qed.\\n\");\n\
-         }} else {{\n\
-             let rw = lemma_names.join(\", \");\n\
-             v.push_str(&format!(\"Lemma check_{arm}_all : forallb check_{arm} cases_{arm} = true.\\nProof. unfold cases_{arm}. repeat rewrite forallb_app. rewrite {{rw}}. reflexivity. Qed.\\n\"));\n\
-         }}\n\
-         v\n\
-         }}\n\n"
-    ));
+fn format_event_expr(
+    domains: &CoreDomains,
+    arm: &str,
+    ev_args: &[(String, FieldDomain)],
+    is_payload: bool,
+) -> String {
+    if !has_set_event_arg(ev_args) {
+        return if is_payload {
+            "fmt_event(ev)".to_owned()
+        } else {
+            "fmt_event(ev).to_owned()".to_owned()
+        };
+    }
+    let raw_parts: Vec<String> = ev_args
+        .iter()
+        .map(|(a, d)| {
+            let var = format!("e_{}", domains.names().rust_variant_arg("Event", arm, a));
+            match d {
+                FieldDomain::Set { lo, hi } => fmt_set_list_expr(&var, *lo, *hi),
+                FieldDomain::IntRange { .. }
+                | FieldDomain::Bool
+                | FieldDomain::Enum(_)
+                | FieldDomain::Record(_)
+                | FieldDomain::OptRecord { .. }
+                | FieldDomain::Inductive(_)
+                | FieldDomain::Fun { .. }
+                | FieldDomain::Set2D { .. }
+                | FieldDomain::Seq { .. }
+                | FieldDomain::Table { .. } => fmt_value_expr(&var, d),
+            }
+        })
+        .collect();
+    let placeholders: Vec<String> = std::iter::repeat_n("{}".to_owned(), raw_parts.len()).collect();
+    let raw_fmt = super::super::lemmas_emit::helpers::tuple_expr(&placeholders);
+    format!("format!(\"{raw_fmt}\", {})", raw_parts.join(", "))
 }

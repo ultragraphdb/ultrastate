@@ -6,6 +6,7 @@
 mod assumptions;
 mod ast;
 mod ast_items;
+mod cluster;
 mod lexer;
 mod parser;
 mod parser_decode;
@@ -18,10 +19,12 @@ pub use ast::{Arg, AstTerm, Binder, MatchBranch};
 pub use ast_items::{
     PrintedDef, PrintedField, PrintedInductive, PrintedRecord, PrintedSpec, PrintedVariant,
 };
+pub use cluster::PrintedCluster;
 pub use tool::RocqTool;
 
-use crate::{CoreList, RustGenError};
+use crate::{CoreList, RustGenError, SearchMode};
 use assumptions::check_assumptions;
+use cluster::load_cluster;
 use process::{load_reachable, locate_spec, WorkDir};
 
 /// Reads Rocq-printed specifications via pinned `rocq` without parsing raw `.v` files.
@@ -53,6 +56,31 @@ impl RocqReader {
         let spec = load_reachable(&work, &self.tool)?;
         check_assumptions(&work, &self.tool, core_list, &spec)?;
         Ok(spec)
+    }
+
+    /// Reads a specification and, when `core_list` declares `cluster` or `search covering`, also
+    /// loads `Exec.v` and cluster `Spec.v` declarations.
+    ///
+    /// # Errors
+    /// Returns [`RustGenError`] if compilation or printing fails, `Assumptions` fails, or a
+    /// `cluster` directive names a non-cluster `Spec.v` or misses `Exec.v`.
+    pub fn read_with_cluster(
+        &self,
+        rocq_folder: &Path,
+        core_list: &CoreList,
+    ) -> Result<(PrintedSpec, Option<PrintedCluster>), RustGenError> {
+        let spec_path = locate_spec(rocq_folder)?;
+        let work = WorkDir::create(&self.tool, &spec_path)?;
+        work.compile_base(&self.tool)?;
+        let spec = load_reachable(&work, &self.tool)?;
+        check_assumptions(&work, &self.tool, core_list, &spec)?;
+        let want_cluster = core_list.cluster().cluster_name().is_some()
+            || core_list.cluster().search_mode() == Some(SearchMode::Covering);
+        if !want_cluster {
+            return Ok((spec, None));
+        }
+        let cluster = load_cluster(&work, &self.tool, rocq_folder, core_list, &spec)?;
+        Ok((spec, cluster))
     }
 
     /// Reads a specification without checking `Assumptions` (used by unit tests inspecting

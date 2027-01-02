@@ -32,6 +32,17 @@ pub(crate) struct BuildFolder {
     proof: String,
 }
 
+/// Lock guard for a build folder; explicitly unlocks on drop so a concurrent child `fork()` in
+/// another thread cannot hold the `flock` open until `execve()`.
+#[derive(Debug)]
+pub(crate) struct BuildLock(File);
+
+impl Drop for BuildLock {
+    fn drop(&mut self) {
+        let _unlocked = self.0.unlock();
+    }
+}
+
 impl BuildFolder {
     /// The folder `root`, with that of the proof named `proof`, a path from the checkout's root.
     pub(super) fn new(root: &Path, proof: &str) -> Self {
@@ -93,14 +104,14 @@ impl BuildFolder {
         format!("{}/probes/{name}.v", self.proof)
     }
 
-    /// Locks the folder for this gate until the returned file is dropped or the gate ends; an
+    /// Locks the folder for this gate until the returned guard is dropped or the gate ends; an
     /// error while another gate holds it.
-    pub(crate) fn lock(root: &Path) -> Result<File, ReceiptError> {
+    pub(crate) fn lock(root: &Path) -> Result<BuildLock, ReceiptError> {
         create(root)?;
         let path = root.join("lock");
         let file = File::create(&path).map_err(|error| ReceiptError::io(&path, &error))?;
         match file.try_lock() {
-            Ok(()) => Ok(file),
+            Ok(()) => Ok(BuildLock(file)),
             Err(TryLockError::WouldBlock) => {
                 let why = format!("another gate runs in {}", root.display());
                 Err(ReceiptError::invalid(why))

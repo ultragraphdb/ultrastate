@@ -6,6 +6,10 @@
 #[cfg(test)]
 mod checkout;
 #[cfg(test)]
+mod cluster_gate;
+#[cfg(test)]
+mod cluster_receipt;
+#[cfg(test)]
 mod command;
 #[cfg(test)]
 mod core_gate;
